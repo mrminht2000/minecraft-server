@@ -69,6 +69,8 @@ public final class HumanAiState {
     public final ThreatTable threatTable = new ThreatTable();
     public int threatDecayTickCounter;
     public UUID mobTargetUuid;
+    public UUID quarryUuid;      // the player this outlaw came for: he walks up to him from afar
+    public boolean holdsGround;  // he had his say: whoever walks off now is not followed
     public UUID raidTargetUuid; // the merchant this bandit attacks during an ambush
     public int mobNoLosTicks;
     public Vec3 lastTargetPos;

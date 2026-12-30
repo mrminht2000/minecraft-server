@@ -1841,6 +1841,17 @@ public final class HumanAiManager {
         return "COMPANIONV2_LEVEL bot=" + st.botName + " level=" + st.companionLevel;
     }
 
+    /** The player this outlaw came for. "none": he had his say and stays where he is. */
+    public String setQuarry(MinecraftServer server, String botName, String playerName) {
+        HumanAiState st = getState(botName);
+        if (st == null || st.isCompanion) return "ERR no_npc";
+        ServerPlayer player = "none".equals(playerName) ? null : findOnlinePlayer(server, playerName);
+        if (player == null && !"none".equals(playerName)) return "ERR player_offline";
+        st.quarryUuid = player == null ? null : player.getUUID();
+        st.holdsGround = player == null;
+        return "QUARRY " + st.botName + " " + playerName;
+    }
+
     /** How this companion meets danger from now on. */
     public String setCompanionTactic(String botName, String word) {
         HumanAiState st = active.get((botName == null ? "" : botName).toLowerCase(Locale.ROOT));

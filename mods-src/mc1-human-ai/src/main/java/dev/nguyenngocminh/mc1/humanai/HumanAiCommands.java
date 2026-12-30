@@ -657,6 +657,11 @@ public final class HumanAiCommands {
                                         )
                                 )
                         )
+                        .then(Commands.literal("quarry")
+                                .then(Commands.argument("bot", StringArgument.word())
+                                        .then(Commands.argument("player", StringArgument.word())
+                                                .executes(ctx -> reply(ctx.getSource(), manager.setQuarry(ctx.getSource().getServer(),
+                                                        StringArgument.getString(ctx, "bot"), StringArgument.getString(ctx, "player")))))))
                         .then(Commands.literal("weakness")
                                 .then(Commands.argument("player", StringArgument.word())
                                         .then(Commands.argument("type", StringArgument.word())

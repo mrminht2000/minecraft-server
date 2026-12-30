@@ -50,6 +50,8 @@ public final class HumanAiController {
 
     private static final double MAX_AGGRO_RANGE = 42.0;
     private static final double WARNING_RANGE = 22.0;
+    private static final double QUARRY_NEAR = 11.0;
+    private static final double QUARRY_FAR = 160.0;
     private static final double PATROL_EYE_CONTACT_RANGE = 14.0;
     private static final double MELEE_REACH = 3.35;
     private static final double FELL_BELOW_HOME = 5.0; // a wayfarer this far down goes home before he strolls on
@@ -1315,6 +1317,13 @@ public final class HumanAiController {
         stopActiveCombatItems(bot, pack, state);
         selectPrimarySlot(bot, state.style.prefersBow);
 
+        ServerPlayer quarry = state.quarryUuid == null ? null : findPlayerByUuid(bot, state.quarryUuid);
+        if (quarry != null && isValidCombatTarget(bot, quarry, manager) && bot.distanceTo(quarry) > QUARRY_NEAR && bot.distanceTo(quarry) <= QUARRY_FAR) {
+            pack.setSneaking(false);
+            manager.getNavigator().stepToward(bot, state.navSession, quarry.position(), QUARRY_NEAR - 1.0, true, false, "", manager, manager.getServerTick());
+            return;
+        }
+
         ServerPlayer nearby = findNearestRealPlayer(bot, WARNING_RANGE, manager);
         if (nearby == null) {
             pack.setSneaking(false);
@@ -1334,7 +1343,11 @@ public final class HumanAiController {
             }
         }
 
-        if (dist > 8.5) {
+        if (state.holdsGround && dist > 9.0) {
+            pack.setForward(0.0f);
+            pack.setStrafing(0.0f);
+            pack.setSprinting(false);
+        } else if (dist > 8.5) {
             if (!isHazardAhead(bot, state.currentYaw)) {
                 pack.setForward(0.85f);
                 pack.setStrafing(0.0f);

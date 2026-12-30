@@ -60,6 +60,7 @@ from .fallback_engine import (
 from .purchase_ledger import npc_purchase, purchase_handoff_committed, refund_purchase, transfer_purchase
 from .catalog_desk import CatalogDeskMixin
 from .cave_desk import CaveDeskMixin
+from .arrival_desk import ArrivalDeskMixin
 from .fighter_desk import ASK_BEFORE_SEC, FighterDeskMixin
 from .spawn_toggle import NpcCommandClient, SpawnToggleMixin, npc_accounting, npc_operation
 from .guardrails import GuardedActionExecutor, compass_direction, safe_int, sanitize_player
@@ -325,6 +326,9 @@ class ActiveRoamingNpc:
     companion_deeds: int = 0  # the mod's count at the last look; -1 = not looked yet since this start
     companion_banked: bool = False  # v2 contract already moved to `paused_companions`
     spar_player: str = ""  # here only for a practice duel with this player
+    came_for: str = ""  # the player he walks up to
+    follows: bool = False  # ... as long as that is so
+    lost_since: float = 0.0  # too far from him since then
     warned_players: set[str] = field(default_factory=set)
     warned_at: dict[str, float] = field(default_factory=dict)  # the patience of a standoff counts from here
     fight_target: str = ""  # the player this NPC fights; bystanders get none of its abilities
@@ -380,7 +384,7 @@ ROAD_CHALLENGES = (
 
 
 class WorldDirector(
-    SpawnToggleMixin, TogetherMixin, WorkerDeskMixin, CaveDeskMixin, VillagerDeskMixin, CatalogDeskMixin, FighterDeskMixin, NextStepsMixin, SparMixin, GuildDeskMixin, RankMixin, MercyMixin, TrialDeskMixin,
+    SpawnToggleMixin, TogetherMixin, WorkerDeskMixin, CaveDeskMixin, VillagerDeskMixin, CatalogDeskMixin, FighterDeskMixin, ArrivalDeskMixin, NextStepsMixin, SparMixin, GuildDeskMixin, RankMixin, MercyMixin, TrialDeskMixin,
     CastMixin,
 ):
     def __init__(
@@ -523,6 +527,7 @@ class WorldDirector(
         self._companion_resume_at: dict[str, float] = {}
         self.companion_bonds: dict[str, dict[str, int]] = {}  # "owner:npc" -> experience
         self._init_fighter_desk()
+        self._init_arrivals()
         self._companions_saved_at: float = 0.0
         self._builder_charges: dict[str, dict[str, Any]] = {}
         self._owed_lock = asyncio.Lock()
@@ -805,7 +810,8 @@ class WorldDirector(
             if reason.startswith(("sanctuary_bell", "peace")):
                 friendly_eligible.append(cp)
             elif not prot:
-                pvp_eligible.append(cp)
+                if not self._is_too_fast(cp):
+                    pvp_eligible.append(cp)
                 friendly_eligible.append(cp)
         if not pvp_eligible and not friendly_eligible:
             return False
@@ -831,7 +837,7 @@ class WorldDirector(
                     if await self.spawn_roaming_near_player(cand_p, now=now, friendly_only=False):
                         self._clear_spawn_retry_backoff(grp, self.roaming_retry_after)
                         return True
-                self._mark_spawn_retry_backoff(grp, self.roaming_retry_after, now, 300.0)
+                self._mark_spawn_retry_backoff(grp, self.roaming_retry_after, now, 75.0)
 
         # Pass 2: Friendly roaming NPCs (Rowan) on their separate 40m clock (allowed near Bells and during peace)
         if friendly_eligible and self._can_spawn_roaming(roam_group_cnt, npc_needed=1):
@@ -2867,6 +2873,9 @@ class WorldDirector(
             return
         if await self._handle_together(player, lower):
             return
+        if lower == "!npc pvp":
+            await self.rcon.system_notice(player, await self._outlaw_report(player), "aqua")
+            return
         if lower == "!npc spawn_traders":
             if player.lower() not in {u.lower() for u in self.settings.ops_users}:
                 await self.rcon.system_notice(player, self._msg("ops_only_summon"), "red")
@@ -4103,6 +4112,7 @@ class WorldDirector(
         if self._group_of(cfg["id"]) == "boss" and not forced_id:  # a boss never comes unasked
             self.npc_last_spawned_at[cfg["id"]] = cur_now
             self._mark_roaming_spawn_clock(player, cur_now, set_global=True)
+            self._shorten_wait(player, cur_now, 300.0)  # a call nobody answers does not cost the whole wait
             await self.memory.set_kv("npc_last_spawned_at", self.npc_last_spawned_at)
             await self._persist_spawn_clocks(cur_now)
             await self._dare(player, cfg)
@@ -4132,6 +4142,7 @@ class WorldDirector(
             trial_id="",
             ascension_tier=0,
             ignore_bell=ignore_bell,
+            ahead=self._way_ahead(player),
         )
         if act and partner:
             second = await self._spawn_adaptive_fake_player(
@@ -4148,6 +4159,8 @@ class WorldDirector(
                     second.offered = player
                     await self.rcon.command(f"humanai peaceful {second.mc_name} true")
         if act:
+            for one in (act, *self._mates_of(act)):
+                await self._sets_out(one, player)
             self.npc_last_spawned_at[cfg["id"]] = cur_now
             if cfg.get("is_bandit", True):
                 is_nem_spawn = cfg["id"] in nem_ids
@@ -4193,6 +4206,7 @@ class WorldDirector(
         ignore_bell: bool = False,
         spar_player: str = "",
         share: float | None = None,
+        ahead: tuple[float, float, float] | None = None,
     ) -> ActiveRoamingNpc | None:
         if self._spawn_suppressed:
             return None
@@ -4221,7 +4235,11 @@ class WorldDirector(
             f'execute in {dim} run summon minecraft:marker {sx} {sy} {sz} {{Tags:["{probe_tag}","mc1_probe"]}}'
         )
         try:
-            epos = await self._place_on_safe_ground(dim, px, py, pz, min_d, max_d, probe_tag)
+            if ahead:  # on his way, not behind him
+                epos = await self._place_on_safe_ground(
+                    dim, px + ahead[1], py, pz + ahead[2], min_d, max_d, probe_tag, attempts=5, preferred_angle=ahead[0], angle_spread=0.7
+                )
+            epos = epos or await self._place_on_safe_ground(dim, px, py, pz, min_d, max_d, probe_tag)
             if not epos and dim == "minecraft:overworld" and cfg.get("allow_water_spawn"):
                 # Ocean-native NPCs (e.g. Captain Thalassa) can spawn smoothly on open ocean surface!
                 ang = random.uniform(0.0, math.tau)
@@ -8605,6 +8623,7 @@ class WorldDirector(
         await self._sync_real_player_sleep_percentage()
         await self._maybe_sync_traitor_tags(now)
         await self._sample_player_power(now)
+        self._note_strides(now)
 
         # 1. Monitor Roaming NPCs across Overworld & Nether (Fake Players driven by mc1-human-ai)
         for npc_id, active in list(self.active_roaming.items()):
@@ -8642,6 +8661,8 @@ class WorldDirector(
                 if now - active.last_interaction > LEAVING_SEC:
                     self.active_roaming.pop(npc_id, None)
                     await self._despawn_roaming(active)
+                continue
+            if await self._missed_each_other(active, now):
                 continue
             nearest_player, nearest_dist = self._nearest_player_in_dim(epos, active.dimension)
             cfg = self.roaming_cfgs[npc_id]
@@ -8700,6 +8721,8 @@ class WorldDirector(
                     await self._make_offer(active, p)
                 elif npc_id == "thalassa" and not active.offered and d <= 20.0:
                     await self._make_offer(active, p)  # he may take to his boat only after she greeted him
+                if active.came_for and p in active.warned_players:
+                    await self._stops_following(active, p, d, now)
                 if (
                     active.is_bandit
                     and active.stance == "warning"
@@ -8714,7 +8737,7 @@ class WorldDirector(
                         int(rel_b.get("trust_score", 0)),
                         int(rel_b.get("grudge_score", 0)),
                     )
-                    if d <= trig_dist and (now - active.warned_at.get(p, active.spawned_at)) >= patience_sec:
+                    if await self._stands_too_close(p, d, now - active.warned_at.get(p, active.spawned_at), patience_sec, trig_dist):
                         await self._escalate_roaming_to_combat(active, p)
 
             if active.is_companion and active.companion_expires_at > 0:
