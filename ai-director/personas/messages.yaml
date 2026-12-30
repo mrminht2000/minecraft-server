@@ -130,6 +130,7 @@ messages:
   boss_dare_rest: "You have not caught your breath yet. {npc} will call again another time."
   boss_dare_no_ground: "{npc} found no open ground near you to fight on. Another day."
   spoils_hidden_kit: "{npc} was sent for a far weaker fighter than you turned out to be.\nLess spoils, and less honour."
+  spoils_need_kit: "{npc} kept the finest spoils.\nThey go to winners in diamond armour with combat power {points} or more."
   spoils_daily: "{npc} has nothing more to give today. The win still counts."
   mate_flees: "No, no, no. I did not sign up for this alone!"
 
@@ -169,6 +170,7 @@ messages:
   trial_explained: "Five trials, each harder, each with a finer prize. Stand where you want to fight\nand say 'start trial'. You choose: in waves, one on one, or all at once."
   trial_declined: "No shame in waiting, {player}. The trial will keep."
   trial_opens: "Trial {tier}: {foes}.\nPrize: {prize}."
+  trial_better_kit: "The finest prizes need diamond armour and combat power {points}. '!npc pvp' shows yours."
   trial_resumed: "Trial {tier} goes on at {step} {wave} of {waves}: {foes}."
   trial_wave_now: "{Step} {wave} of {waves} is down. Next: {foes}."
   trial_wave_rest: "{Step} {wave} of {waves} is down. Eat and mend: {sec} seconds.\nNext: {foes}."

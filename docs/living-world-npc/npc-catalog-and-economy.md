@@ -174,7 +174,7 @@ flowchart TD
 ## 3. Quy tắc Rơi đồ, Nemesis & Ascension Trials
 
 - **3 chế độ Loot (`HumanAiManager.onAllowDeath`)**:
-  - `FULL`: Player gây phần lớn sát thương **và** tự tay kết liễu → **mỗi món NPC đang mặc** (mũ, áo, quần, giày, khiên, vũ khí) quay riêng nên có thể rơi đủ bộ: sắt trở xuống `30%`, kim cương `15%`, netherite `5%`, độ bền còn `15–55%`; không rơi vũ khí khó mở (Mace, Trident, vũ khí netherite). Thêm tối đa `1` món phụ từ `gear_drops`, đồ hiếm, Nemesis Relic & thưởng sự kiện.
+  - `FULL`: Player gây phần lớn sát thương **và** tự tay kết liễu → **mỗi món NPC đang mặc** (mũ, áo, quần, giày, khiên, vũ khí) quay riêng nên có thể rơi đủ bộ: da `30%`, xích và vàng `22%`, sắt `18%`, kim cương `8%`, netherite `3%`, càng nhiều phù phép càng hiếm (Protection IV: chia `1.4`), độ bền còn `15–55%`; không rơi vũ khí khó mở (Mace, Trident, vũ khí netherite). Thêm tối đa `1` món phụ từ `gear_drops`, đồ hiếm, Nemesis Relic & thưởng sự kiện.
   - `BASIC_ONLY`: Player gây phần lớn sát thương nhưng chết do môi trường/mob/rơi/lava → chỉ rơi đồ tạp cơ bản, **không rơi trang bị/Relic**.
   - `NONE`: Chết không do player → **không rơi gì** và **không trừ danh vọng/thân mật**.
   - **Kinh nghiệm**: hạ NPC PvP rơi `15/30/60/110/200` điểm theo Tier 1–5, `+20%` mỗi Nemesis Rank; `BASIC_ONLY` còn một nửa.
@@ -182,15 +182,23 @@ flowchart TD
 - **Nemesis System (Rank 1 → 4+)**: Mỗi lần NPC hạ gục player sẽ thăng Rank, nhận danh hiệu + 1 trong 5 điểm yếu (`fire`, `ranged`, `water`, `crit`, `daylight`). Khi player phục thù (`FULL`), luôn rơi vật lý **Nemesis Trophy phát sáng** + `+6 × Rank` Rep + gói Relic khắc tên theo Rank (từ *Rival's Fang* ở Rank 1 đến *Oathbreaker's Edge* / *Totem* / *12% Heavy Core* ở Rank 4+).
 - **Trial và World Event nhiều đối thủ**: đối thủ chết vì lava, quái hay đồng đội vẫn tính là đã hạ, miễn người chơi tự hạ ít nhất `1`. Trial tạm dừng nếu có đối thủ bỏ đi.
 - **Sau khi hạ người chơi**, NPC đi khỏi, trừ khi có người chơi khác đang đánh nó. Rowan bỏ qua cú đánh trúng đầu tiên, đánh trả nếu bị đánh tiếp trong `10s`, và không bao giờ thành Nemesis.
+- **Đồ quý chỉ rơi cho người thắng bằng trang bị xứng tầm** (`EARNED_WITH` trong `loot_and_combat.py`), áp dụng cho mọi NPC PvP, boss, Nemesis và Trial:
+
+  | Đồ | Người chơi phải thắng với |
+  |---|---|
+  | Netherite (Ingot, Scrap, Template, kiếm, giáp), Heavy Core, Ancient Debris, Enchanted Golden Apple, Totem | giáp Diamond trở lên **và** lực chiến từ `220` |
+  | Đồ Diamond, Trident, Mace, Shulker Shell, Heart of the Sea | lực chiến từ `150` |
+
+  Tính theo bộ đồ lúc NPC được trang bị, không phải lúc ra đòn cuối, nên mặc đồ xịn vào phút chót không có tác dụng. Trial tính bộ yếu nhất trong các lượt đã thắng. Không đủ thì Trial trả `3` Golden Apple thay thế và nói trước khi đánh. Trong bảng `gear_drops`/`misc_drops`, tỷ lệ của các món này chỉ tính một nửa.
 - **Ascension Trials (Tier I → V)** (`trial_desk.py`): thưởng `+12 × Tier` Rep + gói Endgame chuẩn Vanilla, trả qua sổ nợ (`owed_items`) nên chỉ trả đúng một lần, kể cả khi director bị tắt giữa chừng.
 
   | Trial | Diễn biến | Mục tiêu thắng khi đánh một mình |
   |---|---|---|
-  | I | Kaelen; còn 55% máu thì gọi **1** hồn ma | 50% |
-  | II | Vanguard; còn nửa máu (hoặc đã ngã) thì Duskshot vào | 44% |
-  | III | Vanguard, rồi Duskshot và Acolyte | 38% |
-  | IV | Ignis, nghỉ `20s`, Valkyr | 31% |
-  | V | Vanguard và Acolyte, nghỉ `20s`, Malrec | 25% |
+  | I | Kaelen; còn 55% máu thì gọi **1** hồn ma | 38% |
+  | II | Vanguard; còn nửa máu (hoặc đã ngã) thì Duskshot vào | 32% |
+  | III | Vanguard, rồi Duskshot và Acolyte | 26% |
+  | IV | Ignis, nghỉ `20s`, Valkyr | 20% |
+  | V | Vanguard và Acolyte, nghỉ `20s`, Malrec | 15% |
 
   - **Mở**: `!trial [bậc]`, Valen, Orin (đang ở gần, hoặc mời bằng thư), hay `@god open the trial here` / "mở trial ở đây". Trước trận nói rõ diễn biến và phần thưởng.
   - **Địa điểm** là chỗ người chơi đứng. Người mở xem bán kính `12` khối (`humanai arena`): dung nham, vực, nước, quá chật thì từ chối và chỉ cách sửa. Có nhà hoặc giường trong `24` khối thì khuyên đi xa hơn; "start trial anyway" để vẫn đánh.

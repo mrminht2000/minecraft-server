@@ -74,6 +74,7 @@ from .loot_and_combat import (
     form_reward,
     get_entity_health,
     grant_nemesis_revenge_bonus,
+    is_earned,
     pvp_defeat_xp,
     roll_loot_drops,
     land_big_move,
@@ -334,6 +335,7 @@ class ActiveRoamingNpc:
     warned_at: dict[str, float] = field(default_factory=dict)  # the patience of a standoff counts from here
     fight_target: str = ""  # the player this NPC fights; bystanders get none of its abilities
     built_for: float = 0.0  # combat power of the player it was equipped for
+    built_look: int = 0  # and the grade of his armour
     overdressed: set[str] = field(default_factory=set)  # who fought it in far better things than it was equipped for
     paid_today: set[str] = field(default_factory=set)  # who had bounty and gear of this trial foe before, today
     offered: str = ""  # the player he asked for a duel or a race
@@ -4469,6 +4471,7 @@ class WorldDirector(
             equipment=eq,
             power=float(scaled_stats.get("power", 0.0)),
             built_for=built_for,
+            built_look=self._armor_look(player),
             form=form,
             eased=eased,
             fight_target=player if init_stance == "hostile" else "",
@@ -4754,8 +4757,10 @@ class WorldDirector(
 
         is_pvp = active.is_bandit  # only PvP NPCs leave their worn gear behind; friendly wayfarers never do
         loot_pay, xp_pay = self._foe_pay(active)
+        standing = await self._standing(active, killer) if killer else (0.0, 0)
         drops = roll_loot_drops(
             cfg,
+            standing=standing,
             anti_farm_multiplier=anti_farm_mult * share * loot_pay,
             basic_only=basic_only,
             worn=(active.equipment or cfg.get("equipment")) if is_pvp else None,
@@ -4857,14 +4862,17 @@ class WorldDirector(
         elif active.npc_id == "malrec":
             await self.rcon.command("kill @e[tag=mc1_malrec_minion]")
 
+        if killer and is_pvp and not basic_only and share > 0.0:
+            await self._hint_better_kit(active, killer, standing)
+
         # Check Nemesis Revenge victory (ONLY on legitimate direct FULL kills!)
         if killer and active.is_bandit and not basic_only and share == 1.0:
             cleared_nem = await self.memory.clear_nemesis(active.npc_id, killer)
             if cleared_nem:
                 nrank = int(cleared_nem["rank"])
-                relics = await grant_nemesis_revenge_bonus(self.rcon, killer, nrank, cfg["display_name"])
+                relics = await grant_nemesis_revenge_bonus(self.rcon, killer, nrank, cfg["display_name"], standing)
                 # Drop an engraved glowing Nemesis Trophy blade physically on the ground!
-                trophy_mat = "minecraft:diamond_sword" if nrank >= 3 else "minecraft:iron_sword"
+                trophy_mat = "minecraft:diamond_sword" if nrank >= 3 and is_earned("minecraft:diamond_sword", standing) else "minecraft:iron_sword"
                 trophy_name = f"Reclaimed {cleared_nem['title_suffix']}"
                 dropped_labels += [relics, trophy_name]
                 trophy_lore = f"Trophy claimed from {cfg['display_name']} (Rank {nrank}) by {killer}"

@@ -67,13 +67,47 @@ ITEM_MAX_DURABILITY: dict[str, int] = {
 # Weapons that take real progression to obtain: NPCs use them but never drop the worn copy.
 HARD_TO_UNLOCK_GEAR = ("mace", "trident", "netherite_sword", "netherite_axe", "netherite_spear", "totem")
 
-# Drop chance per worn piece, decided by its material (first match wins).
+# Drop chance per worn piece, decided by its material (first match wins): the finer, the rarer.
 WORN_DROP_CHANCES: tuple[tuple[str, float], ...] = (
-    ("netherite", 0.05),
-    ("diamond", 0.15),
-    ("turtle", 0.15),
+    ("netherite", 0.03),
+    ("diamond", 0.08),
+    ("turtle", 0.08),
+    ("iron", 0.18),
+    ("golden", 0.22),
+    ("chainmail", 0.22),
     ("", 0.30),
 )
+
+# The treasures a player only gets when he fought with a kit of his own that is up to them:
+# (words in the item id, combat power, grade of the armour as in combat_power.armor_grade). First match wins.
+Standing = tuple[float, int]
+BEST_NEEDS: Standing = (220.0, 3)
+EARNED_WITH: tuple[tuple[tuple[str, ...], Standing], ...] = (
+    (("netherite", "heavy_core", "ancient_debris", "enchanted_golden_apple", "totem_of_undying"), BEST_NEEDS),
+    (("diamond_", "trident", "mace", "shulker_shell", "heart_of_the_sea"), (150.0, 0)),
+)
+BONUS_RARER = 0.5  # what a foe's own table says about an item of EARNED_WITH counts half
+
+
+def _needs(item_id: str) -> Standing:
+    name = item_id.partition("[")[0]
+    return next((needs for words, needs in EARNED_WITH if any(w in name for w in words)), (0.0, 0))
+
+
+def is_earned(item_id: str, standing: Standing) -> bool:
+    """`standing`: combat power and armour grade the fight was won with."""
+    power, grade = _needs(item_id)
+    return standing[0] >= power and standing[1] >= grade
+
+
+def holds_back(cfg: dict[str, Any], standing: Standing) -> bool:
+    """This foe has a treasure of the best kind, and the winner did not fight with the kit for it."""
+    return any(_needs(str(d.get("item", ""))) == BEST_NEEDS and not is_earned(str(d["item"]), standing)
+               for d in (*cfg.get("gear_drops", []), *cfg.get("misc_drops", [])))
+
+
+def _own_chance(entry: dict[str, Any], default: float) -> float:
+    return float(entry.get("chance", default)) * (BONUS_RARER if _needs(str(entry.get("item", ""))) != (0.0, 0) else 1.0)
 
 XP_BY_TIER = {1: 15, 2: 30, 3: 60, 4: 110, 5: 200}
 
@@ -101,7 +135,8 @@ def roll_worn_gear(equipment: dict[str, str], multiplier: float = 1.0) -> list[t
         name = base.removeprefix("minecraft:")
         if not name or _is_hard_to_unlock(name):
             continue
-        chance = next(c for key, c in WORN_DROP_CHANCES if key in name) * multiplier
+        levels = sum(int(n) for n in re.findall(r'"minecraft:\w+":\s*(\d+)', comps))
+        chance = next(c for key, c in WORN_DROP_CHANCES if key in name) / (1.0 + 0.1 * levels) * multiplier
         if random.random() > chance:
             continue
         label = name.replace("_", " ")
@@ -190,6 +225,7 @@ def roll_loot_drops(
     cfg: dict[str, Any],
     anti_farm_multiplier: float = 1.0,
     *,
+    standing: Standing,
     basic_only: bool = False,
     worn: dict[str, str] | None = None,
 ) -> list[tuple[str, int, str]]:
@@ -197,18 +233,20 @@ def roll_loot_drops(
 
     When `basic_only=True` (player dealt majority damage, but killing blow was fall/mob/lava/env),
     ALL rare equipment (`gear_drops`) and high-tier rare items (`RARE_MISC_ITEMS`) are suppressed!
+    `standing`: what the winner fought with; treasures above it stay with the NPC.
     """
     drops: list[tuple[str, int, str]] = []
 
     if not basic_only:
-        worn = worn or {}
+        worn = {slot: spec for slot, spec in (worn or {}).items() if is_earned(str(spec), standing)}
         drops.extend(roll_worn_gear(worn, anti_farm_multiplier))
         # Bonus gear the NPC is not wearing (at most 1 piece per kill to prevent gear farming!)
         worn_ids = {str(spec).partition("[")[0] for spec in worn.values()}
-        gear_pool = [g for g in cfg.get("gear_drops", []) if g.get("item") not in worn_ids or _is_hard_to_unlock(g["item"])]
+        gear_pool = [g for g in cfg.get("gear_drops", [])
+                     if is_earned(g["item"], standing) and (g["item"] not in worn_ids or _is_hard_to_unlock(g["item"]))]
         random.shuffle(gear_pool)
         for g in gear_pool:
-            chance = float(g.get("chance", 0.12)) * anti_farm_multiplier
+            chance = _own_chance(g, 0.12) * anti_farm_multiplier
             if random.random() <= chance:
                 item_str, label = roll_randomized_gear(g)
                 drops.append((item_str, 1, label))
@@ -217,9 +255,9 @@ def roll_loot_drops(
     # Modest consumables / coin rolls (filtered in basic_only mode)
     for c in cfg.get("misc_drops", []):
         item = str(c.get("item", ""))
-        if basic_only and _is_rare_misc(item):
+        if basic_only and _is_rare_misc(item) or not is_earned(item, standing):
             continue
-        chance = float(c.get("chance", 0.5)) * anti_farm_multiplier
+        chance = _own_chance(c, 0.5) * anti_farm_multiplier
         if random.random() <= chance:
             cnt = random.randint(int(c.get("min_count", 1)), int(c.get("max_count", 2)))
             if basic_only:
@@ -752,8 +790,12 @@ async def trigger_merchant_retaliation(
     await rcon.command(f"effect give @e[tag=mc1_role_{npc_id},limit=1] minecraft:instant_health 1 6 true")
 
 
-def ascension_rewards(player: str, tier: int, together: bool = False) -> list[tuple[str, int, str]]:
-    """(item, count, label) for clearing an Ascension Trial; more when all its foes were fought at once."""
+INSTEAD = ("minecraft:golden_apple", 3, "3x Golden Apple")
+
+
+def ascension_rewards(player: str, tier: int, standing: Standing, together: bool = False) -> list[tuple[str, int, str]]:
+    """(item, count, label) for clearing an Ascension Trial; more when all its foes were fought at once. What he did not
+    fight well enough equipped for is left out, a few golden apples take its place."""
     reward_bundles: dict[int, list[tuple[str, int, str]]] = {
         1: [
             ("minecraft:spire_armor_trim_smithing_template", 1, "Spire Armor Trim"),
@@ -797,14 +839,16 @@ def ascension_rewards(player: str, tier: int, together: bool = False) -> list[tu
             f"minecraft:netherite_sword[minecraft:custom_name={relic_name},minecraft:lore=[{relic_lore}],"
             'minecraft:enchantments={"minecraft:sharpness":4,"minecraft:unbreaking":3}]', 1, f"Crownbreaker of {player}",
         ))
-    return prize
+    earned = [p for p in prize if is_earned(p[0], standing)]
+    return earned if len(earned) == len(prize) else [*earned, INSTEAD]
 
 
 async def grant_nemesis_revenge_bonus(
     rcon: AsyncRconClient,
     player: str,
     rank: int,
-    npc_name: str = "Nemesis",
+    npc_name: str,
+    standing: Standing,
 ) -> str:
     """Balanced, exciting Vanilla trophies & signature Nemesis Relics for slaying a promoted Nemesis (Rank 1..4+)."""
     labels: list[str] = []
@@ -820,7 +864,13 @@ async def grant_nemesis_revenge_bonus(
             f'minecraft:damage={dmg},minecraft:enchantments={{{ench_s}}}]'
         )
 
-    if rank >= 4:
+    prize = rank  # the relics of a high rank are for those who won with a kit that is up to them
+    if prize >= 4 and not is_earned("minecraft:heavy_core", standing):
+        prize = 3
+    if prize >= 2 and not is_earned("minecraft:diamond_sword", standing):
+        prize = 1
+
+    if prize >= 4:
         trim = random.choice(["minecraft:silence_armor_trim_smithing_template", "minecraft:vex_armor_trim_smithing_template"])
         await rcon.command(f"give {player} minecraft:enchanted_golden_apple 1")
         await rcon.command(f"give {player} minecraft:netherite_upgrade_smithing_template 1")
@@ -840,7 +890,7 @@ async def grant_nemesis_revenge_bonus(
             labels.append(relic_roll[1])
         return " + ".join(labels)
 
-    if rank == 3:
+    if prize == 3:
         trim = random.choice(["minecraft:ward_armor_trim_smithing_template", "minecraft:spire_armor_trim_smithing_template"])
         await rcon.command(f"give {player} minecraft:golden_apple 2")
         await rcon.command(f"give {player} minecraft:ominous_trial_key 1")
@@ -866,7 +916,7 @@ async def grant_nemesis_revenge_bonus(
                 labels.append("12x Wind Charge + 2x Breeze Rod")
         return " + ".join(labels)
 
-    if rank == 2:
+    if prize == 2:
         trim = random.choice(["minecraft:sentry_armor_trim_smithing_template", "minecraft:dune_armor_trim_smithing_template", "minecraft:wild_armor_trim_smithing_template"])
         await rcon.command(f"give {player} minecraft:golden_apple 1")
         await rcon.command(f"give {player} minecraft:emerald 6")

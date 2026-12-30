@@ -219,7 +219,7 @@ class CastMixin:
 
     async def _pay_duel(self: Any, active: ActiveRoamingNpc, player: str, fair: float) -> None:
         loot_pay, xp_pay = (v * fair for v in self._foe_pay(active))
-        drops = roll_loot_drops(self.roaming_cfgs[active.npc_id], loot_pay, worn=None)
+        drops = roll_loot_drops(self.roaming_cfgs[active.npc_id], loot_pay, worn=None, standing=await self._standing(active, player))
         await self.memory.add_owed(sanitize_player(player), [(item, count) for item, count, _ in drops])
         await self._deliver_owed_items(player)
         await self.rcon.command(f"xp add {sanitize_player(player)} {pvp_defeat_xp(active.tier, multiplier=xp_pay)} points")

@@ -55,10 +55,11 @@ class TestWornGear(unittest.TestCase):
         def rate(item: str, mult: float = 1.0) -> float:
             return sum(bool(roll_worn_gear({"x": item}, mult)) for _ in range(20_000)) / 20_000
 
-        self.assertAlmostEqual(rate("minecraft:iron_boots"), 0.30, delta=0.02)
-        self.assertAlmostEqual(rate("minecraft:diamond_boots"), 0.15, delta=0.02)
-        self.assertAlmostEqual(rate("minecraft:netherite_helmet"), 0.05, delta=0.01)
-        self.assertAlmostEqual(rate("minecraft:iron_boots", 0.5), 0.15, delta=0.02)
+        self.assertAlmostEqual(rate("minecraft:leather_boots"), 0.30, delta=0.02)
+        self.assertAlmostEqual(rate("minecraft:diamond_boots"), 0.08, delta=0.01)
+        self.assertAlmostEqual(rate("minecraft:netherite_helmet"), 0.03, delta=0.01)
+        self.assertAlmostEqual(rate("minecraft:iron_boots", 0.5), 0.09, delta=0.01)
+        self.assertAlmostEqual(rate('minecraft:diamond_boots[minecraft:enchantments={"minecraft:protection":4}]'), 0.057, delta=0.01)
 
     def test_xp_grows_with_tier_and_nemesis_rank(self) -> None:
         by_tier = [pvp_defeat_xp(t) for t in range(1, 6)]
@@ -222,6 +223,7 @@ class TestDirectorBellAndLoot(unittest.IsolatedAsyncioTestCase):
             await director._drop_roaming_loot(act, "P01", basic_only=basic)
             return [c for c in rcon.log if " run summon minecraft:" in c]
 
+        director.player_power, director._armor_look = AsyncMock(return_value=246.0), lambda _p: 3
         with patch("src.loot_and_combat.random.random", return_value=0.0):
             full = await log_for(_npc("riven", 2))
             self.assertEqual(sum("experience_orb" in c for c in full), 1)
