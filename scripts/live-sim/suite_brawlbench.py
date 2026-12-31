@@ -6,6 +6,7 @@ import re
 import gametime as time
 from duel import Sim_uuid, enter, run_shard
 from fighter import STYLES, dress, reach
+from perf import box, sh
 
 HUMANS = ("melee", "careful", "bow", "melee")
 
@@ -79,5 +80,10 @@ def loop(tag: str):
     return lane_loop
 
 
-def run(sim) -> None:
+def run(sim, share: float = 0.0) -> None:
+    if share:       # another strength, on this machine only
+        director = box("ai-director")
+        sim.check("share", sh(f'docker exec {director} python -c "import src.brawl_desk as b;open(b.__file__,\'a\').write(\'\\nBRAWL_SHARE = {share}\\n\');print(\'ok\')"').endswith("ok"), share)
+        sh(f"docker restart {director}")
+        time.real_sleep(20)
     run_shard(sim, "Br", [], (), 24, [loop(t) for t in "XYZ"])

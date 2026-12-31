@@ -160,7 +160,7 @@ class ScriptedTests(unittest.TestCase):
             history: list[dict[str, str]] = [{"role": "assistant", "content": "Well met."}]
             heard = []
             for text in ("tôi đang nghĩ", "blue seventeen", "you keep repeating yourself"):
-                line = fallback_decide(FallbackContext(npc_id=npc, player="P01", message=text, history=history), "Stock.").speech
+                line = fallback_decide(FallbackContext(npc_id=npc, player="P01", message=text, history=history, heard=["I see.", "Very well."], unclear=["What was that?"]), "Stock.").speech
                 heard.append(line)
                 history += [{"role": "user", "content": text}, {"role": "assistant", "content": line}]
             self.assertEqual(len(set(heard)), 3, (npc, heard))

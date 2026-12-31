@@ -18,6 +18,7 @@ from .worker_chat import (
     _clean,
     asks_about_hiring,
     chest_question,
+    complains,
     hiring_topics,
     is_asking,
     is_consent,
@@ -75,9 +76,18 @@ def parse_tactic(message: str) -> str:
     return next((k for k, words in _TACTIC_WORDS if words.search(plain)), "")
 
 
+_ATTACK = re.compile(r"^(?:(?:please|now|go|hey|quick|come on|can you|could you|di|hay|mau) )*(?:attack|kill|shoot|slay|charge|strike|get (?=him|her|them|it)|giet|ban|danh|tan cong|xong len)\b(?! (?:me|him self)\b)")
+
+
 def asks_tactic(message: str) -> bool:
-    """ "what is your tactic?", "chiến thuật hiện tại là gì", "change tactics": about it, without naming one."""
-    return bool(_TACTIC_NOUN.search(_clean(strip_tags(message)))) and not parse_tactic(message)
+    """ "what is your tactic?", "chiến thuật hiện tại là gì", "kill that creeper": about it, without naming one. Whom he strikes
+    depends on his tactic alone."""
+    text = strip_tags(message)
+    plain = _clean(text)
+    return not parse_tactic(message) and (
+        bool(_TACTIC_NOUN.search(plain)) or complains(text) or bool(re.search(r"\bwhy\b.*\b(?:attack|fight)\w*\b", plain))
+        or (bool(_ATTACK.search(plain)) and not is_doubtful(text) and (not re.search(r"\bban\b", plain) or mentions(text, "bắn") or text.isascii() and "ban con" in plain))
+    )
 
 
 def sets_pay_chest(message: str) -> bool:

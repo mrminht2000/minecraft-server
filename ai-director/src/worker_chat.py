@@ -49,14 +49,14 @@ _INTENT_RULES: tuple[tuple[str, tuple[str, ...]], ...] = (
     ("reroll_quest", ("reroll task", "reroll quest", "change quest", "new task instead", "doi viec khac", "doi nhiem vu", "doi viec")),
     ("turn_in_quest", ("turn in", "hand in", "deliver task", "deliver quest", "complete task", "complete quest", "nop nhiem vu", "tra nhiem vu", "nop hang", "giao hang", "hoan thanh nhiem vu")),
     ("daily_quest", ("task today", "quest today", "daily task", "daily quest", "hom nay co viec", "co viec gi khong", "nhiem vu hom nay", "a task", "any task", "any work", "errand", "co nhiem vu", "nhiem vu gi")),
-    ("broker_status", ("sold today", "how much sold", "ban bao nhieu", "ban duoc gi", "daily cap", "hom nay ban bao nhieu", "ban duoc bao nhieu", "tran hom nay")),
+    ("broker_status", ("sold today", "selling best", "sells best", "ban chay", "how much sold", "ban bao nhieu", "ban duoc gi", "daily cap", "hom nay ban bao nhieu", "ban duoc bao nhieu", "tran hom nay")),
     ("allow_sell", ("sell", "cho phep ban")),
     ("stop", ("quit", "dismiss", "leave my service", "you can leave", "you may leave", "fire you", "you re fired", "you are fired",
               "cancel the contract", "cancel our contract", "cancel contract", "end the contract", "end our contract", "end contract",
               "nghi viec", "thoi viec", "duoi viec", "sa thai", "huy hop dong", "ket thuc hop dong", "cham dut hop dong",
               "cho nghi", "tra do", "don t need you any more", "don t need you anymore", "khong can co nua", "khong can anh nua", "khong can ong nua", "khong can bac nua")),
     ("pause", ("pause", "hold on", "wait here", "go home", "take a rest", "take a break", "tam dung", "dung lai", "nghi mot chut", "nghi di", "nghi tay", "nghi chut", "nghi mot lat")),
-    ("resume", ("resume", "continue", "keep going", "keep working", "carry on", "back to work", "start again", "lam tiep", "tiep tuc",
+    ("resume", ("resume", "continue", "go on", "keep going", "keep working", "carry on", "back to work", "start again", "lam tiep", "tiep tuc",
                 "lam viec lai", "lam viec di", "lam lai di", "bat dau lai")),
     ("expand_zone", ("expand", "bigger area", "widen zone", "new area", "vung moi", "khu vuc moi", "doi khu vuc", "doi vung", "doi noi lam", "doi cho lam", "chuyen khu vuc", "chuyen noi lam", "chuyen cho lam",
                      "change your area", "change the area", "change area", "change your work area", "change the work area", "move your area", "change where you work", "mo rong", "noi rong", "them vung")),
@@ -81,14 +81,14 @@ _YES_TAIL = frozenset({
     "di", "nhe", "nha", "a", "luon", "thue di", "thue luon", "thue nhe", "ban oi", "em", "anh", "roi", "ngay", "dong y", "vang",
 })
 _NO = frozenset({
-    "no", "nope", "nah", "cancel", "deny", "decline", "never mind", "nevermind", "not now", "no thanks", "no thank you", "stop",
+    "no", "nope", "nah", "forget it", "no wait", "wait no", "oh no", "no no", "no stop", "cancel", "deny", "decline", "never mind", "nevermind", "not now", "no thanks", "no thank you", "stop",
     "khong", "thoi", "huy", "thoi huy", "huy di", "thoi khong", "khong can", "khong thue", "de sau", "thoi de sau", "dung", "khoi",
 })
 _START = frozenset({"start", "begin", "done", "ready", "start work", "bat dau", "bat dau di", "xong", "xong roi", "san sang", "lam di"})
 
 _CREW_NAMES = "bram|rurik|sera|finn|elara|garrick"
 _NAMES = r"mira|isolde|tomas|alder|odette|lucan|dorin|brokk|kestrel|wren"
-_POLITE = rf"(?:(?:please|ok|okay|hey|no|now|just|you|must|should|i|said|want|need|to|thoi|hay|xin|nay|{_NAMES})\s+)*"
+_POLITE = rf"(?:(?:please|ok|okay|hey|no|now|just|can you|could you|you|must|should|i|said|want|need|to|thoi|hay|xin|nay|{_NAMES})\s+)*"
 # "stop" and up to four more words; "stop at y 11" and "stop by" tell something else.
 _STOP_EN = re.compile(
     _POLITE + r"(?:stop|halt)(?:\s+(?!(?:at|by|when|before|after|if|until|worrying|talking)\b)\w+){0,4}"
@@ -381,12 +381,112 @@ def _asks_the_work(message: str) -> bool:
 
 
 def wants_work_done(message: str) -> bool:
-    return looks_for_someone(message) or _asks_the_work(message)
+    return looks_for_someone(message) or _asks_the_work(message) or bool(_work_ordered(message))
+
+
+def _work_ordered(message: str) -> str:
+    """ "Build a bridge", "sell my wheat": whose work a merchant is told to do. "Sell" alone is about the merchant's own wares."""
+    work = wished_trade(message)
+    asks = is_asking(message) and not is_polite_request(message)  # "where is the nearest village?"
+    if asks or complains(message) or (work == "odette" and not parse_sell_order(message).items) or any(mentions(message, *names) for names, _ in _HIRELINGS.values()):
+        return ""  # "Bram xây đẹp lắm" is praise, "xây xấu quá" is none
+    return work
 
 
 def asks_about_trade(message: str, worker_type: str) -> bool:
     """ "How do you dig a tunnel?", said to the one whose work it is."""
     return is_question(message) and mentions(strip_tags(message), *_HIRELINGS.get(worker_type, ((), ()))[1])
+
+
+_WISH_LEAD = (r"^(?:(?:please|hey|ok|okay|now|and|then|so|come|go|(?:can|could|would|will) you|i (?:want|need) you to|help me(?: to)?|let s|help|"
+              rf"hay|giup|nho|lam on|xin|ban|anh|co|bac|em|ong|chi|(?:toi|minh) (?:muon|can) (?:ban|anh|co|bac|em|ong)?|{_NAMES}|{_CREW_NAMES})\s+)*")
+_WISHES: tuple[tuple[str, re.Pattern[str]], ...] = tuple((k, re.compile(_WISH_LEAD + p)) for k, p in (
+    ("dorin", r"(?:(?:dig|mine|excavate)\b|build (?:me )?(?:a |some |the )?(?:tunnel|stairs|staircase)\b|dao\b(?! (?:qua|thai)))"),
+    ("tomas", r"(?:(?:harvest|reap|sow|plant|farm)\b|(?:feed|breed) (?:\w+ )?(?:animals?|cows?|chickens?|pigs?|sheep|herd)\b|thu hoach\b|gat\b|trong (?:cay|lua|rau|khoai|ca rot)\b|cho (?:bo|ga|heo|cuu|thu) an\b)"),
+    ("mira", r"(?:(?:sort|tidy|organi[sz]e|arrange)\b|(?:sap )?xep (?:lai )?(?:do|kho|ruong)\b|phan loai\b|don kho\b)"),
+    ("odette", r"(?:sell(?! (?:me|us)\b)|ban (?!la\b|co\b|di\b|oi\b|cho (?:toi|minh|em|con|tui|ta)\b))\b"),
+    ("bram", r"(?:(?:build|construct|flatten)\b|level (?:the|this|my)\b|xay\b|san phang\b)"),
+    ("companion", r"(?:heal|protect|guard|defend) (?:me|us|my)\b|" + _WISH_LEAD + r"(?:fight (?:with|for|beside)|(?:kill|attack|shoot) (?:that|the|this|those|him|her|them))\b|" + _WISH_LEAD + r"(?:hoi mau|bao ve (?:toi|minh|ta|nha)|chua cho)\b"),
+    ("kestrel", r"(?:scout\b|guide me\b|draw (?:me )?a map\b|(?:find|locate) (?:me )?(?:a|the|the nearest) (?:village|stronghold|biome|mansion|fortress|temple|shipwreck)\b|tim lang\b|dan duong\b)"),
+))
+_WISH_ACCENTS = {"dao": "đào", "ban": "bán", "gat": "gặt", "xay": "xây"}  # "bạn" is not "bán", "gạt" is not "gặt"
+
+
+def wished_trade(message: str) -> str:
+    """Whose work is wished for: "dig me a tunnel" -> "dorin", whoever hears it; "" when it is no such wish."""
+    text = strip_tags(message).lower()
+    plain = _clean(text)
+    if re.search(r"^where (?:is|are|s) (?:the |a )?(?:nearest|closest) |\b(?:lang|ngoi lang|biome|den) gan nhat\b", plain):
+        return "kestrel"
+    if is_doubtful(text):
+        return ""
+    for who, words in _WISHES:
+        if m := words.search(plain):
+            last = m[0].split()[-1]
+            if last == "ban" and _strip_vi(text) == text and not parse_sell_order(text).items:
+                continue  # "ban lam duoc gi": "bạn", not "bán"
+            if _strip_vi(text) == text or last not in _WISH_ACCENTS or mentions(text, _WISH_ACCENTS[last]):
+                return who
+    return ""
+
+
+_COMPLAINS = re.compile(
+    r"\byou (?:are|re) (?:so |too |very |really |such )?(?:slow|lazy|late)\b|\byou (?:did|do|have done|ve done) nothing\b|\bnot (?:working|done|finished)\b"
+    r"|\b(?:is|are|looks?) (?:so |too |still |really |all )?(?:a mess|messy|crooked|ugly|wrong|broken|empty)\b|\b(?:the|in|a) wrong (?:chest|place|way)\b|\b(?:was|were) wrong\b"
+    r"|\bwhy (?:is|are) there (?:no|nothing|so)\b|\bwhy (?:isn t|aren t|hasn t|haven t)\b|\b(?:blew up|destroyed|trampled|ruined) (?:the|my|our)\b"
+    r"|\bcham (?:qua|vay|the|nhu)\b|\blon xon\b|\bsao (?:\w+ )?(?:chua|van|cham)\b|\b(?:de|bo|xep|lam) nham\b|\b(?:xau|te) (?:qua|the|vay)\b|\bchang lam gi\b|\bkhong lam gi\b"
+)
+
+
+def complains(message: str) -> bool:
+    """ "you are slow", "why is there no wheat?", "đồ vẫn lộn xộn": about the work, so how it stands is the answer."""
+    return bool(_COMPLAINS.search(_clean(strip_tags(message))))
+
+
+_AGAIN = re.compile(r"\b(?:how much|how long|cost|price|what was that|(?:say|tell me) (?:that |it )?again|repeat|bao nhieu|gia|bao lau|noi lai)\b|^what$|^(?:gi|sao)(?: co)?$")
+
+
+def asks_again(message: str) -> bool:
+    """ "how much then?", "nói lại đi": about the price or plan just named, so that is said again."""
+    plain = _clean(strip_tags(message))
+    return len(plain.split()) <= 6 and not re.search(r"\d|\byou (?:cost|charge|take)\b", plain) and bool(_AGAIN.search(plain))
+
+
+_CORRECTS = re.compile(r"^(?:(?:no|nope|wait|sorry|oops|actually|không|khong|nhầm|nham|nhầm rồi|à|ấy|ý (?:tôi|mình|em|anh) là|i mean(?:t)?|not that|wrong|make it|make that|change (?:it|that) to|đổi thành|doi thanh|đổi sang|doi sang)(?:[\s,.!]+|$))+", re.IGNORECASE)
+
+
+def corrected(message: str) -> str:
+    """What comes after "no, ...": "no, east" -> "east"; "" when nothing is taken back."""
+    text = strip_tags(message)
+    m = _CORRECTS.match(text)
+    return text[m.end():].strip() if m else ""
+
+
+_OTHER_CHEST = re.compile(r"\b(?:other|another|different|next|khac|kia|ben canh|con lai)\b")
+
+
+def means_other_chest(message: str) -> bool:
+    """ "no, the other chest", "không phải, rương kia": the one just taken is the wrong one."""
+    if re.match(r"(?:khong phai (?:cai |ruong )?(?:nay|do|kia)|not (?:this|that) (?:one|chest|box))\b", _clean(strip_tags(message))):
+        return True
+    rest = _clean(corrected(message))
+    return bool(rest) and len(rest.split()) <= 6 and bool(_OTHER_CHEST.search(rest)) and mentions(message, *_CHEST_WORDS, "one", "cái")
+
+
+_OWN_DIGGING = re.compile(
+    r"\b(?:myself|dug|digging|mined)\b|\bi (?:ll|will) dig\b|\b(?:toi|minh|tao|tui|ta) (?:di|dang|se|tu|vua|da) (?:\w+ )?dao\b|\btu dao\b|\bdao (?:nhanh|gioi|cham|dep|kheo|hay)\b|\bde (?:toi|minh|tao|tui) (?:tu )?dao\b"
+)
+_ABOUT_DIGGING = re.compile(
+    r"^(?:(?:so|well|and|but|haha|wow)\s+)*(?:i|he|she|they|it|the|this|that|my|his|her|our|your|nice|great|good|somebody|someone|people)\b(?! (?:want|need|would like|d like|wish|wanna)\b)"
+)
+
+
+def talks_of_digging(message: str) -> bool:
+    """ "the tunnel is great", "my friend is digging a hole", "để tôi tự đào": it tells something and orders no tunnel."""
+    text = strip_tags(message)
+    plain = _clean(text)
+    exact = any(p.length or p.direction or p.target_y is not None for p in parse_tunnel_plan(text))
+    return (bool(_OWN_DIGGING.search(plain)) and not is_polite_request(text) and not plain.startswith("keep digging")) or (not exact and bool(_ABOUT_DIGGING.search(plain)))
 
 
 def asks_bond(message: str) -> bool:
@@ -409,7 +509,8 @@ def hiring_topics(message: str, *, of_a_merchant: bool = False) -> list[str]:
     named = [h for h, (names, _) in _HIRELINGS.items() if mentions(text, *names)]
     if named or not (wants_work_done(message) if of_a_merchant else looks_for_someone(message)):
         return named
-    return [h for h, (_, work) in _HIRELINGS.items() if mentions(text, *work, *(_WORKPLACES.get(h, ()) if of_a_merchant and _asks_the_work(message) else ()))]
+    meant = [h for h, (_, work) in _HIRELINGS.items() if mentions(text, *work, *(_WORKPLACES.get(h, ()) if of_a_merchant and _asks_the_work(message) else ()))]
+    return meant or ([_work_ordered(message)] if of_a_merchant and _work_ordered(message) else [])
 
 
 _CHEST_WORDS = ("chest", "barrel", "box", "paybox", "rương", "hòm", "hộp", "thùng")
@@ -890,6 +991,7 @@ _KEEP_FIRST = re.compile(  # "keep the diamonds and sell the rest", "đừng bá
 )
 _ONLY = re.compile(r"(?<!\w)(?:only|nothing but|nothing except|chỉ (?=bán)|chi (?=ban))(?!\w)|(?<!\w)chỉ(?= (?:được )?bán)")
 _NO_SELL = re.compile(
+    r"\bdon t you (?:dare )?sell\b|"
     r"\b(?:don t|dont|do not|stop|no longer|never|dung|khong|thoi|ngung|ngung lai|cam)\s+(?:cho\s+|phep\s+|co\s+|duoc\s+)*(?:sell|selling|ban)\b"
 )
 
@@ -1036,6 +1138,9 @@ def ore_depth(message: str) -> int | None:
     return next((y for words, y in _ORE_DEPTH if mentions(text, *words)), None)
 
 
+_OWN_WAY = re.compile(r"^(?:(?:ok|so|well|now|sorry) )*(?:i|we|toi|tao|tui)\b(?!.*\b(?:you|your|ban|bac|ong|anh|co|em|chi|nguoi|contract)\b)")
+
+
 def detect_worker_chat_intent(message: str) -> str:
     raw_low = (message or "").lower()
     message = strip_tags(message)
@@ -1050,12 +1155,14 @@ def detect_worker_chat_intent(message: str) -> str:
         return "forget_place"
     if chest_question(message):
         return "list_places"  # whatever goods, wages or places it names
+    if plain in {"chest", "chests", "ruong", "your chest", "your chests"}:
+        return "list_places"
     if _DAILY_WORK.fullmatch(plain) and not mentions(message, "đừng", "don't") and not plain.startswith("sap xep lai kho"):
         return "resume"
     if parse_list_places(message) is not None:
         return "list_places"
     if re.search(
-        r"\bwhere (?:are|r) (?:you|u)\b|\bwhat are you (?:doing|working on|up to)\b"
+        r"\bwhere (?:are|r) (?:you|u)\b|\b(?:do you|you) need (?:anything|something|any help|help)\b|\bwhat do you need\b|\bxong chua\b|\b(?:lua|ruong|ham|kho|hang|viec) (?:\w+ )?sao roi\b|^(?:\w+ )?(?:co )?can (?:them )?gi (?:khong|nua|a)$|\bwhat are you (?:doing|working on|up to)\b"
         r"|\bhow (?:is|s|goes) (?:the |your |my )?(?:work|job|tunnel|digging|farm|harvest|field|sorting|trip|selling)\b"
         r"|\bhow long (?:until|till|will|is left|left|more)\b"
         r"|\bwhy (?:did you stop|have you stopped|are you (?:not|just|still|standing|idle|waiting|doing nothing)|aren t you|don t you work)\b"
@@ -1066,7 +1173,7 @@ def detect_worker_chat_intent(message: str) -> str:
     ):
         return "status"
     if not re.search(r"\b(?:gia|cost|price)\b", plain) and re.search(
-        r"\bhow (?:much|many)\b.*\b(?:left|remains?|remaining|earn|earned|made|dug|sorted|harvested|so far)\b|\bhow far\b(?! is the (?:nearest|closest|next))"
+        r"\bhow (?:much|many)\b.*\bdid you\b|\bhow (?:much|many)\b.*\b(?:left|remains?|remaining|earn|earned|made|dug|sorted|harvested|so far)\b|\bhow far\b(?! is the (?:nearest|closest|next))"
         r"|\bcon (?:lai )?bao nhieu\b|\b(?:duoc|xong) bao nhieu\b|\bbao nhieu\b.*\broi\b", plain
     ):
         return "status"
@@ -1095,7 +1202,7 @@ def detect_worker_chat_intent(message: str) -> str:
         neg in raw_low for neg in ("đừng", "không", "ngừng", "tắt", "thôi", "bỏ", "don't", "do not", "stop")
     ):
         return "mine_ores_off"
-    if re.search(r"đừng (?:dừng|ngừng|nghỉ)|\b(?:don't|do not) stop$", raw_low.strip(" .!")):
+    if plain in {"go", "go go", "go go go", "di di"} or re.search(r"đừng (?:dừng|ngừng|nghỉ)|\b(?:don't|do not) stop(?: now)?(?:$|[,.!])", raw_low.strip(" .!")):
         return "resume"
     if is_stop_order(message):
         return "pause"
@@ -1112,6 +1219,8 @@ def detect_worker_chat_intent(message: str) -> str:
     short = re.sub(r"\b(?:(?:the|all|my|our|any|every|those|these|of) )+(?=ores?\b)", "", plain)  # "mine all the ores"
     for intent, phrases in _INTENT_RULES:
         for ph in phrases:
+            if intent in {"pause", "stop", "resume"} and _OWN_WAY.match(plain):
+                continue  # "I want to go home" is about himself
             if re.search(rf"(?<![a-z0-9]){re.escape(ph)}(?![a-z0-9])", plain) or (
                 intent.startswith("mine_ores") and re.search(rf"\b{re.escape(ph)}\b", short)
             ):
@@ -1186,15 +1295,16 @@ def parse_companion_order(message: str) -> str:
     if is_doubtful(message):
         return ""
     together = _GOES_TOGETHER.search(_clean(strip_tags(message)))
-    if not together and mentions(message, "dismiss", "dismissed", "go home", "end contract", "end the contract", "nghỉ đi", "nghỉ việc", "nghỉ được rồi", "về đi", "về nhà đi", "giải tán",
+    if not together and mentions(message, "dismiss", "dismissed", "go home", "end contract", "end the contract", "you're fired", "you are fired", "sa thải", "nghỉ đi", "nghỉ việc", "nghỉ được rồi", "về đi", "về nhà đi", "giải tán",
                 "hủy hợp đồng", "tạm biệt"):
         return "dismiss"
-    return "follow" if mentions(message, "follow", "come", "with me", "protect me", "defend me", "cover me", "bảo vệ tôi", "bảo vệ ta", "bảo vệ mình", "đi theo", "theo tôi", "theo ta", "theo mình", "theo sát", "lại đây", "qua đây") else ""
+    return "follow" if mentions(message, "follow", "come", "come with me", "stay with me", "go with me", "walk with me", "stay close", "stick with me", "protect me", "defend me", "cover me", "bảo vệ tôi", "bảo vệ ta", "bảo vệ mình", "đi theo", "theo tôi", "theo ta", "theo mình", "theo sát", "lại đây", "qua đây") else ""
 
 
 def ends_companion_contract(message: str) -> bool:
     """Words that can only mean the contract, not a rest or some other thing to cancel."""
     return not is_doubtful(message) and (
+        mentions(message, "you are dismissed", "sa thải", "đuổi việc") or
         _clean(strip_tags(message)) in {"cancel", "huy", "huy di", "cho nghi"}
         or mentions(message, "dismiss", "dismissed", "refund", "end contract", "end the contract", "end our contract",
                     "cancel contract", "cancel the contract", "cancel our contract", "giải tán", "hủy hợp đồng", "huỷ hợp đồng",

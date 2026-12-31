@@ -27,6 +27,7 @@ FORBIDDEN_STAT_PATTERNS = (
 ALL_CAPS_PHRASE_RE = re.compile(r"\b[A-Z]{2,}(?:\s+[A-Z]{2,}){1,}\b")
 
 WORST_CASE_KWARGS = {
+    "note": "x" * 80,  # reminders.NOTE_LEN
     "work": "harvest chest",
     "way": "64 blocks southwest",
     "npc": "",

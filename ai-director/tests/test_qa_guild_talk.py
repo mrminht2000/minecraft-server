@@ -15,7 +15,7 @@ from pathlib import Path
 from typing import Any
 from unittest.mock import AsyncMock, patch
 
-from src.fallback_engine import _UNCLEAR, _UNCLEAR_GOD, _WARES, _match_natural_trade, orders_ware
+from src.fallback_engine import _WARES, _match_natural_trade, orders_ware
 from src.llm_brain import NpcDecision
 from src.world_director import ActiveRoleNpc
 from tests.fakes import FakeBrain, FakeRcon, default_rcon_replies, make_director
@@ -160,9 +160,7 @@ class Village(unittest.IsolatedAsyncioTestCase):
             for v in variants:
                 pattern = re.sub(r"\\\{(\w+)\\\}", ".+", re.escape(v))
                 if re.search(pattern, line):
-                    return f"talk {key}"
-        if any(line == v.replace("{p}", p) for v in (*_UNCLEAR, *_UNCLEAR_GOD)):
-            return "unclear"
+                    return key if key == "unclear" else f"talk {key}"
         for start, label in (
             ("As you wish", "no"), ("As thou wilt", "no"), ("No shame", "no"), ("Yes to what", "yes?"), ("That is not on my shelf", "not sold"),
             ("My tomes", "tomes"), ("Five trials", "trials"), ("Four blades", "fighters"), ("Here is what you should know", "fighters"),
@@ -298,6 +296,23 @@ class TestKnowledge(Village):
                 kind = "rumor" if other in {"garrett", "malrec"} else "knows"
                 self.assertEqual(await self.say(npc, p, f"what do you know about {name}?"), f"talk {kind}", self.lines)
                 self.assertIn(lore.about(other), self.lines[0])
+
+    async def test_merchants_and_the_god_keep_notes_and_a_note_is_never_an_order(self) -> None:
+        for npc in ("barnaby", "cedric", "orin", GOD):
+            name = "Aetherion" if npc == GOD else npc.capitalize()
+            for text in ("remind me in 5 minutes to buy a saddle", f"{name}, remember my farm is south", "nhắc tôi 5 phút nữa mua chuông", "remember to heal me"):
+                p = await self.meet(npc)
+                got = await self.say(npc, p, text)
+                with self.subTest(npc=npc, text=text):
+                    self.assertRegex(self.lines[0], "I remind you|I shall remember this")
+                    self.assertRegex(got, "^“")  # nothing bought, done or offered
+        for npc, text, want in (
+            ("barnaby", "remind me how much is a saddle", "asks saddle"), ("cedric", "forget it", "no"), ("cedric", "Orin, remember my name", "talk heard"),
+            ("orin", "forget the task", "does abandon_quest"), ("orin", "dig a tunnel", "asks hire_dorin"), ("aldric", "build a bridge", "about Bram"),
+            ("barnaby", "how do I beat you?", "struck"), (GOD, "xây xấu quá", "talk insult"), (GOD, "find a village", "does locate_hint"),
+        ):
+            with self.subTest(npc=npc, text=text):
+                self.assertEqual(await self.say(npc, await self.meet(npc), text), want)
 
     async def test_words_for_a_friend_are_no_business_of_the_npc(self) -> None:
         p = await self.meet("barnaby")

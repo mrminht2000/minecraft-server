@@ -114,9 +114,9 @@ class TestBrawl(unittest.IsolatedAsyncioTestCase):
                 roles = [role[n] for n in team]
                 if size >= 2:
                     self.assertGreaterEqual(len({weapon_of(cfgs[n]) for n in team}), min(size, 4), team)
-                    self.assertTrue({"front", "boss"} & set(roles) and {"ranged", "caster"} & set(roles))
-                if size >= 3:
                     self.assertIn("boss", roles)
+                    self.assertGreater(size, roles.count("boss"), "and somebody else")
+                if size >= 3:
                     self.assertIn("healer", roles)
                 if size >= 5:
                     self.assertEqual(set(roles), set(ROLES))

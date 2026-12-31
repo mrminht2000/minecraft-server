@@ -54,10 +54,12 @@ from .fallback_engine import (
     clears_camps,
     has_it_all,
     fallback_decide,
+    may_pay_toll,
     orders_cleansing,
     orders_ware,
     parse_bridge_material,
     unless_ordered,
+    wanted_elsewhere,
     wants_outline,
     who_sells,
 )
@@ -106,13 +108,18 @@ from .quest_ledger import (
 )
 from .worker_chat import (
     WorkerChatContext,
+    asks_again,
     asks_bond,
     asks_companion_status,
+    corrected,
     ends_companion_contract,
+    hiring_topics,
     is_asking,
     is_consent,
     is_declining,
     is_doubtful,
+    is_polite_request,
+    is_question,
     is_refusal,
     asks_trial_status,
     is_trial_order,
@@ -123,6 +130,7 @@ from .worker_chat import (
     parse_companion_renewal_turns,
     parse_companion_tier,
     wants_wand,
+    wished_trade,
     spell_out,
 )
 from .cast_desk import LEAVING_SEC, PRACTICE_PAIR, RACE_LOST_SEC, CastMixin
@@ -131,6 +139,7 @@ from .pvp_ranks import PORTION, RankMixin
 from .trial_desk import TrialDeskMixin, trial_tier, trial_way
 from .brawl_desk import BrawlMixin
 from .spar_desk import SparMixin, yields_spar
+from .reminders import ReminderMixin
 from .worker_config import WorkerConfigCatalog
 from .together_desk import TogetherMixin
 from .villager_desk import VillagerDeskMixin
@@ -399,7 +408,7 @@ ROAD_CHALLENGES = (
 
 class WorldDirector(
     SpawnToggleMixin, TogetherMixin, WorkerDeskMixin, CaveDeskMixin, VillagerDeskMixin, CatalogDeskMixin, FighterDeskMixin, ArrivalDeskMixin, HomeVisitMixin, NextStepsMixin, SparMixin, GuildDeskMixin, RankMixin, MercyMixin, TrialDeskMixin, BrawlMixin,
-    CastMixin,
+    CastMixin, ReminderMixin,
 ):
     def __init__(
         self,
@@ -466,6 +475,7 @@ class WorldDirector(
             "fighter_ranks": self._companion_price_text(), "standing": "the reputation given below",
             "stay": self.settings.special_stay_sec // 60,
             "merchants": ", ".join(nid.capitalize() for nid, c in self.role_cfgs.items() if c.get("dimension", "minecraft:overworld") == "minecraft:overworld"),
+            "odette_cuts": ", then ".join(dict.fromkeys(str(t["fee_pct"]) for t in self.worker_catalog.get_odette_tiers())),
         })
 
         # Track all Carpet Fake Player names (God + Roaming + Custom-Skinned Merchants + Workers)
@@ -523,6 +533,7 @@ class WorldDirector(
         self._init_guild_desk()
         self._init_trial_desk()
         self._init_brawl_desk()
+        self._init_reminders()
         self.post_death_grace_until: dict[str, float] = {}  # player_lower -> unix_ts (15m PvP spawn grace)
         self.afk_death_locks: dict[str, tuple[float, float, float]] = {}  # player_lower -> (x,y,z) frozen until active & moved > 10m
         self.chat_rate_limit: dict[str, float] = {}
@@ -2270,6 +2281,7 @@ class WorldDirector(
 
         if ev.kind == "leave":
             await self._end_ransom_talk(ev.player)
+            await self._note_leave(ev.player)
             await self._remember_worker_progress(ev.player)
             await self._pause_companion_for_player(ev.player)
             self.online_players.discard(ev.player)
@@ -2788,6 +2800,10 @@ class WorldDirector(
         if lower.startswith("!quests drop "):
             target_tok = lower[len("!quests drop "):].strip().lstrip("@")
             await self._handle_quest_drop_command(player, target_tok)
+            return
+
+        # Before every other desk: "remember to extend 1 hour" is a note, no order
+        if await self._note_talk(player, message):
             return
 
         if await self._answer_ransom(player, message) or await self._answer_dare(player, message) or (
@@ -3550,6 +3566,8 @@ class WorldDirector(
                 f"{grudge_tier_label(g_score)}"
                 + (f" | Specific offenses you remember: {g_reasons}" if g_reasons else "")
             )
+        if kept := await self._notes_for_prompt(npc_id, player):
+            lines.append(kept)
         if gossip:
             lines.append(f"Realm Rumors from other NPCs: {gossip}")
         if quests:
@@ -3875,7 +3893,8 @@ class WorldDirector(
                 recent_events=events,
                 live_world=live_world,
                 lore_line=lore_line,
-                heard=self.lore.heard("god_aetherion"),
+                heard=self.lore.heard("god_aetherion", player),
+                unclear=self.lore.unclear("god_aetherion", player),
             ),
             self.god_cfg["fallback_speech"],
         )
@@ -5199,6 +5218,7 @@ class WorldDirector(
                         nemesis_rank=active.nemesis_rank,
                         known_facts=rel.get("known_facts", []),
                         lore_line=lore_line,
+                        unclear=self.lore.unclear(active.npc_id, player),
                     ),
                     cfg["fallback_speech"],
                 ),
@@ -5206,6 +5226,15 @@ class WorldDirector(
         finally:
             bubble_task.cancel()
 
+        # The model may take any chatter for an offer, a challenge or an order: a toll needs an offer, a question starts nothing
+        if decision.tool == "pay_toll" and not may_pay_toll(message):
+            decision.tool = "none"
+            decision.speech = self.lore.talk(active.npc_id, player, "toll", self._pick_variant) or cfg["fallback_speech"]
+        elif decision.tool == "escalate_combat" and is_question(message):
+            decision.tool = "none"
+            decision.speech = lore_line or cfg["fallback_speech"]
+        elif decision.tool in {"companion_follow", "companion_guard"} and is_question(message) and not is_polite_request(message):
+            decision.tool = "none"
         if decision.tool == "companion_dismiss" and self._is_companion_of(active, player) and not self._may_end(active.owner_player, player):
             decision.tool = "none"
             decision.speech = self._msg("only_employer", owner=active.owner_player)
@@ -6322,7 +6351,8 @@ class WorldDirector(
                 special_deal_label=("" if is_traitor else (special_deal["label"] if special_deal else "")),
                 guide_line=guide_line,
                 lore_line="" if is_trial_order(message) else lore_line,
-                heard=self.lore.heard(npc_id),
+                heard=self.lore.heard(npc_id, player),
+                unclear=self.lore.unclear(npc_id, player),
                 low_rep_lines={
                     k: cfg[k]
                     for k in ("low_rep_scorned", "low_rep_hated")
@@ -6789,6 +6819,8 @@ class WorldDirector(
             custom_bps = [x.strip() for x in m_cust.group(1).split(",") if x.strip()]
 
         now_i4 = time.time()
+        rest = corrected(message)  # "no, a cottage" after the price of a tower
+        heard = f"build {rest}" if rest and p_key in self._builder_quotes and not wished_trade(rest) and not is_declining(rest) else message
         inter_line = ""
         inter_info = self._worker_last_interruption.get("bram")
         if inter_info and str(inter_info.get("owner") or "").strip().lower() != p_key:
@@ -6837,7 +6869,7 @@ class WorldDirector(
             elif quoted and is_consent(message):
                 agreed = quoted if time.time() <= quoted["expires_at"] else None  # a late yes gets a fresh price
                 decision = NpcDecision(self._msg("builder_job_start"), "friendly", quoted["tool"], quoted["args"], 0, "")
-            elif (asks_missing(message) and (to_start or job[0])) or (to_start and has_it_all(message)):  # before the start: the same quote, counted afresh
+            elif (asks_missing(message) and (to_start or job[0])) or (to_start and (has_it_all(message) or asks_again(message))):  # before the start: the same quote, counted afresh
                 again = (to_start["tool"], to_start["args"]) if to_start else ("show_missing", {})
                 decision = NpcDecision(self._msg("builder_tally"), "friendly", *again, 0, "")
             elif wants_outline(message) and (to_start or job[0]):
@@ -6861,7 +6893,7 @@ class WorldDirector(
                             history=history,
                             npc_id="bram",
                             player=player,
-                            message=message,
+                            message=heard,
                             live_world=live_world,
                             lore_line=lore_line,
                         ),
@@ -6876,6 +6908,11 @@ class WorldDirector(
         note = ""
         more_lines: list[str] = []
         speech = decision.speech
+        if not agreed and is_question(message) and not is_polite_request(message):  # whatever the model made of it, a question changes nothing
+            if tool in {"resume_job", "pause_job", "cancel_job"}:
+                tool, speech = "check_status", self._msg("builder_ledger")
+            elif tool in {"dismiss_builder", "save_blueprint", "delete_blueprint", "set_marker"} or (tool == "clear_camps" and not clears_camps(message)):
+                tool, speech = "none", lore_line or b_cfg["fallback_speech"]
         job = await self._bram_job()
         # A job whose owner has no contract any more may be cleared away by whoever needs Bram
         payer = self._job_boss(job[0])  # under whose contract it runs
@@ -6911,6 +6948,10 @@ class WorldDirector(
             if refund:
                 note = f"+{refund}E for the part that was not built"
 
+        if tool == "dismiss_builder" and not agreed and not ends_companion_contract(message):
+            if not is_doubtful(message):  # "you can go", "go home", or a model that took a farewell for the end
+                self._ask_builder(p, {"tool": tool, "args": {}, "expires_at": time.time() + 120.0})
+            tool, speech = "none", self._msg("builder_confirm_dismiss") if not is_doubtful(message) else speech
         if tool == "dismiss_builder":
             credit = await self._stop_bram_contract(str(info.get("contract_id") or f"bram-{boss}")) if v2 else 0
             self.active_builders.pop(boss, None)
@@ -7937,7 +7978,8 @@ class WorldDirector(
             return True
         if cid and await self._pay_chest_talk(player, act.owner_player if act else player, cid, message):
             return True
-        if asks_companion_status(message):
+        elsewhere = mentions(message, "giá", "price", "cost", "costs") and ({*hiring_topics(message)} - {"companion"} or wanted_elsewhere(cid, message))
+        if asks_companion_status(message) and not elsewhere:  # "what does a saddle cost?" is not about her pay
             await self.rcon.system_notice(player, await self._companion_status(player, act, meta or {}), "aqua")
             return True
         return bool(meta) and await self._handle_waiting_companion_chat(player, message.lower())
@@ -8723,6 +8765,7 @@ class WorldDirector(
         self._maybe_emit_metrics(now)
         await self._tick_workers(now)
         await self._tick_odette_offers(now)
+        await self._tick_reminders(now)
 
         if not self.online_players:
             self.first_player_seen_at = 0.0
