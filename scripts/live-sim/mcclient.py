@@ -114,6 +114,7 @@ class SimPlayer:
         self.heard: list[tuple[float, str]] = []   # (time, text) of every chat line this player saw
         self.pos, self.rot = (0.0, 0.0, 0.0), (0.0, 0.0)
         self.health, self.deaths, self.unknown = 20.0, 0, []
+        self.shown = {"boss_event": 0, "set_title_text": 0, "set_equipment": 0}     # how often this client was told
         self.ready, self.closed, self.why = threading.Event(), False, ""
         self.lock = threading.Lock()
         self.entities: dict[uuid.UUID, int] = {}   # what this client can see, for attack()
@@ -304,6 +305,8 @@ class SimPlayer:
             text = plain(buf.nbt())
             overlay = buf.take(1)[0]
             self.heard.append((time.time(), ("[bar] " if overlay else "") + text))
+        elif name in self.shown:
+            self.shown[name] += 1
         elif name == "set_action_bar_text":
             self.heard.append((time.time(), "[bar] " + plain(buf.nbt())))
         elif name == "open_screen":

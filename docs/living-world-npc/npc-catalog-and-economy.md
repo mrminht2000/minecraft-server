@@ -20,7 +20,7 @@ Tài liệu này tổng hợp danh mục đầy đủ **36 NPC** (gồm **5 NPC 
 | ID | Tên hiển thị | Tier | Chiều | Phong cách | HP | Thú cưỡi | Trang bị / Kỹ năng đặc trưng | Tỷ lệ rơi trang bị (`FULL`) |
 |---|---|---:|---|---|---:|---|---|---|
 | `garrett` | Garrett the Cutpurse | T1 | Overworld | `rogue` | 22 | — | Stone Sword, 1 Gapple | Stone Sword `14%`, Leather Chest/Boots `10%` |
-| `rowan` | Rowan the Ranger *(Friendly)* | T2 | Overworld | `archer` | 26 | — | Bow + 64 Arrow, tự vệ & cứu player khỏi mob | Bow `10%` *(giết bị trừ nặng Rep)* |
+| `rowan` | Rowan the Ranger *(Friendly)* | T2 | Overworld | `archer` | 26 | — | Bow + 64 Arrow (hết thì tự có thêm), **săn mọi quái trong `28` khối** | Bow `10%` *(giết bị trừ nặng Rep)* |
 | `riven` | Riven Nightstalker | T2 | Overworld | `swordsman` | 28 | — | Iron Sword + Shield | Iron Sword `14%`, Chest/Axe/Shield `10%` |
 | `vexia` | Vexia Duskbow | T3 | Overworld | `archer` | 32 | — | Bow + **Multishot Crossbow** + **Slowness Arrows** | Bow `15%`, Iron Boots/Crossbow `10%` |
 | `morrigan` | Morrigan the Hexblade | T3 | Overworld *(Đêm)* | `hexblade` | 34 | — | Iron Sword + **Splash Weakness** + **Cobweb x2** | Iron Sword `15%`, Iron Leggings `11%` |
@@ -181,12 +181,12 @@ flowchart TD
   - **Anti-Farm Cooldown** (áp cho cả đồ đang mặc và kinh nghiệm): Giết lại cùng NPC trong `20 phút` giảm `50%` tỷ lệ rơi trang bị.
 - **Nemesis System (Rank 1 → 4+)**: Mỗi lần NPC hạ gục player sẽ thăng Rank, nhận danh hiệu + 1 trong 5 điểm yếu (`fire`, `ranged`, `water`, `crit`, `daylight`). Khi player phục thù (`FULL`), luôn rơi vật lý **Nemesis Trophy phát sáng** + `+6 × Rank` Rep + gói Relic khắc tên theo Rank (từ *Rival's Fang* ở Rank 1 đến *Oathbreaker's Edge* / *Totem* / *12% Heavy Core* ở Rank 4+).
 - **Trial và World Event nhiều đối thủ**: đối thủ chết vì lava, quái hay đồng đội vẫn tính là đã hạ, miễn người chơi tự hạ ít nhất `1`. Trial tạm dừng nếu có đối thủ bỏ đi.
-- **Sau khi hạ người chơi**, NPC đi khỏi, trừ khi có người chơi khác đang đánh nó. Rowan bỏ qua cú đánh trúng đầu tiên, đánh trả nếu bị đánh tiếp trong `10s`, và không bao giờ thành Nemesis.
+- **Sau khi hạ người chơi**, NPC đi khỏi, trừ khi có người chơi khác đang đánh nó. Chiêu của từng NPC và cách đối phó: [combat-pvp-and-harness.md](combat-pvp-and-harness.md) mục 2.4c. Rowan bỏ qua cú đánh trúng đầu tiên, đánh trả nếu bị đánh tiếp trong `10s`, và không bao giờ thành Nemesis.
 - **Đồ quý chỉ rơi cho người thắng bằng trang bị xứng tầm** (`EARNED_WITH` trong `loot_and_combat.py`), áp dụng cho mọi NPC PvP, boss, Nemesis và Trial:
 
   | Đồ | Người chơi phải thắng với |
   |---|---|
-  | Netherite (Ingot, Scrap, Template, kiếm, giáp), Heavy Core, Ancient Debris | **NPC bị hạ mặc giáp Netherite** (từ ba món), và người chơi có giáp Diamond trở lên. NPC mặc theo người chơi, nên thường phải tự mặc Netherite. Trial: có ít nhất một đối thủ mặc Netherite |
+  | Netherite (Ingot, Scrap, Template, kiếm, giáp), Heavy Core, Ancient Debris | **NPC bị hạ mặc giáp Netherite** (từ ba món), và người chơi có giáp Diamond trở lên. NPC mặc theo người chơi, nên thường phải tự mặc Netherite. Áo và quần giáp của NPC không hiện ra, nhìn **giày** để biết chất liệu. Trial: có ít nhất một đối thủ mặc Netherite |
   | Enchanted Golden Apple, Totem | giáp Diamond trở lên **và** lực chiến từ `280` |
   | Đồ Diamond, Trident, Mace, Shulker Shell, Heart of the Sea | lực chiến từ `170` |
 
@@ -213,6 +213,12 @@ flowchart TD
     - Thời gian chờ `24 giờ` sau khi thắng và luật "trang bị một lần mỗi ngày" tính chung cho cả ba cách.
   - **Đông người**: khi có thêm một người thật sự đánh nó (từ `4` sát thương), NPC được thêm `100%` máu gốc và đánh đau hơn `30%`; mỗi đồng đội được thuê tham gia thì thêm `50%` máu và `15%` sát thương (tối đa `3` người chơi và `4` đồng đội thêm vào). Áp dụng cho mọi trận PvP, không chỉ Trial, kể cả NPC vào sau như Duskshot. Người đứng xem, AFK, spectator không tính. Không bao giờ bắt buộc đi đông. Phần thưởng và bậc thuộc về người mở.
   - Action bar báo lượt, số đã hạ và thời gian còn lại; mỗi lần đánh tối đa `20 phút`, còn `3 phút` có một lời nhắc. Hỏi lúc nào cũng được: `!trial`, "how long left?", "còn bao lâu nữa?".
+- **Loạn chiến (`brawl_desk.py`)**: nói "start brawl" hay "mở loạn chiến" với Valen, Orin hoặc God, hay gõ `!brawl`, ở chỗ muốn đánh.
+  - Trong `45s`, người chơi khác trong `48` khối nói "join" / "tham gia". Người mở nói "go" để vào ngay, "cancel" để thôi.
+  - Mỗi người chơi và mỗi đồng đội được thuê đứng gần (trừ người được dặn tránh giao tranh) đổi lấy một đối thủ, tối đa `8`. Server đang nặng (trên `30ms` mỗi tick) thì chỉ tới mức thường của `AI_ROAMING_HARD_CAP`.
+  - Đối thủ được chọn theo vai và khác vũ khí nhau: từ `2` người luôn có một boss, từ `3` người có thêm một người bắn xa và một người hồi máu. Mỗi đối thủ mặc và mạnh theo trang bị của người chơi mà nó được chia cho; hai bên đã cân nên không ai mạnh thêm vì đông.
+  - **Thắng**: mỗi người nhận `4 + 2n` Emerald, `n/2` Golden Apple (ít nhất `1`), từ `3` đối thủ thêm `n/2` Diamond (`n`: số đối thủ). Người ngã vẫn có phần, người bỏ đi thì không. Không có Netherite hay Heavy Core. Thưởng `24 giờ` một lần (`AI_TRIAL_COOLDOWN_SEC`), đánh lại bao nhiêu lần cũng được.
+  - Tối đa `15 phút`. Mọi người đều ngã hoặc bỏ đi thì thua. Director khởi động lại thì đối thủ rời đi; phần thưởng đã thắng vẫn được trả đúng một lần (`kv_state: brawls`).
 - **Đấu tập (`!spar <tên> <1-5>`, `!spar` để xem danh sách, `!spar stop`)**: cũng gọi được bằng lời với Valen hoặc NPC PvP đứng cạnh ("spar with me", "đấu tập với Riven mức 2"). Mức `1–5` thay cho Gear Tier của người chơi trong `build_adaptive_loadout`; không dùng tactic đã học, Nemesis, Elo, thú cưỡi hay phép riêng của NPC.
   - Không ai chết: ở đòn chí tử, mod kết thúc trận, trả lại máu, độ no và hiệu ứng lúc đầu trận (trừ thời gian đã trôi), không tốn Totem. Nếu gục vì lava, rơi hay chết đuối thì về chỗ bắt đầu; `5s` sau trận không ai bị thương. Rời chiều không gian, đi quá xa, thoát game, restart hoặc quá `5 phút`: hòa.
   - Chỉ hai bên đánh được nhau; quái, người khác, thú nuôi và companion đứng ngoài. Không đồ, XP, danh vọng, bounty, Nemesis. Nghỉ `60s` giữa hai trận. Mod cũ không có lệnh `spar`: từ chối đấu.

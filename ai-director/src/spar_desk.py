@@ -137,6 +137,8 @@ class SparMixin:
             return self._msg("spar_already")
         if self._trial_of(p):
             return self._msg("ascension_active")
+        if self._brawl_of(p):
+            return self._msg("brawl_in_fight")
         rested, wait = await self.memory.check_cooldown(f"spar:{p.lower()}")
         if not rested:  # before the check: the last blows of that duel still count as a fight for a moment
             return self._msg("spar_cooldown", time=f"{max(1, wait)} seconds")

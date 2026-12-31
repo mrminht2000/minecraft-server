@@ -91,7 +91,7 @@ services:
 
       # --- Modrinth Automatic Mod Management (from Git) ---
       MODRINTH_PROJECTS: "@/extras/server-mods.txt"
-      MODS_SYNC_REV: "jar-bef6d7845f57"
+      MODS_SYNC_REV: "jar-ea3f0ff8e645"
       MODRINTH_DOWNLOAD_DEPENDENCIES: "required"
       # Needed because ScalableLux publishes under Modrinth's `alpha` release channel
       MODRINTH_ALLOWED_VERSION_TYPE: "alpha"
@@ -153,6 +153,7 @@ services:
       MC1_BRAM_OP_FREE: "${MC1_BRAM_OP_FREE:-true}"
       MC1_COMPANION_PVP: "${MC1_COMPANION_PVP:-false}"
       MC1_SIGNATURE_MOVES: "${MC1_SIGNATURE_MOVES:-true}"
+      MC1_NPC_EFFECTS: "${MC1_NPC_EFFECTS:-true}"
       MC1_PVP_BLINK_COOLDOWN_PERCENT: "${MC1_PVP_BLINK_COOLDOWN_PERCENT:-100}"
       MC1_NAV_BLINK_COOLDOWN_SECONDS: "${MC1_NAV_BLINK_COOLDOWN_SECONDS:-5}"
       MC1_COMBAT_BARKS: "${MC1_COMBAT_BARKS:-true}"
@@ -298,6 +299,7 @@ services:
       BRAM_MOVE_ENABLED: "${BRAM_MOVE_ENABLED:-false}"
       MC1_PLAY_TOGETHER: "${MC1_PLAY_TOGETHER:-true}"
       MC1_SIGNATURE_MOVES: "${MC1_SIGNATURE_MOVES:-true}"
+      MC1_NPC_EFFECTS: "${MC1_NPC_EFFECTS:-true}"
       AI_WORKER_MODE: "${AI_WORKER_MODE:-rotate}"
       AI_WORKER_ROTATE_MINUTES: "${AI_WORKER_ROTATE_MINUTES:-30}"
       AI_WORKER_MAX_PER_TYPE: "${AI_WORKER_MAX_PER_TYPE:-2}"

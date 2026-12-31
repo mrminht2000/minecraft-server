@@ -46,6 +46,14 @@ DEATH_PHRASES = (
     " was impaled by ",
     " was fireballed by ",
     " experienced kinetic energy",
+    # What the strong moves of the outlaws and the rest of the game say. The longer line comes before its own beginning.
+    " was struck by lightning", " was smashed by ", " was speared by ", " was frozen to death by ", " was burned to a crisp",
+    " was squashed by ", " was squished too much", " was skewered by a falling stalactite", " was impaled on a stalagmite",
+    " was pummeled by ", " was obliterated by a sonically-charged shriek", " was roasted in dragon's breath",
+    " was stung to death", " was pricked to death", " was poked to death by a sweet berry bush", " walked into a cactus",
+    " walked into fire", " walked into the danger zone due to ", " discovered the floor was lava",
+    " didn't want to live in the same world as ", " left the confines of this world", " fell off ", " fell while climbing",
+    " fell too far", " was doomed to fall", " blew up", " was killed", " died",
 )
 
 

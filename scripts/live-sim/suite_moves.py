@@ -9,11 +9,25 @@ from duel import END, NETHER, Lane, call_npc, enter, prepare, rcon
 from fighter import Eyes, LogTail, dress
 
 # who, his moves, the client's block for it (None: no block is shown)
-CAST = (("ignis", ("LAVA", "SKYFALL")), ("malakor", ("LAVA",)), ("bjorn", ("SNOW",)), ("kaelen", ("FANGS",)), ("morrigan", ("FANGS",)),
-        ("valkyr", ("RIFT",)), ("malrec", ("RIFT", "SKYFALL")), ("vexia", ("VOLLEY",)), ("kiana", ("VOLLEY",)), ("zahir", ("SANDSTORM",)),
-        ("sylas", ("PLAGUE",)), ("corvus", ("STORM", "RIPTIDE", "BOLT")), ("thalassa", ("STORM", "RIPTIDE", "BOLT")), ("talon", ("SKYFALL",)))
+CAST = (("ignis", ("METEOR", "EXCALIBUR", "LAVA", "SKYFALL")), ("malakor", ("AXE_THROW", "LAVA", "METEOR")), ("bjorn", ("AXE_THROW", "SNOW", "THUNDER")),
+        ("kaelen", ("SWORD_WAVE", "FANGS", "EXCALIBUR", "CAVALRY")), ("morrigan", ("HEX", "FANGS", "BEASTS")),
+        ("valkyr", ("SWORD_WAVE", "RIFT", "DEADEYE")), ("malrec", ("RIFT", "EXCALIBUR", "BEASTS", "SKYFALL")),
+        ("vexia", ("VOLLEY", "DEADEYE", "RAPID")), ("kiana", ("RUN_GUN", "VOLLEY", "DEADEYE")), ("duskshot", ("ARROW_RAIN", "DEADEYE", "FAN")),
+        ("zahir", ("SPEAR_DIVE", "SANDSTORM", "SPEAR_RAIN", "CAVALRY")), ("vanguard", ("SPEAR_DIVE", "SWORD_WAVE", "SPEAR_RAIN", "CAVALRY")),
+        ("sylas", ("PLAGUE", "HEX", "BEASTS")), ("acolyte", ("BLESS", "HEX", "BOLT")), ("corvus", ("STORM", "RIPTIDE", "BOLT")),
+        ("thalassa", ("STORM", "TIDE_WAVE", "RUN_GUN", "RIPTIDE", "BOLT")), ("talon", ("SKYFALL", "AXE_THROW")), ("riven", ("SWORD_WAVE",)))
+# under the roof of the Nether nobody leaps for the sky, and nobody dives behind a spear from the saddle
+HORSEMEN = {("ignis", "SKYFALL"), ("zahir", "SPEAR_DIVE"), ("vanguard", "SPEAR_DIVE")}
+BOSSES = {"kaelen", "ignis", "valkyr", "malrec"}
 KINDS = {"spell_storm": "STORM", "spell_bolt": "BOLT", "riptide": "RIPTIDE", "skyfall": "SKYFALL", "spell_lava": "LAVA", "spell_snow": "SNOW",
-         "spell_fangs": "FANGS", "spell_rift": "RIFT", "spell_volley": "VOLLEY", "spell_sand": "SANDSTORM", "spell_plague": "PLAGUE"}
+         "spell_fangs": "FANGS", "spell_rift": "RIFT", "spell_volley": "VOLLEY", "spell_sand": "SANDSTORM", "spell_plague": "PLAGUE",
+         "excalibur": "EXCALIBUR", "sword_wave": "SWORD_WAVE", "axe_throw": "AXE_THROW", "spell_thunder": "THUNDER", "spear_dive": "SPEAR_DIVE",
+         "spear_rain": "SPEAR_RAIN", "cavalry": "CAVALRY", "arrow_rain": "ARROW_RAIN", "deadeye": "DEADEYE", "rapid_fire": "RAPID", "fan_volley": "FAN",
+         "run_gun": "RUN_GUN", "spell_wave": "TIDE_WAVE", "spell_meteor": "METEOR", "spell_beasts": "BEASTS", "spell_hex": "HEX", "spell_bless": "BLESS"}
+# arrows report no name of their own, helpers bite by themselves, a blessing hurts nobody
+# only a shield answers these
+BLOCKED = {"DEADEYE", "SKYFALL", "CAVALRY"}
+SILENT = {"STORM", "VOLLEY", "ARROW_RAIN", "RAPID", "FAN", "RUN_GUN", "BEASTS", "BLESS"}
 
 
 class Stand:
@@ -28,7 +42,9 @@ class Stand:
         me.move = (0.0, 0.0, False, False)
         if not npc:
             return
-        if self.runs:
+        if self.runs == "shield":
+            me.use(offhand=True)
+        elif self.runs:
             got = [ln for ln in self.log.since(self.begun, f"BIG_MOVE {self.bot} ", " WARN") if any(k in ln for k in KINDS)]
             if len(got) > self.seen:
                 self.seen = len(got)
@@ -69,7 +85,7 @@ def scene(sim, rc, eyes, log, lane, name, npc, moves, runs):
     p.sky.clear()
     top = eyes.hp.get(bot, 30)
     floor, far_from = [], 0
-    while time.time() - t0 < 75:
+    while time.time() - t0 < 130:
         time.sleep(0.4)
         hp = eyes.hp.get(bot, 0)
         if hp > top * 0.5:
@@ -82,7 +98,7 @@ def scene(sim, rc, eyes, log, lane, name, npc, moves, runs):
             rc(f"execute in minecraft:{lane.dim} run tp {name} {lane.x + .5} {lane.y} {lane.z + .5}")
             far_from += 1
         landed = [ln.split(f"SIGNATURE {bot} ", 1)[1].split()[0] for ln in log.since(t0, f"SIGNATURE {bot} ")]
-        if all(landed.count(m) >= (3 if len(moves) == 1 else 1) for m in moves):
+        if all(landed.count(m) >= (3 if len(moves) == 1 else 1) for m in moves if (npc, m) not in HORSEMEN):
             break
     time.sleep(5)       # what is still on its way
     for ln in log.since(t0, f"SIGNATURE {bot} "):
@@ -90,8 +106,10 @@ def scene(sim, rc, eyes, log, lane, name, npc, moves, runs):
         out["seen"][m] = out["seen"].get(m, 0) + 1
     for ln in log.since(t0, f"PVP_SKILL {bot} ", f"target={name}"):
         m = ln.split(f"PVP_SKILL {bot} ", 1)[1].split()[0]
-        if m in KINDS.values() or m == "MACE_SMASH":
+        if m in KINDS.values() or m in ("MACE_SMASH", "SKYFALL_DIRECT", "ARROWS", "DEADEYE_BLOCKED", "SHIELD_SPLIT"):
             out["hits"][m] = out["hits"].get(m, 0) + 1
+    out["worn"] = rc(f"data get entity {bot} equipment")
+    out["screen"] = {k: v for k, v in p.shown.items() if v}
     out["highest"] = max(floor, default=0)
     out["heard"] = [m for m in p.heard_since(t0) if f" {bot} " in m and "@" + name in m][:6]
     out["bars"] = sorted({m for m in p.heard_since(t0) if m.startswith("[bar]") and bot in m})[:8]
@@ -128,6 +146,16 @@ def play(sim, rc, eyes, log, lane, name, npc, moves, runs, save):
         found = rc(f"{here}run fill ~-30 ~-1 ~-30 ~30 ~6 ~30 minecraft:air replace minecraft:fire")
         if re.search(r"[1-9]\d* block", found):
             out["problems"].append("fire: " + found)
+        worn = out.pop("worn", "")
+        if "asset_id" in worn or "chestplate" in worn and "equippable" not in worn:
+            out["problems"].append("armour covers the skin: " + worn[:200])
+        if "boots" in worn and "trim" not in worn:
+            out["problems"].append("boots without a trim")
+        if npc in BOSSES and not (out["screen"].get("set_title_text") and out["screen"].get("boss_event")):
+            out["problems"].append(f"no name or bar of the boss on the screen: {out['screen']}")
+        horses = rc(f"{here}if entity @e[type=horse,tag=mc1_tempmount,distance=..60]")
+        if "Count" in horses:
+            out["problems"].append("the called horse stays: " + horses)
         chest = rc(f"data get entity {bot} equipment.chest")
         if "elytra" in chest:
             out["problems"].append("still wears the Elytra")
@@ -135,6 +163,8 @@ def play(sim, rc, eyes, log, lane, name, npc, moves, runs, save):
         rc(f"humanai detach {bot}")
         rc(f"player {bot} kill")
         time.sleep(3.5)
+        if "Count" in rc(f"{here}if entity @e[tag=mc1_beast,distance=..60]"):
+            out["problems"].append("helpers left")
         for kind in ("evoker_fangs", "arrow", "lightning_bolt"):
             if "Count" in rc(f"{here}if entity @e[type={kind},distance=..60,tag=mc1_move]"):
                 out["problems"].append(kind + " left")
@@ -152,7 +182,7 @@ def run(sim):
     prepare(sim)
     eyes, log = Eyes(sim), LogTail(sim.log_path)
     eyes.start(), log.start()
-    rows, lock, todo, number = [], threading.Lock(), [(n, m, r) for r in (False, True) for n, m in CAST], iter(range(1, 99))
+    rows, lock, todo, number = [], threading.Lock(), [(n, m, r) for r in (False, True) for n, m in CAST] + [(n, m, "shield") for n, m in CAST if n in ("vexia", "duskshot", "bjorn", "talon", "kaelen")], iter(range(1, 99))
 
     def save(row):
         with lock:
@@ -188,25 +218,32 @@ def run(sim):
         th.start()
         time.sleep(0.8)
     for th in threads:
-        th.join(600)
-    hits = {False: 0, True: 0}
-    done = {False: 0, True: 0}
-    for row in sorted(rows, key=lambda r: (r.get("npc", ""), r.get("runs", False))):
+        th.join(1100)
+    hits = {False: 0, True: 0, "shield": 0}
+    done = {False: 0, True: 0, "shield": 0}
+    for row in sorted(rows, key=lambda r: (r.get("npc", ""), str(r.get("runs")))):
         moves = dict(CAST)[row["npc"]] if row.get("npc") else ()
-        # under the roof of the Nether nobody leaps for the sky
-        ok = not row.get("problems") and not row.get("errors") and all(row["seen"].get(m) for m in moves if (row["npc"], m) != ("ignis", "SKYFALL"))
-        if {"LAVA", "SNOW"} & set(moves):
+        # which move comes is up to him and to where the player stands: of three and more one may be missing
+        missing = [m for m in moves if (row["npc"], m) not in HORSEMEN and not row["seen"].get(m)]
+        ok = not row.get("problems") and not row.get("errors") and len(missing) <= (len(moves) > 2)
+        if {"LAVA", "SNOW"} & set(row.get("seen", {})):
             ok = ok and row.get("ghosts", 0) > 10
-        sim.check(f"{row.get('npc')} {'runs' if row.get('runs') else 'stands'}", ok, row)
-        n = sum(v for k, v in row.get("seen", {}).items() if k != "STORM")
+        sim.check(f"{row.get('npc')} {'shields' if row.get('runs') == 'shield' else 'runs' if row.get('runs') else 'stands'}", ok, row)
+        n = sum(v for k, v in row.get("seen", {}).items() if k not in SILENT | BLOCKED)
         done[row["runs"]] += n
-        hits[row["runs"]] += min(n, sum(row.get("hits", {}).values()))
+        hits[row["runs"]] += min(n, sum(v for k, v in row.get("hits", {}).items() if k not in BLOCKED | {"ARROWS", "MACE_SMASH", "SKYFALL_DIRECT"}))
+    seen = {(r["npc"], m) for r in rows for m in r.get("seen", {})}
+    never = [(n, m) for n, moves in CAST for m in moves if (n, m) not in seen | HORSEMEN]
+    sim.check("every move was seen", not never, never)
     sim.check("shouted", all(r.get("heard") for r in rows), [r.get("npc") for r in rows if not r.get("heard")])
     for npc, moves in CAST:
-        got = [r for r in rows if r.get("npc") == npc and not r.get("runs")]
+        got = [r for r in rows if r.get("npc") == npc and r.get("runs") is False]
         for m in moves:
-            if m != "STORM":
+            if m not in SILENT:
                 sim.check(f"{npc} {m} hurts who stands still", None, [r.get("hits") for r in got])
+    held = [r for r in rows if r.get("runs") == "shield"]
+    sim.check("a shield stops the sure shot", sum(r["hits"].get("DEADEYE_BLOCKED", 0) for r in held) >= 2 > sum(r["hits"].get("DEADEYE", 0) for r in held), [(r["npc"], r["hits"]) for r in held])
+    sim.check("a thrown axe splits it", sum(r["hits"].get("SHIELD_SPLIT", 0) for r in held) >= 1, None)
     sim.check("who runs is hit less", done[True] > 5 and hits[True] / max(1, done[True]) <= 0.45 * hits[False] / max(1, done[False]) + 0.12,
               {"stands": f"{hits[False]}/{done[False]}", "runs": f"{hits[True]}/{done[True]}"})
     storm = [r for r in rows if "STORM" in r.get("seen", {})]

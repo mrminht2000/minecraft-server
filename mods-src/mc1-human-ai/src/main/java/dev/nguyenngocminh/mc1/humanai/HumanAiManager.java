@@ -24,7 +24,6 @@ import net.minecraft.world.entity.ai.attributes.AttributeInstance;
 import net.minecraft.world.entity.ai.attributes.Attributes;
 import net.minecraft.world.entity.TamableAnimal;
 import net.minecraft.world.entity.monster.Creeper;
-import net.minecraft.world.entity.monster.Monster;
 import net.minecraft.world.entity.npc.villager.Villager;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
@@ -263,6 +262,7 @@ public final class HumanAiManager {
 
     private final List<TrackedTempBlock> tempBlocks = new CopyOnWriteArrayList<>();
     private final SignatureMoves signatures = new SignatureMoves(this);
+    private final NpcPresence presence = new NpcPresence(this);
     private final List<PendingPlacement> pendingPlacements = new CopyOnWriteArrayList<>();
     private final Map<Entity, UUID> npcTridents = new java.util.HashMap<>(); // thrown and still in the world, by their owner
     private final VillagerMoveManager villagerMoves = new VillagerMoveManager(this);
@@ -637,6 +637,8 @@ public final class HumanAiManager {
         races.stop("");
         campManager.teardownAll();
         revertAllTempBlocks();
+        navigator.tickDoorClosures(server, Long.MAX_VALUE);
+        signatures.stop();
         idleLife.onServerStopping(server);
         NpcNavigator.cleanupTempMounts(server, false);
         workerManager.onServerStopping(server);
@@ -1582,6 +1584,9 @@ public final class HumanAiManager {
         bot.setXRot(pitch);
     }
 
+    /** As far as a Skeleton shoots, and a little more. */
+    private static final double WARD_REACH = 24.0;
+
     private void tickMerchants(MinecraftServer server) {
         if (merchantBindings.isEmpty() || (serverTick % 10L) != 0L) {
             return;
@@ -1611,21 +1616,22 @@ public final class HumanAiManager {
             UUID threatId = merchantMobThreats.get(key);
             if (threatId != null) {
                 Entity te = level.getEntity(threatId);
-                if (te instanceof LivingEntity le && le.isAlive() && !le.isRemoved() && bot.distanceTo(le) <= 8.5) {
+                if (te instanceof LivingEntity le && le.isAlive() && !le.isRemoved() && bot.distanceTo(le) <= (le instanceof net.minecraft.world.entity.monster.Enemy ? WARD_REACH : 8.5)
+                        && bot.hasLineOfSight(le) && (le instanceof net.minecraft.world.entity.monster.Enemy || !(le instanceof net.minecraft.world.entity.Mob pet) || pet.getTarget() == bot)) { // a dog that let go is left alone
                     mobThreat = le;
                 } else {
                     merchantMobThreats.remove(key);
                 }
             }
             if (mobThreat == null) {
-                List<Monster> nearMobs = level.getEntitiesOfClass(
-                        Monster.class,
-                        bot.getBoundingBox().inflate(6.0),
+                List<net.minecraft.world.entity.Mob> nearMobs = level.getEntitiesOfClass(
+                        net.minecraft.world.entity.Mob.class,
+                        bot.getBoundingBox().inflate(WARD_REACH),
                         m -> m.isAlive() && !m.isRemoved() && !m.entityTags().contains(GUARD_TAG)
-                                && HumanAiController.isRealThreat(m) && bot.hasLineOfSight(m)
+                                && HumanAiController.isRealThreat(m) && (m.getTarget() == bot || bot.distanceTo(m) <= 6.0) && bot.hasLineOfSight(m)
                 );
                 double bestMobDist = Double.MAX_VALUE;
-                for (Monster m : nearMobs) {
+                for (net.minecraft.world.entity.Mob m : nearMobs) {
                     double d = bot.distanceTo(m);
                     if (d < bestMobDist) {
                         bestMobDist = d;
@@ -1644,7 +1650,13 @@ public final class HumanAiManager {
                 // D11: use a non-entity damage source. A fake player is a Player, so playerAttack(bot) would count as a
                 // player kill (XP + killed_by_player loot such as blaze rods). generic() keeps vanilla non-player drops.
                 mobThreat.hurtServer(level, level.damageSources().generic(), wardDmg);
-                mobThreat.push((dx / norm) * 1.15, 0.42, (dz / norm) * 1.15);
+                if (norm <= 8.5) {
+                    mobThreat.push((dx / norm) * 1.15, 0.42, (dz / norm) * 1.15);
+                } else { // an archer far off: a bolt of light goes over to him
+                    MoveFx.line(level, bot.getEyePosition().add(0, -0.3, 0), mobThreat.getBoundingBox().getCenter(), 0.4, ParticleTypes.END_ROD);
+                    level.playSound(null, bot.getX(), bot.getY(), bot.getZ(), net.minecraft.sounds.SoundEvents.ILLUSIONER_CAST_SPELL,
+                            net.minecraft.sounds.SoundSource.PLAYERS, 0.8f, 1.5f);
+                }
                 level.sendParticles(ParticleTypes.SWEEP_ATTACK, mobThreat.getX(), mobThreat.getY() + 1.0, mobThreat.getZ(), 1, 0, 0, 0, 0);
                 level.sendParticles(ParticleTypes.ENCHANT, bot.getX(), bot.getY() + 1.2, bot.getZ(), 8, 0.4, 0.4, 0.4, 0.1);
                 if (!mobThreat.isAlive()) {
@@ -2222,6 +2234,58 @@ public final class HumanAiManager {
         return false;
     }
 
+    /** Those of his squad who fight beside him within this range. */
+    List<ServerPlayer> squadMates(ServerPlayer self, HumanAiState st, double range) {
+        String squad = st.policy.squadId;
+        List<ServerPlayer> out = new ArrayList<>();
+        if (squad == null || squad.isBlank() || squad.equalsIgnoreCase("none")) return out;
+        for (ServerPlayer p : self.level().players()) {
+            HumanAiState other = p == self || !p.isAlive() || p.distanceTo(self) > range ? null : getState(p.getScoreboardName());
+            if (other != null && squad.equals(other.policy.squadId) && other.stance == HumanAiState.Stance.HOSTILE
+                    && !other.surrendered && other.walkingAwayTicks == 0) out.add(p);
+        }
+        return out;
+    }
+
+    /** One of his squad is in the middle of a strong move: two at once could not be told apart, nor answered. */
+    boolean isMateBusy(ServerPlayer bot, HumanAiState st) {
+        return squadMates(bot, st, 40.0).stream().map(p -> getState(p.getScoreboardName()))
+                .anyMatch(o -> o.bigMove.isWindingUp() || o.held != null || o.flight != SignatureMoves.Flight.NO);
+    }
+
+    /** His move holds the foe in place: the others strike now. */
+    void strikeNow(ServerPlayer bot) {
+        HumanAiState st = getState(bot.getScoreboardName());
+        if (st == null) return;
+        for (ServerPlayer mate : squadMates(bot, st, 30.0)) {
+            HumanAiState other = getState(mate.getScoreboardName());
+            other.signaturePause = Math.min(other.signaturePause, SignaturePolicy.FOLLOW_UP_TICKS);
+        }
+    }
+
+    /** Where he belongs in the formation of a group around this foe; null alone, with one mate, or in a pair, which takes turns. */
+    Vec3 squadPlace(ServerPlayer bot, HumanAiState st, ServerPlayer foe) {
+        if (st.policy.squadId == null || st.policy.squadId.startsWith(SquadPolicy.PAIR)) return null;
+        List<ServerPlayer> all = squadMates(bot, st, 40.0);
+        if (all.size() < 2) return null;
+        all.add(bot);
+        List<ServerPlayer> front = new ArrayList<>(), back = new ArrayList<>();
+        for (ServerPlayer p : all) (backs(getState(p.getScoreboardName())) ? back : front).add(p);
+        if (front.isEmpty()) return null;
+        // The strongest leads: his side is where the others count from
+        front.sort(java.util.Comparator.comparingDouble((ServerPlayer p) -> -p.getMaxHealth()).thenComparing(ServerPlayer::getScoreboardName));
+        back.sort(java.util.Comparator.comparing(ServerPlayer::getScoreboardName));
+        ServerPlayer lead = front.get(0);
+        double first = Math.atan2(lead.getZ() - foe.getZ(), lead.getX() - foe.getX());
+        boolean behind = back.contains(bot);
+        float best = 0.0f; // only another one at close range can take his place
+        for (ServerPlayer p : front) if (p != bot) best = Math.max(best, p.getHealth() / p.getMaxHealth());
+        boolean hurt = !behind && SquadPolicy.fallsBack(bot.getHealth() / bot.getMaxHealth(), best);
+        double side = behind ? SquadPolicy.sideBehind(back.indexOf(bot), first) : hurt ? first : SquadPolicy.side(front.indexOf(bot), front.size(), first);
+        double far = behind ? SquadPolicy.BACK_FAR : hurt ? 8.0 : SquadPolicy.FRONT_FAR;
+        return new Vec3(foe.getX() + Math.cos(side) * far, foe.getY(), foe.getZ() + Math.sin(side) * far);
+    }
+
     /** True: the other one of his pair is at close range now. */
     boolean waitsForMate(ServerPlayer bot, HumanAiState st, long tick) {
         ServerPlayer mate = pairMate(bot, st);
@@ -2303,7 +2367,7 @@ public final class HumanAiManager {
     private void walkOff(HumanAiState st, String from, String reason) {
         st.blowTicks = 0;
         st.windedTicks = 0;
-        st.maceLeapTicks = 0;
+        st.held = null;
         st.walkingAwayTicks = HpCombatPolicy.WALK_AWAY_TICKS;
         st.walkAwayStartTick = serverTick + 1L;
         st.walkAwayTargetName = from == null ? "" : from;
@@ -2677,6 +2741,8 @@ public final class HumanAiManager {
                 tickPlayerActivities(server);
                 spawnControl.tick(server);
             }
+            signatures.tick(server); // what the players still see of the last fight goes away
+            presence.tick(server);
             return;
         }
         processPendingPlacements(server);
@@ -2703,7 +2769,8 @@ public final class HumanAiManager {
         tickWorkers("kestrel", () -> kestrelManager.tick(server, serverTick));
         tickBubbles(server);
         tickTempBlocks();
-        signatures.tick();
+        signatures.tick(server);
+        presence.tick(server);
         campManager.tick();
         navigator.tickDoorClosures(server, serverTick);
         tickMerchantWalk(server);
@@ -3779,6 +3846,11 @@ public final class HumanAiManager {
             entity.discard();
             return false;
         }
+        if (entity.entityTags().contains(SignatureMoves.BEAST)) { // back into the smoke it came from: no loot, no experience
+            ((ServerLevel) entity.level()).sendParticles(ParticleTypes.POOF, entity.getX(), entity.getY() + 0.5, entity.getZ(), 12, 0.3, 0.3, 0.3, 0.03);
+            entity.discard();
+            return false;
+        }
         if (!(entity instanceof ServerPlayer dying)) {
             return true;
         }
@@ -4041,6 +4113,7 @@ public final class HumanAiManager {
     private void faceOneMore(HumanAiState st, ServerPlayer bot, String who, ServerPlayer hears, double health, double damage) {
         AttributeInstance most = bot.getAttribute(Attributes.MAX_HEALTH), blow = bot.getAttribute(Attributes.ATTACK_DAMAGE);
         if (!bot.isAlive() || most == null || blow == null) return;
+        if (st.policy.squadId != null && st.policy.squadId.startsWith(SquadPolicy.BRAWL)) return; // the sides are even already
         if (st.soloHealth <= 0.0) {
             st.soloHealth = most.getBaseValue();
             if (hears != null) SignatureMoves.shout(bot, hears, "You bring company? Then I hold nothing back!");
@@ -4088,6 +4161,7 @@ public final class HumanAiManager {
 
     /** Monsters that a boss calls never turn on him or his allies (to them he is a player): they hunt the one he fights. */
     public LivingEntity minionTarget(net.minecraft.world.entity.Mob mob, LivingEntity target) {
+        if (target != null && mob.entityTags().contains(SignatureMoves.BEAST)) return signatures.preyOf(mob);
         if (!(target instanceof ServerPlayer npc) || !mob.entityTags().contains("mc1_minion")) return target;
         HumanAiState st = getState(npc.getScoreboardName());
         if (st == null || st.isCompanion) return target;

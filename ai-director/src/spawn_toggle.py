@@ -235,6 +235,7 @@ class SpawnToggleMixin:
         self.active_roaming.clear()
         self.active_roles.clear()
         await self._park_trials()
+        await self._park_brawls()
         self.active_world_event = None
         self._active_skirmish_pairs.clear()
         self._pending_hire_offers.clear()

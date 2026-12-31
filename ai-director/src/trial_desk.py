@@ -55,7 +55,7 @@ TRIAL_SHARE: dict[int, dict[str, float]] = {
     1: {"kaelen": 0.88},
     2: {"vanguard": 0.50, "duskshot": 0.71},
     3: {"vanguard": 0.52, "duskshot": 0.75, "acolyte": 0.40},
-    4: {"ignis": 0.56, "valkyr": 0.62},
+    4: {"ignis": 0.56, "valkyr": 0.53},
     5: {"vanguard": 0.36, "acolyte": 0.36, "malrec": 0.75},
 }
 
@@ -202,7 +202,7 @@ class TrialDeskMixin:
         if tr:
             return self._trial_text(tr, "ascension_progress")
         save = self._waiting_trial(player)
-        return self._trial_waits_text(save) if save else ""
+        return self._brawl_status(player) or (self._trial_waits_text(save) if save else "")
 
     def _trial_waits_text(self: Any, save: dict[str, Any]) -> str:
         plan = trial_plan(int(save["tier"]), save["way"])
@@ -271,6 +271,9 @@ class TrialDeskMixin:
             return
         if self._spar_of(p):
             await refuse("spar_already")
+            return
+        if self._brawl_of(p):
+            await refuse("brawl_in_fight")
             return
         pos = await self.get_player_pos(p) or await self.get_player_pos(p)
         if not pos:  # the server's answer got lost twice: better a word than silence
@@ -346,7 +349,7 @@ class TrialDeskMixin:
             return
         await self.rcon.command(f"execute at {p} run playsound minecraft:event.raid.horn master @a[distance=..48] ~ ~ ~ 0.9 0.9")
 
-    async def _reward_rests(self: Any, player: str, tier: int) -> str:
+    async def _reward_rests(self: Any, player: str, tier: int | str) -> str:
         """How long this trial pays the player nothing, "" when it pays. It can be fought as often as he likes."""
         ready, wait = await self.memory.check_cooldown(f"trial:{player.lower()}:{tier}")
         hours, minutes = divmod(wait // 60 + 1, 60)
@@ -468,6 +471,12 @@ class TrialDeskMixin:
         paid, so a crash in between costs a piece of gear instead of giving it twice."""
         if not active.trial_id:
             return verdicts
+        if active.trial_id.startswith("brawl_"):  # each for himself: some may still have their prize ahead of them
+            rest = {p for p, _, _ in verdicts if await self._reward_rests(p, "brawl")}
+            active.paid_today.update(p.lower() for p in rest)
+            verdicts = [v for v in verdicts if v[0] not in rest] or [(verdicts[0][0], "none", 0.0)]
+            if verdicts[0][1] == "none":
+                return verdicts
         tr = self.active_trials.get(active.trial_id)
         if tr and await self._reward_rests(tr.player, tr.tier):  # nobody earns anything from a trial that rests
             active.paid_today.update(player.lower() for player, _, _ in verdicts)
@@ -563,6 +572,7 @@ class TrialDeskMixin:
         await self._hold_ground(tr, 0)
 
     async def _trial_player_fell(self: Any, player: str) -> None:
+        await self._brawler_out(player, left=False)
         tr = self._trial_of(player)
         if tr:
             await self._pause_trial(tr.trial_id, self._msg("ascension_failed", player=tr.player))

@@ -585,7 +585,7 @@ public final class NpcNavigator {
         return path;
     }
 
-    /** Opens doors, fence gates, and trapdoors ahead of the bot and queues auto-close after 20 ticks. */
+    /** Opens doors, fence gates, and trapdoors ahead of the bot and queues them to be closed behind it. */
     public boolean openAndTrackDoors(ServerLevel level, ServerPlayer bot, float yawDeg, long serverTick) {
         double rad = Math.toRadians(yawDeg);
         double fx = -Math.sin(rad);
@@ -888,7 +888,7 @@ public final class NpcNavigator {
         return true;
     }
 
-    /** Closes doors / fence gates / trapdoors previously opened by NPCs so livestock cannot escape. */
+    /** Closes what an NPC opened as soon as nobody stands in it: no monster comes in, no animal gets out. Long.MAX_VALUE: all of it now. */
     public void tickDoorClosures(MinecraftServer server, long serverTick) {
         if (server == null) return;
         List<H0NavigatorPolicy.DoorKey> due = doorCloses.drainDue(serverTick);
@@ -905,6 +905,11 @@ public final class NpcNavigator {
             BlockPos pos = new BlockPos(dk.x(), dk.y(), dk.z());
             if (!level.isLoaded(pos)) continue;
             BlockState bs = level.getBlockState(pos);
+            if (serverTick != Long.MAX_VALUE && !level.getEntitiesOfClass(net.minecraft.world.entity.LivingEntity.class,
+                    new net.minecraft.world.phys.AABB(pos).inflate(0.05), net.minecraft.world.entity.LivingEntity::isAlive).isEmpty()) {
+                doorCloses.postpone(dk, serverTick);
+                continue;
+            }
             if (bs.getBlock() instanceof DoorBlock && bs.hasProperty(DoorBlock.OPEN) && bs.getValue(DoorBlock.OPEN)) {
                 level.setBlock(pos, bs.setValue(DoorBlock.OPEN, false), 10);
             } else if (bs.getBlock() instanceof FenceGateBlock && bs.hasProperty(FenceGateBlock.OPEN) && bs.getValue(FenceGateBlock.OPEN)) {

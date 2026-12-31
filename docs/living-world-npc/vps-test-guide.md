@@ -169,6 +169,9 @@ Thử cả khi LLM bật và tắt. Đếm Emerald và đồ trước, sau mỗi
 7. Để Riven giết bạn rồi quay lại nhặt đồ: hắn đi khỏi, không giết tiếp.
 8. Trial II, một đối thủ chết vì lava, tự hạ người còn lại: vẫn có thưởng. Bỏ chạy khỏi một đối thủ: thử thách đóng, không thưởng.
 9. Elara và Finn đánh quái trong 10 phút cạnh Enderman, Zombified Piglin, lava và vách núi: không khơi mào với hai loài đó, không tự rơi. Lọ thuốc của Elara là chồng 6 và 4 lọ, ném từng lọ.
+10. Gọi Kaelen: thấy skin, không thấy áo giáp; giày có trim; tên hiện giữa màn hình và có thanh máu, chết thì thanh máu mất. Kiếm khổng lồ của chiêu Excalibur chĩa mũi lên trên rồi ngả theo vạch sáng.
+11. Dắt một NPC qua cửa gỗ: cửa đóng ngay sau lưng. Cho nó đứng cạnh cửa: cửa không tự mở.
+12. Xương bắn Valen từ xa: Valen bắn trả. Thả vài con Zombie quanh Rowan: Rowan tự tìm tới bắn.
 
 **Thợ thuê**
 1. Dorin đang đào: "stop", "dừng", "đừng đào nữa" thì nghỉ; "continue" thì làm tiếp; "you're fired" phải hỏi lại.
