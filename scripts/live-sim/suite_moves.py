@@ -223,13 +223,18 @@ def run(sim):
     done = {False: 0, True: 0, "shield": 0}
     for row in sorted(rows, key=lambda r: (r.get("npc", ""), str(r.get("runs")))):
         moves = dict(CAST)[row["npc"]] if row.get("npc") else ()
-        ok = not row.get("problems") and not row.get("errors") and all(row["seen"].get(m) for m in moves if (row["npc"], m) not in HORSEMEN)
-        if {"LAVA", "SNOW"} & set(moves):
+        # which move comes is up to him and to where the player stands: of three and more one may be missing
+        missing = [m for m in moves if (row["npc"], m) not in HORSEMEN and not row["seen"].get(m)]
+        ok = not row.get("problems") and not row.get("errors") and len(missing) <= (len(moves) > 2)
+        if {"LAVA", "SNOW"} & set(row.get("seen", {})):
             ok = ok and row.get("ghosts", 0) > 10
         sim.check(f"{row.get('npc')} {'shields' if row.get('runs') == 'shield' else 'runs' if row.get('runs') else 'stands'}", ok, row)
         n = sum(v for k, v in row.get("seen", {}).items() if k not in SILENT | BLOCKED)
         done[row["runs"]] += n
         hits[row["runs"]] += min(n, sum(v for k, v in row.get("hits", {}).items() if k not in BLOCKED | {"ARROWS", "MACE_SMASH", "SKYFALL_DIRECT"}))
+    seen = {(r["npc"], m) for r in rows for m in r.get("seen", {})}
+    never = [(n, m) for n, moves in CAST for m in moves if (n, m) not in seen | HORSEMEN]
+    sim.check("every move was seen", not never, never)
     sim.check("shouted", all(r.get("heard") for r in rows), [r.get("npc") for r in rows if not r.get("heard")])
     for npc, moves in CAST:
         got = [r for r in rows if r.get("npc") == npc and r.get("runs") is False]
