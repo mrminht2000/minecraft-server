@@ -18,7 +18,7 @@ _ABOUT_ME: tuple[tuple[str, re.Pattern[str]], ...] = tuple((k, re.compile(p)) fo
     ("greet", r"^(?:hi|hello|hey|good (?:morning|evening|afternoon)|morning|evening)(?: there)?(?: \w+)? (?:nice|lovely|good|beautiful) (?:morning|day|evening|night|weather)\b"),
     ("how", r"\bhow (?:exactly )?(?:do|does|is) (?:\w+ ){1,4}work\b|\bhow exactly\b|\btell me more\b|\bin (?:more )?detail\b|\bexplain\b|\bmore about (?:you|your|yourself)\b"
             r"|\b(?:hoat dong|van hanh) (?:\w+ )?(?:sao|the nao|nhu the nao|ra sao)\b|\bchi tiet\b|\bnoi (?:ro|them)\b|\bcu the\b"),
-    ("passage", r"\b(?:let me (?:pass|go|through)|(?:don t|dont|do not|no) (?:want (?:to|any) )?(?:fight|trouble)|in peace|spare me|toll|tribute|immunity|leave me alone|pay you|what do you want|how (?:do|can) i (?:pass|get (?:past|through|by))|have no (?:iron|gold|money|coins?)|^(?:\d+ )?(?:iron|gold)(?: ingots?)?$|pay (?:you )?later)\b"
+    ("passage", r"\b(?:let me (?:pass|go|through)|(?:don t|dont|do not|no) (?:want (?:to|any) )?(?:fight|trouble)|in peace|spare me|toll|tribute|immunity|leave me alone|pay you|what do you want|how (?:do|can) i (?:pass|get (?:past|through|by))|have no (?:iron|gold|money|coins?)|how about \d+ (?:iron|gold)|(?:i m|i am) broke|passing (?:by|through)|out of my way|^(?:\d+ )?(?:iron|gold)(?: ingots?)?$|pay (?:you )?later)\b"
                 r"|\b(?:khong (?:muon )?danh|cho (?:toi |ta |minh )?qua|de (?:toi|ta) di|tha cho|tranh duong|dinh chien|lo phi)\b"
                 rf"|\b{_YOU_VI} muon gi\b|\bkhong co (?:sat|vang|tien)\b|\b(?:sao|the nao) (?:\w+ )?di qua\b"),
     ("struck", r"\bif (?:you die|you (?:get|are) (?:killed|slain|hurt)|i (?:hit|kill|beat|strike|attack|slay) you)\b|\bwhen you die\b|\bwhat do you drop\b|\byou drop\b"
@@ -32,7 +32,7 @@ _ABOUT_ME: tuple[tuple[str, re.Pattern[str]], ...] = tuple((k, re.compile(p)) fo
             rf"|\b{_YOU_VI} (?:(?:co the|biet|dang|xay|nau|giup) )*(?:lam|giup|xay|nau|ban) (?:duoc |cho toi |cai )*(?:(?:nhung )?(?:gi|viec gi)|nghe gi)\b"
             r"|\bgiup (?:duoc )?gi\b|\blam (?:duoc )?(?:nhung )?gi(?: (?:vay|the|cho toi))?$|\blam nghe gi\b|\bgioi thieu\b|\bdung (?:\w+ )?(?:the nao|nhu the nao|lam sao)\b"),
     ("past", r"\byour (?:past|story|childhood)\b|\bhow did you (?:become|get here|end up|start)\b|\bwhere (?:are|do) you (?:from|come from)\b|\bbefore this\b|\bwhere (?:did you (?:learn|grow)|do you live|is your home)\b|\bsinh ra o\b"
-             r"|\bhow long have you\b|\bwhy did you become\b|\bhow old are you\b|\bhave you (?:ever|seen|been)\b|\bwhat happened to you\b"
+             r"|\bhow long have you\b|\bwhy did you become\b|\bwho (?:made|created|trained|taught|raised) you\b|\bhow old are you\b|\bhave you (?:ever|seen|been)\b|\bwhat happened to you\b"
              rf"|\bqua khu\b|\btu dau (?:toi|den)\b|\blau chua\b|\bbao nhieu tuoi\b|\bsong bao lau\b|\bxay ra voi {_YOU_VI}\b|\btung (?:\w+ )+chua\b|\b{_YOU_VI} que o\b"),
     ("family", r"\b(?:married|wife|husband|girlfriend|boyfriend|(?:any|your) (?:friends?|family|kids|children|brothers?|sisters?))\b|\b(?:nguoi yeu|vo con|co vo|co chong|gia dinh|ban be)\b"),
     ("comfort", r"\bi (?:am|m|feel) (?:so |very |really )?(?:sad|bored|lonely|tired|down|scared)\b|\bmy (?:dog|cat|horse|wolf|pet|friend) (?:just )?died\b|\bmet qua$|^met (?:qua|ghe)\b|\b(?:toi|minh|tui|em|ta) (?:dang )?(?:buon|chan|met|so|co don)\b|\bchan (?:qua|ghe|the)\b|\bbuon qua\b"),
@@ -44,12 +44,12 @@ _ABOUT_ME: tuple[tuple[str, re.Pattern[str]], ...] = tuple((k, re.compile(p)) fo
     ("weather", r"\b(?:weather|rain|raining|rainy|sunny|snow|snowing|storm|cold today|hot today)\b|\btroi (?:\w+ )*(?:mua|nang|dep|nong|lanh|toi)\b|\bmua (?:roi|to|qua|hoai)\b|\bthoi tiet\b|\btroi (?:\w+ )*(?:the nao|ra sao|sao)\b|\b(?:nong|lanh) (?:qua|ghe|nhi|the)\b|\b(?:moon|starry|sunset|sunrise|trang (?:\w+ )*(?:dep|sang|tron))\b"),
     ("insult", r"\b(?:stupid|useless|idiot|ugly|dumb|trash|noob|loser|coward|hate you|worthless|you suck|you smell|crazy|madman|thief|liar)\b|\b(?:ngu|do ngu|do dien|khung|vo dung|luoi|xau (?:qua|the|vai|hoac)|do te|dang ghet|hen nhat)\b"),
     ("praise", r"\b(?:amazing|awesome|beautiful|handsome|good job|well done|great work|great job|nice (?!to|if|morning|day|evening|weather)\w+|respect you|impressive|i like you|love you|you are (?:great|cool|strong|the best))\b"
-               r"|\b(?:gioi (?:qua|that|the|ghe)|hay lam|gon qua|thom qua|dep (?:qua|the)|xinh|dep trai|dep gai|tuyet voi|lam tot lam|lam tot qua|qua gioi|ngau qua)\b|\byou (?:are|re) (?:so |really |very )?(?:cute|pretty|nice|kind|funny|smart|brave)\b"),
+               r"|\b(?:gioi (?:qua|that|the|ghe)|hay lam|gon qua|thom qua|dep (?:qua|the)|xinh|dep trai|dep gai|tuyet voi|lam tot lam|lam tot qua|qua gioi|ngau qua)\b|\b(?:nhanh|gioi|kheo|dep|hay) (?:qua|ghe|that|vay)\b|\byou (?:are|re) (?:so |really |very )?(?:cute|pretty|nice|kind|funny|smart|brave)\b"),
     ("opinion", rf"\b(?:do you (?:like|love|enjoy|fear|prefer)|are you afraid|your favou?rite|what do you (?:like|think|love|fear))\b|\b{_YOU_VI} (?:co )?(?:thich|so|giau)\b"),
     ("bye", r"\b(?:bye|goodbye|farewell|see (?:you|ya|u)|good night|gotta go|go away|get lost)\b|\btam biet\b|\bhen gap lai\b|\bdi day\b|\bngu ngon\b"),
     ("greet", r"^(?:(?:oh|hey|well) )?(?:hi|hello|hey|yo|hail|ahoy|greetings|howdy|sup|good (?:morning|evening|day|afternoon)|well met)\b|^(?:xin |kinh )?chao\b|^(?:alo|e)\b$|^(?:good )?morning\b"),
     # Nothing that wants an answer, or a yes to no question at all: he hears it and waits
-    ("ack", r"^(?:(?:ok(?:ay)?|oke|okie|yes|yeah|yep|no|nope|nah|sure|right|alright|all right|fine|cool|good|great|nice|wow|oh|ah|hm+|haha\w*|hehe\w*|hihi\w*|lol|lmao|kk|i see|got it|"
+    ("ack", r"^(?:(?:ok(?:ay)?|oke|okie|yes|yeah|yep|no|nope|nah|sure|right|alright|all right|fine|cool|good|great|nice|wow|oh|ah|hm+|haha\w*|hehe\w*|hihi\w*|lol|lmao|kk|i see|got it|(?:maybe |not )?(?:later|today|now)|maybe|perhaps|lat nua|de sau|"
             r"never ?mind|forget it|be careful|take care|careful|u|uh|um|vang|da|khong|thoi|khoi|duoc|dong y|the a|vay a|a|o|the|vay|roi|hay|tot|hieu roi|biet roi|can than|cu the|luon|di|nhe|nha|then|it)(?: |$))+$"),
 ))
 # "the villagers are so dumb", "the roof is ugly": not said about him
@@ -108,7 +108,7 @@ class Lore:
             return ""
         asks = is_question_like(text) or bool(_TELLS.search(_clean(text)))
         for topic, words in _OWN_TOPICS.items():
-            if topic in me and (topic in {"follow", "heal", "hire", "buys"} or asks) and mentions(text, *words):
+            if topic in me and (topic in _TOLD_ANYWAY or asks) and mentions(text, *words):
                 return self._say(me[topic], **live)
         # Trial chambers are a place in the world, no Ascension Trial
         told = re.sub(r"(?i)\btrial chambers?\b|\bphòng thử thách\b", " ", text)
@@ -187,6 +187,8 @@ class Lore:
         ])
 
 
+# Answered also when it is a wish and no question: "follow me", "fix my roof"
+_TOLD_ANYWAY = frozenset({"follow", "heal", "hire", "buys", "crops", "repair"})
 # Questions only some NPCs have an answer to (their own key in lore.yaml)
 _OWN_TOPICS: dict[str, tuple[str, ...]] = {
     # What a hireling can be asked in detail; the narrow ones first
@@ -198,7 +200,7 @@ _OWN_TOPICS: dict[str, tuple[str, ...]] = {
     "share": ("lower fee", "less fee", "fee so high", "lower cut", "too much", "giảm phí", "ăn chặn"),
     "money": ("my money", "my emeralds", "the emeralds", "the money", "tiền của tôi", "tiền đâu", "tiền bán"),
     "saving": ("save a blueprint", "save a design", "save my", "save the", "save a", "save this", "lưu bản vẽ", "lưu mẫu", "lưu công trình"),
-    "payment": ("pay you", "do i pay", "trả công", "trả tiền"),
+    "payment": ("pay you", "do i pay", "can i pay", "your wage", "your pay", "trả công", "trả tiền"),
     "bridges": ("bridge from", "bridges from", "bridges of", "bridges out of", "kinds of bridge", "bridge materials", "cầu bằng"),
     "designs": ("can you build", "could you build", "what can you build", "what designs", "xây được"),
     "feeding": ("feed", "feeding", "pen", "breed", "thú ăn", "cho ăn", "nuôi thú", "chuồng"),
@@ -206,7 +208,7 @@ _OWN_TOPICS: dict[str, tuple[str, ...]] = {
     "cave_hit": ("hit a cave", "into a cave", "find a cave", "gặp hang"),
     "caving": ("caving", "cave trip", "đi hang", "xuống hang"),
     "fortune": ("fortune", "gia tài"),
-    "speed": ("how fast", "how quick", "nhanh cỡ nào", "nhanh không", "tốc độ"),
+    "speed": ("how fast", "how quick", "faster", "nhanh hơn", "nhanh cỡ nào", "nhanh không", "tốc độ"),
     "size": ("how wide", "how big", "how high", "how tall", "how long can", "what size", "rộng bao nhiêu", "rộng cỡ nào", "cao bao nhiêu", "kích thước"),
     "limits": ("how big", "how large", "how many chests", "how many fields", "how wide", "maximum", "limit", "tối đa", "bao nhiêu rương", "mấy rương", "mấy ruộng", "bao nhiêu ruộng", "rộng bao nhiêu"),
     "far": ("far away", "other base", "another base", "far chest", "carry stuff", "nhà khác", "căn cứ khác", "ở xa"),
@@ -217,11 +219,12 @@ _OWN_TOPICS: dict[str, tuple[str, ...]] = {
     "hunt": ("hunt", "săn"),
     "hire": ("hire you", "thuê bạn", "thuê anh", "thuê ông", "work for me", "join me", "đi làm cho"),
     "outlaws": ("outlaw", "outlaws", "bandit", "bandits", "brigands", "strongest", "cướp"),
+    "repair": ("fix", "repair", "mend", "sửa"),
     "price": ("how much", "price", "cost", "giá", "bao nhiêu tiền", "tốn"),
-    "heal": ("heal", "healing", "i'm hurt", "i am hurt", "im hurt", "i'm dying", "i need a potion", "hồi máu", "chữa", "cứu", "bị thương"),
-    "crops": ("can you grow", "do you grow", "what crops", "which crops", "what can you grow", "what do you grow", "cây gì", "trồng gì", "trồng được"),
+    "heal": ("heal", "healing", "i'm hurt", "i am hurt", "im hurt", "i'm dying", "i need a potion", "give me a potion", "hearts left", "low health", "low hp", "sắp chết", "hồi máu", "chữa", "cứu", "bị thương"),
+    "crops": ("can you grow", "do you grow", "plant", "sow", "trồng", "what crops", "which crops", "what can you grow", "what do you grow", "cây gì", "trồng gì", "trồng được"),
     "ores": ("ore", "ores", "quặng"),
-    "seed": ("seed", "seeds", "hạt giống"),
+    "seed": ("seed", "seeds", "no seeds", "hạt giống"),
     "lava": ("lava", "dung nham"),
     "output": ("where do you put", "where does the", "where is the harvest", "where are my", "nông sản đâu", "đồ đào được", "để ở đâu", "bỏ ở đâu", "cất ở đâu"),
     "torch": ("torch", "torches", "đuốc"),
@@ -256,7 +259,7 @@ def is_question_like(text: str) -> bool:
 
 
 _STATEMENT = re.compile(
-    r"^(?:(?:so|well|and|but|yesterday|today|last night|hom qua|hom nay) )*(?:i|we|he|she|they|it|my|our|his|her|their|the|a|an|this|that|some|people|toi|minh|tao|tui|ban toi|nha toi|de toi|\w+s) (?:\w+ )+\w+"
+    r"^(?:(?:so|well|and|but|yesterday|today|last night|hom qua|hom nay) )*(?:i|we|he|she|they|it|my|our|his|her|their|the|a|an|this|that|some|people|toi|minh|tao|tui|ban toi|nha toi|de toi|(?:anh|em|chi|con)(?= (?:dang|vua|da|sap)\b)|\w+s) (?:\w+ )+\w+"
 )
 _WANTS = re.compile(r"\b(?:want|need|wish|would like|d like|help|please|lost|let s|muon|can|giup|cho|hay|mat)\b")
 

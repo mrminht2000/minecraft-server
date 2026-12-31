@@ -95,6 +95,10 @@ WORKER_ROWS: tuple[Row, ...] = (
     ("bram", "I want to build it myself", "hammer waits", ""), ("bram", "đừng xây gì cả", "hammer waits", ""), ("bram", "clear weather today", "", ""), ("bram", "raise my rank", "Guild holds you", ""), ("bram", "let's move on", "", ""),
     ("bram", "nice house!", "P01", ""), ("bram", "xây xấu quá", "no job", ""), ("bram", "tới đâu rồi?", "no job", ""), ("bram", "goodbye", "P01", ""), ("bram", "go home", "end our contract", ""), ("bram", "you're fired", "end our contract", ""),
     ("bram", "you can go || no", "hammer waits", ""), ("bram", "you can go || yes", "", "worker stop"), ("bram", "dig me a tunnel", "@dorin", ""), ("bram", "harvest my crops", "@tomas", ""), ("bram", "sort my chest", "@mira", ""),
+    # --- said in other words
+    ("mira", "ban lam dc gi", "sort your storehouse", ""), ("mira", "xếp xong chưa em", "500 stacks", ""), ("mira", "if I give you emeralds will you work faster?", "paid me over time", ""), ("mira", "how can I pay you", "pay chest", ""), ("mira", "this one is for food", "now holds", "mira label"),
+    ("tomas", "bác nông dân ơi, lúa sao rồi", "500 crops", ""), ("tomas", "how much wheat did you harvest?", "500 crops", ""), ("tomas", "trong khoai tay di", "Sow it once", ""), ("odette", "don't you dare sell my diamonds", "never let me", "revoke"), ("odette", "ban ca rot di", "carrot", "allow"),
+    ("dorin", "I want to go home", "", ""), ("dorin", "ông đào nhanh ghê", "P01", ""), ("dorin", "dig 20 || make it 40 || ok", "digging", "addsegment .* 40"), ("kestrel", "I need a mushroom island", "mushroom.*Say 'yes'", ""), ("bram", "fix my roof", "beyond me", ""),
     ("bram", "what do you know about Mira?", "sorts storehouses", ""), ("bram", "who is Bjorn?", "Jarl", ""), ("bram", "is a bell useful?", "64 blocks", ""), ("bram", "yes", "when you need me", ""),
 )
 FIGHTER_ROWS: tuple[Row, ...] = (
@@ -108,6 +112,7 @@ FIGHTER_ROWS: tuple[Row, ...] = (
     ("finn", "avoid fights", "keep out", "tactic Finn evade"), ("finn", "what do you think of Kiana?", "jungle huntress", ""), ("finn", "kể về Garrick đi", "warhorse", ""), ("finn", "tell me a joke", ".", ""), ("finn", "goodbye", "P01", ""),
     ("elara", "hồi máu cho tôi", "by myself", ""), ("elara", "how does your healing work?", "by myself", ""), ("elara", "what can you do?", "your healer", ""), ("elara", "what do you know about Lyra?", "brewing", ""), ("elara", "how many potions do you have?", "Potions left", ""),
     ("elara", "thank you Elara", "P01", ""), ("elara", "sort my chests", "@mira", ""), ("elara", "em mạnh lên kiểu gì?", "level 5", ""), ("elara", "where are you from?", "infirmary", ""), ("elara", "ok", "when you need me", ""),
+    ("sera", "lets go", "", "companion Sera P01 follow"), ("sera", "don't move", "", "companion Sera P01 guard"), ("sera", "can you hold this for me", "", ""), ("sera", "why are you not attacking?", "in sight", ""), ("elara", "i have 2 hearts left", "by myself", ""),
     ("garrick", "who are you?", "your lancer", ""), ("garrick", "ngựa của ông tên gì", "Destrier", ""), ("garrick", "can I ride your horse?", "one knight", ""), ("garrick", "charge!", "in sight", ""), ("garrick", "joust with me", "", ""),
     ("garrick", "what do you know about Elara?", "Elara heals", ""), ("garrick", "tell me about Vanguard", "trial squad", ""), ("garrick", "guard here", "", "guard"), ("garrick", "is it dangerous here?", "Outlaws prowl", ""), ("garrick", "I was in a trial yesterday", "Ascension", ""),
     ("rowan", "can I hire you?", "not for hire", ""), ("rowan", "follow me", "my own trail", ""), ("rowan", "có cướp quanh đây không?", "Riven and Vexia", ""), ("rowan", "how do I fight Malrec?", "run outward", ""), ("rowan", "Ignis đánh thế nào?", "bright lines", ""),
@@ -117,6 +122,7 @@ OUTLAW_ROWS: tuple[Row, ...] = (
     ("garrett", "what do you want?", "3 iron ingots", ""), ("garrett", "how do I pass?", "3 iron ingots", ""), ("garrett", "3 iron?", "3 iron ingots", ""), ("garrett", "take it easy", "", ""), ("garrett", "here you go again with that talk", "", ""),
     ("garrett", "trả tiền rồi mà", "", ""), ("garrett", "I have no iron", "ten paces", ""), ("garrett", "I'll tell my friend", "", ""), ("garrett", "xin đừng đánh tôi", "", ""), ("garrett", "what are your moves?", "No strong moves", ""), ("garrett", "build me a house", "", ""),
     ("garrett", "remember I will pay you 3 iron tomorrow", "remember this", ""), ("garrett", "tell me about Sera", "sword and shield", ""), ("garrett", "here, take the iron", "smart choice", "clear P01 minecraft:iron_ingot 3"), ("garrett", "I won't pay", "", "stance Garrett hostile"),
+    ("garrett", "im just passing by", "3 iron ingots", ""), ("garrett", "I'll give you 3 iron", "smart choice", "clear P01 minecraft:iron_ingot 3"), ("kaelen", "maybe later", "need of me", ""), ("kaelen", "đánh thì đánh", "", "stance Kaelen hostile"), ("garrett", "you want iron? here", "", ""),
     ("garrett", "did they die?", "", ""), ("garrett", "how do you know my friends?", "", ""),
     ("malakor", "I found gold yesterday", "", ""), ("malakor", "do you like gold?", "", ""), ("malakor", "gold?", "4 gold ingots", ""), ("malakor", "how do I beat you?", "never block", ""), ("malakor", "here is 4 gold", "smart choice", "clear P01 minecraft:gold_ingot 4"),
     ("kaelen", "who are you?", "once knight", ""), ("kaelen", "chiêu của ông là gì?", "two bright lines", ""), ("kaelen", "I am ready to go home", "", ""), ("kaelen", "I accept your apology", "", ""), ("kaelen", "my friend, how are you?", "", ""), ("kaelen", "do you accept surrender?", "", ""),
@@ -129,6 +135,13 @@ OUTLAW_ROWS: tuple[Row, ...] = (
     ("zahir", "nice camel", "P01|eye|honest|Flattery", ""), ("zahir", "what are your moves?", "sandstorm", ""), ("kiana", "what are your moves?", "close in", ""), ("pip", "what can you do?", "I am Pip", ""), ("pip", "how do I beat you?", "pause for breath", ""),
     ("rosalind", "how does the duel work?", "steel for steel", ""), ("rosalind", "what are your moves?", "flying edge", ""), ("talon", "how do I dodge your leap?", "step aside", ""), ("brute", "what do you know about Doc?", "field surgeon", ""), ("brute", "what are your moves?", "stop Doc first", ""),
     ("doc", "who is Brute?", "axeman", ""), ("doc", "what are your moves?", "during it", ""), ("vanguard", "what are your moves?", "spear dash", ""), ("duskshot", "what are your moves?", "between two", ""), ("acolyte", "what are your moves?", "during the prayer", ""),
+)
+
+
+# Said to every outlaw: talk, begging, insults and trigger words in passing. None of it pays, fights or sends anybody away.
+TO_EVERY_OUTLAW = (
+    "hi", "chào", "ông là ai", "please don't kill me", "xin đừng giết tôi", "I found gold yesterday", "I accept your apology", "I was in a trial and a brawl yesterday", "my friend is coming to join me", "tell me a joke",
+    "bạn xấu quá", "are you ready for winter?", "how do I beat you?", "chiêu của bạn là gì", "what do you know about Rowan?", "ăn cơm chưa?", "stop it", "did they die?", "can you build me a house?", "take care", "is the chest full?", "tôi không muốn đánh",
 )
 
 
@@ -245,6 +258,18 @@ class TestTable(CrewCase):
     async def test_outlaws(self) -> None:
         await self.check(OUTLAW_ROWS)
 
+    async def test_every_outlaw_keeps_his_head(self) -> None:
+        for npc in (n for n, me in self.d.lore.npcs.items() if "moves" in me):
+            await self.fresh(npc)
+            for line in TO_EVERY_OUTLAW:
+                with self.subTest(npc=npc, line=line):
+                    said, done = await self.say(f"@{npc} {line}")
+                    self.assertTrue(said)
+                    self.assertEqual(done, [])
+                    self.assertEqual(self.d.active_roaming[npc].stance, "warning")
+                    if line in {"how do I beat you?", "chiêu của bạn là gì"}:
+                        self.assertIn(self.d.lore.moves(npc)[:60], said)
+
     async def test_a_model_that_calls_the_worst_tool_does_no_harm(self) -> None:
         worst = {**{w: ("order", {"say": s}) for w, s in (("mira", "yes"), ("tomas", "you're fired"), ("odette", "sell everything"), ("dorin", "dig north 60 blocks 2x3"), ("kestrel", "scout a village"))},
                  "bram": ("dismiss_builder", {}), **{f: ("companion_dismiss", {}) for f in FIGHTERS}, "rowan": ("escalate_combat", {})}
@@ -260,6 +285,10 @@ class TestTable(CrewCase):
                         self.assertIn("p01", self.d.active_builders)
                     elif npc in FIGHTERS:
                         self.assertIn(npc, self.d.active_roaming)
+
+    async def test_what_a_model_rightly_took_for_an_offer_is_paid(self) -> None:
+        self.brain.decision = NpcDecision("Pleasure.", "friendly", "pay_toll", {}, 0, "")
+        self.assertRegex("\n".join((await self.talk("garrett", "fine, you win, take your iron and leave me be"))[1]), "clear P01 minecraft:iron_ingot 3")
 
     async def test_every_one_of_them_explains_himself_and_knows_the_others(self) -> None:
         lore = self.d.lore

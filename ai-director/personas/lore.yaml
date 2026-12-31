@@ -211,6 +211,8 @@ npcs:
     far: "I walk to any chest in the Overworld, however far. Look at the far chest and tell me 'this chest is for wood', and I carry goods there."
     full: "Then I stop and tell you. Make room, or look at another chest and give it the same label."
     output: "Everything from the shared chest goes to the chest whose label fits. Say 'list my places' and I name them."
+    payment: "I take my wage from the pay chest you chose, piece by piece as I work. Put Emeralds in and I go on."
+    speed: "The more you have paid me over time, the faster and cheaper I work. Ask 'how close are we?' and I tell you how far we are."
   isolde:
     voice: neat
     does: "sorts storehouses when Mira is busy"
@@ -222,6 +224,8 @@ npcs:
     far: "I walk to any chest in the Overworld, however far. Look at the far chest and tell me 'this chest is for wood', and I carry goods there."
     full: "Then I stop and tell you. Make room, or look at another chest and give it the same label."
     output: "Everything from the shared chest goes to the chest whose label fits. Say 'list my places' and I name them."
+    payment: "I take my wage from the pay chest you chose, piece by piece as I work. Put Emeralds in and I go on."
+    speed: "The more you have paid me over time, the faster and cheaper I work. Ask 'how close are we?' and I tell you how far we are."
   tomas:
     voice: warm
     does: "tends fields and herds"
@@ -235,6 +239,8 @@ npcs:
     limits: "Up to 8 fields. How wide each may be grows with our friendship, from 64 to 256 blocks a side. Ask 'how close are we?'."
     output: "The harvest goes into the harvest chest you chose. Say 'list my places' and I name it."
     how: "Mark two corners of a field with the wand and say 'add this field'. I reap what is ripe, sow it again, and carry it all to the harvest chest. My wage comes from the pay chest."
+    payment: "I take my wage from the pay chest you chose, piece by piece as I work. Put Emeralds in and I go on."
+    speed: "The more you have paid me over time, the faster and cheaper I work. Ask 'how close are we?' and I tell you how far we are."
   alder:
     voice: warm
     does: "tends fields when Tomas is busy"
@@ -248,6 +254,8 @@ npcs:
     limits: "Up to 8 fields. How wide each may be grows with our friendship, from 64 to 256 blocks a side. Ask 'how close are we?'."
     output: "The harvest goes into the harvest chest you chose. Say 'list my places' and I name it."
     how: "Mark two corners of a field with the wand and say 'add this field'. I reap what is ripe, sow it again, and carry it all to the harvest chest. My wage comes from the pay chest."
+    payment: "I take my wage from the pay chest you chose, piece by piece as I work. Put Emeralds in and I go on."
+    speed: "The more you have paid me over time, the faster and cheaper I work. Ask 'how close are we?' and I tell you how far we are."
   dorin:
     voice: gruff
     does: "digs tunnels and stairs, and goes caving with his employer"
@@ -266,6 +274,7 @@ npcs:
     cave_hit: "Then I lay a walk with rails across it and dig on. Water and lava I wall off with cobblestone."
     caving: "I come along: {cave} Emeralds for 20 minutes, torches and all ore included. The rarest I mark, and dig when you say 'dig it'. Say 'come caving with me'."
     how: "Stand where it shall begin and say 'dig north 100 blocks' or 'dig stairs down to y 11'. I name the price, you say 'yes', and what I dig goes into the output chest."
+    payment: "From the pay chest you chose, block by block as I dig. Put Emeralds in and I go on."
   brokk:
     voice: gruff
     does: "digs tunnels when Dorin is busy"
@@ -284,6 +293,7 @@ npcs:
     cave_hit: "Then I lay a walk with rails across it and dig on. Water and lava I wall off with cobblestone."
     caving: "I come along: {cave} Emeralds for 20 minutes, torches and all ore included. The rarest I mark, and dig when you say 'dig it'. Say 'come caving with me'."
     how: "Stand where it shall begin and say 'dig north 100 blocks' or 'dig stairs down to y 11'. I name the price, you say 'yes', and what I dig goes into the output chest."
+    payment: "From the pay chest you chose, block by block as I dig. Put Emeralds in and I go on."
   kestrel:
     voice: neat
     does: "scouts far places, draws maps and leads the way"
@@ -296,12 +306,14 @@ npcs:
     hint: "A hint is right within about 150 blocks: the way and the distance, no exact spot. For that take a map, or let me lead you."
     treasure: "A map with a red cross on the nearest buried treasure. Bring me an empty map, pay, and dig where it says. Say 'treasure map' and I name the price."
     duration: "I tell you when I set out. After that ask my 'status', and I say how far I am."
+    payment: "For each trip, from your own pack, and only after your 'yes'. Ask 'how much' for the prices."
   wren:
     voice: neat
     does: "scouts far places when Kestrel is away"
     job: "I find far places, as Kestrel does: name one and I scout it, mark it on a map, or lead you there. You pay per trip."
     past: "I was lost for a year as a child. I have known every way home since."
     how: "Name a place. A hint tells the way and the distance, a map marks it, or I walk ahead and you follow. I name the price, and set out only on your 'yes'."
+    payment: "For each trip, from your own pack, and only after your 'yes'. Ask 'how much' for the prices."
   odette:
     voice: neat
     does: "sells her employer's goods to villagers for a share"
@@ -338,6 +350,7 @@ npcs:
     bridges: "Of any wood or stone you name: 'build a bridge of oak', or of cobblestone, sandstone or deepslate."
     designs: "A cottage, a watchtower, a storage barn, walls and bridges, and every design you save or have in the folio. Say 'show me your blueprints'."
     how: "Say 'build a cottage' where it shall stand. I show its edges, the price and what is missing. Put that in a chest near the corner, say 'yes', and I build."
+    repair: "Mending what stands is beyond me, friend: I build whole designs and bridges, and level ground. Say 'show me your blueprints'."
   rurik:
     voice: warm
     does: "builds when Bram is busy"
@@ -348,6 +361,7 @@ npcs:
     bridges: "Of any wood or stone you name: 'build a bridge of oak', or of cobblestone, sandstone or deepslate."
     designs: "A cottage, a watchtower, a storage barn, walls and bridges, and every design you save or have in the folio. Say 'show me your blueprints'."
     how: "Say 'build a cottage' where it shall stand. I show its edges, the price and what is missing. Put that in a chest near the corner, say 'yes', and I build."
+    repair: "Mending what stands is beyond me, friend: I build whole designs and bridges, and level ground. Say 'show me your blueprints'."
 
   barnaby:
     voice: rogue
@@ -451,7 +465,7 @@ realm:
     triggers: ["thua thì sao", "if i lose", "what if i fail", "nếu thua", "lỡ thua"]
     fact: "Lose a trial and it waits ten minutes at the wave you reached. Fetch your goods, then say 'start trial'."
   danger:
-    triggers: ["dangerous", "danger", "is it safe", "nguy hiểm", "có an toàn", "an toàn không"]
+    triggers: ["dangerous", "danger", "is it safe", "nguy hiểm", "có an toàn", "an toàn không", "survive the night", "survive at night", "sống sót"]
     fact: "Outlaws prowl by day and by night. Hang a Bell at home, keep ten paces from one who only threatens, and fight only what you can beat."
   brawl:
     triggers: ["brawl", "brawls", "loạn chiến", "hỗn chiến"]

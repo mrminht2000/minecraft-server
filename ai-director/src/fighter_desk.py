@@ -74,7 +74,7 @@ def parse_tactic(message: str) -> str:
     return next((k for k, words in _TACTIC_WORDS if words.search(plain)), "")
 
 
-_ATTACK = re.compile(r"^(?:(?:please|now|go|hey|quick|come on|can you|could you|di|hay|mau) )*(?:attack|kill|shoot|slay|charge|strike|giet|ban|danh|tan cong|xong len)\b(?! (?:me|him self)\b)")
+_ATTACK = re.compile(r"^(?:(?:please|now|go|hey|quick|come on|can you|could you|di|hay|mau) )*(?:attack|kill|shoot|slay|charge|strike|get (?=him|her|them|it)|giet|ban|danh|tan cong|xong len)\b(?! (?:me|him self)\b)")
 
 
 def asks_tactic(message: str) -> bool:
@@ -83,7 +83,7 @@ def asks_tactic(message: str) -> bool:
     text = strip_tags(message)
     plain = _clean(text)
     return not parse_tactic(message) and (
-        bool(_TACTIC_NOUN.search(plain)) or complains(text)
+        bool(_TACTIC_NOUN.search(plain)) or complains(text) or bool(re.search(r"\bwhy\b.*\b(?:attack|fight)\w*\b", plain))
         or (bool(_ATTACK.search(plain)) and not is_doubtful(text) and (not re.search(r"\bban\b", plain) or mentions(text, "bắn") or text.isascii() and "ban con" in plain))
     )
 

@@ -169,6 +169,7 @@ _KESTREL_PLACES: tuple[tuple[tuple[str, ...], str], ...] = (
     (("snowy village", "village snowy", "làng tuyết"), "minecraft:village_snowy"),
     (("taiga village", "village taiga", "làng taiga"), "minecraft:village_taiga"),
     (("village", "làng"), "minecraft:village_plains"),
+    (("temple", "temples", "pyramids", "đền"), "minecraft:desert_pyramid"),
     (("desert temple", "desert pyramid", "pyramid", "đền sa mạc", "kim tự tháp"), "minecraft:desert_pyramid"),
     (("jungle temple", "jungle pyramid", "đền rừng", "đền rừng rậm"), "minecraft:jungle_pyramid"),
     (("cherry", "cherry grove", "anh đào"), "biome:minecraft:cherry_grove"),
@@ -970,6 +971,8 @@ class WorkerDeskMixin:
             return line
         if contract and (asked := chest_question(text, _TRADE_CHEST.get(wtype, ""))) and (line := await self._chest_answer(p, wtype, asked)):
             return line  # before anything else: "where is your harvest chest?" is no progress report
+        if wtype == "mira":
+            text = re.sub(r"(?i)^(this|that) (?:one|box|barrel) is for\b", r"\1 chest is for", text)
         intent = detect_worker_chat_intent(text)
         # Only words that order nothing can be about him, about the realm or about somebody else's trade
         orders_nothing = intent in _INFO_INTENTS or (is_question(text) and (intent in CHANGING_INTENTS or not is_polite_request(text)))
@@ -2482,13 +2485,13 @@ class WorkerDeskMixin:
             return "chat"
         if corrected(text) and len(corrected(text).split()) <= 3:  # "no, a desert"
             return "scout_hint"
-        if mentions(text, "take me", "bring me", "walk me", "dẫn tôi", "dẫn ta", "dẫn mình", "dẫn đến", "đưa tôi", "đưa ta", "đưa mình"):
+        if mentions(text, "take me", "bring me", "walk me", "show me the way", "chỉ đường", "dẫn tôi", "dẫn ta", "dẫn mình", "dẫn đến", "đưa tôi", "đưa ta", "đưa mình"):
             return "guide_escort"
         if mentions(text, "map to", "map of", "draw", "bản đồ tới", "bản đồ đến"):
             return "explorer_map"
         if re.match(r"(?:i|we) (?:have |just )?(?:found|saw|live|lived|was|were)\b|(?:toi|minh) (?:vua |da )?(?:tim thay|thay|song|o)\b", _clean(text)):
             return "chat"
-        return "scout_hint" if mentions(text, "is there", "near here", "nearby", "gần đây", "find", "locate", "where", "nearest", "closest", "look for", "tìm", "ở đâu", "gần nhất") else "chat"
+        return "scout_hint" if mentions(text, "any", "around", "i need", "i want", "want to see", "looking for", "tôi cần", "tôi muốn", "có", "is there", "near here", "nearby", "gần đây", "find", "locate", "where", "nearest", "closest", "look for", "tìm", "ở đâu", "gần nhất") else "chat"
 
     async def _ensure_kestrel(self, p: str) -> None:
         await self._bring_worker(p, {"type": "kestrel"})

@@ -49,7 +49,7 @@ _INTENT_RULES: tuple[tuple[str, tuple[str, ...]], ...] = (
     ("reroll_quest", ("reroll task", "reroll quest", "change quest", "new task instead", "doi viec khac", "doi nhiem vu", "doi viec")),
     ("turn_in_quest", ("turn in", "hand in", "deliver task", "deliver quest", "complete task", "complete quest", "nop nhiem vu", "tra nhiem vu", "nop hang", "giao hang", "hoan thanh nhiem vu")),
     ("daily_quest", ("task today", "quest today", "daily task", "daily quest", "hom nay co viec", "co viec gi khong", "nhiem vu hom nay", "a task", "any task", "any work", "errand", "co nhiem vu", "nhiem vu gi")),
-    ("broker_status", ("sold today", "how much sold", "ban bao nhieu", "ban duoc gi", "daily cap", "hom nay ban bao nhieu", "ban duoc bao nhieu", "tran hom nay")),
+    ("broker_status", ("sold today", "selling best", "sells best", "ban chay", "how much sold", "ban bao nhieu", "ban duoc gi", "daily cap", "hom nay ban bao nhieu", "ban duoc bao nhieu", "tran hom nay")),
     ("allow_sell", ("sell", "cho phep ban")),
     ("stop", ("quit", "dismiss", "leave my service", "you can leave", "you may leave", "fire you", "you re fired", "you are fired",
               "cancel the contract", "cancel our contract", "cancel contract", "end the contract", "end our contract", "end contract",
@@ -383,6 +383,8 @@ def wished_trade(message: str) -> str:
     for who, words in _WISHES:
         if m := words.search(plain):
             last = m[0].split()[-1]
+            if last == "ban" and _strip_vi(text) == text and not parse_sell_order(text).items:
+                continue  # "ban lam duoc gi": "bạn", not "bán"
             if _strip_vi(text) == text or last not in _WISH_ACCENTS or mentions(text, _WISH_ACCENTS[last]):
                 return who
     return ""
@@ -407,10 +409,10 @@ _AGAIN = re.compile(r"\b(?:how much|how long|cost|price|what was that|(?:say|tel
 def asks_again(message: str) -> bool:
     """ "how much then?", "nói lại đi": about the price or plan just named, so that is said again."""
     plain = _clean(strip_tags(message))
-    return len(plain.split()) <= 6 and not re.search(r"\d", plain) and bool(_AGAIN.search(plain))
+    return len(plain.split()) <= 6 and not re.search(r"\d|\byou (?:cost|charge|take)\b", plain) and bool(_AGAIN.search(plain))
 
 
-_CORRECTS = re.compile(r"^(?:(?:no|nope|wait|sorry|oops|actually|không|khong|nhầm|nham|nhầm rồi|à|ấy|ý (?:tôi|mình|em|anh) là|i mean(?:t)?|not that|wrong)(?:[\s,.!]+|$))+", re.IGNORECASE)
+_CORRECTS = re.compile(r"^(?:(?:no|nope|wait|sorry|oops|actually|không|khong|nhầm|nham|nhầm rồi|à|ấy|ý (?:tôi|mình|em|anh) là|i mean(?:t)?|not that|wrong|make it|make that|change (?:it|that) to|đổi thành|doi thanh|đổi sang|doi sang)(?:[\s,.!]+|$))+", re.IGNORECASE)
 
 
 def corrected(message: str) -> str:
@@ -425,12 +427,14 @@ _OTHER_CHEST = re.compile(r"\b(?:other|another|different|next|khac|kia|ben canh|
 
 def means_other_chest(message: str) -> bool:
     """ "no, the other chest", "không phải, rương kia": the one just taken is the wrong one."""
+    if re.match(r"(?:khong phai (?:cai |ruong )?(?:nay|do|kia)|not (?:this|that) (?:one|chest|box))\b", _clean(strip_tags(message))):
+        return True
     rest = _clean(corrected(message))
     return bool(rest) and len(rest.split()) <= 6 and bool(_OTHER_CHEST.search(rest)) and mentions(message, *_CHEST_WORDS, "one", "cái")
 
 
 _OWN_DIGGING = re.compile(
-    r"\b(?:myself|dug|digging|mined)\b|\bi (?:ll|will) dig\b|\b(?:toi|minh|tao|tui|ta) (?:di|dang|se|tu|vua|da) (?:\w+ )?dao\b|\btu dao\b|\bde (?:toi|minh|tao|tui) (?:tu )?dao\b"
+    r"\b(?:myself|dug|digging|mined)\b|\bi (?:ll|will) dig\b|\b(?:toi|minh|tao|tui|ta) (?:di|dang|se|tu|vua|da) (?:\w+ )?dao\b|\btu dao\b|\bdao (?:nhanh|gioi|cham|dep|kheo|hay)\b|\bde (?:toi|minh|tao|tui) (?:tu )?dao\b"
 )
 _ABOUT_DIGGING = re.compile(
     r"^(?:(?:so|well|and|but|haha|wow)\s+)*(?:i|he|she|they|it|the|this|that|my|his|her|our|your|nice|great|good|somebody|someone|people)\b(?! (?:want|need|would like|d like|wish|wanna)\b)"
@@ -945,6 +949,7 @@ _KEEP_FIRST = re.compile(  # "keep the diamonds and sell the rest", "đừng bá
 )
 _ONLY = re.compile(r"(?<!\w)(?:only|nothing but|nothing except|chỉ (?=bán)|chi (?=ban))(?!\w)|(?<!\w)chỉ(?= (?:được )?bán)")
 _NO_SELL = re.compile(
+    r"\bdon t you (?:dare )?sell\b|"
     r"\b(?:don t|dont|do not|stop|no longer|never|dung|khong|thoi|ngung|ngung lai|cam)\s+(?:cho\s+|phep\s+|co\s+|duoc\s+)*(?:sell|selling|ban)\b"
 )
 
@@ -1091,6 +1096,9 @@ def ore_depth(message: str) -> int | None:
     return next((y for words, y in _ORE_DEPTH if mentions(text, *words)), None)
 
 
+_OWN_WAY = re.compile(r"^(?:(?:ok|so|well|now|sorry) )*(?:i|we|toi|tao|tui)\b(?!.*\b(?:you|your|ban|bac|ong|anh|co|em|chi|nguoi|contract)\b)")
+
+
 def detect_worker_chat_intent(message: str) -> str:
     raw_low = (message or "").lower()
     message = strip_tags(message)
@@ -1112,7 +1120,7 @@ def detect_worker_chat_intent(message: str) -> str:
     if parse_list_places(message) is not None:
         return "list_places"
     if re.search(
-        r"\bwhere (?:are|r) (?:you|u)\b|\b(?:do you|you) need (?:anything|something|any help|help)\b|\bwhat do you need\b|^(?:\w+ )?(?:co )?can (?:them )?gi (?:khong|nua|a)$|\bwhat are you (?:doing|working on|up to)\b"
+        r"\bwhere (?:are|r) (?:you|u)\b|\b(?:do you|you) need (?:anything|something|any help|help)\b|\bwhat do you need\b|\bxong chua\b|\b(?:lua|ruong|ham|kho|hang|viec) (?:\w+ )?sao roi\b|^(?:\w+ )?(?:co )?can (?:them )?gi (?:khong|nua|a)$|\bwhat are you (?:doing|working on|up to)\b"
         r"|\bhow (?:is|s|goes) (?:the |your |my )?(?:work|job|tunnel|digging|farm|harvest|field|sorting|trip|selling)\b"
         r"|\bhow long (?:until|till|will|is left|left|more)\b"
         r"|\bwhy (?:did you stop|have you stopped|are you (?:not|just|still|standing|idle|waiting|doing nothing)|aren t you|don t you work)\b"
@@ -1123,7 +1131,7 @@ def detect_worker_chat_intent(message: str) -> str:
     ):
         return "status"
     if not re.search(r"\b(?:gia|cost|price)\b", plain) and re.search(
-        r"\bhow (?:much|many)\b.*\b(?:left|remains?|remaining|earn|earned|made|dug|sorted|harvested|so far)\b|\bhow far\b(?! is the (?:nearest|closest|next))"
+        r"\bhow (?:much|many)\b.*\bdid you\b|\bhow (?:much|many)\b.*\b(?:left|remains?|remaining|earn|earned|made|dug|sorted|harvested|so far)\b|\bhow far\b(?! is the (?:nearest|closest|next))"
         r"|\bcon (?:lai )?bao nhieu\b|\b(?:duoc|xong) bao nhieu\b|\bbao nhieu\b.*\broi\b", plain
     ):
         return "status"
@@ -1169,6 +1177,8 @@ def detect_worker_chat_intent(message: str) -> str:
     short = re.sub(r"\b(?:(?:the|all|my|our|any|every|those|these|of) )+(?=ores?\b)", "", plain)  # "mine all the ores"
     for intent, phrases in _INTENT_RULES:
         for ph in phrases:
+            if intent in {"pause", "stop", "resume"} and _OWN_WAY.match(plain):
+                continue  # "I want to go home" is about himself
             if re.search(rf"(?<![a-z0-9]){re.escape(ph)}(?![a-z0-9])", plain) or (
                 intent.startswith("mine_ores") and re.search(rf"\b{re.escape(ph)}\b", short)
             ):

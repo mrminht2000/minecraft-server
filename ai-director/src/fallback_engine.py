@@ -844,10 +844,10 @@ _NO_PAY_HINT = re.compile(r"\b(?:easy|again|found|had|paid|already|yesterday|lat
 _DUEL_ONLY = frozenset(
     "i we yes ok okay sure then well so sir kaelen lord ignis valkyr malrec rosalind lady accept accepted am m are ready to fight duel for the your thy a an challenge trial by flame draw let s us "
     "begin come on now start gladly honor with you thee me steel blade sword it is my "
-    "chap nhan dau di nao len nhao vo dong y san sang chien luon toi ta minh thach solo danh nhau voi ong ba nguoi may choi loi".split()
+    "chap nhan dau di nao len nhao vo dong y san sang chien luon toi ta minh thach solo thi danh nhau voi ong ba nguoi may choi loi".split()
 )
 _DUEL_CORE = re.compile(
-    r"\b(?:accept|ready|duel|trial|challenge|fight (?:you|me|thee)|let s (?:fight|begin|start)|draw|chap nhan|dau (?:di|nao|luon)|len di|nhao vo|san sang|thach dau|solo|choi luon|(?:chien|danh) (?:di|nao|luon|nhau))\b"
+    r"\b(?:accept|ready|duel|trial|challenge|fight (?:you|me|thee)|let s (?:fight|begin|start)|draw|chap nhan|dau (?:di|nao|luon)|len di|nhao vo|san sang|thach dau|solo|choi luon|(?:chien|danh) (?:di|nao|luon|nhau)|(?:danh|dau|choi) thi (?:danh|dau|choi))\b"
 )
 
 
@@ -1216,8 +1216,8 @@ def _companion_fallback(ctx: FallbackContext, msg: str, default_speech: str = ""
     orders = not is_doubtful(ctx.message)  # "don't leave me" is no dismissal
     told = parse_companion_order(ctx.message)
     plain = _clean(strip_tags(ctx.message))
-    stays_back = re.search(r"\b(?:don t|do not|stop) follow\w*\b|^(?:please )?leave me(?: alone| be)?$", plain) or (mentions(msg, "đừng", "dung") and mentions(msg, "theo", "đi theo"))
-    if stays_back or (told != "follow" and (is_stop_order(ctx.message) and not is_question(ctx.message) or orders and _has_any(msg, ("guard", "stay", "hold", "defend", "wait here", "canh", "đứng đây", "giữ nhà", "đợi đây", "chờ đây", "đợi ở đây", "chờ ở đây", "ở lại đây", "chờ tôi", "đợi tôi")))):
+    stays_back = re.search(r"\b(?:don t|do not|stop) (?:follow\w*|move)\b|\bnghi (?:mot )?(?:chut|lat)\b|^(?:please )?leave me(?: alone| be)?$", plain) or (mentions(msg, "đừng", "dung") and mentions(msg, "theo", "đi theo"))
+    if stays_back or (told != "follow" and (is_stop_order(ctx.message) and not is_question(ctx.message) or orders and not re.search(r"\bhold (?:this|that|my|these)\b", plain) and _has_any(msg, ("guard", "stay", "hold", "defend", "wait here", "canh", "đứng đây", "giữ nhà", "đợi đây", "chờ đây", "đợi ở đây", "chờ ở đây", "ở lại đây", "chờ tôi", "đợi tôi")))):
         return NpcDecision(
             speech=f"Understood, {p}! {name} will hold this post and strike down any foe who dares approach.",
             emotion="solemn",
@@ -1226,7 +1226,7 @@ def _companion_fallback(ctx: FallbackContext, msg: str, default_speech: str = ""
             reputation_delta=0,
             memory_note="",
         )
-    if told == "follow" or (orders and (_has_any(msg, ("đi nào", "đi thôi")) or re.fullmatch(r"(?:let s |ok |now |we )*move(?: on| out| it| along| up)?", plain))):
+    if told == "follow" or re.fullmatch(r"(?:ok |come on |now )*let ?s go(?: now)?", plain) or (orders and (_has_any(msg, ("đi nào", "đi thôi")) or re.fullmatch(r"(?:let s |ok |now |we )*move(?: on| out| it| along| up)?", plain))):
         return NpcDecision(
             speech=f"Right behind you, {p}! {name} is at your flank — lead the way.",
             emotion="friendly",
