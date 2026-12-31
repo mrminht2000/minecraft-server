@@ -1,0 +1,54 @@
+     6.2 multiplayer.player.joined(BX01b)
+     6.6 multiplayer.player.joined(BY01b)
+     7.8 chat.type.advancement.challenge(BZ01a, chat.square_brackets(advancements.nether.netherite_armor.title()))
+     7.8 chat.type.advancement.challenge(BZ01b, chat.square_brackets(advancements.nether.netherite_armor.title()))
+     7.8 chat.type.advancement.challenge(BX01a, chat.square_brackets(advancements.nether.netherite_armor.title()))
+     7.9 chat.type.advancement.challenge(BX01b, chat.square_brackets(advancements.nether.netherite_armor.title()))
+     8.0 ✦ Welcome to Valoria, BZ01b.
+     8.0 Call @god anywhere for blessings, dawn, clear skies, or guidance.
+     8.0 Look at any NPC or tag @name to speak, trade, or take errands.
+     8.0 Hang a Bell at home to ward off outlaw spawns, or type !afk when away.
+     8.0 Unsure where to begin? Type !next. For all words of power, type !guide.
+     8.2 chat.type.advancement.challenge(BY01a, chat.square_brackets(advancements.nether.netherite_armor.title()))
+     8.3 chat.type.advancement.challenge(BY01b, chat.square_brackets(advancements.nether.netherite_armor.title()))
+     9.7 [Valoria] BZ01a calls a brawl! Say 'join' within 45 seconds.
+As many foes come as you are. The caller says 'go' to begin early, or 'cancel'.
+    11.7 [Valoria] BZ01b joins the brawl. 2 signed up so far.
+    14.2 multiplayer.player.joined(Kaelen)
+    15.6 multiplayer.player.joined(Malakor)
+    16.4 [Valoria] The brawl begins: 2 of you against 2!
+Against you: Kaelen and Malakor.
+Each of you wins 8x Emerald, 1x Golden Apple.
+    16.8 multiplayer.player.joined(Ignis)
+    18.0 multiplayer.player.joined(Thalassa)
+    18.2 [♛ Sir Kaelen the Fallen → @BZ01a] My steed smells courage on thee. Raise thy shield and test an oathbreaker's blade!
+    18.2 [♛ Sir Kaelen the Fallen → @BZ01b] Stay thy step, traveler. Sir Kaelen grants thee the honor of steel — fight well, or turn aside in peace.
+    18.2 [🔥 Malakor the Ashblade → @BZ01b] Soft skin, shiny pack! Toss Malakor 4 gold ingots or fight in the ash!
+    19.4 multiplayer.player.joined(Malrec)
+    20.7 multiplayer.player.joined(Sylas)
+    21.1 [✦ Kaelen → @BZ01a] My blade reaches further than you think!
+    21.3 [🔥 Malakor the Ashblade → @BZ01a] Flesh of the Overworld! You walk upon Malakor's scorched wastes — offer 4 gold ingots in tribute, or burn upon my axe!
+    23.6 [🔥 Malakor the Ashblade → @BZ01a] A duel is fought face to face, not backwards.
+    25.0 [✦ Malakor → @BZ01a] Now you will see what I can do!
+    26.2 chat.type.advancement.task(BY01b, chat.square_brackets(advancements.adventure.shoot_arrow.title()))
+    32.4 chat.type.advancement.task(BX01b, chat.square_brackets(advancements.story.deflect_arrow.title()))
+    39.9 [✦ Malakor → @BZ01a] Drink fire!
+    40.8 [✦ Kaelen → @BZ01a] Rise and bite, old promises!
+    46.6 [🔥 Malakor the Ashblade → @BZ01a] Mend your breath. I await your blade.
+    56.2 [✦ Malakor → @BZ01a] Eat brimstone!
+    57.3 [✦ Kaelen → @BZ01a] To me, old friend! One more charge!
+    64.5 [✦ Malakor → @BZ01a] Catch!
+    64.6 [♛ Sir Kaelen the Fallen → @BZ01a] A strike worthy of the old order, BZ01a!
+    70.7 [♛ Sir Kaelen the Fallen → @BZ01a] Thou hast earned the full fury of my broken oath! Rise, Oathbound Wraith — test this warrior's mettle!
+    72.6 [🔥 Malakor the Ashblade → @BZ01a] Blood and brimstone! Malakor's ashblade thirsts!
+    73.9 chat.type.advancement.task(BZ01b, chat.square_brackets(advancements.adventure.kill_a_mob.title()))
+    73.9 chat.type.advancement.task(BZ01b, chat.square_brackets(advancements.adventure.shoot_arrow.title()))
+    76.4 [✦ Kaelen → @BZ01a] Cut the wind, cut the foe!
+    76.5 death.attack.player(BZ01a, 🔥 [Outlaw] Malakor)
+    76.6 [🔥 Malakor the Ashblade, Bane of BZ01a → @BZ01a] Fall before me, BZ01a! I claim 'Bane of BZ01a' — return when thy blade is sharper!
+    76.6 [Valoria] BZ01a is down. Still standing: 1.
+    78.4 [🔥 Malakor the Ashblade → @BZ01b] By iron, that blow rang true!
+    78.4 [✦ Malakor → @BZ01b] Now you will see what I can do!
+    78.4 [bar] ✦ Malakor calls lightning on you. Keep moving!
+    85.7 [bar] ✦ Kaelen lowers their Spear to charge!
+    88.7 death.attack.player(BZ01b, 🔥 [Outlaw] Malakor)

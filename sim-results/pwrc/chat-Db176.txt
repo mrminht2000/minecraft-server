@@ -1,0 +1,100 @@
+   828.0 chat.type.advancement.task(Db176, chat.square_brackets(advancements.story.enter_the_end.title()))
+   828.0 multiplayer.player.left(Db156)
+   828.3 chat.type.advancement.task(Db157, chat.square_brackets(advancements.story.deflect_arrow.title()))
+   829.0 chat.type.advancement.task(Db175, chat.square_brackets(advancements.story.shiny_gear.title()))
+   829.0 death.attack.player(🌊 [Outlaw] Thalassa, Db166)
+   829.0 multiplayer.player.left(🌊 [Outlaw] Thalassa)
+   829.2 multiplayer.player.joined(🌿 [Outlaw] Kiana)
+   829.3 death.attack.mace_smash(Db165, 👁 [Boss] Malrec)
+   829.5 chat.type.advancement.task(Db176, chat.square_brackets(advancements.story.shiny_gear.title()))
+   829.7 multiplayer.player.joined(🌌 [Boss] Valkyr)
+   829.7 ✦ Welcome to Valoria, Db176.
+   829.8 Call @god anywhere for blessings, dawn, clear skies, or guidance.
+   829.8 Look at any NPC or tag @name to speak, trade, or take errands.
+   829.8 Hang a Bell at home to ward off outlaw spawns, or type !afk when away.
+   829.8 Unsure where to begin? Type !next. For all words of power, type !guide.
+   832.3 multiplayer.player.joined(Db177)
+   832.4 multiplayer.player.left(Db166)
+   833.9 chat.type.advancement.task(Db177, chat.square_brackets(advancements.story.shiny_gear.title()))
+   834.2 multiplayer.player.joined(🌊 [Outlaw] Thalassa)
+   834.7 [🌌 Valkyr the Voidwalker → @Db176] Another wanderer chases purple sky... show Valkyr whether thy courage outlasts the Void! The Void pours strength into this blade.
+   834.9 [Valoria] ⚔ Valkyr the Voidwalker drew steel against Db176.
+   835.8 death.attack.player(🗡 [Rogue] Garrett, Db170)
+   835.8 multiplayer.player.left(🗡 [Rogue] Garrett)
+   837.1 death.attack.player(Db174, ❄ [Outlaw] Bjorn)
+   837.9 death.attack.spear(Db171, 🏜 [Outlaw] Zahir)
+   839.0 multiplayer.player.joined(Db178)
+   839.1 multiplayer.player.left(Db170)
+   840.6 chat.type.advancement.challenge(Db178, chat.square_brackets(advancements.nether.netherite_armor.title()))
+   840.8 [✦ Valkyr → @Db176] My blade reaches further than you think!
+   840.8 [bar] ✦ Valkyr charges the blade. Dodge the arc!
+   840.9 multiplayer.player.joined(🗡 [Rogue] Garrett)
+   843.7 death.attack.player(🕸 [Witch] Morrigan, Db162)
+   843.7 multiplayer.player.left(🕸 [Witch] Morrigan)
+   844.5 death.attack.player(⚔ [Outlaw] Riven, Db159)
+   844.5 multiplayer.player.left(⚔ [Outlaw] Riven)
+   845.0 [🌌 Valkyr the Voidwalker → @Db176] Borrow more light while it lasts.
+   846.0 death.attack.player(🏹 [Outlaw] Vexia, Db157)
+   846.0 multiplayer.player.left(🏹 [Outlaw] Vexia)
+   846.9 multiplayer.player.left(Db162)
+   847.1 multiplayer.player.joined(Db179)
+   847.8 multiplayer.player.joined(Db180)
+   847.9 multiplayer.player.left(Db159)
+   848.7 chat.type.advancement.task(Db179, chat.square_brackets(advancements.story.shiny_gear.title()))
+   849.0 multiplayer.player.joined(🕸 [Witch] Morrigan)
+   849.2 multiplayer.player.left(Db157)
+   849.4 chat.type.advancement.task(Db180, chat.square_brackets(advancements.story.obtain_armor.title()))
+   849.5 multiplayer.player.joined(Db181)
+   849.7 multiplayer.player.joined(⚔ [Outlaw] Riven)
+   850.7 death.attack.player(Db169, 🔥 [Outlaw] Malakor)
+   851.0 chat.type.advancement.challenge(Db181, chat.square_brackets(advancements.nether.netherite_armor.title()))
+   851.3 multiplayer.player.joined(🏹 [Outlaw] Vexia)
+   854.9 multiplayer.player.left(👁 [Boss] Malrec)
+   854.9 multiplayer.player.left(Db165)
+   859.1 [🌌 Valkyr the Voidwalker → @Db176] The Void bends around my blade! Watch your back, traveler!
+   860.0 [✦ Valkyr → @Db176] Now you will see what I can do!
+   860.0 [bar] ✦ Valkyr never misses this shot. Shield up!
+   860.1 multiplayer.player.joined(Db182)
+   860.2 chat.type.advancement.task(Db182, chat.square_brackets(advancements.story.enter_the_end.title()))
+   861.7 chat.type.advancement.challenge(Db182, chat.square_brackets(advancements.nether.netherite_armor.title()))
+   862.0 multiplayer.player.joined(👁 [Boss] Malrec)
+   862.8 multiplayer.player.left(❄ [Outlaw] Bjorn)
+   862.8 multiplayer.player.left(Db174)
+   863.3 death.attack.player(♛ [Boss] Kaelen, Db167)
+   863.3 multiplayer.player.left(♛ [Boss] Kaelen)
+   863.6 multiplayer.player.left(🏜 [Outlaw] Zahir)
+   863.7 multiplayer.player.left(Db171)
+   865.2 [🌌 Valkyr the Voidwalker → @Db176] The abyss claims its rhythm!
+   866.4 multiplayer.player.left(Db167)
+   866.7 [✦ Valkyr → @Db176] Fall toward me!
+   866.7 [bar] ✦ Valkyr opens a rift. Run from its heart!
+   872.6 death.attack.player(Db180, ⚔ [Outlaw] Riven)
+   873.5 chat.type.advancement.task(Db181, chat.square_brackets(advancements.story.deflect_arrow.title()))
+   874.2 death.attack.player(🧪 [Outlaw] Sylas, Db173)
+   874.3 multiplayer.player.left(🧪 [Outlaw] Sylas)
+   875.2 death.attack.player(Db172, 🔱 [Outlaw] Corvus)
+   876.4 multiplayer.player.left(🔥 [Outlaw] Malakor)
+   876.5 multiplayer.player.left(Db169)
+   877.4 multiplayer.player.left(Db173)
+   879.2 [✦ Valkyr → @Db176] Now you will see what I can do!
+   879.2 [bar] ✦ Valkyr never misses this shot. Shield up!
+   881.4 death.attack.player(Db176, 🌌 [Boss] Valkyr)
+   881.4 [🌌 Valkyr the Voidwalker → @Db176] You hardly raised a shield, Db176. Lift it between your blows, and you will last longer.
+   881.7 text.graves.created_at(3234, 80, 26, The End, ∞)
+   881.7 [🌌 Valkyr the Voidwalker, Bane of Db176 → @Db176] Fall before me, Db176! I claim 'Bane of Db176' — return when thy blade is sharper!
+   881.7 [Valoria] Valkyr the Voidwalker grows stronger from your fall, yet still dreads water and rain.
+   881.7 [Valoria] Valkyr the Voidwalker holds the field for two minutes.
+Come back, alone or with friends: strike first, and the fight is on again.
+   882.7 [✦ Morrigan → @Db179] Something below has your scent.
+   883.5 [🕸 Morrigan the Hexblade → @Db176] Silken snares and violet smoke — yield the road or face the Witch-Knight! The brew went sour, and so did my head...
+   885.4 [🕸 Morrigan the Hexblade → @Db179] Whoa — a heavy hand on you, Db179!
+   894.3 [✦ Morrigan → @Db179] Come, my pretty ones. Supper!
+   898.2 multiplayer.player.left(⚔ [Outlaw] Riven)
+   898.3 multiplayer.player.left(Db180)
+   900.9 multiplayer.player.left(🔱 [Outlaw] Corvus)
+   900.9 multiplayer.player.left(Db172)
+   901.7 death.attack.player(🗡 [Rogue] Garrett, Db178)
+   901.7 multiplayer.player.left(🗡 [Rogue] Garrett)
+   905.2 death.attack.player(🌊 [Outlaw] Thalassa, Db177)
+   905.2 multiplayer.player.left(Db178)
+   905.2 multiplayer.player.left(🌊 [Outlaw] Thalassa)

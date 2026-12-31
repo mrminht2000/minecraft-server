@@ -1,0 +1,59 @@
+   769.9 chat.type.advancement.task(Db163, chat.square_brackets(advancements.story.enter_the_nether.title()))
+   769.9 death.attack.player(🗡 [Rogue] Garrett, Db150)
+   769.9 multiplayer.player.left(🗡 [Rogue] Garrett)
+   770.7 chat.type.advancement.task(Db161, chat.square_brackets(advancements.story.obtain_armor.title()))
+   770.7 chat.type.advancement.challenge(Db162, chat.square_brackets(advancements.nether.netherite_armor.title()))
+   770.9 multiplayer.player.joined(🕸 [Witch] Morrigan)
+   770.9 multiplayer.player.joined(🔱 [Outlaw] Corvus)
+   771.4 chat.type.advancement.task(Db163, chat.square_brackets(advancements.story.obtain_armor.title()))
+   771.7 multiplayer.player.joined(🔥 [Outlaw] Malakor)
+   771.7 ✦ Welcome to Valoria, Db163.
+   771.7 Call @god anywhere for blessings, dawn, clear skies, or guidance.
+   771.7 Look at any NPC or tag @name to speak, trade, or take errands.
+   771.7 Hang a Bell at home to ward off outlaw spawns, or type !afk when away.
+   771.7 Unsure where to begin? Type !next. For all words of power, type !guide.
+   773.0 multiplayer.player.left(Db150)
+   773.3 multiplayer.player.joined(Db164)
+   774.0 multiplayer.player.left(👁 [Boss] Malrec)
+   774.0 multiplayer.player.left(Db148)
+   774.1 multiplayer.player.left(🌊 [Outlaw] Thalassa)
+   774.1 multiplayer.player.left(Db146)
+   774.8 chat.type.advancement.task(Db164, chat.square_brackets(advancements.story.obtain_armor.title()))
+   775.2 multiplayer.player.joined(🗡 [Rogue] Garrett)
+   776.2 [🔥 Malakor the Ashblade → @Db163] Hear that crackling heat? Four gold ingots keeps your hide cool in Malakor's domain!
+   777.4 [Valoria] ⚔ Malakor the Ashblade drew steel against Db163.
+   779.3 [bar] ✦ Malakor heats his blade: step away!
+   779.3 multiplayer.player.joined(Db165)
+   779.3 chat.type.advancement.task(Db165, chat.square_brackets(advancements.story.enter_the_end.title()))
+   779.4 multiplayer.player.joined(Db166)
+   780.8 chat.type.advancement.task(Db165, chat.square_brackets(advancements.story.shiny_gear.title()))
+   780.9 chat.type.advancement.task(Db166, chat.square_brackets(advancements.story.shiny_gear.title()))
+   781.1 multiplayer.player.joined(👁 [Boss] Malrec)
+   781.2 multiplayer.player.joined(🌊 [Outlaw] Thalassa)
+   782.4 [🔥 Malakor the Ashblade → @Db163] Blood and brimstone! Malakor's ashblade thirsts!
+   783.3 [✦ Malakor → @Db163] I bring the Nether to your doorstep!
+   783.3 [bar] ✦ Malakor pulls lava from above. Leave the flames!
+   787.5 death.attack.player(♛ [Boss] Kaelen, Db155)
+   787.5 multiplayer.player.left(♛ [Boss] Kaelen)
+   789.7 [🔥 Malakor the Ashblade → @Db163] Mend your breath. I await your blade.
+   790.6 multiplayer.player.left(Db155)
+   790.9 multiplayer.player.joined(Db167)
+   792.2 death.attack.player(Db158, ❄ [Outlaw] Bjorn)
+   792.4 chat.type.advancement.challenge(Db167, chat.square_brackets(advancements.nether.netherite_armor.title()))
+   792.7 multiplayer.player.joined(♛ [Boss] Kaelen)
+   794.9 multiplayer.player.left(🌋 [Boss] Ignis)
+   795.0 multiplayer.player.left(Db153)
+   795.2 [✦ Malakor → @Db163] Hide behind that shield. Go on!
+   795.2 [bar] ✦ Malakor will throw the axe. Dodge, don't block!
+   796.4 death.attack.player(Db152, 🌿 [Outlaw] Kiana)
+   800.0 death.attack.player(🔥 [Outlaw] Malakor, Db163)
+   800.0 multiplayer.player.left(🔥 [Outlaw] Malakor)
+   800.1 [bar] Malakor the Ashblade will remember how you fight.
+   800.1 [🔥 Malakor the Ashblade → @Db163] Argh... the cinders claim me... you carry fire in your veins, mortal...
+   800.2 [Valoria] Malakor the Ashblade falls. Orin Ironforge will pay for this deed.
+   800.2 [Valoria] Spoils from Malakor the Ashblade: iron leggings (15% dur), iron boots (24% dur), golden boots (41% dur; fire_protection 3, soul_speed 1), 3x gold ingot, 3x magma cream.
+   800.2 multiplayer.player.joined(Db168)
+   800.3 chat.type.advancement.task(Db168, chat.square_brackets(advancements.story.enter_the_nether.title()))
+   801.2 chat.type.advancement.task(Db168, chat.square_brackets(advancements.nether.find_bastion.title()))
+   801.8 chat.type.advancement.challenge(Db168, chat.square_brackets(advancements.nether.netherite_armor.title()))
+   802.0 multiplayer.player.joined(🌋 [Boss] Ignis)

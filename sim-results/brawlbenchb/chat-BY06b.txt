@@ -1,0 +1,45 @@
+   682.4 chat.type.advancement.task(BY06a, chat.square_brackets(advancements.story.shiny_gear.title()))
+   682.5 chat.type.advancement.task(BY06b, chat.square_brackets(advancements.story.shiny_gear.title()))
+   682.8 ✦ Welcome to Valoria, BY06b.
+   682.8 Call @god anywhere for blessings, dawn, clear skies, or guidance.
+   682.8 Look at any NPC or tag @name to speak, trade, or take errands.
+   682.8 Hang a Bell at home to ward off outlaw spawns, or type !afk when away.
+   682.8 Unsure where to begin? Type !next. For all words of power, type !guide.
+   684.0 [Valoria] BY06a calls a brawl! Say 'join' within 45 seconds.
+As many foes come as you are. The caller says 'go' to begin early, or 'cancel'.
+   686.1 [Valoria] BY06b joins the brawl. 2 signed up so far.
+   688.2 multiplayer.player.joined(♛ [Boss] Kaelen)
+   689.3 multiplayer.player.joined(Brute)
+   690.2 [Valoria] The brawl begins: 2 of you against 2!
+Against you: Kaelen and Brute.
+Each of you wins 8x Emerald, 1x Golden Apple.
+   691.1 [♛ Sir Kaelen the Fallen → @BY06a] Halt, mortal warrior! I am Sir Kaelen, bound to a shattered oath. Draw thy blade for an honorable duel — or yield the road!
+   691.1 [♛ Sir Kaelen the Fallen → @BY06b] My steed smells courage on thee. Raise thy shield and test an oathbreaker's blade!
+   691.1 [🪓 Brute → @BY06a] Doc! DOC! Look, a small one! Can Brute hit it? Doc says count to ten first. Brute only counts to three.
+   691.1 [🪓 Brute → @BY06b] You go away, or Brute lifts the axe. Everybody sees when Brute lifts the axe. Nobody leaves.
+   695.1 [✦ Kaelen → @BY06b] The oath I broke has teeth!
+   695.1 [bar] ✦ Kaelen wakes the fangs. Step off the line!
+   696.0 chat.type.advancement.task(BY06a, chat.square_brackets(advancements.adventure.shoot_arrow.title()))
+   696.2 [✦ Brute → @BY06a] Catch!
+   698.0 death.attack.mace_smash(BZ06b, 👁 [Boss] Malrec)
+   700.4 [♛ Sir Kaelen the Fallen → @BY06b] Feast on gold — it only buys a breath.
+   703.7 [🪓 Brute → @BY06a] Pressing forward! Guard up, BY06a!
+   713.7 [✦ Kaelen → @BY06b] Kneel before the blade I betrayed!
+   713.7 [bar] ✦ Kaelen gathers light. Step off the line!
+   717.9 death.attack.player(BY06b, ♛ [Boss] Kaelen)
+   718.2 text.graves.created_at(-1267, 62, 27, Overworld, ∞)
+   718.2 [♛ Sir Kaelen the Fallen → @BY06b] You hardly raised a shield, BY06b. Lift it between your blows, and you will last longer.
+   718.2 [♛ Sir Kaelen the Fallen, Bane of BY06b → @BY06b] Fall before me, BY06b! I claim 'Bane of BY06b' — return when thy blade is sharper!
+   718.2 [Valoria] Sir Kaelen the Fallen grows stronger from your fall, yet still dreads falling blows.
+   718.2 [Valoria] BY06b is down. Still standing: 1.
+   720.7 death.attack.mace_smash(BZ06a, 👁 [Boss] Malrec)
+   720.7 multiplayer.player.left(🏜 [Outlaw] Zahir)
+   720.7 multiplayer.player.left(👁 [Boss] Malrec)
+   720.8 multiplayer.player.left(BZ06a)
+   720.8 multiplayer.player.left(BZ06b)
+   735.0 multiplayer.player.joined(BZ07a)
+   736.7 multiplayer.player.joined(BZ07b)
+   738.2 chat.type.advancement.challenge(BZ07a, chat.square_brackets(advancements.nether.netherite_armor.title()))
+   738.2 chat.type.advancement.challenge(BZ07b, chat.square_brackets(advancements.nether.netherite_armor.title()))
+   743.9 multiplayer.player.joined(👁 [Boss] Malrec)
+   744.2 death.attack.player(BY06a, 🪓 [Outlaw] Brute)

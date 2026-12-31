@@ -1,0 +1,73 @@
+   871.3 chat.type.advancement.task(BY08a, chat.square_brackets(advancements.story.shiny_gear.title()))
+   871.3 chat.type.advancement.task(BY08b, chat.square_brackets(advancements.story.shiny_gear.title()))
+   873.0 multiplayer.player.joined(BZ08b)
+   873.1 ✦ Welcome to Valoria, BZ08a.
+   873.1 Call @god anywhere for blessings, dawn, clear skies, or guidance.
+   873.1 Look at any NPC or tag @name to speak, trade, or take errands.
+   873.1 Hang a Bell at home to ward off outlaw spawns, or type !afk when away.
+   873.1 Unsure where to begin? Type !next. For all words of power, type !guide.
+   874.5 chat.type.advancement.task(BZ08a, chat.square_brackets(advancements.story.shiny_gear.title()))
+   874.5 chat.type.advancement.task(BZ08b, chat.square_brackets(advancements.story.shiny_gear.title()))
+   876.1 [Valoria] BZ08a calls a brawl! Say 'join' within 45 seconds.
+As many foes come as you are. The caller says 'go' to begin early, or 'cancel'.
+   877.0 multiplayer.player.joined(♛ [Boss] Kaelen)
+   878.1 [Valoria] BZ08b joins the brawl. 2 signed up so far.
+   878.1 multiplayer.player.joined(🌿 [Outlaw] Kiana)
+   880.2 multiplayer.player.joined(🌌 [Boss] Valkyr)
+   881.3 multiplayer.player.joined(Talon)
+   882.2 [Valoria] The brawl begins: 2 of you against 2!
+Against you: Valkyr and Talon.
+Each of you wins 8x Emerald, 1x Golden Apple.
+   882.7 [🌌 Valkyr the Voidwalker → @BZ08a] Another wanderer chases purple sky... show Valkyr whether thy courage outlasts the Void!
+   882.7 [🌌 Valkyr the Voidwalker → @BZ08b] A mortal drifts among the pale islands... The Void claims all interlopers, traveler — test your wings against Valkyr!
+   882.7 [🔨 Talon of the High Crags → @BZ08b] You climbed far to be flattened. I crouch, I leap, you break. Go down while you can walk.
+   887.1 [✦ Valkyr → @BZ08a] My blade reaches further than you think!
+   887.1 [bar] ✦ Valkyr charges the blade. Dodge the arc!
+   888.7 [🔨 Talon of the High Crags → @BZ08a] Small thing, you stand where I land. Move your feet, or I shall come down on them.
+   891.7 [✦ Talon → @BZ08a] Now you will see what I can do!
+   891.7 [bar] ✦ Talon shoots at the sky. Leave the ring!
+   891.9 [🌌 Valkyr the Voidwalker → @BZ08a] Wave upon wave, BZ08a!
+   893.4 [✦ Valkyr → @BZ08a] Now you will see what I can do!
+   893.4 [bar] ✦ Valkyr calls an avalanche. Run from the ring!
+   900.3 [✦ Talon → @BZ08a] Now you will see what I can do!
+   900.3 [bar] ✦ Talon shoots at the sky. Leave the ring!
+   903.8 [🔨 Talon of the High Crags → @BZ08a] Backpedaling forever, BZ08a? Meet my edge.
+   906.8 [🌌 Valkyr the Voidwalker → @BZ08a] The Void bends around my blade! Watch your back, traveler!
+   907.6 [bar] ✦ Talon crouches for a Mace leap. Shield up!
+   911.6 [bar] ✦ Talon crouches for a Mace leap. Shield up!
+   913.0 [🌌 Valkyr the Voidwalker → @BZ08b] Well struck, mortal BZ08b.
+   913.7 [✦ Valkyr → @BZ08b] Fall toward me!
+   918.9 [✦ Talon → @BZ08a] Catch!
+   918.9 [bar] ✦ Talon will throw the axe. Dodge, don't block!
+   923.1 [bar] ✦ Talon crouches for a Mace leap. Shield up!
+   924.6 death.attack.player(BZ08a, 🔨 [Raider] Talon)
+   924.9 text.graves.created_at(-1889, 62, 30, Overworld, ∞)
+   924.9 [🔨 Talon of the High Crags → @BZ08a] You hardly raised a shield, BZ08a. Lift it between your blows, and you will last longer.
+   924.9 [🔨 Talon of the High Crags, Bane of BZ08a → @BZ08a] Fall before me, BZ08a! I claim 'Bane of BZ08a' — return when thy blade is sharper!
+   924.9 [Valoria] Talon of the High Crags grows stronger from your fall, yet still dreads water and rain.
+   924.9 [Valoria] BZ08a is down. Still standing: 1.
+   925.7 player.afk.enter(Watcher)
+   928.1 death.attack.arrow(BY08a, 🌿 [Outlaw] Kiana)
+   929.0 death.attack.player(BY08b, ♛ [Boss] Kaelen)
+   929.1 multiplayer.player.left(BY08a)
+   929.1 multiplayer.player.left(BY08b)
+   929.1 multiplayer.player.left(♛ [Boss] Kaelen)
+   929.1 multiplayer.player.left(🌿 [Outlaw] Kiana)
+   939.5 multiplayer.player.left(BX07a)
+   939.5 multiplayer.player.left(BX07b)
+   943.3 multiplayer.player.joined(BY09a)
+   945.0 multiplayer.player.joined(BY09b)
+   946.5 chat.type.advancement.challenge(BY09a, chat.square_brackets(advancements.nether.netherite_armor.title()))
+   946.6 chat.type.advancement.challenge(BY09b, chat.square_brackets(advancements.nether.netherite_armor.title()))
+   952.3 multiplayer.player.joined(🌋 [Boss] Ignis)
+   953.3 multiplayer.player.joined(BX08a)
+   953.4 multiplayer.player.joined(🏜 [Outlaw] Zahir)
+   955.0 multiplayer.player.joined(BX08b)
+   955.8 chat.type.advancement.task(BY09b, chat.square_brackets(advancements.adventure.shoot_arrow.title()))
+   956.4 death.attack.player(BZ08b, 🔨 [Raider] Talon)
+   956.5 [Valoria] BZ08b is down. Still standing: 0.
+   956.5 [Valoria] The brawl is lost. The challengers walk off, laughing.
+   956.5 multiplayer.player.left(🔨 [Raider] Talon)
+   956.5 multiplayer.player.left(🌌 [Boss] Valkyr)
+   956.5 chat.type.advancement.task(BX08a, chat.square_brackets(advancements.story.shiny_gear.title()))
+   956.5 chat.type.advancement.task(BX08b, chat.square_brackets(advancements.story.shiny_gear.title()))

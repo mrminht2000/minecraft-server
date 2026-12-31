@@ -1,0 +1,83 @@
+   367.6 multiplayer.player.joined(Db085)
+   367.7 multiplayer.player.left(Db079)
+   368.1 chat.type.advancement.task(Db084, chat.square_brackets(advancements.story.obtain_armor.title()))
+   368.4 multiplayer.player.joined(🏜 [Outlaw] Zahir)
+   368.5 ✦ Welcome to Valoria, Db084.
+   368.5 Call @god anywhere for blessings, dawn, clear skies, or guidance.
+   368.5 Look at any NPC or tag @name to speak, trade, or take errands.
+   368.5 Hang a Bell at home to ward off outlaw spawns, or type !afk when away.
+   368.5 Unsure where to begin? Type !next. For all words of power, type !guide.
+   369.2 chat.type.advancement.task(Db085, chat.square_brackets(advancements.story.shiny_gear.title()))
+   369.4 multiplayer.player.joined(🌿 [Outlaw] Kiana)
+   373.2 [🏜 Zahir the Mirage Blade → @Db084] Out of the heat haze rides Zahir! Ride around him, or face my camel-mounted lance! The sun rides on my shoulder today!
+   373.6 [Valoria] ⚔ Zahir the Mirage Blade drew steel against Db084.
+   375.0 multiplayer.player.left(🔥 [Outlaw] Malakor)
+   375.0 multiplayer.player.left(Db068)
+   377.8 [bar] ✦ Zahir kindles a Fire Charge!
+   378.9 [🏜 Zahir the Mirage Blade → @Db084] Mend your breath. I await your blade.
+   380.2 multiplayer.player.joined(Db086)
+   380.3 chat.type.advancement.task(Db086, chat.square_brackets(advancements.story.enter_the_nether.title()))
+   381.2 chat.type.advancement.task(Db086, chat.square_brackets(advancements.nether.find_bastion.title()))
+   381.8 chat.type.advancement.challenge(Db086, chat.square_brackets(advancements.nether.netherite_armor.title()))
+   381.8 [✦ Zahir → @Db084] The desert walks with me!
+   381.8 [bar] ✦ Zahir raises a sandstorm. Out of its way!
+   382.0 multiplayer.player.joined(🔥 [Outlaw] Malakor)
+   382.8 multiplayer.player.left(👁 [Boss] Malrec)
+   382.8 multiplayer.player.left(Db070)
+   382.9 death.attack.player(Db083, ❄ [Outlaw] Bjorn)
+   385.2 death.attack.player(⚔ [Outlaw] Riven, Db077)
+   385.2 multiplayer.player.left(⚔ [Outlaw] Riven)
+   385.3 death.attack.player(🧪 [Outlaw] Sylas, Db082)
+   385.3 multiplayer.player.left(🧪 [Outlaw] Sylas)
+   385.5 multiplayer.player.left(🗡 [Rogue] Garrett)
+   385.5 multiplayer.player.left(Db069)
+   388.0 multiplayer.player.joined(Db087)
+   388.0 chat.type.advancement.task(Db087, chat.square_brackets(advancements.story.enter_the_end.title()))
+   388.5 multiplayer.player.left(Db082)
+   388.7 multiplayer.player.joined(Db088)
+   388.7 multiplayer.player.joined(Db089)
+   388.8 multiplayer.player.left(Db077)
+   389.5 chat.type.advancement.challenge(Db087, chat.square_brackets(advancements.nether.netherite_armor.title()))
+   389.8 multiplayer.player.joined(👁 [Boss] Malrec)
+   390.2 chat.type.advancement.task(Db088, chat.square_brackets(advancements.story.obtain_armor.title()))
+   390.3 chat.type.advancement.task(Db089, chat.square_brackets(advancements.story.shiny_gear.title()))
+   390.6 multiplayer.player.joined(🧪 [Outlaw] Sylas)
+   390.6 multiplayer.player.joined(⚔ [Outlaw] Riven)
+   390.7 multiplayer.player.joined(Db090)
+   392.2 chat.type.advancement.task(Db090, chat.square_brackets(advancements.story.shiny_gear.title()))
+   392.5 multiplayer.player.joined(🗡 [Rogue] Garrett)
+   392.8 [bar] ✦ Zahir kindles a Fire Charge!
+   394.2 death.attack.outOfWorld(🌌 [Boss] Valkyr)
+   394.2 multiplayer.player.left(🌌 [Boss] Valkyr)
+   394.5 death.attack.spear(Db084, 🏜 [Outlaw] Zahir)
+   394.9 text.graves.created_at(1027, 62, 27, Overworld, ∞)
+   394.9 [🏜 Zahir the Mirage Blade → @Db084] You hardly raised a shield, Db084. Lift it between your blows, and you will last longer.
+   394.9 [🏜 Zahir the Mirage Blade, Bane of Db084 → @Db084] Fall before me, Db084! I claim 'Bane of Db084' — return when thy blade is sharper!
+   394.9 [Valoria] Zahir the Mirage Blade grows stronger from your fall, yet still dreads fire.
+   394.9 [Valoria] Zahir the Mirage Blade holds the field for two minutes.
+Come back, alone or with friends: strike first, and the fight is on again.
+   394.9 death.attack.player(Db074, 🔱 [Outlaw] Corvus)
+   395.1 death.attack.player(🌊 [Outlaw] Thalassa, Db076)
+   395.1 multiplayer.player.left(🌊 [Outlaw] Thalassa)
+   397.4 [🗡 Pip the Runaway Squire → @Db084] Aha, a real opponent! I warn thee, I always shout before I strike. Wait, should I have told thee that? I practised on a fence post all morning. I won!
+   397.5 multiplayer.player.joined(Db091)
+   397.5 chat.type.advancement.task(Db091, chat.square_brackets(advancements.story.enter_the_end.title()))
+   397.6 multiplayer.player.left(Db080)
+   398.5 multiplayer.player.joined(Db092)
+   398.6 multiplayer.player.left(Db076)
+   399.1 chat.type.advancement.challenge(Db091, chat.square_brackets(advancements.nether.netherite_armor.title()))
+   399.3 multiplayer.player.joined(🌌 [Boss] Valkyr)
+   400.0 chat.type.advancement.task(Db092, chat.square_brackets(advancements.story.shiny_gear.title()))
+   400.2 multiplayer.player.joined(🌊 [Outlaw] Thalassa)
+   401.0 death.attack.mob(Db071, Oathbound Wraith)
+   403.5 [🗡 Pip the Runaway Squire → @Db071] Halt! I am Sir... well, just Pip. But I shall be a knight, and thou shalt be my first foe! Watch my sword! I practised on a fence post all morning. I won!
+   408.4 chat.type.advancement.task(Db075, chat.square_brackets(advancements.story.deflect_arrow.title()))
+   408.5 multiplayer.player.left(❄ [Outlaw] Bjorn)
+   408.5 multiplayer.player.left(Db083)
+   413.8 multiplayer.player.joined(Db093)
+   415.3 chat.type.advancement.challenge(Db093, chat.square_brackets(advancements.nether.netherite_armor.title()))
+   415.5 multiplayer.player.joined(❄ [Outlaw] Bjorn)
+   415.8 death.attack.player(🧪 [Outlaw] Sylas, Db088)
+   415.8 multiplayer.player.left(🧪 [Outlaw] Sylas)
+   418.9 multiplayer.player.left(Db088)
+   419.2 multiplayer.player.joined(Db094)

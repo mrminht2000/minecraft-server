@@ -1,0 +1,144 @@
+   176.2 death.attack.player(Db027, 🌌 [Boss] Valkyr)
+   176.6 [🗡 Pip the Runaway Squire → @Db040] En garde! My master says I leap too far and breathe too hard. Prove him wrong with me! I practised on a fence post all morning. I won!
+   176.8 chat.type.advancement.challenge(Db040, chat.square_brackets(advancements.nether.netherite_armor.title()))
+   177.1 multiplayer.player.joined(🔱 [Outlaw] Corvus)
+   177.2 ✦ Welcome to Valoria, Db040.
+   177.2 Call @god anywhere for blessings, dawn, clear skies, or guidance.
+   177.2 Look at any NPC or tag @name to speak, trade, or take errands.
+   177.2 Hang a Bell at home to ward off outlaw spawns, or type !afk when away.
+   177.2 Unsure where to begin? Type !next. For all words of power, type !guide.
+   177.4 multiplayer.player.joined(Db041)
+   177.4 chat.type.advancement.task(Db041, chat.square_brackets(advancements.story.enter_the_nether.title()))
+   177.6 multiplayer.player.left(Db024)
+   178.3 chat.type.advancement.task(Db041, chat.square_brackets(advancements.nether.find_bastion.title()))
+   178.6 death.attack.player(Db035, ⚔ [Outlaw] Riven)
+   178.7 multiplayer.player.joined(Db042)
+   179.0 chat.type.advancement.challenge(Db041, chat.square_brackets(advancements.nether.netherite_armor.title()))
+   179.3 multiplayer.player.left(🌋 [Boss] Ignis)
+   179.5 multiplayer.player.joined(🔥 [Outlaw] Malakor)
+   179.7 [🗡 Pip the Runaway Squire → @Db027] Halt! I am Sir... well, just Pip. But I shall be a knight, and thou shalt be my first foe! Watch my sword! I practised on a fence post all morning. I won!
+   179.7 [🗡 Pip the Runaway Squire → @Db035] En garde! My master says I leap too far and breathe too hard. Prove him wrong with me! I practised on a fence post all morning. I won!
+   180.2 chat.type.advancement.challenge(Db042, chat.square_brackets(advancements.nether.netherite_armor.title()))
+   180.7 multiplayer.player.joined(♛ [Boss] Kaelen)
+   181.3 multiplayer.player.joined(Db043)
+   181.4 chat.type.advancement.task(Db043, chat.square_brackets(advancements.story.enter_the_nether.title()))
+   181.4 multiplayer.player.left(Db032)
+   182.3 [Valoria] ⚔ Corvus the Stormreaver drew steel against Db040.
+   182.4 [bar] ✦ Corvus kindles a Fire Charge!
+   182.7 [🔱 Corvus the Stormreaver → @Db018] Salt in the air and steel in hand — give the Stormreaver room! Salt in every joint... curse this damp.
+   182.7 [🔱 Corvus the Stormreaver → @Db022] Hear thunder on the wind? Corvus strikes before the squall hits! Salt in every joint... curse this damp.
+   182.7 [🔱 Corvus the Stormreaver → @Db040] The tide claims this road, landlubber — turn back or taste my storm-forged Trident! Salt in every joint... curse this damp.
+   182.7 [🔱 Corvus the Stormreaver → @Db027] Salt in the air and steel in hand — give the Stormreaver room! Salt in every joint... curse this damp.
+   182.7 [🔱 Corvus the Stormreaver → @Db035] The tide claims this road, landlubber — turn back or taste my storm-forged Trident! Salt in every joint... curse this damp.
+   182.8 multiplayer.player.left(🏜 [Outlaw] Zahir)
+   182.8 multiplayer.player.left(Db029)
+   182.9 chat.type.advancement.task(Db043, chat.square_brackets(advancements.story.shiny_gear.title()))
+   183.3 multiplayer.player.joined(🌋 [Boss] Ignis)
+   184.0 multiplayer.player.left(🧪 [Outlaw] Sylas)
+   184.1 multiplayer.player.left(Db018)
+   187.1 [🔱 Corvus the Stormreaver → @Db040] By iron, that blow rang true!
+   187.5 [bar] ✦ Corvus kindles a Fire Charge!
+   188.1 multiplayer.player.joined(Db044)
+   189.2 death.attack.player(🌊 [Outlaw] Thalassa, Db033)
+   189.2 multiplayer.player.left(🌊 [Outlaw] Thalassa)
+   189.2 multiplayer.player.joined(Db045)
+   189.6 chat.type.advancement.task(Db044, chat.square_brackets(advancements.story.obtain_armor.title()))
+   189.8 multiplayer.player.joined(🏜 [Outlaw] Zahir)
+   190.8 chat.type.advancement.task(Db045, chat.square_brackets(advancements.story.obtain_armor.title()))
+   191.0 multiplayer.player.joined(🧪 [Outlaw] Sylas)
+   191.5 [✦ Corvus → @Db040] Hear that? The storm is on my side!
+   191.5 [bar] ✦ Corvus calls down the storm!
+   192.3 multiplayer.player.left(Db033)
+   192.6 multiplayer.player.joined(Db046)
+   194.1 chat.type.advancement.task(Db046, chat.square_brackets(advancements.story.obtain_armor.title()))
+   194.4 multiplayer.player.joined(🌊 [Outlaw] Thalassa)
+   195.4 death.attack.player(Db022, 🗡 [Outlaw] Pip)
+   195.4 [🗡 Pip the Runaway Squire, Bane of Db022 → @Db022] Fall before me, Db022! I claim 'Bane of Db022' — return when thy blade is sharper!
+   196.4 [bar] ✦ Corvus kindles a Fire Charge!
+   197.2 multiplayer.player.left(🏹 [Outlaw] Vexia)
+   197.3 multiplayer.player.left(Db022)
+   201.0 [✦ Corvus → @Db040] Hear that? The storm is on my side!
+   201.0 [bar] ✦ Corvus calls down the storm!
+   201.8 multiplayer.player.left(🌌 [Boss] Valkyr)
+   201.9 multiplayer.player.left(Db027)
+   202.3 death.attack.player(🗡 [Rogue] Garrett, Db037)
+   202.3 multiplayer.player.left(🗡 [Rogue] Garrett)
+   202.5 multiplayer.player.joined(Db047)
+   204.1 chat.type.advancement.challenge(Db047, chat.square_brackets(advancements.nether.netherite_armor.title()))
+   204.3 multiplayer.player.left(⚔ [Outlaw] Riven)
+   204.3 multiplayer.player.joined(🏹 [Outlaw] Vexia)
+   204.3 multiplayer.player.left(Db035)
+   204.4 multiplayer.player.joined(Rowan)
+   205.5 multiplayer.player.left(Db037)
+   205.7 multiplayer.player.joined(Db048)
+   206.2 death.attack.arrow(Db031, 🌿 [Outlaw] Kiana)
+   206.4 [bar] ✦ Corvus kindles a Fire Charge!
+   207.1 multiplayer.player.joined(Db049)
+   207.1 chat.type.advancement.task(Db049, chat.square_brackets(advancements.story.enter_the_end.title()))
+   207.3 chat.type.advancement.task(Db048, chat.square_brackets(advancements.story.shiny_gear.title()))
+   207.5 multiplayer.player.joined(🗡 [Rogue] Garrett)
+   208.4 [🗡 Pip the Runaway Squire → @Db031] Aha, a real opponent! I warn thee, I always shout before I strike. Wait, should I have told thee that? I practised on a fence post all morning. I won!
+   208.4 [🔱 Corvus the Stormreaver → @Db031] Hear thunder on the wind? Corvus strikes before the squall hits! Salt in every joint... curse this damp.
+   208.6 chat.type.advancement.challenge(Db049, chat.square_brackets(advancements.nether.netherite_armor.title()))
+   208.9 multiplayer.player.joined(🌌 [Boss] Valkyr)
+   209.5 multiplayer.player.joined(Db050)
+   210.4 [✦ Corvus → @Db040] Hear that? The storm is on my side!
+   210.4 [bar] ✦ Corvus calls down the storm!
+   211.0 chat.type.advancement.task(Db050, chat.square_brackets(advancements.story.shiny_gear.title()))
+   211.5 multiplayer.player.joined(Brute)
+   212.6 multiplayer.player.joined(Doc)
+   213.9 [bar] ✦ Corvus kindles a Fire Charge!
+   214.9 death.attack.player(❄ [Outlaw] Bjorn, Db039)
+   214.9 multiplayer.player.left(❄ [Outlaw] Bjorn)
+   217.7 death.attack.spear(Db044, 🏜 [Outlaw] Zahir)
+   217.8 [✦ Corvus → @Db040] Hear that? The storm is on my side!
+   217.8 [bar] ✦ Corvus calls down the storm!
+   218.1 multiplayer.player.left(Db039)
+   218.3 multiplayer.player.joined(Db051)
+   219.8 chat.type.advancement.task(Db051, chat.square_brackets(advancements.story.obtain_armor.title()))
+   220.0 multiplayer.player.joined(❄ [Outlaw] Bjorn)
+   220.6 [🔱 Corvus the Stormreaver → @Db040] Feel the weight of true steel!
+   220.8 [🗡 Pip the Runaway Squire → @Db044] Halt! I am Sir... well, just Pip. But I shall be a knight, and thou shalt be my first foe! Watch my sword! I practised on a fence post all morning. I won!
+   220.8 [🔱 Corvus the Stormreaver → @Db044] Salt in the air and steel in hand — give the Stormreaver room! Salt in every joint... curse this damp.
+   221.1 death.attack.player(🌊 [Outlaw] Thalassa, Db046)
+   221.1 multiplayer.player.left(🌊 [Outlaw] Thalassa)
+   222.5 [✦ Corvus → @Db040] Light them up!
+   222.5 [bar] ✦ Corvus points at the clouds. Leave the sparks!
+   222.6 death.attack.player(Db036, 🕸 [Witch] Morrigan)
+   223.9 [🗡 Pip the Runaway Squire → @Db036] En garde! My master says I leap too far and breathe too hard. Prove him wrong with me! I practised on a fence post all morning. I won!
+   223.9 [🔱 Corvus the Stormreaver → @Db036] The tide claims this road, landlubber — turn back or taste my storm-forged Trident! Salt in every joint... curse this damp.
+   224.5 multiplayer.player.joined(Db052)
+   224.6 multiplayer.player.left(Db046)
+   224.8 death.attack.player(🔥 [Outlaw] Malakor, Db041)
+   224.8 multiplayer.player.left(🔥 [Outlaw] Malakor)
+   224.9 death.attack.mob(Db038, entity.minecraft.endermite())
+   225.0 death.attack.player(Db043, 🌋 [Boss] Ignis)
+   226.0 chat.type.advancement.task(Db052, chat.square_brackets(advancements.story.shiny_gear.title()))
+   226.1 death.attack.player(🧪 [Outlaw] Sylas, Db045)
+   226.1 multiplayer.player.left(🧪 [Outlaw] Sylas)
+   226.3 multiplayer.player.joined(🌊 [Outlaw] Thalassa)
+   227.0 [🗡 Pip the Runaway Squire → @Db038] Halt! I am Sir... well, just Pip. But I shall be a knight, and thou shalt be my first foe! Watch my sword! I practised on a fence post all morning. I won!
+   227.0 [🗡 Pip the Runaway Squire → @Db043] En garde! My master says I leap too far and breathe too hard. Prove him wrong with me! I practised on a fence post all morning. I won!
+   227.0 [🔱 Corvus the Stormreaver → @Db038] Salt in the air and steel in hand — give the Stormreaver room! Salt in every joint... curse this damp.
+   227.1 [bar] ✦ Corvus kindles a Fire Charge!
+   227.9 multiplayer.player.left(Db041)
+   228.2 multiplayer.player.joined(Db053)
+   228.2 chat.type.advancement.task(Db053, chat.square_brackets(advancements.story.enter_the_nether.title()))
+   229.1 chat.type.advancement.task(Db053, chat.square_brackets(advancements.nether.find_bastion.title()))
+   229.4 multiplayer.player.left(Db045)
+   229.7 multiplayer.player.joined(Db054)
+   229.7 chat.type.advancement.task(Db053, chat.square_brackets(advancements.story.shiny_gear.title()))
+   229.9 multiplayer.player.joined(🔥 [Outlaw] Malakor)
+   231.2 chat.type.advancement.task(Db054, chat.square_brackets(advancements.story.obtain_armor.title()))
+   231.6 multiplayer.player.joined(🧪 [Outlaw] Sylas)
+   231.8 multiplayer.player.left(🌿 [Outlaw] Kiana)
+   231.9 multiplayer.player.left(Db031)
+   233.2 [✦ Corvus → @Db040] The clouds have picked you!
+   233.2 [bar] ✦ Corvus points at the clouds. Leave the sparks!
+   235.1 death.attack.player(🔱 [Outlaw] Corvus, Db040)
+   235.1 multiplayer.player.left(🔱 [Outlaw] Corvus)
+   235.2 [bar] Corvus the Stormreaver will remember how you fight.
+   235.2 [🔱 Corvus the Stormreaver → @Db040] Dragged back... beneath the dark waves...
+   235.2 [Valoria] Corvus the Stormreaver falls. Orin Ironforge will pay for this deed.
+   235.2 [Valoria] Spoils from Corvus the Stormreaver: 2x emerald.
+   237.0 multiplayer.player.joined(Db055)

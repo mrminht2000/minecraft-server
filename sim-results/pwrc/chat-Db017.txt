@@ -1,0 +1,20 @@
+    97.8 death.attack.player(Db006, 🧪 [Outlaw] Sylas)
+    98.6 chat.type.advancement.task(Db017, chat.square_brackets(advancements.story.obtain_armor.title()))
+    98.9 ✦ Welcome to Valoria, Db017.
+    98.9 Call @god anywhere for blessings, dawn, clear skies, or guidance.
+    98.9 Look at any NPC or tag @name to speak, trade, or take errands.
+    98.9 Hang a Bell at home to ward off outlaw spawns, or type !afk when away.
+    98.9 Unsure where to begin? Type !next. For all words of power, type !guide.
+    99.2 multiplayer.player.joined(🗡 [Rogue] Garrett)
+    99.5 death.attack.mace_smash(Db014, 👁 [Boss] Malrec)
+   101.7 multiplayer.player.joined(Db018)
+   101.8 multiplayer.player.left(Db011)
+   102.7 death.attack.onFire.player(Db005, ♛ [Boss] Kaelen)
+   103.0 [🗡 Garrett the Cutpurse → @Db017] Hold it right there, traveler! These woods belong to Garrett — hand over 3 iron ingots for safe passage, or taste cold stone! Ugh... slept in a ditch again. Mind my bad knee.
+   103.1 multiplayer.player.left(🗡 [Rogue] Garrett)
+   103.4 chat.type.advancement.task(Db018, chat.square_brackets(advancements.story.shiny_gear.title()))
+   103.8 death.attack.player(Db007, 🔱 [Outlaw] Corvus)
+   104.1 multiplayer.player.joined(Vexia)
+   104.8 death.attack.onFire.player(Db013, 🌋 [Boss] Ignis)
+   106.6 multiplayer.player.left(🔥 [Outlaw] Malakor)
+   106.8 multiplayer.player.left(Db012)

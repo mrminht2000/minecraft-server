@@ -1,0 +1,104 @@
+   812.5 death.attack.player(❄ [Outlaw] Bjorn, Db158)
+   812.6 multiplayer.player.left(❄ [Outlaw] Bjorn)
+   813.8 chat.type.advancement.task(Db165, chat.square_brackets(advancements.story.shiny_gear.title()))
+   814.0 multiplayer.player.joined(🔱 [Outlaw] Corvus)
+   814.1 ✦ Welcome to Valoria, Db165.
+   814.1 Call @god anywhere for blessings, dawn, clear skies, or guidance.
+   814.1 Look at any NPC or tag @name to speak, trade, or take errands.
+   814.1 Hang a Bell at home to ward off outlaw spawns, or type !afk when away.
+   814.1 Unsure where to begin? Type !next. For all words of power, type !guide.
+   815.7 multiplayer.player.left(Db158)
+   815.9 multiplayer.player.joined(Db166)
+   816.9 [🔱 Corvus the Stormreaver → @Db165] Hear thunder on the wind? Corvus strikes before the squall hits! There's a gale in my bones today!
+   817.5 chat.type.advancement.task(Db166, chat.square_brackets(advancements.story.obtain_armor.title()))
+   817.8 multiplayer.player.joined(❄ [Outlaw] Bjorn)
+   819.3 multiplayer.player.left(♛ [Boss] Kaelen)
+   819.3 multiplayer.player.left(Db149)
+   822.5 [bar] ✦ Corvus kindles a Fire Charge!
+   822.6 [Valoria] ⚔ Corvus the Stormreaver drew steel against Db165.
+   823.2 death.attack.player(🔥 [Outlaw] Malakor, Db155)
+   823.3 multiplayer.player.left(🔥 [Outlaw] Malakor)
+   824.5 death.attack.outOfWorld(🌌 [Boss] Valkyr)
+   824.5 multiplayer.player.left(🌌 [Boss] Valkyr)
+   824.6 multiplayer.player.joined(Db167)
+   826.1 chat.type.advancement.challenge(Db167, chat.square_brackets(advancements.nether.netherite_armor.title()))
+   826.3 [🔱 Corvus the Stormreaver → @Db165] Pressing forward! Guard up, Db165!
+   826.4 multiplayer.player.joined(♛ [Boss] Kaelen)
+   826.5 [bar] ✦ Corvus kindles a Fire Charge!
+   826.6 death.attack.player(🌊 [Outlaw] Thalassa, Db163)
+   826.7 multiplayer.player.left(🌊 [Outlaw] Thalassa)
+   826.9 multiplayer.player.joined(Db168)
+   826.9 chat.type.advancement.task(Db168, chat.square_brackets(advancements.story.enter_the_nether.title()))
+   827.3 multiplayer.player.left(Db155)
+   828.0 multiplayer.player.joined(Db169)
+   828.0 chat.type.advancement.task(Db169, chat.square_brackets(advancements.story.enter_the_end.title()))
+   828.1 multiplayer.player.left(Db157)
+   828.4 chat.type.advancement.task(Db168, chat.square_brackets(advancements.story.shiny_gear.title()))
+   828.7 multiplayer.player.joined(🔥 [Outlaw] Malakor)
+   828.7 death.attack.player(🗡 [Rogue] Garrett, Db156)
+   828.8 multiplayer.player.left(🗡 [Rogue] Garrett)
+   829.5 chat.type.advancement.challenge(Db169, chat.square_brackets(advancements.nether.netherite_armor.title()))
+   829.8 multiplayer.player.left(Db163)
+   829.8 multiplayer.player.joined(🌌 [Boss] Valkyr)
+   829.8 death.attack.player(Db166, ❄ [Outlaw] Bjorn)
+   830.0 multiplayer.player.joined(Db170)
+   830.5 [✦ Corvus → @Db165] Hear that? The storm is on my side!
+   830.5 [bar] ✦ Corvus calls down the storm!
+   831.6 chat.type.advancement.task(Db170, chat.square_brackets(advancements.story.shiny_gear.title()))
+   831.8 multiplayer.player.joined(🌊 [Outlaw] Thalassa)
+   831.9 multiplayer.player.left(Db156)
+   832.2 multiplayer.player.joined(Db171)
+   832.8 death.attack.spear(Db151, 🏜 [Outlaw] Zahir)
+   833.7 chat.type.advancement.task(Db171, chat.square_brackets(advancements.story.shiny_gear.title()))
+   834.0 multiplayer.player.joined(🗡 [Rogue] Garrett)
+   834.6 [✦ Corvus → @Db165] Here comes the tide!
+   834.6 [bar] ✦ Corvus will ride the rain at you. Sidestep!
+   835.4 multiplayer.player.left(🏹 [Outlaw] Vexia)
+   835.5 multiplayer.player.left(Db147)
+   840.7 multiplayer.player.joined(Db172)
+   842.2 [bar] ✦ Corvus kindles a Fire Charge!
+   842.2 chat.type.advancement.challenge(Db172, chat.square_brackets(advancements.nether.netherite_armor.title()))
+   842.4 multiplayer.player.joined(🏹 [Outlaw] Vexia)
+   846.2 [bar] ✦ Corvus kindles a Fire Charge!
+   847.3 [🔱 Corvus the Stormreaver → @Db165] By iron, that blow rang true!
+   850.2 [✦ Corvus → @Db165] Light them up!
+   850.2 [bar] ✦ Corvus points at the clouds. Leave the sparks!
+   855.1 [bar] ✦ Corvus marked you for the lightning. Move!
+   855.5 multiplayer.player.left(Db166)
+   855.5 multiplayer.player.left(❄ [Outlaw] Bjorn)
+   858.4 [bar] ✦ Corvus kindles a Fire Charge!
+   858.4 multiplayer.player.left(🏜 [Outlaw] Zahir)
+   858.4 multiplayer.player.left(Db151)
+   860.8 multiplayer.player.joined(Db173)
+   862.3 chat.type.advancement.challenge(Db173, chat.square_brackets(advancements.nether.netherite_armor.title()))
+   862.7 multiplayer.player.joined(❄ [Outlaw] Bjorn)
+   863.7 multiplayer.player.joined(Db174)
+   864.4 [✦ Corvus → @Db165] Out of my way, or through you!
+   864.4 [bar] ✦ Corvus will ride the rain at you. Sidestep!
+   865.3 chat.type.advancement.task(Db174, chat.square_brackets(advancements.story.obtain_armor.title()))
+   865.6 multiplayer.player.joined(🏜 [Outlaw] Zahir)
+   867.2 death.attack.player(🧪 [Outlaw] Sylas, Db161)
+   867.2 multiplayer.player.left(🧪 [Outlaw] Sylas)
+   869.4 death.attack.player(Db168, 🔥 [Outlaw] Malakor)
+   870.1 [🔱 Corvus the Stormreaver → @Db165] I yield no ground while I breathe!
+   870.4 [bar] ✦ Corvus kindles a Fire Charge!
+   870.5 multiplayer.player.left(Db161)
+   872.4 death.attack.player(Db159, 👁 [Boss] Malrec)
+   873.6 death.attack.player(🗡 [Rogue] Garrett, Db171)
+   873.6 multiplayer.player.left(🗡 [Rogue] Garrett)
+   874.7 [✦ Corvus → @Db165] Strike them down!
+   874.7 [bar] ✦ Corvus points at the clouds. Leave the sparks!
+   875.5 death.attack.player(Db170, 🌊 [Outlaw] Thalassa)
+   876.7 multiplayer.player.left(Db171)
+   879.4 death.attack.player(Db160, ⚔ [Outlaw] Riven)
+   881.3 death.attack.player(🕸 [Witch] Morrigan, Db162)
+   881.3 multiplayer.player.left(🕸 [Witch] Morrigan)
+   883.5 [✦ Corvus → @Db165] Hear that? The storm is on my side!
+   883.5 [bar] ✦ Corvus calls down the storm!
+   884.6 multiplayer.player.left(Db162)
+   885.6 death.attack.player(🔱 [Outlaw] Corvus, Db165)
+   885.6 multiplayer.player.left(🔱 [Outlaw] Corvus)
+   885.7 [bar] Corvus the Stormreaver will remember how you fight.
+   885.8 [🔱 Corvus the Stormreaver → @Db165] Dragged back... beneath the dark waves...
+   885.8 [Valoria] Corvus the Stormreaver falls. Orin Ironforge will pay for this deed.
+   885.8 [Valoria] Spoils from Corvus the Stormreaver: 3x prismarine crystals.

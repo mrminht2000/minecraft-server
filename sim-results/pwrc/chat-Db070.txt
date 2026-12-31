@@ -1,0 +1,58 @@
+   322.6 multiplayer.player.left(Db061)
+   323.2 multiplayer.player.joined(Db071)
+   323.3 chat.type.advancement.challenge(Db069, chat.square_brackets(advancements.nether.netherite_armor.title()))
+   323.5 multiplayer.player.joined(👁 [Boss] Malrec)
+   324.1 chat.type.advancement.task(Db070, chat.square_brackets(advancements.story.obtain_armor.title()))
+   324.3 multiplayer.player.joined(❄ [Outlaw] Bjorn)
+   324.3 ✦ Welcome to Valoria, Db070.
+   324.4 Call @god anywhere for blessings, dawn, clear skies, or guidance.
+   324.4 Look at any NPC or tag @name to speak, trade, or take errands.
+   324.4 Hang a Bell at home to ward off outlaw spawns, or type !afk when away.
+   324.4 Unsure where to begin? Type !next. For all words of power, type !guide.
+   324.8 chat.type.advancement.challenge(Db071, chat.square_brackets(advancements.nether.netherite_armor.title()))
+   325.3 multiplayer.player.joined(🏹 [Outlaw] Vexia)
+   327.3 death.attack.player(Db063, 🌊 [Outlaw] Thalassa)
+   329.8 [Valoria] ⚔ Bjorn the Frostborn drew steel against Db070.
+   329.9 [❄ Bjorn the Frostborn → @Db070] Hah! A warm-blooded traveler dares the frozen north! Test your shield against Bjorn's frost-axe! Hah! I wrestled a bear this morning and won!
+   335.7 [❄ Bjorn the Frostborn → @Db070] Swallow gold while you still have time.
+   335.7 [✦ Bjorn → @Db070] The mountain buries its guests!
+   335.7 [bar] ✦ Bjorn calls an avalanche. Run from the ring!
+   337.1 death.attack.player(Db066, 🧪 [Outlaw] Sylas)
+   339.4 multiplayer.player.left(🌋 [Boss] Ignis)
+   339.5 multiplayer.player.left(Db053)
+   344.6 multiplayer.player.joined(Db072)
+   344.7 chat.type.advancement.task(Db072, chat.square_brackets(advancements.story.enter_the_nether.title()))
+   345.6 chat.type.advancement.task(Db072, chat.square_brackets(advancements.nether.find_bastion.title()))
+   346.2 chat.type.advancement.challenge(Db072, chat.square_brackets(advancements.nether.netherite_armor.title()))
+   346.5 multiplayer.player.joined(🌋 [Boss] Ignis)
+   347.1 death.attack.player(Db070, ❄ [Outlaw] Bjorn)
+   347.4 text.graves.created_at(525, 63, 26, Overworld, ∞)
+   347.4 death.attack.player(Db054, 🕸 [Witch] Morrigan)
+   347.4 [❄ Bjorn the Frostborn → @Db070] You hardly raised a shield, Db070. Lift it between your blows, and you will last longer.
+   347.4 [❄ Bjorn the Frostborn, Bane of Db070 → @Db070] Fall before me, Db070! I claim 'Bane of Db070' — return when thy blade is sharper!
+   347.4 [Valoria] Bjorn the Frostborn grows stronger from your fall, yet still dreads arrows.
+   347.4 [Valoria] Bjorn the Frostborn holds the field for two minutes.
+Come back, alone or with friends: strike first, and the fight is on again.
+   351.1 death.attack.player(Db045, 🌿 [Outlaw] Kiana)
+   353.0 multiplayer.player.left(🌊 [Outlaw] Thalassa)
+   353.1 multiplayer.player.left(Db063)
+   353.3 death.attack.player(⚔ [Outlaw] Riven, Db056)
+   353.3 multiplayer.player.left(⚔ [Outlaw] Riven)
+   354.6 death.attack.player(Db067, 🗡 [Rogue] Garrett)
+   354.7 chat.type.advancement.task(Db058, chat.square_brackets(advancements.adventure.kill_a_mob.title()))
+   356.8 multiplayer.player.joined(Db073)
+   356.8 multiplayer.player.left(Db056)
+   357.0 death.attack.player(Db058, ♛ [Boss] Kaelen)
+   358.2 multiplayer.player.joined(Db074)
+   358.4 chat.type.advancement.challenge(Db073, chat.square_brackets(advancements.nether.netherite_armor.title()))
+   358.7 multiplayer.player.joined(⚔ [Outlaw] Riven)
+   359.8 chat.type.advancement.task(Db074, chat.square_brackets(advancements.story.obtain_armor.title()))
+   360.1 multiplayer.player.joined(🌊 [Outlaw] Thalassa)
+   361.5 death.attack.spear(Db065, 🏜 [Outlaw] Zahir)
+   362.8 multiplayer.player.left(🧪 [Outlaw] Sylas)
+   362.8 multiplayer.player.left(Db066)
+   368.1 multiplayer.player.joined(Db075)
+   369.6 chat.type.advancement.challenge(Db075, chat.square_brackets(advancements.nether.netherite_armor.title()))
+   369.9 multiplayer.player.joined(🧪 [Outlaw] Sylas)
+   370.7 death.attack.player(🔱 [Outlaw] Corvus, Db062)
+   370.7 multiplayer.player.left(🔱 [Outlaw] Corvus)

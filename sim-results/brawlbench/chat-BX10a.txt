@@ -1,0 +1,79 @@
+  1337.5 multiplayer.player.joined(BX10b)
+  1337.5 ✦ Welcome to Valoria, BX10a.
+  1337.5 Call @god anywhere for blessings, dawn, clear skies, or guidance.
+  1337.5 Look at any NPC or tag @name to speak, trade, or take errands.
+  1337.5 Hang a Bell at home to ward off outlaw spawns, or type !afk when away.
+  1337.5 Unsure where to begin? Type !next. For all words of power, type !guide.
+  1339.0 chat.type.advancement.task(BX10a, chat.square_brackets(advancements.story.shiny_gear.title()))
+  1339.0 chat.type.advancement.task(BX10b, chat.square_brackets(advancements.story.shiny_gear.title()))
+  1340.7 [Valoria] BX10a calls a brawl! Say 'join' within 45 seconds.
+As many foes come as you are. The caller says 'go' to begin early, or 'cancel'.
+  1342.6 [Valoria] BX10b joins the brawl. 2 signed up so far.
+  1344.7 multiplayer.player.joined(🌋 [Boss] Ignis)
+  1345.8 multiplayer.player.joined(🌊 [Outlaw] Thalassa)
+  1346.6 [bar] ✦ Ignis kindles a Fire Charge!
+  1346.7 [Valoria] The brawl begins: 2 of you against 2!
+Against you: Ignis and Thalassa.
+Each of you wins 8x Emerald, 1x Golden Apple.
+  1348.1 [🌋 Ignis the Cinder Lord → @BX10a] Bow before the furnace wind, mortal — or draw thy blade and prove thyself forged of truer iron!
+  1348.1 [🌋 Ignis the Cinder Lord → @BX10b] The magma parts at my step. Stand firm against Ignis's wrath, or begone from my fiery court!
+  1348.1 [🌊 Captain Thalassa the Tidebreaker → @BX10a] Salt spray and flashing bronze! Turn about for Thalassa, or draw steel!
+  1349.4 death.attack.player(🌌 [Boss] Valkyr, BZ09a)
+  1349.4 multiplayer.player.left(🌌 [Boss] Valkyr)
+  1351.2 [🌊 Captain Thalassa the Tidebreaker → @BX10b] No ship sails these waters unchallenged — let's see if you swim faster than my trident!
+  1351.6 [✦ Ignis → @BX10b] Burn a road through them, Cinderbrand!
+  1352.7 [🌊 Captain Thalassa the Tidebreaker → @BX10b] Running across mortal ground delays little.
+  1353.2 [✦ Thalassa → @BX10b] The sea has no shore tonight. It comes to you!
+  1362.5 [✦ Thalassa → @BX10a] Brace, landling!
+  1362.5 [bar] ✦ Thalassa raises the sea. Run to the side!
+  1364.4 [✦ Ignis → @BX10b] Now you will see what I can do!
+  1365.6 chat.type.advancement.task(BX10a, chat.square_brackets(advancements.adventure.shoot_arrow.title()))
+  1367.8 [bar] ✦ Thalassa marked you for the lightning. Move!
+  1371.3 [✦ Ignis → @BX10b] The heavens burn at my word!
+  1372.6 [🌋 Ignis the Cinder Lord → @BX10b] Hah! Blood at last! Now you earn my fury.
+  1373.9 [🌊 Captain Thalassa the Tidebreaker → @BX10a] Borrow more light while it lasts.
+  1374.0 [bar] ✦ Thalassa marked you for the lightning. Move!
+  1379.7 death.attack.player(🪓 [Outlaw] Brute, BZ09b)
+  1379.7 multiplayer.player.left(🪓 [Outlaw] Brute)
+  1379.9 multiplayer.player.left(BZ09a)
+  1379.9 multiplayer.player.left(BZ09b)
+  1383.7 [✦ Thalassa → @BX10a] Out of my way, or through you!
+  1383.7 [bar] ✦ Thalassa will ride the rain at you. Sidestep!
+  1387.2 multiplayer.player.left(🌿 [Ranger] Rowan)
+  1390.6 death.attack.player(👁 [Boss] Malrec, BY09b)
+  1390.6 multiplayer.player.left(👁 [Boss] Malrec)
+  1393.6 [bar] 🔔 Bell zone: no new outlaws here.
+  1394.1 death.attack.player(BX10b, 🌋 [Boss] Ignis)
+  1394.1 [Valoria] BX10b is down. Still standing: 1.
+  1394.1 multiplayer.player.joined(BZ10a)
+  1395.0 [🌊 Captain Thalassa the Tidebreaker → @BX10a] Well struck, mortal BX10a.
+  1396.0 multiplayer.player.joined(BZ10b)
+  1397.5 chat.type.advancement.task(BZ10a, chat.square_brackets(advancements.story.shiny_gear.title()))
+  1397.5 chat.type.advancement.task(BZ10b, chat.square_brackets(advancements.story.shiny_gear.title()))
+  1399.0 [✦ Thalassa → @BX10a] Strike them down!
+  1399.0 [bar] ✦ Thalassa points at the clouds. Leave the sparks!
+  1400.2 death.attack.player(BY09b, 🧪 [Outlaw] Sylas)
+  1400.3 multiplayer.player.left(🧪 [Outlaw] Sylas)
+  1400.6 multiplayer.player.left(BY09b)
+  1400.6 multiplayer.player.left(BY09a)
+  1400.6 [✦ Ignis → @BX10a] The sky itself will burn for me!
+  1400.6 [bar] ✦ Ignis pulls lava from above. Leave the flames!
+  1403.3 multiplayer.player.joined(👁 [Boss] Malrec)
+  1404.4 multiplayer.player.joined(🪓 [Outlaw] Brute)
+  1404.4 [bar] ✦ Ignis kindles a Fire Charge!
+  1410.2 [✦ Thalassa → @BX10a] The sea has no shore tonight. It comes to you!
+  1410.2 [bar] ✦ Thalassa calls down the storm!
+  1411.4 [✦ Ignis → @BX10a] One cut. One river of fire.
+  1411.4 [bar] ✦ Ignis gathers light. Step off the line!
+  1414.4 multiplayer.player.left(👁 [Boss] Malrec)
+  1414.4 [✦ Thalassa → @BX10a] The sea has no shore tonight. It comes to you!
+  1414.4 [bar] ✦ Thalassa calls down the storm!
+  1414.7 multiplayer.player.joined(BY10a)
+  1415.2 [🌋 Ignis the Cinder Lord → @BX10a] Even bleeding, my wrath burns bright!
+  1416.5 multiplayer.player.joined(BY10b)
+  1416.9 death.attack.player(BX10a, 🌋 [Boss] Ignis)
+  1417.0 [🌋 Ignis the Cinder Lord, Bane of BX10a → @BX10a] Fall before me, BX10a! I claim 'Bane of BX10a' — return when thy blade is sharper!
+  1417.0 [Valoria] Ignis the Cinder Lord grows stronger from your fall, yet still dreads water and rain.
+  1417.0 [Valoria] BX10a is down. Still standing: 0.
+  1417.0 [Valoria] The brawl is lost. The challengers walk off, laughing.
+  1417.0 multiplayer.player.left(🌋 [Boss] Ignis)

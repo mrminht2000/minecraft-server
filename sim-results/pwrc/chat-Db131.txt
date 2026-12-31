@@ -1,0 +1,94 @@
+   625.4 death.attack.player(🏜 [Outlaw] Zahir, Db115)
+   625.5 multiplayer.player.left(🏜 [Outlaw] Zahir)
+   626.6 death.attack.player(🏹 [Outlaw] Vexia, Db111)
+   626.6 multiplayer.player.left(🏹 [Outlaw] Vexia)
+   626.7 chat.type.advancement.task(Db131, chat.square_brackets(advancements.story.obtain_armor.title()))
+   627.0 multiplayer.player.joined(⚔ [Outlaw] Riven)
+   627.1 ✦ Welcome to Valoria, Db131.
+   627.1 Call @god anywhere for blessings, dawn, clear skies, or guidance.
+   627.1 Look at any NPC or tag @name to speak, trade, or take errands.
+   627.1 Hang a Bell at home to ward off outlaw spawns, or type !afk when away.
+   627.1 Unsure where to begin? Type !next. For all words of power, type !guide.
+   628.8 multiplayer.player.joined(Db132)
+   628.9 multiplayer.player.left(Db115)
+   629.5 death.attack.player(🌿 [Outlaw] Kiana, Db112)
+   629.5 multiplayer.player.left(🌿 [Outlaw] Kiana)
+   629.8 multiplayer.player.left(Db111)
+   630.1 multiplayer.player.joined(Db133)
+   630.4 chat.type.advancement.task(Db132, chat.square_brackets(advancements.story.obtain_armor.title()))
+   630.6 multiplayer.player.joined(🏜 [Outlaw] Zahir)
+   631.6 chat.type.advancement.task(Db133, chat.square_brackets(advancements.story.shiny_gear.title()))
+   632.0 multiplayer.player.joined(🏹 [Outlaw] Vexia)
+   632.1 [⚔ Riven Nightstalker → @Db131] Riven claims this ridge. Turn back alive, or settle it in steel. An old wound pulls tonight. Do not grow bold.
+   632.4 [Valoria] ⚔ Riven Nightstalker drew steel against Db131.
+   632.9 multiplayer.player.left(Db112)
+   633.2 multiplayer.player.joined(Db134)
+   634.7 chat.type.advancement.task(Db134, chat.square_brackets(advancements.story.shiny_gear.title()))
+   635.0 multiplayer.player.joined(🌿 [Outlaw] Kiana)
+   635.2 [⚔ Riven Nightstalker → @Db131] Enough warm-up! Feel the true edge of dusk!
+   637.7 death.attack.player(Db118, 🕸 [Witch] Morrigan)
+   638.6 [✦ Riven → @Db131] My blade reaches further than you think!
+   638.6 [bar] ✦ Riven charges the blade. Dodge the arc!
+   639.5 [⚔ Riven Nightstalker → @Db131] By iron, that blow rang true!
+   643.3 death.attack.player(🧪 [Outlaw] Sylas, Db128)
+   643.3 multiplayer.player.left(🧪 [Outlaw] Sylas)
+   644.1 chat.type.advancement.task(Db134, chat.square_brackets(advancements.story.deflect_arrow.title()))
+   646.5 multiplayer.player.left(Db128)
+   646.7 multiplayer.player.joined(Db135)
+   647.2 death.attack.player(Db119, 🗡 [Rogue] Garrett)
+   647.6 death.attack.player(♛ [Boss] Kaelen, Db121)
+   647.6 multiplayer.player.left(♛ [Boss] Kaelen)
+   648.2 chat.type.advancement.task(Db135, chat.square_brackets(advancements.story.shiny_gear.title()))
+   648.5 multiplayer.player.joined(🧪 [Outlaw] Sylas)
+   650.1 [✦ Riven → @Db131] Cut the wind, cut the foe!
+   650.1 [bar] ✦ Riven charges the blade. Dodge the arc!
+   650.7 multiplayer.player.left(Db121)
+   650.9 multiplayer.player.joined(Db136)
+   651.7 death.attack.player(Db131, ⚔ [Outlaw] Riven)
+   652.0 text.graves.created_at(2096, 62, -19, Overworld, ∞)
+   652.0 [⚔ Riven Nightstalker → @Db131] You hardly raised a shield, Db131. Lift it between your blows, and you will last longer.
+   652.0 [⚔ Riven Nightstalker, Bane of Db131 → @Db131] Fall before me, Db131! I claim 'Bane of Db131' — return when thy blade is sharper!
+   652.0 [Valoria] Riven Nightstalker grows stronger from your fall, yet still dreads arrows.
+   652.0 [Valoria] Riven Nightstalker holds the field for two minutes.
+Come back, alone or with friends: strike first, and the fight is on again.
+   652.4 chat.type.advancement.challenge(Db136, chat.square_brackets(advancements.nether.netherite_armor.title()))
+   652.6 multiplayer.player.joined(♛ [Boss] Kaelen)
+   654.7 death.attack.player(🌋 [Boss] Ignis, Db123)
+   654.7 multiplayer.player.left(🌋 [Boss] Ignis)
+   657.9 multiplayer.player.left(Db123)
+   658.1 multiplayer.player.joined(Db137)
+   658.2 chat.type.advancement.task(Db137, chat.square_brackets(advancements.story.enter_the_nether.title()))
+   659.1 chat.type.advancement.task(Db137, chat.square_brackets(advancements.nether.find_bastion.title()))
+   659.7 chat.type.advancement.task(Db137, chat.square_brackets(advancements.story.shiny_gear.title()))
+   660.0 multiplayer.player.joined(🌋 [Boss] Ignis)
+   661.1 death.attack.player(🌊 [Outlaw] Thalassa, Db127)
+   661.1 multiplayer.player.left(🌊 [Outlaw] Thalassa)
+   663.3 multiplayer.player.left(🕸 [Witch] Morrigan)
+   663.4 multiplayer.player.left(Db118)
+   664.3 multiplayer.player.left(Db127)
+   664.5 multiplayer.player.joined(Db138)
+   666.0 chat.type.advancement.task(Db138, chat.square_brackets(advancements.story.obtain_armor.title()))
+   666.2 death.attack.player(🔥 [Outlaw] Malakor, Db125)
+   666.2 multiplayer.player.left(🔥 [Outlaw] Malakor)
+   666.3 multiplayer.player.joined(🌊 [Outlaw] Thalassa)
+   668.1 death.attack.player(🏜 [Outlaw] Zahir, Db132)
+   668.1 multiplayer.player.left(🏜 [Outlaw] Zahir)
+   668.6 multiplayer.player.joined(Db139)
+   669.4 multiplayer.player.left(Db125)
+   669.7 multiplayer.player.joined(Db140)
+   669.7 chat.type.advancement.task(Db140, chat.square_brackets(advancements.story.enter_the_nether.title()))
+   670.2 chat.type.advancement.task(Db139, chat.square_brackets(advancements.story.shiny_gear.title()))
+   670.4 multiplayer.player.joined(🕸 [Witch] Morrigan)
+   671.2 chat.type.advancement.task(Db140, chat.square_brackets(advancements.story.obtain_armor.title()))
+   671.3 multiplayer.player.left(Db132)
+   671.5 multiplayer.player.joined(🔥 [Outlaw] Malakor)
+   671.5 multiplayer.player.joined(Db141)
+   672.9 multiplayer.player.left(🗡 [Rogue] Garrett)
+   673.0 multiplayer.player.left(Db119)
+   673.1 chat.type.advancement.task(Db141, chat.square_brackets(advancements.story.shiny_gear.title()))
+   673.3 multiplayer.player.joined(🏜 [Outlaw] Zahir)
+   673.6 death.attack.player(Db130, ❄ [Outlaw] Bjorn)
+   674.9 [🕸 Morrigan the Hexblade → @Db130] Care to wander alone past midnight? Morrigan's hexes love bold company! The brew went sour, and so did my head...
+   674.9 [🕸 Morrigan the Hexblade → @Db131] The night mist belongs to Morrigan, traveler! Step off this shadowed road — or taste my cobwebs and curses! The brew went sour, and so did my head...
+   674.9 [🕸 Morrigan the Hexblade → @Db139] Silken snares and violet smoke — yield the road or face the Witch-Knight! The brew went sour, and so did my head...
+   676.6 [Valoria] ⚔ Morrigan the Hexblade drew steel against Db139.

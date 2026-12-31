@@ -1,0 +1,56 @@
+   657.0 chat.type.advancement.task(BZ06a, chat.square_brackets(advancements.story.shiny_gear.title()))
+   657.1 chat.type.advancement.task(BZ06b, chat.square_brackets(advancements.story.shiny_gear.title()))
+   657.4 ✦ Welcome to Valoria, BZ06b.
+   657.4 Call @god anywhere for blessings, dawn, clear skies, or guidance.
+   657.4 Look at any NPC or tag @name to speak, trade, or take errands.
+   657.4 Hang a Bell at home to ward off outlaw spawns, or type !afk when away.
+   657.4 Unsure where to begin? Type !next. For all words of power, type !guide.
+   658.6 [Valoria] BZ06a calls a brawl! Say 'join' within 45 seconds.
+As many foes come as you are. The caller says 'go' to begin early, or 'cancel'.
+   660.6 [Valoria] BZ06b joins the brawl. 2 signed up so far.
+   662.9 multiplayer.player.joined(👁 [Boss] Malrec)
+   663.9 multiplayer.player.joined(🏜 [Outlaw] Zahir)
+   664.1 [👁 Lord Malrec of the Outer Isles → @BZ06a] Behold the quiet throne of the End — step forward, Ascendant, and let Malrec measure thy strength!
+   664.1 [👁 Lord Malrec of the Outer Isles → @BZ06b] Thy footsteps stir old echoes across the pale stone. Draw steel and face the Void Sovereign!
+   664.7 death.attack.player(🏹 [Raider] Duskshot, BY05a)
+   664.7 multiplayer.player.left(🏹 [Raider] Duskshot)
+   664.9 [Valoria] The brawl begins: 2 of you against 2!
+Against you: Malrec and Zahir.
+Each of you wins 8x Emerald, 1x Golden Apple.
+   664.9 [bar] ✦ Zahir kindles a Fire Charge!
+   665.0 multiplayer.player.left(BY05a)
+   665.0 multiplayer.player.left(BY05b)
+   666.5 chat.type.advancement.task(BZ06a, chat.square_brackets(advancements.adventure.shoot_arrow.title()))
+   667.1 [🏜 Zahir the Mirage Blade → @BZ06a] Golden dust heralds my stride! Step aside, or meet Sirocco's charge!
+   667.1 [🏜 Zahir the Mirage Blade → @BZ06b] Out of the heat haze rides Zahir! Ride around him, or face my camel-mounted lance!
+   667.6 [bar] ✦ Malrec crouches for a Mace leap. Shield up!
+   670.9 [👁 Lord Malrec of the Outer Isles → @BZ06b] Restore yourself — I desire a worthy duel.
+   670.9 [✦ Zahir → @BZ06a] The desert walks with me!
+   671.8 [✦ Malrec → @BZ06b] A little something I brewed!
+   671.8 [bar] ✦ Malrec juggles foul flasks. Get out of there!
+   673.3 [🏜 Zahir the Mirage Blade → @BZ06a] Pressing forward! Guard up, BZ06a!
+   676.1 [bar] ✦ Malrec gathers the dark: step away!
+   679.1 multiplayer.player.joined(BY06a)
+   680.5 [✦ Malrec → @BZ06b] The void breeds. Behold!
+   680.5 [bar] ✦ Malrec calls the beasts. Strike now!
+   680.9 multiplayer.player.joined(BY06b)
+   682.4 chat.type.advancement.task(BY06a, chat.square_brackets(advancements.story.shiny_gear.title()))
+   682.5 chat.type.advancement.task(BY06b, chat.square_brackets(advancements.story.shiny_gear.title()))
+   685.2 [bar] ✦ Malrec crouches for a Mace leap. Shield up!
+   688.2 multiplayer.player.joined(♛ [Boss] Kaelen)
+   689.3 multiplayer.player.joined(Brute)
+   694.0 [👁 Lord Malrec of the Outer Isles → @BZ06b] Shatter beneath my relentless tide!
+   695.9 [bar] ✦ Malrec crouches for a Mace leap. Shield up!
+   696.0 chat.type.advancement.task(BY06a, chat.square_brackets(advancements.adventure.shoot_arrow.title()))
+   698.0 death.attack.mace_smash(BZ06b, 👁 [Boss] Malrec)
+   698.3 text.graves.created_at(-1856, 62, 33, Overworld, ∞)
+   698.3 [👁 Lord Malrec of the Outer Isles → @BZ06b] You hardly raised a shield, BZ06b. Lift it between your blows, and you will last longer.
+   698.3 [👁 Lord Malrec of the Outer Isles, Bane of BZ06b → @BZ06b] Fall before me, BZ06b! I claim 'Bane of BZ06b' — return when thy blade is sharper!
+   698.3 [Valoria] Lord Malrec of the Outer Isles grows stronger from your fall, yet still dreads arrows.
+   698.3 [Valoria] BZ06b is down. Still standing: 1.
+   717.9 death.attack.player(BY06b, ♛ [Boss] Kaelen)
+   720.7 death.attack.mace_smash(BZ06a, 👁 [Boss] Malrec)
+   720.7 [Valoria] BZ06a is down. Still standing: 0.
+   720.7 [Valoria] The brawl is lost. The challengers walk off, laughing.
+   720.7 multiplayer.player.left(🏜 [Outlaw] Zahir)
+   720.7 multiplayer.player.left(👁 [Boss] Malrec)

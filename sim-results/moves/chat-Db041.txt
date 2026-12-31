@@ -1,0 +1,26 @@
+   319.8 chat.type.advancement.challenge(Db041, chat.square_brackets(advancements.nether.netherite_armor.title()))
+   320.1 multiplayer.player.joined(🔨 [Raider] Talon)
+   320.2 ✦ Welcome to Valoria, Db041.
+   320.2 Call @god anywhere for blessings, dawn, clear skies, or guidance.
+   320.2 Look at any NPC or tag @name to speak, trade, or take errands.
+   320.2 Hang a Bell at home to ward off outlaw spawns, or type !afk when away.
+   320.2 Unsure where to begin? Type !next. For all words of power, type !guide.
+   325.4 [🔨 Talon of the High Crags → @Db041] The crags are mine. Hear the wind hold its breath? That is me, about to jump. My knees ache. The rock was harder last night.
+   327.3 [bar] ✦ Talon crouches for a Mace leap. Shield up!
+   330.5 chat.type.advancement.task(Db041, chat.square_brackets(advancements.story.deflect_arrow.title()))
+   338.3 multiplayer.player.left(❄ [Outlaw] Bjorn)
+   339.2 multiplayer.player.left(⚔ [Outlaw] Riven)
+   342.0 multiplayer.player.left(Db037)
+   342.7 multiplayer.player.left(Db036)
+   343.3 multiplayer.player.left(🏹 [Outlaw] Vexia)
+   345.6 multiplayer.player.left(🏹 [Raider] Duskshot)
+   346.9 multiplayer.player.left(Db039)
+   349.3 multiplayer.player.left(Db040)
+   353.4 [✦ Talon → @Db041] Catch!
+   353.4 [bar] ✦ Talon will throw the axe. Dodge, don't block!
+   355.4 [Valoria] ⚔ Talon of the High Crags drew steel against Db041.
+   357.6 [bar] ✦ Talon crouches for a Mace leap. Shield up!
+   361.0 [🔨 Talon of the High Crags → @Db041] Pressing forward! Guard up, Db041!
+   365.0 [✦ Talon → @Db041] I leap. You break.
+   365.0 [bar] ✦ Talon leaps for the sky. Shield up or run!
+   371.2 multiplayer.player.left(🔨 [Raider] Talon)

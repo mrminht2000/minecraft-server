@@ -1,0 +1,50 @@
+  1040.0 chat.type.advancement.task(BY10a, chat.square_brackets(advancements.story.shiny_gear.title()))
+  1040.0 chat.type.advancement.task(BY10b, chat.square_brackets(advancements.story.shiny_gear.title()))
+  1040.5 ✦ Welcome to Valoria, BY10b.
+  1040.5 Call @god anywhere for blessings, dawn, clear skies, or guidance.
+  1040.5 Look at any NPC or tag @name to speak, trade, or take errands.
+  1040.5 Hang a Bell at home to ward off outlaw spawns, or type !afk when away.
+  1040.5 Unsure where to begin? Type !next. For all words of power, type !guide.
+  1041.7 [Valoria] BY10a calls a brawl! Say 'join' within 45 seconds.
+As many foes come as you are. The caller says 'go' to begin early, or 'cancel'.
+  1043.6 [Valoria] BY10b joins the brawl. 2 signed up so far.
+  1045.8 multiplayer.player.joined(🌋 [Boss] Ignis)
+  1046.8 multiplayer.player.joined(🏹 [Outlaw] Vexia)
+  1047.7 [Valoria] The brawl begins: 2 of you against 2!
+Against you: Ignis and Vexia.
+Each of you wins 8x Emerald, 1x Golden Apple.
+  1048.1 [🌋 Ignis the Cinder Lord → @BY10a] Bow before the furnace wind, mortal — or draw thy blade and prove thyself forged of truer iron!
+  1048.1 [🌋 Ignis the Cinder Lord → @BY10b] The magma parts at my step. Stand firm against Ignis's wrath, or begone from my fiery court!
+  1048.1 [🏹 Vexia Duskbow → @BY10a] Oh, how polite of you to stand in the open. Care to dance with Vexia's arrows?
+  1048.1 [🏹 Vexia Duskbow → @BY10b] Keep walking, darling — my string's already drawn and the wind favors my aim!
+  1050.8 chat.type.advancement.task(BY10a, chat.square_brackets(advancements.adventure.shoot_arrow.title()))
+  1052.7 [✦ Ignis → @BY10a] A star dies for you tonight!
+  1053.9 [✦ Vexia → @BY10a] Pretty stars, aren't they? They fall.
+  1054.8 chat.type.advancement.task(BY10b, chat.square_brackets(advancements.story.deflect_arrow.title()))
+  1061.7 [🌋 Ignis the Cinder Lord → @BY10a] Too slow to parry, BY10a!
+  1062.1 [🏹 Vexia Duskbow → @BY10b] Right on the mark, BY10b!
+  1065.9 [bar] ✦ Vexia kneels to reload!
+  1068.4 [✦ Vexia → @BY10b] Chase me, then!
+  1068.4 [bar] ✦ Vexia shoots on the run. Cut the way off!
+  1076.6 [✦ Ignis → @BY10a] Look up, ash-to-be!
+  1080.8 death.attack.player(🌌 [Boss] Valkyr, BX09a)
+  1080.8 multiplayer.player.left(🌌 [Boss] Valkyr)
+  1083.7 [bar] ✦ Vexia kneels to reload!
+  1083.7 [✦ Vexia → @BY10b] Pretty stars, aren't they? They fall.
+  1083.7 [bar] ✦ Vexia shoots at the sky. Leave the ring!
+  1090.2 [bar] ✦ Vexia weaves a shadow snare: step away!
+  1091.3 [🏹 Vexia Duskbow → @BY10b] Too slow, darling! Shadows don't stand still for your sword!
+  1091.4 death.attack.player(BY10a, 🌋 [Boss] Ignis)
+  1091.5 [Valoria] BY10a is down. Still standing: 1.
+  1096.5 [bar] ✦ Vexia kneels to reload!
+  1098.0 [🏹 Vexia Duskbow → @BY10b] Stings! I won't let you close again.
+  1102.9 [✦ Vexia → @BY10b] Hold still. Or don't. No matter.
+  1102.9 [bar] ✦ Vexia never misses this shot. Shield up!
+  1104.1 [bar] ✦ Vexia lets go. SHIELD UP!
+  1104.5 death.attack.player(BZ09a, 🏹 [Raider] Duskshot)
+  1104.6 multiplayer.player.left(🏹 [Raider] Duskshot)
+  1108.3 [bar] ✦ Vexia kneels to reload!
+  1110.6 [✦ Vexia → @BY10b] No pause for you!
+  1110.6 [bar] ✦ Vexia loads every bolt. Take cover!
+  1114.9 death.attack.player(BX09b, ❄ [Outlaw] Bjorn)
+  1117.8 death.attack.arrow(BY10b, 🏹 [Outlaw] Vexia)

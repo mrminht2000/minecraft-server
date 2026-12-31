@@ -1,0 +1,89 @@
+   736.7 multiplayer.player.joined(BZ07b)
+   736.8 ✦ Welcome to Valoria, BZ07a.
+   736.8 Call @god anywhere for blessings, dawn, clear skies, or guidance.
+   736.8 Look at any NPC or tag @name to speak, trade, or take errands.
+   736.8 Hang a Bell at home to ward off outlaw spawns, or type !afk when away.
+   736.8 Unsure where to begin? Type !next. For all words of power, type !guide.
+   738.2 chat.type.advancement.challenge(BZ07a, chat.square_brackets(advancements.nether.netherite_armor.title()))
+   738.2 chat.type.advancement.challenge(BZ07b, chat.square_brackets(advancements.nether.netherite_armor.title()))
+   739.8 [Valoria] BZ07a calls a brawl! Say 'join' within 45 seconds.
+As many foes come as you are. The caller says 'go' to begin early, or 'cancel'.
+   741.8 [Valoria] BZ07b joins the brawl. 2 signed up so far.
+   743.9 multiplayer.player.joined(👁 [Boss] Malrec)
+   744.2 death.attack.player(BY06a, 🪓 [Outlaw] Brute)
+   744.3 multiplayer.player.left(BY06a)
+   744.4 multiplayer.player.left(♛ [Boss] Kaelen)
+   744.4 multiplayer.player.left(🪓 [Outlaw] Brute)
+   744.4 multiplayer.player.left(BY06b)
+   745.0 multiplayer.player.joined(🕸 [Witch] Morrigan)
+   745.2 [👁 Lord Malrec of the Outer Isles → @BZ07b] Dragon-slayer! Thou hast shattered the Beast, yet the Outer Isles kneel to Lord Malrec alone. Prove thy Netherite worthy!
+   745.9 [Valoria] The brawl begins: 2 of you against 2!
+Against you: Malrec and Morrigan.
+Each of you wins 8x Emerald, 1x Golden Apple.
+   748.2 [👁 Lord Malrec of the Outer Isles → @BZ07a] Behold the quiet throne of the End — step forward, Ascendant, and let Malrec measure thy strength!
+   748.2 [🕸 Morrigan the Hexblade → @BZ07a] The night mist belongs to Morrigan, traveler! Step off this shadowed road — or taste my cobwebs and curses!
+   748.3 [🕸 Morrigan the Hexblade → @BZ07b] Care to wander alone past midnight? Morrigan's hexes love bold company!
+   749.6 [bar] ✦ Malrec crouches for a Mace leap. Shield up!
+   751.9 [✦ Morrigan → @BZ07a] Now you will see what I can do!
+   751.9 [bar] ✦ Morrigan never misses this shot. Shield up!
+   753.1 [bar] ✦ Morrigan lets go. SHIELD UP!
+   753.8 [✦ Malrec → @BZ07a] Crawl out of the dark, my own!
+   753.8 [bar] ✦ Malrec calls the beasts. Strike now!
+   757.2 [🕸 Morrigan the Hexblade → @BZ07a] Whoa — a heavy hand on you, BZ07a!
+   757.3 [👁 Lord Malrec of the Outer Isles → @BZ07b] Step into the center and greet your end.
+   758.1 death.attack.player(🏹 [Outlaw] Vexia, BX07a)
+   758.1 multiplayer.player.left(🏹 [Outlaw] Vexia)
+   758.5 multiplayer.player.joined(BY07a)
+   760.3 multiplayer.player.joined(BY07b)
+   761.8 chat.type.advancement.challenge(BY07a, chat.square_brackets(advancements.nether.netherite_armor.title()))
+   761.8 chat.type.advancement.challenge(BY07b, chat.square_brackets(advancements.nether.netherite_armor.title()))
+   767.6 multiplayer.player.joined(🌌 [Boss] Valkyr)
+   768.7 multiplayer.player.joined(🪓 [Outlaw] Brute)
+   773.3 [✦ Malrec → @BZ07b] I shall write your end from above!
+   777.2 [🕸 Morrigan the Hexblade → @BZ07a] Run in circles; the brew reaches far.
+   777.6 [✦ Morrigan → @BZ07a] Something below has your scent.
+   777.6 [bar] ✦ Morrigan wakes the fangs. Step off the line!
+   782.0 [👁 Lord Malrec of the Outer Isles → @BZ07b] Bend before the Sovereign's rhythm!
+   786.5 [✦ Morrigan → @BZ07a] Come, my pretty ones. Supper!
+   786.5 [bar] ✦ Morrigan calls the beasts. Strike now!
+   793.1 [✦ Malrec → @BZ07b] A little something I brewed!
+   794.0 [✦ Morrigan → @BZ07a] Now you will see what I can do!
+   794.0 [bar] ✦ Morrigan never misses this shot. Shield up!
+   795.2 [bar] ✦ Morrigan lets go. SHIELD UP!
+   802.5 [👁 Lord Malrec of the Outer Isles → @BZ07b] Impressive... you truly wounded a Sovereign.
+   805.8 [bar] ✦ Morrigan uncorks a bubbling vial!
+   808.5 death.attack.player(BZ07b, 👁 [Boss] Malrec)
+   808.5 [👁 Lord Malrec of the Outer Isles, Bane of BZ07b → @BZ07b] Fall before me, BZ07b! I claim 'Bane of BZ07b' — return when thy blade is sharper!
+   808.5 [Valoria] BZ07b is down. Still standing: 1.
+   809.7 [bar] ✦ Morrigan uncorks a bubbling vial!
+   810.4 [✦ Malrec → @BZ07a] The void breeds. Behold!
+   810.4 [bar] ✦ Malrec calls the beasts. Strike now!
+   812.4 [🕸 Morrigan the Hexblade → @BZ07a] One last vial before the dark takes me.
+   812.8 [bar] ✦ Morrigan uncorks a bubbling vial!
+   816.7 [✦ Malrec → @BZ07a] I shall write your end from above!
+   816.7 [bar] ✦ Malrec leaps for the sky. Shield up or run!
+   816.7 [bar] ✦ Morrigan uncorks a bubbling vial!
+   818.8 death.attack.player(🕸 [Witch] Morrigan, BZ07a)
+   818.8 multiplayer.player.left(🕸 [Witch] Morrigan)
+   818.9 [bar] Morrigan the Hexblade will remember how you fight.
+   818.9 [🕸 Morrigan the Hexblade → @BZ07a] Torn silk and spilled draughts... you'll pay for this night...
+   818.9 [bar] ⚔ Brawl: 1 of 2 foes down, 14 minutes left.
+   818.9 [Valoria] Morrigan the Hexblade falls. Orin Ironforge will pay for this deed.
+   818.9 [Valoria] Spoils from Morrigan the Hexblade: 6x glowstone dust, 1x fermented spider eye, 5x emerald.
+   820.1 death.attack.player(🌌 [Boss] Valkyr, BY07a)
+   820.1 multiplayer.player.left(🌌 [Boss] Valkyr)
+   820.1 chat.type.advancement.goal(BY07b, chat.square_brackets(advancements.end.dragon_breath.title()))
+   824.8 [👁 Lord Malrec of the Outer Isles → @BZ07a] Consume your gold; delay the reckoning.
+   828.4 [bar] ✦ Malrec crouches for a Mace leap. Shield up!
+   832.4 [bar] ✦ Malrec gathers the dark: step away!
+   836.4 [✦ Malrec → @BZ07a] The void has an edge. This is it!
+   836.4 [bar] ✦ Malrec gathers light. Step off the line!
+   841.0 [bar] ✦ Malrec crouches for a Mace leap. Shield up!
+   850.4 [bar] ✦ Malrec gathers the dark: step away!
+   853.8 death.attack.player(🪓 [Outlaw] Brute, BY07a)
+   853.8 multiplayer.player.left(🪓 [Outlaw] Brute)
+   853.9 multiplayer.player.left(BY07b)
+   854.0 multiplayer.player.left(BY07a)
+   854.4 [✦ Malrec → @BZ07a] The islands fell this way too.
+   854.4 [bar] ✦ Malrec opens a rift. Run from its heart!
+   857.0 death.attack.player(BZ07a, 👁 [Boss] Malrec)

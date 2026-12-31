@@ -1,0 +1,126 @@
+   974.0 chat.type.advancement.challenge(BZ09a, chat.square_brackets(advancements.nether.netherite_armor.title()))
+   974.0 chat.type.advancement.challenge(BZ09b, chat.square_brackets(advancements.nether.netherite_armor.title()))
+   974.3 ✦ Welcome to Valoria, BZ09b.
+   974.3 Call @god anywhere for blessings, dawn, clear skies, or guidance.
+   974.3 Look at any NPC or tag @name to speak, trade, or take errands.
+   974.3 Hang a Bell at home to ward off outlaw spawns, or type !afk when away.
+   974.3 Unsure where to begin? Type !next. For all words of power, type !guide.
+   975.5 [Valoria] BZ09a calls a brawl! Say 'join' within 45 seconds.
+As many foes come as you are. The caller says 'go' to begin early, or 'cancel'.
+   977.6 [Valoria] BZ09b joins the brawl. 2 signed up so far.
+   979.8 multiplayer.player.joined(🌌 [Boss] Valkyr)
+   980.8 multiplayer.player.joined(🏹 [Raider] Duskshot)
+   981.7 [Valoria] The brawl begins: 2 of you against 2!
+Against you: Valkyr and Duskshot.
+Each of you wins 8x Emerald, 1x Golden Apple.
+   981.9 [🌌 Valkyr the Voidwalker → @BZ09a] A mortal drifts among the pale islands... The Void claims all interlopers, traveler — test your wings against Valkyr!
+   981.9 [🌌 Valkyr the Voidwalker → @BZ09b] Another wanderer chases purple sky... show Valkyr whether thy courage outlasts the Void!
+   981.9 [🏹 Duskshot Marksman → @BZ09a] Quiver full, wind steady — challenger spotted!
+   981.9 [🏹 Duskshot Marksman → @BZ09b] Eyes on the target! Keep moving or catch my arrows!
+   982.8 chat.type.advancement.task(BZ09b, chat.square_brackets(advancements.story.deflect_arrow.title()))
+   986.7 [✦ Valkyr → @BZ09b] The void leans in. So will you.
+   986.7 [bar] ✦ Valkyr opens a rift. Run from its heart!
+   987.9 [✦ Duskshot → @BZ09a] We fight in the shade!
+   988.8 [🌌 Valkyr the Voidwalker → @BZ09b] Well struck, mortal BZ09b.
+   989.1 chat.type.advancement.task(BZ09a, chat.square_brackets(advancements.story.deflect_arrow.title()))
+   991.3 death.attack.player(BX08a, ❄ [Outlaw] Bjorn)
+   991.8 [✦ Duskshot → @BZ09a] Try to dodge a wall!
+   994.0 [🌌 Valkyr the Voidwalker → @BZ09b] The Void bends around my blade! Watch your back, traveler!
+   997.8 [🏹 Duskshot Marksman → @BZ09a] Every draw finds its home!
+  1001.4 death.attack.player(BX08b, ❄ [Outlaw] Bjorn)
+  1001.4 multiplayer.player.left(❄ [Outlaw] Bjorn)
+  1001.5 multiplayer.player.left(BX08b)
+  1001.5 multiplayer.player.left(BX08a)
+  1004.0 [✦ Valkyr → @BZ09b] Now you will see what I can do!
+  1004.0 [bar] ✦ Valkyr calls an avalanche. Run from the ring!
+  1010.5 [🌌 Valkyr the Voidwalker → @BZ09b] Wave upon wave, BZ09b!
+  1011.8 death.attack.spear(BY09b, 🏜 [Outlaw] Zahir)
+  1013.0 [✦ Valkyr → @BZ09b] My blade reaches further than you think!
+  1013.0 [bar] ✦ Valkyr charges the blade. Dodge the arc!
+  1015.5 multiplayer.player.left(🌌 [Boss] Valkyr)
+  1015.8 multiplayer.player.joined(BX09a)
+  1017.5 multiplayer.player.joined(BX09b)
+  1017.7 chat.type.advancement.task(BZ09b, chat.square_brackets(advancements.adventure.shoot_arrow.title()))
+  1019.0 chat.type.advancement.challenge(BX09a, chat.square_brackets(advancements.nether.netherite_armor.title()))
+  1019.0 chat.type.advancement.challenge(BX09b, chat.square_brackets(advancements.nether.netherite_armor.title()))
+  1022.5 death.attack.onFire.player(BY09a, 🏜 [Outlaw] Zahir)
+  1022.6 multiplayer.player.left(BY09a)
+  1022.7 multiplayer.player.left(🏜 [Outlaw] Zahir)
+  1022.7 multiplayer.player.left(BY09b)
+  1022.7 multiplayer.player.left(🌋 [Boss] Ignis)
+  1024.7 multiplayer.player.joined(🌌 [Boss] Valkyr)
+  1025.7 multiplayer.player.joined(❄ [Outlaw] Bjorn)
+  1028.1 chat.type.advancement.task(BX09b, chat.square_brackets(advancements.adventure.shoot_arrow.title()))
+  1033.0 [Valoria] BZ09b left the brawl. Still standing: 1.
+  1036.8 multiplayer.player.joined(BY10a)
+  1038.5 multiplayer.player.joined(BY10b)
+  1040.0 chat.type.advancement.task(BY10a, chat.square_brackets(advancements.story.shiny_gear.title()))
+  1040.0 chat.type.advancement.task(BY10b, chat.square_brackets(advancements.story.shiny_gear.title()))
+  1045.8 multiplayer.player.joined(🌋 [Boss] Ignis)
+  1046.8 multiplayer.player.joined(🏹 [Outlaw] Vexia)
+  1050.8 chat.type.advancement.task(BY10a, chat.square_brackets(advancements.adventure.shoot_arrow.title()))
+  1054.8 chat.type.advancement.task(BY10b, chat.square_brackets(advancements.story.deflect_arrow.title()))
+  1072.0 [✦ Duskshot → @BZ09a] Every arrow I have!
+  1080.8 death.attack.player(🌌 [Boss] Valkyr, BX09a)
+  1080.8 multiplayer.player.left(🌌 [Boss] Valkyr)
+  1083.7 [✦ Duskshot → @BZ09a] Too slow! Over here!
+  1091.4 death.attack.player(BY10a, 🌋 [Boss] Ignis)
+  1095.6 [✦ Duskshot → @BZ09a] Try to dodge a wall!
+  1099.6 [🏹 Duskshot Marksman → @BZ09a] My hands shake, my aim does not.
+  1104.5 death.attack.player(BZ09a, 🏹 [Raider] Duskshot)
+  1104.6 [🏹 Duskshot Marksman → @BZ09a] You hardly raised a shield, BZ09a. Lift it between your blows, and you will last longer.
+  1104.6 [🏹 Duskshot Marksman, Bane of BZ09a → @BZ09a] Fall before me, BZ09a! I claim 'Bane of BZ09a' — return when thy blade is sharper!
+  1104.6 [Valoria] BZ09a is down. Still standing: 0.
+  1104.6 [Valoria] The brawl is lost. The challengers walk off, laughing.
+  1104.6 multiplayer.player.left(🏹 [Raider] Duskshot)
+  1114.9 death.attack.player(BX09b, ❄ [Outlaw] Bjorn)
+  1117.8 death.attack.arrow(BY10b, 🏹 [Outlaw] Vexia)
+  1117.8 multiplayer.player.left(BY10b)
+  1117.9 multiplayer.player.left(🏹 [Outlaw] Vexia)
+  1117.9 multiplayer.player.left(🌋 [Boss] Ignis)
+  1117.9 multiplayer.player.left(BY10a)
+  1132.0 multiplayer.player.joined(BY11a)
+  1133.7 multiplayer.player.joined(BY11b)
+  1135.2 chat.type.advancement.challenge(BY11a, chat.square_brackets(advancements.nether.netherite_armor.title()))
+  1135.2 chat.type.advancement.challenge(BY11b, chat.square_brackets(advancements.nether.netherite_armor.title()))
+  1137.2 death.attack.player(❄ [Outlaw] Bjorn, BX09a)
+  1137.2 multiplayer.player.left(❄ [Outlaw] Bjorn)
+  1137.3 chat.type.advancement.task(BX09b, chat.square_brackets(advancements.story.obtain_armor.title()))
+  1137.4 multiplayer.player.left(BX09a)
+  1137.5 multiplayer.player.left(BX09b)
+  1140.9 multiplayer.player.joined(🌋 [Boss] Ignis)
+  1142.0 multiplayer.player.joined(🔨 [Raider] Talon)
+  1151.5 multiplayer.player.joined(BX10a)
+  1153.2 multiplayer.player.joined(BX10b)
+  1154.7 chat.type.advancement.task(BX10a, chat.square_brackets(advancements.story.shiny_gear.title()))
+  1154.7 chat.type.advancement.task(BX10b, chat.square_brackets(advancements.story.shiny_gear.title()))
+  1160.5 multiplayer.player.joined(🌌 [Boss] Valkyr)
+  1161.6 multiplayer.player.joined(❄ [Outlaw] Bjorn)
+  1169.7 chat.type.advancement.task(BX10a, chat.square_brackets(advancements.adventure.shoot_arrow.title()))
+  1194.0 death.attack.player(BX10b, 🌌 [Boss] Valkyr)
+  1199.3 death.attack.player(BX10a, ❄ [Outlaw] Bjorn)
+  1199.5 multiplayer.player.left(❄ [Outlaw] Bjorn)
+  1199.5 multiplayer.player.left(🌌 [Boss] Valkyr)
+  1199.5 multiplayer.player.left(BX10a)
+  1199.5 multiplayer.player.left(BX10b)
+  1201.4 death.attack.player(🌋 [Boss] Ignis, BY11a)
+  1201.4 multiplayer.player.left(🌋 [Boss] Ignis)
+  1201.4 chat.type.advancement.task(BY11b, chat.square_brackets(advancements.nether.obtain_blaze_rod.title()))
+  1210.0 death.attack.player(🔨 [Raider] Talon, BY11b)
+  1210.0 multiplayer.player.left(🔨 [Raider] Talon)
+  1210.2 multiplayer.player.left(BY11a)
+  1210.2 multiplayer.player.left(BY11b)
+  1213.7 multiplayer.player.joined(BX11a)
+  1215.4 multiplayer.player.joined(BX11b)
+  1216.9 chat.type.advancement.challenge(BX11a, chat.square_brackets(advancements.nether.netherite_armor.title()))
+  1216.9 chat.type.advancement.challenge(BX11b, chat.square_brackets(advancements.nether.netherite_armor.title()))
+  1222.7 multiplayer.player.joined(♛ [Boss] Kaelen)
+  1223.8 multiplayer.player.joined(🧪 [Outlaw] Sylas)
+  1224.3 multiplayer.player.joined(BY12a)
+  1226.0 multiplayer.player.joined(BY12b)
+  1227.5 chat.type.advancement.task(BY12a, chat.square_brackets(advancements.story.shiny_gear.title()))
+  1227.5 chat.type.advancement.task(BY12b, chat.square_brackets(advancements.story.shiny_gear.title()))
+  1233.2 multiplayer.player.joined(👁 [Boss] Malrec)
+  1234.3 multiplayer.player.joined(🕸 [Witch] Morrigan)
+  1243.2 chat.type.advancement.task(BY12b, chat.square_brackets(advancements.nether.obtain_blaze_rod.title()))
+  1266.5 death.attack.player(BY12a, 👁 [Boss] Malrec)

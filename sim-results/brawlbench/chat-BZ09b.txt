@@ -1,0 +1,89 @@
+  1266.7 chat.type.advancement.challenge(BZ09a, chat.square_brackets(advancements.nether.netherite_armor.title()))
+  1266.7 chat.type.advancement.challenge(BZ09b, chat.square_brackets(advancements.nether.netherite_armor.title()))
+  1267.1 ✦ Welcome to Valoria, BZ09b.
+  1267.1 Call @god anywhere for blessings, dawn, clear skies, or guidance.
+  1267.1 Look at any NPC or tag @name to speak, trade, or take errands.
+  1267.1 Hang a Bell at home to ward off outlaw spawns, or type !afk when away.
+  1267.1 Unsure where to begin? Type !next. For all words of power, type !guide.
+  1268.3 [Valoria] BZ09a calls a brawl! Say 'join' within 45 seconds.
+As many foes come as you are. The caller says 'go' to begin early, or 'cancel'.
+  1270.3 [Valoria] BZ09b joins the brawl. 2 signed up so far.
+  1272.4 death.attack.arrow(BX09a, 🏹 [Raider] Duskshot)
+  1272.4 multiplayer.player.joined(🌌 [Boss] Valkyr)
+  1273.5 multiplayer.player.joined(🪓 [Outlaw] Brute)
+  1274.4 [Valoria] The brawl begins: 2 of you against 2!
+Against you: Valkyr and Brute.
+Each of you wins 8x Emerald, 1x Golden Apple.
+  1276.0 [🌌 Valkyr the Voidwalker → @BZ09a] Starless silence breaks beneath thy boots. Draw blade before I blink behind thy shadow!
+  1276.0 [🌌 Valkyr the Voidwalker → @BZ09b] Another wanderer chases purple sky... show Valkyr whether thy courage outlasts the Void!
+  1276.0 [🪓 Brute → @BZ09a] Doc! DOC! Look, a small one! Can Brute hit it? Doc says count to ten first. Brute only counts to three.
+  1276.0 [🪓 Brute → @BZ09b] Brute swings, Doc mends. That is the plan. Brute likes the plan!
+  1279.3 [✦ Valkyr → @BZ09a] Now you will see what I can do!
+  1280.2 chat.type.advancement.task(BZ09b, chat.square_brackets(advancements.adventure.shoot_arrow.title()))
+  1280.8 [✦ Brute → @BZ09b] Now you will see what I can do!
+  1280.8 [bar] ✦ Brute never misses this shot. Shield up!
+  1281.6 [🌌 Valkyr the Voidwalker → @BZ09b] Well struck, mortal BZ09b.
+  1282.0 [bar] ✦ Brute lets go. SHIELD UP!
+  1286.2 [✦ Valkyr → @BZ09a] My blade reaches further than you think!
+  1288.0 [🌌 Valkyr the Voidwalker → @BZ09b] The Void bends around my blade! Watch your back, traveler!
+  1293.6 chat.type.advancement.task(BZ09b, chat.square_brackets(advancements.story.deflect_arrow.title()))
+  1297.7 [🪓 Brute → @BZ09b] A duel is fought face to face, not backwards.
+  1297.7 [✦ Valkyr → @BZ09a] Fall toward me!
+  1298.1 [✦ Brute → @BZ09b] Hide behind that shield. Go on!
+  1298.1 [bar] ✦ Brute will throw the axe. Dodge, don't block!
+  1302.0 [bar] ✦ Brute raises the weapon high. Step aside!
+  1302.8 [🌌 Valkyr the Voidwalker → @BZ09a] Mend flesh; the abyss waits patiently.
+  1304.1 [✦ Valkyr → @BZ09a] Now you will see what I can do!
+  1306.7 [bar] ✦ Brute raises the weapon high. Step aside!
+  1310.7 [✦ Brute → @BZ09b] Now you will see what I can do!
+  1310.7 [bar] ✦ Brute never misses this shot. Shield up!
+  1312.0 [bar] ✦ Brute lets go. SHIELD UP!
+  1315.1 death.attack.player(BY09a, 👁 [Boss] Malrec)
+  1315.3 [✦ Valkyr → @BZ09a] The void leans in. So will you.
+  1316.0 [bar] ✦ Brute raises the weapon high. Step aside!
+  1320.9 death.attack.player(🏹 [Raider] Duskshot, BX09b)
+  1320.9 multiplayer.player.left(🏹 [Raider] Duskshot)
+  1321.2 multiplayer.player.left(BX09b)
+  1321.3 multiplayer.player.left(BX09a)
+  1322.1 [✦ Valkyr → @BZ09a] Now you will see what I can do!
+  1322.5 [🪓 Brute → @BZ09b] Feel the weight of true steel!
+  1324.0 [🌌 Valkyr the Voidwalker → @BZ09a] My vessel cracks... the tide endures!
+  1325.5 [bar] ✦ Brute raises the weapon high. Step aside!
+  1330.0 [bar] ✦ Brute raises the weapon high. Step aside!
+  1334.0 [✦ Brute → @BZ09b] Hide behind that shield. Go on!
+  1334.0 [bar] ✦ Brute will throw the axe. Dodge, don't block!
+  1334.9 [✦ Valkyr → @BZ09a] Cut the wind, cut the foe!
+  1335.5 multiplayer.player.joined(BX10a)
+  1337.5 multiplayer.player.joined(BX10b)
+  1339.0 chat.type.advancement.task(BX10a, chat.square_brackets(advancements.story.shiny_gear.title()))
+  1339.0 chat.type.advancement.task(BX10b, chat.square_brackets(advancements.story.shiny_gear.title()))
+  1340.2 [bar] ✦ Brute raises the weapon high. Step aside!
+  1344.2 [✦ Brute → @BZ09b] Now you will see what I can do!
+  1344.2 [bar] ✦ Brute never misses this shot. Shield up!
+  1344.7 multiplayer.player.joined(🌋 [Boss] Ignis)
+  1345.4 [bar] ✦ Brute lets go. SHIELD UP!
+  1345.8 multiplayer.player.joined(🌊 [Outlaw] Thalassa)
+  1346.1 [🪓 Brute → @BZ09b] Swallow gold while you still have time.
+  1349.0 [✦ Brute → @BZ09b] Catch!
+  1349.0 [bar] ✦ Brute will throw the axe. Dodge, don't block!
+  1349.4 death.attack.player(🌌 [Boss] Valkyr, BZ09a)
+  1349.4 multiplayer.player.left(🌌 [Boss] Valkyr)
+  1349.5 [Valoria] Spoils from Valkyr the Voidwalker: 5x ender pearl.
+  1349.5 [bar] ⚔ Brawl: 1 of 2 foes down, 14 minutes left.
+  1353.2 [bar] ✦ Brute raises the weapon high. Step aside!
+  1357.1 [bar] ✦ Brute raises the weapon high. Step aside!
+  1361.1 [✦ Brute → @BZ09b] Hide behind that shield. Go on!
+  1361.1 [bar] ✦ Brute will throw the axe. Dodge, don't block!
+  1365.6 chat.type.advancement.task(BX10a, chat.square_brackets(advancements.adventure.shoot_arrow.title()))
+  1367.0 [🪓 Brute → @BZ09b] Doc! Brute is leaking!
+  1367.3 [bar] ✦ Brute raises the weapon high. Step aside!
+  1373.5 [✦ Brute → @BZ09b] Catch!
+  1373.5 [bar] ✦ Brute will throw the axe. Dodge, don't block!
+  1377.5 [bar] ✦ Brute raises the weapon high. Step aside!
+  1379.7 death.attack.player(🪓 [Outlaw] Brute, BZ09b)
+  1379.7 multiplayer.player.left(🪓 [Outlaw] Brute)
+  1379.8 [bar] Brute will remember how you fight.
+  1379.8 [🪓 Brute → @BZ09b] Doc... it hurts... fix it...
+  1379.8 [Valoria] Your share of the brawl: 8x Emerald, 1x Golden Apple.
+  1379.8 [Valoria] ✦ BZ09a and 1 more won a brawl against 2 foes!
+  1379.8 [Valoria] Spoils from Brute: 4x iron ingot, 4x emerald.

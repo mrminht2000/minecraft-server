@@ -1,0 +1,114 @@
+   596.2 death.attack.player(BX04a, 🕸 [Witch] Morrigan)
+   597.8 multiplayer.player.joined(BZ05b)
+   598.0 ✦ Welcome to Valoria, BZ05a.
+   598.0 Call @god anywhere for blessings, dawn, clear skies, or guidance.
+   598.0 Look at any NPC or tag @name to speak, trade, or take errands.
+   598.0 Hang a Bell at home to ward off outlaw spawns, or type !afk when away.
+   598.0 Unsure where to begin? Type !next. For all words of power, type !guide.
+   599.5 chat.type.advancement.challenge(BZ05a, chat.square_brackets(advancements.nether.netherite_armor.title()))
+   599.5 chat.type.advancement.challenge(BZ05b, chat.square_brackets(advancements.nether.netherite_armor.title()))
+   601.0 [Valoria] BZ05a calls a brawl! Say 'join' within 45 seconds.
+As many foes come as you are. The caller says 'go' to begin early, or 'cancel'.
+   603.1 [Valoria] BZ05b joins the brawl. 2 signed up so far.
+   605.2 multiplayer.player.joined(🌌 [Boss] Valkyr)
+   606.3 [🌌 Valkyr the Voidwalker → @BZ05a] Another wanderer chases purple sky... show Valkyr whether thy courage outlasts the Void!
+   606.3 [🌌 Valkyr the Voidwalker → @BZ05b] Starless silence breaks beneath thy boots. Draw blade before I blink behind thy shadow!
+   606.3 multiplayer.player.joined(🧪 [Outlaw] Sylas)
+   607.2 [Valoria] The brawl begins: 2 of you against 2!
+Against you: Valkyr and Sylas.
+Each of you wins 8x Emerald, 1x Golden Apple.
+   609.3 [🧪 Sylas the Bog Alchemist → @BZ05a] Don't step in the bubbles — Sylas hates muddy boots! Dry land or flasks, traveler?
+   609.3 [🧪 Sylas the Bog Alchemist → @BZ05b] Hehehe... fresh test subject wading into my mire! Wade back out or sample my finest venom!
+   611.4 chat.type.advancement.task(BZ05a, chat.square_brackets(advancements.story.deflect_arrow.title()))
+   612.2 [✦ Valkyr → @BZ05a] Now you will see what I can do!
+   612.2 [bar] ✦ Valkyr calls an avalanche. Run from the ring!
+   613.8 death.attack.player(BX04b, 🕸 [Witch] Morrigan)
+   614.2 multiplayer.player.left(BX04b)
+   614.3 multiplayer.player.left(BX04a)
+   614.3 multiplayer.player.left(🕸 [Witch] Morrigan)
+   616.2 [🌌 Valkyr the Voidwalker → @BZ05a] A sharp tremor in the veil!
+   618.3 [bar] ✦ Sylas uncorks a bubbling vial!
+   621.3 [🌌 Valkyr the Voidwalker → @BZ05a] The Void bends around my blade! Watch your back, traveler!
+   622.2 [bar] ✦ Sylas uncorks a bubbling vial!
+   623.1 [✦ Valkyr → @BZ05a] The void leans in. So will you.
+   623.1 [bar] ✦ Valkyr opens a rift. Run from its heart!
+   626.1 [bar] ✦ Sylas uncorks a bubbling vial!
+   627.8 death.attack.player(🌋 [Boss] Ignis, BY05a)
+   627.8 multiplayer.player.left(🌋 [Boss] Ignis)
+   627.9 multiplayer.player.left(🌌 [Boss] Valkyr)
+   628.4 multiplayer.player.joined(BX05a)
+   628.4 chat.type.advancement.task(BY05a, chat.square_brackets(advancements.nether.obtain_blaze_rod.title()))
+   629.8 [🧪 Sylas the Bog Alchemist → @BZ05a] Whoa — a heavy hand on you, BZ05a!
+   630.0 [bar] ✦ Sylas uncorks a bubbling vial!
+   630.2 multiplayer.player.joined(BX05b)
+   631.7 chat.type.advancement.challenge(BX05a, chat.square_brackets(advancements.nether.netherite_armor.title()))
+   631.7 chat.type.advancement.challenge(BX05b, chat.square_brackets(advancements.nether.netherite_armor.title()))
+   633.6 [bar] ✦ Sylas uncorks a bubbling vial!
+   637.5 multiplayer.player.joined(♛ [Boss] Kaelen)
+   638.6 multiplayer.player.joined(🕸 [Witch] Morrigan)
+   641.6 [✦ Sylas → @BZ05b] Now you will see what I can do!
+   648.7 chat.type.advancement.task(BX05b, chat.square_brackets(advancements.adventure.shoot_arrow.title()))
+   654.2 [✦ Sylas → @BZ05a] Do step in it. I need results.
+   654.2 [bar] ✦ Sylas spills a plague. Leave the green ground!
+   658.7 [bar] ✦ Sylas uncorks a bubbling vial!
+   659.2 death.attack.player(🏹 [Raider] Duskshot, BY05a)
+   659.2 multiplayer.player.left(🏹 [Raider] Duskshot)
+   659.4 multiplayer.player.left(BY05a)
+   659.4 multiplayer.player.left(BY05b)
+   661.3 [🧪 Sylas the Bog Alchemist → @BZ05a] My pulse fades... yet the hex burns!
+   661.8 chat.type.advancement.task(BZ05b, chat.square_brackets(advancements.adventure.shoot_arrow.title()))
+   662.5 [bar] ✦ Sylas uncorks a bubbling vial!
+   666.1 [bar] ✦ Sylas uncorks a bubbling vial!
+   670.1 [✦ Sylas → @BZ05a] Meet my little helpers!
+   670.1 [bar] ✦ Sylas calls the beasts. Strike now!
+   672.5 death.attack.player(🧪 [Outlaw] Sylas, BZ05a)
+   672.5 multiplayer.player.left(🧪 [Outlaw] Sylas)
+   672.6 [bar] Sylas the Bog Alchemist will remember how you fight.
+   672.6 [🧪 Sylas the Bog Alchemist → @BZ05a] Drat, ruined the whole batch... the bog swallows me back...
+   672.6 [bar] ⚔ Brawl: 1 of 2 foes down, 14 minutes left.
+   672.6 [Valoria] Sylas the Bog Alchemist falls. Orin Ironforge will pay for this deed.
+   672.6 [Valoria] Spoils from Sylas the Bog Alchemist: 5x glowstone dust, 3x fermented spider eye, 4x emerald.
+   673.6 multiplayer.player.joined(BY06a)
+   675.4 multiplayer.player.joined(BY06b)
+   676.9 chat.type.advancement.task(BY06a, chat.square_brackets(advancements.story.shiny_gear.title()))
+   676.9 chat.type.advancement.task(BY06b, chat.square_brackets(advancements.story.shiny_gear.title()))
+   682.7 multiplayer.player.joined(🌋 [Boss] Ignis)
+   683.8 multiplayer.player.joined(🌿 [Outlaw] Kiana)
+   687.8 chat.type.advancement.task(BY06a, chat.square_brackets(advancements.adventure.shoot_arrow.title()))
+   705.5 [Valoria] The challengers withdrew. Nobody won this brawl.
+   722.2 death.attack.player(BY06b, 🌋 [Boss] Ignis)
+   733.2 death.attack.mob(BX05a, Oathbound Wraith)
+   754.3 death.attack.player(BY06a, 🌋 [Boss] Ignis)
+   754.5 multiplayer.player.left(🌋 [Boss] Ignis)
+   754.5 multiplayer.player.left(🌿 [Outlaw] Kiana)
+   754.5 multiplayer.player.left(BY06a)
+   754.5 multiplayer.player.left(BY06b)
+   768.9 multiplayer.player.joined(BY07a)
+   770.6 multiplayer.player.joined(BY07b)
+   772.1 chat.type.advancement.challenge(BY07a, chat.square_brackets(advancements.nether.netherite_armor.title()))
+   772.1 chat.type.advancement.challenge(BY07b, chat.square_brackets(advancements.nether.netherite_armor.title()))
+   777.8 multiplayer.player.joined(👁 [Boss] Malrec)
+   778.9 multiplayer.player.joined(🧪 [Outlaw] Sylas)
+   831.5 death.attack.player(BY07b, 👁 [Boss] Malrec)
+   835.9 death.attack.player(BX05b, ♛ [Boss] Kaelen)
+   836.0 multiplayer.player.left(♛ [Boss] Kaelen)
+   836.1 multiplayer.player.left(BX05a)
+   836.1 multiplayer.player.left(BX05b)
+   836.1 multiplayer.player.left(🕸 [Witch] Morrigan)
+   837.7 death.attack.player(🧪 [Outlaw] Sylas, BY07a)
+   837.7 multiplayer.player.left(🧪 [Outlaw] Sylas)
+   850.4 multiplayer.player.joined(BX06a)
+   852.4 multiplayer.player.joined(BX06b)
+   853.9 chat.type.advancement.task(BX06a, chat.square_brackets(advancements.story.shiny_gear.title()))
+   853.9 chat.type.advancement.task(BX06b, chat.square_brackets(advancements.story.shiny_gear.title()))
+   859.6 multiplayer.player.joined(🌋 [Boss] Ignis)
+   860.7 multiplayer.player.joined(🏹 [Outlaw] Vexia)
+   863.0 chat.type.advancement.task(BX06a, chat.square_brackets(advancements.adventure.shoot_arrow.title()))
+   890.0 death.attack.player(BY07a, 👁 [Boss] Malrec)
+   890.2 multiplayer.player.left(BY07a)
+   890.2 multiplayer.player.left(👁 [Boss] Malrec)
+   890.2 multiplayer.player.left(BY07b)
+   895.7 death.attack.player(BX06b, 🌋 [Boss] Ignis)
+   904.3 player.afk.enter(Watcher)
+   904.5 multiplayer.player.joined(BY08a)
+   906.2 multiplayer.player.joined(BY08b)

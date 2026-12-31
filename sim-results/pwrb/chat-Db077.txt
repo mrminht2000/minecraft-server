@@ -1,0 +1,89 @@
+   345.1 chat.type.advancement.task(Db077, chat.square_brackets(advancements.story.shiny_gear.title()))
+   345.3 multiplayer.player.joined(⚔ [Outlaw] Riven)
+   345.4 multiplayer.player.joined(Db078)
+   345.4 ✦ Welcome to Valoria, Db077.
+   345.4 Call @god anywhere for blessings, dawn, clear skies, or guidance.
+   345.4 Look at any NPC or tag @name to speak, trade, or take errands.
+   345.4 Hang a Bell at home to ward off outlaw spawns, or type !afk when away.
+   345.4 Unsure where to begin? Type !next. For all words of power, type !guide.
+   346.5 multiplayer.player.left(🌋 [Boss] Ignis)
+   346.6 multiplayer.player.left(Db060)
+   346.9 chat.type.advancement.task(Db078, chat.square_brackets(advancements.story.shiny_gear.title()))
+   347.1 multiplayer.player.joined(🕸 [Witch] Morrigan)
+   347.4 death.attack.player(🌿 [Outlaw] Kiana, Db055)
+   347.4 multiplayer.player.left(🌿 [Outlaw] Kiana)
+   347.4 death.attack.outOfWorld(🌌 [Boss] Valkyr)
+   347.4 multiplayer.player.left(🌌 [Boss] Valkyr)
+   349.0 [⚔ Riven Nightstalker → @Db077] Riven claims this ridge. Turn back alive, or settle it in steel.
+   349.3 death.attack.player(Db068, 🔥 [Outlaw] Malakor)
+   350.5 multiplayer.player.left(Db055)
+   350.7 multiplayer.player.joined(Db079)
+   350.8 multiplayer.player.joined(Db080)
+   350.8 chat.type.advancement.task(Db080, chat.square_brackets(advancements.story.enter_the_end.title()))
+   350.8 multiplayer.player.left(Db066)
+   351.8 multiplayer.player.joined(Db081)
+   351.8 chat.type.advancement.task(Db081, chat.square_brackets(advancements.story.enter_the_nether.title()))
+   352.2 chat.type.advancement.challenge(Db079, chat.square_brackets(advancements.nether.netherite_armor.title()))
+   352.3 chat.type.advancement.task(Db080, chat.square_brackets(advancements.story.shiny_gear.title()))
+   352.5 multiplayer.player.joined(🌿 [Outlaw] Kiana)
+   352.6 multiplayer.player.joined(🌌 [Boss] Valkyr)
+   353.3 chat.type.advancement.challenge(Db081, chat.square_brackets(advancements.nether.netherite_armor.title()))
+   353.5 death.attack.player(🧪 [Outlaw] Sylas, Db072)
+   353.5 multiplayer.player.left(🧪 [Outlaw] Sylas)
+   353.5 multiplayer.player.joined(🌋 [Boss] Ignis)
+   354.3 multiplayer.player.left(Db065)
+   354.3 multiplayer.player.left(❄ [Outlaw] Bjorn)
+   355.3 [Valoria] ⚔ Riven Nightstalker drew steel against Db077.
+   356.7 multiplayer.player.left(Db072)
+   356.9 multiplayer.player.joined(Db082)
+   357.1 death.attack.mace_smash(Db070, 👁 [Boss] Malrec)
+   358.0 [⚔ Riven Nightstalker → @Db077] By iron, that blow rang true!
+   358.4 chat.type.advancement.task(Db082, chat.square_brackets(advancements.story.obtain_armor.title()))
+   358.6 multiplayer.player.joined(🧪 [Outlaw] Sylas)
+   359.7 multiplayer.player.joined(Db083)
+   359.9 death.attack.player(Db069, 🗡 [Rogue] Garrett)
+   361.1 [⚔ Riven Nightstalker → @Db077] Enough warm-up! Feel the true edge of dusk!
+   361.2 chat.type.advancement.task(Db083, chat.square_brackets(advancements.story.obtain_armor.title()))
+   361.4 multiplayer.player.joined(❄ [Outlaw] Bjorn)
+   362.5 [✦ Riven → @Db077] My blade reaches further than you think!
+   362.5 [bar] ✦ Riven charges the blade. Dodge the arc!
+   363.3 death.attack.player(🏜 [Outlaw] Zahir, Db073)
+   363.3 multiplayer.player.left(🏜 [Outlaw] Zahir)
+   364.2 death.attack.player(🌿 [Outlaw] Kiana, Db079)
+   364.2 multiplayer.player.left(🌿 [Outlaw] Kiana)
+   366.4 multiplayer.player.left(Db073)
+   366.6 multiplayer.player.joined(Db084)
+   367.6 multiplayer.player.joined(Db085)
+   367.7 multiplayer.player.left(Db079)
+   368.1 chat.type.advancement.task(Db084, chat.square_brackets(advancements.story.obtain_armor.title()))
+   368.4 multiplayer.player.joined(🏜 [Outlaw] Zahir)
+   369.2 chat.type.advancement.task(Db085, chat.square_brackets(advancements.story.shiny_gear.title()))
+   369.4 multiplayer.player.joined(🌿 [Outlaw] Kiana)
+   373.8 [✦ Riven → @Db077] Cut the wind, cut the foe!
+   373.8 [bar] ✦ Riven charges the blade. Dodge the arc!
+   375.0 multiplayer.player.left(🔥 [Outlaw] Malakor)
+   375.0 multiplayer.player.left(Db068)
+   380.2 multiplayer.player.joined(Db086)
+   380.3 chat.type.advancement.task(Db086, chat.square_brackets(advancements.story.enter_the_nether.title()))
+   380.9 [⚔ Riven Nightstalker → @Db077] Pressing forward! Guard up, Db077!
+   381.2 chat.type.advancement.task(Db086, chat.square_brackets(advancements.nether.find_bastion.title()))
+   381.8 chat.type.advancement.challenge(Db086, chat.square_brackets(advancements.nether.netherite_armor.title()))
+   382.0 multiplayer.player.joined(🔥 [Outlaw] Malakor)
+   382.8 multiplayer.player.left(👁 [Boss] Malrec)
+   382.8 multiplayer.player.left(Db070)
+   382.9 death.attack.player(Db083, ❄ [Outlaw] Bjorn)
+   383.7 [✦ Riven → @Db077] My blade reaches further than you think!
+   383.7 [bar] ✦ Riven charges the blade. Dodge the arc!
+   385.2 death.attack.player(⚔ [Outlaw] Riven, Db077)
+   385.2 multiplayer.player.left(⚔ [Outlaw] Riven)
+   385.3 death.attack.player(🧪 [Outlaw] Sylas, Db082)
+   385.3 multiplayer.player.left(🧪 [Outlaw] Sylas)
+   385.3 [bar] Riven Nightstalker will remember how you fight.
+   385.3 [⚔ Riven Nightstalker → @Db077] Damn you... next time I won't leave an opening...
+   385.3 [Valoria] Riven Nightstalker falls. Orin Ironforge will pay for this deed.
+   385.3 [Valoria] Spoils from Riven Nightstalker: diamond helmet (23% dur), shield (29% dur).
+   385.5 multiplayer.player.left(🗡 [Rogue] Garrett)
+   385.5 multiplayer.player.left(Db069)
+   388.0 multiplayer.player.joined(Db087)
+   388.0 chat.type.advancement.task(Db087, chat.square_brackets(advancements.story.enter_the_end.title()))
+   388.5 multiplayer.player.left(Db082)

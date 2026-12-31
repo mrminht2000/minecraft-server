@@ -1,0 +1,199 @@
+   362.0 chat.type.advancement.challenge(Db075, chat.square_brackets(advancements.nether.netherite_armor.title()))
+   362.2 death.attack.mob(Db067, Void Spawn)
+   362.3 multiplayer.player.joined(🏹 [Outlaw] Vexia)
+   362.4 ✦ Welcome to Valoria, Db075.
+   362.4 Call @god anywhere for blessings, dawn, clear skies, or guidance.
+   362.4 Look at any NPC or tag @name to speak, trade, or take errands.
+   362.4 Hang a Bell at home to ward off outlaw spawns, or type !afk when away.
+   362.4 Unsure where to begin? Type !next. For all words of power, type !guide.
+   364.9 multiplayer.player.left(⚔ [Outlaw] Riven)
+   365.0 multiplayer.player.left(Db064)
+   367.2 death.attack.player(🧪 [Outlaw] Sylas, Db068)
+   367.2 multiplayer.player.left(🧪 [Outlaw] Sylas)
+   367.4 [Valoria] ⚔ Vexia Duskbow drew steel against Db075.
+   368.1 [bar] ✦ Vexia weaves a shadow snare: step away!
+   368.1 [🏹 Vexia Duskbow → @Db075] Keep walking, darling — my string's already drawn and the wind favors my aim! Steady hands today, darling. Pity for you.
+   368.4 death.attack.player(♛ [Boss] Kaelen, Db066)
+   368.4 multiplayer.player.left(♛ [Boss] Kaelen)
+   370.4 multiplayer.player.left(Db068)
+   370.5 multiplayer.player.joined(Db076)
+   371.0 multiplayer.player.joined(Db077)
+   371.6 multiplayer.player.left(Db066)
+   371.8 multiplayer.player.joined(Db078)
+   372.1 chat.type.advancement.task(Db076, chat.square_brackets(advancements.story.shiny_gear.title()))
+   372.4 multiplayer.player.joined(⚔ [Outlaw] Riven)
+   372.5 chat.type.advancement.task(Db077, chat.square_brackets(advancements.story.shiny_gear.title()))
+   372.6 [🏹 Vexia Duskbow → @Db075] Sharp swing! You got close.
+   372.8 multiplayer.player.joined(🧪 [Outlaw] Sylas)
+   373.4 chat.type.advancement.task(Db078, chat.square_brackets(advancements.story.shiny_gear.title()))
+   373.7 multiplayer.player.joined(♛ [Boss] Kaelen)
+   373.9 [✦ Vexia → @Db075] Pretty stars, aren't they? They fall.
+   373.9 [bar] ✦ Vexia shoots at the sky. Leave the ring!
+   376.7 [bar] ✦ Vexia kneels to reload!
+   378.6 death.attack.player(Db069, 🌊 [Outlaw] Thalassa)
+   381.5 multiplayer.player.left(🏜 [Outlaw] Zahir)
+   381.5 multiplayer.player.left(Db062)
+   382.5 [bar] ✦ Vexia kneels to reload!
+   384.9 multiplayer.player.left(🕸 [Witch] Morrigan)
+   384.9 multiplayer.player.left(Db060)
+   386.8 multiplayer.player.joined(Db079)
+   387.3 death.attack.player(Db072, ❄ [Outlaw] Bjorn)
+   387.9 multiplayer.player.left(👁 [Boss] Malrec)
+   387.9 multiplayer.player.left(Db067)
+   388.4 chat.type.advancement.task(Db079, chat.square_brackets(advancements.story.shiny_gear.title()))
+   388.8 multiplayer.player.joined(🏜 [Outlaw] Zahir)
+   390.0 death.attack.player(Db070, 🌌 [Boss] Valkyr)
+   390.1 multiplayer.player.joined(Db080)
+   390.4 [✦ Vexia → @Db075] Hold still. Or don't. No matter.
+   390.4 [bar] ✦ Vexia never misses this shot. Shield up!
+   391.5 death.attack.player(🔱 [Outlaw] Corvus, Db071)
+   391.5 multiplayer.player.left(🔱 [Outlaw] Corvus)
+   391.6 [bar] ✦ Vexia lets go. SHIELD UP!
+   391.7 chat.type.advancement.task(Db080, chat.square_brackets(advancements.story.shiny_gear.title()))
+   392.0 multiplayer.player.joined(🕸 [Witch] Morrigan)
+   393.2 multiplayer.player.joined(Db081)
+   393.3 chat.type.advancement.task(Db081, chat.square_brackets(advancements.story.enter_the_end.title()))
+   394.7 multiplayer.player.left(Db071)
+   394.8 chat.type.advancement.task(Db081, chat.square_brackets(advancements.story.shiny_gear.title()))
+   394.9 multiplayer.player.joined(Db082)
+   395.0 multiplayer.player.joined(👁 [Boss] Malrec)
+   395.1 [bar] ✦ Vexia kneels to reload!
+   396.5 chat.type.advancement.challenge(Db082, chat.square_brackets(advancements.nether.netherite_armor.title()))
+   396.7 multiplayer.player.joined(🔱 [Outlaw] Corvus)
+   398.1 [🏹 Vexia Duskbow → @Db075] Right on the mark, Db075!
+   398.1 [✦ Vexia → @Db075] Dance for me, darling!
+   398.1 [bar] ✦ Vexia shoots at the sky. Leave the ring!
+   404.0 [bar] ✦ Vexia kneels to reload!
+   404.2 multiplayer.player.left(🌊 [Outlaw] Thalassa)
+   404.3 multiplayer.player.left(Db069)
+   405.0 [bar] ✦ Vexia weaves a shadow snare: step away!
+   407.1 death.attack.player(🔥 [Outlaw] Malakor, Db073)
+   407.1 multiplayer.player.left(🔥 [Outlaw] Malakor)
+   409.8 multiplayer.player.joined(Db083)
+   410.2 multiplayer.player.left(Db073)
+   410.5 multiplayer.player.joined(Db084)
+   410.6 chat.type.advancement.task(Db084, chat.square_brackets(advancements.story.enter_the_nether.title()))
+   411.3 chat.type.advancement.task(Db083, chat.square_brackets(advancements.story.obtain_armor.title()))
+   411.7 multiplayer.player.joined(🌊 [Outlaw] Thalassa)
+   412.1 chat.type.advancement.challenge(Db084, chat.square_brackets(advancements.nether.netherite_armor.title()))
+   412.1 [bar] ✦ Vexia kneels to reload!
+   412.1 [✦ Vexia → @Db075] One arrow, darling. Just one.
+   412.1 [bar] ✦ Vexia never misses this shot. Shield up!
+   412.3 multiplayer.player.joined(🔥 [Outlaw] Malakor)
+   412.9 multiplayer.player.left(❄ [Outlaw] Bjorn)
+   413.0 multiplayer.player.left(Db072)
+   413.4 [bar] ✦ Vexia lets go. SHIELD UP!
+   413.8 death.attack.player(🧪 [Outlaw] Sylas, Db077)
+   413.9 multiplayer.player.left(🧪 [Outlaw] Sylas)
+   413.9 death.attack.mob(Db078, Oathbound Wraith)
+   415.6 multiplayer.player.left(🌌 [Boss] Valkyr)
+   415.6 multiplayer.player.left(Db070)
+   417.0 multiplayer.player.left(Db077)
+   417.2 death.attack.spear(Db079, 🏜 [Outlaw] Zahir)
+   417.5 multiplayer.player.joined(Db085)
+   418.1 [bar] ✦ Vexia kneels to reload!
+   418.3 multiplayer.player.joined(Db086)
+   418.4 death.attack.player(Db076, ⚔ [Outlaw] Riven)
+   419.1 chat.type.advancement.task(Db085, chat.square_brackets(advancements.story.obtain_armor.title()))
+   419.5 multiplayer.player.joined(🧪 [Outlaw] Sylas)
+   419.8 chat.type.advancement.task(Db086, chat.square_brackets(advancements.story.shiny_gear.title()))
+   420.1 multiplayer.player.joined(❄ [Outlaw] Bjorn)
+   420.8 multiplayer.player.joined(Db087)
+   420.8 chat.type.advancement.task(Db087, chat.square_brackets(advancements.story.enter_the_end.title()))
+   422.3 chat.type.advancement.task(Db087, chat.square_brackets(advancements.story.shiny_gear.title()))
+   422.4 death.attack.arrow(Db074, 🌿 [Outlaw] Kiana)
+   422.5 multiplayer.player.joined(🌌 [Boss] Valkyr)
+   423.6 [bar] ✦ Vexia kneels to reload!
+   423.6 [✦ Vexia → @Db075] Dance for me, darling!
+   423.6 [bar] ✦ Vexia shoots at the sky. Leave the ring!
+   424.7 death.attack.player(Db065, 🗡 [Rogue] Garrett)
+   429.3 [bar] ✦ Vexia weaves a shadow snare: step away!
+   433.3 [bar] ✦ Vexia kneels to reload!
+   433.4 [✦ Vexia → @Db075] One arrow, darling. Just one.
+   433.4 [bar] ✦ Vexia never misses this shot. Shield up!
+   434.6 [bar] ✦ Vexia lets go. SHIELD UP!
+   434.7 [🏹 Vexia Duskbow → @Db075] Stings! I won't let you close again.
+   438.2 death.attack.player(🌊 [Outlaw] Thalassa, Db083)
+   438.2 multiplayer.player.left(🌊 [Outlaw] Thalassa)
+   439.4 multiplayer.player.left(♛ [Boss] Kaelen)
+   439.5 multiplayer.player.left(Db078)
+   439.5 [bar] ✦ Vexia kneels to reload!
+   440.6 [✦ Vexia → @Db075] One arrow, darling. Just one.
+   440.6 [bar] ✦ Vexia never misses this shot. Shield up!
+   441.5 multiplayer.player.left(Db083)
+   441.8 [bar] ✦ Vexia lets go. SHIELD UP!
+   441.9 multiplayer.player.joined(Db088)
+   442.9 multiplayer.player.left(🏜 [Outlaw] Zahir)
+   443.0 multiplayer.player.left(Db079)
+   443.5 chat.type.advancement.task(Db088, chat.square_brackets(advancements.story.obtain_armor.title()))
+   443.8 multiplayer.player.joined(🌊 [Outlaw] Thalassa)
+   444.0 multiplayer.player.left(⚔ [Outlaw] Riven)
+   444.1 multiplayer.player.left(Db076)
+   444.7 multiplayer.player.joined(Db089)
+   445.0 [bar] ✦ Vexia kneels to reload!
+   446.3 chat.type.advancement.task(Db089, chat.square_brackets(advancements.story.shiny_gear.title()))
+   446.5 multiplayer.player.joined(♛ [Boss] Kaelen)
+   446.9 death.attack.player(Db061, 🌋 [Boss] Ignis)
+   448.0 multiplayer.player.left(🌿 [Outlaw] Kiana)
+   448.1 multiplayer.player.left(Db074)
+   448.2 multiplayer.player.joined(Db090)
+   449.3 multiplayer.player.joined(Db091)
+   449.8 chat.type.advancement.task(Db090, chat.square_brackets(advancements.story.obtain_armor.title()))
+   450.0 multiplayer.player.joined(🏜 [Outlaw] Zahir)
+   450.4 multiplayer.player.left(🗡 [Rogue] Garrett)
+   450.5 multiplayer.player.left(Db065)
+   450.5 [bar] ✦ Vexia weaves a shadow snare: step away!
+   450.9 chat.type.advancement.challenge(Db091, chat.square_brackets(advancements.nether.netherite_armor.title()))
+   450.9 death.attack.player(Db081, 👁 [Boss] Malrec)
+   451.2 multiplayer.player.joined(⚔ [Outlaw] Riven)
+   453.2 multiplayer.player.joined(Db092)
+   453.7 multiplayer.player.left(⚔ [Outlaw] Rosalind)
+   453.8 [bar] ✦ Vexia kneels to reload!
+   454.3 [✦ Vexia → @Db075] No pause for you!
+   454.3 [bar] ✦ Vexia loads every bolt. Take cover!
+   454.8 chat.type.advancement.challenge(Db092, chat.square_brackets(advancements.nether.netherite_armor.title()))
+   455.2 multiplayer.player.joined(🌿 [Outlaw] Kiana)
+   455.4 [🏹 Vexia Duskbow → @Db075] My hands shake, my aim does not.
+   455.7 multiplayer.player.joined(Db093)
+   457.2 chat.type.advancement.task(Db093, chat.square_brackets(advancements.story.shiny_gear.title()))
+   457.4 multiplayer.player.joined(🗡 [Rogue] Garrett)
+   458.0 death.attack.player(Db086, ❄ [Outlaw] Bjorn)
+   460.2 [bar] ✦ Vexia kneels to reload!
+   461.4 [✦ Vexia → @Db075] Dance for me, darling!
+   461.4 [bar] ✦ Vexia shoots at the sky. Leave the ring!
+   464.4 death.attack.player(🔱 [Outlaw] Corvus, Db082)
+   464.5 multiplayer.player.left(🔱 [Outlaw] Corvus)
+   464.8 death.attack.player(🔥 [Outlaw] Malakor, Db084)
+   464.8 multiplayer.player.left(🔥 [Outlaw] Malakor)
+   465.6 [bar] ✦ Vexia kneels to reload!
+   467.9 multiplayer.player.joined(Db094)
+   468.0 multiplayer.player.left(Db082)
+   468.0 death.attack.mob(Db085, entity.minecraft.cave_spider())
+   468.6 multiplayer.player.joined(Db095)
+   468.6 chat.type.advancement.task(Db095, chat.square_brackets(advancements.story.enter_the_nether.title()))
+   468.6 multiplayer.player.left(Db084)
+   469.5 chat.type.advancement.task(Db094, chat.square_brackets(advancements.story.obtain_armor.title()))
+   469.7 multiplayer.player.joined(🔱 [Outlaw] Corvus)
+   470.1 chat.type.advancement.task(Db095, chat.square_brackets(advancements.story.obtain_armor.title()))
+   470.5 multiplayer.player.joined(🔥 [Outlaw] Malakor)
+   472.6 multiplayer.player.left(Db061)
+   472.6 multiplayer.player.left(🌋 [Boss] Ignis)
+   473.7 [✦ Vexia → @Db075] Count them, if you can!
+   473.7 [bar] ✦ Vexia loads every bolt. Take cover!
+   475.8 [bar] ✦ Vexia kneels to reload!
+   476.3 death.attack.spear(Db090, 🏜 [Outlaw] Zahir)
+   476.6 multiplayer.player.left(Db081)
+   476.6 multiplayer.player.left(👁 [Boss] Malrec)
+   477.8 multiplayer.player.joined(Db096)
+   477.9 chat.type.advancement.task(Db096, chat.square_brackets(advancements.story.enter_the_nether.title()))
+   477.9 [bar] ✦ Vexia weaves a shadow snare: step away!
+   478.7 death.attack.player(🏹 [Outlaw] Vexia, Db075)
+   478.7 multiplayer.player.left(🏹 [Outlaw] Vexia)
+   478.8 chat.type.advancement.task(Db096, chat.square_brackets(advancements.nether.find_bastion.title()))
+   478.8 [bar] Vexia Duskbow will remember how you fight.
+   478.8 [🏹 Vexia Duskbow → @Db075] Lucky shot, wanderer... next quiver has your name on it...
+   478.8 [Valoria] Vexia Duskbow falls. Orin Ironforge will pay for this deed.
+   478.8 [Valoria] Spoils from Vexia Duskbow: shield (23% dur), 14x arrow, 3x emerald.
+   479.1 death.attack.player(Db088, 🌊 [Outlaw] Thalassa)
+   479.4 chat.type.advancement.task(Db096, chat.square_brackets(advancements.story.shiny_gear.title()))
+   479.6 multiplayer.player.joined(🌋 [Boss] Ignis)

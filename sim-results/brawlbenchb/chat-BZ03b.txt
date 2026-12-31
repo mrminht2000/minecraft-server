@@ -1,0 +1,73 @@
+   339.6 chat.type.advancement.challenge(BZ03a, chat.square_brackets(advancements.nether.netherite_armor.title()))
+   339.6 chat.type.advancement.challenge(BZ03b, chat.square_brackets(advancements.nether.netherite_armor.title()))
+   340.0 ✦ Welcome to Valoria, BZ03b.
+   340.0 Call @god anywhere for blessings, dawn, clear skies, or guidance.
+   340.0 Look at any NPC or tag @name to speak, trade, or take errands.
+   340.0 Hang a Bell at home to ward off outlaw spawns, or type !afk when away.
+   340.0 Unsure where to begin? Type !next. For all words of power, type !guide.
+   340.9 multiplayer.player.joined(🌌 [Boss] Valkyr)
+   341.2 [Valoria] BZ03a calls a brawl! Say 'join' within 45 seconds.
+As many foes come as you are. The caller says 'go' to begin early, or 'cancel'.
+   342.0 multiplayer.player.joined(🧪 [Outlaw] Sylas)
+   343.1 [Valoria] BZ03b joins the brawl. 2 signed up so far.
+   345.3 multiplayer.player.joined(🌋 [Boss] Ignis)
+   346.3 multiplayer.player.joined(🕸 [Witch] Morrigan)
+   347.2 [🌋 Ignis the Cinder Lord → @BZ03a] The magma parts at my step. Stand firm against Ignis's wrath, or begone from my fiery court!
+   347.2 [🌋 Ignis the Cinder Lord → @BZ03b] Ash-walker... thou treadest upon the Throne of Embers. Face Ignis the Cinder Lord in trial by flame, or flee back to thy green world!
+   347.2 [Valoria] The brawl begins: 2 of you against 2!
+Against you: Ignis and Morrigan.
+Each of you wins 8x Emerald, 1x Golden Apple.
+   350.2 [🕸 Morrigan the Hexblade → @BZ03a] The night mist belongs to Morrigan, traveler! Step off this shadowed road — or taste my cobwebs and curses!
+   350.2 [🕸 Morrigan the Hexblade → @BZ03b] Care to wander alone past midnight? Morrigan's hexes love bold company!
+   352.2 [✦ Ignis → @BZ03b] A star dies for you tonight!
+   352.2 [bar] ✦ Ignis pulls a star down. Leave the ring!
+   354.3 [✦ Morrigan → @BZ03a] Come, my pretty ones. Supper!
+   355.2 [🌋 Ignis the Cinder Lord → @BZ03b] Too slow to parry, BZ03b!
+   356.2 death.attack.player(🏹 [Raider] Duskshot, BX03a)
+   356.2 multiplayer.player.left(🏹 [Raider] Duskshot)
+   356.3 multiplayer.player.left(BX03a)
+   356.3 multiplayer.player.left(BX03b)
+   359.2 [bar] ✦ Ignis breathes ash: step away!
+   359.3 [🕸 Morrigan the Hexblade → @BZ03a] Whoa — a heavy hand on you, BZ03a!
+   367.1 [✦ Ignis → @BZ03b] One cut. One river of fire.
+   367.1 [bar] ✦ Ignis gathers light. Step off the line!
+   370.3 multiplayer.player.left(🌌 [Boss] Valkyr)
+   370.5 multiplayer.player.joined(BX04a)
+   371.8 [✦ Morrigan → @BZ03a] Drink up!
+   372.2 multiplayer.player.joined(BX04b)
+   373.7 chat.type.advancement.task(BX04a, chat.square_brackets(advancements.story.shiny_gear.title()))
+   373.7 chat.type.advancement.task(BX04b, chat.square_brackets(advancements.story.shiny_gear.title()))
+   374.3 [bar] ✦ Ignis calls the fire!
+   375.4 [🌋 Ignis the Cinder Lord → @BZ03b] The Throne of Embers awakens! Rise, Cinder Sentinels — reduce this intruder to ash!
+   375.5 [🌋 Ignis the Cinder Lord → @BZ03b] A mighty blow, BZ03b!
+   379.2 [✦ Ignis → @BZ03b] A star dies for you tonight!
+   379.2 [bar] ✦ Ignis pulls a star down. Leave the ring!
+   379.5 multiplayer.player.joined(👁 [Boss] Malrec)
+   380.4 [✦ Morrigan → @BZ03a] Drink up!
+   380.6 multiplayer.player.joined(Vexia)
+   386.3 [bar] ✦ Ignis breathes ash: step away!
+   389.3 [✦ Morrigan → @BZ03a] Drink up!
+   390.3 [🕸 Morrigan the Hexblade → @BZ03a] My pulse fades... yet the hex burns!
+   390.3 [✦ Ignis → @BZ03b] Look up, ash-to-be!
+   390.3 [bar] ✦ Ignis pulls lava from above. Leave the flames!
+   397.3 [✦ Morrigan → @BZ03a] Something below has your scent.
+   398.3 [bar] ✦ Ignis breathes ash: step away!
+   402.3 [✦ Ignis → @BZ03b] Burn a road through them, Cinderbrand!
+   402.3 [bar] ✦ Ignis gathers light. Step off the line!
+   405.0 [✦ Morrigan → @BZ03a] Something below has your scent.
+   405.7 death.attack.player(🕸 [Witch] Morrigan, BZ03a)
+   405.7 multiplayer.player.left(🕸 [Witch] Morrigan)
+   405.8 [Valoria] Spoils from Morrigan the Hexblade: only battered scraps.
+   405.8 [🕸 Morrigan the Hexblade → @BZ03a] Agh... the moon wanes... the Syndicate will remember thy face...
+   405.8 [bar] ⚔ Brawl: 1 of 2 foes down, 14 minutes left.
+   405.8 [🌋 Ignis the Cinder Lord → @BZ03b] My guard falls, and now you face me whole!
+   408.4 death.attack.player(BZ03b, 🌋 [Boss] Ignis)
+   408.8 text.graves.created_at(-1821, 62, 35, Overworld, ∞)
+   408.8 [🌋 Ignis the Cinder Lord → @BZ03b] You hardly raised a shield, BZ03b. Lift it between your blows, and you will last longer.
+   408.8 [🌋 Ignis the Cinder Lord, Bane of BZ03b → @BZ03b] Fall before me, BZ03b! I claim 'Bane of BZ03b' — return when thy blade is sharper!
+   408.8 [Valoria] Ignis the Cinder Lord grows stronger from your fall, yet still dreads fire.
+   408.8 [Valoria] BZ03b is down. Still standing: 1.
+   422.3 death.attack.player(🌋 [Boss] Ignis, BZ03a)
+   422.3 multiplayer.player.left(🌋 [Boss] Ignis)
+   422.4 [Valoria] Spoils from Ignis the Cinder Lord: 8x gold ingot.
+   422.4 [Valoria] Your share of the brawl: 8x Emerald, 1x Golden Apple.

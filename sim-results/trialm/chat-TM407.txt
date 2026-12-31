@@ -1,0 +1,68 @@
+   783.4 chat.type.advancement.challenge(TM407, chat.square_brackets(advancements.nether.netherite_armor.title()))
+   783.8 ✦ Welcome to Valoria, TM407.
+   783.8 Call @god anywhere for blessings, dawn, clear skies, or guidance.
+   783.8 Look at any NPC or tag @name to speak, trade, or take errands.
+   783.8 Hang a Bell at home to ward off outlaw spawns, or type !afk when away.
+   783.8 Unsure where to begin? Type !next. For all words of power, type !guide.
+   784.4 [Valoria] Trial IV: Ignis, then Valkyr.
+Prize: Silence Armor Trim, Netherite Upgrade Template, Shulker Shell, 2x Golden Apple.
+   784.6 multiplayer.player.joined(🌋 [Boss] Ignis)
+   787.6 [bar] ✦ Ignis breathes ash: step away!
+   787.6 [🌋 Ignis the Cinder Lord → @TM407] Ash-walker... thou treadest upon the Throne of Embers. Face Ignis the Cinder Lord in trial by flame, or flee back to thy green world!
+   791.6 [✦ Ignis → @TM407] A star dies for you tonight!
+   791.6 [bar] ✦ Ignis pulls a star down. Leave the ring!
+   793.3 chat.type.advancement.task(TM407, chat.square_brackets(advancements.nether.obtain_blaze_rod.title()))
+   794.6 [🌋 Ignis the Cinder Lord → @TM407] Kneel beneath the champion's rhythm!
+   795.8 [bar] ✦ Ignis crouches for a Mace leap. Shield up!
+   799.8 [bar] ✦ Ignis kindles a Fire Charge!
+   805.0 death.attack.arrow(TM307, 🏹 [Raider] Duskshot)
+   805.0 multiplayer.player.left(🏹 [Raider] Duskshot)
+   805.6 [✦ Ignis → @TM407] Drink up!
+   805.6 [bar] ✦ Ignis juggles foul flasks. Get out of there!
+   807.8 multiplayer.player.left(TM307)
+   810.7 [bar] ✦ Ignis crouches for a Mace leap. Shield up!
+   814.1 multiplayer.player.joined(TM308)
+   814.5 [bar] ✦ Ignis kindles a Fire Charge!
+   815.6 chat.type.advancement.task(TM308, chat.square_brackets(advancements.story.shiny_gear.title()))
+   816.8 multiplayer.player.joined(🛡 [Raider] Vanguard)
+   819.0 [bar] ✦ Ignis crouches for a Mace leap. Shield up!
+   822.3 [🌋 Ignis the Cinder Lord → @TM407] Wounded, never broken! Come finish me!
+   823.6 [✦ Ignis → @TM407] A star dies for you tonight!
+   823.6 [bar] ✦ Ignis pulls a star down. Leave the ring!
+   828.1 [bar] ✦ Ignis kindles a Fire Charge!
+   829.9 death.attack.player(🌋 [Boss] Ignis, TM407)
+   829.9 multiplayer.player.left(🌋 [Boss] Ignis)
+   830.0 [bar] Ignis the Cinder Lord will remember how you fight.
+   830.0 [🌋 Ignis the Cinder Lord → @TM407] My flame dims... yet thy valor burns bright, mortal... Claim the embers of my crown...
+   830.0 [Valoria] Wave 1 of 2 is down. Eat and mend: 20 seconds.
+Next: Valkyr.
+   830.0 [Valoria] Ignis the Cinder Lord falls. Orin Ironforge will pay for this deed.
+   830.0 [Valoria] Spoils from Ignis the Cinder Lord: 1x rib armor trim smithing template, 8x gold ingot.
+   830.6 death.attack.player(🛡 [Raider] Vanguard, TM308)
+   830.6 multiplayer.player.left(🛡 [Raider] Vanguard)
+   832.9 multiplayer.player.joined(🏹 [Raider] Duskshot)
+   834.0 multiplayer.player.joined(✚ [Raider] Acolyte)
+   853.1 multiplayer.player.joined(🌌 [Boss] Valkyr)
+   856.8 [🌌 Valkyr the Voidwalker → @TM407] Wave upon wave, TM407!
+   857.0 [🌌 Valkyr the Voidwalker → @TM407] Starless silence breaks beneath thy boots. Draw blade before I blink behind thy shadow!
+   860.0 [✦ Valkyr → @TM407] We fight in the shade!
+   860.0 [bar] ✦ Valkyr darkens the sky. Get out or shield!
+   876.0 death.attack.player(✚ [Raider] Acolyte, TM308)
+   876.0 multiplayer.player.left(✚ [Raider] Acolyte)
+   878.3 [✦ Valkyr → @TM407] Cut the wind, cut the foe!
+   878.3 [bar] ✦ Valkyr charges the blade. Dodge the arc!
+   880.9 [🌌 Valkyr the Voidwalker → @TM407] Well struck, mortal TM407.
+   885.2 [✦ Valkyr → @TM407] Now you will see what I can do!
+   885.2 [bar] ✦ Valkyr calls an avalanche. Run from the ring!
+   893.1 [🌌 Valkyr the Voidwalker → @TM407] The Void bends around my blade! Watch your back, traveler!
+   899.7 [✦ Valkyr → @TM407] The void leans in. So will you.
+   899.7 [bar] ✦ Valkyr opens a rift. Run from its heart!
+   902.0 death.attack.player(TM407, 🌌 [Boss] Valkyr)
+   902.4 text.graves.created_at(-1264, 62, 56, Overworld, ∞)
+   902.4 [🌌 Valkyr the Voidwalker, Bane of TM407 → @TM407] Fall before me, TM407! I claim 'Bane of TM407' — return when thy blade is sharper!
+   902.4 [Valoria] Valkyr the Voidwalker grows stronger from your fall, yet still dreads fire.
+   902.4 [Valoria] TM407 fell.
+Trial IV waits at wave 2 of 2 (Valkyr) for 10 minutes.
+Say 'start trial' to go on.
+   902.4 multiplayer.player.left(🌌 [Boss] Valkyr)
+   904.5 player.afk.enter(Watcher)

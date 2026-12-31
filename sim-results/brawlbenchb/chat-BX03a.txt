@@ -1,0 +1,87 @@
+   262.5 multiplayer.player.joined(BX03b)
+   262.6 ✦ Welcome to Valoria, BX03a.
+   262.6 Call @god anywhere for blessings, dawn, clear skies, or guidance.
+   262.6 Look at any NPC or tag @name to speak, trade, or take errands.
+   262.6 Hang a Bell at home to ward off outlaw spawns, or type !afk when away.
+   262.6 Unsure where to begin? Type !next. For all words of power, type !guide.
+   264.0 chat.type.advancement.challenge(BX03a, chat.square_brackets(advancements.nether.netherite_armor.title()))
+   264.0 chat.type.advancement.challenge(BX03b, chat.square_brackets(advancements.nether.netherite_armor.title()))
+   265.6 [Valoria] BX03a calls a brawl! Say 'join' within 45 seconds.
+As many foes come as you are. The caller says 'go' to begin early, or 'cancel'.
+   267.6 [Valoria] BX03b joins the brawl. 2 signed up so far.
+   269.7 multiplayer.player.joined(🌌 [Boss] Valkyr)
+   270.8 multiplayer.player.joined(🏹 [Raider] Duskshot)
+   271.7 [Valoria] The brawl begins: 2 of you against 2!
+Against you: Valkyr and Duskshot.
+Each of you wins 8x Emerald, 1x Golden Apple.
+   272.0 [🌌 Valkyr the Voidwalker → @BX03a] Another wanderer chases purple sky... show Valkyr whether thy courage outlasts the Void!
+   272.0 [🌌 Valkyr the Voidwalker → @BX03b] Starless silence breaks beneath thy boots. Draw blade before I blink behind thy shadow!
+   272.0 [🏹 Duskshot Marksman → @BX03a] High ground secured — dance if you can dodge Duskshot!
+   272.0 [🏹 Duskshot Marksman → @BX03b] Quiver full, wind steady — challenger spotted!
+   276.6 [✦ Valkyr → @BX03a] Now you will see what I can do!
+   276.6 [bar] ✦ Valkyr calls an avalanche. Run from the ring!
+   277.7 [✦ Duskshot → @BX03b] Too slow! Over here!
+   281.6 [🌌 Valkyr the Voidwalker → @BX03a] Wave upon wave, BX03a!
+   283.9 [✦ Duskshot → @BX03b] Every arrow I have!
+   284.0 [🏹 Duskshot Marksman → @BX03b] Right on the mark, BX03b!
+   292.2 [✦ Valkyr → @BX03a] Cut the wind, cut the foe!
+   292.2 [bar] ✦ Valkyr charges the blade. Dodge the arc!
+   294.9 death.attack.player(🌋 [Boss] Ignis, BY03a)
+   294.9 multiplayer.player.left(🌋 [Boss] Ignis)
+   295.5 chat.type.advancement.task(BY03a, chat.square_brackets(advancements.nether.obtain_blaze_rod.title()))
+   299.1 [🌌 Valkyr the Voidwalker → @BX03a] The Void bends around my blade! Watch your back, traveler!
+   302.2 [🌌 Valkyr the Voidwalker → @BX03a] Drift away, BX03a — tides still pull.
+   302.8 [✦ Duskshot → @BX03b] Left, right, everywhere!
+   306.7 [✦ Valkyr → @BX03a] Now you will see what I can do!
+   306.7 [bar] ✦ Valkyr calls an avalanche. Run from the ring!
+   312.8 [🏹 Duskshot Marksman → @BX03b] Keep weaving, BX03b — my quiver waits.
+   313.0 death.attack.player(BZ02a, 👁 [Boss] Malrec)
+   313.7 [✦ Valkyr → @BX03a] The void leans in. So will you.
+   313.7 [bar] ✦ Valkyr opens a rift. Run from its heart!
+   317.3 death.attack.player(🕸 [Witch] Morrigan, BY03a)
+   317.3 multiplayer.player.left(🕸 [Witch] Morrigan)
+   317.6 multiplayer.player.left(BY03a)
+   317.7 multiplayer.player.left(BY03b)
+   320.3 [✦ Valkyr → @BX03a] The void leans in. So will you.
+   320.3 [bar] ✦ Valkyr opens a rift. Run from its heart!
+   322.1 death.attack.mace_smash(BZ02b, 👁 [Boss] Malrec)
+   322.1 multiplayer.player.left(👁 [Boss] Malrec)
+   322.1 multiplayer.player.left(🧪 [Outlaw] Sylas)
+   322.2 multiplayer.player.left(BZ02a)
+   322.2 multiplayer.player.left(BZ02b)
+   323.0 death.attack.player(🌌 [Boss] Valkyr, BX03a)
+   323.0 multiplayer.player.left(🌌 [Boss] Valkyr)
+   323.0 [✦ Duskshot → @BX03b] Chase me, then!
+   323.1 [bar] Valkyr the Voidwalker will remember how you fight.
+   323.1 [🌌 Valkyr the Voidwalker → @BX03a] Clever mortal... the Outer Isles shall echo this duel...
+   323.1 [bar] ⚔ Brawl: 1 of 2 foes down, 15 minutes left.
+   323.1 [Valoria] Valkyr the Voidwalker falls. Orin Ironforge will pay for this deed.
+   323.1 [Valoria] Spoils from Valkyr the Voidwalker: diamond sword (27% dur; sharpness 3), 5x ender pearl.
+   331.8 multiplayer.player.joined(BY04a)
+   333.6 multiplayer.player.joined(BY04b)
+   335.1 chat.type.advancement.task(BY04a, chat.square_brackets(advancements.story.shiny_gear.title()))
+   335.1 chat.type.advancement.task(BY04b, chat.square_brackets(advancements.story.shiny_gear.title()))
+   335.1 [🏹 Duskshot Marksman → @BX03a] Sharp swing! You got close.
+   336.3 multiplayer.player.joined(BZ03a)
+   338.0 multiplayer.player.joined(BZ03b)
+   339.5 chat.type.advancement.challenge(BZ03a, chat.square_brackets(advancements.nether.netherite_armor.title()))
+   339.6 chat.type.advancement.challenge(BZ03b, chat.square_brackets(advancements.nether.netherite_armor.title()))
+   340.9 multiplayer.player.joined(🌌 [Boss] Valkyr)
+   342.0 multiplayer.player.joined(🧪 [Outlaw] Sylas)
+   343.3 [bar] ✦ Duskshot kneels to reload!
+   343.4 [✦ Duskshot → @BX03a] Target set. No wind.
+   343.4 [bar] ✦ Duskshot never misses this shot. Shield up!
+   345.3 multiplayer.player.joined(🌋 [Boss] Ignis)
+   346.3 multiplayer.player.joined(🕸 [Witch] Morrigan)
+   349.8 [✦ Duskshot → @BX03a] Target set. No wind.
+   349.8 [bar] ✦ Duskshot never misses this shot. Shield up!
+   351.0 [bar] ✦ Duskshot lets go. SHIELD UP!
+   353.8 [bar] ✦ Duskshot kneels to reload!
+   355.2 [🏹 Duskshot Marksman → @BX03a] My hands shake, my aim does not.
+   356.2 death.attack.player(🏹 [Raider] Duskshot, BX03a)
+   356.2 multiplayer.player.left(🏹 [Raider] Duskshot)
+   356.2 [bar] Duskshot Marksman will remember how you fight.
+   356.2 [🏹 Duskshot Marksman → @BX03a] Good angle... my sight dims...
+   356.2 [Valoria] Your share of the brawl: 8x Emerald, 1x Golden Apple.
+   356.3 [Valoria] ✦ BX03a and 1 more won a brawl against 2 foes!
+   356.3 [Valoria] Spoils from Duskshot Marksman: 13x arrow.

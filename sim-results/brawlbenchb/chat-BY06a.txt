@@ -1,0 +1,49 @@
+   680.9 multiplayer.player.joined(BY06b)
+   680.9 ✦ Welcome to Valoria, BY06a.
+   680.9 Call @god anywhere for blessings, dawn, clear skies, or guidance.
+   680.9 Look at any NPC or tag @name to speak, trade, or take errands.
+   680.9 Hang a Bell at home to ward off outlaw spawns, or type !afk when away.
+   680.9 Unsure where to begin? Type !next. For all words of power, type !guide.
+   682.4 chat.type.advancement.task(BY06a, chat.square_brackets(advancements.story.shiny_gear.title()))
+   682.4 chat.type.advancement.task(BY06b, chat.square_brackets(advancements.story.shiny_gear.title()))
+   684.0 [Valoria] BY06a calls a brawl! Say 'join' within 45 seconds.
+As many foes come as you are. The caller says 'go' to begin early, or 'cancel'.
+   686.1 [Valoria] BY06b joins the brawl. 2 signed up so far.
+   688.2 multiplayer.player.joined(♛ [Boss] Kaelen)
+   689.3 multiplayer.player.joined(Brute)
+   690.2 [Valoria] The brawl begins: 2 of you against 2!
+Against you: Kaelen and Brute.
+Each of you wins 8x Emerald, 1x Golden Apple.
+   691.1 [♛ Sir Kaelen the Fallen → @BY06a] Halt, mortal warrior! I am Sir Kaelen, bound to a shattered oath. Draw thy blade for an honorable duel — or yield the road!
+   691.1 [♛ Sir Kaelen the Fallen → @BY06b] My steed smells courage on thee. Raise thy shield and test an oathbreaker's blade!
+   691.1 [🪓 Brute → @BY06a] Doc! DOC! Look, a small one! Can Brute hit it? Doc says count to ten first. Brute only counts to three.
+   691.1 [🪓 Brute → @BY06b] You go away, or Brute lifts the axe. Everybody sees when Brute lifts the axe. Nobody leaves.
+   695.1 [✦ Kaelen → @BY06b] The oath I broke has teeth!
+   696.0 chat.type.advancement.task(BY06a, chat.square_brackets(advancements.adventure.shoot_arrow.title()))
+   696.2 [✦ Brute → @BY06a] Catch!
+   696.2 [bar] ✦ Brute will throw the axe. Dodge, don't block!
+   698.0 death.attack.mace_smash(BZ06b, 👁 [Boss] Malrec)
+   700.4 [♛ Sir Kaelen the Fallen → @BY06b] Feast on gold — it only buys a breath.
+   703.7 [🪓 Brute → @BY06a] Pressing forward! Guard up, BY06a!
+   712.1 [✦ Brute → @BY06a] Now you will see what I can do!
+   712.1 [bar] ✦ Brute never misses this shot. Shield up!
+   713.3 [bar] ✦ Brute lets go. SHIELD UP!
+   717.9 death.attack.player(BY06b, ♛ [Boss] Kaelen)
+   718.0 [Valoria] BY06b is down. Still standing: 1.
+   720.6 [bar] ✦ Brute raises the weapon high. Step aside!
+   720.7 death.attack.mace_smash(BZ06a, 👁 [Boss] Malrec)
+   720.7 multiplayer.player.left(🏜 [Outlaw] Zahir)
+   720.7 multiplayer.player.left(👁 [Boss] Malrec)
+   720.8 multiplayer.player.left(BZ06a)
+   720.8 multiplayer.player.left(BZ06b)
+   729.7 [bar] ✦ Brute raises the weapon high. Step aside!
+   730.8 [🪓 Brute → @BY06a] Mend your breath. I await your blade.
+   733.7 [✦ Brute → @BY06a] Catch!
+   733.7 [bar] ✦ Brute will throw the axe. Dodge, don't block!
+   735.0 multiplayer.player.joined(BZ07a)
+   736.7 multiplayer.player.joined(BZ07b)
+   737.6 [bar] ✦ Brute raises the weapon high. Step aside!
+   738.2 chat.type.advancement.challenge(BZ07a, chat.square_brackets(advancements.nether.netherite_armor.title()))
+   738.2 chat.type.advancement.challenge(BZ07b, chat.square_brackets(advancements.nether.netherite_armor.title()))
+   743.9 multiplayer.player.joined(👁 [Boss] Malrec)
+   744.2 death.attack.player(BY06a, 🪓 [Outlaw] Brute)

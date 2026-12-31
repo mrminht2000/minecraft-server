@@ -1,0 +1,66 @@
+   172.3 multiplayer.player.joined(BX02b)
+   172.4 ✦ Welcome to Valoria, BX02a.
+   172.4 Call @god anywhere for blessings, dawn, clear skies, or guidance.
+   172.4 Look at any NPC or tag @name to speak, trade, or take errands.
+   172.4 Hang a Bell at home to ward off outlaw spawns, or type !afk when away.
+   172.4 Unsure where to begin? Type !next. For all words of power, type !guide.
+   173.9 chat.type.advancement.task(BX02a, chat.square_brackets(advancements.story.shiny_gear.title()))
+   173.9 chat.type.advancement.task(BX02b, chat.square_brackets(advancements.story.shiny_gear.title()))
+   175.4 [Valoria] BX02a calls a brawl! Say 'join' within 45 seconds.
+As many foes come as you are. The caller says 'go' to begin early, or 'cancel'.
+   177.4 [Valoria] BX02b joins the brawl. 2 signed up so far.
+   179.7 multiplayer.player.joined(Valkyr)
+   180.7 death.attack.player(♛ [Boss] Kaelen, BZ01b)
+   180.7 multiplayer.player.left(♛ [Boss] Kaelen)
+   180.9 multiplayer.player.joined(Duskshot)
+   181.8 [Valoria] The brawl begins: 2 of you against 2!
+Against you: Valkyr and Duskshot.
+Each of you wins 8x Emerald, 1x Golden Apple.
+   181.8 [🌌 Valkyr the Voidwalker → @BX02a] Starless silence breaks beneath thy boots. Draw blade before I blink behind thy shadow!
+   181.8 [🌌 Valkyr the Voidwalker → @BX02b] A mortal drifts among the pale islands... The Void claims all interlopers, traveler — test your wings against Valkyr!
+   181.8 [🏹 Duskshot Marksman → @BX02a] Quiver full, wind steady — challenger spotted!
+   181.8 [🏹 Duskshot Marksman → @BX02b] Eyes on the target! Keep moving or catch my arrows!
+   186.7 [✦ Valkyr → @BX02a] Now you will see what I can do!
+   186.7 [bar] ✦ Valkyr calls an avalanche. Run from the ring!
+   187.7 death.attack.player(BY02a, 🌋 [Boss] Ignis)
+   187.8 [✦ Duskshot → @BX02a] Too slow! Over here!
+   187.8 [bar] ✦ Duskshot shoots on the run. Cut the way off!
+   188.4 [🏹 Duskshot Marksman → @BX02b] Stings! I won't let you close again.
+   192.6 [🌌 Valkyr the Voidwalker → @BX02a] The abyss claims its rhythm!
+   203.6 death.attack.player(🧪 [Outlaw] Sylas, BZ01b)
+   203.6 multiplayer.player.left(🧪 [Outlaw] Sylas)
+   203.8 multiplayer.player.left(BZ01b)
+   203.9 multiplayer.player.left(BZ01a)
+   205.9 [✦ Valkyr → @BX02a] Cut the wind, cut the foe!
+   205.9 [bar] ✦ Valkyr charges the blade. Dodge the arc!
+   206.4 death.attack.arrow(BY02b, 🌿 [Outlaw] Kiana)
+   206.5 multiplayer.player.left(🌿 [Outlaw] Kiana)
+   206.5 multiplayer.player.left(🌋 [Boss] Ignis)
+   206.5 multiplayer.player.left(BY02b)
+   206.6 multiplayer.player.left(BY02a)
+   218.0 multiplayer.player.joined(BZ02a)
+   219.1 [🌌 Valkyr the Voidwalker → @BX02a] Well struck, mortal BX02a.
+   219.7 multiplayer.player.joined(BZ02b)
+   220.7 multiplayer.player.joined(BY03a)
+   221.2 chat.type.advancement.task(BZ02a, chat.square_brackets(advancements.story.shiny_gear.title()))
+   221.3 chat.type.advancement.task(BZ02b, chat.square_brackets(advancements.story.shiny_gear.title()))
+   222.7 multiplayer.player.joined(BY03b)
+   223.8 [✦ Valkyr → @BX02a] The void leans in. So will you.
+   223.8 [bar] ✦ Valkyr opens a rift. Run from its heart!
+   224.2 chat.type.advancement.challenge(BY03a, chat.square_brackets(advancements.nether.netherite_armor.title()))
+   224.2 chat.type.advancement.challenge(BY03b, chat.square_brackets(advancements.nether.netherite_armor.title()))
+   226.9 multiplayer.player.joined(👁 [Boss] Malrec)
+   228.0 multiplayer.player.joined(🧪 [Outlaw] Sylas)
+   228.1 death.attack.player(BX02a, 🌌 [Boss] Valkyr)
+   228.5 text.graves.created_at(-835, 62, -93, Overworld, ∞)
+   228.5 [🌌 Valkyr the Voidwalker, Bane of BX02a → @BX02a] Fall before me, BX02a! I claim 'Bane of BX02a' — return when thy blade is sharper!
+   228.5 [Valoria] Valkyr the Voidwalker grows stronger from your fall, yet still dreads arrows.
+   228.5 [Valoria] BX02a is down. Still standing: 1.
+   230.0 multiplayer.player.joined(🌋 [Boss] Ignis)
+   231.1 multiplayer.player.joined(Morrigan)
+   242.4 chat.type.advancement.task(BZ02a, chat.square_brackets(advancements.adventure.shoot_arrow.title()))
+   246.3 death.attack.player(BX02b, 🏹 [Raider] Duskshot)
+   246.3 [Valoria] BX02b is down. Still standing: 0.
+   246.3 [Valoria] The brawl is lost. The challengers walk off, laughing.
+   246.3 multiplayer.player.left(🏹 [Raider] Duskshot)
+   246.4 multiplayer.player.left(🌌 [Boss] Valkyr)

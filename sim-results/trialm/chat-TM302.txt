@@ -1,0 +1,80 @@
+   109.8 chat.type.advancement.task(TM302, chat.square_brackets(advancements.story.shiny_gear.title()))
+   110.2 ✦ Welcome to Valoria, TM302.
+   110.2 Call @god anywhere for blessings, dawn, clear skies, or guidance.
+   110.2 Look at any NPC or tag @name to speak, trade, or take errands.
+   110.2 Hang a Bell at home to ward off outlaw spawns, or type !afk when away.
+   110.2 Unsure where to begin? Type !next. For all words of power, type !guide.
+   110.9 [Valoria] Trial III: Vanguard, then Duskshot and Acolyte.
+Prize: Ward Armor Trim, Ominous Trial Key, 2x Diamond.
+   111.1 multiplayer.player.joined(🛡 [Raider] Vanguard)
+   113.6 [🛡 Valoria Vanguard → @TM302] Close ranks, squad! Let this warrior earn every inch!
+   119.4 [✦ Vanguard → @TM302] Now you will see what I can do!
+   119.4 [bar] ✦ Vanguard shoots at the sky. Leave the ring!
+   121.0 [🛡 Valoria Vanguard → @TM302] I yield no ground while I breathe!
+   125.0 death.attack.player(🛡 [Raider] Vanguard, TM302)
+   125.0 multiplayer.player.left(🛡 [Raider] Vanguard)
+   125.1 [bar] Valoria Vanguard will remember how you fight.
+   125.1 [🛡 Valoria Vanguard → @TM302] Well struck... the banner still stands...
+   125.1 [Valoria] Wave 1 of 2 is down. Next: Duskshot and Acolyte.
+   125.1 [Valoria] Valoria Vanguard falls. Orin Ironforge will pay for this deed.
+   125.1 [Valoria] Spoils from Valoria Vanguard: diamond leggings (46% dur), 2x emerald.
+   125.8 multiplayer.player.joined(🏹 [Raider] Duskshot)
+   126.9 multiplayer.player.joined(✚ [Raider] Acolyte)
+   129.2 [bar] ✦ Acolyte uncorks a bubbling vial!
+   130.8 [🏹 Duskshot Marksman → @TM302] High ground secured — dance if you can dodge Duskshot!
+   132.7 [✦ Duskshot → @TM302] We fight in the shade!
+   132.7 [bar] ✦ Duskshot darkens the sky. Get out or shield!
+   133.1 [✚ Acolyte of Dawn → @TM302] Fleeing the craft, TM302? How quaint.
+   133.8 [✚ Acolyte of Dawn → @TM302] By dawn's grace, my brethren shall not fall today!
+   135.7 [✦ Acolyte → @TM302] Strike them down!
+   135.7 [bar] ✦ Acolyte points at the clouds. Leave the sparks!
+   136.7 [bar] ✦ Duskshot kneels to reload!
+   140.2 [bar] ✦ Acolyte uncorks a bubbling vial!
+   145.5 [bar] ✦ Acolyte uncorks a bubbling vial!
+   147.4 [🏹 Duskshot Marksman → @TM302] Patch up fast — the next arrow flies.
+   148.3 [bar] ✦ Duskshot kneels to reload!
+   149.5 [✦ Acolyte → @TM302] Now you will see what I can do!
+   149.5 [bar] ✦ Acolyte pulls a star down. Leave the ring!
+   151.3 death.attack.player(TM401, 🌌 [Boss] Valkyr)
+   151.3 multiplayer.player.left(🌌 [Boss] Valkyr)
+   151.3 [✦ Duskshot → @TM302] Cut the wind, cut the foe!
+   151.3 [bar] ✦ Duskshot charges the blade. Dodge the arc!
+   154.7 multiplayer.player.left(TM401)
+   159.5 [bar] ✦ Duskshot kneels to reload!
+   159.6 [✦ Acolyte → @TM302] A little something I brewed!
+   159.6 [bar] ✦ Acolyte juggles foul flasks. Get out of there!
+   160.2 multiplayer.player.joined(TM402)
+   160.5 [✚ Acolyte of Dawn → @TM302] Whoa — a heavy hand on you, TM302!
+   161.7 chat.type.advancement.challenge(TM402, chat.square_brackets(advancements.nether.netherite_armor.title()))
+   162.2 [✦ Duskshot → @TM302] Target set. No wind.
+   162.2 [bar] ✦ Duskshot never misses this shot. Shield up!
+   163.0 multiplayer.player.joined(🌋 [Boss] Ignis)
+   163.4 [bar] ✦ Duskshot lets go. SHIELD UP!
+   165.4 chat.type.advancement.task(TM302, chat.square_brackets(advancements.story.deflect_arrow.title()))
+   167.4 [✦ Duskshot → @TM302] Left, right, everywhere!
+   167.4 [bar] ✦ Duskshot loads a wide volley. Between the bolts!
+   167.9 death.attack.player(✚ [Raider] Acolyte, TM302)
+   167.9 multiplayer.player.left(✚ [Raider] Acolyte)
+   167.9 [bar] Acolyte of Dawn will remember how you fight.
+   167.9 [✚ Acolyte of Dawn → @TM302] My vials shatter... may the light endure...
+   167.9 [bar] ⚔ Wave 2 of 2: 1 of 2 down, 20 minutes left.
+   167.9 [Valoria] Acolyte of Dawn carried little, so soon after your last win. Rest 20 minutes for more.
+   167.9 [Valoria] Spoils from Acolyte of Dawn: only battered scraps.
+   174.0 [bar] ✦ Duskshot kneels to reload!
+   185.5 [bar] ✦ Duskshot kneels to reload!
+   187.5 [✦ Duskshot → @TM302] Cut the wind, cut the foe!
+   187.5 [bar] ✦ Duskshot charges the blade. Dodge the arc!
+   193.8 death.attack.player(🌋 [Boss] Ignis, TM402)
+   193.8 multiplayer.player.left(🌋 [Boss] Ignis)
+   195.1 [bar] ✦ Duskshot kneels to reload!
+   203.5 [✦ Duskshot → @TM302] We fight in the shade!
+   203.5 [bar] ✦ Duskshot darkens the sky. Get out or shield!
+   205.4 [bar] ✦ Duskshot kneels to reload!
+   209.3 death.attack.arrow(TM302, 🏹 [Raider] Duskshot)
+   209.6 text.graves.created_at(-769, 62, -14, Overworld, ∞)
+   209.6 [🏹 Duskshot Marksman, Bane of TM302 → @TM302] Fall before me, TM302! I claim 'Bane of TM302' — return when thy blade is sharper!
+   209.6 [Valoria] Duskshot Marksman grows stronger from your fall, yet still dreads water and rain.
+   209.6 [Valoria] TM302 fell.
+Trial III waits at wave 2 of 2 (Duskshot and Acolyte) for 10 minutes.
+Say 'start trial' to go on.
+   209.6 multiplayer.player.left(🏹 [Raider] Duskshot)

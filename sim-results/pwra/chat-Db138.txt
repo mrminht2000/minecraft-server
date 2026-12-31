@@ -1,0 +1,62 @@
+   694.1 multiplayer.player.joined(Db139)
+   694.5 multiplayer.player.left(🏜 [Outlaw] Zahir)
+   694.5 multiplayer.player.left(Db128)
+   695.3 chat.type.advancement.task(Db138, chat.square_brackets(advancements.story.obtain_armor.title()))
+   695.5 ✦ Welcome to Valoria, Db138.
+   695.5 Call @god anywhere for blessings, dawn, clear skies, or guidance.
+   695.5 Look at any NPC or tag @name to speak, trade, or take errands.
+   695.5 Hang a Bell at home to ward off outlaw spawns, or type !afk when away.
+   695.5 Unsure where to begin? Type !next. For all words of power, type !guide.
+   695.6 multiplayer.player.joined(🧪 [Outlaw] Sylas)
+   695.7 chat.type.advancement.task(Db139, chat.square_brackets(advancements.story.obtain_armor.title()))
+   695.9 multiplayer.player.joined(🔱 [Outlaw] Corvus)
+   698.7 death.attack.player(🗡 [Rogue] Garrett, Db131)
+   698.7 multiplayer.player.left(🗡 [Rogue] Garrett)
+   700.1 multiplayer.player.joined(Db140)
+   701.0 [🧪 Sylas the Bog Alchemist → @Db138] Don't step in the bubbles — Sylas hates muddy boots! Dry land or flasks, traveler? I tested the wrong mushroom. The trees are waving.
+   701.2 [bar] ✦ Sylas uncorks a bubbling vial!
+   701.4 [Valoria] ⚔ Sylas the Bog Alchemist drew steel against Db138.
+   701.6 chat.type.advancement.task(Db140, chat.square_brackets(advancements.story.obtain_armor.title()))
+   701.9 multiplayer.player.joined(🏜 [Outlaw] Zahir)
+   701.9 multiplayer.player.left(Db131)
+   702.1 multiplayer.player.joined(Db141)
+   703.2 multiplayer.player.left(⚔ [Outlaw] Riven)
+   703.2 multiplayer.player.left(Db122)
+   703.5 multiplayer.player.left(🕸 [Witch] Morrigan)
+   703.6 multiplayer.player.left(Db118)
+   703.7 chat.type.advancement.task(Db141, chat.square_brackets(advancements.story.shiny_gear.title()))
+   703.9 multiplayer.player.joined(🗡 [Rogue] Garrett)
+   705.8 [🧪 Sylas the Bog Alchemist → @Db138] That cracked my focus! Good blow.
+   705.9 death.attack.arrow(Db124, 🏹 [Outlaw] Vexia)
+   706.2 death.attack.player(❄ [Outlaw] Bjorn, Db134)
+   706.2 multiplayer.player.left(❄ [Outlaw] Bjorn)
+   707.2 [✦ Sylas → @Db138] A little something I brewed!
+   707.2 [bar] ✦ Sylas juggles foul flasks. Get out of there!
+   708.5 multiplayer.player.left(🌿 [Outlaw] Kiana)
+   708.5 multiplayer.player.left(Db115)
+   708.5 multiplayer.player.joined(Db142)
+   708.8 multiplayer.player.joined(Db143)
+   709.4 multiplayer.player.left(Db134)
+   709.6 multiplayer.player.joined(Db144)
+   710.1 chat.type.advancement.task(Db142, chat.square_brackets(advancements.story.shiny_gear.title()))
+   710.3 multiplayer.player.joined(⚔ [Outlaw] Riven)
+   710.3 chat.type.advancement.challenge(Db143, chat.square_brackets(advancements.nether.netherite_armor.title()))
+   710.6 multiplayer.player.joined(🕸 [Witch] Morrigan)
+   711.1 chat.type.advancement.task(Db144, chat.square_brackets(advancements.story.shiny_gear.title()))
+   711.2 [bar] ✦ Sylas uncorks a bubbling vial!
+   711.4 multiplayer.player.joined(❄ [Outlaw] Bjorn)
+   713.8 multiplayer.player.joined(Db145)
+   715.4 chat.type.advancement.challenge(Db145, chat.square_brackets(advancements.nether.netherite_armor.title()))
+   715.6 multiplayer.player.joined(🌿 [Outlaw] Kiana)
+   716.1 death.attack.player(Db133, ♛ [Boss] Kaelen)
+   719.0 [bar] ✦ Sylas uncorks a bubbling vial!
+   722.0 death.attack.player(Db139, 🔱 [Outlaw] Corvus)
+   722.9 [✦ Sylas → @Db138] They bite. I take notes.
+   722.9 [bar] ✦ Sylas calls the beasts. Strike now!
+   723.6 death.attack.player(🧪 [Outlaw] Sylas, Db138)
+   723.6 multiplayer.player.left(🧪 [Outlaw] Sylas)
+   723.6 [bar] Sylas the Bog Alchemist will remember how you fight.
+   723.7 [🧪 Sylas the Bog Alchemist → @Db138] Drat, ruined the whole batch... the bog swallows me back...
+   723.7 [Valoria] Sylas the Bog Alchemist falls. Orin Ironforge will pay for this deed.
+   723.7 [Valoria] Spoils from Sylas the Bog Alchemist: 6x glowstone dust, 1x fermented spider eye.
+   726.3 death.attack.spear(Db140, 🏜 [Outlaw] Zahir)

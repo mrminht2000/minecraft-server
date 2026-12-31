@@ -1,0 +1,60 @@
+  1499.9 chat.type.advancement.challenge(TM413, chat.square_brackets(advancements.nether.netherite_armor.title()))
+  1500.3 ✦ Welcome to Valoria, TM413.
+  1500.3 Call @god anywhere for blessings, dawn, clear skies, or guidance.
+  1500.3 Look at any NPC or tag @name to speak, trade, or take errands.
+  1500.3 Hang a Bell at home to ward off outlaw spawns, or type !afk when away.
+  1500.3 Unsure where to begin? Type !next. For all words of power, type !guide.
+  1501.1 [Valoria] Trial IV: Ignis, then Valkyr.
+Prize: Silence Armor Trim, Netherite Upgrade Template, Shulker Shell, 2x Golden Apple.
+  1501.2 multiplayer.player.joined(🌋 [Boss] Ignis)
+  1503.6 [bar] ✦ Ignis crouches for a Mace leap. Shield up!
+  1504.7 [🌋 Ignis the Cinder Lord → @TM413] Bow before the furnace wind, mortal — or draw thy blade and prove thyself forged of truer iron!
+  1507.7 [bar] ✦ Ignis breathes ash: step away!
+  1511.7 [🌋 Ignis the Cinder Lord → @TM413] Kneel beneath the champion's rhythm!
+  1512.0 [✦ Ignis → @TM413] The sky itself will burn for me!
+  1512.0 [bar] ✦ Ignis pulls lava from above. Leave the flames!
+  1512.2 death.attack.arrow(TM313, 🏹 [Raider] Duskshot)
+  1512.4 multiplayer.player.left(🏹 [Raider] Duskshot)
+  1515.7 multiplayer.player.left(TM313)
+  1516.5 [bar] ✦ Ignis crouches for a Mace leap. Shield up!
+  1520.5 [bar] ✦ Ignis kindles a Fire Charge!
+  1525.7 [bar] ✦ Ignis breathes ash: step away!
+  1531.1 [bar] ✦ Ignis kindles a Fire Charge!
+  1533.7 [🌋 Ignis the Cinder Lord → @TM413] A mighty blow, TM413!
+  1535.2 [✦ Ignis → @TM413] The throne comes down on you!
+  1535.2 [bar] ✦ Ignis leaps for the sky. Shield up or run!
+  1540.7 [bar] ✦ Ignis calls the fire!
+  1541.9 [🌋 Ignis the Cinder Lord → @TM413] The Throne of Embers awakens! Rise, Cinder Sentinels — reduce this intruder to ash!
+  1545.1 [bar] ✦ Ignis kindles a Fire Charge!
+  1549.4 [✦ Ignis → @TM413] A star dies for you tonight!
+  1549.4 [bar] ✦ Ignis pulls a star down. Leave the ring!
+  1553.7 [🌋 Ignis the Cinder Lord → @TM413] Even bleeding, my wrath burns bright!
+  1554.1 [bar] ✦ Ignis crouches for a Mace leap. Shield up!
+  1558.1 [bar] ✦ Ignis kindles a Fire Charge!
+  1562.2 [✦ Ignis → @TM413] The throne comes down on you!
+  1562.2 [bar] ✦ Ignis leaps for the sky. Shield up or run!
+  1567.8 [bar] ✦ Ignis breathes ash: step away!
+  1575.0 [✦ Ignis → @TM413] A star dies for you tonight!
+  1575.0 [bar] ✦ Ignis pulls a star down. Leave the ring!
+  1575.1 death.attack.player(🌋 [Boss] Ignis, TM413)
+  1575.1 multiplayer.player.left(🌋 [Boss] Ignis)
+  1575.3 [bar] Ignis the Cinder Lord will remember how you fight.
+  1575.3 [🌋 Ignis the Cinder Lord → @TM413] My flame dims... yet thy valor burns bright, mortal... Claim the embers of my crown...
+  1575.3 [Valoria] Wave 1 of 2 is down. Eat and mend: 20 seconds.
+Next: Valkyr.
+  1575.3 [Valoria] Ignis the Cinder Lord falls. Orin Ironforge will pay for this deed.
+  1575.3 [Valoria] Spoils from Ignis the Cinder Lord: shield (46% dur), diamond sword (37% dur; sharpness 2, fire_aspect 2), 1x rib armor trim smithing template, 5x gold ingot.
+  1598.0 multiplayer.player.joined(🌌 [Boss] Valkyr)
+  1601.0 chat.type.advancement.task(TM413, chat.square_brackets(advancements.adventure.shoot_arrow.title()))
+  1601.9 [🌌 Valkyr the Voidwalker → @TM413] Another wanderer chases purple sky... show Valkyr whether thy courage outlasts the Void!
+  1604.0 [🌌 Valkyr the Voidwalker → @TM413] The abyss claims its rhythm!
+  1604.9 [✦ Valkyr → @TM413] Now you will see what I can do!
+  1604.9 [bar] ✦ Valkyr calls an avalanche. Run from the ring!
+  1613.2 death.attack.player(TM413, 🌌 [Boss] Valkyr)
+  1613.6 text.graves.created_at(-1294, 62, -12, Overworld, ∞)
+  1613.6 [🌌 Valkyr the Voidwalker, Bane of TM413 → @TM413] Fall before me, TM413! I claim 'Bane of TM413' — return when thy blade is sharper!
+  1613.6 [Valoria] Valkyr the Voidwalker grows stronger from your fall, yet still dreads falling blows.
+  1613.6 [Valoria] TM413 fell.
+Trial IV waits at wave 2 of 2 (Valkyr) for 10 minutes.
+Say 'start trial' to go on.
+  1613.6 multiplayer.player.left(🌌 [Boss] Valkyr)

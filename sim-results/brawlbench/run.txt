@@ -1,0 +1,71 @@
+PASS floor | Test failed
+INFO mspt | {'max': 12.7, 'all': [None, 12.7, 4.0, 2.3, 4.2, 3.0, 3.0, 1.9, 2.7, 3.8, 7.1, 3.5, 3.5, 3.3, 3.1, 2.9, 2.9, 3.7, 3.0, 3.2, 3.1, 3.5, 3.6, 4.0, 3.3, 3.0, 2.3, 2.3, 2.2, 1.3]}
+FAIL server ticks per second | {'target': 20, 'min': 17.9, 'all': [17.9, 20.0, 20.0, 20.0, 20.0, 20.0, 20.0, 20.0, 20.0, 20.0, 20.0, 20.0, 20.0, 20.0, 20.0, 20.0, 20.0, 20.0, 20.0, 20.0, 20.0, 20.0, 20.0, 20.0, 20.0, 20.0, 20.0, 20.0, 20.0, 20.0]}
+INFO ticks until an answer | {0.5: 0.04, 0.9: 0.11, 0.99: 0.82}
+PASS fights | 31
+INFO ends | {'npc_wins': 19, 'player_wins': 6, 'timeout': 6}
+INFO brawl2 diamond 0.6 | {'n': 15, 'win': 0.0, 'secs': 74.6}
+INFO brawl2 netherite 0.6 | {'n': 16, 'win': 0.38, 'secs': 110.2}
+INFO client:BY01a | {'why': "OSError(9, 'Bad file descriptor')", 'unread': [], 'deaths': 1}
+INFO client:BX01a | {'why': "OSError(9, 'Bad file descriptor')", 'unread': [], 'deaths': 1}
+INFO client:BZ01a | {'why': "OSError(9, 'Bad file descriptor')", 'unread': [], 'deaths': 1}
+INFO client:BZ01b | {'why': "OSError(9, 'Bad file descriptor')", 'unread': [], 'deaths': 1}
+INFO client:BX01b | {'why': "OSError(9, 'Bad file descriptor')", 'unread': [], 'deaths': 1}
+INFO client:BY01b | {'why': "OSError(9, 'Bad file descriptor')", 'unread': [], 'deaths': 0}
+INFO client:BZ02a | {'why': "OSError(9, 'Bad file descriptor')", 'unread': [], 'deaths': 0}
+INFO client:BZ02b | {'why': "OSError(9, 'Bad file descriptor')", 'unread': [], 'deaths': 0}
+INFO client:BX02a | {'why': "OSError(9, 'Bad file descriptor')", 'unread': [], 'deaths': 1}
+INFO client:BX02b | {'why': "OSError(9, 'Bad file descriptor')", 'unread': [], 'deaths': 1}
+INFO client:BX03a | {'why': "OSError(9, 'Bad file descriptor')", 'unread': [], 'deaths': 0}
+INFO client:BX03b | {'why': "OSError(9, 'Bad file descriptor')", 'unread': [], 'deaths': 0}
+INFO client:BY02a | {'why': "OSError(9, 'Bad file descriptor')", 'unread': [], 'deaths': 1}
+INFO client:BY02b | {'why': "OSError(9, 'Bad file descriptor')", 'unread': [], 'deaths': 1}
+INFO client:BY03a | {'why': "OSError(9, 'Bad file descriptor')", 'unread': [], 'deaths': 0}
+INFO client:BY03b | {'why': "OSError(9, 'Bad file descriptor')", 'unread': [], 'deaths': 0}
+INFO client:BZ03a | {'why': "OSError(9, 'Bad file descriptor')", 'unread': [], 'deaths': 1}
+INFO client:BZ03b | {'why': "OSError(9, 'Bad file descriptor')", 'unread': [], 'deaths': 1}
+INFO client:BY04a | {'why': "OSError(9, 'Bad file descriptor')", 'unread': [], 'deaths': 1}
+INFO client:BY04b | {'why': "OSError(9, 'Bad file descriptor')", 'unread': [], 'deaths': 1}
+INFO client:BZ04a | {'why': "OSError(9, 'Bad file descriptor')", 'unread': [], 'deaths': 1}
+INFO client:BZ04b | {'why': "OSError(9, 'Bad file descriptor')", 'unread': [], 'deaths': 1}
+INFO client:BX04a | {'why': "OSError(9, 'Bad file descriptor')", 'unread': [], 'deaths': 1}
+INFO client:BX04b | {'why': "OSError(9, 'Bad file descriptor')", 'unread': [], 'deaths': 1}
+INFO client:BY05a | {'why': "OSError(9, 'Bad file descriptor')", 'unread': [], 'deaths': 0}
+INFO client:BY05b | {'why': "OSError(9, 'Bad file descriptor')", 'unread': [], 'deaths': 0}
+INFO client:BZ05a | {'why': "OSError(9, 'Bad file descriptor')", 'unread': [], 'deaths': 0}
+INFO client:BZ05b | {'why': "OSError(9, 'Bad file descriptor')", 'unread': [], 'deaths': 0}
+INFO client:BX05a | {'why': "OSError(9, 'Bad file descriptor')", 'unread': [], 'deaths': 1}
+INFO client:BX05b | {'why': "OSError(9, 'Bad file descriptor')", 'unread': [], 'deaths': 1}
+INFO client:BY06a | {'why': "OSError(9, 'Bad file descriptor')", 'unread': [], 'deaths': 1}
+INFO client:BY06b | {'why': "OSError(9, 'Bad file descriptor')", 'unread': [], 'deaths': 1}
+INFO client:BY07a | {'why': "OSError(9, 'Bad file descriptor')", 'unread': [], 'deaths': 1}
+INFO client:BY07b | {'why': "OSError(9, 'Bad file descriptor')", 'unread': [], 'deaths': 1}
+INFO client:BX06a | {'why': "OSError(9, 'Bad file descriptor')", 'unread': [], 'deaths': 1}
+INFO client:BX06b | {'why': "OSError(9, 'Bad file descriptor')", 'unread': [], 'deaths': 1}
+INFO client:BY08a | {'why': "OSError(9, 'Bad file descriptor')", 'unread': [], 'deaths': 0}
+INFO client:BY08b | {'why': "OSError(9, 'Bad file descriptor')", 'unread': [], 'deaths': 0}
+INFO client:BZ06a | {'why': "OSError(9, 'Bad file descriptor')", 'unread': [], 'deaths': 1}
+INFO client:BZ06b | {'why': "OSError(9, 'Bad file descriptor')", 'unread': [], 'deaths': 1}
+INFO client:BX07a | {'why': "OSError(9, 'Bad file descriptor')", 'unread': [], 'deaths': 1}
+INFO client:BX07b | {'why': "OSError(9, 'Bad file descriptor')", 'unread': [], 'deaths': 1}
+INFO client:BZ07a | {'why': "OSError(9, 'Bad file descriptor')", 'unread': [], 'deaths': 0}
+INFO client:BX08a | {'why': "OSError(9, 'Bad file descriptor')", 'unread': [], 'deaths': 1}
+INFO client:BZ07b | {'why': "OSError(9, 'Bad file descriptor')", 'unread': [], 'deaths': 0}
+INFO client:BX08b | {'why': "OSError(9, 'Bad file descriptor')", 'unread': [], 'deaths': 1}
+INFO client:BX09a | {'why': "OSError(9, 'Bad file descriptor')", 'unread': [], 'deaths': 1}
+INFO client:BX09b | {'why': "OSError(9, 'Bad file descriptor')", 'unread': [], 'deaths': 0}
+INFO client:BZ08a | {'why': "OSError(9, 'Bad file descriptor')", 'unread': [], 'deaths': 1}
+INFO client:BZ08b | {'why': "OSError(9, 'Bad file descriptor')", 'unread': [], 'deaths': 1}
+INFO client:BY09a | {'why': "OSError(9, 'Bad file descriptor')", 'unread': [], 'deaths': 1}
+INFO client:BY09b | {'why': "OSError(9, 'Bad file descriptor')", 'unread': [], 'deaths': 1}
+INFO client:BZ09a | {'why': "OSError(9, 'Bad file descriptor')", 'unread': [], 'deaths': 0}
+INFO client:BZ09b | {'why': "OSError(9, 'Bad file descriptor')", 'unread': [], 'deaths': 0}
+INFO client:BX10a | {'why': "OSError(9, 'Bad file descriptor')", 'unread': [], 'deaths': 1}
+INFO client:BX10b | {'why': "OSError(9, 'Bad file descriptor')", 'unread': [], 'deaths': 1}
+INFO client:BZ10a | {'why': "OSError(9, 'Bad file descriptor')", 'unread': [], 'deaths': 1}
+INFO client:BZ10b | {'why': "OSError(9, 'Bad file descriptor')", 'unread': [], 'deaths': 1}
+INFO client:BY10a | {'why': "OSError(9, 'Bad file descriptor')", 'unread': [], 'deaths': 0}
+INFO client:BY10b | {'why': "OSError(9, 'Bad file descriptor')", 'unread': [], 'deaths': 1}
+INFO client:BX11a | {'why': "OSError(9, 'Bad file descriptor')", 'unread': [], 'deaths': 1}
+INFO client:BX11b | {'why': "OSError(9, 'Bad file descriptor')", 'unread': [], 'deaths': 0}
+== brawlbench: 2 pass, 1 fail

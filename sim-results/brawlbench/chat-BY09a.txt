@@ -1,0 +1,100 @@
+  1231.8 multiplayer.player.joined(BY09b)
+  1231.8 ✦ Welcome to Valoria, BY09a.
+  1231.8 Call @god anywhere for blessings, dawn, clear skies, or guidance.
+  1231.8 Look at any NPC or tag @name to speak, trade, or take errands.
+  1231.8 Hang a Bell at home to ward off outlaw spawns, or type !afk when away.
+  1231.8 Unsure where to begin? Type !next. For all words of power, type !guide.
+  1233.3 chat.type.advancement.challenge(BY09a, chat.square_brackets(advancements.nether.netherite_armor.title()))
+  1233.3 chat.type.advancement.challenge(BY09b, chat.square_brackets(advancements.nether.netherite_armor.title()))
+  1235.0 [Valoria] BY09a calls a brawl! Say 'join' within 45 seconds.
+As many foes come as you are. The caller says 'go' to begin early, or 'cancel'.
+  1236.1 death.attack.player(BZ08a, ❄ [Outlaw] Bjorn)
+  1237.0 [Valoria] BY09b joins the brawl. 2 signed up so far.
+  1239.1 multiplayer.player.joined(👁 [Boss] Malrec)
+  1240.1 multiplayer.player.joined(🧪 [Outlaw] Sylas)
+  1241.1 [Valoria] The brawl begins: 2 of you against 2!
+Against you: Malrec and Sylas.
+Each of you wins 8x Emerald, 1x Golden Apple.
+  1242.4 chat.type.advancement.task(BY09b, chat.square_brackets(advancements.adventure.shoot_arrow.title()))
+  1242.9 [👁 Lord Malrec of the Outer Isles → @BY09a] Dragon-slayer! Thou hast shattered the Beast, yet the Outer Isles kneel to Lord Malrec alone. Prove thy Netherite worthy!
+  1242.9 [👁 Lord Malrec of the Outer Isles → @BY09b] Behold the quiet throne of the End — step forward, Ascendant, and let Malrec measure thy strength!
+  1242.9 [🧪 Sylas the Bog Alchemist → @BY09a] Hehehe... fresh test subject wading into my mire! Wade back out or sample my finest venom!
+  1242.9 [🧪 Sylas the Bog Alchemist → @BY09b] Oh, marvelous! A lively specimen for tonight's green brew — care to stay?
+  1243.8 [bar] ✦ Malrec crouches for a Mace leap. Shield up!
+  1243.9 chat.type.advancement.task(BZ08b, chat.square_brackets(advancements.story.deflect_arrow.title()))
+  1245.4 [bar] ✦ Sylas uncorks a bubbling vial!
+  1248.1 [✦ Malrec → @BY09a] Even the sky serves me!
+  1248.1 [bar] ✦ Malrec leaps for the sky. Shield up or run!
+  1248.5 [bar] ✦ Sylas uncorks a bubbling vial!
+  1249.1 death.attack.mob(BZ08b, Oathbound Wraith)
+  1249.2 multiplayer.player.left(♛ [Boss] Kaelen)
+  1249.2 multiplayer.player.left(❄ [Outlaw] Bjorn)
+  1249.2 multiplayer.player.left(BZ08a)
+  1249.2 multiplayer.player.left(BZ08b)
+  1251.3 [🧪 Sylas the Bog Alchemist → @BY09a] Distance only gives my hexes time to bloom.
+  1253.0 [bar] ✦ Sylas uncorks a bubbling vial!
+  1259.6 chat.type.advancement.task(BX09b, chat.square_brackets(advancements.story.deflect_arrow.title()))
+  1259.9 death.attack.player(🌋 [Boss] Ignis, BX09a)
+  1259.9 multiplayer.player.left(🌋 [Boss] Ignis)
+  1262.0 [👁 Lord Malrec of the Outer Isles → @BY09b] Your timid arrows fade against the Void.
+  1263.4 multiplayer.player.joined(BZ09a)
+  1265.0 [bar] ✦ Malrec crouches for a Mace leap. Shield up!
+  1265.2 multiplayer.player.joined(BZ09b)
+  1266.7 chat.type.advancement.challenge(BZ09a, chat.square_brackets(advancements.nether.netherite_armor.title()))
+  1266.7 chat.type.advancement.challenge(BZ09b, chat.square_brackets(advancements.nether.netherite_armor.title()))
+  1267.1 [✦ Sylas → @BY09b] Meet my little helpers!
+  1269.2 [✦ Malrec → @BY09a] The islands fell this way too.
+  1269.2 [bar] ✦ Malrec opens a rift. Run from its heart!
+  1272.4 death.attack.arrow(BX09a, 🏹 [Raider] Duskshot)
+  1272.4 multiplayer.player.joined(🌌 [Boss] Valkyr)
+  1273.5 multiplayer.player.joined(🪓 [Outlaw] Brute)
+  1274.3 [✦ Sylas → @BY09b] Meet my little helpers!
+  1275.9 [bar] ✦ Malrec crouches for a Mace leap. Shield up!
+  1280.2 chat.type.advancement.task(BZ09b, chat.square_brackets(advancements.adventure.shoot_arrow.title()))
+  1280.4 [✦ Malrec → @BY09a] The void breeds. Behold!
+  1280.4 [bar] ✦ Malrec calls the beasts. Strike now!
+  1286.9 [bar] ✦ Malrec crouches for a Mace leap. Shield up!
+  1293.6 chat.type.advancement.task(BZ09b, chat.square_brackets(advancements.story.deflect_arrow.title()))
+  1295.5 [✦ Malrec → @BY09a] Kneel, or be pulled to your knees!
+  1295.5 [bar] ✦ Malrec opens a rift. Run from its heart!
+  1299.4 [bar] ✦ Malrec crouches for a Mace leap. Shield up!
+  1300.8 [👁 Lord Malrec of the Outer Isles → @BY09a] Shatter beneath my relentless tide!
+  1303.3 [bar] ✦ Malrec crouches for a Mace leap. Shield up!
+  1307.3 [bar] ✦ Malrec crouches for a Mace leap. Shield up!
+  1311.6 [✦ Malrec → @BY09a] Drink up!
+  1311.6 [bar] ✦ Malrec juggles foul flasks. Get out of there!
+  1315.1 death.attack.player(BY09a, 👁 [Boss] Malrec)
+  1315.1 [👁 Lord Malrec of the Outer Isles, Bane of BY09a → @BY09a] Fall before me, BY09a! I claim 'Bane of BY09a' — return when thy blade is sharper!
+  1315.4 text.graves.created_at(-1266, 62, 52, Overworld, ∞)
+  1315.4 [Valoria] Lord Malrec of the Outer Isles grows stronger from your fall, yet still dreads arrows.
+  1315.4 [Valoria] BY09a is down. Still standing: 1.
+  1320.9 death.attack.player(🏹 [Raider] Duskshot, BX09b)
+  1320.9 multiplayer.player.left(🏹 [Raider] Duskshot)
+  1321.2 multiplayer.player.left(BX09b)
+  1321.3 multiplayer.player.left(BX09a)
+  1335.5 multiplayer.player.joined(BX10a)
+  1337.5 multiplayer.player.joined(BX10b)
+  1339.0 chat.type.advancement.task(BX10a, chat.square_brackets(advancements.story.shiny_gear.title()))
+  1339.0 chat.type.advancement.task(BX10b, chat.square_brackets(advancements.story.shiny_gear.title()))
+  1344.7 multiplayer.player.joined(🌋 [Boss] Ignis)
+  1345.8 multiplayer.player.joined(🌊 [Outlaw] Thalassa)
+  1349.4 death.attack.player(🌌 [Boss] Valkyr, BZ09a)
+  1349.4 multiplayer.player.left(🌌 [Boss] Valkyr)
+  1365.6 chat.type.advancement.task(BX10a, chat.square_brackets(advancements.adventure.shoot_arrow.title()))
+  1379.7 death.attack.player(🪓 [Outlaw] Brute, BZ09b)
+  1379.7 multiplayer.player.left(🪓 [Outlaw] Brute)
+  1379.9 multiplayer.player.left(BZ09a)
+  1379.9 multiplayer.player.left(BZ09b)
+  1387.2 multiplayer.player.left(🌿 [Ranger] Rowan)
+  1390.6 death.attack.player(👁 [Boss] Malrec, BY09b)
+  1390.6 multiplayer.player.left(👁 [Boss] Malrec)
+  1390.7 [Valoria] Spoils from Lord Malrec of the Outer Isles: 1x silence armor trim smithing template, 1x shulker shell.
+  1394.1 death.attack.player(BX10b, 🌋 [Boss] Ignis)
+  1394.1 multiplayer.player.joined(BZ10a)
+  1396.0 multiplayer.player.joined(BZ10b)
+  1397.5 chat.type.advancement.task(BZ10a, chat.square_brackets(advancements.story.shiny_gear.title()))
+  1397.5 chat.type.advancement.task(BZ10b, chat.square_brackets(advancements.story.shiny_gear.title()))
+  1400.2 death.attack.player(BY09b, 🧪 [Outlaw] Sylas)
+  1400.3 [Valoria] BY09b is down. Still standing: 0.
+  1400.3 [Valoria] The brawl is lost. The challengers walk off, laughing.
+  1400.3 multiplayer.player.left(🧪 [Outlaw] Sylas)

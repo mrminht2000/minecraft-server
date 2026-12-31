@@ -1,0 +1,75 @@
+    47.8 chat.type.advancement.task(Db012, chat.square_brackets(advancements.story.enter_the_end.title()))
+    48.4 multiplayer.player.joined(Kaelen)
+    48.4 multiplayer.player.joined(Db013)
+    48.7 multiplayer.player.joined(Zahir)
+    48.8 chat.type.advancement.task(Db013, chat.square_brackets(advancements.story.enter_the_end.title()))
+    49.4 multiplayer.player.joined(Sylas)
+    50.2 chat.type.advancement.challenge(Db012, chat.square_brackets(advancements.nether.netherite_armor.title()))
+    50.8 chat.type.advancement.task(Db013, chat.square_brackets(advancements.story.shiny_gear.title()))
+    50.8 multiplayer.player.joined(Db014)
+    50.9 chat.type.advancement.task(Db014, chat.square_brackets(advancements.story.enter_the_nether.title()))
+    51.2 multiplayer.player.joined(Db015)
+    51.2 chat.type.advancement.task(Db015, chat.square_brackets(advancements.story.enter_the_nether.title()))
+    51.6 multiplayer.player.joined(Kiana)
+    52.4 chat.type.advancement.task(Db014, chat.square_brackets(advancements.story.obtain_armor.title()))
+    52.8 chat.type.advancement.task(Db015, chat.square_brackets(advancements.story.shiny_gear.title()))
+    53.3 multiplayer.player.joined(Bjorn)
+    53.8 chat.type.advancement.task(Db015, chat.square_brackets(advancements.nether.find_bastion.title()))
+    54.5 ✦ Welcome to Valoria, Db012.
+    54.6 Call @god anywhere for blessings, dawn, clear skies, or guidance.
+    54.9 Look at any NPC or tag @name to speak, trade, or take errands.
+    55.2 multiplayer.player.joined(Thalassa)
+    55.4 Hang a Bell at home to ward off outlaw spawns, or type !afk when away.
+    55.6 multiplayer.player.joined(Morrigan)
+    55.7 multiplayer.player.joined(Vexia)
+    55.8 Unsure where to begin? Type !next. For all words of power, type !guide.
+    57.1 multiplayer.player.joined(Valkyr)
+    57.5 multiplayer.player.joined(Malrec)
+    58.2 multiplayer.player.joined(Malakor)
+    58.6 multiplayer.player.joined(Ignis)
+    63.4 [🌌 Valkyr the Voidwalker → @Db012] Another wanderer chases purple sky... show Valkyr whether thy courage outlasts the Void! The Void pours strength into this blade.
+    63.8 [Valoria] ⚔ Valkyr the Voidwalker drew steel against Db012.
+    64.1 death.attack.player(🗡 [Rogue] Garrett, Db001)
+    64.2 multiplayer.player.left(🗡 [Rogue] Garrett)
+    67.6 multiplayer.player.left(Db001)
+    68.1 multiplayer.player.joined(Db016)
+    69.7 chat.type.advancement.task(Db016, chat.square_brackets(advancements.story.shiny_gear.title()))
+    70.1 multiplayer.player.joined(🗡 [Rogue] Garrett)
+    74.7 [✦ Valkyr → @Db012] The void leans in. So will you.
+    74.7 [bar] ✦ Valkyr opens a rift. Run from its heart!
+    76.2 [🌌 Valkyr the Voidwalker → @Db012] Borrow more light while it lasts.
+    83.1 death.attack.player(Db008, ❄ [Outlaw] Bjorn)
+    85.8 multiplayer.player.left(Db008)
+    87.8 multiplayer.player.left(❄ [Outlaw] Bjorn)
+    90.1 [✦ Valkyr → @Db012] My blade reaches further than you think!
+    90.1 [bar] ✦ Valkyr charges the blade. Dodge the arc!
+    91.8 death.attack.player(Db012, 🌌 [Boss] Valkyr)
+    92.1 text.graves.created_at(3015, 80, 0, The End, ∞)
+    92.1 [🌌 Valkyr the Voidwalker → @Db012] You hardly raised a shield, Db012. Lift it between your blows, and you will last longer.
+    92.1 [🌌 Valkyr the Voidwalker, Bane of Db012 → @Db012] Fall before me, Db012! I claim 'Bane of Db012' — return when thy blade is sharper!
+    92.4 [Valoria] Valkyr the Voidwalker grows stronger from your fall, yet still dreads arrows.
+    92.4 [Valoria] Valkyr the Voidwalker holds the field for two minutes.
+Come back, alone or with friends: strike first, and the fight is on again.
+    92.9 [🗡 Garrett the Cutpurse → @Db016] Sweet apple, Db016? Save a bite for me.
+    93.3 multiplayer.player.joined(Db017)
+    93.5 death.attack.player(Db013, 👁 [Boss] Malrec)
+    94.0 [🗡 Garrett the Cutpurse → @Db012] Well look who wandered off the king's road — 3 iron ingots keeps my blade sheathed! Slept well, ate better. My knife fair hums today!
+    95.2 chat.type.advancement.challenge(Db017, chat.square_brackets(advancements.nether.netherite_armor.title()))
+    96.1 multiplayer.player.joined(❄ [Outlaw] Bjorn)
+    96.6 death.attack.player(Db006, 🧪 [Outlaw] Sylas)
+    97.2 [🗡 Garrett the Cutpurse → @Db016] Smoke bomb! Try hitting what you can't see!
+    97.2 [🗡 Garrett the Cutpurse → @Db013] Hold it right there, traveler! These woods belong to Garrett — hand over 3 iron ingots for safe passage, or taste cold stone! Slept well, ate better. My knife fair hums today!
+    97.2 [🗡 Garrett the Cutpurse → @Db006] Well look who wandered off the king's road — 3 iron ingots keeps my blade sheathed! Slept well, ate better. My knife fair hums today!
+    99.1 death.attack.player(Db004, ♛ [Boss] Kaelen)
+    99.4 death.attack.player(Db003, ⚔ [Outlaw] Riven)
+   100.5 [🗡 Garrett the Cutpurse → @Db004] Hold it right there, traveler! These woods belong to Garrett — hand over 3 iron ingots for safe passage, or taste cold stone! Slept well, ate better. My knife fair hums today!
+   100.6 [🗡 Garrett the Cutpurse → @Db003] Well look who wandered off the king's road — 3 iron ingots keeps my blade sheathed! Slept well, ate better. My knife fair hums today!
+   102.1 death.attack.onFire.player(Db014, 🔥 [Outlaw] Malakor)
+   104.3 [🗡 Garrett the Cutpurse → @Db014] Easy now, friend! Pay Garrett 3 iron ingots to cross clean, or we both spill good daylight! Slept well, ate better. My knife fair hums today!
+   105.8 death.attack.player(Db016, 🗡 [Rogue] Garrett)
+   105.9 [🗡 Garrett the Cutpurse, Bane of Db016 → @Db016] Fall before me, Db016! I claim 'Bane of Db016' — return when thy blade is sharper!
+   106.6 death.attack.player(Db015, 🌋 [Boss] Ignis)
+   107.6 [🗡 Garrett the Cutpurse → @Db015] Well look who wandered off the king's road — 3 iron ingots keeps my blade sheathed! Slept well, ate better. My knife fair hums today!
+   108.6 chat.type.advancement.task(Db011, chat.square_brackets(advancements.story.deflect_arrow.title()))
+   114.9 death.attack.player(Db009, 🕸 [Witch] Morrigan)
+   117.0 death.attack.player(Db010, 🌊 [Outlaw] Thalassa)

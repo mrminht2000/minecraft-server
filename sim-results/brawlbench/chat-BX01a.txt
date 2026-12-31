@@ -1,0 +1,77 @@
+     3.5 multiplayer.player.joined(BZ01a)
+     5.8 ✦ Welcome to Valoria, BX01a.
+     5.8 Call @god anywhere for blessings, dawn, clear skies, or guidance.
+     5.8 Look at any NPC or tag @name to speak, trade, or take errands.
+     5.9 Hang a Bell at home to ward off outlaw spawns, or type !afk when away.
+     6.0 Unsure where to begin? Type !next. For all words of power, type !guide.
+     6.1 multiplayer.player.joined(BZ01b)
+     6.2 multiplayer.player.joined(BX01b)
+     6.6 multiplayer.player.joined(BY01b)
+     7.8 chat.type.advancement.challenge(BZ01a, chat.square_brackets(advancements.nether.netherite_armor.title()))
+     7.8 chat.type.advancement.challenge(BZ01b, chat.square_brackets(advancements.nether.netherite_armor.title()))
+     7.8 chat.type.advancement.challenge(BX01a, chat.square_brackets(advancements.nether.netherite_armor.title()))
+     7.9 chat.type.advancement.challenge(BX01b, chat.square_brackets(advancements.nether.netherite_armor.title()))
+     8.2 chat.type.advancement.challenge(BY01a, chat.square_brackets(advancements.nether.netherite_armor.title()))
+     8.3 chat.type.advancement.challenge(BY01b, chat.square_brackets(advancements.nether.netherite_armor.title()))
+     9.7 [Valoria] BX01a calls a brawl! Say 'join' within 45 seconds.
+As many foes come as you are. The caller says 'go' to begin early, or 'cancel'.
+    11.7 [Valoria] BX01b joins the brawl. 2 signed up so far.
+    14.2 multiplayer.player.joined(Kaelen)
+    15.6 multiplayer.player.joined(Malakor)
+    16.8 multiplayer.player.joined(Ignis)
+    18.0 multiplayer.player.joined(Thalassa)
+    18.2 [🌋 Ignis the Cinder Lord → @BX01a] The magma parts at my step. Stand firm against Ignis's wrath, or begone from my fiery court!
+    18.2 [🌋 Ignis the Cinder Lord → @BX01b] Bow before the furnace wind, mortal — or draw thy blade and prove thyself forged of truer iron!
+    18.8 [bar] ✦ Ignis kindles a Fire Charge!
+    19.0 [Valoria] The brawl begins: 2 of you against 2!
+Against you: Ignis and Thalassa.
+Each of you wins 8x Emerald, 1x Golden Apple.
+    19.4 multiplayer.player.joined(Malrec)
+    20.7 multiplayer.player.joined(Sylas)
+    21.3 [🌊 Captain Thalassa the Tidebreaker → @BX01a] Salt spray and flashing bronze! Turn about for Thalassa, or draw steel!
+    21.3 [🌊 Captain Thalassa the Tidebreaker → @BX01b] Ahoy, landlubber! These tides belong to Captain Thalassa — sail wide or feed the deep!
+    23.9 [🌋 Ignis the Cinder Lord → @BX01b] Kneel beneath the champion's rhythm!
+    24.1 [✦ Ignis → @BX01a] Burn a road through them, Cinderbrand!
+    24.1 [bar] ✦ Ignis gathers light. Step off the line!
+    25.7 [✦ Thalassa → @BX01b] The sea has no shore tonight. It comes to you!
+    26.2 chat.type.advancement.task(BY01b, chat.square_brackets(advancements.adventure.shoot_arrow.title()))
+    30.2 [✦ Thalassa → @BX01b] Try to dodge a wall!
+    32.4 chat.type.advancement.task(BX01b, chat.square_brackets(advancements.story.deflect_arrow.title()))
+    33.7 [bar] ✦ Ignis kindles a Fire Charge!
+    39.5 [✦ Ignis → @BX01a] The heavens burn at my word!
+    39.5 [bar] ✦ Ignis pulls a star down. Leave the ring!
+    47.8 [🌋 Ignis the Cinder Lord → @BX01a] A mighty blow, BX01a!
+    48.5 [bar] ✦ Ignis breathes ash: step away!
+    54.8 [bar] ✦ Ignis kindles a Fire Charge!
+    58.6 [bar] 🔔 Bell zone: no new outlaws here.
+    58.8 [✦ Ignis → @BX01a] Now you will see what I can do!
+    58.8 [bar] ✦ Ignis raises the sea. Run to the side!
+    63.6 [bar] ✦ Ignis calls the fire!
+    64.6 [🌋 Ignis the Cinder Lord → @BX01a] The Throne of Embers awakens! Rise, Cinder Sentinels — reduce this intruder to ash!
+    71.1 [🌋 Ignis the Cinder Lord → @BX01a] You flee a champion? Face my edge, BX01a!
+    72.2 [bar] ✦ Ignis kindles a Fire Charge!
+    73.9 chat.type.advancement.task(BZ01b, chat.square_brackets(advancements.adventure.kill_a_mob.title()))
+    73.9 chat.type.advancement.task(BZ01b, chat.square_brackets(advancements.adventure.shoot_arrow.title()))
+    76.5 death.attack.player(BZ01a, 🔥 [Outlaw] Malakor)
+    78.6 [bar] ✦ Ignis breathes ash: step away!
+    82.8 [✦ Ignis → @BX01a] One cut. One river of fire.
+    82.8 [bar] ✦ Ignis gathers light. Step off the line!
+    88.7 death.attack.player(BZ01b, 🔥 [Outlaw] Malakor)
+    88.8 multiplayer.player.left(♛ [Boss] Kaelen)
+    88.8 multiplayer.player.left(🔥 [Outlaw] Malakor)
+    88.9 multiplayer.player.left(BZ01b)
+    88.9 multiplayer.player.left(BZ01a)
+    90.4 death.attack.player(BY01a, 👁 [Boss] Malrec)
+    90.6 [bar] ✦ Ignis kindles a Fire Charge!
+    91.6 [🌋 Ignis the Cinder Lord → @BX01a] Wounded, never broken! Come finish me!
+    94.1 death.attack.player(BX01a, 🌋 [Boss] Ignis)
+    94.4 text.graves.created_at(-845, 62, 85, Overworld, ∞)
+    94.4 [🌋 Ignis the Cinder Lord, Bane of BX01a → @BX01a] Fall before me, BX01a! I claim 'Bane of BX01a' — return when thy blade is sharper!
+    94.4 [Valoria] Ignis the Cinder Lord grows stronger from your fall, yet still dreads falling blows.
+    94.4 [Valoria] BX01a is down. Still standing: 1.
+   103.3 multiplayer.player.joined(BZ02a)
+   104.4 death.attack.player(BX01b, 🌊 [Outlaw] Thalassa)
+   104.4 [Valoria] BX01b is down. Still standing: 0.
+   104.4 [Valoria] The brawl is lost. The challengers walk off, laughing.
+   104.4 multiplayer.player.left(🌋 [Boss] Ignis)
+   104.4 multiplayer.player.left(🌊 [Outlaw] Thalassa)

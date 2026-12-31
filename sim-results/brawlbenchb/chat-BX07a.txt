@@ -1,0 +1,158 @@
+   629.9 multiplayer.player.joined(BX07b)
+   630.0 ✦ Welcome to Valoria, BX07a.
+   630.0 Call @god anywhere for blessings, dawn, clear skies, or guidance.
+   630.0 Look at any NPC or tag @name to speak, trade, or take errands.
+   630.0 Hang a Bell at home to ward off outlaw spawns, or type !afk when away.
+   630.0 Unsure where to begin? Type !next. For all words of power, type !guide.
+   631.4 chat.type.advancement.challenge(BX07a, chat.square_brackets(advancements.nether.netherite_armor.title()))
+   631.4 chat.type.advancement.challenge(BX07b, chat.square_brackets(advancements.nether.netherite_armor.title()))
+   633.0 [Valoria] BX07a calls a brawl! Say 'join' within 45 seconds.
+As many foes come as you are. The caller says 'go' to begin early, or 'cancel'.
+   635.0 [Valoria] BX07b joins the brawl. 2 signed up so far.
+   637.1 multiplayer.player.joined(♛ [Boss] Kaelen)
+   638.2 multiplayer.player.joined(🏹 [Outlaw] Vexia)
+   639.1 [Valoria] The brawl begins: 2 of you against 2!
+Against you: Kaelen and Vexia.
+Each of you wins 8x Emerald, 1x Golden Apple.
+   639.5 death.attack.player(BZ05b, 🌿 [Outlaw] Kiana)
+   639.6 multiplayer.player.left(BZ05a)
+   639.6 multiplayer.player.left(BZ05b)
+   639.6 multiplayer.player.left(🌿 [Outlaw] Kiana)
+   640.0 [♛ Sir Kaelen the Fallen → @BX07a] Halt, mortal warrior! I am Sir Kaelen, bound to a shattered oath. Draw thy blade for an honorable duel — or yield the road!
+   640.0 [♛ Sir Kaelen the Fallen → @BX07b] My steed smells courage on thee. Raise thy shield and test an oathbreaker's blade!
+   640.7 [bar] ✦ Kaelen lowers their Spear to charge!
+   643.0 [🏹 Vexia Duskbow → @BX07a] Well, well — a fresh target wandered into range. Let us see if you can outrun Vexia Duskbow's arrows.
+   643.0 [🏹 Vexia Duskbow → @BX07b] Keep walking, darling — my string's already drawn and the wind favors my aim!
+   644.7 [✦ Kaelen → @BX07b] The oath I broke has teeth!
+   645.9 [✦ Vexia → @BX07b] Count them, if you can!
+   647.3 [🏹 Vexia Duskbow → @BX07b] Trying to out-range a ranger? Cute.
+   647.5 [♛ Sir Kaelen the Fallen → @BX07a] Ha! You cracked my cursed guard!
+   649.6 [bar] ✦ Kaelen lowers their Spear to charge!
+   650.6 [✦ Vexia → @BX07b] Count them, if you can!
+   652.3 chat.type.advancement.task(BX07b, chat.square_brackets(advancements.story.deflect_arrow.title()))
+   653.6 multiplayer.player.left(♛ [Boss] Kaelen)
+   653.8 multiplayer.player.joined(BZ06a)
+   655.3 death.attack.player(🌌 [Boss] Valkyr, BY05a)
+   655.3 multiplayer.player.left(🌌 [Boss] Valkyr)
+   655.5 multiplayer.player.joined(BZ06b)
+   657.0 chat.type.advancement.task(BZ06a, chat.square_brackets(advancements.story.shiny_gear.title()))
+   657.1 chat.type.advancement.task(BZ06b, chat.square_brackets(advancements.story.shiny_gear.title()))
+   661.0 [bar] ✦ Vexia kneels to reload!
+   662.9 multiplayer.player.joined(👁 [Boss] Malrec)
+   663.9 multiplayer.player.joined(🏜 [Outlaw] Zahir)
+   664.1 [bar] ✦ Vexia weaves a shadow snare: step away!
+   664.7 death.attack.player(🏹 [Raider] Duskshot, BY05a)
+   664.7 multiplayer.player.left(🏹 [Raider] Duskshot)
+   665.0 multiplayer.player.left(BY05a)
+   665.0 multiplayer.player.left(BY05b)
+   666.5 chat.type.advancement.task(BZ06a, chat.square_brackets(advancements.adventure.shoot_arrow.title()))
+   667.7 [🏹 Vexia Duskbow → @BX07a] Right on the mark, BX07a!
+   670.3 [✦ Vexia → @BX07a] Chase me, then!
+   670.3 [bar] ✦ Vexia shoots on the run. Cut the way off!
+   677.3 [bar] ✦ Vexia kneels to reload!
+   679.1 multiplayer.player.joined(BY06a)
+   680.9 multiplayer.player.joined(BY06b)
+   682.4 chat.type.advancement.task(BY06a, chat.square_brackets(advancements.story.shiny_gear.title()))
+   682.5 chat.type.advancement.task(BY06b, chat.square_brackets(advancements.story.shiny_gear.title()))
+   682.9 [bar] ✦ Vexia kneels to reload!
+   687.0 [✦ Vexia → @BX07a] One arrow, darling. Just one.
+   687.0 [bar] ✦ Vexia never misses this shot. Shield up!
+   688.2 multiplayer.player.joined(♛ [Boss] Kaelen)
+   688.2 [bar] ✦ Vexia lets go. SHIELD UP!
+   689.3 multiplayer.player.joined(Brute)
+   691.6 [🏹 Vexia Duskbow → @BX07a] Sharp swing! You got close.
+   693.2 [bar] ✦ Vexia kneels to reload!
+   694.1 [bar] ✦ Vexia weaves a shadow snare: step away!
+   696.0 chat.type.advancement.task(BY06a, chat.square_brackets(advancements.adventure.shoot_arrow.title()))
+   697.9 [✦ Vexia → @BX07a] Pretty stars, aren't they? They fall.
+   697.9 [bar] ✦ Vexia shoots at the sky. Leave the ring!
+   698.0 death.attack.mace_smash(BZ06b, 👁 [Boss] Malrec)
+   704.4 [bar] ✦ Vexia kneels to reload!
+   704.6 [✦ Vexia → @BX07a] Pretty stars, aren't they? They fall.
+   704.6 [bar] ✦ Vexia shoots at the sky. Leave the ring!
+   712.0 [✦ Vexia → @BX07a] Count them, if you can!
+   712.0 [bar] ✦ Vexia loads every bolt. Take cover!
+   716.0 [bar] ✦ Vexia kneels to reload!
+   717.9 death.attack.player(BY06b, ♛ [Boss] Kaelen)
+   718.2 [bar] ✦ Vexia weaves a shadow snare: step away!
+   719.2 [🏹 Vexia Duskbow → @BX07a] Too slow, darling! Shadows don't stand still for your sword!
+   720.7 death.attack.mace_smash(BZ06a, 👁 [Boss] Malrec)
+   720.7 multiplayer.player.left(🏜 [Outlaw] Zahir)
+   720.7 multiplayer.player.left(👁 [Boss] Malrec)
+   720.8 multiplayer.player.left(BZ06a)
+   720.8 multiplayer.player.left(BZ06b)
+   722.2 [✦ Vexia → @BX07a] Count them, if you can!
+   722.2 [bar] ✦ Vexia loads every bolt. Take cover!
+   726.0 [🏹 Vexia Duskbow → @BX07a] My hands shake, my aim does not.
+   727.7 [bar] ✦ Vexia kneels to reload!
+   734.1 [bar] ✦ Vexia kneels to reload!
+   734.8 [✦ Vexia → @BX07a] Hold still. Or don't. No matter.
+   734.8 [bar] ✦ Vexia never misses this shot. Shield up!
+   735.0 multiplayer.player.joined(BZ07a)
+   736.7 multiplayer.player.joined(BZ07b)
+   738.2 chat.type.advancement.challenge(BZ07a, chat.square_brackets(advancements.nether.netherite_armor.title()))
+   738.2 chat.type.advancement.challenge(BZ07b, chat.square_brackets(advancements.nether.netherite_armor.title()))
+   742.2 [bar] ✦ Vexia kneels to reload!
+   742.2 [bar] ✦ Vexia weaves a shadow snare: step away!
+   743.9 multiplayer.player.joined(👁 [Boss] Malrec)
+   744.2 death.attack.player(BY06a, 🪓 [Outlaw] Brute)
+   744.3 multiplayer.player.left(BY06a)
+   744.4 multiplayer.player.left(♛ [Boss] Kaelen)
+   744.4 multiplayer.player.left(🪓 [Outlaw] Brute)
+   744.4 multiplayer.player.left(BY06b)
+   745.0 multiplayer.player.joined(🕸 [Witch] Morrigan)
+   746.0 [✦ Vexia → @BX07a] Chase me, then!
+   746.0 [bar] ✦ Vexia shoots on the run. Cut the way off!
+   756.8 [bar] ✦ Vexia kneels to reload!
+   758.1 death.attack.player(🏹 [Outlaw] Vexia, BX07a)
+   758.1 multiplayer.player.left(🏹 [Outlaw] Vexia)
+   758.2 [bar] Vexia Duskbow will remember how you fight.
+   758.2 [🏹 Vexia Duskbow → @BX07a] Impossible... how did you close the distance so fast...?
+   758.2 [bar] ⚔ Brawl: 1 of 2 foes down, 13 minutes left.
+   758.2 [Valoria] Vexia Duskbow falls. Orin Ironforge will pay for this deed.
+   758.2 [Valoria] Spoils from Vexia Duskbow: shield (40% dur), 8x arrow.
+   758.5 multiplayer.player.joined(BY07a)
+   760.3 multiplayer.player.joined(BY07b)
+   761.8 chat.type.advancement.challenge(BY07a, chat.square_brackets(advancements.nether.netherite_armor.title()))
+   761.8 chat.type.advancement.challenge(BY07b, chat.square_brackets(advancements.nether.netherite_armor.title()))
+   767.6 multiplayer.player.joined(🌌 [Boss] Valkyr)
+   768.7 multiplayer.player.joined(🪓 [Outlaw] Brute)
+   790.3 [Valoria] The challengers withdrew. Nobody won this brawl.
+   808.5 death.attack.player(BZ07b, 👁 [Boss] Malrec)
+   818.8 death.attack.player(🕸 [Witch] Morrigan, BZ07a)
+   818.8 multiplayer.player.left(🕸 [Witch] Morrigan)
+   820.1 death.attack.player(🌌 [Boss] Valkyr, BY07a)
+   820.1 multiplayer.player.left(🌌 [Boss] Valkyr)
+   820.1 chat.type.advancement.goal(BY07b, chat.square_brackets(advancements.end.dragon_breath.title()))
+   853.8 death.attack.player(🪓 [Outlaw] Brute, BY07a)
+   853.8 multiplayer.player.left(🪓 [Outlaw] Brute)
+   853.9 multiplayer.player.left(BY07b)
+   854.0 multiplayer.player.left(BY07a)
+   857.0 death.attack.player(BZ07a, 👁 [Boss] Malrec)
+   857.1 multiplayer.player.left(BZ07a)
+   857.1 multiplayer.player.left(👁 [Boss] Malrec)
+   857.2 multiplayer.player.left(BZ07b)
+   859.7 multiplayer.player.joined(Aldric)
+   860.5 [📜 Aldric the Chronicler → @BX07a] Fresh parchment and full inkwell! Aldric is camped close by — tell me what tales deserve the royal ledger. (near X=-647, Z=33)
+   860.8 multiplayer.player.joined(Garrett)
+   861.7 [Valoria] ⚠ Aldric the Chronicler is under attack to the Southeast, 26 blocks away!
+   868.1 multiplayer.player.joined(BY08a)
+   869.8 multiplayer.player.joined(BY08b)
+   871.3 multiplayer.player.joined(BZ08a)
+   871.3 chat.type.advancement.task(BY08a, chat.square_brackets(advancements.story.shiny_gear.title()))
+   871.3 chat.type.advancement.task(BY08b, chat.square_brackets(advancements.story.shiny_gear.title()))
+   873.0 multiplayer.player.joined(BZ08b)
+   874.5 chat.type.advancement.task(BZ08a, chat.square_brackets(advancements.story.shiny_gear.title()))
+   874.5 chat.type.advancement.task(BZ08b, chat.square_brackets(advancements.story.shiny_gear.title()))
+   877.0 multiplayer.player.joined(♛ [Boss] Kaelen)
+   878.1 multiplayer.player.joined(🌿 [Outlaw] Kiana)
+   880.2 multiplayer.player.joined(🌌 [Boss] Valkyr)
+   881.3 multiplayer.player.joined(Talon)
+   924.6 death.attack.player(BZ08a, 🔨 [Raider] Talon)
+   925.7 player.afk.enter(Watcher)
+   928.1 death.attack.arrow(BY08a, 🌿 [Outlaw] Kiana)
+   929.0 death.attack.player(BY08b, ♛ [Boss] Kaelen)
+   929.1 multiplayer.player.left(BY08a)
+   929.1 multiplayer.player.left(BY08b)
+   929.1 multiplayer.player.left(♛ [Boss] Kaelen)
+   929.1 multiplayer.player.left(🌿 [Outlaw] Kiana)

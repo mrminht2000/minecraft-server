@@ -1,0 +1,80 @@
+  1396.0 multiplayer.player.joined(BZ10b)
+  1396.1 ✦ Welcome to Valoria, BZ10a.
+  1396.1 Call @god anywhere for blessings, dawn, clear skies, or guidance.
+  1396.1 Look at any NPC or tag @name to speak, trade, or take errands.
+  1396.1 Hang a Bell at home to ward off outlaw spawns, or type !afk when away.
+  1396.1 Unsure where to begin? Type !next. For all words of power, type !guide.
+  1397.5 chat.type.advancement.task(BZ10a, chat.square_brackets(advancements.story.shiny_gear.title()))
+  1397.5 chat.type.advancement.task(BZ10b, chat.square_brackets(advancements.story.shiny_gear.title()))
+  1399.1 [Valoria] BZ10a calls a brawl! Say 'join' within 45 seconds.
+As many foes come as you are. The caller says 'go' to begin early, or 'cancel'.
+  1400.2 death.attack.player(BY09b, 🧪 [Outlaw] Sylas)
+  1400.3 multiplayer.player.left(🧪 [Outlaw] Sylas)
+  1400.6 multiplayer.player.left(BY09b)
+  1400.6 multiplayer.player.left(BY09a)
+  1401.0 [Valoria] BZ10b joins the brawl. 2 signed up so far.
+  1403.3 multiplayer.player.joined(👁 [Boss] Malrec)
+  1404.4 multiplayer.player.joined(🪓 [Outlaw] Brute)
+  1405.3 [Valoria] The brawl begins: 2 of you against 2!
+Against you: Malrec and Brute.
+Each of you wins 8x Emerald, 1x Golden Apple.
+  1405.4 [👁 Lord Malrec of the Outer Isles → @BZ10a] Dragon-slayer! Thou hast shattered the Beast, yet the Outer Isles kneel to Lord Malrec alone. Prove thy Netherite worthy!
+  1405.4 [👁 Lord Malrec of the Outer Isles → @BZ10b] Thy footsteps stir old echoes across the pale stone. Draw steel and face the Void Sovereign!
+  1405.4 [🪓 Brute → @BZ10a] You go away, or Brute lifts the axe. Everybody sees when Brute lifts the axe. Nobody leaves.
+  1405.4 [🪓 Brute → @BZ10b] Brute swings, Doc mends. That is the plan. Brute likes the plan!
+  1410.4 [✦ Malrec → @BZ10a] A little something I brewed!
+  1410.4 [bar] ✦ Malrec juggles foul flasks. Get out of there!
+  1411.3 [✦ Brute → @BZ10b] Catch!
+  1413.4 [🪓 Brute → @BZ10b] Pressing forward! Guard up, BZ10b!
+  1414.4 multiplayer.player.left(👁 [Boss] Malrec)
+  1414.7 multiplayer.player.joined(BY10a)
+  1415.2 [✦ Brute → @BZ10b] Now you will see what I can do!
+  1416.5 multiplayer.player.joined(BY10b)
+  1416.9 death.attack.player(BX10a, 🌋 [Boss] Ignis)
+  1417.0 multiplayer.player.left(🌋 [Boss] Ignis)
+  1417.0 multiplayer.player.left(🌊 [Outlaw] Thalassa)
+  1417.1 multiplayer.player.left(BX10a)
+  1417.2 multiplayer.player.left(BX10b)
+  1418.1 chat.type.advancement.task(BY10a, chat.square_brackets(advancements.story.shiny_gear.title()))
+  1418.1 chat.type.advancement.task(BY10b, chat.square_brackets(advancements.story.shiny_gear.title()))
+  1423.9 multiplayer.player.joined(🌋 [Boss] Ignis)
+  1424.9 multiplayer.player.joined(🕸 [Witch] Morrigan)
+  1427.4 chat.type.advancement.task(BY10a, chat.square_brackets(advancements.adventure.shoot_arrow.title()))
+  1431.1 multiplayer.player.left(🌋 [Boss] Ignis)
+  1431.4 multiplayer.player.joined(BX11a)
+  1433.1 multiplayer.player.joined(BX11b)
+  1434.0 [✦ Brute → @BZ10b] Catch!
+  1434.7 chat.type.advancement.challenge(BX11a, chat.square_brackets(advancements.nether.netherite_armor.title()))
+  1434.7 chat.type.advancement.challenge(BX11b, chat.square_brackets(advancements.nether.netherite_armor.title()))
+  1436.3 [🪓 Brute → @BZ10b] Mend your breath. I await your blade.
+  1440.4 multiplayer.player.joined(👁 [Boss] Malrec)
+  1441.5 multiplayer.player.joined(🧪 [Outlaw] Sylas)
+  1454.3 [✦ Brute → @BZ10b] Hide behind that shield. Go on!
+  1455.3 death.attack.player(BZ10b, 🪓 [Outlaw] Brute)
+  1455.3 [🪓 Brute, Bane of BZ10b → @BZ10b] Fall before me, BZ10b! I claim 'Bane of BZ10b' — return when thy blade is sharper!
+  1455.3 [Valoria] BZ10b is down. Still standing: 1.
+  1458.6 [bar] ✦ Brute raises the weapon high. Step aside!
+  1463.9 [✦ Brute → @BZ10a] Now you will see what I can do!
+  1463.9 [bar] ✦ Brute never misses this shot. Shield up!
+  1465.1 [bar] ✦ Brute lets go. SHIELD UP!
+  1468.7 [bar] ✦ Brute raises the weapon high. Step aside!
+  1469.0 chat.type.advancement.task(BZ10a, chat.square_brackets(advancements.adventure.shoot_arrow.title()))
+  1473.8 [🪓 Brute → @BZ10a] Pressing forward! Guard up, BZ10a!
+  1476.7 [✦ Brute → @BZ10a] Hide behind that shield. Go on!
+  1476.7 [bar] ✦ Brute will throw the axe. Dodge, don't block!
+  1483.2 [bar] ✦ Brute raises the weapon high. Step aside!
+  1485.3 death.attack.player(BY10b, 🕸 [Witch] Morrigan)
+  1487.2 [✦ Brute → @BZ10a] Now you will see what I can do!
+  1487.2 [bar] ✦ Brute never misses this shot. Shield up!
+  1488.4 [bar] ✦ Brute lets go. SHIELD UP!
+  1492.3 [bar] ✦ Brute raises the weapon high. Step aside!
+  1494.9 death.attack.player(🧪 [Outlaw] Sylas, BX11b)
+  1494.9 multiplayer.player.left(🧪 [Outlaw] Sylas)
+  1499.8 [✦ Brute → @BZ10a] Hide behind that shield. Go on!
+  1499.8 [bar] ✦ Brute will throw the axe. Dodge, don't block!
+  1502.9 death.attack.mace_smash(BX11a, 👁 [Boss] Malrec)
+  1503.7 [bar] ✦ Brute raises the weapon high. Step aside!
+  1511.3 [✦ Brute → @BZ10a] Now you will see what I can do!
+  1511.3 [bar] ✦ Brute never misses this shot. Shield up!
+  1512.5 [bar] ✦ Brute lets go. SHIELD UP!
+  1513.1 death.attack.player(BZ10a, 🪓 [Outlaw] Brute)

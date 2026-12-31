@@ -1,0 +1,37 @@
+   494.7 chat.type.advancement.task(Db104, chat.square_brackets(advancements.story.obtain_armor.title()))
+   495.1 multiplayer.player.joined(❄ [Outlaw] Bjorn)
+   495.2 ✦ Welcome to Valoria, Db104.
+   495.2 Call @god anywhere for blessings, dawn, clear skies, or guidance.
+   495.2 Look at any NPC or tag @name to speak, trade, or take errands.
+   495.2 Hang a Bell at home to ward off outlaw spawns, or type !afk when away.
+   495.2 Unsure where to begin? Type !next. For all words of power, type !guide.
+   496.1 multiplayer.player.left(🧪 [Outlaw] Sylas)
+   496.1 multiplayer.player.left(Db089)
+   497.3 multiplayer.player.joined(Db105)
+   497.5 multiplayer.player.joined(Db106)
+   497.9 [❄ Bjorn the Frostborn → @Db104] Only the bold cross these peaks — clash axes with Bjorn or turn back to the hearth! Too much mead last night... speak softly.
+   498.8 chat.type.advancement.task(Db105, chat.square_brackets(advancements.story.shiny_gear.title()))
+   499.0 chat.type.advancement.task(Db106, chat.square_brackets(advancements.story.shiny_gear.title()))
+   499.0 multiplayer.player.joined(🔱 [Outlaw] Corvus)
+   499.3 multiplayer.player.joined(🌊 [Outlaw] Thalassa)
+   500.3 [Valoria] ⚔ Bjorn the Frostborn drew steel against Db104.
+   501.3 multiplayer.player.joined(Db107)
+   502.2 death.attack.arrow(Db080, 🌿 [Outlaw] Kiana)
+   502.8 chat.type.advancement.task(Db107, chat.square_brackets(advancements.story.obtain_armor.title()))
+   503.1 multiplayer.player.joined(🧪 [Outlaw] Sylas)
+   503.5 death.attack.player(Db096, 🔥 [Outlaw] Malakor)
+   506.2 [❄ Bjorn the Frostborn → @Db104] By iron, that blow rang true!
+   506.7 [✦ Bjorn → @Db104] The mountain buries its guests!
+   506.7 [bar] ✦ Bjorn calls an avalanche. Run from the ring!
+   507.5 death.attack.spear(Db098, 🏜 [Outlaw] Zahir)
+   515.2 death.attack.player(❄ [Outlaw] Bjorn, Db104)
+   515.2 multiplayer.player.left(❄ [Outlaw] Bjorn)
+   515.3 [bar] Bjorn the Frostborn will remember how you fight.
+   515.3 [❄ Bjorn the Frostborn → @Db104] Hah... strong arm, traveler! Save a mug for Bjorn by the fire!
+   515.3 [Valoria] Bjorn the Frostborn falls. Orin Ironforge will pay for this deed.
+   515.3 [Valoria] Spoils from Bjorn the Frostborn: iron helmet (28% dur), iron boots (21% dur), iron axe (19% dur).
+   515.3 multiplayer.player.left(🌋 [Boss] Ignis)
+   515.4 multiplayer.player.left(Db095)
+   517.0 death.attack.player(🗡 [Rogue] Garrett, Db097)
+   517.0 multiplayer.player.left(🗡 [Rogue] Garrett)
+   517.8 death.attack.player(Db103, ⚔ [Outlaw] Riven)

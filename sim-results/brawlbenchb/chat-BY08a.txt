@@ -1,0 +1,54 @@
+   869.8 multiplayer.player.joined(BY08b)
+   869.9 ✦ Welcome to Valoria, BY08a.
+   869.9 Call @god anywhere for blessings, dawn, clear skies, or guidance.
+   869.9 Look at any NPC or tag @name to speak, trade, or take errands.
+   869.9 Hang a Bell at home to ward off outlaw spawns, or type !afk when away.
+   869.9 Unsure where to begin? Type !next. For all words of power, type !guide.
+   871.3 multiplayer.player.joined(BZ08a)
+   871.3 chat.type.advancement.task(BY08a, chat.square_brackets(advancements.story.shiny_gear.title()))
+   871.3 chat.type.advancement.task(BY08b, chat.square_brackets(advancements.story.shiny_gear.title()))
+   872.8 [Valoria] BY08a calls a brawl! Say 'join' within 45 seconds.
+As many foes come as you are. The caller says 'go' to begin early, or 'cancel'.
+   873.0 multiplayer.player.joined(BZ08b)
+   874.5 chat.type.advancement.task(BZ08a, chat.square_brackets(advancements.story.shiny_gear.title()))
+   874.5 chat.type.advancement.task(BZ08b, chat.square_brackets(advancements.story.shiny_gear.title()))
+   874.9 [Valoria] BY08b joins the brawl. 2 signed up so far.
+   877.0 multiplayer.player.joined(♛ [Boss] Kaelen)
+   878.1 multiplayer.player.joined(🌿 [Outlaw] Kiana)
+   879.0 [Valoria] The brawl begins: 2 of you against 2!
+Against you: Kaelen and Kiana.
+Each of you wins 8x Emerald, 1x Golden Apple.
+   879.7 [♛ Sir Kaelen the Fallen → @BY08a] Stay thy step, traveler. Sir Kaelen grants thee the honor of steel — fight well, or turn aside in peace.
+   879.7 [♛ Sir Kaelen the Fallen → @BY08b] Halt, mortal warrior! I am Sir Kaelen, bound to a shattered oath. Draw thy blade for an honorable duel — or yield the road!
+   879.7 [🌿 Kiana the Canopy Stalker → @BY08a] Shhh... you stepped beneath my canopy! Slip away quietly, or feel venom-tipped bolts!
+   879.7 [🌿 Kiana the Canopy Stalker → @BY08b] Every vine hides a watchful eye... tread softly away or dance with my bolts!
+   880.2 multiplayer.player.joined(🌌 [Boss] Valkyr)
+   881.3 multiplayer.player.joined(Talon)
+   881.9 [bar] ✦ Kaelen lowers their Spear to charge!
+   885.0 [✦ Kiana → @BY08a] I have your heartbeat. Breathe out.
+   885.0 [bar] ✦ Kiana never misses this shot. Shield up!
+   886.2 [bar] ✦ Kiana lets go. SHIELD UP!
+   886.8 [✦ Kaelen → @BY08a] The oath I broke has teeth!
+   886.8 [bar] ✦ Kaelen wakes the fangs. Step off the line!
+   886.9 [bar] ✦ Kiana kneels to reload!
+   891.0 [🌿 Kiana the Canopy Stalker → @BY08a] Stay in the open, let the wind guide my shot.
+   894.6 [♛ Sir Kaelen the Fallen → @BY08b] Heal well, BY08b. I want a fair clash.
+   900.6 [bar] ✦ Kiana kneels to reload!
+   903.1 [✦ Kiana → @BY08a] Run, prey. The sky is mine.
+   903.1 [bar] ✦ Kiana shoots at the sky. Leave the ring!
+   910.0 [bar] ✦ Kiana kneels to reload!
+   910.6 [✦ Kiana → @BY08a] Now you will see what I can do!
+   910.6 [bar] ✦ Kiana gathers light. Step off the line!
+   912.4 [🌿 Kiana the Canopy Stalker → @BY08a] Sharp swing! You got close.
+   919.7 [bar] ✦ Kiana kneels to reload!
+   924.6 death.attack.player(BZ08a, 🔨 [Raider] Talon)
+   925.7 player.afk.enter(Watcher)
+   928.0 [✦ Kiana → @BY08a] Too slow! Over here!
+   928.0 [bar] ✦ Kiana shoots on the run. Cut the way off!
+   928.1 death.attack.arrow(BY08a, 🌿 [Outlaw] Kiana)
+   928.4 text.graves.created_at(-1347, 63, -22, Overworld, ∞)
+   928.4 [🌿 Kiana the Canopy Stalker → @BY08a] You hardly raised a shield, BY08a. Lift it between your blows, and you will last longer.
+   928.4 [🌿 Kiana the Canopy Stalker, Bane of BY08a → @BY08a] Fall before me, BY08a! I claim 'Bane of BY08a' — return when thy blade is sharper!
+   928.4 [Valoria] Kiana the Canopy Stalker grows stronger from your fall, yet still dreads open daylight.
+   928.4 [Valoria] BY08a is down. Still standing: 1.
+   929.0 death.attack.player(BY08b, ♛ [Boss] Kaelen)

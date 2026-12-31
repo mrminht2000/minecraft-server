@@ -1,0 +1,57 @@
+   137.7 death.attack.spear(Db005, 🏜 [Outlaw] Zahir)
+   137.8 multiplayer.player.joined(Db025)
+   137.9 chat.type.advancement.task(Db025, chat.square_brackets(advancements.story.enter_the_nether.title()))
+   138.8 chat.type.advancement.task(Db025, chat.square_brackets(advancements.nether.find_bastion.title()))
+   138.8 chat.type.advancement.challenge(Db024, chat.square_brackets(advancements.nether.netherite_armor.title()))
+   139.1 ✦ Welcome to Valoria, Db024.
+   139.2 Call @god anywhere for blessings, dawn, clear skies, or guidance.
+   139.3 Look at any NPC or tag @name to speak, trade, or take errands.
+   139.3 Hang a Bell at home to ward off outlaw spawns, or type !afk when away.
+   139.3 Unsure where to begin? Type !next. For all words of power, type !guide.
+   139.4 death.attack.player(🔱 [Outlaw] Corvus, Db002)
+   139.4 multiplayer.player.left(🔱 [Outlaw] Corvus)
+   139.5 chat.type.advancement.challenge(Db025, chat.square_brackets(advancements.nether.netherite_armor.title()))
+   139.7 multiplayer.player.joined(🗡 [Rogue] Garrett)
+   140.2 multiplayer.player.joined(🌋 [Boss] Ignis)
+   140.6 multiplayer.player.left(🕸 [Witch] Morrigan)
+   140.7 multiplayer.player.left(Db009)
+   142.7 multiplayer.player.left(🌊 [Outlaw] Thalassa)
+   142.8 multiplayer.player.left(Db002)
+   142.8 multiplayer.player.left(Db010)
+   142.8 [🗡 Garrett the Cutpurse → @Db010] Easy now, friend! Pay Garrett 3 iron ingots to cross clean, or we both spill good daylight! Slept well, ate better. My knife fair hums today!
+   142.8 [🗡 Garrett the Cutpurse → @Db011] Well look who wandered off the king's road — 3 iron ingots keeps my blade sheathed! Slept well, ate better. My knife fair hums today!
+   142.8 [🗡 Garrett the Cutpurse → @Db017] Easy now, friend! Pay Garrett 3 iron ingots to cross clean, or we both spill good daylight! Slept well, ate better. My knife fair hums today!
+   142.8 [🗡 Garrett the Cutpurse → @Db024] Hold it right there, traveler! These woods belong to Garrett — hand over 3 iron ingots for safe passage, or taste cold stone! Slept well, ate better. My knife fair hums today!
+   142.9 [🗡 Garrett the Cutpurse → @Db005] Well look who wandered off the king's road — 3 iron ingots keeps my blade sheathed! Slept well, ate better. My knife fair hums today!
+   143.0 multiplayer.player.joined(Db026)
+   143.5 multiplayer.player.left(Db011)
+   143.5 multiplayer.player.left(🏹 [Outlaw] Vexia)
+   144.6 chat.type.advancement.task(Db026, chat.square_brackets(advancements.story.obtain_armor.title()))
+   145.2 multiplayer.player.joined(🔱 [Outlaw] Corvus)
+   145.6 [Valoria] ⚔ Garrett the Cutpurse drew steel against Db024.
+   146.1 multiplayer.player.joined(Db027)
+   146.7 multiplayer.player.left(🌿 [Outlaw] Kiana)
+   146.8 multiplayer.player.left(Db007)
+   147.7 chat.type.advancement.challenge(Db027, chat.square_brackets(advancements.nether.netherite_armor.title()))
+   147.9 multiplayer.player.joined(Db028)
+   148.2 multiplayer.player.joined(🕸 [Witch] Morrigan)
+   149.0 multiplayer.player.joined(Db029)
+   149.5 chat.type.advancement.task(Db028, chat.square_brackets(advancements.story.shiny_gear.title()))
+   150.2 [🗡 Garrett the Cutpurse → @Db024] Smoke bomb! Try hitting what you can't see!
+   150.4 multiplayer.player.joined(Pip)
+   150.6 chat.type.advancement.task(Db029, chat.square_brackets(advancements.story.shiny_gear.title()))
+   151.0 multiplayer.player.joined(🏹 [Outlaw] Vexia)
+   151.9 [🗡 Garrett the Cutpurse → @Db024] Steady, Garrett... don't bleed on the good leather.
+   152.3 multiplayer.player.joined(Db030)
+   154.0 death.attack.player(Db018, 🌌 [Boss] Valkyr)
+   154.0 chat.type.advancement.challenge(Db030, chat.square_brackets(advancements.nether.netherite_armor.title()))
+   154.8 death.attack.player(🗡 [Rogue] Garrett, Db024)
+   154.8 multiplayer.player.left(🗡 [Rogue] Garrett)
+   154.9 [bar] Garrett the Cutpurse will remember how you fight.
+   155.0 multiplayer.player.joined(🌿 [Outlaw] Kiana)
+   155.1 [🗡 Garrett the Cutpurse → @Db024] Blast it... I should've robbed a softer traveler today...
+   155.1 [Valoria] Garrett the Cutpurse was sent for a far weaker fighter than you turned out to be.
+Less spoils, and less honour.
+   155.1 [Valoria] Spoils from Garrett the Cutpurse: only battered scraps.
+   156.6 multiplayer.player.left(❄ [Outlaw] Bjorn)
+   156.7 multiplayer.player.left(Db017)

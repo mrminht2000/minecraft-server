@@ -1,0 +1,78 @@
+  1299.2 chat.type.advancement.task(BZ10a, chat.square_brackets(advancements.story.shiny_gear.title()))
+  1299.3 chat.type.advancement.task(BZ10b, chat.square_brackets(advancements.story.shiny_gear.title()))
+  1299.6 chat.type.advancement.challenge(BY13a, chat.square_brackets(advancements.nether.netherite_armor.title()))
+  1299.6 chat.type.advancement.challenge(BY13b, chat.square_brackets(advancements.nether.netherite_armor.title()))
+  1300.0 ✦ Welcome to Valoria, BY13b.
+  1300.0 Call @god anywhere for blessings, dawn, clear skies, or guidance.
+  1300.0 Look at any NPC or tag @name to speak, trade, or take errands.
+  1300.0 Hang a Bell at home to ward off outlaw spawns, or type !afk when away.
+  1300.0 Unsure where to begin? Type !next. For all words of power, type !guide.
+  1301.2 [Valoria] BY13a calls a brawl! Say 'join' within 45 seconds.
+As many foes come as you are. The caller says 'go' to begin early, or 'cancel'.
+  1303.1 [Valoria] BY13b joins the brawl. 2 signed up so far.
+  1304.9 multiplayer.player.joined(👁 [Boss] Malrec)
+  1306.0 multiplayer.player.joined(🌿 [Outlaw] Kiana)
+  1307.1 multiplayer.player.joined(♛ [Boss] Kaelen)
+  1308.2 multiplayer.player.joined(🧪 [Outlaw] Sylas)
+  1308.4 chat.type.advancement.task(BZ10a, chat.square_brackets(advancements.adventure.shoot_arrow.title()))
+  1309.1 [Valoria] The brawl begins: 2 of you against 2!
+Against you: Kaelen and Sylas.
+Each of you wins 8x Emerald, 1x Golden Apple.
+  1309.4 [bar] ✦ Sylas uncorks a bubbling vial!
+  1309.7 [♛ Sir Kaelen the Fallen → @BY13a] Halt, mortal warrior! I am Sir Kaelen, bound to a shattered oath. Draw thy blade for an honorable duel — or yield the road!
+  1309.7 [♛ Sir Kaelen the Fallen → @BY13b] Stay thy step, traveler. Sir Kaelen grants thee the honor of steel — fight well, or turn aside in peace.
+  1309.7 [🧪 Sylas the Bog Alchemist → @BY13a] Oh, marvelous! A lively specimen for tonight's green brew — care to stay?
+  1309.7 [🧪 Sylas the Bog Alchemist → @BY13b] Don't step in the bubbles — Sylas hates muddy boots! Dry land or flasks, traveler?
+  1309.8 multiplayer.player.left(♛ [Boss] Kaelen)
+  1309.8 multiplayer.player.left(🧪 [Outlaw] Sylas)
+  1310.0 multiplayer.player.joined(BX12a)
+  1311.7 multiplayer.player.joined(BX12b)
+  1313.2 chat.type.advancement.task(BX12a, chat.square_brackets(advancements.story.shiny_gear.title()))
+  1313.2 chat.type.advancement.task(BX12b, chat.square_brackets(advancements.story.shiny_gear.title()))
+  1319.0 multiplayer.player.joined(🌋 [Boss] Ignis)
+  1320.0 multiplayer.player.joined(🧪 [Outlaw] Sylas)
+  1326.1 chat.type.advancement.task(BX12b, chat.square_brackets(advancements.story.deflect_arrow.title()))
+  1338.1 death.attack.mace_smash(BZ10b, 👁 [Boss] Malrec)
+  1345.8 [Valoria] The challengers withdrew. Nobody won this brawl.
+  1353.3 death.attack.player(BX12a, 🌋 [Boss] Ignis)
+  1366.2 death.attack.player(BX12b, 🌋 [Boss] Ignis)
+  1366.3 multiplayer.player.left(BX12b)
+  1366.3 multiplayer.player.left(🧪 [Outlaw] Sylas)
+  1366.3 multiplayer.player.left(🌋 [Boss] Ignis)
+  1366.4 multiplayer.player.left(BX12a)
+  1380.5 multiplayer.player.joined(BX13a)
+  1382.2 multiplayer.player.joined(BX13b)
+  1383.7 chat.type.advancement.challenge(BX13a, chat.square_brackets(advancements.nether.netherite_armor.title()))
+  1383.7 chat.type.advancement.challenge(BX13b, chat.square_brackets(advancements.nether.netherite_armor.title()))
+  1389.5 multiplayer.player.joined(♛ [Boss] Kaelen)
+  1390.6 multiplayer.player.joined(🏹 [Raider] Duskshot)
+  1393.3 chat.type.advancement.task(BX13b, chat.square_brackets(advancements.adventure.shoot_arrow.title()))
+  1397.3 chat.type.advancement.task(BX13a, chat.square_brackets(advancements.story.deflect_arrow.title()))
+  1406.5 death.attack.arrow(BZ10a, 🌿 [Outlaw] Kiana)
+  1406.5 multiplayer.player.left(👁 [Boss] Malrec)
+  1406.5 multiplayer.player.left(🌿 [Outlaw] Kiana)
+  1406.6 multiplayer.player.left(BZ10a)
+  1406.6 multiplayer.player.left(BZ10b)
+  1420.8 multiplayer.player.joined(BZ11a)
+  1422.5 multiplayer.player.joined(BZ11b)
+  1424.0 chat.type.advancement.challenge(BZ11a, chat.square_brackets(advancements.nether.netherite_armor.title()))
+  1424.1 chat.type.advancement.challenge(BZ11b, chat.square_brackets(advancements.nether.netherite_armor.title()))
+  1429.7 multiplayer.player.joined(👁 [Boss] Malrec)
+  1430.8 multiplayer.player.joined(🧪 [Outlaw] Sylas)
+  1461.1 [✦ Kaelen → @BX13a] Rise and bite, old promises!
+  1462.4 death.attack.player(♛ [Boss] Kaelen, BY13a)
+  1462.4 multiplayer.player.left(♛ [Boss] Kaelen)
+  1462.5 [♛ Sir Kaelen the Fallen → @BY13a] At last... a worthy blade hath broken my curse... Bear this honor well...
+  1463.0 [✦ Duskshot → @BX13b] Every arrow I have!
+  1471.1 chat.type.advancement.task(BX13b, chat.square_brackets(advancements.story.deflect_arrow.title()))
+  1479.7 death.attack.player(BZ11a, 👁 [Boss] Malrec)
+  1484.0 death.attack.player(🏹 [Raider] Duskshot, BX13b)
+  1484.0 multiplayer.player.left(🏹 [Raider] Duskshot)
+  1484.2 multiplayer.player.left(BX13a)
+  1484.2 multiplayer.player.left(BX13b)
+  1492.4 death.attack.player(🧪 [Outlaw] Sylas, BZ11b)
+  1492.4 multiplayer.player.left(🧪 [Outlaw] Sylas)
+  1506.4 death.attack.mace_smash(BZ11b, 👁 [Boss] Malrec)
+  1506.5 multiplayer.player.left(👁 [Boss] Malrec)
+  1506.5 multiplayer.player.left(BZ11a)
+  1506.5 multiplayer.player.left(BZ11b)

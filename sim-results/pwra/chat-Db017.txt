@@ -1,0 +1,116 @@
+    93.5 death.attack.player(Db013, 👁 [Boss] Malrec)
+    95.2 chat.type.advancement.challenge(Db017, chat.square_brackets(advancements.nether.netherite_armor.title()))
+    95.4 ✦ Welcome to Valoria, Db017.
+    95.4 Call @god anywhere for blessings, dawn, clear skies, or guidance.
+    95.5 Look at any NPC or tag @name to speak, trade, or take errands.
+    95.5 Hang a Bell at home to ward off outlaw spawns, or type !afk when away.
+    95.5 Unsure where to begin? Type !next. For all words of power, type !guide.
+    96.1 multiplayer.player.joined(❄ [Outlaw] Bjorn)
+    96.6 death.attack.player(Db006, 🧪 [Outlaw] Sylas)
+    99.1 death.attack.player(Db004, ♛ [Boss] Kaelen)
+    99.4 death.attack.player(Db003, ⚔ [Outlaw] Riven)
+   100.6 [❄ Bjorn the Frostborn → @Db017] Snow crunches under Rimehoof! Raise your steel and show a northern Jarl your worth! Hah! I wrestled a bear this morning and won!
+   102.1 death.attack.onFire.player(Db014, 🔥 [Outlaw] Malakor)
+   102.1 [Valoria] ⚔ Bjorn the Frostborn drew steel against Db017.
+   105.8 death.attack.player(Db016, 🗡 [Rogue] Garrett)
+   106.6 death.attack.player(Db015, 🌋 [Boss] Ignis)
+   108.7 chat.type.advancement.task(Db011, chat.square_brackets(advancements.story.deflect_arrow.title()))
+   110.5 [✦ Bjorn → @Db017] The mountain buries its guests!
+   110.5 [bar] ✦ Bjorn calls an avalanche. Run from the ring!
+   114.9 death.attack.player(Db009, 🕸 [Witch] Morrigan)
+   117.0 death.attack.player(Db010, 🌊 [Outlaw] Thalassa)
+   117.1 [✦ Bjorn → @Db017] The mountain buries its guests!
+   117.1 [bar] ✦ Bjorn calls an avalanche. Run from the ring!
+   117.5 multiplayer.player.left(Db012)
+   117.5 multiplayer.player.left(🌌 [Boss] Valkyr)
+   117.8 death.attack.player(Db011, 🏹 [Outlaw] Vexia)
+   118.5 [❄ Bjorn the Frostborn → @Db017] Mend your breath. I await your blade.
+   119.2 multiplayer.player.left(Db013)
+   119.2 multiplayer.player.left(👁 [Boss] Malrec)
+   121.1 death.attack.arrow(Db007, 🌿 [Outlaw] Kiana)
+   122.3 multiplayer.player.left(🧪 [Outlaw] Sylas)
+   122.4 multiplayer.player.left(Db006)
+   123.0 multiplayer.player.joined(Db018)
+   123.2 chat.type.advancement.task(Db018, chat.square_brackets(advancements.story.enter_the_end.title()))
+   124.6 multiplayer.player.joined(Db019)
+   124.6 chat.type.advancement.task(Db019, chat.square_brackets(advancements.story.enter_the_end.title()))
+   124.7 chat.type.advancement.task(Db018, chat.square_brackets(advancements.story.shiny_gear.title()))
+   125.0 multiplayer.player.left(Db004)
+   125.0 multiplayer.player.left(♛ [Boss] Kaelen)
+   125.2 multiplayer.player.left(⚔ [Outlaw] Riven)
+   125.4 multiplayer.player.left(Db003)
+   126.1 multiplayer.player.joined(🌌 [Boss] Valkyr)
+   126.3 chat.type.advancement.challenge(Db019, chat.square_brackets(advancements.nether.netherite_armor.title()))
+   127.7 multiplayer.player.left(Db014)
+   127.8 multiplayer.player.joined(👁 [Boss] Malrec)
+   127.8 multiplayer.player.left(🔥 [Outlaw] Malakor)
+   128.0 multiplayer.player.joined(Db020)
+   129.7 chat.type.advancement.challenge(Db020, chat.square_brackets(advancements.nether.netherite_armor.title()))
+   130.1 multiplayer.player.joined(🧪 [Outlaw] Sylas)
+   130.3 multiplayer.player.joined(Db021)
+   130.6 multiplayer.player.joined(Db022)
+   130.9 death.attack.player(Db017, ❄ [Outlaw] Bjorn)
+   131.3 text.graves.created_at(1891, 62, -60, Overworld, ∞)
+   131.3 [❄ Bjorn the Frostborn → @Db017] You hardly raised a shield, Db017. Lift it between your blows, and you will last longer.
+   131.3 [❄ Bjorn the Frostborn, Bane of Db017 → @Db017] Fall before me, Db017! I claim 'Bane of Db017' — return when thy blade is sharper!
+   131.3 [Valoria] Bjorn the Frostborn grows stronger from your fall, yet still dreads falling blows.
+   131.3 [Valoria] Bjorn the Frostborn holds the field for two minutes.
+Come back, alone or with friends: strike first, and the fight is on again.
+   131.5 multiplayer.player.left(Db016)
+   131.5 multiplayer.player.left(🗡 [Rogue] Garrett)
+   131.9 chat.type.advancement.challenge(Db021, chat.square_brackets(advancements.nether.netherite_armor.title()))
+   132.2 chat.type.advancement.task(Db022, chat.square_brackets(advancements.story.shiny_gear.title()))
+   132.3 multiplayer.player.left(Db015)
+   132.3 multiplayer.player.left(🌋 [Boss] Ignis)
+   132.4 multiplayer.player.joined(♛ [Boss] Kaelen)
+   132.7 multiplayer.player.joined(⚔ [Outlaw] Riven)
+   133.1 multiplayer.player.joined(Db023)
+   133.1 chat.type.advancement.task(Db023, chat.square_brackets(advancements.story.enter_the_nether.title()))
+   134.7 chat.type.advancement.task(Db023, chat.square_brackets(advancements.story.obtain_armor.title()))
+   137.1 multiplayer.player.joined(Db024)
+   137.7 death.attack.spear(Db005, 🏜 [Outlaw] Zahir)
+   137.8 multiplayer.player.joined(Db025)
+   137.9 chat.type.advancement.task(Db025, chat.square_brackets(advancements.story.enter_the_nether.title()))
+   138.8 chat.type.advancement.task(Db025, chat.square_brackets(advancements.nether.find_bastion.title()))
+   138.8 chat.type.advancement.challenge(Db024, chat.square_brackets(advancements.nether.netherite_armor.title()))
+   139.4 death.attack.player(🔱 [Outlaw] Corvus, Db002)
+   139.4 multiplayer.player.left(🔱 [Outlaw] Corvus)
+   139.5 chat.type.advancement.challenge(Db025, chat.square_brackets(advancements.nether.netherite_armor.title()))
+   139.7 multiplayer.player.joined(🗡 [Rogue] Garrett)
+   140.2 multiplayer.player.joined(🌋 [Boss] Ignis)
+   140.6 multiplayer.player.left(🕸 [Witch] Morrigan)
+   140.7 multiplayer.player.left(Db009)
+   142.7 multiplayer.player.left(🌊 [Outlaw] Thalassa)
+   142.8 multiplayer.player.left(Db002)
+   142.8 multiplayer.player.left(Db010)
+   142.8 [🗡 Garrett the Cutpurse → @Db010] Easy now, friend! Pay Garrett 3 iron ingots to cross clean, or we both spill good daylight! Slept well, ate better. My knife fair hums today!
+   142.8 [🗡 Garrett the Cutpurse → @Db011] Well look who wandered off the king's road — 3 iron ingots keeps my blade sheathed! Slept well, ate better. My knife fair hums today!
+   142.8 [🗡 Garrett the Cutpurse → @Db017] Easy now, friend! Pay Garrett 3 iron ingots to cross clean, or we both spill good daylight! Slept well, ate better. My knife fair hums today!
+   142.8 [🗡 Garrett the Cutpurse → @Db024] Hold it right there, traveler! These woods belong to Garrett — hand over 3 iron ingots for safe passage, or taste cold stone! Slept well, ate better. My knife fair hums today!
+   142.9 [🗡 Garrett the Cutpurse → @Db005] Well look who wandered off the king's road — 3 iron ingots keeps my blade sheathed! Slept well, ate better. My knife fair hums today!
+   143.0 multiplayer.player.joined(Db026)
+   143.5 multiplayer.player.left(Db011)
+   143.5 multiplayer.player.left(🏹 [Outlaw] Vexia)
+   144.6 chat.type.advancement.task(Db026, chat.square_brackets(advancements.story.obtain_armor.title()))
+   145.3 multiplayer.player.joined(🔱 [Outlaw] Corvus)
+   145.6 [Valoria] ⚔ Garrett the Cutpurse drew steel against Db024.
+   146.1 multiplayer.player.joined(Db027)
+   146.7 multiplayer.player.left(🌿 [Outlaw] Kiana)
+   146.8 multiplayer.player.left(Db007)
+   147.7 chat.type.advancement.challenge(Db027, chat.square_brackets(advancements.nether.netherite_armor.title()))
+   147.9 multiplayer.player.joined(Db028)
+   148.2 multiplayer.player.joined(🕸 [Witch] Morrigan)
+   149.0 multiplayer.player.joined(Db029)
+   149.5 chat.type.advancement.task(Db028, chat.square_brackets(advancements.story.shiny_gear.title()))
+   150.2 [🗡 Garrett the Cutpurse → @Db024] Smoke bomb! Try hitting what you can't see!
+   150.4 multiplayer.player.joined(Pip)
+   150.6 chat.type.advancement.task(Db029, chat.square_brackets(advancements.story.shiny_gear.title()))
+   151.0 multiplayer.player.joined(🏹 [Outlaw] Vexia)
+   151.9 [🗡 Garrett the Cutpurse → @Db024] Steady, Garrett... don't bleed on the good leather.
+   152.3 multiplayer.player.joined(Db030)
+   154.0 death.attack.player(Db018, 🌌 [Boss] Valkyr)
+   154.0 chat.type.advancement.challenge(Db030, chat.square_brackets(advancements.nether.netherite_armor.title()))
+   154.8 death.attack.player(🗡 [Rogue] Garrett, Db024)
+   154.8 multiplayer.player.left(🗡 [Rogue] Garrett)
+   155.0 multiplayer.player.joined(🌿 [Outlaw] Kiana)
+   155.1 [🗡 Garrett the Cutpurse → @Db024] Blast it... I should've robbed a softer traveler today...

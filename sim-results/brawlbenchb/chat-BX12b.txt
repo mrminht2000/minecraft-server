@@ -1,0 +1,37 @@
+  1313.2 chat.type.advancement.task(BX12a, chat.square_brackets(advancements.story.shiny_gear.title()))
+  1313.2 chat.type.advancement.task(BX12b, chat.square_brackets(advancements.story.shiny_gear.title()))
+  1313.5 ✦ Welcome to Valoria, BX12b.
+  1313.5 Call @god anywhere for blessings, dawn, clear skies, or guidance.
+  1313.5 Look at any NPC or tag @name to speak, trade, or take errands.
+  1313.5 Hang a Bell at home to ward off outlaw spawns, or type !afk when away.
+  1313.5 Unsure where to begin? Type !next. For all words of power, type !guide.
+  1314.7 [Valoria] BX12a calls a brawl! Say 'join' within 45 seconds.
+As many foes come as you are. The caller says 'go' to begin early, or 'cancel'.
+  1316.8 [Valoria] BX12b joins the brawl. 2 signed up so far.
+  1319.0 multiplayer.player.joined(🌋 [Boss] Ignis)
+  1320.0 multiplayer.player.joined(🧪 [Outlaw] Sylas)
+  1320.9 [Valoria] The brawl begins: 2 of you against 2!
+Against you: Ignis and Sylas.
+Each of you wins 8x Emerald, 1x Golden Apple.
+  1321.7 [🌋 Ignis the Cinder Lord → @BX12a] Bow before the furnace wind, mortal — or draw thy blade and prove thyself forged of truer iron!
+  1321.7 [🌋 Ignis the Cinder Lord → @BX12b] Ash-walker... thou treadest upon the Throne of Embers. Face Ignis the Cinder Lord in trial by flame, or flee back to thy green world!
+  1324.7 [🧪 Sylas the Bog Alchemist → @BX12a] Oh, marvelous! A lively specimen for tonight's green brew — care to stay?
+  1324.7 [🧪 Sylas the Bog Alchemist → @BX12b] Don't step in the bubbles — Sylas hates muddy boots! Dry land or flasks, traveler?
+  1326.1 chat.type.advancement.task(BX12b, chat.square_brackets(advancements.story.deflect_arrow.title()))
+  1328.7 [✦ Ignis → @BX12a] A star dies for you tonight!
+  1331.3 [🌋 Ignis the Cinder Lord → @BX12a] Kneel beneath the champion's rhythm!
+  1338.1 death.attack.mace_smash(BZ10b, 👁 [Boss] Malrec)
+  1343.8 [🌋 Ignis the Cinder Lord → @BX12a] The Throne of Embers awakens! Rise, Cinder Sentinels — reduce this intruder to ash!
+  1349.3 [🧪 Sylas the Bog Alchemist → @BX12b] Distance only gives my hexes time to bloom.
+  1349.6 [bar] ✦ Sylas uncorks a bubbling vial!
+  1351.8 [✦ Ignis → @BX12a] One cut. One river of fire.
+  1353.3 death.attack.player(BX12a, 🌋 [Boss] Ignis)
+  1353.4 [🌋 Ignis the Cinder Lord, Bane of BX12a → @BX12a] Fall before me, BX12a! I claim 'Bane of BX12a' — return when thy blade is sharper!
+  1353.4 [Valoria] BX12a is down. Still standing: 1.
+  1353.5 [bar] ✦ Sylas uncorks a bubbling vial!
+  1357.0 [bar] ✦ Ignis kindles a Fire Charge!
+  1357.4 [bar] ✦ Sylas uncorks a bubbling vial!
+  1361.5 [✦ Ignis → @BX12b] One cut. One river of fire.
+  1361.5 [bar] ✦ Ignis gathers light. Step off the line!
+  1361.5 [🌋 Ignis the Cinder Lord → @BX12b] A mighty blow, BX12b!
+  1366.2 death.attack.player(BX12b, 🌋 [Boss] Ignis)

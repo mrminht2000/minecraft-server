@@ -1,0 +1,79 @@
+   113.7 multiplayer.player.joined(🏜 [Outlaw] Zahir)
+   113.9 death.attack.player(Db019, ❄ [Outlaw] Bjorn)
+   114.8 chat.type.advancement.task(Db030, chat.square_brackets(advancements.story.obtain_armor.title()))
+   115.2 ✦ Welcome to Valoria, Db030.
+   115.3 Call @god anywhere for blessings, dawn, clear skies, or guidance.
+   115.3 Look at any NPC or tag @name to speak, trade, or take errands.
+   115.3 Hang a Bell at home to ward off outlaw spawns, or type !afk when away.
+   115.4 Unsure where to begin? Type !next. For all words of power, type !guide.
+   115.5 multiplayer.player.joined(Pip)
+   118.6 multiplayer.player.left(🌿 [Outlaw] Kiana)
+   118.6 multiplayer.player.left(Db010)
+   118.9 multiplayer.player.left(Db016)
+   118.9 multiplayer.player.left(🌋 [Boss] Ignis)
+   120.0 death.attack.player(Db021, ⚔ [Outlaw] Riven)
+   122.1 [🗡 Pip the Runaway Squire → @Db019] En garde! My master says I leap too far and breathe too hard. Prove him wrong with me! I practised on a fence post all morning. I won!
+   124.1 multiplayer.player.joined(Db031)
+   124.2 death.attack.player(🌊 [Outlaw] Thalassa, Db023)
+   124.3 multiplayer.player.left(🌊 [Outlaw] Thalassa)
+   124.3 multiplayer.player.joined(Db032)
+   124.4 chat.type.advancement.task(Db032, chat.square_brackets(advancements.story.enter_the_nether.title()))
+   125.5 [🗡 Pip the Runaway Squire → @Db030] Aha, a real opponent! I warn thee, I always shout before I strike. Wait, should I have told thee that? I practised on a fence post all morning. I won!
+   125.7 [🗡 Pip the Runaway Squire → @Db021] En garde! My master says I leap too far and breathe too hard. Prove him wrong with me! I practised on a fence post all morning. I won!
+   125.7 chat.type.advancement.task(Db031, chat.square_brackets(advancements.story.shiny_gear.title()))
+   126.0 chat.type.advancement.challenge(Db032, chat.square_brackets(advancements.nether.netherite_armor.title()))
+   126.3 multiplayer.player.joined(🌿 [Outlaw] Kiana)
+   126.5 multiplayer.player.joined(🌋 [Boss] Ignis)
+   126.9 chat.type.advancement.task(Db022, chat.square_brackets(advancements.story.deflect_arrow.title()))
+   127.7 multiplayer.player.joined(Db033)
+   128.9 multiplayer.player.left(Db023)
+   129.4 chat.type.advancement.task(Db033, chat.square_brackets(advancements.story.shiny_gear.title()))
+   129.9 multiplayer.player.joined(🌊 [Outlaw] Thalassa)
+   139.5 multiplayer.player.left(❄ [Outlaw] Bjorn)
+   139.5 multiplayer.player.left(Db019)
+   144.8 multiplayer.player.joined(Db034)
+   144.9 [🗡 Pip the Runaway Squire → @Db034] Halt! I am Sir... well, just Pip. But I shall be a knight, and thou shalt be my first foe! Watch my sword! I practised on a fence post all morning. I won!
+   145.7 multiplayer.player.left(⚔ [Outlaw] Riven)
+   145.8 multiplayer.player.left(Db021)
+   146.4 chat.type.advancement.task(Db034, chat.square_brackets(advancements.story.obtain_armor.title()))
+   146.9 multiplayer.player.joined(❄ [Outlaw] Bjorn)
+   147.6 death.attack.player(Db025, ♛ [Boss] Kaelen)
+   151.0 multiplayer.player.joined(Db035)
+   151.0 death.attack.player(🗡 [Rogue] Garrett, Db026)
+   151.1 multiplayer.player.left(🗡 [Rogue] Garrett)
+   152.7 chat.type.advancement.task(Db035, chat.square_brackets(advancements.story.obtain_armor.title()))
+   153.4 multiplayer.player.joined(⚔ [Outlaw] Riven)
+   154.0 multiplayer.player.joined(Db036)
+   154.1 multiplayer.player.left(Db020)
+   154.8 multiplayer.player.joined(Db037)
+   155.0 multiplayer.player.left(Db026)
+   155.6 chat.type.advancement.challenge(Db036, chat.square_brackets(advancements.nether.netherite_armor.title()))
+   156.3 multiplayer.player.joined(Morrigan)
+   156.5 chat.type.advancement.task(Db037, chat.square_brackets(advancements.story.shiny_gear.title()))
+   156.9 multiplayer.player.joined(🗡 [Rogue] Garrett)
+   157.1 death.attack.spear(Db029, 🏜 [Outlaw] Zahir)
+   158.5 death.attack.player(Db018, 🧪 [Outlaw] Sylas)
+   160.8 [🗡 Pip the Runaway Squire → @Db025] Aha, a real opponent! I warn thee, I always shout before I strike. Wait, should I have told thee that? I practised on a fence post all morning. I won!
+   160.8 [🗡 Pip the Runaway Squire → @Db029] En garde! My master says I leap too far and breathe too hard. Prove him wrong with me! I practised on a fence post all morning. I won!
+   160.9 [🗡 Pip the Runaway Squire → @Db018] Halt! I am Sir... well, just Pip. But I shall be a knight, and thou shalt be my first foe! Watch my sword! I practised on a fence post all morning. I won!
+   163.9 [Valoria] ⚔ Pip the Runaway Squire drew steel against Db030.
+   165.3 [bar] ✦ Pip raises the weapon high. Step aside!
+   169.2 death.attack.player(❄ [Outlaw] Bjorn, Db034)
+   169.3 multiplayer.player.left(❄ [Outlaw] Bjorn)
+   169.3 [bar] ✦ Pip raises the weapon high. Step aside!
+   171.0 multiplayer.player.joined(Db038)
+   171.1 chat.type.advancement.task(Db038, chat.square_brackets(advancements.story.enter_the_end.title()))
+   171.7 death.attack.arrow(Db022, 🏹 [Outlaw] Vexia)
+   172.4 multiplayer.player.left(Db034)
+   172.4 multiplayer.player.left(Db028)
+   172.5 multiplayer.player.joined(Db039)
+   172.6 chat.type.advancement.task(Db038, chat.square_brackets(advancements.story.shiny_gear.title()))
+   172.9 multiplayer.player.joined(👁 [Boss] Malrec)
+   173.3 multiplayer.player.left(Db025)
+   173.4 multiplayer.player.left(♛ [Boss] Kaelen)
+   173.4 [🗡 Pip the Runaway Squire → @Db022] Aha, a real opponent! I warn thee, I always shout before I strike. Wait, should I have told thee that? I practised on a fence post all morning. I won!
+   173.5 [bar] ✦ Pip raises the weapon high. Step aside!
+   174.0 death.attack.player(🔥 [Outlaw] Malakor, Db024)
+   174.1 multiplayer.player.left(🔥 [Outlaw] Malakor)
+   174.1 chat.type.advancement.task(Db039, chat.square_brackets(advancements.story.shiny_gear.title()))
+   174.4 multiplayer.player.joined(❄ [Outlaw] Bjorn)

@@ -1,0 +1,53 @@
+   862.3 chat.type.advancement.challenge(Db173, chat.square_brackets(advancements.nether.netherite_armor.title()))
+   862.7 multiplayer.player.joined(❄ [Outlaw] Bjorn)
+   862.8 ✦ Welcome to Valoria, Db173.
+   862.8 Call @god anywhere for blessings, dawn, clear skies, or guidance.
+   862.8 Look at any NPC or tag @name to speak, trade, or take errands.
+   862.8 Hang a Bell at home to ward off outlaw spawns, or type !afk when away.
+   862.8 Unsure where to begin? Type !next. For all words of power, type !guide.
+   863.7 multiplayer.player.joined(Db174)
+   865.3 chat.type.advancement.task(Db174, chat.square_brackets(advancements.story.obtain_armor.title()))
+   865.6 multiplayer.player.joined(🏜 [Outlaw] Zahir)
+   865.8 [❄ Bjorn the Frostborn → @Db173] Hah! A warm-blooded traveler dares the frozen north! Test your shield against Bjorn's frost-axe! Too much mead last night... speak softly.
+   867.2 death.attack.player(🧪 [Outlaw] Sylas, Db161)
+   867.2 multiplayer.player.left(🧪 [Outlaw] Sylas)
+   867.8 [Valoria] ⚔ Bjorn the Frostborn drew steel against Db173.
+   869.4 death.attack.player(Db168, 🔥 [Outlaw] Malakor)
+   870.4 multiplayer.player.left(Db161)
+   872.4 death.attack.player(Db159, 👁 [Boss] Malrec)
+   873.6 death.attack.player(🗡 [Rogue] Garrett, Db171)
+   873.6 multiplayer.player.left(🗡 [Rogue] Garrett)
+   873.7 [❄ Bjorn the Frostborn → @Db173] A worthy strike, Db173!
+   873.8 [✦ Bjorn → @Db173] The mountain buries its guests!
+   873.8 [bar] ✦ Bjorn calls an avalanche. Run from the ring!
+   875.5 death.attack.player(Db170, 🌊 [Outlaw] Thalassa)
+   876.7 multiplayer.player.left(Db171)
+   879.4 death.attack.player(Db160, ⚔ [Outlaw] Riven)
+   880.8 [✦ Bjorn → @Db173] The mountain buries its guests!
+   880.8 [bar] ✦ Bjorn calls an avalanche. Run from the ring!
+   881.3 death.attack.player(🕸 [Witch] Morrigan, Db162)
+   881.3 multiplayer.player.left(🕸 [Witch] Morrigan)
+   884.6 multiplayer.player.left(Db162)
+   885.6 death.attack.player(🔱 [Outlaw] Corvus, Db165)
+   885.6 multiplayer.player.left(🔱 [Outlaw] Corvus)
+   888.8 multiplayer.player.left(Db165)
+   895.1 multiplayer.player.left(Db168)
+   895.1 multiplayer.player.left(🔥 [Outlaw] Malakor)
+   897.0 death.attack.arrow(Db164, 🌿 [Outlaw] Kiana)
+   898.0 [❄ Bjorn the Frostborn → @Db173] Swallow gold while you still have time.
+   898.1 multiplayer.player.left(👁 [Boss] Malrec)
+   898.1 multiplayer.player.left(Db159)
+   898.3 [✦ Bjorn → @Db173] Ha! Dance under the thunder!
+   898.3 [bar] ✦ Bjorn calls lightning on you. Keep moving!
+   900.4 death.attack.player(Db174, 🏜 [Outlaw] Zahir)
+   901.1 multiplayer.player.left(🌊 [Outlaw] Thalassa)
+   901.2 multiplayer.player.left(Db170)
+   902.3 death.attack.player(Db167, ♛ [Boss] Kaelen)
+   905.1 multiplayer.player.left(⚔ [Outlaw] Riven)
+   905.1 multiplayer.player.left(Db160)
+   909.8 death.attack.player(❄ [Outlaw] Bjorn, Db173)
+   909.8 multiplayer.player.left(❄ [Outlaw] Bjorn)
+   909.9 [bar] Bjorn the Frostborn will remember how you fight.
+   909.9 [❄ Bjorn the Frostborn → @Db173] Hah... strong arm, traveler! Save a mug for Bjorn by the fire!
+   909.9 [Valoria] Bjorn the Frostborn falls. Orin Ironforge will pay for this deed.
+   909.9 [Valoria] Spoils from Bjorn the Frostborn: only battered scraps.

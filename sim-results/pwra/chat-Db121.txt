@@ -1,0 +1,64 @@
+   607.3 chat.type.advancement.task(Db121, chat.square_brackets(advancements.story.obtain_armor.title()))
+   607.5 multiplayer.player.joined(🧪 [Outlaw] Sylas)
+   607.7 ✦ Welcome to Valoria, Db121.
+   607.7 Call @god anywhere for blessings, dawn, clear skies, or guidance.
+   607.7 Look at any NPC or tag @name to speak, trade, or take errands.
+   607.7 Hang a Bell at home to ward off outlaw spawns, or type !afk when away.
+   607.7 Unsure where to begin? Type !next. For all words of power, type !guide.
+   610.3 multiplayer.player.left(⚔ [Outlaw] Riven)
+   610.4 multiplayer.player.left(Db109)
+   610.6 multiplayer.player.left(👁 [Boss] Malrec)
+   610.7 multiplayer.player.left(Db108)
+   612.4 [🧪 Sylas the Bog Alchemist → @Db121] Don't step in the bubbles — Sylas hates muddy boots! Dry land or flasks, traveler? My brew came out strong today. Very strong.
+   613.1 [Valoria] ⚔ Sylas the Bog Alchemist drew steel against Db121.
+   615.2 [bar] ✦ Sylas uncorks a bubbling vial!
+   615.6 multiplayer.player.joined(Db122)
+   616.0 multiplayer.player.joined(Db123)
+   616.0 chat.type.advancement.task(Db123, chat.square_brackets(advancements.story.enter_the_end.title()))
+   616.8 multiplayer.player.left(🏹 [Outlaw] Vexia)
+   616.8 multiplayer.player.left(Db098)
+   617.1 chat.type.advancement.task(Db122, chat.square_brackets(advancements.story.shiny_gear.title()))
+   617.1 multiplayer.player.left(♛ [Boss] Kaelen)
+   617.2 multiplayer.player.left(Db110)
+   617.4 multiplayer.player.joined(⚔ [Outlaw] Riven)
+   617.5 chat.type.advancement.challenge(Db123, chat.square_brackets(advancements.nether.netherite_armor.title()))
+   617.9 multiplayer.player.joined(👁 [Boss] Malrec)
+   619.1 [✦ Sylas → @Db121] Meet my little helpers!
+   619.1 [bar] ✦ Sylas calls the beasts. Strike now!
+   619.6 death.attack.player(🌋 [Boss] Ignis, Db111)
+   619.6 multiplayer.player.left(🌋 [Boss] Ignis)
+   620.0 [🧪 Sylas the Bog Alchemist → @Db121] My pulse fades... yet the hex burns!
+   622.1 multiplayer.player.joined(Db124)
+   622.4 multiplayer.player.joined(Db125)
+   622.7 multiplayer.player.left(Db111)
+   622.9 multiplayer.player.joined(Db126)
+   622.9 chat.type.advancement.task(Db126, chat.square_brackets(advancements.story.enter_the_nether.title()))
+   623.7 chat.type.advancement.task(Db124, chat.square_brackets(advancements.story.shiny_gear.title()))
+   623.8 chat.type.advancement.task(Db126, chat.square_brackets(advancements.nether.find_bastion.title()))
+   623.9 chat.type.advancement.task(Db125, chat.square_brackets(advancements.story.shiny_gear.title()))
+   624.0 multiplayer.player.joined(🏹 [Outlaw] Vexia)
+   624.1 multiplayer.player.joined(♛ [Boss] Kaelen)
+   624.5 chat.type.advancement.task(Db126, chat.square_brackets(advancements.story.shiny_gear.title()))
+   624.8 multiplayer.player.joined(🌋 [Boss] Ignis)
+   625.2 multiplayer.player.left(🏜 [Outlaw] Zahir)
+   625.2 multiplayer.player.left(Db114)
+   625.6 [bar] ✦ Sylas uncorks a bubbling vial!
+   626.7 death.attack.player(❄ [Outlaw] Bjorn, Db112)
+   626.8 multiplayer.player.left(❄ [Outlaw] Bjorn)
+   629.5 [✦ Sylas → @Db121] Smell that? Fresh from the bog.
+   629.5 [bar] ✦ Sylas spills a plague. Leave the green ground!
+   630.2 multiplayer.player.joined(Db127)
+   630.2 multiplayer.player.left(Db112)
+   630.4 multiplayer.player.joined(Db128)
+   631.7 chat.type.advancement.task(Db127, chat.square_brackets(advancements.story.obtain_armor.title()))
+   632.0 multiplayer.player.joined(❄ [Outlaw] Bjorn)
+   632.0 chat.type.advancement.task(Db128, chat.square_brackets(advancements.story.shiny_gear.title()))
+   632.3 multiplayer.player.joined(🏜 [Outlaw] Zahir)
+   633.4 death.attack.player(🧪 [Outlaw] Sylas, Db121)
+   633.5 multiplayer.player.left(🧪 [Outlaw] Sylas)
+   633.5 [bar] Sylas the Bog Alchemist will remember how you fight.
+   633.6 [🧪 Sylas the Bog Alchemist → @Db121] Drat, ruined the whole batch... the bog swallows me back...
+   633.6 [Valoria] Sylas the Bog Alchemist falls. Orin Ironforge will pay for this deed.
+   633.6 [Valoria] Spoils from Sylas the Bog Alchemist: shield (24% dur), 2x fermented spider eye, 3x slime ball.
+   633.9 death.attack.player(🗡 [Rogue] Garrett, Db113)
+   634.0 multiplayer.player.left(🗡 [Rogue] Garrett)

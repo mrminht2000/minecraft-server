@@ -1,0 +1,101 @@
+   810.5 death.attack.player(🔱 [Outlaw] Corvus, Db161)
+   810.5 multiplayer.player.left(🔱 [Outlaw] Corvus)
+   810.7 chat.type.advancement.task(Db171, chat.square_brackets(advancements.story.obtain_armor.title()))
+   811.0 multiplayer.player.joined(🏜 [Outlaw] Zahir)
+   811.2 ✦ Welcome to Valoria, Db171.
+   811.2 Call @god anywhere for blessings, dawn, clear skies, or guidance.
+   811.2 Look at any NPC or tag @name to speak, trade, or take errands.
+   811.2 Hang a Bell at home to ward off outlaw spawns, or type !afk when away.
+   811.2 Unsure where to begin? Type !next. For all words of power, type !guide.
+   813.5 multiplayer.player.left(Db161)
+   813.8 multiplayer.player.joined(Db172)
+   815.3 chat.type.advancement.task(Db172, chat.square_brackets(advancements.story.shiny_gear.title()))
+   815.7 multiplayer.player.joined(🔱 [Outlaw] Corvus)
+   816.3 [🏜 Zahir the Mirage Blade → @Db171] Out of the heat haze rides Zahir! Ride around him, or face my camel-mounted lance!
+   816.5 death.attack.player(🧪 [Outlaw] Sylas, Db160)
+   816.5 multiplayer.player.left(🧪 [Outlaw] Sylas)
+   816.8 [Valoria] ⚔ Zahir the Mirage Blade drew steel against Db171.
+   817.9 multiplayer.player.left(❄ [Outlaw] Bjorn)
+   817.9 multiplayer.player.left(Db158)
+   819.6 multiplayer.player.left(Db160)
+   819.8 multiplayer.player.joined(Db173)
+   821.4 chat.type.advancement.challenge(Db173, chat.square_brackets(advancements.nether.netherite_armor.title()))
+   821.7 multiplayer.player.joined(🧪 [Outlaw] Sylas)
+   822.1 multiplayer.player.left(🌿 [Outlaw] Kiana)
+   822.1 multiplayer.player.left(Db152)
+   822.6 [✦ Zahir → @Db171] The dunes ride with me!
+   822.6 [bar] ✦ Zahir whistles for a horse. Shield up!
+   823.1 multiplayer.player.joined(Db174)
+   824.2 [bar] ✦ Zahir charges! SHIELD UP!
+   824.7 chat.type.advancement.task(Db174, chat.square_brackets(advancements.story.obtain_armor.title()))
+   824.9 multiplayer.player.joined(❄ [Outlaw] Bjorn)
+   826.0 multiplayer.player.left(🌌 [Boss] Valkyr)
+   827.4 multiplayer.player.joined(Db175)
+   827.9 multiplayer.player.joined(Db176)
+   828.0 chat.type.advancement.task(Db176, chat.square_brackets(advancements.story.enter_the_end.title()))
+   828.0 multiplayer.player.left(Db156)
+   828.3 chat.type.advancement.task(Db157, chat.square_brackets(advancements.story.deflect_arrow.title()))
+   829.0 chat.type.advancement.task(Db175, chat.square_brackets(advancements.story.shiny_gear.title()))
+   829.0 death.attack.player(🌊 [Outlaw] Thalassa, Db166)
+   829.0 multiplayer.player.left(🌊 [Outlaw] Thalassa)
+   829.2 multiplayer.player.joined(🌿 [Outlaw] Kiana)
+   829.3 death.attack.mace_smash(Db165, 👁 [Boss] Malrec)
+   829.5 chat.type.advancement.task(Db176, chat.square_brackets(advancements.story.shiny_gear.title()))
+   829.7 multiplayer.player.joined(🌌 [Boss] Valkyr)
+   830.9 [bar] ✦ Zahir kindles a Fire Charge!
+   832.3 multiplayer.player.joined(Db177)
+   832.4 multiplayer.player.left(Db166)
+   833.9 chat.type.advancement.task(Db177, chat.square_brackets(advancements.story.shiny_gear.title()))
+   834.2 multiplayer.player.joined(🌊 [Outlaw] Thalassa)
+   835.3 [🏜 Zahir the Mirage Blade → @Db171] I yield no ground while I breathe!
+   835.8 death.attack.player(🗡 [Rogue] Garrett, Db170)
+   835.8 multiplayer.player.left(🗡 [Rogue] Garrett)
+   837.1 death.attack.player(Db174, ❄ [Outlaw] Bjorn)
+   837.9 death.attack.spear(Db171, 🏜 [Outlaw] Zahir)
+   838.0 [🏜 Zahir the Mirage Blade → @Db171] You hardly raised a shield, Db171. Lift it between your blows, and you will last longer.
+   838.3 text.graves.created_at(1834, 62, -14, Overworld, ∞)
+   838.3 [🏜 Zahir the Mirage Blade, Bane of Db171 → @Db171] Fall before me, Db171! I claim 'Bane of Db171' — return when thy blade is sharper!
+   838.3 [Valoria] Zahir the Mirage Blade grows stronger from your fall, yet still dreads water and rain.
+   838.3 [Valoria] Zahir the Mirage Blade holds the field for two minutes.
+Come back, alone or with friends: strike first, and the fight is on again.
+   839.0 multiplayer.player.joined(Db178)
+   839.1 multiplayer.player.left(Db170)
+   839.4 [✦ Morrigan → @Db162] Come, my pretty ones. Supper!
+   840.6 chat.type.advancement.challenge(Db178, chat.square_brackets(advancements.nether.netherite_armor.title()))
+   840.9 multiplayer.player.joined(🗡 [Rogue] Garrett)
+   843.7 death.attack.player(🕸 [Witch] Morrigan, Db162)
+   843.7 multiplayer.player.left(🕸 [Witch] Morrigan)
+   844.5 death.attack.player(⚔ [Outlaw] Riven, Db159)
+   844.5 multiplayer.player.left(⚔ [Outlaw] Riven)
+   846.0 death.attack.player(🏹 [Outlaw] Vexia, Db157)
+   846.0 multiplayer.player.left(🏹 [Outlaw] Vexia)
+   846.9 multiplayer.player.left(Db162)
+   847.1 multiplayer.player.joined(Db179)
+   847.8 multiplayer.player.joined(Db180)
+   847.9 multiplayer.player.left(Db159)
+   848.7 chat.type.advancement.task(Db179, chat.square_brackets(advancements.story.shiny_gear.title()))
+   849.0 multiplayer.player.joined(🕸 [Witch] Morrigan)
+   849.2 multiplayer.player.left(Db157)
+   849.4 chat.type.advancement.task(Db180, chat.square_brackets(advancements.story.obtain_armor.title()))
+   849.5 multiplayer.player.joined(Db181)
+   849.7 multiplayer.player.joined(⚔ [Outlaw] Riven)
+   850.7 death.attack.player(Db169, 🔥 [Outlaw] Malakor)
+   851.0 chat.type.advancement.challenge(Db181, chat.square_brackets(advancements.nether.netherite_armor.title()))
+   851.3 multiplayer.player.joined(🏹 [Outlaw] Vexia)
+   853.0 [🕸 Morrigan the Hexblade → @Db165] Care to wander alone past midnight? Morrigan's hexes love bold company! The brew went sour, and so did my head...
+   853.0 [🕸 Morrigan the Hexblade → @Db174] Silken snares and violet smoke — yield the road or face the Witch-Knight! The brew went sour, and so did my head...
+   853.0 [🕸 Morrigan the Hexblade → @Db171] Care to wander alone past midnight? Morrigan's hexes love bold company! The brew went sour, and so did my head...
+   853.0 [🕸 Morrigan the Hexblade → @Db179] Silken snares and violet smoke — yield the road or face the Witch-Knight! The brew went sour, and so did my head...
+   853.0 [🕸 Morrigan the Hexblade → @Db169] The night mist belongs to Morrigan, traveler! Step off this shadowed road — or taste my cobwebs and curses! The brew went sour, and so did my head...
+   854.9 multiplayer.player.left(👁 [Boss] Malrec)
+   854.9 multiplayer.player.left(Db165)
+   855.6 [Valoria] ⚔ Morrigan the Hexblade drew steel against Db179.
+   860.1 multiplayer.player.joined(Db182)
+   860.2 chat.type.advancement.task(Db182, chat.square_brackets(advancements.story.enter_the_end.title()))
+   860.9 [🕸 Morrigan the Hexblade → @Db179] No breather for you, Db179!
+   861.7 chat.type.advancement.challenge(Db182, chat.square_brackets(advancements.nether.netherite_armor.title()))
+   862.0 multiplayer.player.joined(👁 [Boss] Malrec)
+   862.8 multiplayer.player.left(❄ [Outlaw] Bjorn)
+   862.8 multiplayer.player.left(Db174)
+   863.3 death.attack.player(♛ [Boss] Kaelen, Db167)
+   863.3 multiplayer.player.left(♛ [Boss] Kaelen)

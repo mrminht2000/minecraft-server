@@ -1,0 +1,81 @@
+  1017.7 chat.type.advancement.task(BZ09b, chat.square_brackets(advancements.adventure.shoot_arrow.title()))
+  1019.0 chat.type.advancement.challenge(BX09a, chat.square_brackets(advancements.nether.netherite_armor.title()))
+  1019.0 chat.type.advancement.challenge(BX09b, chat.square_brackets(advancements.nether.netherite_armor.title()))
+  1019.3 ✦ Welcome to Valoria, BX09b.
+  1019.3 Call @god anywhere for blessings, dawn, clear skies, or guidance.
+  1019.3 Look at any NPC or tag @name to speak, trade, or take errands.
+  1019.3 Hang a Bell at home to ward off outlaw spawns, or type !afk when away.
+  1019.3 Unsure where to begin? Type !next. For all words of power, type !guide.
+  1020.6 [Valoria] BX09a calls a brawl! Say 'join' within 45 seconds.
+As many foes come as you are. The caller says 'go' to begin early, or 'cancel'.
+  1022.5 [Valoria] BX09b joins the brawl. 2 signed up so far.
+  1022.5 death.attack.onFire.player(BY09a, 🏜 [Outlaw] Zahir)
+  1022.6 multiplayer.player.left(BY09a)
+  1022.7 multiplayer.player.left(🏜 [Outlaw] Zahir)
+  1022.7 multiplayer.player.left(BY09b)
+  1022.7 multiplayer.player.left(🌋 [Boss] Ignis)
+  1024.7 multiplayer.player.joined(🌌 [Boss] Valkyr)
+  1025.7 multiplayer.player.joined(❄ [Outlaw] Bjorn)
+  1026.7 [Valoria] The brawl begins: 2 of you against 2!
+Against you: Valkyr and Bjorn.
+Each of you wins 8x Emerald, 1x Golden Apple.
+  1027.0 [🌌 Valkyr the Voidwalker → @BX09a] A mortal drifts among the pale islands... The Void claims all interlopers, traveler — test your wings against Valkyr!
+  1027.0 [🌌 Valkyr the Voidwalker → @BX09b] Another wanderer chases purple sky... show Valkyr whether thy courage outlasts the Void!
+  1027.0 [❄ Bjorn the Frostborn → @BX09a] Snow crunches under Rimehoof! Raise your steel and show a northern Jarl your worth!
+  1027.0 [❄ Bjorn the Frostborn → @BX09b] Only the bold cross these peaks — clash axes with Bjorn or turn back to the hearth!
+  1028.1 chat.type.advancement.task(BX09b, chat.square_brackets(advancements.adventure.shoot_arrow.title()))
+  1031.6 [✦ Valkyr → @BX09a] Now you will see what I can do!
+  1032.8 [✦ Bjorn → @BX09b] Sky-father, throw me a hammer!
+  1032.8 [bar] ✦ Bjorn calls lightning on you. Keep moving!
+  1035.2 [🌌 Valkyr the Voidwalker → @BX09a] A sharp tremor in the veil!
+  1036.4 [❄ Bjorn the Frostborn → @BX09b] Pressing forward! Guard up, BX09b!
+  1036.8 multiplayer.player.joined(BY10a)
+  1038.4 [✦ Valkyr → @BX09a] My blade reaches further than you think!
+  1038.5 multiplayer.player.joined(BY10b)
+  1040.0 chat.type.advancement.task(BY10a, chat.square_brackets(advancements.story.shiny_gear.title()))
+  1040.0 chat.type.advancement.task(BY10b, chat.square_brackets(advancements.story.shiny_gear.title()))
+  1044.8 [✦ Valkyr → @BX09a] Now you will see what I can do!
+  1045.8 multiplayer.player.joined(🌋 [Boss] Ignis)
+  1046.8 multiplayer.player.joined(🏹 [Outlaw] Vexia)
+  1050.3 [✦ Bjorn → @BX09b] Now you will see what I can do!
+  1050.3 [bar] ✦ Bjorn raises the sea. Run to the side!
+  1050.8 chat.type.advancement.task(BY10a, chat.square_brackets(advancements.adventure.shoot_arrow.title()))
+  1054.8 chat.type.advancement.task(BY10b, chat.square_brackets(advancements.story.deflect_arrow.title()))
+  1067.6 [✦ Bjorn → @BX09b] Sky-father, throw me a hammer!
+  1067.6 [bar] ✦ Bjorn calls lightning on you. Keep moving!
+  1068.8 [❄ Bjorn the Frostborn → @BX09b] Swallow gold while you still have time.
+  1080.8 death.attack.player(🌌 [Boss] Valkyr, BX09a)
+  1080.8 multiplayer.player.left(🌌 [Boss] Valkyr)
+  1080.8 [Valoria] Spoils from Valkyr the Voidwalker: only battered scraps.
+  1080.8 [bar] ⚔ Brawl: 1 of 2 foes down, 15 minutes left.
+  1083.5 [✦ Bjorn → @BX09b] Now you will see what I can do!
+  1083.5 [bar] ✦ Bjorn raises the sea. Run to the side!
+  1091.4 death.attack.player(BY10a, 🌋 [Boss] Ignis)
+  1094.4 [✦ Bjorn → @BX09b] Sky-father, throw me a hammer!
+  1094.4 [bar] ✦ Bjorn calls lightning on you. Keep moving!
+  1099.2 [❄ Bjorn the Frostborn → @BX09b] A worthy strike, BX09b!
+  1104.3 [✦ Bjorn → @BX09b] Ha! Dig yourself out of this!
+  1104.3 [bar] ✦ Bjorn calls an avalanche. Run from the ring!
+  1104.5 death.attack.player(BZ09a, 🏹 [Raider] Duskshot)
+  1104.6 multiplayer.player.left(🏹 [Raider] Duskshot)
+  1111.0 [✦ Bjorn → @BX09b] Hide behind that shield. Go on!
+  1111.0 [bar] ✦ Bjorn will throw the axe. Dodge, don't block!
+  1114.9 death.attack.player(BX09b, ❄ [Outlaw] Bjorn)
+  1115.0 [❄ Bjorn the Frostborn, Bane of BX09b → @BX09b] Fall before me, BX09b! I claim 'Bane of BX09b' — return when thy blade is sharper!
+  1115.3 text.graves.created_at(-947, 62, 29, Overworld, ∞)
+  1115.3 [Valoria] Bjorn the Frostborn grows stronger from your fall, yet still dreads falling blows.
+  1115.3 [Valoria] BX09b is down. Still standing: 1.
+  1117.8 death.attack.arrow(BY10b, 🏹 [Outlaw] Vexia)
+  1117.8 multiplayer.player.left(BY10b)
+  1117.9 multiplayer.player.left(🏹 [Outlaw] Vexia)
+  1117.9 multiplayer.player.left(🌋 [Boss] Ignis)
+  1117.9 multiplayer.player.left(BY10a)
+  1132.0 multiplayer.player.joined(BY11a)
+  1133.7 multiplayer.player.joined(BY11b)
+  1135.2 chat.type.advancement.challenge(BY11a, chat.square_brackets(advancements.nether.netherite_armor.title()))
+  1135.2 chat.type.advancement.challenge(BY11b, chat.square_brackets(advancements.nether.netherite_armor.title()))
+  1137.2 death.attack.player(❄ [Outlaw] Bjorn, BX09a)
+  1137.2 multiplayer.player.left(❄ [Outlaw] Bjorn)
+  1137.3 chat.type.advancement.task(BX09b, chat.square_brackets(advancements.story.obtain_armor.title()))
+  1137.3 [Valoria] Spoils from Bjorn the Frostborn: iron chestplate (53% dur; protection 3), 12x packed ice, 4x emerald.
+  1137.3 [Valoria] Your share of the brawl: 8x Emerald, 1x Golden Apple.

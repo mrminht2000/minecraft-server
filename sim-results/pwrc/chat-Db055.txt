@@ -1,0 +1,63 @@
+   265.9 chat.type.advancement.task(Db055, chat.square_brackets(advancements.story.obtain_armor.title()))
+   266.1 multiplayer.player.joined(🔱 [Outlaw] Corvus)
+   266.2 ✦ Welcome to Valoria, Db055.
+   266.2 Call @god anywhere for blessings, dawn, clear skies, or guidance.
+   266.2 Look at any NPC or tag @name to speak, trade, or take errands.
+   266.2 Hang a Bell at home to ward off outlaw spawns, or type !afk when away.
+   266.2 Unsure where to begin? Type !next. For all words of power, type !guide.
+   266.7 multiplayer.player.left(Db043)
+   266.8 death.attack.player(❄ [Outlaw] Bjorn, Db040)
+   266.8 multiplayer.player.left(❄ [Outlaw] Bjorn)
+   267.0 multiplayer.player.joined(Db056)
+   268.0 multiplayer.player.left(🏜 [Outlaw] Zahir)
+   268.0 multiplayer.player.left(Db037)
+   268.5 chat.type.advancement.challenge(Db056, chat.square_brackets(advancements.nether.netherite_armor.title()))
+   268.8 multiplayer.player.joined(⚔ [Outlaw] Riven)
+   270.1 multiplayer.player.left(Db040)
+   270.2 multiplayer.player.joined(Db057)
+   270.6 [🔱 Corvus the Stormreaver → @Db055] The tide claims this road, landlubber — turn back or taste my storm-forged Trident! There's a gale in my bones today!
+   271.0 death.attack.player(Db041, 🪓 [Outlaw] Brute)
+   271.1 multiplayer.player.left(🪓 [Outlaw] Brute)
+   271.6 [Valoria] ⚔ Corvus the Stormreaver drew steel against Db055.
+   271.8 multiplayer.player.left(Db041)
+   271.8 chat.type.advancement.task(Db057, chat.square_brackets(advancements.story.shiny_gear.title()))
+   271.9 multiplayer.player.left(🌌 [Boss] Valkyr)
+   272.0 multiplayer.player.left(Db036)
+   272.1 multiplayer.player.joined(Db058)
+   272.3 multiplayer.player.joined(❄ [Outlaw] Bjorn)
+   272.9 [bar] ✦ Corvus kindles a Fire Charge!
+   273.3 multiplayer.player.joined(Db059)
+   273.7 chat.type.advancement.challenge(Db058, chat.square_brackets(advancements.nether.netherite_armor.title()))
+   274.0 death.attack.player(Db052, 🔥 [Outlaw] Malakor)
+   274.0 multiplayer.player.joined(♛ [Boss] Kaelen)
+   274.9 chat.type.advancement.task(Db059, chat.square_brackets(advancements.story.obtain_armor.title()))
+   275.1 multiplayer.player.joined(🏜 [Outlaw] Zahir)
+   277.2 multiplayer.player.joined(Db060)
+   277.2 chat.type.advancement.task(Db060, chat.square_brackets(advancements.story.enter_the_end.title()))
+   277.4 [✦ Corvus → @Db055] Hear that? The storm is on my side!
+   277.4 [bar] ✦ Corvus calls down the storm!
+   278.2 death.attack.player(Db050, 🧪 [Outlaw] Sylas)
+   278.7 chat.type.advancement.challenge(Db060, chat.square_brackets(advancements.nether.netherite_armor.title()))
+   278.8 [🔱 Corvus the Stormreaver → @Db055] A worthy strike, Db055!
+   279.0 multiplayer.player.joined(🌌 [Boss] Valkyr)
+   279.9 death.attack.player(❄ [Outlaw] Bjorn, Db057)
+   279.9 multiplayer.player.left(❄ [Outlaw] Bjorn)
+   281.6 [✦ Corvus → @Db055] Here comes the tide!
+   281.6 [bar] ✦ Corvus will ride the rain at you. Sidestep!
+   283.1 multiplayer.player.left(⚗ [Outlaw] Doc)
+   283.2 multiplayer.player.joined(Db061)
+   283.3 multiplayer.player.left(Db057)
+   284.8 chat.type.advancement.task(Db061, chat.square_brackets(advancements.story.shiny_gear.title()))
+   285.2 multiplayer.player.joined(❄ [Outlaw] Bjorn)
+   285.4 [bar] ✦ Corvus kindles a Fire Charge!
+   289.4 [bar] ✦ Corvus kindles a Fire Charge!
+   290.8 death.attack.mace_smash(Db049, 👁 [Boss] Malrec)
+   292.3 death.attack.player(Db046, 🏹 [Outlaw] Vexia)
+   295.5 death.attack.player(🔱 [Outlaw] Corvus, Db055)
+   295.5 multiplayer.player.left(🔱 [Outlaw] Corvus)
+   295.6 [bar] Corvus the Stormreaver will remember how you fight.
+   295.6 [🔱 Corvus the Stormreaver → @Db055] Dragged back... beneath the dark waves...
+   295.6 [Valoria] Corvus the Stormreaver falls. Orin Ironforge will pay for this deed.
+   295.6 [Valoria] Spoils from Corvus the Stormreaver: iron helmet (48% dur), iron chestplate (39% dur), iron leggings (37% dur), iron boots (47% dur), 4x prismarine crystals.
+   296.8 death.attack.player(🌊 [Outlaw] Thalassa, Db051)
+   296.8 multiplayer.player.left(🌊 [Outlaw] Thalassa)

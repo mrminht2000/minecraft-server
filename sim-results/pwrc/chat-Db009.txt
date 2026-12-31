@@ -1,0 +1,47 @@
+    34.5 multiplayer.player.joined(Kaelen)
+    35.3 chat.type.advancement.task(Db008, chat.square_brackets(advancements.story.obtain_armor.title()))
+    35.4 multiplayer.player.joined(Db010)
+    36.2 multiplayer.player.joined(Db011)
+    36.4 chat.type.advancement.task(Db009, chat.square_brackets(advancements.story.obtain_armor.title()))
+    41.0 ✦ Welcome to Valoria, Db009.
+    41.0 chat.type.advancement.challenge(Db011, chat.square_brackets(advancements.nether.netherite_armor.title()))
+    41.1 Call @god anywhere for blessings, dawn, clear skies, or guidance.
+    41.8 Look at any NPC or tag @name to speak, trade, or take errands.
+    41.8 Hang a Bell at home to ward off outlaw spawns, or type !afk when away.
+    43.4 Unsure where to begin? Type !next. For all words of power, type !guide.
+    43.6 chat.type.advancement.challenge(Db010, chat.square_brackets(advancements.nether.netherite_armor.title()))
+    44.5 multiplayer.player.joined(Sylas)
+    48.7 multiplayer.player.joined(Db012)
+    49.4 multiplayer.player.joined(Corvus)
+    49.7 multiplayer.player.joined(Db013)
+    50.0 chat.type.advancement.task(Db012, chat.square_brackets(advancements.story.enter_the_nether.title()))
+    50.2 chat.type.advancement.task(Db013, chat.square_brackets(advancements.story.enter_the_nether.title()))
+    50.8 multiplayer.player.joined(Db014)
+    50.9 chat.type.advancement.task(Db014, chat.square_brackets(advancements.story.enter_the_end.title()))
+    51.5 chat.type.advancement.task(Db012, chat.square_brackets(advancements.story.obtain_armor.title()))
+    51.9 chat.type.advancement.task(Db013, chat.square_brackets(advancements.story.shiny_gear.title()))
+    52.1 multiplayer.player.joined(Zahir)
+    52.2 chat.type.advancement.task(Db013, chat.square_brackets(advancements.nether.find_bastion.title()))
+    52.3 multiplayer.player.joined(Kiana)
+    52.6 chat.type.advancement.task(Db014, chat.square_brackets(advancements.story.shiny_gear.title()))
+    52.8 multiplayer.player.joined(Riven)
+    53.5 multiplayer.player.joined(Db015)
+    53.6 chat.type.advancement.task(Db015, chat.square_brackets(advancements.story.enter_the_end.title()))
+    55.1 multiplayer.player.joined(Malakor)
+    55.3 multiplayer.player.joined(Ignis)
+    55.4 multiplayer.player.joined(Malrec)
+    55.5 chat.type.advancement.task(Db015, chat.square_brackets(advancements.story.shiny_gear.title()))
+    56.8 multiplayer.player.joined(Valkyr)
+    58.6 [⚔ Riven Nightstalker → @Db009] Who dares trespass on Riven Nightstalker's hunting ground? Draw your steel — I have no mercy for strays.
+    59.9 [Valoria] ⚔ Riven Nightstalker drew steel against Db009.
+    67.4 [⚔ Riven Nightstalker → @Db009] Enough warm-up! Feel the true edge of dusk!
+    71.4 [⚔ Riven Nightstalker → @Db009] I yield no ground while I breathe!
+    72.2 [✦ Riven → @Db009] My blade reaches further than you think!
+    72.2 [bar] ✦ Riven charges the blade. Dodge the arc!
+    80.0 death.attack.player(⚔ [Outlaw] Riven, Db009)
+    80.1 multiplayer.player.left(⚔ [Outlaw] Riven)
+    80.2 [bar] Riven Nightstalker will remember how you fight.
+    80.4 [⚔ Riven Nightstalker → @Db009] Tch... a sharper blade than I expected... Orin will pay well for my head...
+    80.5 [Valoria] Riven Nightstalker falls. Orin Ironforge will pay for this deed.
+    80.5 [Valoria] Spoils from Riven Nightstalker: only battered scraps.
+    80.8 death.attack.player(Db012, 🔥 [Outlaw] Malakor)

@@ -1,0 +1,45 @@
+   560.9 chat.type.advancement.task(BX06a, chat.square_brackets(advancements.story.shiny_gear.title()))
+   560.9 chat.type.advancement.challenge(BY05a, chat.square_brackets(advancements.nether.netherite_armor.title()))
+   560.9 chat.type.advancement.challenge(BY05b, chat.square_brackets(advancements.nether.netherite_armor.title()))
+   560.9 chat.type.advancement.task(BX06b, chat.square_brackets(advancements.story.shiny_gear.title()))
+   561.3 ✦ Welcome to Valoria, BX06b.
+   561.3 Call @god anywhere for blessings, dawn, clear skies, or guidance.
+   561.3 Look at any NPC or tag @name to speak, trade, or take errands.
+   561.3 Hang a Bell at home to ward off outlaw spawns, or type !afk when away.
+   561.3 Unsure where to begin? Type !next. For all words of power, type !guide.
+   562.5 [Valoria] BX06a calls a brawl! Say 'join' within 45 seconds.
+As many foes come as you are. The caller says 'go' to begin early, or 'cancel'.
+   564.5 [Valoria] BX06b joins the brawl. 2 signed up so far.
+   566.6 multiplayer.player.joined(🌌 [Boss] Valkyr)
+   567.7 multiplayer.player.joined(🏹 [Raider] Duskshot)
+   568.7 multiplayer.player.joined(🌋 [Boss] Ignis)
+   569.8 multiplayer.player.joined(❄ [Outlaw] Bjorn)
+   570.7 [Valoria] The brawl begins: 2 of you against 2!
+Against you: Ignis and Bjorn.
+Each of you wins 8x Emerald, 1x Golden Apple.
+   570.8 [🌋 Ignis the Cinder Lord → @BX06a] Bow before the furnace wind, mortal — or draw thy blade and prove thyself forged of truer iron!
+   570.8 [🌋 Ignis the Cinder Lord → @BX06b] Ash-walker... thou treadest upon the Throne of Embers. Face Ignis the Cinder Lord in trial by flame, or flee back to thy green world!
+   573.9 [❄ Bjorn the Frostborn → @BX06b] Snow crunches under Rimehoof! Raise your steel and show a northern Jarl your worth!
+   575.0 chat.type.advancement.task(BX06a, chat.square_brackets(advancements.adventure.shoot_arrow.title()))
+   575.7 [✦ Ignis → @BX06a] Now you will see what I can do!
+   577.6 [✦ Bjorn → @BX06b] The mountain buries its guests!
+   577.6 [bar] ✦ Bjorn calls an avalanche. Run from the ring!
+   578.9 [🌋 Ignis the Cinder Lord → @BX06a] Kneel beneath the champion's rhythm!
+   583.5 chat.type.advancement.task(BY05a, chat.square_brackets(advancements.story.deflect_arrow.title()))
+   583.8 [✦ Ignis → @BX06a] The sky itself will burn for me!
+   586.9 [❄ Bjorn the Frostborn → @BX06b] Pressing forward! Guard up, BX06b!
+   590.2 chat.type.advancement.task(BY05b, chat.square_brackets(advancements.adventure.shoot_arrow.title()))
+   594.3 [✦ Bjorn → @BX06b] Now you will see what I can do!
+   594.3 [bar] ✦ Bjorn raises the sea. Run to the side!
+   594.9 [❄ Bjorn the Frostborn → @BX06a] Hah! A warm-blooded traveler dares the frozen north! Test your shield against Bjorn's frost-axe!
+   601.0 [🌋 Ignis the Cinder Lord → @BX06a] Heal well, BX06a. I want a fair clash.
+   605.9 death.attack.mob(BZ05a, Oathbound Wraith)
+   608.2 [❄ Bjorn the Frostborn → @BX06b] A worthy strike, BX06b!
+   610.4 [✦ Bjorn → @BX06b] Sky-father, throw me a hammer!
+   610.4 [bar] ✦ Bjorn calls lightning on you. Keep moving!
+   612.1 death.attack.player(BX06b, ❄ [Outlaw] Bjorn)
+   612.2 [❄ Bjorn the Frostborn, Bane of BX06b → @BX06b] Fall before me, BX06b! I claim 'Bane of BX06b' — return when thy blade is sharper!
+   612.2 [Valoria] Bjorn the Frostborn grows stronger from your fall, yet still dreads open daylight.
+   612.2 [Valoria] BX06b is down. Still standing: 1.
+   612.5 text.graves.created_at(-880, 62, 10, Overworld, ∞)
+   613.7 death.attack.player(BX06a, 🌋 [Boss] Ignis)

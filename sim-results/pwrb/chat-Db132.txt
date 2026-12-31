@@ -1,0 +1,110 @@
+   605.8 death.attack.player(🌊 [Outlaw] Thalassa, Db126)
+   605.8 multiplayer.player.left(🌊 [Outlaw] Thalassa)
+   605.8 chat.type.advancement.task(Db132, chat.square_brackets(advancements.story.shiny_gear.title()))
+   606.0 multiplayer.player.joined(♛ [Boss] Kaelen)
+   606.1 ✦ Welcome to Valoria, Db132.
+   606.1 Call @god anywhere for blessings, dawn, clear skies, or guidance.
+   606.1 Look at any NPC or tag @name to speak, trade, or take errands.
+   606.1 Hang a Bell at home to ward off outlaw spawns, or type !afk when away.
+   606.1 Unsure where to begin? Type !next. For all words of power, type !guide.
+   606.5 death.attack.player(Db123, 🔥 [Outlaw] Malakor)
+   607.6 multiplayer.player.joined(Db133)
+   609.1 multiplayer.player.left(Db126)
+   609.1 chat.type.advancement.challenge(Db133, chat.square_brackets(advancements.nether.netherite_armor.title()))
+   609.2 multiplayer.player.left(🗡 [Rogue] Garrett)
+   609.3 multiplayer.player.left(Db121)
+   609.4 [♛ Sir Kaelen the Fallen → @Db132] My steed smells courage on thee. Raise thy shield and test an oathbreaker's blade!
+   609.5 multiplayer.player.joined(Db134)
+   609.5 multiplayer.player.joined(🕸 [Witch] Morrigan)
+   610.6 multiplayer.player.left(🏜 [Outlaw] Zahir)
+   610.6 multiplayer.player.left(Db113)
+   611.0 chat.type.advancement.task(Db134, chat.square_brackets(advancements.story.obtain_armor.title()))
+   611.1 [Valoria] ⚔ Sir Kaelen the Fallen drew steel against Db132.
+   611.3 multiplayer.player.joined(🌊 [Outlaw] Thalassa)
+   614.4 multiplayer.player.joined(Db135)
+   615.4 multiplayer.player.left(⚔ [Outlaw] Riven)
+   615.6 multiplayer.player.left(Db120)
+   615.8 multiplayer.player.joined(Db136)
+   615.9 chat.type.advancement.task(Db135, chat.square_brackets(advancements.story.obtain_armor.title()))
+   616.2 multiplayer.player.joined(🗡 [Rogue] Garrett)
+   617.1 [✦ Kaelen → @Db132] The oath I broke has teeth!
+   617.1 [bar] ✦ Kaelen wakes the fangs. Step off the line!
+   617.3 chat.type.advancement.task(Db136, chat.square_brackets(advancements.story.shiny_gear.title()))
+   617.7 multiplayer.player.joined(🏜 [Outlaw] Zahir)
+   618.4 [♛ Sir Kaelen the Fallen → @Db132] Heal well, Db132. I want a fair clash.
+   620.7 multiplayer.player.joined(Db137)
+   622.2 chat.type.advancement.task(Db137, chat.square_brackets(advancements.story.obtain_armor.title()))
+   622.4 multiplayer.player.joined(⚔ [Outlaw] Riven)
+   627.7 multiplayer.player.left(🌌 [Boss] Valkyr)
+   627.7 multiplayer.player.left(Db122)
+   630.8 [bar] ✦ Kaelen calls a wraith!
+   631.8 [♛ Sir Kaelen the Fallen → @Db132] Thou hast earned the full fury of my broken oath! Rise, Oathbound Wraith — test this warrior's mettle!
+   632.1 multiplayer.player.left(🔥 [Outlaw] Malakor)
+   632.1 multiplayer.player.left(Db123)
+   632.4 death.attack.player(🔱 [Outlaw] Corvus, Db124)
+   632.4 multiplayer.player.left(🔱 [Outlaw] Corvus)
+   632.9 multiplayer.player.joined(Db138)
+   632.9 chat.type.advancement.task(Db138, chat.square_brackets(advancements.story.enter_the_end.title()))
+   634.5 chat.type.advancement.challenge(Db138, chat.square_brackets(advancements.nether.netherite_armor.title()))
+   634.6 death.attack.player(❄ [Outlaw] Bjorn, Db129)
+   634.6 multiplayer.player.left(❄ [Outlaw] Bjorn)
+   634.7 multiplayer.player.joined(🌌 [Boss] Valkyr)
+   634.7 death.attack.player(🗡 [Rogue] Garrett, Db135)
+   634.7 multiplayer.player.left(🗡 [Rogue] Garrett)
+   634.9 death.attack.player(🧪 [Outlaw] Sylas, Db125)
+   634.9 multiplayer.player.left(🧪 [Outlaw] Sylas)
+   635.4 [✦ Kaelen → @Db132] Cut the wind, cut the foe!
+   635.4 [bar] ✦ Kaelen charges the blade. Dodge the arc!
+   635.7 multiplayer.player.left(Db124)
+   635.9 multiplayer.player.joined(Db139)
+   637.2 death.attack.player(🌊 [Outlaw] Thalassa, Db134)
+   637.2 multiplayer.player.left(🌊 [Outlaw] Thalassa)
+   637.4 multiplayer.player.joined(Db140)
+   637.4 chat.type.advancement.task(Db140, chat.square_brackets(advancements.story.enter_the_nether.title()))
+   637.4 chat.type.advancement.task(Db139, chat.square_brackets(advancements.story.shiny_gear.title()))
+   637.8 multiplayer.player.joined(🔱 [Outlaw] Corvus)
+   637.8 multiplayer.player.left(Db129)
+   638.0 multiplayer.player.joined(Db141)
+   638.1 multiplayer.player.joined(Db142)
+   638.2 multiplayer.player.left(Db135)
+   638.3 multiplayer.player.joined(Db143)
+   638.3 multiplayer.player.left(Db125)
+   638.3 chat.type.advancement.task(Db140, chat.square_brackets(advancements.nether.find_bastion.title()))
+   638.9 chat.type.advancement.challenge(Db140, chat.square_brackets(advancements.nether.netherite_armor.title()))
+   639.2 multiplayer.player.joined(🔥 [Outlaw] Malakor)
+   639.6 chat.type.advancement.task(Db141, chat.square_brackets(advancements.story.obtain_armor.title()))
+   639.6 chat.type.advancement.task(Db142, chat.square_brackets(advancements.story.obtain_armor.title()))
+   639.8 chat.type.advancement.task(Db143, chat.square_brackets(advancements.story.shiny_gear.title()))
+   639.9 multiplayer.player.joined(❄ [Outlaw] Bjorn)
+   639.9 multiplayer.player.joined(🗡 [Rogue] Garrett)
+   640.0 multiplayer.player.joined(🧪 [Outlaw] Sylas)
+   640.4 multiplayer.player.left(Db134)
+   640.6 multiplayer.player.joined(Db144)
+   641.4 [bar] ✦ Kaelen lowers their Spear to charge!
+   642.1 chat.type.advancement.challenge(Db144, chat.square_brackets(advancements.nether.netherite_armor.title()))
+   642.4 multiplayer.player.joined(🌊 [Outlaw] Thalassa)
+   644.2 [♛ Sir Kaelen the Fallen → @Db132] Too slow to parry, Db132!
+   645.4 [✦ Kaelen → @Db132] Cut the wind, cut the foe!
+   645.4 [bar] ✦ Kaelen charges the blade. Dodge the arc!
+   650.5 death.attack.player(Db137, ⚔ [Outlaw] Riven)
+   650.5 death.attack.mob(Db132, Oathbound Wraith)
+   650.8 text.graves.created_at(2604, 62, 18, Overworld, ∞)
+   650.8 [♛ Sir Kaelen the Fallen → @Db132] You hardly raised a shield, Db132. Lift it between your blows, and you will last longer.
+   650.8 [♛ Sir Kaelen the Fallen, Bane of Db132 → @Db132] Fall before me, Db132! I claim 'Bane of Db132' — return when thy blade is sharper!
+   650.8 [Valoria] Sir Kaelen the Fallen grows stronger from your fall, yet still dreads open daylight.
+   650.8 [Valoria] Sir Kaelen the Fallen holds the field for two minutes.
+Come back, alone or with friends: strike first, and the fight is on again.
+   652.0 [✦ Corvus → @Db139] Hear that? The storm is on my side!
+   652.0 [🔱 Corvus the Stormreaver → @Db137] Hear thunder on the wind? Corvus strikes before the squall hits! There's a gale in my bones today!
+   652.0 [🔱 Corvus the Stormreaver → @Db132] The tide claims this road, landlubber — turn back or taste my storm-forged Trident! There's a gale in my bones today!
+   657.2 death.attack.player(Db127, 🌿 [Outlaw] Kiana)
+   658.1 [🔱 Corvus the Stormreaver → @Db127] Hear thunder on the wind? Corvus strikes before the squall hits! There's a gale in my bones today!
+   660.4 [✦ Corvus → @Db139] Light them up!
+   661.7 death.attack.player(Db136, 🏜 [Outlaw] Zahir)
+   662.2 death.attack.player(Db141, ❄ [Outlaw] Bjorn)
+   664.1 [🔱 Corvus the Stormreaver → @Db136] Salt in the air and steel in hand — give the Stormreaver room! There's a gale in my bones today!
+   664.1 [🔱 Corvus the Stormreaver → @Db141] The tide claims this road, landlubber — turn back or taste my storm-forged Trident! There's a gale in my bones today!
+   671.1 [🔱 Corvus the Stormreaver → @Db139] Hold your ground and cross steel like a warrior!
+   673.7 death.attack.player(Db142, 🗡 [Rogue] Garrett)
+   675.1 [✦ Corvus → @Db139] Here comes the tide!
+   676.1 multiplayer.player.left(⚔ [Outlaw] Riven)

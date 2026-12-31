@@ -1,0 +1,76 @@
+   517.8 multiplayer.player.joined(BZ04b)
+   517.9 ✦ Welcome to Valoria, BZ04a.
+   517.9 Call @god anywhere for blessings, dawn, clear skies, or guidance.
+   517.9 Look at any NPC or tag @name to speak, trade, or take errands.
+   517.9 Hang a Bell at home to ward off outlaw spawns, or type !afk when away.
+   517.9 Unsure where to begin? Type !next. For all words of power, type !guide.
+   519.4 chat.type.advancement.task(BZ04a, chat.square_brackets(advancements.story.shiny_gear.title()))
+   519.4 chat.type.advancement.task(BZ04b, chat.square_brackets(advancements.story.shiny_gear.title()))
+   521.0 [Valoria] BZ04a calls a brawl! Say 'join' within 45 seconds.
+As many foes come as you are. The caller says 'go' to begin early, or 'cancel'.
+   523.0 [Valoria] BZ04b joins the brawl. 2 signed up so far.
+   523.6 multiplayer.player.joined(BX04a)
+   525.1 multiplayer.player.joined(👁 [Boss] Malrec)
+   525.4 multiplayer.player.joined(BX04b)
+   526.2 multiplayer.player.joined(🏹 [Outlaw] Vexia)
+   526.5 death.attack.arrow(BY04b, 🌿 [Outlaw] Kiana)
+   526.6 multiplayer.player.left(🌿 [Outlaw] Kiana)
+   526.6 multiplayer.player.left(🌌 [Boss] Valkyr)
+   526.7 multiplayer.player.left(BY04b)
+   526.7 multiplayer.player.left(BY04a)
+   527.0 chat.type.advancement.task(BX04a, chat.square_brackets(advancements.story.shiny_gear.title()))
+   527.0 chat.type.advancement.task(BX04b, chat.square_brackets(advancements.story.shiny_gear.title()))
+   527.1 [Valoria] The brawl begins: 2 of you against 2!
+Against you: Malrec and Vexia.
+Each of you wins 8x Emerald, 1x Golden Apple.
+   528.1 [👁 Lord Malrec of the Outer Isles → @BZ04a] Thy footsteps stir old echoes across the pale stone. Draw steel and face the Void Sovereign!
+   528.1 [👁 Lord Malrec of the Outer Isles → @BZ04b] Behold the quiet throne of the End — step forward, Ascendant, and let Malrec measure thy strength!
+   528.1 [🏹 Vexia Duskbow → @BZ04b] Oh, how polite of you to stand in the open. Care to dance with Vexia's arrows?
+   528.8 [bar] ✦ Malrec crouches for a Mace leap. Shield up!
+   530.0 chat.type.advancement.task(BZ04b, chat.square_brackets(advancements.story.deflect_arrow.title()))
+   531.1 [🏹 Vexia Duskbow → @BZ04a] Keep walking, darling — my string's already drawn and the wind favors my aim!
+   532.8 multiplayer.player.joined(🌌 [Boss] Valkyr)
+   532.8 [✦ Malrec → @BZ04a] A little something I brewed!
+   532.8 [bar] ✦ Malrec juggles foul flasks. Get out of there!
+   533.7 [✦ Vexia → @BZ04a] Pretty stars, aren't they? They fall.
+   533.7 [bar] ✦ Vexia shoots at the sky. Leave the ring!
+   534.1 multiplayer.player.joined(Morrigan)
+   536.5 [🏹 Vexia Duskbow → @BZ04a] Trying to out-range a ranger? Cute.
+   536.5 chat.type.advancement.task(BX04b, chat.square_brackets(advancements.story.deflect_arrow.title()))
+   537.1 [bar] ✦ Malrec gathers the dark: step away!
+   538.3 [bar] ✦ Vexia kneels to reload!
+   540.6 multiplayer.player.left(🌌 [Boss] Valkyr)
+   541.0 multiplayer.player.joined(BY05a)
+   542.7 multiplayer.player.joined(BY05b)
+   544.3 chat.type.advancement.challenge(BY05a, chat.square_brackets(advancements.nether.netherite_armor.title()))
+   544.3 chat.type.advancement.challenge(BY05b, chat.square_brackets(advancements.nether.netherite_armor.title()))
+   545.9 [👁 Lord Malrec of the Outer Isles → @BZ04b] Bend before the Sovereign's rhythm!
+   547.3 [bar] ✦ Vexia kneels to reload!
+   550.1 multiplayer.player.joined(🌋 [Boss] Ignis)
+   550.1 [✦ Malrec → @BZ04b] The void breeds. Behold!
+   551.4 multiplayer.player.joined(Duskshot)
+   551.4 [✦ Vexia → @BZ04a] Chase me, then!
+   551.4 [bar] ✦ Vexia shoots on the run. Cut the way off!
+   555.2 [bar] ✦ Malrec bends the ground beneath you: step away!
+   556.1 [✦ Vexia → @BZ04a] Hold still. Or don't. No matter.
+   556.1 [bar] ✦ Vexia never misses this shot. Shield up!
+   556.3 [👁 Lord Malrec of the Outer Isles → @BZ04a] Witness the Collapse of the Outer Isles! Gravity itself obeys Lord Malrec!
+   557.3 [bar] ✦ Vexia lets go. SHIELD UP!
+   558.9 [bar] ✦ Vexia kneels to reload!
+   559.2 [✦ Malrec → @BZ04a] The void breeds. Behold!
+   559.2 [bar] ✦ Malrec calls the beasts. Strike now!
+   562.7 chat.type.advancement.task(BY05b, chat.square_brackets(advancements.story.deflect_arrow.title()))
+   565.6 [🏹 Vexia Duskbow → @BZ04a] Right on the mark, BZ04a!
+   566.7 chat.type.advancement.task(BY05b, chat.square_brackets(advancements.adventure.shoot_arrow.title()))
+   568.2 [bar] ✦ Vexia kneels to reload!
+   572.2 [✦ Malrec → @BZ04a] The void has an edge. This is it!
+   572.2 [bar] ✦ Malrec gathers light. Step off the line!
+   574.1 death.attack.player(BZ04a, 👁 [Boss] Malrec)
+   574.4 text.graves.created_at(-1778, 62, 36, Overworld, ∞)
+   574.4 [👁 Lord Malrec of the Outer Isles, Bane of BZ04a → @BZ04a] Fall before me, BZ04a! I claim 'Bane of BZ04a' — return when thy blade is sharper!
+   574.4 [Valoria] Lord Malrec of the Outer Isles grows stronger from your fall, yet still dreads falling blows.
+   574.4 [Valoria] BZ04a is down. Still standing: 1.
+   581.5 death.attack.mace_smash(BZ04b, 👁 [Boss] Malrec)
+   581.5 [Valoria] BZ04b is down. Still standing: 0.
+   581.5 [Valoria] The brawl is lost. The challengers walk off, laughing.
+   581.6 multiplayer.player.left(👁 [Boss] Malrec)

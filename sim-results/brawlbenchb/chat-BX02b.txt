@@ -1,0 +1,72 @@
+   173.9 chat.type.advancement.task(BX02a, chat.square_brackets(advancements.story.shiny_gear.title()))
+   173.9 chat.type.advancement.task(BX02b, chat.square_brackets(advancements.story.shiny_gear.title()))
+   174.2 ✦ Welcome to Valoria, BX02b.
+   174.2 Call @god anywhere for blessings, dawn, clear skies, or guidance.
+   174.2 Look at any NPC or tag @name to speak, trade, or take errands.
+   174.2 Hang a Bell at home to ward off outlaw spawns, or type !afk when away.
+   174.2 Unsure where to begin? Type !next. For all words of power, type !guide.
+   175.4 [Valoria] BX02a calls a brawl! Say 'join' within 45 seconds.
+As many foes come as you are. The caller says 'go' to begin early, or 'cancel'.
+   177.4 [Valoria] BX02b joins the brawl. 2 signed up so far.
+   179.7 multiplayer.player.joined(Valkyr)
+   180.7 death.attack.player(♛ [Boss] Kaelen, BZ01b)
+   180.7 multiplayer.player.left(♛ [Boss] Kaelen)
+   180.9 multiplayer.player.joined(Duskshot)
+   181.8 [Valoria] The brawl begins: 2 of you against 2!
+Against you: Valkyr and Duskshot.
+Each of you wins 8x Emerald, 1x Golden Apple.
+   181.8 [🌌 Valkyr the Voidwalker → @BX02a] Starless silence breaks beneath thy boots. Draw blade before I blink behind thy shadow!
+   181.8 [🌌 Valkyr the Voidwalker → @BX02b] A mortal drifts among the pale islands... The Void claims all interlopers, traveler — test your wings against Valkyr!
+   181.8 [🏹 Duskshot Marksman → @BX02a] Quiver full, wind steady — challenger spotted!
+   181.8 [🏹 Duskshot Marksman → @BX02b] Eyes on the target! Keep moving or catch my arrows!
+   186.7 [✦ Valkyr → @BX02a] Now you will see what I can do!
+   187.7 death.attack.player(BY02a, 🌋 [Boss] Ignis)
+   187.8 [✦ Duskshot → @BX02a] Too slow! Over here!
+   188.4 [🏹 Duskshot Marksman → @BX02b] Stings! I won't let you close again.
+   192.6 [🌌 Valkyr the Voidwalker → @BX02a] The abyss claims its rhythm!
+   193.9 [bar] ✦ Duskshot kneels to reload!
+   203.6 death.attack.player(🧪 [Outlaw] Sylas, BZ01b)
+   203.6 multiplayer.player.left(🧪 [Outlaw] Sylas)
+   203.8 multiplayer.player.left(BZ01b)
+   203.9 multiplayer.player.left(BZ01a)
+   204.3 [bar] ✦ Duskshot kneels to reload!
+   205.9 [✦ Duskshot → @BX02b] Every arrow I have!
+   205.9 [bar] ✦ Duskshot darkens the sky. Get out or shield!
+   206.4 death.attack.arrow(BY02b, 🌿 [Outlaw] Kiana)
+   206.5 multiplayer.player.left(🌿 [Outlaw] Kiana)
+   206.5 multiplayer.player.left(🌋 [Boss] Ignis)
+   206.5 multiplayer.player.left(BY02b)
+   206.6 multiplayer.player.left(BY02a)
+   214.5 [🏹 Duskshot Marksman → @BX02b] Every draw finds its home!
+   215.5 [bar] ✦ Duskshot kneels to reload!
+   218.0 multiplayer.player.joined(BZ02a)
+   219.7 multiplayer.player.joined(BZ02b)
+   220.7 multiplayer.player.joined(BY03a)
+   221.2 chat.type.advancement.task(BZ02a, chat.square_brackets(advancements.story.shiny_gear.title()))
+   221.3 chat.type.advancement.task(BZ02b, chat.square_brackets(advancements.story.shiny_gear.title()))
+   222.7 multiplayer.player.joined(BY03b)
+   223.9 [✦ Duskshot → @BX02b] Target set. No wind.
+   223.9 [bar] ✦ Duskshot never misses this shot. Shield up!
+   224.2 chat.type.advancement.challenge(BY03a, chat.square_brackets(advancements.nether.netherite_armor.title()))
+   224.2 chat.type.advancement.challenge(BY03b, chat.square_brackets(advancements.nether.netherite_armor.title()))
+   225.1 [bar] ✦ Duskshot lets go. SHIELD UP!
+   226.9 multiplayer.player.joined(👁 [Boss] Malrec)
+   228.0 multiplayer.player.joined(🧪 [Outlaw] Sylas)
+   228.1 death.attack.player(BX02a, 🌌 [Boss] Valkyr)
+   228.3 [Valoria] BX02a is down. Still standing: 1.
+   229.0 [bar] ✦ Duskshot kneels to reload!
+   230.0 multiplayer.player.joined(🌋 [Boss] Ignis)
+   231.1 multiplayer.player.joined(Morrigan)
+   238.7 [✦ Duskshot → @BX02b] Every arrow I have!
+   238.7 [bar] ✦ Duskshot darkens the sky. Get out or shield!
+   241.8 [bar] ✦ Duskshot kneels to reload!
+   242.4 chat.type.advancement.task(BZ02a, chat.square_brackets(advancements.adventure.shoot_arrow.title()))
+   245.4 [✦ Duskshot → @BX02b] Every arrow I have!
+   245.4 [bar] ✦ Duskshot darkens the sky. Get out or shield!
+   246.3 death.attack.player(BX02b, 🏹 [Raider] Duskshot)
+   246.3 [🏹 Duskshot Marksman, Bane of BX02b → @BX02b] Fall before me, BX02b! I claim 'Bane of BX02b' — return when thy blade is sharper!
+   246.3 [Valoria] Duskshot Marksman grows stronger from your fall, yet still dreads arrows.
+   246.3 [Valoria] BX02b is down. Still standing: 0.
+   246.3 [Valoria] The brawl is lost. The challengers walk off, laughing.
+   246.3 multiplayer.player.left(🏹 [Raider] Duskshot)
+   246.4 multiplayer.player.left(🌌 [Boss] Valkyr)

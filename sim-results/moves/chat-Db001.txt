@@ -1,0 +1,119 @@
+     3.1 multiplayer.player.joined(Db002)
+     4.0 multiplayer.player.joined(Db003)
+     4.7 chat.type.advancement.challenge(Db001, chat.square_brackets(advancements.nether.netherite_armor.title()))
+     4.7 multiplayer.player.joined(Db004)
+     5.0 [Valoria] Valoria enters Era II: Age of Diamond & Brimstone. Stronger foes stir beyond the walls.
+     5.0 ✦ Welcome to Valoria, Db001.
+     5.1 Call @god anywhere for blessings, dawn, clear skies, or guidance.
+     5.1 chat.type.advancement.challenge(Db002, chat.square_brackets(advancements.nether.netherite_armor.title()))
+     5.1 Look at any NPC or tag @name to speak, trade, or take errands.
+     5.1 Hang a Bell at home to ward off outlaw spawns, or type !afk when away.
+     5.2 Unsure where to begin? Type !next. For all words of power, type !guide.
+     5.2 [Valoria] Valoria enters Era IV: Ascendant Endgame (Mythic Trials). Stronger foes stir beyond the walls.
+     5.4 multiplayer.player.joined(Db005)
+     5.6 multiplayer.player.joined(Bjorn)
+     5.7 multiplayer.player.joined(Kaelen)
+     5.7 chat.type.advancement.challenge(Db003, chat.square_brackets(advancements.nether.netherite_armor.title()))
+     6.3 chat.type.advancement.challenge(Db004, chat.square_brackets(advancements.nether.netherite_armor.title()))
+     6.5 multiplayer.player.joined(Db006)
+     7.2 multiplayer.player.joined(Db007)
+     7.3 multiplayer.player.joined(Vexia)
+     7.3 chat.type.advancement.challenge(Db005, chat.square_brackets(advancements.nether.netherite_armor.title()))
+     9.0 chat.type.advancement.challenge(Db007, chat.square_brackets(advancements.nether.netherite_armor.title()))
+     9.0 chat.type.advancement.challenge(Db006, chat.square_brackets(advancements.nether.netherite_armor.title()))
+    13.1 multiplayer.player.joined(Db008)
+    13.3 chat.type.advancement.task(Db008, chat.square_brackets(advancements.story.enter_the_end.title()))
+    13.6 [❄ Bjorn the Frostborn → @Db001] Only the bold cross these peaks — clash axes with Bjorn or turn back to the hearth! Hah! I wrestled a bear this morning and won!
+    13.7 multiplayer.player.joined(Db009)
+    13.8 chat.type.advancement.task(Db009, chat.square_brackets(advancements.story.enter_the_end.title()))
+    14.0 multiplayer.player.joined(Duskshot)
+    14.2 multiplayer.player.joined(Zahir)
+    15.3 chat.type.advancement.challenge(Db008, chat.square_brackets(advancements.nether.netherite_armor.title()))
+    15.3 chat.type.advancement.challenge(Db009, chat.square_brackets(advancements.nether.netherite_armor.title()))
+    15.7 multiplayer.player.joined(Db010)
+    15.9 chat.type.advancement.task(Db010, chat.square_brackets(advancements.story.enter_the_nether.title()))
+    16.8 multiplayer.player.joined(Valkyr)
+    17.1 multiplayer.player.joined(Db011)
+    17.1 multiplayer.player.joined(Malrec)
+    17.2 chat.type.advancement.task(Db011, chat.square_brackets(advancements.story.enter_the_nether.title()))
+    17.4 chat.type.advancement.challenge(Db010, chat.square_brackets(advancements.nether.netherite_armor.title()))
+    17.6 chat.type.advancement.task(Db010, chat.square_brackets(advancements.nether.find_bastion.title()))
+    18.0 multiplayer.player.joined(Ignis)
+    18.8 chat.type.advancement.challenge(Db011, chat.square_brackets(advancements.nether.netherite_armor.title()))
+    20.0 multiplayer.player.joined(Malakor)
+    23.2 [✦ Bjorn → @Db001] The mountain buries its guests!
+    23.2 [bar] ✦ Bjorn calls an avalanche. Run from the ring!
+    38.9 [✦ Bjorn → @Db001] Ha! Dance under the thunder!
+    38.9 [bar] ✦ Bjorn calls lightning on you. Keep moving!
+    51.6 [✦ Bjorn → @Db001] The mountain buries its guests!
+    51.6 [bar] ✦ Bjorn calls an avalanche. Run from the ring!
+    60.3 [Valoria] ⚔ Bjorn the Frostborn drew steel against Db001.
+    63.7 [✦ Bjorn → @Db001] Ha! Dance under the thunder!
+    63.7 [bar] ✦ Bjorn calls lightning on you. Keep moving!
+    65.3 multiplayer.player.left(🏹 [Raider] Duskshot)
+    65.8 multiplayer.player.left(🏹 [Outlaw] Vexia)
+    66.6 multiplayer.player.joined(Morrigan)
+    68.5 multiplayer.player.joined(Kiana)
+    69.4 multiplayer.player.joined(Db012)
+    69.9 multiplayer.player.joined(Db013)
+    70.0 multiplayer.player.left(Db004)
+    70.9 multiplayer.player.left(Db006)
+    71.1 chat.type.advancement.challenge(Db012, chat.square_brackets(advancements.nether.netherite_armor.title()))
+    71.5 chat.type.advancement.challenge(Db013, chat.square_brackets(advancements.nether.netherite_armor.title()))
+    71.6 multiplayer.player.joined(Vanguard)
+    72.0 multiplayer.player.joined(Sylas)
+    74.5 [✦ Bjorn → @Db001] The mountain buries its guests!
+    74.5 [bar] ✦ Bjorn calls an avalanche. Run from the ring!
+    78.5 multiplayer.player.left(🌌 [Boss] Valkyr)
+    81.3 multiplayer.player.left(🏜 [Outlaw] Zahir)
+    83.9 multiplayer.player.left(🌋 [Boss] Ignis)
+    86.8 [✦ Bjorn → @Db001] Ha! Dance under the thunder!
+    86.8 [bar] ✦ Bjorn calls lightning on you. Keep moving!
+    87.5 multiplayer.player.left(Db010)
+    87.6 multiplayer.player.joined(Db014)
+    87.7 chat.type.advancement.task(Db014, chat.square_brackets(advancements.story.enter_the_nether.title()))
+    88.2 multiplayer.player.left(🔥 [Outlaw] Malakor)
+    88.6 chat.type.advancement.task(Db014, chat.square_brackets(advancements.nether.find_bastion.title()))
+    89.2 chat.type.advancement.challenge(Db014, chat.square_brackets(advancements.nether.netherite_armor.title()))
+    89.4 multiplayer.player.joined(🌋 [Boss] Ignis)
+    92.0 multiplayer.player.joined(Db015)
+    92.0 chat.type.advancement.task(Db015, chat.square_brackets(advancements.story.enter_the_nether.title()))
+    92.1 multiplayer.player.left(Db011)
+    93.5 chat.type.advancement.challenge(Db015, chat.square_brackets(advancements.nether.netherite_armor.title()))
+    98.6 [✦ Bjorn → @Db001] The mountain buries its guests!
+    98.6 [bar] ✦ Bjorn calls an avalanche. Run from the ring!
+   101.1 [❄ Bjorn the Frostborn → @Db001] Pressing forward! Guard up, Db001!
+   103.8 multiplayer.player.left(♛ [Boss] Kaelen)
+   104.0 multiplayer.player.left(👁 [Boss] Malrec)
+   107.6 multiplayer.player.joined(Db016)
+   107.7 multiplayer.player.left(Db002)
+   107.9 multiplayer.player.joined(Db017)
+   107.9 chat.type.advancement.task(Db017, chat.square_brackets(advancements.story.enter_the_end.title()))
+   107.9 multiplayer.player.left(Db009)
+   108.7 multiplayer.player.left(🕸 [Witch] Morrigan)
+   109.1 chat.type.advancement.challenge(Db016, chat.square_brackets(advancements.nether.netherite_armor.title()))
+   109.4 chat.type.advancement.challenge(Db017, chat.square_brackets(advancements.nether.netherite_armor.title()))
+   109.5 multiplayer.player.joined(Acolyte)
+   109.7 multiplayer.player.joined(🌌 [Boss] Valkyr)
+   111.2 [✦ Bjorn → @Db001] Ha! Dance under the thunder!
+   111.2 [bar] ✦ Bjorn calls lightning on you. Keep moving!
+   112.4 multiplayer.player.joined(Db018)
+   112.5 multiplayer.player.left(Db003)
+   114.0 chat.type.advancement.challenge(Db018, chat.square_brackets(advancements.nether.netherite_armor.title()))
+   114.3 multiplayer.player.joined(Corvus)
+   115.6 multiplayer.player.left(🌿 [Outlaw] Kiana)
+   119.2 multiplayer.player.joined(Db019)
+   119.3 multiplayer.player.left(Db005)
+   119.9 multiplayer.player.left(🧪 [Outlaw] Sylas)
+   120.7 chat.type.advancement.challenge(Db019, chat.square_brackets(advancements.nether.netherite_armor.title()))
+   121.0 multiplayer.player.joined(Thalassa)
+   122.1 [✦ Bjorn → @Db001] Catch!
+   122.1 [bar] ✦ Bjorn will throw the axe. Dodge, don't block!
+   123.7 multiplayer.player.joined(Db020)
+   123.7 multiplayer.player.left(Db013)
+   125.2 chat.type.advancement.challenge(Db020, chat.square_brackets(advancements.nether.netherite_armor.title()))
+   125.5 multiplayer.player.joined(Talon)
+   126.7 multiplayer.player.left(🛡 [Raider] Vanguard)
+   128.3 multiplayer.player.left(❄ [Outlaw] Bjorn)
+   130.4 multiplayer.player.joined(Db021)
+   130.5 multiplayer.player.left(Db012)

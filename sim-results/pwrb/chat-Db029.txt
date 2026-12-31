@@ -1,0 +1,124 @@
+   111.5 multiplayer.player.left(🌌 [Boss] Valkyr)
+   111.7 multiplayer.player.joined(🌌 [Boss] Valkyr)
+   112.5 chat.type.advancement.task(Db029, chat.square_brackets(advancements.story.shiny_gear.title()))
+   113.0 ✦ Welcome to Valoria, Db029.
+   113.1 Call @god anywhere for blessings, dawn, clear skies, or guidance.
+   113.2 Look at any NPC or tag @name to speak, trade, or take errands.
+   113.2 multiplayer.player.joined(Db030)
+   113.3 Hang a Bell at home to ward off outlaw spawns, or type !afk when away.
+   113.4 Unsure where to begin? Type !next. For all words of power, type !guide.
+   113.7 multiplayer.player.joined(🏜 [Outlaw] Zahir)
+   113.9 death.attack.player(Db019, ❄ [Outlaw] Bjorn)
+   114.8 chat.type.advancement.task(Db030, chat.square_brackets(advancements.story.obtain_armor.title()))
+   115.5 multiplayer.player.joined(Pip)
+   118.6 multiplayer.player.left(🌿 [Outlaw] Kiana)
+   118.6 multiplayer.player.left(Db010)
+   118.9 multiplayer.player.left(Db016)
+   118.9 multiplayer.player.left(🌋 [Boss] Ignis)
+   119.0 [🏜 Zahir the Mirage Blade → @Db029] Golden dust heralds my stride! Step aside, or meet Sirocco's charge! The sun rides on my shoulder today!
+   120.0 death.attack.player(Db021, ⚔ [Outlaw] Riven)
+   120.4 [Valoria] ⚔ Zahir the Mirage Blade drew steel against Db029.
+   121.5 [bar] ✦ Zahir kindles a Fire Charge!
+   124.1 multiplayer.player.joined(Db031)
+   124.2 death.attack.player(🌊 [Outlaw] Thalassa, Db023)
+   124.3 multiplayer.player.left(🌊 [Outlaw] Thalassa)
+   124.3 multiplayer.player.joined(Db032)
+   124.4 chat.type.advancement.task(Db032, chat.square_brackets(advancements.story.enter_the_nether.title()))
+   125.7 chat.type.advancement.task(Db031, chat.square_brackets(advancements.story.shiny_gear.title()))
+   126.0 chat.type.advancement.challenge(Db032, chat.square_brackets(advancements.nether.netherite_armor.title()))
+   126.3 multiplayer.player.joined(🌿 [Outlaw] Kiana)
+   126.5 multiplayer.player.joined(🌋 [Boss] Ignis)
+   126.6 [✦ Zahir → @Db029] The dunes ride with me!
+   126.6 [bar] ✦ Zahir whistles for a horse. Shield up!
+   126.9 chat.type.advancement.task(Db022, chat.square_brackets(advancements.story.deflect_arrow.title()))
+   127.7 multiplayer.player.joined(Db033)
+   128.9 multiplayer.player.left(Db023)
+   129.4 chat.type.advancement.task(Db033, chat.square_brackets(advancements.story.shiny_gear.title()))
+   129.4 [bar] ✦ Zahir charges! SHIELD UP!
+   129.9 multiplayer.player.joined(🌊 [Outlaw] Thalassa)
+   131.2 [bar] ✦ Zahir kindles a Fire Charge!
+   138.7 [🏜 Zahir the Mirage Blade → @Db029] Pressing forward! Guard up, Db029!
+   139.5 multiplayer.player.left(❄ [Outlaw] Bjorn)
+   139.5 multiplayer.player.left(Db019)
+   140.6 [✦ Zahir → @Db029] Eat my dust, stranger!
+   140.6 [bar] ✦ Zahir whistles for a horse. Shield up!
+   144.0 [bar] ✦ Zahir charges! SHIELD UP!
+   144.8 multiplayer.player.joined(Db034)
+   145.7 multiplayer.player.left(⚔ [Outlaw] Riven)
+   145.8 multiplayer.player.left(Db021)
+   146.4 chat.type.advancement.task(Db034, chat.square_brackets(advancements.story.obtain_armor.title()))
+   146.9 multiplayer.player.joined(❄ [Outlaw] Bjorn)
+   147.6 death.attack.player(Db025, ♛ [Boss] Kaelen)
+   151.0 multiplayer.player.joined(Db035)
+   151.0 death.attack.player(🗡 [Rogue] Garrett, Db026)
+   151.1 multiplayer.player.left(🗡 [Rogue] Garrett)
+   152.7 chat.type.advancement.task(Db035, chat.square_brackets(advancements.story.obtain_armor.title()))
+   153.4 multiplayer.player.joined(⚔ [Outlaw] Riven)
+   153.5 [bar] ✦ Zahir kindles a Fire Charge!
+   154.0 multiplayer.player.joined(Db036)
+   154.1 multiplayer.player.left(Db020)
+   154.8 multiplayer.player.joined(Db037)
+   155.0 multiplayer.player.left(Db026)
+   155.6 chat.type.advancement.challenge(Db036, chat.square_brackets(advancements.nether.netherite_armor.title()))
+   156.3 multiplayer.player.joined(Morrigan)
+   156.5 chat.type.advancement.task(Db037, chat.square_brackets(advancements.story.shiny_gear.title()))
+   156.9 multiplayer.player.joined(🗡 [Rogue] Garrett)
+   157.1 death.attack.spear(Db029, 🏜 [Outlaw] Zahir)
+   157.5 text.graves.created_at(1036, 62, -3, Overworld, ∞)
+   157.5 [🏜 Zahir the Mirage Blade → @Db029] You hardly raised a shield, Db029. Lift it between your blows, and you will last longer.
+   157.5 [🏜 Zahir the Mirage Blade, Bane of Db029 → @Db029] Fall before me, Db029! I claim 'Bane of Db029' — return when thy blade is sharper!
+   157.5 [Valoria] Zahir the Mirage Blade grows stronger from your fall, yet still dreads falling blows.
+   157.5 [Valoria] Zahir the Mirage Blade holds the field for two minutes.
+Come back, alone or with friends: strike first, and the fight is on again.
+   158.5 death.attack.player(Db018, 🧪 [Outlaw] Sylas)
+   160.8 [🗡 Pip the Runaway Squire → @Db025] Aha, a real opponent! I warn thee, I always shout before I strike. Wait, should I have told thee that? I practised on a fence post all morning. I won!
+   160.8 [🗡 Pip the Runaway Squire → @Db029] En garde! My master says I leap too far and breathe too hard. Prove him wrong with me! I practised on a fence post all morning. I won!
+   160.9 [🗡 Pip the Runaway Squire → @Db018] Halt! I am Sir... well, just Pip. But I shall be a knight, and thou shalt be my first foe! Watch my sword! I practised on a fence post all morning. I won!
+   163.9 [Valoria] ⚔ Pip the Runaway Squire drew steel against Db030.
+   169.2 death.attack.player(❄ [Outlaw] Bjorn, Db034)
+   169.3 multiplayer.player.left(❄ [Outlaw] Bjorn)
+   171.0 multiplayer.player.joined(Db038)
+   171.1 chat.type.advancement.task(Db038, chat.square_brackets(advancements.story.enter_the_end.title()))
+   171.7 death.attack.arrow(Db022, 🏹 [Outlaw] Vexia)
+   172.4 multiplayer.player.left(Db034)
+   172.4 multiplayer.player.left(Db028)
+   172.5 multiplayer.player.joined(Db039)
+   172.6 chat.type.advancement.task(Db038, chat.square_brackets(advancements.story.shiny_gear.title()))
+   172.9 multiplayer.player.joined(👁 [Boss] Malrec)
+   173.3 multiplayer.player.left(Db025)
+   173.4 multiplayer.player.left(♛ [Boss] Kaelen)
+   173.4 [🗡 Pip the Runaway Squire → @Db022] Aha, a real opponent! I warn thee, I always shout before I strike. Wait, should I have told thee that? I practised on a fence post all morning. I won!
+   174.0 death.attack.player(🔥 [Outlaw] Malakor, Db024)
+   174.1 multiplayer.player.left(🔥 [Outlaw] Malakor)
+   174.1 chat.type.advancement.task(Db039, chat.square_brackets(advancements.story.shiny_gear.title()))
+   174.4 multiplayer.player.joined(❄ [Outlaw] Bjorn)
+   175.1 multiplayer.player.left(Db030)
+   175.3 multiplayer.player.joined(Db040)
+   176.2 death.attack.player(Db027, 🌌 [Boss] Valkyr)
+   176.6 [🗡 Pip the Runaway Squire → @Db040] En garde! My master says I leap too far and breathe too hard. Prove him wrong with me! I practised on a fence post all morning. I won!
+   176.8 chat.type.advancement.challenge(Db040, chat.square_brackets(advancements.nether.netherite_armor.title()))
+   177.1 multiplayer.player.joined(🔱 [Outlaw] Corvus)
+   177.4 multiplayer.player.joined(Db041)
+   177.4 chat.type.advancement.task(Db041, chat.square_brackets(advancements.story.enter_the_nether.title()))
+   177.6 multiplayer.player.left(Db024)
+   177.9 [bar] ✦ Pip raises the weapon high. Step aside!
+   178.3 chat.type.advancement.task(Db041, chat.square_brackets(advancements.nether.find_bastion.title()))
+   178.6 death.attack.player(Db035, ⚔ [Outlaw] Riven)
+   178.7 multiplayer.player.joined(Db042)
+   179.0 chat.type.advancement.challenge(Db041, chat.square_brackets(advancements.nether.netherite_armor.title()))
+   179.3 multiplayer.player.left(🌋 [Boss] Ignis)
+   179.5 multiplayer.player.joined(🔥 [Outlaw] Malakor)
+   179.7 [🗡 Pip the Runaway Squire → @Db027] Halt! I am Sir... well, just Pip. But I shall be a knight, and thou shalt be my first foe! Watch my sword! I practised on a fence post all morning. I won!
+   179.7 [🗡 Pip the Runaway Squire → @Db035] En garde! My master says I leap too far and breathe too hard. Prove him wrong with me! I practised on a fence post all morning. I won!
+   180.2 chat.type.advancement.challenge(Db042, chat.square_brackets(advancements.nether.netherite_armor.title()))
+   180.7 multiplayer.player.joined(♛ [Boss] Kaelen)
+   181.3 multiplayer.player.joined(Db043)
+   181.4 chat.type.advancement.task(Db043, chat.square_brackets(advancements.story.enter_the_nether.title()))
+   181.4 multiplayer.player.left(Db032)
+   181.8 [bar] ✦ Pip raises the weapon high. Step aside!
+   182.3 [Valoria] ⚔ Corvus the Stormreaver drew steel against Db040.
+   182.7 [🔱 Corvus the Stormreaver → @Db018] Salt in the air and steel in hand — give the Stormreaver room! Salt in every joint... curse this damp.
+   182.7 [🔱 Corvus the Stormreaver → @Db022] Hear thunder on the wind? Corvus strikes before the squall hits! Salt in every joint... curse this damp.
+   182.7 [🔱 Corvus the Stormreaver → @Db040] The tide claims this road, landlubber — turn back or taste my storm-forged Trident! Salt in every joint... curse this damp.
+   182.7 [🔱 Corvus the Stormreaver → @Db027] Salt in the air and steel in hand — give the Stormreaver room! Salt in every joint... curse this damp.
+   182.7 [🔱 Corvus the Stormreaver → @Db035] The tide claims this road, landlubber — turn back or taste my storm-forged Trident! Salt in every joint... curse this damp.

@@ -1,0 +1,128 @@
+    27.2 multiplayer.player.joined(BY01b)
+    28.2 multiplayer.player.joined(BX01b)
+    28.8 chat.type.advancement.challenge(BZ01a, chat.square_brackets(advancements.nether.netherite_armor.title()))
+    28.9 chat.type.advancement.challenge(BY01a, chat.square_brackets(advancements.nether.netherite_armor.title()))
+    29.0 chat.type.advancement.challenge(BZ01b, chat.square_brackets(advancements.nether.netherite_armor.title()))
+    29.0 chat.type.advancement.challenge(BY01b, chat.square_brackets(advancements.nether.netherite_armor.title()))
+    29.1 ✦ Welcome to Valoria, BZ01b.
+    29.1 Call @god anywhere for blessings, dawn, clear skies, or guidance.
+    29.1 Look at any NPC or tag @name to speak, trade, or take errands.
+    29.1 Hang a Bell at home to ward off outlaw spawns, or type !afk when away.
+    29.1 Unsure where to begin? Type !next. For all words of power, type !guide.
+    29.8 chat.type.advancement.challenge(BX01a, chat.square_brackets(advancements.nether.netherite_armor.title()))
+    29.8 chat.type.advancement.challenge(BX01b, chat.square_brackets(advancements.nether.netherite_armor.title()))
+    30.7 [Valoria] BZ01a calls a brawl! Say 'join' within 45 seconds.
+As many foes come as you are. The caller says 'go' to begin early, or 'cancel'.
+    32.8 [Valoria] BZ01b joins the brawl. 2 signed up so far.
+    35.2 multiplayer.player.joined(Kaelen)
+    36.8 multiplayer.player.joined(Sylas)
+    37.9 [Valoria] The brawl begins: 2 of you against 2!
+Against you: Kaelen and Sylas.
+Each of you wins 8x Emerald, 1x Golden Apple.
+    38.2 multiplayer.player.joined(Ignis)
+    39.6 multiplayer.player.joined(Zahir)
+    39.9 [♛ Sir Kaelen the Fallen → @BZ01a] Halt, mortal warrior! I am Sir Kaelen, bound to a shattered oath. Draw thy blade for an honorable duel — or yield the road!
+    39.9 [♛ Sir Kaelen the Fallen → @BZ01b] Stay thy step, traveler. Sir Kaelen grants thee the honor of steel — fight well, or turn aside in peace.
+    39.9 [🧪 Sylas the Bog Alchemist → @BZ01a] Hehehe... fresh test subject wading into my mire! Wade back out or sample my finest venom!
+    39.9 [🧪 Sylas the Bog Alchemist → @BZ01b] Don't step in the bubbles — Sylas hates muddy boots! Dry land or flasks, traveler?
+    41.0 multiplayer.player.joined(Malrec)
+    42.2 multiplayer.player.joined(Bjorn)
+    43.5 chat.type.advancement.task(BZ01b, chat.square_brackets(advancements.adventure.shoot_arrow.title()))
+    43.7 chat.type.advancement.task(BY01b, chat.square_brackets(advancements.adventure.shoot_arrow.title()))
+    44.3 [✦ Kaelen → @BZ01a] To me, old friend! One more charge!
+    47.2 [🧪 Sylas the Bog Alchemist → @BZ01a] Distance only gives my hexes time to bloom.
+    59.6 [♛ Sir Kaelen the Fallen → @BZ01a] Too slow to parry, BZ01a!
+    63.3 [✦ Kaelen → @BZ01a] My lance remembers glory!
+    71.9 [🧪 Sylas the Bog Alchemist → @BZ01a] That cracked my focus! Good blow.
+    79.0 [✦ Kaelen → @BZ01a] Light of my broken oath, cut one last time!
+    98.4 [♛ Sir Kaelen the Fallen → @BZ01a] Thou hast earned the full fury of my broken oath! Rise, Oathbound Wraith — test this warrior's mettle!
+    98.4 [♛ Sir Kaelen the Fallen → @BZ01a] A strike worthy of the old order, BZ01a!
+   102.7 [✦ Sylas → @BZ01a] Smell that? Fresh from the bog.
+   103.6 [✦ Kaelen → @BZ01a] Cut the wind, cut the foe!
+   105.9 death.attack.player(BY01a, 🌋 [Boss] Ignis)
+   107.6 [✦ Sylas → @BZ01a] Meet my little helpers!
+   108.2 death.attack.player(❄ [Outlaw] Bjorn, BX01a)
+   108.3 multiplayer.player.left(❄ [Outlaw] Bjorn)
+   110.3 [🧪 Sylas the Bog Alchemist → @BZ01a] Run in circles; the brew reaches far.
+   111.2 chat.type.advancement.task(BX01b, chat.square_brackets(advancements.adventure.shoot_arrow.title()))
+   111.7 chat.type.advancement.task(BZ01b, chat.square_brackets(advancements.adventure.kill_a_mob.title()))
+   113.6 [✦ Kaelen → @BZ01a] To me, old friend! One more charge!
+   116.6 [✦ Sylas → @BZ01a] Now you will see what I can do!
+   120.4 [✦ Kaelen → @BZ01a] Light of my broken oath, cut one last time!
+   121.0 death.attack.mace_smash(BX01b, 👁 [Boss] Malrec)
+   122.4 [♛ Sir Kaelen the Fallen → @BZ01a] Though my oath bleeds, Kaelen yields to no shadow!
+   123.4 death.attack.player(BZ01a, ♛ [Boss] Kaelen)
+   123.4 [♛ Sir Kaelen the Fallen, Bane of BZ01a → @BZ01a] Fall before me, BZ01a! I claim 'Bane of BZ01a' — return when thy blade is sharper!
+   123.4 [Valoria] BZ01a is down. Still standing: 1.
+   129.8 [✦ Sylas → @BZ01b] Drink up!
+   129.8 [bar] ✦ Sylas juggles foul flasks. Get out of there!
+   130.4 death.attack.player(BY01b, 🌋 [Boss] Ignis)
+   130.5 multiplayer.player.left(🏜 [Outlaw] Zahir)
+   130.5 multiplayer.player.left(🌋 [Boss] Ignis)
+   130.5 multiplayer.player.left(BY01a)
+   130.5 multiplayer.player.left(BY01b)
+   136.6 [🧪 Sylas the Bog Alchemist → @BZ01b] My pulse fades... yet the hex burns!
+   137.5 [bar] ✦ Sylas uncorks a bubbling vial!
+   141.4 [✦ Sylas → @BZ01b] Meet my little helpers!
+   141.4 [bar] ✦ Sylas calls the beasts. Strike now!
+   144.2 [✦ Kaelen → @BZ01b] Cut the wind, cut the foe!
+   144.2 [bar] ✦ Kaelen charges the blade. Dodge the arc!
+   144.7 multiplayer.player.joined(BY02a)
+   145.7 [bar] ✦ Sylas uncorks a bubbling vial!
+   146.4 multiplayer.player.joined(BY02b)
+   148.0 chat.type.advancement.task(BY02a, chat.square_brackets(advancements.story.shiny_gear.title()))
+   148.0 chat.type.advancement.task(BY02b, chat.square_brackets(advancements.story.shiny_gear.title()))
+   148.3 [bar] ✦ Kaelen lowers their Spear to charge!
+   150.1 [bar] ✦ Sylas uncorks a bubbling vial!
+   153.8 multiplayer.player.joined(🌋 [Boss] Ignis)
+   154.9 multiplayer.player.joined(Kiana)
+   155.1 [✦ Kaelen → @BZ01b] Straight through the heart!
+   155.1 [bar] ✦ Kaelen aims the spear. Sidestep!
+   155.7 [bar] ✦ Sylas uncorks a bubbling vial!
+   156.2 death.attack.player(BX01a, 👁 [Boss] Malrec)
+   156.3 multiplayer.player.left(👁 [Boss] Malrec)
+   156.4 multiplayer.player.left(BX01a)
+   156.5 multiplayer.player.left(BX01b)
+   157.5 chat.type.advancement.task(BY02a, chat.square_brackets(advancements.adventure.shoot_arrow.title()))
+   159.8 [✦ Sylas → @BZ01b] Do step in it. I need results.
+   159.8 [bar] ✦ Sylas spills a plague. Leave the green ground!
+   163.8 [bar] ✦ Sylas uncorks a bubbling vial!
+   165.0 [✦ Kaelen → @BZ01b] My lance remembers glory!
+   165.0 [bar] ✦ Kaelen whistles for a horse. Shield up!
+   167.3 [bar] ✦ Kaelen charges! SHIELD UP!
+   170.6 multiplayer.player.joined(BX02a)
+   171.4 [bar] ✦ Kaelen lowers their Spear to charge!
+   172.3 multiplayer.player.joined(BX02b)
+   172.5 [✦ Sylas → @BZ01b] Meet my little helpers!
+   172.5 [bar] ✦ Sylas calls the beasts. Strike now!
+   173.9 chat.type.advancement.task(BX02a, chat.square_brackets(advancements.story.shiny_gear.title()))
+   173.9 chat.type.advancement.task(BX02b, chat.square_brackets(advancements.story.shiny_gear.title()))
+   177.3 [✦ Sylas → @BZ01b] A little something I brewed!
+   177.3 [bar] ✦ Sylas juggles foul flasks. Get out of there!
+   178.8 [✦ Kaelen → @BZ01b] The oath I broke has teeth!
+   178.8 [bar] ✦ Kaelen wakes the fangs. Step off the line!
+   179.7 multiplayer.player.joined(Valkyr)
+   180.7 death.attack.player(♛ [Boss] Kaelen, BZ01b)
+   180.7 multiplayer.player.left(♛ [Boss] Kaelen)
+   180.9 multiplayer.player.joined(Duskshot)
+   180.9 [bar] Sir Kaelen the Fallen will remember how you fight.
+   180.9 [♛ Sir Kaelen the Fallen → @BZ01b] Well struck, champion... Valoria still breeds knights of true mettle...
+   180.9 [bar] ⚔ Brawl: 1 of 2 foes down, 13 minutes left.
+   180.9 [Valoria] Sir Kaelen the Fallen falls. Orin Ironforge will pay for this deed.
+   180.9 [Valoria] Spoils from Sir Kaelen the Fallen: diamond sword (27% dur; sharpness 2, looting 1), 1x golden apple, 3x emerald.
+   180.9 [🧪 Sylas the Bog Alchemist → @BZ01b] A soul falls, and my hex grows bitter!
+   181.2 [✦ Sylas → @BZ01b] Now you will see what I can do!
+   181.2 [bar] ✦ Sylas pulls a star down. Leave the ring!
+   187.7 death.attack.player(BY02a, 🌋 [Boss] Ignis)
+   188.0 [✦ Sylas → @BZ01b] Meet my little helpers!
+   188.0 [bar] ✦ Sylas calls the beasts. Strike now!
+   194.8 [✦ Sylas → @BZ01b] A little something I brewed!
+   194.8 [bar] ✦ Sylas juggles foul flasks. Get out of there!
+   200.8 [🧪 Sylas the Bog Alchemist → @BZ01b] One last vial before the dark takes me.
+   203.6 death.attack.player(🧪 [Outlaw] Sylas, BZ01b)
+   203.6 multiplayer.player.left(🧪 [Outlaw] Sylas)
+   203.8 [bar] Sylas the Bog Alchemist will remember how you fight.
+   203.8 [🧪 Sylas the Bog Alchemist → @BZ01b] My vials... shattered... you will rue disturbing the mire...
+   203.8 [Valoria] Your share of the brawl: 8x Emerald, 1x Golden Apple.
+   203.8 [Valoria] ✦ BZ01a and 1 more won a brawl against 2 foes!
+   203.8 [Valoria] Spoils from Sylas the Bog Alchemist: 3x emerald.

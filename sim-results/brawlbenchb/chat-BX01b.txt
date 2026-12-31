@@ -1,0 +1,83 @@
+    28.8 chat.type.advancement.challenge(BZ01a, chat.square_brackets(advancements.nether.netherite_armor.title()))
+    28.9 chat.type.advancement.challenge(BY01a, chat.square_brackets(advancements.nether.netherite_armor.title()))
+    29.0 chat.type.advancement.challenge(BZ01b, chat.square_brackets(advancements.nether.netherite_armor.title()))
+    29.0 chat.type.advancement.challenge(BY01b, chat.square_brackets(advancements.nether.netherite_armor.title()))
+    29.8 chat.type.advancement.challenge(BX01a, chat.square_brackets(advancements.nether.netherite_armor.title()))
+    29.8 chat.type.advancement.challenge(BX01b, chat.square_brackets(advancements.nether.netherite_armor.title()))
+    30.1 ✦ Welcome to Valoria, BX01b.
+    30.1 Call @god anywhere for blessings, dawn, clear skies, or guidance.
+    30.1 Look at any NPC or tag @name to speak, trade, or take errands.
+    30.1 Hang a Bell at home to ward off outlaw spawns, or type !afk when away.
+    30.1 Unsure where to begin? Type !next. For all words of power, type !guide.
+    31.6 [Valoria] BX01a calls a brawl! Say 'join' within 45 seconds.
+As many foes come as you are. The caller says 'go' to begin early, or 'cancel'.
+    33.5 [Valoria] BX01b joins the brawl. 2 signed up so far.
+    35.2 multiplayer.player.joined(Kaelen)
+    36.8 multiplayer.player.joined(Sylas)
+    38.2 multiplayer.player.joined(Ignis)
+    39.6 multiplayer.player.joined(Zahir)
+    41.0 multiplayer.player.joined(Malrec)
+    42.2 multiplayer.player.joined(Bjorn)
+    43.0 [👁 Lord Malrec of the Outer Isles → @BX01a] Behold the quiet throne of the End — step forward, Ascendant, and let Malrec measure thy strength!
+    43.0 [👁 Lord Malrec of the Outer Isles → @BX01b] Dragon-slayer! Thou hast shattered the Beast, yet the Outer Isles kneel to Lord Malrec alone. Prove thy Netherite worthy!
+    43.3 [Valoria] The brawl begins: 2 of you against 2!
+Against you: Malrec and Bjorn.
+Each of you wins 8x Emerald, 1x Golden Apple.
+    43.5 chat.type.advancement.task(BZ01b, chat.square_brackets(advancements.adventure.shoot_arrow.title()))
+    43.7 chat.type.advancement.task(BY01b, chat.square_brackets(advancements.adventure.shoot_arrow.title()))
+    46.1 [❄ Bjorn the Frostborn → @BX01a] Snow crunches under Rimehoof! Raise your steel and show a northern Jarl your worth!
+    46.1 [❄ Bjorn the Frostborn → @BX01b] Hah! A warm-blooded traveler dares the frozen north! Test your shield against Bjorn's frost-axe!
+    47.5 [❄ Bjorn the Frostborn → @BX01b] By iron, that blow rang true!
+    48.4 [✦ Malrec → @BX01b] A little something I brewed!
+    48.4 [bar] ✦ Malrec juggles foul flasks. Get out of there!
+    49.4 [✦ Bjorn → @BX01b] The mountain buries its guests!
+    49.4 [bar] ✦ Bjorn calls an avalanche. Run from the ring!
+    56.6 [✦ Bjorn → @BX01b] The mountain buries its guests!
+    56.6 [bar] ✦ Bjorn calls an avalanche. Run from the ring!
+    60.5 [✦ Malrec → @BX01a] The void breeds. Behold!
+    63.8 [👁 Lord Malrec of the Outer Isles → @BX01a] No flight keeps a mortal beyond my reach.
+    70.7 [✦ Bjorn → @BX01a] Ha! Dance under the thunder!
+    76.0 [✦ Malrec → @BX01b] Even the sky serves me!
+    76.0 [bar] ✦ Malrec leaps for the sky. Shield up or run!
+    77.2 [❄ Bjorn the Frostborn → @BX01a] Mend your breath. I await your blade.
+    78.8 [✦ Bjorn → @BX01a] Hide behind that shield. Go on!
+    87.3 [bar] ✦ Malrec crouches for a Mace leap. Shield up!
+    90.6 [👁 Lord Malrec of the Outer Isles → @BX01b] Shatter beneath my relentless tide!
+    94.2 [bar] ✦ Malrec gathers the dark: step away!
+    98.7 [✦ Malrec → @BX01b] The islands fell this way too.
+    98.7 [bar] ✦ Malrec opens a rift. Run from its heart!
+   103.0 [bar] ✦ Malrec crouches for a Mace leap. Shield up!
+   105.9 death.attack.player(BY01a, 🌋 [Boss] Ignis)
+   108.2 death.attack.player(❄ [Outlaw] Bjorn, BX01a)
+   108.3 multiplayer.player.left(❄ [Outlaw] Bjorn)
+   108.4 [Valoria] Spoils from Bjorn the Frostborn: shield (52% dur), 1x wayfinder armor trim smithing template, 14x packed ice, 3x emerald.
+   108.5 [bar] ⚔ Brawl: 1 of 2 foes down, 14 minutes left.
+   109.6 [bar] ✦ Malrec gathers the dark: step away!
+   111.2 chat.type.advancement.task(BX01b, chat.square_brackets(advancements.adventure.shoot_arrow.title()))
+   111.7 chat.type.advancement.task(BZ01b, chat.square_brackets(advancements.adventure.kill_a_mob.title()))
+   113.6 [bar] ✦ Malrec crouches for a Mace leap. Shield up!
+   113.6 [👁 Lord Malrec of the Outer Isles → @BX01b] Impressive... you truly wounded a Sovereign.
+   118.3 [✦ Malrec → @BX01b] Even the sky serves me!
+   118.3 [bar] ✦ Malrec leaps for the sky. Shield up or run!
+   121.0 death.attack.mace_smash(BX01b, 👁 [Boss] Malrec)
+   121.4 text.graves.created_at(-780, 62, 60, Overworld, ∞)
+   121.4 [👁 Lord Malrec of the Outer Isles → @BX01b] You hardly raised a shield, BX01b. Lift it between your blows, and you will last longer.
+   121.4 [👁 Lord Malrec of the Outer Isles, Bane of BX01b → @BX01b] Fall before me, BX01b! I claim 'Bane of BX01b' — return when thy blade is sharper!
+   121.4 [Valoria] Lord Malrec of the Outer Isles grows stronger from your fall, yet still dreads open daylight.
+   121.4 [Valoria] BX01b is down. Still standing: 1.
+   123.4 death.attack.player(BZ01a, ♛ [Boss] Kaelen)
+   130.4 death.attack.player(BY01b, 🌋 [Boss] Ignis)
+   130.5 multiplayer.player.left(🏜 [Outlaw] Zahir)
+   130.5 multiplayer.player.left(🌋 [Boss] Ignis)
+   130.5 multiplayer.player.left(BY01a)
+   130.5 multiplayer.player.left(BY01b)
+   144.7 multiplayer.player.joined(BY02a)
+   146.4 multiplayer.player.joined(BY02b)
+   148.0 chat.type.advancement.task(BY02a, chat.square_brackets(advancements.story.shiny_gear.title()))
+   148.0 chat.type.advancement.task(BY02b, chat.square_brackets(advancements.story.shiny_gear.title()))
+   153.8 multiplayer.player.joined(🌋 [Boss] Ignis)
+   154.9 multiplayer.player.joined(Kiana)
+   156.2 death.attack.player(BX01a, 👁 [Boss] Malrec)
+   156.3 [Valoria] BX01a is down. Still standing: 0.
+   156.3 [Valoria] The brawl is lost. The challengers walk off, laughing.
+   156.3 multiplayer.player.left(👁 [Boss] Malrec)

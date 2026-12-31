@@ -1,0 +1,33 @@
+   271.1 death.attack.player(Db041, 🪓 [Outlaw] Brute)
+   271.1 multiplayer.player.left(🪓 [Outlaw] Brute)
+   271.8 multiplayer.player.left(Db041)
+   271.8 chat.type.advancement.task(Db057, chat.square_brackets(advancements.story.shiny_gear.title()))
+   271.9 multiplayer.player.left(🌌 [Boss] Valkyr)
+   272.0 multiplayer.player.left(Db036)
+   272.1 multiplayer.player.joined(Db058)
+   272.2 ✦ Welcome to Valoria, Db057.
+   272.2 Call @god anywhere for blessings, dawn, clear skies, or guidance.
+   272.2 Look at any NPC or tag @name to speak, trade, or take errands.
+   272.2 Hang a Bell at home to ward off outlaw spawns, or type !afk when away.
+   272.2 Unsure where to begin? Type !next. For all words of power, type !guide.
+   272.3 multiplayer.player.joined(❄ [Outlaw] Bjorn)
+   273.3 multiplayer.player.joined(Db059)
+   273.7 chat.type.advancement.challenge(Db058, chat.square_brackets(advancements.nether.netherite_armor.title()))
+   274.0 death.attack.player(Db052, 🔥 [Outlaw] Malakor)
+   274.0 multiplayer.player.joined(♛ [Boss] Kaelen)
+   274.9 chat.type.advancement.task(Db059, chat.square_brackets(advancements.story.obtain_armor.title()))
+   275.1 multiplayer.player.joined(🏜 [Outlaw] Zahir)
+   276.9 [❄ Bjorn the Frostborn → @Db057] Only the bold cross these peaks — clash axes with Bjorn or turn back to the hearth!
+   277.2 multiplayer.player.joined(Db060)
+   277.2 [Valoria] ⚔ Bjorn the Frostborn drew steel against Db057.
+   277.2 chat.type.advancement.task(Db060, chat.square_brackets(advancements.story.enter_the_end.title()))
+   278.2 death.attack.player(Db050, 🧪 [Outlaw] Sylas)
+   278.7 chat.type.advancement.challenge(Db060, chat.square_brackets(advancements.nether.netherite_armor.title()))
+   279.0 multiplayer.player.joined(🌌 [Boss] Valkyr)
+   279.9 death.attack.player(❄ [Outlaw] Bjorn, Db057)
+   279.9 multiplayer.player.left(❄ [Outlaw] Bjorn)
+   280.0 [bar] Bjorn the Frostborn will remember how you fight.
+   280.1 [❄ Bjorn the Frostborn → @Db057] Hah... strong arm, traveler! Save a mug for Bjorn by the fire!
+   280.1 [Valoria] Bjorn the Frostborn was sent for a far weaker fighter than you turned out to be.
+Less spoils, and less honour.
+   280.1 [Valoria] Spoils from Bjorn the Frostborn: only battered scraps.

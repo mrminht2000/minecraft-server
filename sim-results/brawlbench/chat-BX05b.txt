@@ -1,0 +1,132 @@
+   631.7 chat.type.advancement.challenge(BX05a, chat.square_brackets(advancements.nether.netherite_armor.title()))
+   631.7 chat.type.advancement.challenge(BX05b, chat.square_brackets(advancements.nether.netherite_armor.title()))
+   632.1 ✦ Welcome to Valoria, BX05b.
+   632.1 Call @god anywhere for blessings, dawn, clear skies, or guidance.
+   632.1 Look at any NPC or tag @name to speak, trade, or take errands.
+   632.1 Hang a Bell at home to ward off outlaw spawns, or type !afk when away.
+   632.1 Unsure where to begin? Type !next. For all words of power, type !guide.
+   633.3 [Valoria] BX05a calls a brawl! Say 'join' within 45 seconds.
+As many foes come as you are. The caller says 'go' to begin early, or 'cancel'.
+   635.2 [Valoria] BX05b joins the brawl. 2 signed up so far.
+   637.5 multiplayer.player.joined(♛ [Boss] Kaelen)
+   638.6 multiplayer.player.joined(🕸 [Witch] Morrigan)
+   639.4 [♛ Sir Kaelen the Fallen → @BX05a] Halt, mortal warrior! I am Sir Kaelen, bound to a shattered oath. Draw thy blade for an honorable duel — or yield the road!
+   639.4 [♛ Sir Kaelen the Fallen → @BX05b] My steed smells courage on thee. Raise thy shield and test an oathbreaker's blade!
+   639.5 [Valoria] The brawl begins: 2 of you against 2!
+Against you: Kaelen and Morrigan.
+Each of you wins 8x Emerald, 1x Golden Apple.
+   642.4 [🕸 Morrigan the Hexblade → @BX05a] The night mist belongs to Morrigan, traveler! Step off this shadowed road — or taste my cobwebs and curses!
+   642.4 [🕸 Morrigan the Hexblade → @BX05b] Silken snares and violet smoke — yield the road or face the Witch-Knight!
+   646.3 [✦ Kaelen → @BX05a] To me, old friend! One more charge!
+   647.4 [🕸 Morrigan the Hexblade → @BX05a] Fleeing the craft, BX05a? How quaint.
+   648.7 chat.type.advancement.task(BX05b, chat.square_brackets(advancements.adventure.shoot_arrow.title()))
+   652.1 [✦ Morrigan → @BX05b] Come, my pretty ones. Supper!
+   652.1 [bar] ✦ Morrigan calls the beasts. Strike now!
+   658.4 [bar] ✦ Morrigan uncorks a bubbling vial!
+   659.2 death.attack.player(🏹 [Raider] Duskshot, BY05a)
+   659.3 multiplayer.player.left(🏹 [Raider] Duskshot)
+   659.4 multiplayer.player.left(BY05a)
+   659.4 multiplayer.player.left(BY05b)
+   661.6 [✦ Kaelen → @BX05a] Kneel before the blade I betrayed!
+   661.8 chat.type.advancement.task(BZ05b, chat.square_brackets(advancements.adventure.shoot_arrow.title()))
+   662.3 [bar] ✦ Morrigan uncorks a bubbling vial!
+   666.1 [♛ Sir Kaelen the Fallen → @BX05a] Too slow to parry, BX05a!
+   666.2 [bar] ✦ Morrigan uncorks a bubbling vial!
+   670.1 [✦ Morrigan → @BX05b] Drink up!
+   670.1 [bar] ✦ Morrigan juggles foul flasks. Get out of there!
+   672.5 death.attack.player(🧪 [Outlaw] Sylas, BZ05a)
+   672.5 multiplayer.player.left(🧪 [Outlaw] Sylas)
+   673.6 multiplayer.player.joined(BY06a)
+   674.0 [bar] ✦ Morrigan uncorks a bubbling vial!
+   675.4 multiplayer.player.joined(BY06b)
+   676.9 chat.type.advancement.task(BY06a, chat.square_brackets(advancements.story.shiny_gear.title()))
+   676.9 chat.type.advancement.task(BY06b, chat.square_brackets(advancements.story.shiny_gear.title()))
+   677.9 [bar] ✦ Morrigan uncorks a bubbling vial!
+   681.8 [bar] ✦ Morrigan uncorks a bubbling vial!
+   682.7 multiplayer.player.joined(🌋 [Boss] Ignis)
+   683.8 multiplayer.player.joined(🌿 [Outlaw] Kiana)
+   685.7 [bar] ✦ Morrigan uncorks a bubbling vial!
+   687.8 chat.type.advancement.task(BY06a, chat.square_brackets(advancements.adventure.shoot_arrow.title()))
+   689.6 [✦ Morrigan → @BX05b] The roots are hungry, little one.
+   689.6 [bar] ✦ Morrigan wakes the fangs. Step off the line!
+   693.4 [bar] ✦ Morrigan uncorks a bubbling vial!
+   697.3 [bar] ✦ Morrigan uncorks a bubbling vial!
+   701.2 [bar] ✦ Morrigan uncorks a bubbling vial!
+   705.1 [bar] ✦ Morrigan uncorks a bubbling vial!
+   709.0 [✦ Morrigan → @BX05b] The wood sends its children.
+   709.0 [bar] ✦ Morrigan calls the beasts. Strike now!
+   713.3 [bar] ✦ Morrigan uncorks a bubbling vial!
+   717.2 [bar] ✦ Morrigan uncorks a bubbling vial!
+   718.9 [🕸 Morrigan the Hexblade → @BX05b] Distance only gives my hexes time to bloom.
+   721.1 [bar] ✦ Morrigan uncorks a bubbling vial!
+   722.2 death.attack.player(BY06b, 🌋 [Boss] Ignis)
+   725.0 [bar] ✦ Morrigan uncorks a bubbling vial!
+   728.9 [bar] ✦ Morrigan uncorks a bubbling vial!
+   732.8 [✦ Morrigan → @BX05b] The roots are hungry, little one.
+   732.8 [bar] ✦ Morrigan wakes the fangs. Step off the line!
+   733.2 death.attack.mob(BX05a, Oathbound Wraith)
+   733.2 [Valoria] BX05a is down. Still standing: 1.
+   736.6 [bar] ✦ Morrigan uncorks a bubbling vial!
+   740.5 [bar] ✦ Morrigan uncorks a bubbling vial!
+   744.4 [bar] ✦ Morrigan uncorks a bubbling vial!
+   748.3 [✦ Morrigan → @BX05b] Now you will see what I can do!
+   748.3 [bar] ✦ Morrigan never misses this shot. Shield up!
+   749.5 [bar] ✦ Morrigan lets go. SHIELD UP!
+   751.6 [✦ Kaelen → @BX05b] My blade reaches further than you think!
+   751.6 [bar] ✦ Kaelen charges the blade. Dodge the arc!
+   753.1 [♛ Sir Kaelen the Fallen → @BX05b] So you dare stand before me again.
+   753.1 [bar] ✦ Morrigan uncorks a bubbling vial!
+   754.3 death.attack.player(BY06a, 🌋 [Boss] Ignis)
+   754.5 multiplayer.player.left(🌋 [Boss] Ignis)
+   754.5 multiplayer.player.left(🌿 [Outlaw] Kiana)
+   754.5 multiplayer.player.left(BY06a)
+   754.5 multiplayer.player.left(BY06b)
+   759.4 [bar] ✦ Kaelen lowers their Spear to charge!
+   763.4 [✦ Kaelen → @BX05b] Rise and bite, old promises!
+   763.4 [bar] ✦ Kaelen wakes the fangs. Step off the line!
+   764.7 [✦ Morrigan → @BX05b] A little something I brewed!
+   764.7 [bar] ✦ Morrigan juggles foul flasks. Get out of there!
+   768.3 [bar] ✦ Kaelen lowers their Spear to charge!
+   768.9 multiplayer.player.joined(BY07a)
+   769.4 [✦ Morrigan → @BX05b] A little something I brewed!
+   769.4 [bar] ✦ Morrigan juggles foul flasks. Get out of there!
+   770.6 multiplayer.player.joined(BY07b)
+   772.1 chat.type.advancement.challenge(BY07a, chat.square_brackets(advancements.nether.netherite_armor.title()))
+   772.1 chat.type.advancement.challenge(BY07b, chat.square_brackets(advancements.nether.netherite_armor.title()))
+   774.9 [✦ Kaelen → @BX05b] My blade reaches further than you think!
+   774.9 [bar] ✦ Kaelen charges the blade. Dodge the arc!
+   777.8 multiplayer.player.joined(👁 [Boss] Malrec)
+   778.9 multiplayer.player.joined(🧪 [Outlaw] Sylas)
+   779.8 [🕸 Morrigan the Hexblade → @BX05b] Fleeing the craft, BX05b? How quaint.
+   781.2 [bar] ✦ Kaelen lowers their Spear to charge!
+   785.2 [✦ Kaelen → @BX05b] Rise and bite, old promises!
+   785.2 [bar] ✦ Kaelen wakes the fangs. Step off the line!
+   788.9 [bar] ✦ Morrigan uncorks a bubbling vial!
+   792.6 [bar] ✦ Kaelen lowers their Spear to charge!
+   792.8 [bar] ✦ Morrigan uncorks a bubbling vial!
+   796.6 [✦ Kaelen → @BX05b] My blade reaches further than you think!
+   796.6 [bar] ✦ Kaelen charges the blade. Dodge the arc!
+   796.7 [bar] ✦ Morrigan uncorks a bubbling vial!
+   801.0 [✦ Morrigan → @BX05b] Now you will see what I can do!
+   801.0 [bar] ✦ Morrigan never misses this shot. Shield up!
+   802.2 [bar] ✦ Kaelen lowers their Spear to charge!
+   802.2 [bar] ✦ Morrigan lets go. SHIELD UP!
+   803.8 [♛ Sir Kaelen the Fallen → @BX05b] Arrows bounce off cursed steel; step into honor.
+   807.5 [✦ Kaelen → @BX05b] Kneel before the blade I betrayed!
+   807.5 [bar] ✦ Kaelen gathers light. Step off the line!
+   809.7 [✦ Morrigan → @BX05b] The wood sends its children.
+   809.7 [bar] ✦ Morrigan calls the beasts. Strike now!
+   814.6 [bar] ✦ Morrigan uncorks a bubbling vial!
+   815.4 [bar] ✦ Kaelen lowers their Spear to charge!
+   819.7 [✦ Kaelen → @BX05b] The oath I broke has teeth!
+   819.7 [bar] ✦ Kaelen wakes the fangs. Step off the line!
+   820.6 [✦ Morrigan → @BX05b] The roots are hungry, little one.
+   820.6 [bar] ✦ Morrigan wakes the fangs. Step off the line!
+   826.2 [♛ Sir Kaelen the Fallen → @BX05b] Too slow to parry, BX05b!
+   830.7 [✦ Morrigan → @BX05b] Drink up!
+   830.7 [bar] ✦ Morrigan juggles foul flasks. Get out of there!
+   831.5 death.attack.player(BY07b, 👁 [Boss] Malrec)
+   831.9 [✦ Kaelen → @BX05b] My lance remembers glory!
+   831.9 [bar] ✦ Kaelen whistles for a horse. Shield up!
+   834.4 [bar] ✦ Kaelen charges! SHIELD UP!
+   835.9 death.attack.player(BX05b, ♛ [Boss] Kaelen)

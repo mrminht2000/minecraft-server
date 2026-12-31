@@ -1,0 +1,74 @@
+   525.1 multiplayer.player.joined(👁 [Boss] Malrec)
+   525.4 multiplayer.player.joined(BX04b)
+   525.6 ✦ Welcome to Valoria, BX04a.
+   525.6 Call @god anywhere for blessings, dawn, clear skies, or guidance.
+   525.6 Look at any NPC or tag @name to speak, trade, or take errands.
+   525.6 Hang a Bell at home to ward off outlaw spawns, or type !afk when away.
+   525.6 Unsure where to begin? Type !next. For all words of power, type !guide.
+   526.2 multiplayer.player.joined(🏹 [Outlaw] Vexia)
+   526.5 death.attack.arrow(BY04b, 🌿 [Outlaw] Kiana)
+   526.6 multiplayer.player.left(🌿 [Outlaw] Kiana)
+   526.6 multiplayer.player.left(🌌 [Boss] Valkyr)
+   526.7 multiplayer.player.left(BY04b)
+   526.7 multiplayer.player.left(BY04a)
+   527.0 chat.type.advancement.task(BX04a, chat.square_brackets(advancements.story.shiny_gear.title()))
+   527.0 chat.type.advancement.task(BX04b, chat.square_brackets(advancements.story.shiny_gear.title()))
+   528.5 [Valoria] BX04a calls a brawl! Say 'join' within 45 seconds.
+As many foes come as you are. The caller says 'go' to begin early, or 'cancel'.
+   530.0 chat.type.advancement.task(BZ04b, chat.square_brackets(advancements.story.deflect_arrow.title()))
+   530.7 [Valoria] BX04b joins the brawl. 2 signed up so far.
+   532.8 multiplayer.player.joined(🌌 [Boss] Valkyr)
+   534.1 multiplayer.player.joined(Morrigan)
+   535.0 [Valoria] The brawl begins: 2 of you against 2!
+Against you: Valkyr and Morrigan.
+Each of you wins 8x Emerald, 1x Golden Apple.
+   536.5 chat.type.advancement.task(BX04b, chat.square_brackets(advancements.story.deflect_arrow.title()))
+   537.1 [🌌 Valkyr the Voidwalker → @BX04a] A mortal drifts among the pale islands... The Void claims all interlopers, traveler — test your wings against Valkyr!
+   537.1 [🌌 Valkyr the Voidwalker → @BX04b] Starless silence breaks beneath thy boots. Draw blade before I blink behind thy shadow!
+   537.1 [🕸 Morrigan the Hexblade → @BX04a] The night mist belongs to Morrigan, traveler! Step off this shadowed road — or taste my cobwebs and curses!
+   537.1 [🕸 Morrigan the Hexblade → @BX04b] Care to wander alone past midnight? Morrigan's hexes love bold company!
+   539.7 [✦ Valkyr → @BX04b] My blade reaches further than you think!
+   540.6 multiplayer.player.left(🌌 [Boss] Valkyr)
+   540.7 [🕸 Morrigan the Hexblade → @BX04b] Run in circles; the brew reaches far.
+   541.0 multiplayer.player.joined(BY05a)
+   542.2 [✦ Morrigan → @BX04a] Come, my pretty ones. Supper!
+   542.2 [bar] ✦ Morrigan calls the beasts. Strike now!
+   542.7 multiplayer.player.joined(BY05b)
+   544.3 chat.type.advancement.challenge(BY05a, chat.square_brackets(advancements.nether.netherite_armor.title()))
+   544.3 chat.type.advancement.challenge(BY05b, chat.square_brackets(advancements.nether.netherite_armor.title()))
+   546.4 [bar] ✦ Morrigan uncorks a bubbling vial!
+   550.1 multiplayer.player.joined(🌋 [Boss] Ignis)
+   550.1 [✦ Morrigan → @BX04a] A little something I brewed!
+   550.1 [bar] ✦ Morrigan juggles foul flasks. Get out of there!
+   551.4 multiplayer.player.joined(Duskshot)
+   554.0 [bar] ✦ Morrigan uncorks a bubbling vial!
+   562.7 chat.type.advancement.task(BY05b, chat.square_brackets(advancements.story.deflect_arrow.title()))
+   566.7 chat.type.advancement.task(BY05b, chat.square_brackets(advancements.adventure.shoot_arrow.title()))
+   567.0 [✦ Morrigan → @BX04a] The wood sends its children.
+   567.0 [bar] ✦ Morrigan calls the beasts. Strike now!
+   570.1 [🕸 Morrigan the Hexblade → @BX04a] No breather for you, BX04a!
+   574.0 death.attack.player(BZ04a, 👁 [Boss] Malrec)
+   574.3 [✦ Morrigan → @BX04b] Something below has your scent.
+   581.0 [✦ Morrigan → @BX04b] Something below has your scent.
+   581.5 death.attack.mace_smash(BZ04b, 👁 [Boss] Malrec)
+   581.6 multiplayer.player.left(👁 [Boss] Malrec)
+   581.7 multiplayer.player.left(BZ04a)
+   581.7 multiplayer.player.left(BZ04b)
+   581.7 multiplayer.player.left(🏹 [Outlaw] Vexia)
+   590.2 [✦ Morrigan → @BX04a] Come, my pretty ones. Supper!
+   590.2 [bar] ✦ Morrigan calls the beasts. Strike now!
+   591.5 [🕸 Morrigan the Hexblade → @BX04a] Whoa — a heavy hand on you, BX04a!
+   596.0 multiplayer.player.joined(BZ05a)
+   596.2 death.attack.player(BX04a, 🕸 [Witch] Morrigan)
+   596.5 text.graves.created_at(-784, 62, -17, Overworld, ∞)
+   596.5 [🕸 Morrigan the Hexblade → @BX04a] You hardly raised a shield, BX04a. Lift it between your blows, and you will last longer.
+   596.5 [🕸 Morrigan the Hexblade, Bane of BX04a → @BX04a] Fall before me, BX04a! I claim 'Bane of BX04a' — return when thy blade is sharper!
+   596.5 [Valoria] Morrigan the Hexblade grows stronger from your fall, yet still dreads open daylight.
+   596.5 [Valoria] BX04a is down. Still standing: 1.
+   597.8 multiplayer.player.joined(BZ05b)
+   599.5 chat.type.advancement.challenge(BZ05a, chat.square_brackets(advancements.nether.netherite_armor.title()))
+   599.5 chat.type.advancement.challenge(BZ05b, chat.square_brackets(advancements.nether.netherite_armor.title()))
+   605.2 multiplayer.player.joined(🌌 [Boss] Valkyr)
+   606.3 multiplayer.player.joined(🧪 [Outlaw] Sylas)
+   611.3 chat.type.advancement.task(BZ05a, chat.square_brackets(advancements.story.deflect_arrow.title()))
+   613.8 death.attack.player(BX04b, 🕸 [Witch] Morrigan)

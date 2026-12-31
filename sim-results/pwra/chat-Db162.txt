@@ -1,0 +1,122 @@
+   802.1 death.attack.player(🌊 [Outlaw] Thalassa, Db154)
+   802.2 multiplayer.player.left(🌊 [Outlaw] Thalassa)
+   803.0 chat.type.advancement.challenge(Db162, chat.square_brackets(advancements.nether.netherite_armor.title()))
+   803.3 multiplayer.player.joined(🕸 [Witch] Morrigan)
+   803.4 ✦ Welcome to Valoria, Db162.
+   803.4 Call @god anywhere for blessings, dawn, clear skies, or guidance.
+   803.4 Look at any NPC or tag @name to speak, trade, or take errands.
+   803.4 Hang a Bell at home to ward off outlaw spawns, or type !afk when away.
+   803.4 Unsure where to begin? Type !next. For all words of power, type !guide.
+   805.4 multiplayer.player.left(Db154)
+   805.6 multiplayer.player.joined(Db163)
+   805.6 death.attack.player(🌿 [Outlaw] Kiana, Db145)
+   805.6 multiplayer.player.left(🌿 [Outlaw] Kiana)
+   807.0 multiplayer.player.left(🔱 [Outlaw] Corvus)
+   807.0 multiplayer.player.left(Db150)
+   807.1 chat.type.advancement.task(Db163, chat.square_brackets(advancements.story.obtain_armor.title()))
+   807.4 multiplayer.player.joined(🌊 [Outlaw] Thalassa)
+   807.7 [🕸 Morrigan the Hexblade → @Db162] The night mist belongs to Morrigan, traveler! Step off this shadowed road — or taste my cobwebs and curses!
+   808.7 [Valoria] ⚔ Morrigan the Hexblade drew steel against Db162.
+   809.0 multiplayer.player.joined(Db164)
+   809.1 multiplayer.player.left(Db145)
+   809.8 death.attack.player(Db147, 🏹 [Outlaw] Vexia)
+   810.0 [bar] ✦ Morrigan uncorks a bubbling vial!
+   810.5 chat.type.advancement.task(Db164, chat.square_brackets(advancements.story.shiny_gear.title()))
+   810.8 multiplayer.player.joined(🌿 [Outlaw] Kiana)
+   812.2 multiplayer.player.joined(Db165)
+   812.5 death.attack.player(❄ [Outlaw] Bjorn, Db158)
+   812.6 multiplayer.player.left(❄ [Outlaw] Bjorn)
+   813.8 chat.type.advancement.task(Db165, chat.square_brackets(advancements.story.shiny_gear.title()))
+   814.0 multiplayer.player.joined(🔱 [Outlaw] Corvus)
+   814.1 [🕸 Morrigan the Hexblade → @Db162] No breather for you, Db162!
+   814.7 [bar] ✦ Morrigan uncorks a bubbling vial!
+   815.7 multiplayer.player.left(Db158)
+   815.9 multiplayer.player.joined(Db166)
+   817.5 chat.type.advancement.task(Db166, chat.square_brackets(advancements.story.obtain_armor.title()))
+   817.8 multiplayer.player.joined(❄ [Outlaw] Bjorn)
+   818.5 [✦ Morrigan → @Db162] Come, my pretty ones. Supper!
+   818.5 [bar] ✦ Morrigan calls the beasts. Strike now!
+   819.3 multiplayer.player.left(♛ [Boss] Kaelen)
+   819.3 multiplayer.player.left(Db149)
+   823.2 death.attack.player(🔥 [Outlaw] Malakor, Db155)
+   823.3 multiplayer.player.left(🔥 [Outlaw] Malakor)
+   824.5 death.attack.outOfWorld(🌌 [Boss] Valkyr)
+   824.5 multiplayer.player.left(🌌 [Boss] Valkyr)
+   824.6 multiplayer.player.joined(Db167)
+   825.6 [bar] ✦ Morrigan uncorks a bubbling vial!
+   826.1 chat.type.advancement.challenge(Db167, chat.square_brackets(advancements.nether.netherite_armor.title()))
+   826.4 multiplayer.player.joined(♛ [Boss] Kaelen)
+   826.6 death.attack.player(🌊 [Outlaw] Thalassa, Db163)
+   826.6 multiplayer.player.left(🌊 [Outlaw] Thalassa)
+   826.9 multiplayer.player.joined(Db168)
+   826.9 chat.type.advancement.task(Db168, chat.square_brackets(advancements.story.enter_the_nether.title()))
+   827.3 multiplayer.player.left(Db155)
+   828.0 multiplayer.player.joined(Db169)
+   828.0 chat.type.advancement.task(Db169, chat.square_brackets(advancements.story.enter_the_end.title()))
+   828.1 multiplayer.player.left(Db157)
+   828.4 chat.type.advancement.task(Db168, chat.square_brackets(advancements.story.shiny_gear.title()))
+   828.7 multiplayer.player.joined(🔥 [Outlaw] Malakor)
+   828.7 death.attack.player(🗡 [Rogue] Garrett, Db156)
+   828.8 multiplayer.player.left(🗡 [Rogue] Garrett)
+   829.4 [bar] ✦ Morrigan uncorks a bubbling vial!
+   829.5 chat.type.advancement.challenge(Db169, chat.square_brackets(advancements.nether.netherite_armor.title()))
+   829.8 multiplayer.player.left(Db163)
+   829.8 multiplayer.player.joined(🌌 [Boss] Valkyr)
+   829.8 death.attack.player(Db166, ❄ [Outlaw] Bjorn)
+   830.0 multiplayer.player.joined(Db170)
+   831.6 chat.type.advancement.task(Db170, chat.square_brackets(advancements.story.shiny_gear.title()))
+   831.8 multiplayer.player.joined(🌊 [Outlaw] Thalassa)
+   831.9 multiplayer.player.left(Db156)
+   832.2 multiplayer.player.joined(Db171)
+   832.8 death.attack.spear(Db151, 🏜 [Outlaw] Zahir)
+   833.6 [bar] ✦ Morrigan uncorks a bubbling vial!
+   833.7 chat.type.advancement.task(Db171, chat.square_brackets(advancements.story.shiny_gear.title()))
+   834.0 multiplayer.player.joined(🗡 [Rogue] Garrett)
+   835.4 multiplayer.player.left(🏹 [Outlaw] Vexia)
+   835.5 multiplayer.player.left(Db147)
+   838.4 [✦ Morrigan → @Db162] Drink up!
+   838.4 [bar] ✦ Morrigan juggles foul flasks. Get out of there!
+   839.4 [🕸 Morrigan the Hexblade → @Db162] That cracked my focus! Good blow.
+   840.7 multiplayer.player.joined(Db172)
+   842.2 chat.type.advancement.challenge(Db172, chat.square_brackets(advancements.nether.netherite_armor.title()))
+   842.2 [bar] ✦ Morrigan uncorks a bubbling vial!
+   842.4 multiplayer.player.joined(🏹 [Outlaw] Vexia)
+   845.9 [✦ Morrigan → @Db162] Drink up!
+   845.9 [bar] ✦ Morrigan juggles foul flasks. Get out of there!
+   849.8 [bar] ✦ Morrigan uncorks a bubbling vial!
+   854.4 [bar] ✦ Morrigan uncorks a bubbling vial!
+   855.5 multiplayer.player.left(Db166)
+   855.5 multiplayer.player.left(❄ [Outlaw] Bjorn)
+   858.3 [✦ Morrigan → @Db162] The roots are hungry, little one.
+   858.3 [bar] ✦ Morrigan wakes the fangs. Step off the line!
+   858.4 multiplayer.player.left(🏜 [Outlaw] Zahir)
+   858.5 multiplayer.player.left(Db151)
+   860.8 multiplayer.player.joined(Db173)
+   861.1 [🕸 Morrigan the Hexblade → @Db162] My pulse fades... yet the hex burns!
+   862.2 [bar] ✦ Morrigan uncorks a bubbling vial!
+   862.3 chat.type.advancement.challenge(Db173, chat.square_brackets(advancements.nether.netherite_armor.title()))
+   862.7 multiplayer.player.joined(❄ [Outlaw] Bjorn)
+   863.7 multiplayer.player.joined(Db174)
+   865.3 chat.type.advancement.task(Db174, chat.square_brackets(advancements.story.obtain_armor.title()))
+   865.6 multiplayer.player.joined(🏜 [Outlaw] Zahir)
+   865.8 [bar] ✦ Morrigan uncorks a bubbling vial!
+   867.2 death.attack.player(🧪 [Outlaw] Sylas, Db161)
+   867.2 multiplayer.player.left(🧪 [Outlaw] Sylas)
+   869.4 death.attack.player(Db168, 🔥 [Outlaw] Malakor)
+   869.7 [✦ Morrigan → @Db162] The wood sends its children.
+   869.7 [bar] ✦ Morrigan calls the beasts. Strike now!
+   870.4 multiplayer.player.left(Db161)
+   872.4 death.attack.player(Db159, 👁 [Boss] Malrec)
+   873.6 death.attack.player(🗡 [Rogue] Garrett, Db171)
+   873.6 multiplayer.player.left(🗡 [Rogue] Garrett)
+   875.5 death.attack.player(Db170, 🌊 [Outlaw] Thalassa)
+   876.8 multiplayer.player.left(Db171)
+   876.8 [✦ Morrigan → @Db162] The wood sends its children.
+   876.8 [bar] ✦ Morrigan calls the beasts. Strike now!
+   879.4 death.attack.player(Db160, ⚔ [Outlaw] Riven)
+   881.3 death.attack.player(🕸 [Witch] Morrigan, Db162)
+   881.3 multiplayer.player.left(🕸 [Witch] Morrigan)
+   881.3 [bar] Morrigan the Hexblade will remember how you fight.
+   881.5 [🕸 Morrigan the Hexblade → @Db162] Agh... the moon wanes... the Syndicate will remember thy face...
+   881.5 [Valoria] Morrigan the Hexblade falls. Orin Ironforge will pay for this deed.
+   881.5 [Valoria] Spoils from Morrigan the Hexblade: iron leggings (39% dur; unbreaking 2, protection 2), 4x glowstone dust, 2x emerald.

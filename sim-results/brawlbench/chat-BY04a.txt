@@ -1,0 +1,66 @@
+   442.5 multiplayer.player.joined(BY04b)
+   442.7 ✦ Welcome to Valoria, BY04a.
+   442.7 Call @god anywhere for blessings, dawn, clear skies, or guidance.
+   442.7 Look at any NPC or tag @name to speak, trade, or take errands.
+   442.7 Hang a Bell at home to ward off outlaw spawns, or type !afk when away.
+   442.7 Unsure where to begin? Type !next. For all words of power, type !guide.
+   444.0 chat.type.advancement.task(BY04a, chat.square_brackets(advancements.story.shiny_gear.title()))
+   444.0 chat.type.advancement.task(BY04b, chat.square_brackets(advancements.story.shiny_gear.title()))
+   445.5 [Valoria] BY04a calls a brawl! Say 'join' within 45 seconds.
+As many foes come as you are. The caller says 'go' to begin early, or 'cancel'.
+   447.7 [Valoria] BY04b joins the brawl. 2 signed up so far.
+   449.8 multiplayer.player.joined(🌌 [Boss] Valkyr)
+   451.1 multiplayer.player.joined(Kiana)
+   452.0 [Valoria] The brawl begins: 2 of you against 2!
+Against you: Valkyr and Kiana.
+Each of you wins 8x Emerald, 1x Golden Apple.
+   452.9 [🌌 Valkyr the Voidwalker → @BY04a] Starless silence breaks beneath thy boots. Draw blade before I blink behind thy shadow!
+   452.9 [🌌 Valkyr the Voidwalker → @BY04b] A mortal drifts among the pale islands... The Void claims all interlopers, traveler — test your wings against Valkyr!
+   452.9 [🌿 Kiana the Canopy Stalker → @BY04a] Shhh... you stepped beneath my canopy! Slip away quietly, or feel venom-tipped bolts!
+   452.9 [🌿 Kiana the Canopy Stalker → @BY04b] Too loud for the undergrowth, traveler — turn back or outrun Kiana's crossbow!
+   456.7 [✦ Valkyr → @BY04a] Now you will see what I can do!
+   456.7 [bar] ✦ Valkyr calls an avalanche. Run from the ring!
+   458.0 [✦ Kiana → @BY04a] The canopy rains thorns!
+   458.0 [bar] ✦ Kiana shoots at the sky. Leave the ring!
+   458.8 [bar] ✦ Kiana kneels to reload!
+   460.1 [🌿 Kiana the Canopy Stalker → @BY04b] Sharp swing! You got close.
+   463.5 [✦ Valkyr → @BY04b] The void leans in. So will you.
+   466.9 [🌌 Valkyr the Voidwalker → @BY04a] Wave upon wave, BY04a!
+   472.5 [✦ Kiana → @BY04b] Chase me, then!
+   483.4 [✦ Valkyr → @BY04a] Now you will see what I can do!
+   483.4 [bar] ✦ Valkyr calls an avalanche. Run from the ring!
+   488.1 [🌌 Valkyr the Voidwalker → @BY04a] Well struck, mortal BY04a.
+   489.0 [🌌 Valkyr the Voidwalker → @BY04a] The Void bends around my blade! Watch your back, traveler!
+   489.1 death.attack.player(🔥 [Outlaw] Malakor, BZ03b)
+   489.1 multiplayer.player.left(🔥 [Outlaw] Malakor)
+   490.2 [✦ Valkyr → @BY04a] Now you will see what I can do!
+   490.2 [bar] ✦ Valkyr calls an avalanche. Run from the ring!
+   490.8 death.attack.mace_smash(BZ03a, 👁 [Boss] Malrec)
+   496.3 [✦ Valkyr → @BY04a] Now you will see what I can do!
+   496.3 [bar] ✦ Valkyr calls an avalanche. Run from the ring!
+   501.0 [🌌 Valkyr the Voidwalker → @BX03a] Another wanderer chases purple sky... show Valkyr whether thy courage outlasts the Void!
+   501.0 [🌌 Valkyr the Voidwalker → @BX03b] Starless silence breaks beneath thy boots. Draw blade before I blink behind thy shadow!
+   501.4 death.attack.mace_smash(BZ03b, 👁 [Boss] Malrec)
+   501.5 multiplayer.player.left(👁 [Boss] Malrec)
+   501.6 multiplayer.player.left(BZ03a)
+   501.6 multiplayer.player.left(BZ03b)
+   501.7 death.attack.player(BY04a, 🌌 [Boss] Valkyr)
+   501.8 [🌌 Valkyr the Voidwalker, Bane of BY04a → @BY04a] Fall before me, BY04a! I claim 'Bane of BY04a' — return when thy blade is sharper!
+   501.8 [Valoria] Valkyr the Voidwalker grows stronger from your fall, yet still dreads fire.
+   501.8 [Valoria] BY04a is down. Still standing: 1.
+   502.1 text.graves.created_at(-1250, 62, 20, Overworld, ∞)
+   509.4 multiplayer.player.left(BX03a)
+   509.4 multiplayer.player.left(BX03b)
+   516.0 multiplayer.player.joined(BZ04a)
+   517.8 multiplayer.player.joined(BZ04b)
+   519.4 chat.type.advancement.task(BZ04a, chat.square_brackets(advancements.story.shiny_gear.title()))
+   519.4 chat.type.advancement.task(BZ04b, chat.square_brackets(advancements.story.shiny_gear.title()))
+   523.6 multiplayer.player.joined(BX04a)
+   525.1 multiplayer.player.joined(👁 [Boss] Malrec)
+   525.4 multiplayer.player.joined(BX04b)
+   526.2 multiplayer.player.joined(🏹 [Outlaw] Vexia)
+   526.5 death.attack.arrow(BY04b, 🌿 [Outlaw] Kiana)
+   526.6 [Valoria] BY04b is down. Still standing: 0.
+   526.6 [Valoria] The brawl is lost. The challengers walk off, laughing.
+   526.6 multiplayer.player.left(🌿 [Outlaw] Kiana)
+   526.6 multiplayer.player.left(🌌 [Boss] Valkyr)

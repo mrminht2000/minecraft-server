@@ -1,0 +1,64 @@
+   839.1 multiplayer.player.left(Db170)
+   840.6 chat.type.advancement.challenge(Db178, chat.square_brackets(advancements.nether.netherite_armor.title()))
+   840.9 ✦ Welcome to Valoria, Db178.
+   840.9 Call @god anywhere for blessings, dawn, clear skies, or guidance.
+   840.9 Look at any NPC or tag @name to speak, trade, or take errands.
+   840.9 Hang a Bell at home to ward off outlaw spawns, or type !afk when away.
+   840.9 Unsure where to begin? Type !next. For all words of power, type !guide.
+   840.9 multiplayer.player.joined(🗡 [Rogue] Garrett)
+   843.7 death.attack.player(🕸 [Witch] Morrigan, Db162)
+   843.7 multiplayer.player.left(🕸 [Witch] Morrigan)
+   843.8 [🗡 Garrett the Cutpurse → @Db178] Well look who wandered off the king's road — 3 iron ingots keeps my blade sheathed! Ugh... slept in a ditch again. Mind my bad knee.
+   844.5 death.attack.player(⚔ [Outlaw] Riven, Db159)
+   844.5 multiplayer.player.left(⚔ [Outlaw] Riven)
+   846.0 death.attack.player(🏹 [Outlaw] Vexia, Db157)
+   846.0 multiplayer.player.left(🏹 [Outlaw] Vexia)
+   846.9 multiplayer.player.left(Db162)
+   846.9 [Valoria] ⚔ Garrett the Cutpurse drew steel against Db178.
+   847.1 multiplayer.player.joined(Db179)
+   847.8 multiplayer.player.joined(Db180)
+   847.9 multiplayer.player.left(Db159)
+   848.7 chat.type.advancement.task(Db179, chat.square_brackets(advancements.story.shiny_gear.title()))
+   849.0 multiplayer.player.joined(🕸 [Witch] Morrigan)
+   849.2 multiplayer.player.left(Db157)
+   849.4 chat.type.advancement.task(Db180, chat.square_brackets(advancements.story.obtain_armor.title()))
+   849.5 multiplayer.player.joined(Db181)
+   849.7 multiplayer.player.joined(⚔ [Outlaw] Riven)
+   850.7 death.attack.player(Db169, 🔥 [Outlaw] Malakor)
+   850.9 [🗡 Garrett the Cutpurse → @Db178] Left, right, cutpurse delight!
+   851.0 chat.type.advancement.challenge(Db181, chat.square_brackets(advancements.nether.netherite_armor.title()))
+   851.3 multiplayer.player.joined(🏹 [Outlaw] Vexia)
+   854.9 multiplayer.player.left(👁 [Boss] Malrec)
+   854.9 multiplayer.player.left(Db165)
+   859.1 [🗡 Garrett the Cutpurse → @Db178] Smoke bomb! Try hitting what you can't see!
+   860.1 multiplayer.player.joined(Db182)
+   860.2 chat.type.advancement.task(Db182, chat.square_brackets(advancements.story.enter_the_end.title()))
+   861.7 chat.type.advancement.challenge(Db182, chat.square_brackets(advancements.nether.netherite_armor.title()))
+   862.0 multiplayer.player.joined(👁 [Boss] Malrec)
+   862.8 multiplayer.player.left(❄ [Outlaw] Bjorn)
+   862.8 multiplayer.player.left(Db174)
+   863.3 death.attack.player(♛ [Boss] Kaelen, Db167)
+   863.3 multiplayer.player.left(♛ [Boss] Kaelen)
+   863.6 multiplayer.player.left(🏜 [Outlaw] Zahir)
+   863.7 multiplayer.player.left(Db171)
+   866.4 multiplayer.player.left(Db167)
+   872.6 death.attack.player(Db180, ⚔ [Outlaw] Riven)
+   873.5 chat.type.advancement.task(Db181, chat.square_brackets(advancements.story.deflect_arrow.title()))
+   874.2 death.attack.player(🧪 [Outlaw] Sylas, Db173)
+   874.3 multiplayer.player.left(🧪 [Outlaw] Sylas)
+   874.9 [🗡 Garrett the Cutpurse → @Db178] Steady, Garrett... don't bleed on the good leather.
+   875.2 death.attack.player(Db172, 🔱 [Outlaw] Corvus)
+   876.4 multiplayer.player.left(🔥 [Outlaw] Malakor)
+   876.5 multiplayer.player.left(Db169)
+   877.4 multiplayer.player.left(Db173)
+   881.4 death.attack.player(Db176, 🌌 [Boss] Valkyr)
+   898.2 multiplayer.player.left(⚔ [Outlaw] Riven)
+   898.3 multiplayer.player.left(Db180)
+   900.9 multiplayer.player.left(🔱 [Outlaw] Corvus)
+   900.9 multiplayer.player.left(Db172)
+   901.7 death.attack.player(🗡 [Rogue] Garrett, Db178)
+   901.7 multiplayer.player.left(🗡 [Rogue] Garrett)
+   901.8 [bar] Garrett the Cutpurse will remember how you fight.
+   901.8 [🗡 Garrett the Cutpurse → @Db178] Ack... alright, you fight dirtier than me... curse you...
+   901.8 [Valoria] Garrett the Cutpurse falls. Orin Ironforge will pay for this deed.
+   901.8 [Valoria] Spoils from Garrett the Cutpurse: 1x emerald, 2x cooked beef.

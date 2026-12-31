@@ -1,0 +1,71 @@
+   265.7 chat.type.advancement.task(Db055, chat.square_brackets(advancements.story.enter_the_nether.title()))
+   267.2 chat.type.advancement.task(Db055, chat.square_brackets(advancements.story.shiny_gear.title()))
+   267.5 ✦ Welcome to Valoria, Db055.
+   267.6 Call @god anywhere for blessings, dawn, clear skies, or guidance.
+   267.6 Look at any NPC or tag @name to speak, trade, or take errands.
+   267.6 Hang a Bell at home to ward off outlaw spawns, or type !afk when away.
+   267.6 Unsure where to begin? Type !next. For all words of power, type !guide.
+   267.6 multiplayer.player.joined(🔥 [Outlaw] Malakor)
+   272.5 death.attack.player(Db042, 🌋 [Boss] Ignis)
+   272.8 [🔥 Malakor the Ashblade → @Db055] Soft skin, shiny pack! Toss Malakor 4 gold ingots or fight in the ash! Bah... the fires burn low in me today.
+   273.1 [Valoria] ⚔ Malakor the Ashblade drew steel against Db055.
+   273.2 death.attack.spear(Db050, 🏜 [Outlaw] Zahir)
+   273.5 multiplayer.player.joined(Db056)
+   273.6 multiplayer.player.left(Db041)
+   275.1 chat.type.advancement.task(Db056, chat.square_brackets(advancements.story.obtain_armor.title()))
+   275.4 multiplayer.player.joined(⚔ [Outlaw] Riven)
+   275.5 death.attack.player(❄ [Outlaw] Bjorn, Db043)
+   275.6 multiplayer.player.left(❄ [Outlaw] Bjorn)
+   275.9 [bar] ✦ Malakor heats his blade: step away!
+   277.4 death.attack.player(Db049, 🗡 [Rogue] Garrett)
+   278.9 multiplayer.player.joined(Db057)
+   279.0 multiplayer.player.left(Db043)
+   279.4 [🔥 Malakor the Ashblade → @Db055] A worthy strike, Db055!
+   279.9 [✦ Malakor → @Db055] I bring the Nether to your doorstep!
+   279.9 [bar] ✦ Malakor pulls lava from above. Leave the flames!
+   280.0 death.attack.player(Db040, 👁 [Boss] Malrec)
+   280.4 chat.type.advancement.task(Db057, chat.square_brackets(advancements.story.obtain_armor.title()))
+   280.7 multiplayer.player.joined(❄ [Outlaw] Bjorn)
+   282.3 [🔥 Malakor the Ashblade → @Db055] Blood and brimstone! Malakor's ashblade thirsts!
+   284.4 death.attack.player(🔱 [Outlaw] Corvus, Db048)
+   284.5 multiplayer.player.left(🔱 [Outlaw] Corvus)
+   287.6 multiplayer.player.left(Db048)
+   287.6 death.attack.player(🧪 [Outlaw] Sylas, Db046)
+   287.7 multiplayer.player.left(🧪 [Outlaw] Sylas)
+   287.9 multiplayer.player.joined(Db058)
+   289.5 chat.type.advancement.task(Db058, chat.square_brackets(advancements.story.shiny_gear.title()))
+   289.7 multiplayer.player.joined(🔱 [Outlaw] Corvus)
+   289.9 death.attack.player(🕸 [Witch] Morrigan, Db044)
+   289.9 multiplayer.player.left(🕸 [Witch] Morrigan)
+   290.3 [✦ Malakor → @Db055] Hide behind that shield. Go on!
+   290.3 [bar] ✦ Malakor will throw the axe. Dodge, don't block!
+   290.9 multiplayer.player.left(Db046)
+   291.1 multiplayer.player.joined(Db059)
+   292.7 chat.type.advancement.task(Db059, chat.square_brackets(advancements.story.obtain_armor.title()))
+   292.9 multiplayer.player.joined(🧪 [Outlaw] Sylas)
+   293.2 multiplayer.player.left(Db044)
+   293.5 multiplayer.player.joined(Db060)
+   295.1 chat.type.advancement.task(Db060, chat.square_brackets(advancements.story.shiny_gear.title()))
+   295.4 multiplayer.player.joined(🕸 [Witch] Morrigan)
+   297.6 [bar] ✦ Malakor heats his blade: step away!
+   298.1 multiplayer.player.left(🌋 [Boss] Ignis)
+   298.2 multiplayer.player.left(Db042)
+   298.8 multiplayer.player.left(🏜 [Outlaw] Zahir)
+   298.9 multiplayer.player.left(Db050)
+   299.5 [🔥 Malakor the Ashblade → @Db055] My plate bends, my oath stands!
+   301.1 [✦ Malakor → @Db055] Eat brimstone!
+   301.1 [bar] ✦ Malakor pulls a star down. Leave the ring!
+   301.2 death.attack.player(🔥 [Outlaw] Malakor, Db055)
+   301.2 multiplayer.player.left(🔥 [Outlaw] Malakor)
+   301.3 [bar] Malakor the Ashblade will remember how you fight.
+   301.3 [🔥 Malakor the Ashblade → @Db055] Argh... the cinders claim me... you carry fire in your veins, mortal...
+   301.3 [Valoria] Malakor the Ashblade falls. Orin Ironforge will pay for this deed.
+   301.3 [Valoria] Spoils from Malakor the Ashblade: 5x gold ingot.
+   301.8 death.attack.player(⚔ [Outlaw] Riven, Db056)
+   301.8 multiplayer.player.left(⚔ [Outlaw] Riven)
+   303.0 multiplayer.player.left(🗡 [Rogue] Garrett)
+   303.1 multiplayer.player.left(Db049)
+   303.3 multiplayer.player.joined(Db061)
+   303.4 chat.type.advancement.task(Db061, chat.square_brackets(advancements.story.enter_the_nether.title()))
+   304.1 multiplayer.player.joined(Db062)
+   304.3 chat.type.advancement.task(Db061, chat.square_brackets(advancements.nether.find_bastion.title()))

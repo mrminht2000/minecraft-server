@@ -1,0 +1,45 @@
+   254.2 multiplayer.player.joined(BY02b)
+   254.2 ✦ Welcome to Valoria, BY02a.
+   254.2 Call @god anywhere for blessings, dawn, clear skies, or guidance.
+   254.2 Look at any NPC or tag @name to speak, trade, or take errands.
+   254.2 Hang a Bell at home to ward off outlaw spawns, or type !afk when away.
+   254.2 Unsure where to begin? Type !next. For all words of power, type !guide.
+   255.7 chat.type.advancement.task(BY02a, chat.square_brackets(advancements.story.shiny_gear.title()))
+   255.8 chat.type.advancement.task(BY02b, chat.square_brackets(advancements.story.shiny_gear.title()))
+   257.4 [Valoria] BY02a calls a brawl! Say 'join' within 45 seconds.
+As many foes come as you are. The caller says 'go' to begin early, or 'cancel'.
+   259.3 [Valoria] BY02b joins the brawl. 2 signed up so far.
+   261.5 multiplayer.player.joined(🌌 [Boss] Valkyr)
+   262.7 multiplayer.player.joined(Brute)
+   263.5 [🌌 Valkyr the Voidwalker → @BY02a] Starless silence breaks beneath thy boots. Draw blade before I blink behind thy shadow!
+   263.5 [🌌 Valkyr the Voidwalker → @BY02b] A mortal drifts among the pale islands... The Void claims all interlopers, traveler — test your wings against Valkyr!
+   263.6 [Valoria] The brawl begins: 2 of you against 2!
+Against you: Valkyr and Brute.
+Each of you wins 8x Emerald, 1x Golden Apple.
+   266.5 [🪓 Brute → @BY02a] Doc! DOC! Look, a small one! Can Brute hit it? Doc says count to ten first. Brute only counts to three.
+   266.5 [🪓 Brute → @BY02b] Brute swings, Doc mends. That is the plan. Brute likes the plan!
+   268.7 [✦ Valkyr → @BY02a] My blade reaches further than you think!
+   268.7 [bar] ✦ Valkyr charges the blade. Dodge the arc!
+   271.7 [✦ Brute → @BY02a] Now you will see what I can do!
+   271.7 [bar] ✦ Brute never misses this shot. Shield up!
+   272.3 [🌌 Valkyr the Voidwalker → @BY02b] Well struck, mortal BY02b.
+   272.9 chat.type.advancement.task(BY02a, chat.square_brackets(advancements.adventure.shoot_arrow.title()))
+   272.9 [bar] ✦ Brute lets go. SHIELD UP!
+   275.2 [✦ Valkyr → @BY02b] My blade reaches further than you think!
+   277.2 [🪓 Brute → @BY02a] Mend your breath. I await your blade.
+   277.4 [bar] ✦ Brute raises the weapon high. Step aside!
+   279.9 death.attack.player(🏹 [Outlaw] Vexia, BX03b)
+   279.9 multiplayer.player.left(🏹 [Outlaw] Vexia)
+   286.7 [bar] ✦ Brute raises the weapon high. Step aside!
+   290.7 [✦ Brute → @BY02a] Hide behind that shield. Go on!
+   290.7 [bar] ✦ Brute will throw the axe. Dodge, don't block!
+   295.9 [bar] ✦ Brute raises the weapon high. Step aside!
+   298.6 [🪓 Brute → @BY02a] Hold your ground and cross steel like a warrior!
+   300.7 death.attack.player(BY02b, 🌌 [Boss] Valkyr)
+   300.7 [Valoria] BY02b is down. Still standing: 1.
+   304.9 [✦ Brute → @BY02a] Now you will see what I can do!
+   304.9 [bar] ✦ Brute never misses this shot. Shield up!
+   306.1 [bar] ✦ Brute lets go. SHIELD UP!
+   310.3 [bar] ✦ Brute raises the weapon high. Step aside!
+   319.6 [bar] ✦ Brute raises the weapon high. Step aside!
+   324.5 death.attack.player(BY02a, 🪓 [Outlaw] Brute)

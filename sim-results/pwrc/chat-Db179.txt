@@ -1,0 +1,82 @@
+   847.8 multiplayer.player.joined(Db180)
+   847.9 multiplayer.player.left(Db159)
+   848.7 chat.type.advancement.task(Db179, chat.square_brackets(advancements.story.shiny_gear.title()))
+   849.0 multiplayer.player.joined(🕸 [Witch] Morrigan)
+   849.0 ✦ Welcome to Valoria, Db179.
+   849.0 Call @god anywhere for blessings, dawn, clear skies, or guidance.
+   849.0 Look at any NPC or tag @name to speak, trade, or take errands.
+   849.0 Hang a Bell at home to ward off outlaw spawns, or type !afk when away.
+   849.0 Unsure where to begin? Type !next. For all words of power, type !guide.
+   849.2 multiplayer.player.left(Db157)
+   849.4 chat.type.advancement.task(Db180, chat.square_brackets(advancements.story.obtain_armor.title()))
+   849.5 multiplayer.player.joined(Db181)
+   849.7 multiplayer.player.joined(⚔ [Outlaw] Riven)
+   850.7 death.attack.player(Db169, 🔥 [Outlaw] Malakor)
+   851.0 chat.type.advancement.challenge(Db181, chat.square_brackets(advancements.nether.netherite_armor.title()))
+   851.3 multiplayer.player.joined(🏹 [Outlaw] Vexia)
+   853.0 [🕸 Morrigan the Hexblade → @Db165] Care to wander alone past midnight? Morrigan's hexes love bold company! The brew went sour, and so did my head...
+   853.0 [🕸 Morrigan the Hexblade → @Db174] Silken snares and violet smoke — yield the road or face the Witch-Knight! The brew went sour, and so did my head...
+   853.0 [🕸 Morrigan the Hexblade → @Db171] Care to wander alone past midnight? Morrigan's hexes love bold company! The brew went sour, and so did my head...
+   853.0 [🕸 Morrigan the Hexblade → @Db179] Silken snares and violet smoke — yield the road or face the Witch-Knight! The brew went sour, and so did my head...
+   853.0 [🕸 Morrigan the Hexblade → @Db169] The night mist belongs to Morrigan, traveler! Step off this shadowed road — or taste my cobwebs and curses! The brew went sour, and so did my head...
+   854.9 multiplayer.player.left(👁 [Boss] Malrec)
+   854.9 multiplayer.player.left(Db165)
+   855.6 [Valoria] ⚔ Morrigan the Hexblade drew steel against Db179.
+   855.8 [bar] ✦ Morrigan uncorks a bubbling vial!
+   859.9 [bar] ✦ Morrigan uncorks a bubbling vial!
+   860.1 multiplayer.player.joined(Db182)
+   860.2 chat.type.advancement.task(Db182, chat.square_brackets(advancements.story.enter_the_end.title()))
+   860.9 [🕸 Morrigan the Hexblade → @Db179] No breather for you, Db179!
+   861.7 chat.type.advancement.challenge(Db182, chat.square_brackets(advancements.nether.netherite_armor.title()))
+   862.0 multiplayer.player.joined(👁 [Boss] Malrec)
+   862.8 multiplayer.player.left(❄ [Outlaw] Bjorn)
+   862.8 multiplayer.player.left(Db174)
+   863.3 death.attack.player(♛ [Boss] Kaelen, Db167)
+   863.3 multiplayer.player.left(♛ [Boss] Kaelen)
+   863.6 multiplayer.player.left(🏜 [Outlaw] Zahir)
+   863.7 multiplayer.player.left(Db171)
+   863.8 [✦ Morrigan → @Db179] Come, my pretty ones. Supper!
+   863.8 [bar] ✦ Morrigan calls the beasts. Strike now!
+   866.4 multiplayer.player.left(Db167)
+   872.6 death.attack.player(Db180, ⚔ [Outlaw] Riven)
+   873.5 chat.type.advancement.task(Db181, chat.square_brackets(advancements.story.deflect_arrow.title()))
+   874.2 death.attack.player(🧪 [Outlaw] Sylas, Db173)
+   874.3 multiplayer.player.left(🧪 [Outlaw] Sylas)
+   874.5 [🕸 Morrigan the Hexblade → @Db180] Silken snares and violet smoke — yield the road or face the Witch-Knight! The brew went sour, and so did my head...
+   875.2 death.attack.player(Db172, 🔱 [Outlaw] Corvus)
+   876.4 multiplayer.player.left(🔥 [Outlaw] Malakor)
+   876.5 multiplayer.player.left(Db169)
+   877.4 multiplayer.player.left(Db173)
+   880.5 [🕸 Morrigan the Hexblade → @Db172] Care to wander alone past midnight? Morrigan's hexes love bold company! The brew went sour, and so did my head...
+   881.4 death.attack.player(Db176, 🌌 [Boss] Valkyr)
+   882.7 [✦ Morrigan → @Db179] Something below has your scent.
+   882.7 [bar] ✦ Morrigan wakes the fangs. Step off the line!
+   883.5 [🕸 Morrigan the Hexblade → @Db176] Silken snares and violet smoke — yield the road or face the Witch-Knight! The brew went sour, and so did my head...
+   885.4 [🕸 Morrigan the Hexblade → @Db179] Whoa — a heavy hand on you, Db179!
+   894.3 [✦ Morrigan → @Db179] Come, my pretty ones. Supper!
+   894.3 [bar] ✦ Morrigan calls the beasts. Strike now!
+   898.2 multiplayer.player.left(⚔ [Outlaw] Riven)
+   898.3 multiplayer.player.left(Db180)
+   900.9 multiplayer.player.left(🔱 [Outlaw] Corvus)
+   900.9 multiplayer.player.left(Db172)
+   901.7 death.attack.player(🗡 [Rogue] Garrett, Db178)
+   901.7 multiplayer.player.left(🗡 [Rogue] Garrett)
+   905.2 death.attack.player(🌊 [Outlaw] Thalassa, Db177)
+   905.2 multiplayer.player.left(Db178)
+   905.2 multiplayer.player.left(🌊 [Outlaw] Thalassa)
+   907.0 multiplayer.player.left(🌌 [Boss] Valkyr)
+   907.0 multiplayer.player.left(Db176)
+   908.4 multiplayer.player.left(Db177)
+   910.3 [✦ Morrigan → @Db179] Drink up!
+   910.3 [bar] ✦ Morrigan juggles foul flasks. Get out of there!
+   917.9 death.attack.player(👁 [Boss] Malrec, Db182)
+   917.9 multiplayer.player.left(👁 [Boss] Malrec)
+   920.5 death.attack.player(Db179, 🕸 [Witch] Morrigan)
+   920.8 text.graves.created_at(-22, 62, -61, Overworld, ∞)
+   920.8 [🕸 Morrigan the Hexblade → @Db179] You hardly raised a shield, Db179. Lift it between your blows, and you will last longer.
+   920.8 [🕸 Morrigan the Hexblade, Bane of Db179 → @Db179] Fall before me, Db179! I claim 'Bane of Db179' — return when thy blade is sharper!
+   920.8 [Valoria] Morrigan the Hexblade grows stronger from your fall, yet still dreads open daylight.
+   920.8 [Valoria] Morrigan the Hexblade holds the field for two minutes.
+Come back, alone or with friends: strike first, and the fight is on again.
+   921.3 multiplayer.player.left(Db182)
+   926.9 death.attack.arrow(Db175, 🌿 [Outlaw] Kiana)

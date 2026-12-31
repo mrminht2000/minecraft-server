@@ -1,0 +1,32 @@
+   438.2 chat.type.advancement.task(Db100, chat.square_brackets(advancements.story.enter_the_nether.title()))
+   439.1 chat.type.advancement.task(Db100, chat.square_brackets(advancements.nether.find_bastion.title()))
+   439.7 chat.type.advancement.task(Db100, chat.square_brackets(advancements.story.obtain_armor.title()))
+   439.9 multiplayer.player.joined(🔥 [Outlaw] Malakor)
+   440.0 ✦ Welcome to Valoria, Db100.
+   440.0 Call @god anywhere for blessings, dawn, clear skies, or guidance.
+   440.0 Look at any NPC or tag @name to speak, trade, or take errands.
+   440.0 Hang a Bell at home to ward off outlaw spawns, or type !afk when away.
+   440.0 Unsure where to begin? Type !next. For all words of power, type !guide.
+   441.7 death.attack.player(Db085, 🌿 [Outlaw] Kiana)
+   442.8 [🔥 Malakor the Ashblade → @Db100] Flesh of the Overworld! You walk upon Malakor's scorched wastes — offer 4 gold ingots in tribute, or burn upon my axe! Bah... the fires burn low in me today.
+   443.3 death.attack.player(🏹 [Outlaw] Vexia, Db075)
+   443.3 multiplayer.player.left(🏹 [Outlaw] Vexia)
+   446.5 multiplayer.player.left(Db075)
+   446.7 [Valoria] ⚔ Malakor the Ashblade drew steel against Db100.
+   446.8 multiplayer.player.joined(Db101)
+   448.3 chat.type.advancement.task(Db101, chat.square_brackets(advancements.story.shiny_gear.title()))
+   448.6 multiplayer.player.joined(🏹 [Outlaw] Vexia)
+   448.9 [bar] ✦ Malakor heats his blade: step away!
+   449.1 death.attack.indirectMagic(Db078, 🕸 [Witch] Morrigan)
+   451.0 [🔥 Malakor the Ashblade → @Db100] My plate bends, my oath stands!
+   451.8 death.attack.player(Db089, ⚔ [Outlaw] Riven)
+   452.0 [🔥 Malakor the Ashblade → @Db100] Blood and brimstone! Malakor's ashblade thirsts!
+   452.8 [✦ Malakor → @Db100] I bring the Nether to your doorstep!
+   452.8 [bar] ✦ Malakor pulls lava from above. Leave the flames!
+   456.1 death.attack.player(🔥 [Outlaw] Malakor, Db100)
+   456.1 multiplayer.player.left(🔥 [Outlaw] Malakor)
+   456.1 [bar] Malakor the Ashblade will remember how you fight.
+   456.1 [🔥 Malakor the Ashblade → @Db100] Argh... the cinders claim me... you carry fire in your veins, mortal...
+   456.2 [Valoria] Malakor the Ashblade falls. Orin Ironforge will pay for this deed.
+   456.2 [Valoria] Spoils from Malakor the Ashblade: iron chestplate (42% dur), iron axe (25% dur), 6x gold ingot.
+   456.7 death.attack.player(Db097, 🔱 [Outlaw] Corvus)

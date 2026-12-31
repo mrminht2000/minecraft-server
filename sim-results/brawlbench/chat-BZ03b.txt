@@ -1,0 +1,56 @@
+   432.6 chat.type.advancement.challenge(BZ03a, chat.square_brackets(advancements.nether.netherite_armor.title()))
+   432.6 chat.type.advancement.challenge(BZ03b, chat.square_brackets(advancements.nether.netherite_armor.title()))
+   433.0 ✦ Welcome to Valoria, BZ03b.
+   433.0 Call @god anywhere for blessings, dawn, clear skies, or guidance.
+   433.0 Look at any NPC or tag @name to speak, trade, or take errands.
+   433.0 Hang a Bell at home to ward off outlaw spawns, or type !afk when away.
+   433.0 Unsure where to begin? Type !next. For all words of power, type !guide.
+   434.2 [Valoria] BZ03a calls a brawl! Say 'join' within 45 seconds.
+As many foes come as you are. The caller says 'go' to begin early, or 'cancel'.
+   436.2 [Valoria] BZ03b joins the brawl. 2 signed up so far.
+   438.3 multiplayer.player.joined(👁 [Boss] Malrec)
+   439.4 multiplayer.player.joined(🔥 [Outlaw] Malakor)
+   440.3 [Valoria] The brawl begins: 2 of you against 2!
+Against you: Malrec and Malakor.
+Each of you wins 8x Emerald, 1x Golden Apple.
+   440.7 multiplayer.player.joined(BY04a)
+   440.9 [👁 Lord Malrec of the Outer Isles → @BZ03a] Thy footsteps stir old echoes across the pale stone. Draw steel and face the Void Sovereign!
+   440.9 [👁 Lord Malrec of the Outer Isles → @BZ03b] Behold the quiet throne of the End — step forward, Ascendant, and let Malrec measure thy strength!
+   440.9 [🔥 Malakor the Ashblade → @BZ03a] Soft skin, shiny pack! Toss Malakor 4 gold ingots or fight in the ash!
+   440.9 [🔥 Malakor the Ashblade → @BZ03b] Flesh of the Overworld! You walk upon Malakor's scorched wastes — offer 4 gold ingots in tribute, or burn upon my axe!
+   442.5 multiplayer.player.joined(BY04b)
+   444.0 chat.type.advancement.task(BY04a, chat.square_brackets(advancements.story.shiny_gear.title()))
+   444.0 chat.type.advancement.task(BY04b, chat.square_brackets(advancements.story.shiny_gear.title()))
+   447.9 [✦ Malakor → @BZ03b] Catch!
+   447.9 [bar] ✦ Malakor will throw the axe. Dodge, don't block!
+   448.9 [🔥 Malakor the Ashblade → @BZ03b] A worthy strike, BZ03b!
+   449.8 multiplayer.player.joined(🌌 [Boss] Valkyr)
+   450.4 [👁 Lord Malrec of the Outer Isles → @BZ03a] Shatter beneath my relentless tide!
+   451.1 multiplayer.player.joined(Kiana)
+   451.1 [✦ Malrec → @BZ03a] A little something I brewed!
+   453.5 [✦ Malakor → @BZ03b] Catch!
+   453.5 [bar] ✦ Malakor will throw the axe. Dodge, don't block!
+   458.9 [bar] ✦ Malakor heats his blade: step away!
+   461.9 [🔥 Malakor the Ashblade → @BZ03b] Blood and brimstone! Malakor's ashblade thirsts!
+   465.9 [✦ Malrec → @BZ03a] The islands fell this way too.
+   469.3 [✦ Malakor → @BZ03b] Now you will see what I can do!
+   469.3 [bar] ✦ Malakor calls lightning on you. Keep moving!
+   472.3 [🔥 Malakor the Ashblade → @BZ03b] Pressing forward! Guard up, BZ03b!
+   477.0 [bar] ✦ Malakor heats his blade: step away!
+   480.9 [✦ Malakor → @BZ03b] Eat brimstone!
+   480.9 [bar] ✦ Malakor pulls a star down. Leave the ring!
+   489.1 death.attack.player(🔥 [Outlaw] Malakor, BZ03b)
+   489.1 multiplayer.player.left(🔥 [Outlaw] Malakor)
+   489.2 [bar] Malakor the Ashblade will remember how you fight.
+   489.3 [🔥 Malakor the Ashblade → @BZ03b] Strong steel, soft-skin... the Nether remembers your scent...
+   489.3 [bar] ⚔ Brawl: 1 of 2 foes down, 15 minutes left.
+   489.3 [Valoria] Malakor the Ashblade falls. Orin Ironforge will pay for this deed.
+   489.3 [Valoria] Spoils from Malakor the Ashblade: iron sword (47% dur; sharpness 2, fire_aspect 1), 3x gold ingot.
+   490.8 death.attack.mace_smash(BZ03a, 👁 [Boss] Malrec)
+   490.9 [👁 Lord Malrec of the Outer Isles, Bane of BZ03a → @BZ03a] Fall before me, BZ03a! I claim 'Bane of BZ03a' — return when thy blade is sharper!
+   490.9 [Valoria] BZ03a is down. Still standing: 1.
+   492.0 [👁 Lord Malrec of the Outer Isles → @BZ03b] My vanguard fell... now witness true ruin!
+   492.0 [👁 Lord Malrec of the Outer Isles → @BZ03b] My vanguard fell... now witness true ruin!
+   495.0 [bar] ✦ Malrec gathers the dark: step away!
+   499.3 [bar] ✦ Malrec crouches for a Mace leap. Shield up!
+   501.4 death.attack.mace_smash(BZ03b, 👁 [Boss] Malrec)

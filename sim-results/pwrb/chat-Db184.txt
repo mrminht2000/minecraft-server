@@ -1,0 +1,67 @@
+   858.0 death.attack.player(Db172, 🌋 [Boss] Ignis)
+   858.4 multiplayer.player.joined(Db185)
+   858.4 chat.type.advancement.task(Db185, chat.square_brackets(advancements.story.enter_the_end.title()))
+   859.0 multiplayer.player.joined(Db186)
+   859.0 chat.type.advancement.task(Db186, chat.square_brackets(advancements.story.enter_the_nether.title()))
+   859.5 chat.type.advancement.challenge(Db184, chat.square_brackets(advancements.nether.netherite_armor.title()))
+   859.7 multiplayer.player.joined(❄ [Outlaw] Bjorn)
+   859.8 ✦ Welcome to Valoria, Db184.
+   859.8 Call @god anywhere for blessings, dawn, clear skies, or guidance.
+   859.8 Look at any NPC or tag @name to speak, trade, or take errands.
+   859.8 Hang a Bell at home to ward off outlaw spawns, or type !afk when away.
+   859.8 Unsure where to begin? Type !next. For all words of power, type !guide.
+   859.9 chat.type.advancement.challenge(Db185, chat.square_brackets(advancements.nether.netherite_armor.title()))
+   859.9 chat.type.advancement.task(Db186, chat.square_brackets(advancements.nether.find_bastion.title()))
+   860.2 multiplayer.player.joined(🌌 [Boss] Valkyr)
+   860.2 chat.type.advancement.task(Db173, chat.square_brackets(advancements.story.deflect_arrow.title()))
+   860.5 chat.type.advancement.task(Db186, chat.square_brackets(advancements.story.obtain_armor.title()))
+   860.8 multiplayer.player.joined(🔥 [Outlaw] Malakor)
+   864.3 [❄ Bjorn the Frostborn → @Db184] Hah! A warm-blooded traveler dares the frozen north! Test your shield against Bjorn's frost-axe!
+   865.1 [Valoria] ⚔ Bjorn the Frostborn drew steel against Db184.
+   869.3 death.attack.player(🗡 [Rogue] Garrett, Db183)
+   869.3 multiplayer.player.left(🗡 [Rogue] Garrett)
+   870.0 [❄ Bjorn the Frostborn → @Db184] A worthy strike, Db184!
+   871.0 [✦ Bjorn → @Db184] Sky-father, throw me a hammer!
+   871.0 [bar] ✦ Bjorn calls lightning on you. Keep moving!
+   872.4 multiplayer.player.left(Db183)
+   876.5 death.attack.player(Db176, ⚔ [Outlaw] Riven)
+   876.6 death.attack.player(Db181, 🌊 [Outlaw] Thalassa)
+   877.5 [✦ Bjorn → @Db184] The mountain buries its guests!
+   877.5 [bar] ✦ Bjorn calls an avalanche. Run from the ring!
+   878.1 multiplayer.player.left(🏜 [Outlaw] Zahir)
+   878.1 multiplayer.player.left(Db174)
+   879.7 death.attack.player(🔥 [Outlaw] Malakor, Db186)
+   879.7 multiplayer.player.left(🔥 [Outlaw] Malakor)
+   881.8 death.attack.player(Db175, 🧪 [Outlaw] Sylas)
+   882.9 multiplayer.player.left(Db186)
+   883.6 multiplayer.player.left(🌋 [Boss] Ignis)
+   883.7 multiplayer.player.left(Db172)
+   885.2 [✦ Bjorn → @Db184] The mountain buries its guests!
+   885.2 [bar] ✦ Bjorn calls an avalanche. Run from the ring!
+   889.2 [✦ Bjorn → @Db184] The mountain buries its guests!
+   889.2 [bar] ✦ Bjorn calls an avalanche. Run from the ring!
+   889.2 death.attack.mace_smash(Db179, 👁 [Boss] Malrec)
+   891.5 [❄ Bjorn the Frostborn → @Db184] Pressing forward! Guard up, Db184!
+   899.9 death.attack.player(♛ [Boss] Kaelen, Db180)
+   899.9 multiplayer.player.left(♛ [Boss] Kaelen)
+   901.9 [✦ Bjorn → @Db184] Ha! Dance under the thunder!
+   901.9 [bar] ✦ Bjorn calls lightning on you. Keep moving!
+   902.1 multiplayer.player.left(⚔ [Outlaw] Riven)
+   902.2 multiplayer.player.left(Db176)
+   902.2 multiplayer.player.left(Db181)
+   902.2 multiplayer.player.left(🌊 [Outlaw] Thalassa)
+   903.1 multiplayer.player.left(Db180)
+   907.4 multiplayer.player.left(🧪 [Outlaw] Sylas)
+   907.5 multiplayer.player.left(Db175)
+   911.4 [❄ Bjorn the Frostborn → @Db184] My plate bends, my oath stands!
+   912.5 death.attack.player(🏹 [Outlaw] Vexia, Db173)
+   912.5 multiplayer.player.left(🏹 [Outlaw] Vexia)
+   913.6 death.attack.player(❄ [Outlaw] Bjorn, Db184)
+   913.6 multiplayer.player.left(❄ [Outlaw] Bjorn)
+   913.7 [bar] Bjorn the Frostborn will remember how you fight.
+   913.7 [❄ Bjorn the Frostborn → @Db184] A warrior's death beneath the snow... may the frost honor your blade!
+   913.7 [Valoria] Bjorn the Frostborn falls. Orin Ironforge will pay for this deed.
+   913.7 [Valoria] Spoils from Bjorn the Frostborn: shield (40% dur), diamond axe (22% dur; unbreaking 1, sharpness 2), 12x packed ice.
+   914.9 multiplayer.player.left(👁 [Boss] Malrec)
+   914.9 multiplayer.player.left(Db179)
+   915.7 multiplayer.player.left(Db173)

@@ -1,0 +1,63 @@
+   912.4 chat.type.advancement.challenge(TM408, chat.square_brackets(advancements.nether.netherite_armor.title()))
+   912.4 multiplayer.player.left(TM308)
+   912.7 ✦ Welcome to Valoria, TM408.
+   912.7 Call @god anywhere for blessings, dawn, clear skies, or guidance.
+   912.7 Look at any NPC or tag @name to speak, trade, or take errands.
+   912.7 Hang a Bell at home to ward off outlaw spawns, or type !afk when away.
+   912.7 Unsure where to begin? Type !next. For all words of power, type !guide.
+   913.5 [Valoria] Trial IV: Ignis, then Valkyr.
+Prize: Silence Armor Trim, Netherite Upgrade Template, Shulker Shell, 2x Golden Apple.
+   913.6 multiplayer.player.joined(🌋 [Boss] Ignis)
+   915.6 [bar] ✦ Ignis crouches for a Mace leap. Shield up!
+   917.1 [🌋 Ignis the Cinder Lord → @TM408] The magma parts at my step. Stand firm against Ignis's wrath, or begone from my fiery court!
+   918.6 multiplayer.player.joined(TM309)
+   920.1 chat.type.advancement.task(TM309, chat.square_brackets(advancements.story.shiny_gear.title()))
+   920.1 [bar] ✦ Ignis breathes ash: step away!
+   921.3 multiplayer.player.joined(🛡 [Raider] Vanguard)
+   924.2 [✦ Ignis → @TM408] A little something I brewed!
+   924.2 [bar] ✦ Ignis juggles foul flasks. Get out of there!
+   925.1 [🌋 Ignis the Cinder Lord → @TM408] A mighty blow, TM408!
+   929.2 [bar] ✦ Ignis kindles a Fire Charge!
+   933.2 [bar] ✦ Ignis crouches for a Mace leap. Shield up!
+   937.3 [✦ Ignis → @TM408] One cut. One river of fire.
+   937.3 [bar] ✦ Ignis gathers light. Step off the line!
+   938.4 death.attack.player(🛡 [Raider] Vanguard, TM309)
+   938.4 multiplayer.player.left(🛡 [Raider] Vanguard)
+   941.0 [bar] ✦ Ignis kindles a Fire Charge!
+   941.4 multiplayer.player.joined(🏹 [Raider] Duskshot)
+   942.4 multiplayer.player.joined(✚ [Raider] Acolyte)
+   945.1 [✦ Ignis → @TM408] The heavens burn at my word!
+   945.1 [bar] ✦ Ignis pulls a star down. Leave the ring!
+   945.1 [🌋 Ignis the Cinder Lord → @TM408] Even bleeding, my wrath burns bright!
+   949.4 [bar] ✦ Ignis calls the fire!
+   950.5 [🌋 Ignis the Cinder Lord → @TM408] The Throne of Embers awakens! Rise, Cinder Sentinels — reduce this intruder to ash!
+   953.4 [bar] ✦ Ignis kindles a Fire Charge!
+   956.7 death.attack.player(🌋 [Boss] Ignis, TM408)
+   956.7 multiplayer.player.left(🌋 [Boss] Ignis)
+   956.8 [bar] Ignis the Cinder Lord will remember how you fight.
+   956.8 [🌋 Ignis the Cinder Lord → @TM408] Rest, ember heart... this challenger hath earned the heat...
+   956.8 [Valoria] Wave 1 of 2 is down. Eat and mend: 20 seconds.
+Next: Valkyr.
+   956.8 [Valoria] Ignis the Cinder Lord falls. Orin Ironforge will pay for this deed.
+   956.8 [Valoria] Spoils from Ignis the Cinder Lord: shield (20% dur), 1x rib armor trim smithing template, 6x gold ingot, 1x blaze rod.
+   957.3 chat.type.advancement.task(TM408, chat.square_brackets(advancements.nether.obtain_blaze_rod.title()))
+   979.6 multiplayer.player.joined(🌌 [Boss] Valkyr)
+   982.7 [🌌 Valkyr the Voidwalker → @TM408] Wave upon wave, TM408!
+   983.6 [🌌 Valkyr the Voidwalker → @TM408] A mortal drifts among the pale islands... The Void claims all interlopers, traveler — test your wings against Valkyr!
+   986.6 [✦ Valkyr → @TM408] The void leans in. So will you.
+   986.6 [bar] ✦ Valkyr opens a rift. Run from its heart!
+   987.2 chat.type.advancement.task(TM309, chat.square_brackets(advancements.story.deflect_arrow.title()))
+  1001.6 [🌌 Valkyr the Voidwalker → @TM408] The Void bends around my blade! Watch your back, traveler!
+  1004.8 [🌌 Valkyr the Voidwalker → @TM408] Well struck, mortal TM408.
+  1005.3 death.attack.player(✚ [Raider] Acolyte, TM309)
+  1005.3 multiplayer.player.left(✚ [Raider] Acolyte)
+  1006.4 [✦ Valkyr → @TM408] Cut the wind, cut the foe!
+  1006.4 [bar] ✦ Valkyr charges the blade. Dodge the arc!
+  1012.0 death.attack.player(TM408, 🌌 [Boss] Valkyr)
+  1012.4 text.graves.created_at(-1300, 62, -25, Overworld, ∞)
+  1012.4 [🌌 Valkyr the Voidwalker, Bane of TM408 → @TM408] Fall before me, TM408! I claim 'Bane of TM408' — return when thy blade is sharper!
+  1012.4 [Valoria] Valkyr the Voidwalker grows stronger from your fall, yet still dreads fire.
+  1012.4 [Valoria] TM408 fell.
+Trial IV waits at wave 2 of 2 (Valkyr) for 10 minutes.
+Say 'start trial' to go on.
+  1012.4 multiplayer.player.left(🌌 [Boss] Valkyr)

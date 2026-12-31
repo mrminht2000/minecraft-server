@@ -1,0 +1,78 @@
+  1072.1 multiplayer.player.joined(BX08a)
+  1073.5 multiplayer.player.joined(BZ07b)
+  1073.7 ✦ Welcome to Valoria, BZ07a.
+  1073.7 Call @god anywhere for blessings, dawn, clear skies, or guidance.
+  1073.7 Look at any NPC or tag @name to speak, trade, or take errands.
+  1073.7 Hang a Bell at home to ward off outlaw spawns, or type !afk when away.
+  1073.7 Unsure where to begin? Type !next. For all words of power, type !guide.
+  1073.9 multiplayer.player.joined(BX08b)
+  1075.1 chat.type.advancement.challenge(BZ07a, chat.square_brackets(advancements.nether.netherite_armor.title()))
+  1075.1 chat.type.advancement.challenge(BZ07b, chat.square_brackets(advancements.nether.netherite_armor.title()))
+  1075.5 chat.type.advancement.task(BX08a, chat.square_brackets(advancements.story.shiny_gear.title()))
+  1075.5 chat.type.advancement.task(BX08b, chat.square_brackets(advancements.story.shiny_gear.title()))
+  1076.7 [Valoria] BZ07a calls a brawl! Say 'join' within 45 seconds.
+As many foes come as you are. The caller says 'go' to begin early, or 'cancel'.
+  1078.7 [Valoria] BZ07b joins the brawl. 2 signed up so far.
+  1080.8 multiplayer.player.joined(🌌 [Boss] Valkyr)
+  1081.8 multiplayer.player.joined(🕸 [Witch] Morrigan)
+  1082.7 [Valoria] The brawl begins: 2 of you against 2!
+Against you: Valkyr and Morrigan.
+Each of you wins 8x Emerald, 1x Golden Apple.
+  1082.9 multiplayer.player.joined(👁 [Boss] Malrec)
+  1084.0 multiplayer.player.joined(🧪 [Outlaw] Sylas)
+  1084.2 [🌌 Valkyr the Voidwalker → @BZ07a] Starless silence breaks beneath thy boots. Draw blade before I blink behind thy shadow!
+  1084.2 [🌌 Valkyr the Voidwalker → @BZ07b] Another wanderer chases purple sky... show Valkyr whether thy courage outlasts the Void!
+  1084.2 [🕸 Morrigan the Hexblade → @BZ07b] The night mist belongs to Morrigan, traveler! Step off this shadowed road — or taste my cobwebs and curses!
+  1087.2 [🕸 Morrigan the Hexblade → @BZ07a] Care to wander alone past midnight? Morrigan's hexes love bold company!
+  1087.7 [✦ Valkyr → @BZ07a] Now you will see what I can do!
+  1087.7 [bar] ✦ Valkyr calls an avalanche. Run from the ring!
+  1090.7 [🕸 Morrigan the Hexblade → @BZ07a] Run in circles; the brew reaches far.
+  1092.3 [✦ Morrigan → @BZ07a] Now you will see what I can do!
+  1092.3 [bar] ✦ Morrigan never misses this shot. Shield up!
+  1093.5 [bar] ✦ Morrigan lets go. SHIELD UP!
+  1094.2 [✦ Valkyr → @BZ07b] The void leans in. So will you.
+  1096.2 [🌌 Valkyr the Voidwalker → @BZ07a] The Void bends around my blade! Watch your back, traveler!
+  1096.4 [🌌 Valkyr the Voidwalker → @BZ07b] Well struck, mortal BZ07b.
+  1100.4 [✦ Valkyr → @BZ07b] The void leans in. So will you.
+  1102.1 [bar] ✦ Morrigan uncorks a bubbling vial!
+  1106.0 [✦ Morrigan → @BZ07a] Drink up!
+  1106.0 [bar] ✦ Morrigan juggles foul flasks. Get out of there!
+  1109.9 [✦ Morrigan → @BZ07a] Something below has your scent.
+  1109.9 [bar] ✦ Morrigan wakes the fangs. Step off the line!
+  1111.5 [✦ Valkyr → @BZ07a] Cut the wind, cut the foe!
+  1111.5 [bar] ✦ Valkyr charges the blade. Dodge the arc!
+  1113.7 [bar] ✦ Morrigan uncorks a bubbling vial!
+  1116.6 [🌌 Valkyr the Voidwalker → @BZ07a] Dimming now, yet far from silent.
+  1120.8 [✦ Valkyr → @BZ07b] Now you will see what I can do!
+  1123.3 death.attack.player(🌌 [Boss] Valkyr, BZ07b)
+  1123.3 multiplayer.player.left(🌌 [Boss] Valkyr)
+  1123.5 chat.type.advancement.goal(BZ07a, chat.square_brackets(advancements.end.dragon_breath.title()))
+  1123.5 [Valoria] Spoils from Valkyr the Voidwalker: 6x ender pearl, 1x dragon breath.
+  1123.5 [🌌 Valkyr the Voidwalker → @BZ07b] Clever mortal... the Outer Isles shall echo this duel...
+  1123.5 [bar] ⚔ Brawl: 1 of 2 foes down, 15 minutes left.
+  1123.5 [✦ Morrigan → @BZ07a] A little something I brewed!
+  1123.5 [bar] ✦ Morrigan juggles foul flasks. Get out of there!
+  1132.5 [✦ Morrigan → @BZ07a] Now you will see what I can do!
+  1132.5 [bar] ✦ Morrigan never misses this shot. Shield up!
+  1134.9 [🕸 Morrigan the Hexblade → @BZ07b] No breather for you, BZ07b!
+  1140.3 [✦ Morrigan → @BZ07b] A little something I brewed!
+  1142.3 death.attack.player(BX08b, 👁 [Boss] Malrec)
+  1151.6 [✦ Morrigan → @BZ07a] Something below has your scent.
+  1151.6 [bar] ✦ Morrigan wakes the fangs. Step off the line!
+  1158.4 [🕸 Morrigan the Hexblade → @BZ07a] One last vial before the dark takes me.
+  1161.1 [✦ Morrigan → @BZ07a] Come, my pretty ones. Supper!
+  1161.1 [bar] ✦ Morrigan calls the beasts. Strike now!
+  1166.2 death.attack.mace_smash(BX08a, 👁 [Boss] Malrec)
+  1166.2 multiplayer.player.left(👁 [Boss] Malrec)
+  1166.2 multiplayer.player.left(🧪 [Outlaw] Sylas)
+  1166.3 multiplayer.player.left(BX08a)
+  1166.6 multiplayer.player.left(BX08b)
+  1168.3 [✦ Morrigan → @BZ07a] Come, my pretty ones. Supper!
+  1168.3 [bar] ✦ Morrigan calls the beasts. Strike now!
+  1171.6 death.attack.player(🕸 [Witch] Morrigan, BZ07a)
+  1171.6 multiplayer.player.left(🕸 [Witch] Morrigan)
+  1171.7 [bar] Morrigan the Hexblade will remember how you fight.
+  1171.7 [🕸 Morrigan the Hexblade → @BZ07a] Torn silk and spilled draughts... you'll pay for this night...
+  1171.7 [Valoria] Your share of the brawl: 8x Emerald, 1x Golden Apple.
+  1171.7 [Valoria] ✦ BZ07a and 1 more won a brawl against 2 foes!
+  1171.7 [Valoria] Spoils from Morrigan the Hexblade: 5x glowstone dust, 4x emerald.

@@ -1,0 +1,87 @@
+  1043.1 chat.type.advancement.task(TM310, chat.square_brackets(advancements.story.shiny_gear.title()))
+  1043.5 ✦ Welcome to Valoria, TM310.
+  1043.5 Call @god anywhere for blessings, dawn, clear skies, or guidance.
+  1043.5 Look at any NPC or tag @name to speak, trade, or take errands.
+  1043.5 Hang a Bell at home to ward off outlaw spawns, or type !afk when away.
+  1043.5 Unsure where to begin? Type !next. For all words of power, type !guide.
+  1044.3 [Valoria] Trial III: Vanguard, then Duskshot and Acolyte.
+Prize: Ward Armor Trim, Ominous Trial Key, 2x Diamond.
+  1044.4 multiplayer.player.joined(🛡 [Raider] Vanguard)
+  1046.7 [🛡 Valoria Vanguard → @TM310] Close ranks, squad! Let this warrior earn every inch!
+  1051.4 [✦ Vanguard → @TM310] Look up! It rains iron!
+  1051.4 [bar] ✦ Vanguard hurls a spear up high. Leave the ring!
+  1054.8 [🛡 Valoria Vanguard → @TM310] A worthy strike, TM310!
+  1064.9 death.attack.player(🛡 [Raider] Vanguard, TM310)
+  1064.9 multiplayer.player.left(🛡 [Raider] Vanguard)
+  1064.9 [bar] Valoria Vanguard will remember how you fight.
+  1064.9 [🛡 Valoria Vanguard → @TM310] My shield breaks... press on, squadmates!
+  1064.9 [Valoria] Wave 1 of 2 is down. Next: Duskshot and Acolyte.
+  1064.9 [Valoria] Valoria Vanguard falls. Orin Ironforge will pay for this deed.
+  1064.9 [Valoria] Spoils from Valoria Vanguard: iron sword (27% dur), 3x emerald.
+  1067.9 multiplayer.player.joined(🏹 [Raider] Duskshot)
+  1069.0 multiplayer.player.joined(✚ [Raider] Acolyte)
+  1069.6 death.attack.player(🌋 [Boss] Ignis, TM409)
+  1069.6 multiplayer.player.left(🌋 [Boss] Ignis)
+  1072.9 [🏹 Duskshot Marksman → @TM310] High ground secured — dance if you can dodge Duskshot!
+  1072.9 [✚ Acolyte of Dawn → @TM310] Phials drawn, prayers spoken — let the trial begin!
+  1073.9 [✚ Acolyte of Dawn → @TM310] Whoa — a heavy hand on you, TM310!
+  1074.0 [bar] ✦ Acolyte uncorks a bubbling vial!
+  1075.1 [✦ Duskshot → @TM310] Target set. No wind.
+  1075.1 [bar] ✦ Duskshot never misses this shot. Shield up!
+  1076.3 [bar] ✦ Duskshot lets go. SHIELD UP!
+  1077.9 [✦ Acolyte → @TM310] A little something I brewed!
+  1077.9 [bar] ✦ Acolyte juggles foul flasks. Get out of there!
+  1081.8 [bar] ✦ Acolyte uncorks a bubbling vial!
+  1081.9 [bar] ✦ Duskshot kneels to reload!
+  1082.7 [✦ Duskshot → @TM310] Left, right, everywhere!
+  1082.7 [bar] ✦ Duskshot loads a wide volley. Between the bolts!
+  1085.7 [bar] ✦ Acolyte uncorks a bubbling vial!
+  1086.6 chat.type.advancement.task(TM310, chat.square_brackets(advancements.story.deflect_arrow.title()))
+  1088.4 [🏹 Duskshot Marksman → @TM310] Right on the mark, TM310!
+  1091.1 multiplayer.player.joined(🌌 [Boss] Valkyr)
+  1093.3 [bar] ✦ Duskshot kneels to reload!
+  1096.6 [✦ Acolyte → @TM310] No friend of mine falls today!
+  1096.6 [bar] ✦ Acolyte prays for the others. Strike now!
+  1096.9 chat.type.advancement.task(TM310, chat.square_brackets(advancements.adventure.shoot_arrow.title()))
+  1099.7 [✦ Duskshot → @TM310] Shield, or grave. Choose.
+  1099.7 [bar] ✦ Duskshot never misses this shot. Shield up!
+  1099.9 [bar] ✦ Acolyte uncorks a bubbling vial!
+  1100.9 [bar] ✦ Duskshot lets go. SHIELD UP!
+  1100.9 [✚ Acolyte of Dawn → @TM310] Distance only gives my hexes time to bloom.
+  1103.8 [✦ Acolyte → @TM310] Hide behind that shield. Go on!
+  1103.8 [bar] ✦ Acolyte will throw the axe. Dodge, don't block!
+  1104.0 [bar] ✦ Duskshot kneels to reload!
+  1107.7 [✦ Acolyte → @TM310] Now you will see what I can do!
+  1107.7 [bar] ✦ Acolyte pulls a star down. Leave the ring!
+  1114.0 [bar] ✦ Duskshot kneels to reload!
+  1115.2 [✦ Duskshot → @TM310] Left, right, everywhere!
+  1115.2 [bar] ✦ Duskshot loads a wide volley. Between the bolts!
+  1119.7 [🏹 Duskshot Marksman → @TM310] Keep weaving, TM310 — my quiver waits.
+  1120.8 [✦ Acolyte → @TM310] Dawn, lift them up again!
+  1120.8 [bar] ✦ Acolyte prays for the others. Strike now!
+  1125.9 [bar] ✦ Duskshot kneels to reload!
+  1130.9 [✦ Duskshot → @TM310] Shield, or grave. Choose.
+  1130.9 [bar] ✦ Duskshot never misses this shot. Shield up!
+  1132.1 [bar] ✦ Duskshot lets go. SHIELD UP!
+  1132.7 [✦ Acolyte → @TM310] Strike them down!
+  1132.7 [bar] ✦ Acolyte points at the clouds. Leave the sparks!
+  1133.5 [✚ Acolyte of Dawn → @TM310] My pulse fades... yet the hex burns!
+  1136.4 [bar] ✦ Duskshot kneels to reload!
+  1138.0 death.attack.player(TM409, 🌌 [Boss] Valkyr)
+  1138.0 multiplayer.player.left(🌌 [Boss] Valkyr)
+  1140.8 multiplayer.player.left(TM409)
+  1145.2 [✦ Acolyte → @TM310] Dawn, lift them up again!
+  1145.2 [bar] ✦ Acolyte prays for the others. Strike now!
+  1146.6 [bar] ✦ Duskshot kneels to reload!
+  1147.2 multiplayer.player.joined(TM410)
+  1148.7 chat.type.advancement.challenge(TM410, chat.square_brackets(advancements.nether.netherite_armor.title()))
+  1149.8 death.attack.arrow(TM310, 🏹 [Raider] Duskshot)
+  1150.1 text.graves.created_at(-777, 62, 8, Overworld, ∞)
+  1150.1 [🏹 Duskshot Marksman, Bane of TM310 → @TM310] Fall before me, TM310! I claim 'Bane of TM310' — return when thy blade is sharper!
+  1150.1 [Valoria] Duskshot Marksman grows stronger from your fall, yet still dreads falling blows.
+  1150.1 [Valoria] TM310 fell.
+Trial III waits at wave 2 of 2 (Duskshot and Acolyte) for 10 minutes.
+Say 'start trial' to go on.
+  1150.1 multiplayer.player.left(🏹 [Raider] Duskshot)
+  1150.1 multiplayer.player.left(✚ [Raider] Acolyte)
+  1150.1 multiplayer.player.joined(🌋 [Boss] Ignis)

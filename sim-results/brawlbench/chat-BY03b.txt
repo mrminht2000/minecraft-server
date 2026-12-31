@@ -1,0 +1,65 @@
+   342.2 chat.type.advancement.challenge(BY03a, chat.square_brackets(advancements.nether.netherite_armor.title()))
+   342.2 chat.type.advancement.challenge(BY03b, chat.square_brackets(advancements.nether.netherite_armor.title()))
+   342.6 ✦ Welcome to Valoria, BY03b.
+   342.6 Call @god anywhere for blessings, dawn, clear skies, or guidance.
+   342.6 Look at any NPC or tag @name to speak, trade, or take errands.
+   342.6 Hang a Bell at home to ward off outlaw spawns, or type !afk when away.
+   342.6 Unsure where to begin? Type !next. For all words of power, type !guide.
+   343.8 [Valoria] BY03a calls a brawl! Say 'join' within 45 seconds.
+As many foes come as you are. The caller says 'go' to begin early, or 'cancel'.
+   345.7 [Valoria] BY03b joins the brawl. 2 signed up so far.
+   347.9 multiplayer.player.joined(🌋 [Boss] Ignis)
+   348.9 multiplayer.player.joined(🧪 [Outlaw] Sylas)
+   349.8 [Valoria] The brawl begins: 2 of you against 2!
+Against you: Ignis and Sylas.
+Each of you wins 8x Emerald, 1x Golden Apple.
+   350.6 [🌋 Ignis the Cinder Lord → @BY03a] The magma parts at my step. Stand firm against Ignis's wrath, or begone from my fiery court!
+   350.6 [🌋 Ignis the Cinder Lord → @BY03b] Bow before the furnace wind, mortal — or draw thy blade and prove thyself forged of truer iron!
+   350.6 [🧪 Sylas the Bog Alchemist → @BY03b] Hehehe... fresh test subject wading into my mire! Wade back out or sample my finest venom!
+   353.6 [🧪 Sylas the Bog Alchemist → @BY03a] Oh, marvelous! A lively specimen for tonight's green brew — care to stay?
+   354.9 [✦ Ignis → @BY03b] A star dies for you tonight!
+   354.9 [bar] ✦ Ignis pulls a star down. Leave the ring!
+   357.3 [🌋 Ignis the Cinder Lord → @BY03b] A mighty blow, BY03b!
+   358.7 [🧪 Sylas the Bog Alchemist → @BY03a] Run in circles; the brew reaches far.
+   359.6 [bar] ✦ Ignis breathes ash: step away!
+   363.6 [✦ Ignis → @BY03b] A star dies for you tonight!
+   363.6 [bar] ✦ Ignis pulls a star down. Leave the ring!
+   372.6 [✦ Ignis → @BY03b] The sky itself will burn for me!
+   372.6 [bar] ✦ Ignis pulls lava from above. Leave the flames!
+   376.6 [bar] ✦ Ignis kindles a Fire Charge!
+   377.8 [🌋 Ignis the Cinder Lord → @BY03b] Too slow to parry, BY03b!
+   379.0 [🧪 Sylas the Bog Alchemist → @BY03a] That cracked my focus! Good blow.
+   380.7 [bar] ✦ Ignis calls the fire!
+   381.7 [🌋 Ignis the Cinder Lord → @BY03b] The Throne of Embers awakens! Rise, Cinder Sentinels — reduce this intruder to ash!
+   384.1 [✦ Sylas → @BY03a] Smell that? Fresh from the bog.
+   386.1 [✦ Ignis → @BY03b] One cut. One river of fire.
+   386.1 [bar] ✦ Ignis gathers light. Step off the line!
+   389.6 [✦ Ignis → @BY03b] One cut. One river of fire.
+   389.6 [bar] ✦ Ignis gathers light. Step off the line!
+   395.7 [bar] ✦ Ignis breathes ash: step away!
+   397.0 [✦ Sylas → @BY03a] They bite. I take notes.
+   397.8 [🌋 Ignis the Cinder Lord → @BY03b] Even bleeding, my wrath burns bright!
+   401.8 [✦ Ignis → @BY03b] The sky itself will burn for me!
+   401.8 [bar] ✦ Ignis pulls lava from above. Leave the flames!
+   407.7 [bar] ✦ Ignis breathes ash: step away!
+   407.9 death.attack.player(🌋 [Boss] Ignis, BY03b)
+   407.9 multiplayer.player.left(🌋 [Boss] Ignis)
+   408.0 [bar] Ignis the Cinder Lord will remember how you fight.
+   408.0 chat.type.advancement.task(BY03a, chat.square_brackets(advancements.nether.obtain_blaze_rod.title()))
+   408.0 [🌋 Ignis the Cinder Lord → @BY03b] Even ancient coals yield to a fiercer spark... honor awaits thee...
+   408.0 [bar] ⚔ Brawl: 1 of 2 foes down, 14 minutes left.
+   408.0 [Valoria] Ignis the Cinder Lord falls. Orin Ironforge will pay for this deed.
+   408.0 [Valoria] Spoils from Ignis the Cinder Lord: netherite leggings (50% dur), diamond sword (41% dur; unbreaking 1, fire_aspect 2), 1x rib armor trim smithing template, 9x gold ingot, 1x blaze rod.
+   408.0 [🧪 Sylas the Bog Alchemist → @BY03a] A soul falls, and my hex grows bitter!
+   408.5 chat.type.advancement.task(BY03b, chat.square_brackets(advancements.nether.obtain_blaze_rod.title()))
+   412.6 [✦ Sylas → @BY03a] Smell that? Fresh from the bog.
+   414.9 multiplayer.player.left(BZ02a)
+   414.9 multiplayer.player.left(BZ02b)
+   419.0 [✦ Sylas → @BY03a] Smell that? Fresh from the bog.
+   425.5 [✦ Sylas → @BY03a] A little something I brewed!
+   426.3 death.attack.player(🧪 [Outlaw] Sylas, BY03a)
+   426.3 multiplayer.player.left(🧪 [Outlaw] Sylas)
+   426.4 [Valoria] Spoils from Sylas the Bog Alchemist: 6x glowstone dust, 2x fermented spider eye.
+   426.4 [🧪 Sylas the Bog Alchemist → @BY03a] My vials... shattered... you will rue disturbing the mire...
+   426.4 [Valoria] Your share of the brawl: 8x Emerald, 1x Golden Apple.
+   426.4 [Valoria] ✦ BY03a and 1 more won a brawl against 2 foes!

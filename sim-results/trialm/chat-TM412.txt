@@ -1,0 +1,70 @@
+  1370.1 chat.type.advancement.challenge(TM412, chat.square_brackets(advancements.nether.netherite_armor.title()))
+  1370.5 ✦ Welcome to Valoria, TM412.
+  1370.5 Call @god anywhere for blessings, dawn, clear skies, or guidance.
+  1370.5 Look at any NPC or tag @name to speak, trade, or take errands.
+  1370.5 Hang a Bell at home to ward off outlaw spawns, or type !afk when away.
+  1370.5 Unsure where to begin? Type !next. For all words of power, type !guide.
+  1371.2 multiplayer.player.left(TM312)
+  1371.3 [Valoria] Trial IV: Ignis, then Valkyr.
+Prize: Silence Armor Trim, Netherite Upgrade Template, Shulker Shell, 2x Golden Apple.
+  1371.4 multiplayer.player.joined(🌋 [Boss] Ignis)
+  1374.2 [bar] ✦ Ignis crouches for a Mace leap. Shield up!
+  1375.1 [🌋 Ignis the Cinder Lord → @TM412] The magma parts at my step. Stand firm against Ignis's wrath, or begone from my fiery court!
+  1377.2 multiplayer.player.joined(TM313)
+  1378.4 [✦ Ignis → @TM412] A little something I brewed!
+  1378.4 [bar] ✦ Ignis juggles foul flasks. Get out of there!
+  1378.7 chat.type.advancement.task(TM313, chat.square_brackets(advancements.story.shiny_gear.title()))
+  1380.0 multiplayer.player.joined(🛡 [Raider] Vanguard)
+  1381.4 [🌋 Ignis the Cinder Lord → @TM412] Too slow to parry, TM412!
+  1382.7 [bar] ✦ Ignis kindles a Fire Charge!
+  1387.0 [bar] ✦ Ignis crouches for a Mace leap. Shield up!
+  1392.4 [bar] ✦ Ignis crouches for a Mace leap. Shield up!
+  1398.4 [✦ Ignis → @TM412] Now you will see what I can do!
+  1398.4 [bar] ✦ Ignis raises the sea. Run to the side!
+  1400.1 death.attack.player(🛡 [Raider] Vanguard, TM313)
+  1400.1 multiplayer.player.left(🛡 [Raider] Vanguard)
+  1401.5 [🌋 Ignis the Cinder Lord → @TM412] Wounded, never broken! Come finish me!
+  1402.4 multiplayer.player.joined(🏹 [Raider] Duskshot)
+  1402.7 [bar] ✦ Ignis kindles a Fire Charge!
+  1403.5 multiplayer.player.joined(✚ [Raider] Acolyte)
+  1406.7 [bar] ✦ Ignis crouches for a Mace leap. Shield up!
+  1410.7 [✦ Ignis → @TM412] Burn a road through them, Cinderbrand!
+  1410.7 [bar] ✦ Ignis gathers light. Step off the line!
+  1415.3 [✦ Ignis → @TM412] A star dies for you tonight!
+  1415.3 [bar] ✦ Ignis pulls a star down. Leave the ring!
+  1417.3 death.attack.player(🌋 [Boss] Ignis, TM412)
+  1417.3 multiplayer.player.left(🌋 [Boss] Ignis)
+  1417.3 [bar] Ignis the Cinder Lord will remember how you fight.
+  1417.4 [🌋 Ignis the Cinder Lord → @TM412] Rest, ember heart... this challenger hath earned the heat...
+  1417.4 [Valoria] Wave 1 of 2 is down. Eat and mend: 20 seconds.
+Next: Valkyr.
+  1417.4 [Valoria] Ignis the Cinder Lord falls. Orin Ironforge will pay for this deed.
+  1417.4 [Valoria] Spoils from Ignis the Cinder Lord: shield (49% dur), 1x rib armor trim smithing template, 5x gold ingot, 1x blaze rod.
+  1437.6 multiplayer.player.joined(🌌 [Boss] Valkyr)
+  1441.1 [🌌 Valkyr the Voidwalker → @TM412] Well struck, mortal TM412.
+  1441.5 [🌌 Valkyr the Voidwalker → @TM412] Starless silence breaks beneath thy boots. Draw blade before I blink behind thy shadow!
+  1441.6 chat.type.advancement.task(TM313, chat.square_brackets(advancements.adventure.shoot_arrow.title()))
+  1443.9 chat.type.advancement.task(TM412, chat.square_brackets(advancements.nether.obtain_blaze_rod.title()))
+  1444.6 [✦ Valkyr → @TM412] The void leans in. So will you.
+  1444.6 [bar] ✦ Valkyr opens a rift. Run from its heart!
+  1451.2 [✦ Valkyr → @TM412] My blade reaches further than you think!
+  1451.2 [bar] ✦ Valkyr charges the blade. Dodge the arc!
+  1459.4 chat.type.advancement.task(TM313, chat.square_brackets(advancements.story.deflect_arrow.title()))
+  1459.6 [🌌 Valkyr the Voidwalker → @TM412] The Void bends around my blade! Watch your back, traveler!
+  1463.7 [🌌 Valkyr the Voidwalker → @TM412] The Void folds distance into nothing.
+  1465.6 [✦ Valkyr → @TM412] Fall toward me!
+  1465.6 [bar] ✦ Valkyr opens a rift. Run from its heart!
+  1472.0 [✦ Valkyr → @TM412] Now you will see what I can do!
+  1472.0 [bar] ✦ Valkyr calls an avalanche. Run from the ring!
+  1474.9 death.attack.arrow(✚ [Raider] Acolyte, TM313)
+  1474.9 multiplayer.player.left(✚ [Raider] Acolyte)
+  1483.7 [🌌 Valkyr the Voidwalker → @TM412] Dimming now, yet far from silent.
+  1484.6 [✦ Valkyr → @TM412] Now you will see what I can do!
+  1484.6 [bar] ✦ Valkyr never misses this shot. Shield up!
+  1485.8 [bar] ✦ Valkyr lets go. SHIELD UP!
+  1489.4 death.attack.player(🌌 [Boss] Valkyr, TM412)
+  1489.4 multiplayer.player.left(🌌 [Boss] Valkyr)
+  1489.4 [bar] Valkyr the Voidwalker will remember how you fight.
+  1489.4 [🌌 Valkyr the Voidwalker → @TM412] A swift strike... I drift back among the silent chorus...
+  1489.5 [Valoria] ✦ TM412 conquered the Ascension Trial and won Silence Armor Trim, Netherite Upgrade Template, Shulker Shell, 2x Golden Apple.
+  1489.5 [Valoria] Spoils from Valkyr the Voidwalker: only battered scraps.

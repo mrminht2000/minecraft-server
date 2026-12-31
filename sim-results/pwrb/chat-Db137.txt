@@ -1,0 +1,79 @@
+   622.2 chat.type.advancement.task(Db137, chat.square_brackets(advancements.story.obtain_armor.title()))
+   622.4 multiplayer.player.joined(⚔ [Outlaw] Riven)
+   622.5 ✦ Welcome to Valoria, Db137.
+   622.6 Call @god anywhere for blessings, dawn, clear skies, or guidance.
+   622.6 Look at any NPC or tag @name to speak, trade, or take errands.
+   622.6 Hang a Bell at home to ward off outlaw spawns, or type !afk when away.
+   622.6 Unsure where to begin? Type !next. For all words of power, type !guide.
+   627.7 multiplayer.player.left(🌌 [Boss] Valkyr)
+   627.7 multiplayer.player.left(Db122)
+   627.8 [⚔ Riven Nightstalker → @Db137] Who dares trespass on Riven Nightstalker's hunting ground? Draw your steel — I have no mercy for strays. My edge is fresh and so am I.
+   628.3 [Valoria] ⚔ Riven Nightstalker drew steel against Db137.
+   632.1 multiplayer.player.left(🔥 [Outlaw] Malakor)
+   632.1 multiplayer.player.left(Db123)
+   632.4 [⚔ Riven Nightstalker → @Db137] Pressing forward! Guard up, Db137!
+   632.4 death.attack.player(🔱 [Outlaw] Corvus, Db124)
+   632.4 multiplayer.player.left(🔱 [Outlaw] Corvus)
+   632.9 multiplayer.player.joined(Db138)
+   632.9 chat.type.advancement.task(Db138, chat.square_brackets(advancements.story.enter_the_end.title()))
+   634.2 [✦ Riven → @Db137] My blade reaches further than you think!
+   634.2 [bar] ✦ Riven charges the blade. Dodge the arc!
+   634.5 chat.type.advancement.challenge(Db138, chat.square_brackets(advancements.nether.netherite_armor.title()))
+   634.6 death.attack.player(❄ [Outlaw] Bjorn, Db129)
+   634.6 multiplayer.player.left(❄ [Outlaw] Bjorn)
+   634.7 multiplayer.player.joined(🌌 [Boss] Valkyr)
+   634.7 death.attack.player(🗡 [Rogue] Garrett, Db135)
+   634.7 multiplayer.player.left(🗡 [Rogue] Garrett)
+   634.9 death.attack.player(🧪 [Outlaw] Sylas, Db125)
+   634.9 multiplayer.player.left(🧪 [Outlaw] Sylas)
+   635.7 multiplayer.player.left(Db124)
+   635.9 multiplayer.player.joined(Db139)
+   637.2 death.attack.player(🌊 [Outlaw] Thalassa, Db134)
+   637.2 multiplayer.player.left(🌊 [Outlaw] Thalassa)
+   637.4 multiplayer.player.joined(Db140)
+   637.4 chat.type.advancement.task(Db140, chat.square_brackets(advancements.story.enter_the_nether.title()))
+   637.4 chat.type.advancement.task(Db139, chat.square_brackets(advancements.story.shiny_gear.title()))
+   637.8 multiplayer.player.joined(🔱 [Outlaw] Corvus)
+   637.8 multiplayer.player.left(Db129)
+   638.0 multiplayer.player.joined(Db141)
+   638.1 multiplayer.player.joined(Db142)
+   638.2 multiplayer.player.left(Db135)
+   638.3 multiplayer.player.joined(Db143)
+   638.3 multiplayer.player.left(Db125)
+   638.3 chat.type.advancement.task(Db140, chat.square_brackets(advancements.nether.find_bastion.title()))
+   638.9 chat.type.advancement.challenge(Db140, chat.square_brackets(advancements.nether.netherite_armor.title()))
+   639.2 multiplayer.player.joined(🔥 [Outlaw] Malakor)
+   639.6 chat.type.advancement.task(Db141, chat.square_brackets(advancements.story.obtain_armor.title()))
+   639.6 chat.type.advancement.task(Db142, chat.square_brackets(advancements.story.obtain_armor.title()))
+   639.8 chat.type.advancement.task(Db143, chat.square_brackets(advancements.story.shiny_gear.title()))
+   639.9 multiplayer.player.joined(❄ [Outlaw] Bjorn)
+   639.9 multiplayer.player.joined(🗡 [Rogue] Garrett)
+   640.0 multiplayer.player.joined(🧪 [Outlaw] Sylas)
+   640.4 multiplayer.player.left(Db134)
+   640.6 multiplayer.player.joined(Db144)
+   642.1 chat.type.advancement.challenge(Db144, chat.square_brackets(advancements.nether.netherite_armor.title()))
+   642.4 multiplayer.player.joined(🌊 [Outlaw] Thalassa)
+   644.6 [✦ Riven → @Db137] Cut the wind, cut the foe!
+   644.6 [bar] ✦ Riven charges the blade. Dodge the arc!
+   649.0 [⚔ Riven Nightstalker → @Db137] Enough warm-up! Feel the true edge of dusk!
+   650.5 death.attack.player(Db137, ⚔ [Outlaw] Riven)
+   650.5 [⚔ Riven Nightstalker → @Db137] You hardly raised a shield, Db137. Lift it between your blows, and you will last longer.
+   650.5 [⚔ Riven Nightstalker, Bane of Db137 → @Db137] Fall before me, Db137! I claim 'Bane of Db137' — return when thy blade is sharper!
+   650.5 death.attack.mob(Db132, Oathbound Wraith)
+   650.8 text.graves.created_at(1357, 62, -24, Overworld, ∞)
+   650.8 [Valoria] Riven Nightstalker grows stronger from your fall, yet still dreads arrows.
+   650.8 [Valoria] Riven Nightstalker holds the field for two minutes.
+Come back, alone or with friends: strike first, and the fight is on again.
+   652.0 [✦ Corvus → @Db139] Hear that? The storm is on my side!
+   652.0 [🔱 Corvus the Stormreaver → @Db137] Hear thunder on the wind? Corvus strikes before the squall hits! There's a gale in my bones today!
+   652.0 [🔱 Corvus the Stormreaver → @Db132] The tide claims this road, landlubber — turn back or taste my storm-forged Trident! There's a gale in my bones today!
+   657.2 death.attack.player(Db127, 🌿 [Outlaw] Kiana)
+   658.1 [🔱 Corvus the Stormreaver → @Db127] Hear thunder on the wind? Corvus strikes before the squall hits! There's a gale in my bones today!
+   660.4 [✦ Corvus → @Db139] Light them up!
+   661.7 death.attack.player(Db136, 🏜 [Outlaw] Zahir)
+   662.2 death.attack.player(Db141, ❄ [Outlaw] Bjorn)
+   664.1 [🔱 Corvus the Stormreaver → @Db136] Salt in the air and steel in hand — give the Stormreaver room! There's a gale in my bones today!
+   664.1 [🔱 Corvus the Stormreaver → @Db141] The tide claims this road, landlubber — turn back or taste my storm-forged Trident! There's a gale in my bones today!
+   671.1 [🔱 Corvus the Stormreaver → @Db139] Hold your ground and cross steel like a warrior!
+   673.7 death.attack.player(Db142, 🗡 [Rogue] Garrett)
+   675.1 [✦ Corvus → @Db139] Here comes the tide!

@@ -1,0 +1,64 @@
+   273.6 multiplayer.player.left(Db041)
+   275.1 chat.type.advancement.task(Db056, chat.square_brackets(advancements.story.obtain_armor.title()))
+   275.4 multiplayer.player.joined(⚔ [Outlaw] Riven)
+   275.5 ✦ Welcome to Valoria, Db056.
+   275.5 Call @god anywhere for blessings, dawn, clear skies, or guidance.
+   275.5 Look at any NPC or tag @name to speak, trade, or take errands.
+   275.5 Hang a Bell at home to ward off outlaw spawns, or type !afk when away.
+   275.5 Unsure where to begin? Type !next. For all words of power, type !guide.
+   275.5 death.attack.player(❄ [Outlaw] Bjorn, Db043)
+   275.6 multiplayer.player.left(❄ [Outlaw] Bjorn)
+   277.4 death.attack.player(Db049, 🗡 [Rogue] Garrett)
+   278.9 multiplayer.player.joined(Db057)
+   278.9 multiplayer.player.left(Db043)
+   279.0 [⚔ Riven Nightstalker → @Db056] Another fool walking into my ambush. Ready your sword or bleed on the trail.
+   280.0 death.attack.player(Db040, 👁 [Boss] Malrec)
+   280.4 chat.type.advancement.task(Db057, chat.square_brackets(advancements.story.obtain_armor.title()))
+   280.7 [Valoria] ⚔ Riven Nightstalker drew steel against Db056.
+   280.7 multiplayer.player.joined(❄ [Outlaw] Bjorn)
+   284.4 death.attack.player(🔱 [Outlaw] Corvus, Db048)
+   284.5 multiplayer.player.left(🔱 [Outlaw] Corvus)
+   285.3 [⚔ Riven Nightstalker → @Db056] Enough warm-up! Feel the true edge of dusk!
+   285.4 [⚔ Riven Nightstalker → @Db056] I yield no ground while I breathe!
+   286.9 [✦ Riven → @Db056] My blade reaches further than you think!
+   286.9 [bar] ✦ Riven charges the blade. Dodge the arc!
+   287.6 multiplayer.player.left(Db048)
+   287.6 death.attack.player(🧪 [Outlaw] Sylas, Db046)
+   287.7 multiplayer.player.left(🧪 [Outlaw] Sylas)
+   287.9 multiplayer.player.joined(Db058)
+   289.5 chat.type.advancement.task(Db058, chat.square_brackets(advancements.story.shiny_gear.title()))
+   289.7 multiplayer.player.joined(🔱 [Outlaw] Corvus)
+   289.9 death.attack.player(🕸 [Witch] Morrigan, Db044)
+   289.9 multiplayer.player.left(🕸 [Witch] Morrigan)
+   290.9 multiplayer.player.left(Db046)
+   291.1 multiplayer.player.joined(Db059)
+   292.7 chat.type.advancement.task(Db059, chat.square_brackets(advancements.story.obtain_armor.title()))
+   292.9 multiplayer.player.joined(🧪 [Outlaw] Sylas)
+   293.2 multiplayer.player.left(Db044)
+   293.5 multiplayer.player.joined(Db060)
+   295.1 chat.type.advancement.task(Db060, chat.square_brackets(advancements.story.shiny_gear.title()))
+   295.4 multiplayer.player.joined(🕸 [Witch] Morrigan)
+   298.1 multiplayer.player.left(🌋 [Boss] Ignis)
+   298.2 multiplayer.player.left(Db042)
+   298.8 multiplayer.player.left(🏜 [Outlaw] Zahir)
+   298.9 multiplayer.player.left(Db050)
+   299.4 [✦ Riven → @Db056] Cut the wind, cut the foe!
+   299.4 [bar] ✦ Riven charges the blade. Dodge the arc!
+   301.2 death.attack.player(🔥 [Outlaw] Malakor, Db055)
+   301.2 multiplayer.player.left(🔥 [Outlaw] Malakor)
+   301.8 death.attack.player(⚔ [Outlaw] Riven, Db056)
+   301.9 multiplayer.player.left(⚔ [Outlaw] Riven)
+   301.9 [bar] Riven Nightstalker will remember how you fight.
+   301.9 [⚔ Riven Nightstalker → @Db056] Damn you... next time I won't leave an opening...
+   301.9 [Valoria] Riven Nightstalker falls. Orin Ironforge will pay for this deed.
+   301.9 [Valoria] Spoils from Riven Nightstalker: iron helmet (51% dur).
+   303.0 multiplayer.player.left(🗡 [Rogue] Garrett)
+   303.0 multiplayer.player.left(Db049)
+   303.3 multiplayer.player.joined(Db061)
+   303.4 chat.type.advancement.task(Db061, chat.square_brackets(advancements.story.enter_the_nether.title()))
+   304.1 multiplayer.player.joined(Db062)
+   304.3 chat.type.advancement.task(Db061, chat.square_brackets(advancements.nether.find_bastion.title()))
+   304.4 multiplayer.player.left(Db055)
+   304.6 multiplayer.player.joined(Db063)
+   304.7 chat.type.advancement.task(Db063, chat.square_brackets(advancements.story.enter_the_nether.title()))
+   304.9 chat.type.advancement.challenge(Db061, chat.square_brackets(advancements.nether.netherite_armor.title()))

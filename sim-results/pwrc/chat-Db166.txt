@@ -1,0 +1,92 @@
+   780.8 chat.type.advancement.task(Db165, chat.square_brackets(advancements.story.shiny_gear.title()))
+   780.9 chat.type.advancement.task(Db166, chat.square_brackets(advancements.story.shiny_gear.title()))
+   781.1 multiplayer.player.joined(👁 [Boss] Malrec)
+   781.2 multiplayer.player.joined(🌊 [Outlaw] Thalassa)
+   781.3 ✦ Welcome to Valoria, Db166.
+   781.3 Call @god anywhere for blessings, dawn, clear skies, or guidance.
+   781.3 Look at any NPC or tag @name to speak, trade, or take errands.
+   781.3 Hang a Bell at home to ward off outlaw spawns, or type !afk when away.
+   781.3 Unsure where to begin? Type !next. For all words of power, type !guide.
+   785.5 [🌊 Captain Thalassa the Tidebreaker → @Db166] No ship sails these waters unchallenged — let's see if you swim faster than my trident! Spring tide and a following wind. Fine day to win!
+   787.5 death.attack.player(♛ [Boss] Kaelen, Db155)
+   787.5 multiplayer.player.left(♛ [Boss] Kaelen)
+   787.9 [Valoria] ⚔ Captain Thalassa the Tidebreaker drew steel against Db166.
+   790.6 multiplayer.player.left(Db155)
+   790.9 multiplayer.player.joined(Db167)
+   791.1 [🌊 Captain Thalassa the Tidebreaker → @Db166] Well struck, mortal Db166.
+   792.2 death.attack.player(Db158, ❄ [Outlaw] Bjorn)
+   792.4 chat.type.advancement.challenge(Db167, chat.square_brackets(advancements.nether.netherite_armor.title()))
+   792.7 multiplayer.player.joined(♛ [Boss] Kaelen)
+   793.9 [✦ Thalassa → @Db166] The sea has no shore tonight. It comes to you!
+   793.9 [bar] ✦ Thalassa calls down the storm!
+   794.9 multiplayer.player.left(🌋 [Boss] Ignis)
+   795.0 multiplayer.player.left(Db153)
+   796.5 death.attack.player(Db152, 🌿 [Outlaw] Kiana)
+   799.3 [bar] ✦ Thalassa marked you for the lightning. Move!
+   800.0 death.attack.player(🔥 [Outlaw] Malakor, Db163)
+   800.0 multiplayer.player.left(🔥 [Outlaw] Malakor)
+   800.2 multiplayer.player.joined(Db168)
+   800.3 chat.type.advancement.task(Db168, chat.square_brackets(advancements.story.enter_the_nether.title()))
+   801.2 chat.type.advancement.task(Db168, chat.square_brackets(advancements.nether.find_bastion.title()))
+   801.8 chat.type.advancement.challenge(Db168, chat.square_brackets(advancements.nether.netherite_armor.title()))
+   802.0 multiplayer.player.joined(🌋 [Boss] Ignis)
+   802.2 [✦ Thalassa → @Db166] Here comes the tide!
+   802.2 [bar] ✦ Thalassa will ride the rain at you. Sidestep!
+   803.1 death.attack.player(🗡 [Rogue] Garrett, Db164)
+   803.1 multiplayer.player.left(Db163)
+   803.1 multiplayer.player.left(🗡 [Rogue] Garrett)
+   803.3 multiplayer.player.joined(Db169)
+   803.4 chat.type.advancement.task(Db169, chat.square_brackets(advancements.story.enter_the_nether.title()))
+   804.9 chat.type.advancement.task(Db169, chat.square_brackets(advancements.story.shiny_gear.title()))
+   805.2 multiplayer.player.joined(🔥 [Outlaw] Malakor)
+   805.7 death.attack.player(🏜 [Outlaw] Zahir, Db151)
+   805.7 multiplayer.player.left(🏜 [Outlaw] Zahir)
+   806.3 multiplayer.player.left(Db164)
+   806.5 multiplayer.player.joined(Db170)
+   808.1 chat.type.advancement.task(Db170, chat.square_brackets(advancements.story.shiny_gear.title()))
+   808.5 multiplayer.player.joined(🗡 [Rogue] Garrett)
+   809.0 multiplayer.player.left(Db151)
+   809.2 multiplayer.player.joined(Db171)
+   810.5 death.attack.player(🔱 [Outlaw] Corvus, Db161)
+   810.5 multiplayer.player.left(🔱 [Outlaw] Corvus)
+   810.7 chat.type.advancement.task(Db171, chat.square_brackets(advancements.story.obtain_armor.title()))
+   811.0 multiplayer.player.joined(🏜 [Outlaw] Zahir)
+   813.5 multiplayer.player.left(Db161)
+   813.8 multiplayer.player.joined(Db172)
+   815.2 [✦ Thalassa → @Db166] Brace, landling!
+   815.2 [bar] ✦ Thalassa raises the sea. Run to the side!
+   815.3 chat.type.advancement.task(Db172, chat.square_brackets(advancements.story.shiny_gear.title()))
+   815.7 multiplayer.player.joined(🔱 [Outlaw] Corvus)
+   816.5 death.attack.player(🧪 [Outlaw] Sylas, Db160)
+   816.5 multiplayer.player.left(🧪 [Outlaw] Sylas)
+   817.9 multiplayer.player.left(❄ [Outlaw] Bjorn)
+   817.9 multiplayer.player.left(Db158)
+   819.6 multiplayer.player.left(Db160)
+   819.8 multiplayer.player.joined(Db173)
+   820.4 [🌊 Captain Thalassa the Tidebreaker → @Db166] The abyss claims its rhythm!
+   821.4 chat.type.advancement.challenge(Db173, chat.square_brackets(advancements.nether.netherite_armor.title()))
+   821.7 multiplayer.player.joined(🧪 [Outlaw] Sylas)
+   821.8 [✦ Thalassa → @Db166] Brace, landling!
+   821.8 [bar] ✦ Thalassa raises the sea. Run to the side!
+   822.1 multiplayer.player.left(🌿 [Outlaw] Kiana)
+   822.1 multiplayer.player.left(Db152)
+   823.1 multiplayer.player.joined(Db174)
+   824.7 chat.type.advancement.task(Db174, chat.square_brackets(advancements.story.obtain_armor.title()))
+   824.9 multiplayer.player.joined(❄ [Outlaw] Bjorn)
+   826.0 multiplayer.player.left(🌌 [Boss] Valkyr)
+   827.4 multiplayer.player.joined(Db175)
+   827.9 multiplayer.player.joined(Db176)
+   828.0 chat.type.advancement.task(Db176, chat.square_brackets(advancements.story.enter_the_end.title()))
+   828.0 multiplayer.player.left(Db156)
+   828.3 chat.type.advancement.task(Db157, chat.square_brackets(advancements.story.deflect_arrow.title()))
+   829.0 chat.type.advancement.task(Db175, chat.square_brackets(advancements.story.shiny_gear.title()))
+   829.0 death.attack.player(🌊 [Outlaw] Thalassa, Db166)
+   829.0 multiplayer.player.left(🌊 [Outlaw] Thalassa)
+   829.0 [bar] Captain Thalassa the Tidebreaker will remember how you fight.
+   829.1 [🌊 Captain Thalassa the Tidebreaker → @Db166] Down into the kelp I drift... well fought...
+   829.1 [Valoria] Captain Thalassa the Tidebreaker falls. Orin Ironforge will pay for this deed.
+   829.1 [Valoria] Spoils from Captain Thalassa the Tidebreaker: 3x prismarine crystals.
+   829.2 multiplayer.player.joined(🌿 [Outlaw] Kiana)
+   829.3 death.attack.mace_smash(Db165, 👁 [Boss] Malrec)
+   829.5 chat.type.advancement.task(Db176, chat.square_brackets(advancements.story.shiny_gear.title()))
+   829.7 multiplayer.player.joined(🌌 [Boss] Valkyr)

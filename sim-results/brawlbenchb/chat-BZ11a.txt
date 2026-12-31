@@ -1,0 +1,55 @@
+  1422.5 multiplayer.player.joined(BZ11b)
+  1422.6 ✦ Welcome to Valoria, BZ11a.
+  1422.6 Call @god anywhere for blessings, dawn, clear skies, or guidance.
+  1422.6 Look at any NPC or tag @name to speak, trade, or take errands.
+  1422.6 Hang a Bell at home to ward off outlaw spawns, or type !afk when away.
+  1422.6 Unsure where to begin? Type !next. For all words of power, type !guide.
+  1424.0 chat.type.advancement.challenge(BZ11a, chat.square_brackets(advancements.nether.netherite_armor.title()))
+  1424.1 chat.type.advancement.challenge(BZ11b, chat.square_brackets(advancements.nether.netherite_armor.title()))
+  1425.7 [Valoria] BZ11a calls a brawl! Say 'join' within 45 seconds.
+As many foes come as you are. The caller says 'go' to begin early, or 'cancel'.
+  1427.6 [Valoria] BZ11b joins the brawl. 2 signed up so far.
+  1429.7 multiplayer.player.joined(👁 [Boss] Malrec)
+  1430.8 multiplayer.player.joined(🧪 [Outlaw] Sylas)
+  1431.7 [Valoria] The brawl begins: 2 of you against 2!
+Against you: Malrec and Sylas.
+Each of you wins 8x Emerald, 1x Golden Apple.
+  1432.9 [👁 Lord Malrec of the Outer Isles → @BZ11a] Behold the quiet throne of the End — step forward, Ascendant, and let Malrec measure thy strength!
+  1432.9 [🧪 Sylas the Bog Alchemist → @BZ11b] Hehehe... fresh test subject wading into my mire! Wade back out or sample my finest venom!
+  1433.1 [bar] ✦ Malrec crouches for a Mace leap. Shield up!
+  1437.2 [✦ Malrec → @BZ11a] Crawl out of the dark, my own!
+  1437.2 [bar] ✦ Malrec calls the beasts. Strike now!
+  1438.6 [🧪 Sylas the Bog Alchemist → @BZ11b] Run in circles; the brew reaches far.
+  1438.9 [👁 Lord Malrec of the Outer Isles → @BZ11b] Dragon-slayer! Thou hast shattered the Beast, yet the Outer Isles kneel to Lord Malrec alone. Prove thy Netherite worthy!
+  1438.9 [🧪 Sylas the Bog Alchemist → @BZ11a] Oh, marvelous! A lively specimen for tonight's green brew — care to stay?
+  1440.9 [👁 Lord Malrec of the Outer Isles → @BZ11a] Consume your gold; delay the reckoning.
+  1443.7 [bar] ✦ Malrec crouches for a Mace leap. Shield up!
+  1448.0 [bar] ✦ Malrec gathers the dark: step away!
+  1452.7 [✦ Malrec → @BZ11a] The islands fell this way too.
+  1452.7 [bar] ✦ Malrec opens a rift. Run from its heart!
+  1456.6 [bar] ✦ Malrec crouches for a Mace leap. Shield up!
+  1461.5 [✦ Sylas → @BZ11b] A little something I brewed!
+  1462.4 death.attack.player(♛ [Boss] Kaelen, BY13a)
+  1462.4 multiplayer.player.left(♛ [Boss] Kaelen)
+  1463.0 [bar] ✦ Malrec gathers the dark: step away!
+  1464.2 [👁 Lord Malrec of the Outer Isles → @BZ11a] Shatter beneath my relentless tide!
+  1466.2 [🧪 Sylas the Bog Alchemist → @BZ11b] Whoa — a heavy hand on you, BZ11b!
+  1467.0 [✦ Malrec → @BZ11a] Crawl out of the dark, my own!
+  1467.0 [bar] ✦ Malrec calls the beasts. Strike now!
+  1471.0 [✦ Sylas → @BZ11b] Now you will see what I can do!
+  1471.1 chat.type.advancement.task(BX13b, chat.square_brackets(advancements.story.deflect_arrow.title()))
+  1471.3 [bar] ✦ Malrec crouches for a Mace leap. Shield up!
+  1478.0 [bar] ✦ Malrec bends the ground beneath you: step away!
+  1479.1 [👁 Lord Malrec of the Outer Isles → @BZ11a] Witness the Collapse of the Outer Isles! Gravity itself obeys Lord Malrec!
+  1479.7 death.attack.player(BZ11a, 👁 [Boss] Malrec)
+  1480.1 text.graves.created_at(-1802, 62, 51, Overworld, ∞)
+  1480.1 [👁 Lord Malrec of the Outer Isles, Bane of BZ11a → @BZ11a] Fall before me, BZ11a! I claim 'Bane of BZ11a' — return when thy blade is sharper!
+  1480.1 [Valoria] Lord Malrec of the Outer Isles grows stronger from your fall, yet still dreads arrows.
+  1480.1 [Valoria] BZ11a is down. Still standing: 1.
+  1484.0 death.attack.player(🏹 [Raider] Duskshot, BX13b)
+  1484.0 multiplayer.player.left(🏹 [Raider] Duskshot)
+  1484.2 multiplayer.player.left(BX13a)
+  1484.2 multiplayer.player.left(BX13b)
+  1492.4 death.attack.player(🧪 [Outlaw] Sylas, BZ11b)
+  1492.4 multiplayer.player.left(🧪 [Outlaw] Sylas)
+  1506.4 death.attack.mace_smash(BZ11b, 👁 [Boss] Malrec)

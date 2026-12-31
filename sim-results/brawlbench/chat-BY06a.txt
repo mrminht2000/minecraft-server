@@ -1,0 +1,50 @@
+   675.4 multiplayer.player.joined(BY06b)
+   675.4 ✦ Welcome to Valoria, BY06a.
+   675.4 Call @god anywhere for blessings, dawn, clear skies, or guidance.
+   675.4 Look at any NPC or tag @name to speak, trade, or take errands.
+   675.4 Hang a Bell at home to ward off outlaw spawns, or type !afk when away.
+   675.4 Unsure where to begin? Type !next. For all words of power, type !guide.
+   676.9 chat.type.advancement.task(BY06a, chat.square_brackets(advancements.story.shiny_gear.title()))
+   676.9 chat.type.advancement.task(BY06b, chat.square_brackets(advancements.story.shiny_gear.title()))
+   678.5 [Valoria] BY06a calls a brawl! Say 'join' within 45 seconds.
+As many foes come as you are. The caller says 'go' to begin early, or 'cancel'.
+   680.4 [Valoria] BY06b joins the brawl. 2 signed up so far.
+   682.7 multiplayer.player.joined(🌋 [Boss] Ignis)
+   683.8 multiplayer.player.joined(🌿 [Outlaw] Kiana)
+   684.5 [🌋 Ignis the Cinder Lord → @BY06a] The magma parts at my step. Stand firm against Ignis's wrath, or begone from my fiery court!
+   684.5 [🌋 Ignis the Cinder Lord → @BY06b] Ash-walker... thou treadest upon the Throne of Embers. Face Ignis the Cinder Lord in trial by flame, or flee back to thy green world!
+   684.7 [Valoria] The brawl begins: 2 of you against 2!
+Against you: Ignis and Kiana.
+Each of you wins 8x Emerald, 1x Golden Apple.
+   687.5 [🌿 Kiana the Canopy Stalker → @BY06a] Every vine hides a watchful eye... tread softly away or dance with my bolts!
+   687.5 [🌿 Kiana the Canopy Stalker → @BY06b] Too loud for the undergrowth, traveler — turn back or outrun Kiana's crossbow!
+   687.8 chat.type.advancement.task(BY06a, chat.square_brackets(advancements.adventure.shoot_arrow.title()))
+   689.6 [✦ Ignis → @BY06b] A star dies for you tonight!
+   690.8 [✦ Kiana → @BY06a] The canopy rains thorns!
+   690.8 [bar] ✦ Kiana shoots at the sky. Leave the ring!
+   692.7 [bar] ✦ Kiana kneels to reload!
+   693.4 [🌋 Ignis the Cinder Lord → @BY06b] Hah! Blood at last! Now you earn my fury.
+   694.6 [🌿 Kiana the Canopy Stalker → @BY06a] Stings! I won't let you close again.
+   708.4 [bar] ✦ Kiana kneels to reload!
+   710.2 [✦ Kiana → @BY06a] This one has your name.
+   710.2 [bar] ✦ Kiana never misses this shot. Shield up!
+   711.4 [bar] ✦ Kiana lets go. SHIELD UP!
+   715.8 [🌿 Kiana the Canopy Stalker → @BY06a] My bowstring misses your haste.
+   719.5 [bar] ✦ Kiana kneels to reload!
+   722.2 death.attack.player(BY06b, 🌋 [Boss] Ignis)
+   722.3 [Valoria] BY06b is down. Still standing: 1.
+   728.8 [bar] ✦ Ignis kindles a Fire Charge!
+   730.4 [bar] ✦ Kiana kneels to reload!
+   733.2 death.attack.mob(BX05a, Oathbound Wraith)
+   733.6 [✦ Ignis → @BY06a] Look up, ash-to-be!
+   733.6 [bar] ✦ Ignis pulls lava from above. Leave the flames!
+   735.8 [🌿 Kiana the Canopy Stalker → @BY06a] Stay in the open, let the wind guide my shot.
+   737.6 [bar] ✦ Ignis kindles a Fire Charge!
+   739.3 [✦ Kiana → @BY06a] Too slow! Over here!
+   739.3 [bar] ✦ Kiana shoots on the run. Cut the way off!
+   745.7 [✦ Ignis → @BY06a] Burn a road through them, Cinderbrand!
+   745.7 [bar] ✦ Ignis gathers light. Step off the line!
+   749.4 [bar] ✦ Kiana kneels to reload!
+   753.1 [✦ Ignis → @BY06a] A star dies for you tonight!
+   753.1 [bar] ✦ Ignis pulls a star down. Leave the ring!
+   754.3 death.attack.player(BY06a, 🌋 [Boss] Ignis)

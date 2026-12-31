@@ -1,0 +1,75 @@
+  1296.1 multiplayer.player.left(BX11a)
+  1296.4 multiplayer.player.joined(BY13a)
+  1297.7 multiplayer.player.joined(BZ10b)
+  1297.8 ✦ Welcome to Valoria, BZ10a.
+  1297.8 Call @god anywhere for blessings, dawn, clear skies, or guidance.
+  1297.8 Look at any NPC or tag @name to speak, trade, or take errands.
+  1297.8 Hang a Bell at home to ward off outlaw spawns, or type !afk when away.
+  1297.8 Unsure where to begin? Type !next. For all words of power, type !guide.
+  1298.1 multiplayer.player.joined(BY13b)
+  1299.2 chat.type.advancement.task(BZ10a, chat.square_brackets(advancements.story.shiny_gear.title()))
+  1299.3 chat.type.advancement.task(BZ10b, chat.square_brackets(advancements.story.shiny_gear.title()))
+  1299.6 chat.type.advancement.challenge(BY13a, chat.square_brackets(advancements.nether.netherite_armor.title()))
+  1299.6 chat.type.advancement.challenge(BY13b, chat.square_brackets(advancements.nether.netherite_armor.title()))
+  1300.9 [Valoria] BZ10a calls a brawl! Say 'join' within 45 seconds.
+As many foes come as you are. The caller says 'go' to begin early, or 'cancel'.
+  1302.8 [Valoria] BZ10b joins the brawl. 2 signed up so far.
+  1304.9 multiplayer.player.joined(👁 [Boss] Malrec)
+  1306.0 multiplayer.player.joined(🌿 [Outlaw] Kiana)
+  1306.7 [👁 Lord Malrec of the Outer Isles → @BZ10a] Behold the quiet throne of the End — step forward, Ascendant, and let Malrec measure thy strength!
+  1306.7 [👁 Lord Malrec of the Outer Isles → @BZ10b] Dragon-slayer! Thou hast shattered the Beast, yet the Outer Isles kneel to Lord Malrec alone. Prove thy Netherite worthy!
+  1306.9 [Valoria] The brawl begins: 2 of you against 2!
+Against you: Malrec and Kiana.
+Each of you wins 8x Emerald, 1x Golden Apple.
+  1307.1 multiplayer.player.joined(♛ [Boss] Kaelen)
+  1308.2 multiplayer.player.joined(🧪 [Outlaw] Sylas)
+  1308.4 chat.type.advancement.task(BZ10a, chat.square_brackets(advancements.adventure.shoot_arrow.title()))
+  1309.7 [🌿 Kiana the Canopy Stalker → @BZ10a] Shhh... you stepped beneath my canopy! Slip away quietly, or feel venom-tipped bolts!
+  1309.7 [🌿 Kiana the Canopy Stalker → @BZ10b] Every vine hides a watchful eye... tread softly away or dance with my bolts!
+  1309.8 multiplayer.player.left(♛ [Boss] Kaelen)
+  1309.8 multiplayer.player.left(🧪 [Outlaw] Sylas)
+  1310.0 multiplayer.player.joined(BX12a)
+  1311.7 multiplayer.player.joined(BX12b)
+  1312.3 [✦ Malrec → @BZ10b] Kneel, or be pulled to your knees!
+  1312.9 [🌿 Kiana the Canopy Stalker → @BZ10b] Keep weaving, BZ10b — my quiver waits.
+  1313.0 [✦ Kiana → @BZ10b] I have your heartbeat. Breathe out.
+  1313.2 chat.type.advancement.task(BX12a, chat.square_brackets(advancements.story.shiny_gear.title()))
+  1313.2 chat.type.advancement.task(BX12b, chat.square_brackets(advancements.story.shiny_gear.title()))
+  1319.0 multiplayer.player.joined(🌋 [Boss] Ignis)
+  1320.0 multiplayer.player.joined(🧪 [Outlaw] Sylas)
+  1320.4 [✦ Malrec → @BZ10b] Crawl out of the dark, my own!
+  1326.1 chat.type.advancement.task(BX12b, chat.square_brackets(advancements.story.deflect_arrow.title()))
+  1332.2 [✦ Kiana → @BZ10a] Chase me, then!
+  1332.2 [bar] ✦ Kiana shoots on the run. Cut the way off!
+  1338.1 death.attack.mace_smash(BZ10b, 👁 [Boss] Malrec)
+  1338.2 [Valoria] BZ10b is down. Still standing: 1.
+  1338.5 [🌿 Kiana the Canopy Stalker → @BZ10a] Stings! I won't let you close again.
+  1346.3 [bar] ✦ Kiana kneels to reload!
+  1353.3 death.attack.player(BX12a, 🌋 [Boss] Ignis)
+  1356.7 [✦ Kiana → @BZ10a] I have your heartbeat. Breathe out.
+  1356.7 [bar] ✦ Kiana never misses this shot. Shield up!
+  1357.9 [bar] ✦ Kiana lets go. SHIELD UP!
+  1361.3 [bar] ✦ Kiana kneels to reload!
+  1366.2 death.attack.player(BX12b, 🌋 [Boss] Ignis)
+  1366.3 multiplayer.player.left(BX12b)
+  1366.3 multiplayer.player.left(🧪 [Outlaw] Sylas)
+  1366.3 multiplayer.player.left(🌋 [Boss] Ignis)
+  1366.4 multiplayer.player.left(BX12a)
+  1372.2 [bar] ✦ Kiana kneels to reload!
+  1375.5 [✦ Kiana → @BZ10a] Run, prey. The sky is mine.
+  1375.5 [bar] ✦ Kiana shoots at the sky. Leave the ring!
+  1379.0 [🌿 Kiana the Canopy Stalker → @BZ10a] Every draw finds its home!
+  1380.5 multiplayer.player.joined(BX13a)
+  1382.2 multiplayer.player.joined(BX13b)
+  1383.7 chat.type.advancement.challenge(BX13a, chat.square_brackets(advancements.nether.netherite_armor.title()))
+  1383.7 chat.type.advancement.challenge(BX13b, chat.square_brackets(advancements.nether.netherite_armor.title()))
+  1386.6 [bar] ✦ Kiana kneels to reload!
+  1389.5 multiplayer.player.joined(♛ [Boss] Kaelen)
+  1390.6 multiplayer.player.joined(🏹 [Raider] Duskshot)
+  1393.3 chat.type.advancement.task(BX13b, chat.square_brackets(advancements.adventure.shoot_arrow.title()))
+  1393.3 [✦ Kiana → @BZ10a] Now you will see what I can do!
+  1393.3 [bar] ✦ Kiana gathers light. Step off the line!
+  1397.3 chat.type.advancement.task(BX13a, chat.square_brackets(advancements.story.deflect_arrow.title()))
+  1402.5 [bar] ✦ Kiana kneels to reload!
+  1404.3 [🌿 Kiana the Canopy Stalker → @BZ10a] Sharp swing! You got close.
+  1406.5 death.attack.arrow(BZ10a, 🌿 [Outlaw] Kiana)

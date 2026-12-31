@@ -1,0 +1,351 @@
+::add-mask::<hidden>
+545ef9b4475e92354cbdf8baa5645535dd91caf9f1ed54bdea7478ab7f6f5502
+ Image itzg/minecraft-server:java25 Pulling 
+ 4b44c416952a Pulling fs layer 0B
+ 726997670617 Pulling fs layer 0B
+ 4f4fb700ef54 Pulling fs layer 0B
+ 9e519a6e4f6d Pulling fs layer 0B
+ 56c6e32757cf Pulling fs layer 0B
+ 09123d312433 Pulling fs layer 0B
+ c771e5825631 Pulling fs layer 0B
+ 507c60c2ebed Pulling fs layer 0B
+ 1c9412811ba0 Pulling fs layer 0B
+ 998e39d3e986 Pulling fs layer 0B
+ 973cd1c1109b Pulling fs layer 0B
+ 7a3caeaacd50 Pulling fs layer 0B
+ 9b449f8d6f41 Pulling fs layer 0B
+ 4f4fb700ef54 Pulling fs layer 0B
+ 4e02d824d532 Pulling fs layer 0B
+ acc365960616 Pulling fs layer 0B
+ b4542f16c97f Pulling fs layer 0B
+ c68d9068d239 Pulling fs layer 0B
+ 261f64ef82d0 Pulling fs layer 0B
+ ba831d48d077 Pulling fs layer 0B
+ 888147eab33a Pulling fs layer 0B
+ 3f6a4b5c41f8 Pulling fs layer 0B
+ cb35cf984c1b Pulling fs layer 0B
+ 8b149eea7c77 Pulling fs layer 0B
+ 7b75d4a60749 Pulling fs layer 0B
+ 4f4fb700ef54 Already exists 0B
+ 726997670617 Download complete 0B
+ 1c9412811ba0 Download complete 0B
+ c771e5825631 Downloading 2.097MB
+ 998e39d3e986 Download complete 0B
+ 9b449f8d6f41 Downloading 1.049MB
+ b4542f16c97f Download complete 0B
+ 8b149eea7c77 Download complete 0B
+ 7b75d4a60749 Download complete 0B
+ 56c6e32757cf Downloading 5.243MB
+ 507c60c2ebed Download complete 0B
+ 3f6a4b5c41f8 Download complete 0B
+ 7a3caeaacd50 Download complete 0B
+ acc365960616 Download complete 0B
+ 09123d312433 Download complete 0B
+ 888147eab33a Downloading 1.049MB
+ cb35cf984c1b Download complete 0B
+ c68d9068d239 Downloading 5.243MB
+ 4e02d824d532 Downloading 3.814MB
+ 261f64ef82d0 Downloading 2.097MB
+ 4b44c416952a Downloading 3.884MB
+ c68d9068d239 Downloading 12.58MB
+ 4e02d824d532 Download complete 0B
+ 261f64ef82d0 Downloading 3.91MB
+ c771e5825631 Downloading 3.884MB
+ 973cd1c1109b Downloading 5.243MB
+ ba831d48d077 Downloading 4.194MB
+ 9b449f8d6f41 Downloading 7.34MB
+ 56c6e32757cf Downloading 6.828MB
+ 9e519a6e4f6d Downloading 2.698MB
+ 888147eab33a Downloading 6.291MB
+ 56c6e32757cf Download complete 0B
+ 9e519a6e4f6d Download complete 0B
+ 888147eab33a Downloading 22.02MB
+ 4b44c416952a Download complete 0B
+ c68d9068d239 Downloading 29.36MB
+ 261f64ef82d0 Download complete 0B
+ c771e5825631 Download complete 0B
+ 973cd1c1109b Downloading 20.97MB
+ ba831d48d077 Downloading 11.45MB
+ 9b449f8d6f41 Downloading 24.12MB
+ 973cd1c1109b Downloading 29.8MB
+ ba831d48d077 Download complete 0B
+ 9b449f8d6f41 Downloading 40.89MB
+ 888147eab33a Downloading 38.8MB
+ c68d9068d239 Downloading 47.19MB
+ 973cd1c1109b Downloading 29.8MB
+ 9b449f8d6f41 Downloading 52.54MB
+ 888147eab33a Downloading 61.87MB
+ c68d9068d239 Downloading 63.11MB
+ 973cd1c1109b Downloading 29.8MB
+ 9b449f8d6f41 Downloading 52.54MB
+ 888147eab33a Downloading 61.87MB
+ c68d9068d239 Downloading 63.11MB
+ c68d9068d239 Downloading 63.11MB
+ 9b449f8d6f41 Downloading 52.54MB
+ 888147eab33a Downloading 62.91MB
+ 9b449f8d6f41 Downloading 52.54MB
+ 888147eab33a Downloading 69.21MB
+ c68d9068d239 Downloading 63.11MB
+ 9b449f8d6f41 Downloading 52.54MB
+ 888147eab33a Downloading 109.1MB
+ c68d9068d239 Downloading 63.11MB
+ c68d9068d239 Downloading 63.11MB
+ 9b449f8d6f41 Downloading 52.54MB
+ 888147eab33a Downloading 144.7MB
+ 888147eab33a Downloading 169.9MB
+ c68d9068d239 Download complete 0B
+ 973cd1c1109b Download complete 0B
+ 9b449f8d6f41 Download complete 0B
+ 973cd1c1109b Extracting 1B
+ 888147eab33a Downloading 181.3MB
+ 973cd1c1109b Extracting 1B
+ 888147eab33a Downloading 181.3MB
+ 973cd1c1109b Extracting 1B
+ 888147eab33a Downloading 181.3MB
+ 973cd1c1109b Extracting 1B
+ 888147eab33a Downloading 181.3MB
+ 973cd1c1109b Extracting 1B
+ 888147eab33a Downloading 181.3MB
+ 973cd1c1109b Extracting 1B
+ 888147eab33a Downloading 181.3MB
+ 973cd1c1109b Extracting 1B
+ 888147eab33a Downloading 181.3MB
+ 888147eab33a Downloading 181.3MB
+ 973cd1c1109b Pull complete 0B
+ 888147eab33a Downloading 181.3MB
+ 888147eab33a Downloading 181.3MB
+ ba831d48d077 Extracting 1B
+ 888147eab33a Download complete 0B
+ ba831d48d077 Extracting 1B
+ ba831d48d077 Extracting 1B
+ ba831d48d077 Pull complete 0B
+ c68d9068d239 Extracting 1B
+ c68d9068d239 Extracting 1B
+ c68d9068d239 Extracting 1B
+ c68d9068d239 Extracting 1B
+ c68d9068d239 Extracting 1B
+ c68d9068d239 Extracting 1B
+ c68d9068d239 Extracting 1B
+ c68d9068d239 Extracting 1B
+ 4f4fb700ef54 Pull complete 0B
+ c68d9068d239 Pull complete 0B
+ 1c9412811ba0 Pull complete 0B
+ 888147eab33a Extracting 1B
+ 888147eab33a Extracting 1B
+ 888147eab33a Extracting 1B
+ 888147eab33a Extracting 1B
+ 888147eab33a Extracting 1B
+ 888147eab33a Extracting 1B
+ 888147eab33a Extracting 1B
+ 888147eab33a Extracting 1B
+ 888147eab33a Extracting 1B
+ 888147eab33a Extracting 1B
+ 888147eab33a Extracting 1B
+ 888147eab33a Extracting 2B
+ 888147eab33a Extracting 2B
+ 888147eab33a Extracting 2B
+ 888147eab33a Extracting 2B
+ 888147eab33a Extracting 2B
+ 888147eab33a Extracting 2B
+ 888147eab33a Extracting 2B
+ 888147eab33a Extracting 2B
+ 888147eab33a Extracting 2B
+ 888147eab33a Extracting 2B
+ 888147eab33a Extracting 3B
+ 888147eab33a Extracting 3B
+ 888147eab33a Extracting 3B
+ 888147eab33a Extracting 3B
+ 888147eab33a Extracting 3B
+ 888147eab33a Extracting 3B
+ 8b149eea7c77 Pull complete 0B
+ 3f6a4b5c41f8 Pull complete 0B
+ 4b44c416952a Extracting 1B
+ c771e5825631 Pull complete 0B
+ 888147eab33a Pull complete 0B
+ 4e02d824d532 Pull complete 0B
+ 9e519a6e4f6d Extracting 1B
+ 4b44c416952a Pull complete 0B
+ 56c6e32757cf Pull complete 0B
+ 9e519a6e4f6d Pull complete 0B
+ 261f64ef82d0 Extracting 1B
+ 261f64ef82d0 Pull complete 0B
+ 9b449f8d6f41 Extracting 1B
+ 9b449f8d6f41 Extracting 1B
+ 726997670617 Pull complete 0B
+ 998e39d3e986 Pull complete 0B
+ b4542f16c97f Pull complete 0B
+ 7b75d4a60749 Pull complete 0B
+ 507c60c2ebed Pull complete 0B
+ 7a3caeaacd50 Extracting 1B
+ acc365960616 Pull complete 0B
+ 09123d312433 Pull complete 0B
+ cb35cf984c1b Pull complete 0B
+ 9b449f8d6f41 Pull complete 0B
+ 7a3caeaacd50 Pull complete 0B
+ Image itzg/minecraft-server:java25 Pulled 
+ Network minecraft-server_mc-net Creating 
+ Network minecraft-server_mc-net Created 
+ Container minecraft-server-mc-1 Creating 
+ Container minecraft-server-mc-1 Created 
+ Container minecraft-server-mc-1 Starting 
+ Container minecraft-server-mc-1 Started 
+There are 0 of a max of 80 players online: 
+WARNING: A terminally deprecated method in sun.misc.Unsafe has been called
+WARNING: sun.misc.Unsafe::objectFieldOffset has been called by org.joml.MemUtil$MemUtilUnsafe (file:/d/libraries/org/joml/joml/1.10.9/joml-1.10.9.jar)
+WARNING: Please consider reporting this to the maintainers of class org.joml.MemUtil$MemUtilUnsafe
+WARNING: sun.misc.Unsafe::objectFieldOffset will be removed in a future release
+[05:57:20] [main/INFO]: vanilla/Json RPC API schema finished after 3 ms
+[05:57:20] [main/INFO]: Starting provider: vanilla/Loot Context Requirements
+[05:57:20] [main/INFO]: vanilla/Loot Context Requirements finished after 1 ms
+[05:57:20] [main/INFO]: All providers took: 2506 ms
+[05:57:20] [main/INFO]: Caching: total files: 1695, old count: 0, new count: 1695, removed stale: 0, written: 1695
+ Image minecraft-server-ai-director Building 
+#1 [internal] load local bake definitions
+#1 reading from stdin 616B done
+#1 DONE 0.0s
+
+#2 [internal] load build definition from Dockerfile
+#2 transferring dockerfile: 370B done
+#2 DONE 0.0s
+
+#3 [auth] library/python:pull token for registry-1.docker.io
+#3 DONE 0.0s
+
+#4 [internal] load metadata for docker.io/library/python:3.12-slim
+#4 DONE 0.6s
+
+#5 [internal] load .dockerignore
+#5 transferring context: 2B done
+#5 DONE 0.0s
+
+#6 [internal] load build context
+#6 transferring context: 2.05MB 0.0s done
+#6 DONE 0.0s
+
+#7 [1/8] FROM docker.io/library/python:3.12-slim@sha256:df5f432ededef71dda688441d1e57f631b2427541ac6cce5cf65da41745d3f76
+#7 resolve docker.io/library/python:3.12-slim@sha256:df5f432ededef71dda688441d1e57f631b2427541ac6cce5cf65da41745d3f76 done
+#7 sha256:7e491ac8ab84d7386bdafa69ec97ad3503f4e0f958386f3b4174afb4d3ed9158 248B / 248B 0.0s done
+#7 sha256:a60f705b6f2be224b2b7e953f0ca53465e9738ff1e549a65b77864c3252bdfcd 1.25MB / 1.25MB 0.1s done
+#7 sha256:00bfd61f23e6dc859d54b11457108667a7c8e9714bb6d694d7b09b95d9da4964 0B / 12.13MB 0.2s
+#7 sha256:00bfd61f23e6dc859d54b11457108667a7c8e9714bb6d694d7b09b95d9da4964 12.13MB / 12.13MB 0.3s
+#7 sha256:95e67d9a68c49a4851abf3fb57c4ce47e2062edebb16dd0a4bd711b40f37a13b 0B / 29.93MB 0.2s
+#7 sha256:95e67d9a68c49a4851abf3fb57c4ce47e2062edebb16dd0a4bd711b40f37a13b 29.93MB / 29.93MB 0.5s
+#7 sha256:00bfd61f23e6dc859d54b11457108667a7c8e9714bb6d694d7b09b95d9da4964 12.13MB / 12.13MB 0.5s done
+#7 sha256:95e67d9a68c49a4851abf3fb57c4ce47e2062edebb16dd0a4bd711b40f37a13b 29.93MB / 29.93MB 0.5s done
+#7 extracting sha256:95e67d9a68c49a4851abf3fb57c4ce47e2062edebb16dd0a4bd711b40f37a13b
+#7 extracting sha256:95e67d9a68c49a4851abf3fb57c4ce47e2062edebb16dd0a4bd711b40f37a13b 0.5s done
+#7 DONE 1.1s
+
+#7 [1/8] FROM docker.io/library/python:3.12-slim@sha256:df5f432ededef71dda688441d1e57f631b2427541ac6cce5cf65da41745d3f76
+#7 extracting sha256:a60f705b6f2be224b2b7e953f0ca53465e9738ff1e549a65b77864c3252bdfcd 0.1s done
+#7 extracting sha256:00bfd61f23e6dc859d54b11457108667a7c8e9714bb6d694d7b09b95d9da4964
+#7 extracting sha256:00bfd61f23e6dc859d54b11457108667a7c8e9714bb6d694d7b09b95d9da4964 0.3s done
+#7 DONE 1.4s
+
+#7 [1/8] FROM docker.io/library/python:3.12-slim@sha256:df5f432ededef71dda688441d1e57f631b2427541ac6cce5cf65da41745d3f76
+#7 extracting sha256:7e491ac8ab84d7386bdafa69ec97ad3503f4e0f958386f3b4174afb4d3ed9158 done
+#7 DONE 1.4s
+
+#8 [2/8] WORKDIR /app
+#8 DONE 0.8s
+
+#9 [3/8] COPY requirements.txt .
+#9 DONE 0.0s
+
+#10 [4/8] RUN pip install --no-cache-dir -r requirements.txt
+#10 1.160 Collecting openai<3.0.0,>=1.55.0 (from -r requirements.txt (line 1))
+#10 1.204   Downloading openai-2.54.0-py3-none-any.whl.metadata (40 kB)
+#10 1.239 Collecting httpx<1.0.0,>=0.27.0 (from -r requirements.txt (line 2))
+#10 1.249   Downloading httpx-0.29.0-py3-none-any.whl.metadata (7.1 kB)
+#10 1.285 Collecting PyYAML<7.0.0,>=6.0.2 (from -r requirements.txt (line 3))
+#10 1.296   Downloading pyyaml-6.0.5-cp312-cp312-manylinux2014_x86_64.manylinux_2_17_x86_64.manylinux_2_28_x86_64.whl.metadata (2.3 kB)
+#10 1.312 Collecting aiosqlite<1.0.0,>=0.20.0 (from -r requirements.txt (line 4))
+#10 1.322   Downloading aiosqlite-0.22.1-py3-none-any.whl.metadata (4.3 kB)
+#10 1.346 Collecting anyio<5,>=3.5.0 (from openai<3.0.0,>=1.55.0->-r requirements.txt (line 1))
+#10 1.356   Downloading anyio-4.17.0-py3-none-any.whl.metadata (4.2 kB)
+#10 1.372 Collecting distro<2,>=1.7.0 (from openai<3.0.0,>=1.55.0->-r requirements.txt (line 1))
+#10 1.382   Downloading distro-1.9.0-py3-none-any.whl.metadata (6.8 kB)
+#10 1.483 Collecting jiter<1,>=0.10.0 (from openai<3.0.0,>=1.55.0->-r requirements.txt (line 1))
+#10 1.494   Downloading jiter-0.21.0-cp312-cp312-manylinux2014_x86_64.manylinux_2_17_x86_64.whl.metadata (10 kB)
+#10 1.575 Collecting pydantic<3,>=1.9.0 (from openai<3.0.0,>=1.55.0->-r requirements.txt (line 1))
+#10 1.585   Downloading pydantic-2.14.4-py3-none-any.whl.metadata (143 kB)
+#10 1.615 Collecting sniffio (from openai<3.0.0,>=1.55.0->-r requirements.txt (line 1))
+#10 1.624   Downloading sniffio-1.3.1-py3-none-any.whl.metadata (3.9 kB)
+#10 1.655 Collecting tqdm>4 (from openai<3.0.0,>=1.55.0->-r requirements.txt (line 1))
+#10 1.665   Downloading tqdm-4.70.2-py3-none-any.whl.metadata (57 kB)
+#10 1.690 Collecting typing-extensions<5,>=4.14 (from openai<3.0.0,>=1.55.0->-r requirements.txt (line 1))
+#10 1.700   Downloading typing_extensions-4.16.0-py3-none-any.whl.metadata (3.3 kB)
+#10 1.722 Collecting certifi (from httpx<1.0.0,>=0.27.0->-r requirements.txt (line 2))
+#10 1.732   Downloading certifi-2026.11.20-py3-none-any.whl.metadata (2.5 kB)
+#10 1.753 Collecting httpcore==1.* (from httpx<1.0.0,>=0.27.0->-r requirements.txt (line 2))
+#10 1.763   Downloading httpcore-1.0.9-py3-none-any.whl.metadata (21 kB)
+#10 1.782 Collecting idna (from httpx<1.0.0,>=0.27.0->-r requirements.txt (line 2))
+#10 1.792   Downloading idna-3.22-py3-none-any.whl.metadata (7.2 kB)
+#10 1.809 Collecting h11>=0.16 (from httpcore==1.*->httpx<1.0.0,>=0.27.0->-r requirements.txt (line 2))
+#10 1.819   Downloading h11-0.16.0-py3-none-any.whl.metadata (8.3 kB)
+#10 1.841 Collecting annotated-types>=0.6.0 (from pydantic<3,>=1.9.0->openai<3.0.0,>=1.55.0->-r requirements.txt (line 1))
+#10 1.851   Downloading annotated_types-0.9.0-py3-none-any.whl.metadata (15 kB)
+#10 2.328 Collecting pydantic-core==2.50.5 (from pydantic<3,>=1.9.0->openai<3.0.0,>=1.55.0->-r requirements.txt (line 1))
+#10 2.338   Downloading pydantic_core-2.50.5-cp312-cp312-manylinux2014_x86_64.manylinux_2_17_x86_64.whl.metadata (6.6 kB)
+#10 2.354 Collecting typing-inspection>=0.4.4 (from pydantic<3,>=1.9.0->openai<3.0.0,>=1.55.0->-r requirements.txt (line 1))
+#10 2.364   Downloading typing_inspection-0.4.5-py3-none-any.whl.metadata (2.6 kB)
+#10 2.381 Downloading openai-2.54.0-py3-none-any.whl (1.7 MB)
+#10 2.408    ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 1.7/1.7 MB 82.8 MB/s eta 0:00:00
+#10 2.418 Downloading httpx-0.29.0-py3-none-any.whl (73 kB)
+#10 2.428 Downloading httpcore-1.0.9-py3-none-any.whl (78 kB)
+#10 2.439 Downloading pyyaml-6.0.5-cp312-cp312-manylinux2014_x86_64.manylinux_2_17_x86_64.manylinux_2_28_x86_64.whl (848 kB)
+#10 2.441    ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 848.8/848.8 kB 1.0 GB/s eta 0:00:00
+#10 2.451 Downloading aiosqlite-0.22.1-py3-none-any.whl (17 kB)
+#10 2.461 Downloading anyio-4.17.0-py3-none-any.whl (134 kB)
+#10 2.471 Downloading distro-1.9.0-py3-none-any.whl (20 kB)
+#10 2.481 Downloading idna-3.22-py3-none-any.whl (70 kB)
+#10 2.492 Downloading jiter-0.21.0-cp312-cp312-manylinux2014_x86_64.manylinux_2_17_x86_64.whl (456 kB)
+#10 2.502 Downloading pydantic-2.14.4-py3-none-any.whl (494 kB)
+#10 2.513 Downloading pydantic_core-2.50.5-cp312-cp312-manylinux2014_x86_64.manylinux_2_17_x86_64.whl (2.3 MB)
+#10 2.523    ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 2.3/2.3 MB 224.8 MB/s eta 0:00:00
+#10 2.534 Downloading tqdm-4.70.2-py3-none-any.whl (80 kB)
+#10 2.544 Downloading typing_extensions-4.16.0-py3-none-any.whl (45 kB)
+#10 2.554 Downloading certifi-2026.11.20-py3-none-any.whl (127 kB)
+#10 2.564 Downloading sniffio-1.3.1-py3-none-any.whl (10 kB)
+#10 2.574 Downloading annotated_types-0.9.0-py3-none-any.whl (13 kB)
+#10 2.584 Downloading h11-0.16.0-py3-none-any.whl (37 kB)
+#10 2.594 Downloading typing_inspection-0.4.5-py3-none-any.whl (14 kB)
+#10 2.646 Installing collected packages: typing-extensions, tqdm, sniffio, PyYAML, jiter, idna, h11, distro, certifi, annotated-types, aiosqlite, typing-inspection, pydantic-core, httpcore, anyio, pydantic, httpx, openai
+#10 4.215 Successfully installed PyYAML-6.0.5 aiosqlite-0.22.1 annotated-types-0.9.0 anyio-4.17.0 certifi-2026.11.20 distro-1.9.0 h11-0.16.0 httpcore-1.0.9 httpx-0.29.0 idna-3.22 jiter-0.21.0 openai-2.54.0 pydantic-2.14.4 pydantic-core-2.50.5 sniffio-1.3.1 tqdm-4.70.2 typing-extensions-4.16.0 typing-inspection-0.4.5
+#10 4.215 WARNING: Running pip as the 'root' user can result in broken permissions and conflicting behaviour with the system package manager, possibly rendering your system unusable. It is recommended to use a virtual environment instead: https://pip.pypa.io/warnings/venv. Use the --root-user-action option if you know what you are doing and want to suppress this warning.
+#10 4.295 
+#10 4.295 [notice] A new release of pip is available: 25.0.1 -> 26.3.1
+#10 4.295 [notice] To update, run: pip install --upgrade pip
+#10 DONE 4.6s
+
+#11 [5/8] COPY personas/ ./personas/
+#11 DONE 0.0s
+
+#12 [6/8] COPY skins/ ./skins/
+#12 DONE 0.0s
+
+#13 [7/8] COPY src/ ./src/
+#13 DONE 0.0s
+
+#14 [8/8] RUN mkdir -p /data/ai-director && chmod 777 /data/ai-director
+#14 DONE 0.1s
+
+#15 exporting to image
+#15 exporting layers
+#15 exporting layers 1.0s done
+#15 exporting manifest sha256:216c65e5da3ddacebc5ca0d71f7ea2b9634d9c036d78a53de2da550e223eba70 done
+#15 exporting config sha256:9d0f82ecd4ee88b2f223c92d3fb1f9de507f7e8f4cd6f4c082899a1c683653a3 done
+#15 exporting attestation manifest sha256:7fa13f977ee69e470b0b9009b28410ec8251ef4cf5164d704896b0eb7098aeec done
+#15 exporting manifest list sha256:9bea208684e8ffca90f473a6a4a20cf88dad27605906806940c0769199bb4345 done
+#15 naming to docker.io/library/minecraft-server-ai-director:latest done
+#15 unpacking to docker.io/library/minecraft-server-ai-director:latest
+#15 unpacking to docker.io/library/minecraft-server-ai-director:latest 0.5s done
+#15 DONE 1.6s
+
+#16 resolving provenance for metadata file
+#16 DONE 0.0s
+ Image minecraft-server-ai-director Built 
+ Container minecraft-server-ai-director-1 Creating 
+ Container minecraft-server-ai-director-1 Created 
+ Container minecraft-server-ai-director-1 Starting 
+ Container minecraft-server-ai-director-1 Started 

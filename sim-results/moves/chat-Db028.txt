@@ -1,0 +1,56 @@
+   197.8 multiplayer.player.left(Db019)
+   197.9 multiplayer.player.left(🌌 [Boss] Valkyr)
+   198.2 chat.type.advancement.challenge(Db027, chat.square_brackets(advancements.nether.netherite_armor.title()))
+   198.5 multiplayer.player.joined(🌿 [Outlaw] Kiana)
+   199.2 chat.type.advancement.challenge(Db028, chat.square_brackets(advancements.nether.netherite_armor.title()))
+   199.6 multiplayer.player.joined(🏹 [Raider] Duskshot)
+   199.7 ✦ Welcome to Valoria, Db028.
+   199.7 Call @god anywhere for blessings, dawn, clear skies, or guidance.
+   199.7 Look at any NPC or tag @name to speak, trade, or take errands.
+   199.7 Hang a Bell at home to ward off outlaw spawns, or type !afk when away.
+   199.7 Unsure where to begin? Type !next. For all words of power, type !guide.
+   204.9 [🏹 Duskshot Marksman → @Db028] Quiver full, wind steady — challenger spotted!
+   205.0 multiplayer.player.left(🕸 [Witch] Morrigan)
+   205.4 [bar] ✦ Duskshot kneels to reload!
+   206.5 [✦ Duskshot → @Db028] Target set. No wind.
+   206.5 [bar] ✦ Duskshot never misses this shot. Shield up!
+   208.7 multiplayer.player.joined(Db029)
+   208.7 multiplayer.player.left(Db024)
+   210.2 chat.type.advancement.challenge(Db029, chat.square_brackets(advancements.nether.netherite_armor.title()))
+   210.4 multiplayer.player.joined(🏜 [Outlaw] Zahir)
+   211.0 [bar] ✦ Duskshot kneels to reload!
+   213.2 [✦ Duskshot → @Db028] Left, right, everywhere!
+   213.2 [bar] ✦ Duskshot loads a wide volley. Between the bolts!
+   215.8 multiplayer.player.left(🗡 [Outlaw] Pip)
+   216.7 multiplayer.player.left(🔥 [Outlaw] Malakor)
+   217.2 [🏹 Duskshot Marksman → @Db028] Keep weaving, Db028 — my quiver waits.
+   220.2 multiplayer.player.left(Db015)
+   220.3 [bar] ✦ Duskshot kneels to reload!
+   225.8 [✦ Duskshot → @Db028] Every arrow I have!
+   225.8 [bar] ✦ Duskshot darkens the sky. Get out or shield!
+   226.7 [bar] ✦ Duskshot kneels to reload!
+   227.3 multiplayer.player.left(👁 [Boss] Malrec)
+   228.0 multiplayer.player.left(✚ [Raider] Acolyte)
+   230.9 multiplayer.player.left(Db017)
+   231.4 multiplayer.player.left(🏹 [Outlaw] Vexia)
+   231.9 multiplayer.player.joined(Db030)
+   231.9 multiplayer.player.left(Db016)
+   233.4 chat.type.advancement.challenge(Db030, chat.square_brackets(advancements.nether.netherite_armor.title()))
+   233.6 multiplayer.player.joined(🛡 [Raider] Vanguard)
+   233.7 [bar] ✦ Duskshot kneels to reload!
+   235.2 multiplayer.player.joined(Db031)
+   235.3 multiplayer.player.left(Db026)
+   235.3 [✦ Duskshot → @Db028] Target set. No wind.
+   235.3 [bar] ✦ Duskshot never misses this shot. Shield up!
+   236.5 [bar] ✦ Duskshot lets go. SHIELD UP!
+   236.7 chat.type.advancement.challenge(Db031, chat.square_brackets(advancements.nether.netherite_armor.title()))
+   236.9 multiplayer.player.joined(🧪 [Outlaw] Sylas)
+   237.2 [🏹 Duskshot Marksman → @Db028] Every draw finds its home!
+   240.0 multiplayer.player.left(🌿 [Outlaw] Kiana)
+   240.3 [bar] ✦ Duskshot kneels to reload!
+   242.3 multiplayer.player.left(🏹 [Raider] Duskshot)
+   243.3 multiplayer.player.left(❄ [Outlaw] Bjorn)
+   243.7 multiplayer.player.joined(Db032)
+   245.2 chat.type.advancement.challenge(Db032, chat.square_brackets(advancements.nether.netherite_armor.title()))
+   245.2 multiplayer.player.left(Db027)
+   245.4 multiplayer.player.joined(✚ [Raider] Acolyte)

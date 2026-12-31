@@ -1,0 +1,143 @@
+   302.3 chat.type.advancement.task(Db068, chat.square_brackets(advancements.story.enter_the_nether.title()))
+   303.2 chat.type.advancement.task(Db068, chat.square_brackets(advancements.nether.find_bastion.title()))
+   303.6 death.attack.player(🗡 [Rogue] Garrett, Db064)
+   303.6 multiplayer.player.left(🗡 [Rogue] Garrett)
+   303.8 chat.type.advancement.task(Db068, chat.square_brackets(advancements.story.shiny_gear.title()))
+   304.1 multiplayer.player.joined(🔥 [Outlaw] Malakor)
+   304.2 ✦ Welcome to Valoria, Db068.
+   304.2 Call @god anywhere for blessings, dawn, clear skies, or guidance.
+   304.2 Look at any NPC or tag @name to speak, trade, or take errands.
+   304.2 Hang a Bell at home to ward off outlaw spawns, or type !afk when away.
+   304.2 Unsure where to begin? Type !next. For all words of power, type !guide.
+   304.6 death.attack.player(Db056, 🔱 [Outlaw] Corvus)
+   305.8 death.attack.player(Db047, 🏹 [Outlaw] Vexia)
+   306.1 [🔥 Malakor the Ashblade → @Db068] Soft skin, shiny pack! Toss Malakor 4 gold ingots or fight in the ash! Fresh from the forge! The ash sings in me!
+   306.8 multiplayer.player.left(Db064)
+   306.9 multiplayer.player.joined(Db069)
+   308.4 chat.type.advancement.task(Db069, chat.square_brackets(advancements.story.obtain_armor.title()))
+   308.7 multiplayer.player.joined(🗡 [Rogue] Garrett)
+   309.5 [Valoria] ⚔ Malakor the Ashblade drew steel against Db068.
+   312.2 [bar] ✦ Malakor heats his blade: step away!
+   312.6 death.attack.player(Db063, ⚔ [Outlaw] Riven)
+   314.2 [🔥 Malakor the Ashblade → @Db068] A worthy strike, Db068!
+   314.5 death.attack.player(Db058, 🕸 [Witch] Morrigan)
+   315.8 [✦ Malakor → @Db068] I bring the Nether to your doorstep!
+   315.8 [bar] ✦ Malakor pulls lava from above. Leave the flames!
+   320.9 death.attack.player(Db060, 🌋 [Boss] Ignis)
+   322.1 [✦ Malakor → @Db068] Catch!
+   322.1 [bar] ✦ Malakor will throw the axe. Dodge, don't block!
+   322.8 multiplayer.player.left(👁 [Boss] Malrec)
+   322.9 multiplayer.player.left(Db059)
+   324.1 multiplayer.player.left(🧪 [Outlaw] Sylas)
+   324.3 multiplayer.player.left(Db062)
+   325.8 death.attack.player(♛ [Boss] Kaelen, Db061)
+   325.8 multiplayer.player.left(♛ [Boss] Kaelen)
+   326.8 death.attack.player(🏜 [Outlaw] Zahir, Db057)
+   326.8 multiplayer.player.left(🏜 [Outlaw] Zahir)
+   327.4 [bar] ✦ Malakor heats his blade: step away!
+   328.2 multiplayer.player.joined(Db070)
+   328.3 chat.type.advancement.task(Db070, chat.square_brackets(advancements.story.enter_the_end.title()))
+   328.7 death.attack.player(Db065, ❄ [Outlaw] Bjorn)
+   328.9 multiplayer.player.left(Db061)
+   329.1 multiplayer.player.joined(Db071)
+   329.3 multiplayer.player.joined(Db072)
+   329.8 chat.type.advancement.task(Db070, chat.square_brackets(advancements.story.shiny_gear.title()))
+   330.0 multiplayer.player.joined(👁 [Boss] Malrec)
+   330.2 multiplayer.player.left(Db057)
+   330.3 multiplayer.player.left(🔱 [Outlaw] Corvus)
+   330.3 multiplayer.player.left(Db056)
+   330.5 [🔥 Malakor the Ashblade → @Db068] Blood and brimstone! Malakor's ashblade thirsts!
+   330.5 multiplayer.player.joined(Db073)
+   330.6 chat.type.advancement.challenge(Db071, chat.square_brackets(advancements.nether.netherite_armor.title()))
+   330.8 chat.type.advancement.task(Db072, chat.square_brackets(advancements.story.obtain_armor.title()))
+   330.9 multiplayer.player.joined(♛ [Boss] Kaelen)
+   331.1 multiplayer.player.joined(🧪 [Outlaw] Sylas)
+   331.5 multiplayer.player.left(🏹 [Outlaw] Vexia)
+   331.5 multiplayer.player.left(Db047)
+   332.0 chat.type.advancement.task(Db073, chat.square_brackets(advancements.story.obtain_armor.title()))
+   332.3 multiplayer.player.joined(🏜 [Outlaw] Zahir)
+   334.3 death.attack.player(🌊 [Outlaw] Thalassa, Db067)
+   334.3 multiplayer.player.left(🌊 [Outlaw] Thalassa)
+   335.5 multiplayer.player.joined(Db074)
+   335.6 [🔥 Malakor the Ashblade → @Db068] Mend your breath. I await your blade.
+   336.7 multiplayer.player.joined(Db075)
+   336.9 [✦ Malakor → @Db068] The Nether throws stones!
+   336.9 [bar] ✦ Malakor pulls a star down. Leave the ring!
+   337.0 chat.type.advancement.task(Db074, chat.square_brackets(advancements.story.shiny_gear.title()))
+   337.3 multiplayer.player.joined(🔱 [Outlaw] Corvus)
+   337.5 multiplayer.player.left(Db067)
+   337.8 multiplayer.player.joined(Db076)
+   338.2 multiplayer.player.left(⚔ [Outlaw] Riven)
+   338.3 chat.type.advancement.challenge(Db075, chat.square_brackets(advancements.nether.netherite_armor.title()))
+   338.3 multiplayer.player.left(Db063)
+   338.5 multiplayer.player.joined(🏹 [Outlaw] Vexia)
+   339.3 chat.type.advancement.challenge(Db076, chat.square_brackets(advancements.nether.netherite_armor.title()))
+   339.5 multiplayer.player.joined(🌊 [Outlaw] Thalassa)
+   340.1 multiplayer.player.left(🕸 [Witch] Morrigan)
+   340.2 multiplayer.player.left(Db058)
+   343.6 multiplayer.player.joined(Db077)
+   345.1 chat.type.advancement.task(Db077, chat.square_brackets(advancements.story.shiny_gear.title()))
+   345.3 multiplayer.player.joined(⚔ [Outlaw] Riven)
+   345.4 multiplayer.player.joined(Db078)
+   345.9 [bar] ✦ Malakor heats his blade: step away!
+   346.5 multiplayer.player.left(🌋 [Boss] Ignis)
+   346.6 multiplayer.player.left(Db060)
+   346.9 chat.type.advancement.task(Db078, chat.square_brackets(advancements.story.shiny_gear.title()))
+   347.1 multiplayer.player.joined(🕸 [Witch] Morrigan)
+   347.4 death.attack.player(🌿 [Outlaw] Kiana, Db055)
+   347.4 multiplayer.player.left(🌿 [Outlaw] Kiana)
+   347.4 death.attack.outOfWorld(🌌 [Boss] Valkyr)
+   347.4 multiplayer.player.left(🌌 [Boss] Valkyr)
+   349.3 death.attack.player(Db068, 🔥 [Outlaw] Malakor)
+   349.7 text.graves.created_at(41, 91, -1, The Nether, ∞)
+   349.7 [🔥 Malakor the Ashblade → @Db068] You hardly raised a shield, Db068. Lift it between your blows, and you will last longer.
+   349.7 [🔥 Malakor the Ashblade, Bane of Db068 → @Db068] Fall before me, Db068! I claim 'Bane of Db068' — return when thy blade is sharper!
+   349.7 [Valoria] Malakor the Ashblade grows stronger from your fall, yet still dreads water and rain.
+   349.7 [Valoria] Malakor the Ashblade holds the field for two minutes.
+Come back, alone or with friends: strike first, and the fight is on again.
+   350.5 multiplayer.player.left(Db055)
+   350.7 multiplayer.player.joined(Db079)
+   350.8 multiplayer.player.joined(Db080)
+   350.8 chat.type.advancement.task(Db080, chat.square_brackets(advancements.story.enter_the_end.title()))
+   350.8 multiplayer.player.left(Db066)
+   351.8 multiplayer.player.joined(Db081)
+   351.8 chat.type.advancement.task(Db081, chat.square_brackets(advancements.story.enter_the_nether.title()))
+   352.0 [🗡 Pip the Runaway Squire → @Db068] Aha, a real opponent! I warn thee, I always shout before I strike. Wait, should I have told thee that? I practised on a fence post all morning. I won!
+   352.0 [🔱 Corvus the Stormreaver → @Db068] The tide claims this road, landlubber — turn back or taste my storm-forged Trident! There's a gale in my bones today!
+   352.2 chat.type.advancement.challenge(Db079, chat.square_brackets(advancements.nether.netherite_armor.title()))
+   352.3 chat.type.advancement.task(Db080, chat.square_brackets(advancements.story.shiny_gear.title()))
+   352.5 multiplayer.player.joined(🌿 [Outlaw] Kiana)
+   352.6 multiplayer.player.joined(🌌 [Boss] Valkyr)
+   353.0 [✦ Corvus → @Db074] Light them up!
+   353.3 chat.type.advancement.challenge(Db081, chat.square_brackets(advancements.nether.netherite_armor.title()))
+   353.5 death.attack.player(🧪 [Outlaw] Sylas, Db072)
+   353.5 multiplayer.player.left(🧪 [Outlaw] Sylas)
+   353.5 multiplayer.player.joined(🌋 [Boss] Ignis)
+   354.2 [🔱 Corvus the Stormreaver → @Db074] Pressing forward! Guard up, Db074!
+   354.3 multiplayer.player.left(Db065)
+   354.3 multiplayer.player.left(❄ [Outlaw] Bjorn)
+   356.7 multiplayer.player.left(Db072)
+   356.9 multiplayer.player.joined(Db082)
+   357.1 death.attack.mace_smash(Db070, 👁 [Boss] Malrec)
+   358.0 [🗡 Pip the Runaway Squire → @Db070] En garde! My master says I leap too far and breathe too hard. Prove him wrong with me! I practised on a fence post all morning. I won!
+   358.4 chat.type.advancement.task(Db082, chat.square_brackets(advancements.story.obtain_armor.title()))
+   358.6 multiplayer.player.joined(🧪 [Outlaw] Sylas)
+   359.7 multiplayer.player.joined(Db083)
+   359.9 death.attack.player(Db069, 🗡 [Rogue] Garrett)
+   361.1 [🗡 Pip the Runaway Squire → @Db069] Aha, a real opponent! I warn thee, I always shout before I strike. Wait, should I have told thee that? I practised on a fence post all morning. I won!
+   361.2 chat.type.advancement.task(Db083, chat.square_brackets(advancements.story.obtain_armor.title()))
+   361.5 multiplayer.player.joined(❄ [Outlaw] Bjorn)
+   363.3 death.attack.player(🏜 [Outlaw] Zahir, Db073)
+   363.3 multiplayer.player.left(🏜 [Outlaw] Zahir)
+   364.2 death.attack.player(🌿 [Outlaw] Kiana, Db079)
+   364.2 multiplayer.player.left(🌿 [Outlaw] Kiana)
+   366.4 multiplayer.player.left(Db073)
+   366.6 multiplayer.player.joined(Db084)
+   367.6 multiplayer.player.joined(Db085)
+   367.7 multiplayer.player.left(Db079)
+   368.1 chat.type.advancement.task(Db084, chat.square_brackets(advancements.story.obtain_armor.title()))
+   368.4 multiplayer.player.joined(🏜 [Outlaw] Zahir)
+   369.2 chat.type.advancement.task(Db085, chat.square_brackets(advancements.story.shiny_gear.title()))
+   369.4 multiplayer.player.joined(🌿 [Outlaw] Kiana)
+   370.2 [🔱 Corvus the Stormreaver → @Db070] Salt in the air and steel in hand — give the Stormreaver room! There's a gale in my bones today!
+   371.6 [✦ Corvus → @Db074] Out of my way, or through you!

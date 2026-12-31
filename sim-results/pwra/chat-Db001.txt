@@ -1,0 +1,66 @@
+    26.8 multiplayer.player.joined(Db002)
+    28.0 multiplayer.player.joined(Db003)
+    28.7 chat.type.advancement.task(Db001, chat.square_brackets(advancements.story.obtain_armor.title()))
+    28.7 ✦ Welcome to Valoria, Db001.
+    28.7 Call @god anywhere for blessings, dawn, clear skies, or guidance.
+    28.7 chat.type.advancement.task(Db002, chat.square_brackets(advancements.story.shiny_gear.title()))
+    28.7 Look at any NPC or tag @name to speak, trade, or take errands.
+    28.7 Hang a Bell at home to ward off outlaw spawns, or type !afk when away.
+    28.7 Unsure where to begin? Type !next. For all words of power, type !guide.
+    29.1 multiplayer.player.joined(Db004)
+    29.7 chat.type.advancement.challenge(Db003, chat.square_brackets(advancements.nether.netherite_armor.title()))
+    29.7 [Valoria] Valoria enters Era II: Age of Diamond & Brimstone. Stronger foes stir beyond the walls.
+    29.7 [Valoria] Valoria enters Era IV: Ascendant Endgame (Mythic Trials). Stronger foes stir beyond the walls.
+    30.3 multiplayer.player.joined(Db005)
+    31.1 multiplayer.player.joined(Garrett)
+    31.1 multiplayer.player.joined(Db006)
+    31.4 multiplayer.player.joined(Corvus)
+    31.6 multiplayer.player.joined(Riven)
+    31.7 chat.type.advancement.challenge(Db004, chat.square_brackets(advancements.nether.netherite_armor.title()))
+    32.8 chat.type.advancement.task(Db005, chat.square_brackets(advancements.story.shiny_gear.title()))
+    32.8 multiplayer.player.joined(Db007)
+    33.5 chat.type.advancement.task(Db006, chat.square_brackets(advancements.story.shiny_gear.title()))
+    33.5 multiplayer.player.joined(Db008)
+    34.5 multiplayer.player.joined(Db009)
+    34.6 chat.type.advancement.task(Db007, chat.square_brackets(advancements.story.shiny_gear.title()))
+    34.8 multiplayer.player.joined(Db010)
+    35.7 chat.type.advancement.task(Db008, chat.square_brackets(advancements.story.shiny_gear.title()))
+    39.3 multiplayer.player.joined(Db011)
+    39.8 chat.type.advancement.task(Db010, chat.square_brackets(advancements.story.shiny_gear.title()))
+    39.8 chat.type.advancement.task(Db009, chat.square_brackets(advancements.story.shiny_gear.title()))
+    46.0 chat.type.advancement.task(Db011, chat.square_brackets(advancements.story.shiny_gear.title()))
+    47.3 multiplayer.player.joined(Db012)
+    47.8 chat.type.advancement.task(Db012, chat.square_brackets(advancements.story.enter_the_end.title()))
+    47.8 [🗡 Garrett the Cutpurse → @Db001] Well look who wandered off the king's road — 3 iron ingots keeps my blade sheathed! Slept well, ate better. My knife fair hums today!
+    48.4 multiplayer.player.joined(Kaelen)
+    48.4 multiplayer.player.joined(Db013)
+    48.7 multiplayer.player.joined(Zahir)
+    48.8 chat.type.advancement.task(Db013, chat.square_brackets(advancements.story.enter_the_end.title()))
+    49.4 multiplayer.player.joined(Sylas)
+    50.2 chat.type.advancement.challenge(Db012, chat.square_brackets(advancements.nether.netherite_armor.title()))
+    50.8 chat.type.advancement.task(Db013, chat.square_brackets(advancements.story.shiny_gear.title()))
+    50.8 multiplayer.player.joined(Db014)
+    50.9 chat.type.advancement.task(Db014, chat.square_brackets(advancements.story.enter_the_nether.title()))
+    51.2 multiplayer.player.joined(Db015)
+    51.2 chat.type.advancement.task(Db015, chat.square_brackets(advancements.story.enter_the_nether.title()))
+    51.6 multiplayer.player.joined(Kiana)
+    52.4 chat.type.advancement.task(Db014, chat.square_brackets(advancements.story.obtain_armor.title()))
+    52.8 chat.type.advancement.task(Db015, chat.square_brackets(advancements.story.shiny_gear.title()))
+    53.3 multiplayer.player.joined(Bjorn)
+    53.8 chat.type.advancement.task(Db015, chat.square_brackets(advancements.nether.find_bastion.title()))
+    55.2 multiplayer.player.joined(Thalassa)
+    55.6 multiplayer.player.joined(Morrigan)
+    55.7 multiplayer.player.joined(Vexia)
+    56.4 [Valoria] ⚔ Garrett the Cutpurse drew steel against Db001.
+    57.1 multiplayer.player.joined(Valkyr)
+    57.5 multiplayer.player.joined(Malrec)
+    58.2 multiplayer.player.joined(Malakor)
+    58.6 multiplayer.player.joined(Ignis)
+    61.4 [🗡 Garrett the Cutpurse → @Db001] Smoke bomb! Try hitting what you can't see!
+    63.8 [🗡 Garrett the Cutpurse → @Db001] Blast it, I should've robbed a baker today!
+    64.1 death.attack.player(🗡 [Rogue] Garrett, Db001)
+    64.2 multiplayer.player.left(🗡 [Rogue] Garrett)
+    64.2 [bar] Garrett the Cutpurse will remember how you fight.
+    64.6 [🗡 Garrett the Cutpurse → @Db001] Ack... alright, you fight dirtier than me... curse you...
+    64.6 [Valoria] Garrett the Cutpurse falls. Orin Ironforge will pay for this deed.
+    64.7 [Valoria] Spoils from Garrett the Cutpurse: iron leggings (44% dur), iron boots (25% dur), 2x iron ingot, 2x emerald.

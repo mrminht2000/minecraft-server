@@ -1,0 +1,37 @@
+   859.0 chat.type.advancement.task(Db186, chat.square_brackets(advancements.story.enter_the_nether.title()))
+   859.5 chat.type.advancement.challenge(Db184, chat.square_brackets(advancements.nether.netherite_armor.title()))
+   859.7 multiplayer.player.joined(❄ [Outlaw] Bjorn)
+   859.9 chat.type.advancement.challenge(Db185, chat.square_brackets(advancements.nether.netherite_armor.title()))
+   859.9 chat.type.advancement.task(Db186, chat.square_brackets(advancements.nether.find_bastion.title()))
+   860.2 multiplayer.player.joined(🌌 [Boss] Valkyr)
+   860.2 chat.type.advancement.task(Db173, chat.square_brackets(advancements.story.deflect_arrow.title()))
+   860.5 chat.type.advancement.task(Db186, chat.square_brackets(advancements.story.obtain_armor.title()))
+   860.8 multiplayer.player.joined(🔥 [Outlaw] Malakor)
+   860.9 ✦ Welcome to Valoria, Db186.
+   860.9 Call @god anywhere for blessings, dawn, clear skies, or guidance.
+   860.9 Look at any NPC or tag @name to speak, trade, or take errands.
+   860.9 Hang a Bell at home to ward off outlaw spawns, or type !afk when away.
+   860.9 Unsure where to begin? Type !next. For all words of power, type !guide.
+   864.3 [🔥 Malakor the Ashblade → @Db186] Soft skin, shiny pack! Toss Malakor 4 gold ingots or fight in the ash! Bah... the fires burn low in me today.
+   866.6 [Valoria] ⚔ Malakor the Ashblade drew steel against Db186.
+   867.3 [bar] ✦ Malakor heats his blade: step away!
+   869.3 death.attack.player(🗡 [Rogue] Garrett, Db183)
+   869.3 multiplayer.player.left(🗡 [Rogue] Garrett)
+   870.4 [🔥 Malakor the Ashblade → @Db186] Blood and brimstone! Malakor's ashblade thirsts!
+   871.3 [🔥 Malakor the Ashblade → @Db186] My plate bends, my oath stands!
+   872.4 multiplayer.player.left(Db183)
+   872.9 [✦ Malakor → @Db186] Catch!
+   872.9 [bar] ✦ Malakor will throw the axe. Dodge, don't block!
+   876.5 death.attack.player(Db176, ⚔ [Outlaw] Riven)
+   876.6 death.attack.player(Db181, 🌊 [Outlaw] Thalassa)
+   878.1 multiplayer.player.left(🏜 [Outlaw] Zahir)
+   878.1 multiplayer.player.left(Db174)
+   879.6 [✦ Malakor → @Db186] Catch!
+   879.6 [bar] ✦ Malakor will throw the axe. Dodge, don't block!
+   879.7 death.attack.player(🔥 [Outlaw] Malakor, Db186)
+   879.7 multiplayer.player.left(🔥 [Outlaw] Malakor)
+   879.8 [bar] Malakor the Ashblade will remember how you fight.
+   879.8 [🔥 Malakor the Ashblade → @Db186] Bah! Ash eats my heels... enjoy the spoils while you breathe...
+   879.8 [Valoria] Malakor the Ashblade falls. Orin Ironforge will pay for this deed.
+   879.8 [Valoria] Spoils from Malakor the Ashblade: iron axe (17% dur), golden boots (41% dur; soul_speed 2), 6x gold ingot.
+   881.8 death.attack.player(Db175, 🧪 [Outlaw] Sylas)

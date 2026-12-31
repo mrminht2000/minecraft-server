@@ -1,0 +1,74 @@
+  1215.4 multiplayer.player.joined(BX11b)
+  1215.6 ✦ Welcome to Valoria, BX11a.
+  1215.6 Call @god anywhere for blessings, dawn, clear skies, or guidance.
+  1215.6 Look at any NPC or tag @name to speak, trade, or take errands.
+  1215.6 Hang a Bell at home to ward off outlaw spawns, or type !afk when away.
+  1215.6 Unsure where to begin? Type !next. For all words of power, type !guide.
+  1216.9 chat.type.advancement.challenge(BX11a, chat.square_brackets(advancements.nether.netherite_armor.title()))
+  1216.9 chat.type.advancement.challenge(BX11b, chat.square_brackets(advancements.nether.netherite_armor.title()))
+  1218.5 [Valoria] BX11a calls a brawl! Say 'join' within 45 seconds.
+As many foes come as you are. The caller says 'go' to begin early, or 'cancel'.
+  1220.4 [Valoria] BX11b joins the brawl. 2 signed up so far.
+  1222.7 multiplayer.player.joined(♛ [Boss] Kaelen)
+  1223.8 multiplayer.player.joined(🧪 [Outlaw] Sylas)
+  1224.3 multiplayer.player.joined(BY12a)
+  1224.7 [Valoria] The brawl begins: 2 of you against 2!
+Against you: Kaelen and Sylas.
+Each of you wins 8x Emerald, 1x Golden Apple.
+  1225.5 [♛ Sir Kaelen the Fallen → @BX11a] My steed smells courage on thee. Raise thy shield and test an oathbreaker's blade!
+  1225.5 [♛ Sir Kaelen the Fallen → @BX11b] Stay thy step, traveler. Sir Kaelen grants thee the honor of steel — fight well, or turn aside in peace.
+  1225.5 [🧪 Sylas the Bog Alchemist → @BX11b] Oh, marvelous! A lively specimen for tonight's green brew — care to stay?
+  1226.0 multiplayer.player.joined(BY12b)
+  1226.2 [bar] ✦ Kaelen lowers their Spear to charge!
+  1227.5 chat.type.advancement.task(BY12a, chat.square_brackets(advancements.story.shiny_gear.title()))
+  1227.5 chat.type.advancement.task(BY12b, chat.square_brackets(advancements.story.shiny_gear.title()))
+  1228.5 [🧪 Sylas the Bog Alchemist → @BX11a] Don't step in the bubbles — Sylas hates muddy boots! Dry land or flasks, traveler?
+  1230.2 [✦ Kaelen → @BX11b] To me, old friend! One more charge!
+  1231.4 [🧪 Sylas the Bog Alchemist → @BX11b] Keep spacing — potions splash just the same.
+  1233.2 multiplayer.player.joined(👁 [Boss] Malrec)
+  1234.3 multiplayer.player.joined(🕸 [Witch] Morrigan)
+  1236.5 [♛ Sir Kaelen the Fallen → @BX11a] Too slow to parry, BX11a!
+  1243.2 chat.type.advancement.task(BY12b, chat.square_brackets(advancements.nether.obtain_blaze_rod.title()))
+  1248.7 [✦ Kaelen → @BX11a] Rise and bite, old promises!
+  1248.7 [bar] ✦ Kaelen wakes the fangs. Step off the line!
+  1251.2 [✦ Sylas → @BX11b] Smell that? Fresh from the bog.
+  1252.3 [🧪 Sylas the Bog Alchemist → @BX11b] That cracked my focus! Good blow.
+  1252.6 [bar] ✦ Kaelen calls a wraith!
+  1253.7 [♛ Sir Kaelen the Fallen → @BX11a] Thou hast earned the full fury of my broken oath! Rise, Oathbound Wraith — test this warrior's mettle!
+  1257.0 [✦ Kaelen → @BX11a] My blade reaches further than you think!
+  1257.0 [bar] ✦ Kaelen charges the blade. Dodge the arc!
+  1263.1 [bar] ✦ Kaelen lowers their Spear to charge!
+  1266.5 death.attack.player(BY12a, 👁 [Boss] Malrec)
+  1266.9 [♛ Sir Kaelen the Fallen → @BX11a] A strike worthy of the old order, BX11a!
+  1267.1 [✦ Kaelen → @BX11a] Rise and bite, old promises!
+  1267.1 [bar] ✦ Kaelen wakes the fangs. Step off the line!
+  1268.5 [✦ Sylas → @BX11b] Now you will see what I can do!
+  1275.7 [🧪 Sylas the Bog Alchemist → @BX11b] My pulse fades... yet the hex burns!
+  1275.8 [✦ Sylas → @BX11b] Now you will see what I can do!
+  1279.0 [✦ Kaelen → @BX11a] To me, old friend! One more charge!
+  1279.0 [bar] ✦ Kaelen whistles for a horse. Shield up!
+  1281.9 multiplayer.player.left(BZ09a)
+  1282.0 multiplayer.player.left(BZ09b)
+  1282.1 death.attack.mace_smash(BY12b, 👁 [Boss] Malrec)
+  1282.1 multiplayer.player.left(🕸 [Witch] Morrigan)
+  1282.1 multiplayer.player.left(👁 [Boss] Malrec)
+  1282.2 multiplayer.player.left(BY12b)
+  1282.3 multiplayer.player.left(BY12a)
+  1282.3 [bar] ✦ Kaelen charges! SHIELD UP!
+  1286.9 [✦ Sylas → @BX11b] Drink up!
+  1287.0 [♛ Sir Kaelen the Fallen → @BX11a] Though my oath bleeds, Kaelen yields to no shadow!
+  1288.0 death.attack.player(🧪 [Outlaw] Sylas, BX11b)
+  1288.0 multiplayer.player.left(🧪 [Outlaw] Sylas)
+  1288.2 [🧪 Sylas the Bog Alchemist → @BX11b] Drat, ruined the whole batch... the bog swallows me back...
+  1288.2 [bar] ⚔ Brawl: 1 of 2 foes down, 14 minutes left.
+  1290.8 [✦ Kaelen → @BX11a] Cut the wind, cut the foe!
+  1290.8 [bar] ✦ Kaelen charges the blade. Dodge the arc!
+  1294.6 death.attack.player(BX11a, ♛ [Boss] Kaelen)
+  1294.7 [♛ Sir Kaelen the Fallen, Bane of BX11a → @BX11a] Fall before me, BX11a! I claim 'Bane of BX11a' — return when thy blade is sharper!
+  1294.7 [Valoria] Sir Kaelen the Fallen grows stronger from your fall, yet still dreads water and rain.
+  1294.7 [Valoria] BX11a is down. Still standing: 1.
+  1295.0 text.graves.created_at(-757, 62, 0, Overworld, ∞)
+  1295.6 death.attack.player(♛ [Boss] Kaelen, BX11b)
+  1295.6 multiplayer.player.left(♛ [Boss] Kaelen)
+  1295.7 [Valoria] Spoils from Sir Kaelen the Fallen: shield (25% dur), diamond axe (46% dur; sharpness 2), 5x emerald.
+  1295.7 [Valoria] Your share of the brawl: 8x Emerald, 1x Golden Apple.

@@ -1,0 +1,129 @@
+   389.4 death.attack.player(Db068, 🌌 [Boss] Valkyr)
+   389.5 chat.type.advancement.task(Db082, chat.square_brackets(advancements.story.shiny_gear.title()))
+   389.8 multiplayer.player.joined(♛ [Boss] Kaelen)
+   389.9 ✦ Welcome to Valoria, Db082.
+   389.9 Call @god anywhere for blessings, dawn, clear skies, or guidance.
+   389.9 Look at any NPC or tag @name to speak, trade, or take errands.
+   389.9 Hang a Bell at home to ward off outlaw spawns, or type !afk when away.
+   389.9 Unsure where to begin? Type !next. For all words of power, type !guide.
+   389.9 death.attack.player(🌊 [Outlaw] Thalassa, Db074)
+   389.9 multiplayer.player.left(🌊 [Outlaw] Thalassa)
+   392.6 multiplayer.player.joined(Db083)
+   393.1 multiplayer.player.left(Db074)
+   393.3 multiplayer.player.joined(Db084)
+   394.1 chat.type.advancement.task(Db083, chat.square_brackets(advancements.story.shiny_gear.title()))
+   394.3 [♛ Sir Kaelen the Fallen → @Db082] My steed smells courage on thee. Raise thy shield and test an oathbreaker's blade!
+   394.4 multiplayer.player.joined(🏜 [Outlaw] Zahir)
+   394.9 chat.type.advancement.task(Db084, chat.square_brackets(advancements.story.obtain_armor.title()))
+   395.3 multiplayer.player.joined(🌊 [Outlaw] Thalassa)
+   395.5 [Valoria] ⚔ Sir Kaelen the Fallen drew steel against Db082.
+   397.8 death.attack.player(Db079, 🔥 [Outlaw] Malakor)
+   401.3 [✦ Kaelen → @Db082] My blade reaches further than you think!
+   401.3 [bar] ✦ Kaelen charges the blade. Dodge the arc!
+   402.4 [♛ Sir Kaelen the Fallen → @Db082] Feast on gold — it only buys a breath.
+   405.4 [bar] ✦ Kaelen lowers their Spear to charge!
+   411.8 multiplayer.player.left(👁 [Boss] Malrec)
+   411.8 multiplayer.player.left(Db069)
+   412.5 [bar] ✦ Kaelen calls a wraith!
+   415.1 multiplayer.player.left(🌌 [Boss] Valkyr)
+   415.1 multiplayer.player.left(Db068)
+   417.0 multiplayer.player.joined(Db085)
+   417.1 [✦ Kaelen → @Db082] Kneel before the blade I betrayed!
+   417.1 [bar] ✦ Kaelen gathers light. Step off the line!
+   417.1 chat.type.advancement.task(Db085, chat.square_brackets(advancements.story.enter_the_end.title()))
+   418.1 death.attack.player(Db081, 🗡 [Rogue] Garrett)
+   418.6 chat.type.advancement.task(Db085, chat.square_brackets(advancements.story.shiny_gear.title()))
+   418.8 multiplayer.player.joined(👁 [Boss] Malrec)
+   419.4 death.attack.player(Db072, 🌋 [Boss] Ignis)
+   420.3 death.attack.player(🌊 [Outlaw] Thalassa, Db084)
+   420.3 multiplayer.player.joined(Db086)
+   420.3 multiplayer.player.left(🌊 [Outlaw] Thalassa)
+   420.4 chat.type.advancement.task(Db086, chat.square_brackets(advancements.story.enter_the_end.title()))
+   421.7 [bar] ✦ Kaelen calls a wraith!
+   421.9 chat.type.advancement.task(Db086, chat.square_brackets(advancements.story.shiny_gear.title()))
+   422.1 multiplayer.player.joined(🌌 [Boss] Valkyr)
+   422.7 [♛ Sir Kaelen the Fallen → @Db082] Thou hast earned the full fury of my broken oath! Rise, Oathbound Wraith — test this warrior's mettle!
+   422.9 [♛ Sir Kaelen the Fallen → @Db082] One final stand beneath the fallen banner!
+   423.3 chat.type.advancement.task(Db071, chat.square_brackets(advancements.story.deflect_arrow.title()))
+   423.5 multiplayer.player.left(🔥 [Outlaw] Malakor)
+   423.5 multiplayer.player.left(Db079)
+   423.5 multiplayer.player.left(Db084)
+   423.7 multiplayer.player.joined(Db087)
+   425.3 chat.type.advancement.task(Db087, chat.square_brackets(advancements.story.obtain_armor.title()))
+   425.5 multiplayer.player.joined(🌊 [Outlaw] Thalassa)
+   425.5 death.attack.player(🧪 [Outlaw] Sylas, Db075)
+   425.6 multiplayer.player.left(🧪 [Outlaw] Sylas)
+   426.6 death.attack.player(⚔ [Outlaw] Riven, Db073)
+   426.6 multiplayer.player.left(⚔ [Outlaw] Riven)
+   427.1 [bar] ✦ Kaelen lowers their Spear to charge!
+   428.8 multiplayer.player.joined(Db088)
+   428.8 chat.type.advancement.task(Db088, chat.square_brackets(advancements.story.enter_the_nether.title()))
+   428.8 multiplayer.player.left(Db075)
+   429.1 multiplayer.player.joined(Db089)
+   429.8 death.attack.player(❄ [Outlaw] Bjorn, Db077)
+   429.8 multiplayer.player.left(❄ [Outlaw] Bjorn)
+   429.9 death.attack.player(🔱 [Outlaw] Corvus, Db076)
+   429.9 multiplayer.player.left(🔱 [Outlaw] Corvus)
+   430.2 multiplayer.player.joined(Db090)
+   430.3 multiplayer.player.left(Db073)
+   430.3 chat.type.advancement.task(Db088, chat.square_brackets(advancements.story.obtain_armor.title()))
+   430.6 chat.type.advancement.task(Db089, chat.square_brackets(advancements.story.obtain_armor.title()))
+   430.6 multiplayer.player.joined(🔥 [Outlaw] Malakor)
+   430.9 multiplayer.player.joined(🧪 [Outlaw] Sylas)
+   431.1 [✦ Kaelen → @Db082] To me, old friend! One more charge!
+   431.1 [bar] ✦ Kaelen whistles for a horse. Shield up!
+   431.8 chat.type.advancement.challenge(Db090, chat.square_brackets(advancements.nether.netherite_armor.title()))
+   432.0 multiplayer.player.joined(⚔ [Outlaw] Riven)
+   433.0 multiplayer.player.left(Db077)
+   433.2 multiplayer.player.joined(Db091)
+   433.4 multiplayer.player.joined(Db092)
+   433.5 multiplayer.player.left(Db076)
+   434.2 [bar] ✦ Kaelen charges! SHIELD UP!
+   434.8 chat.type.advancement.task(Db091, chat.square_brackets(advancements.story.shiny_gear.title()))
+   435.0 chat.type.advancement.task(Db092, chat.square_brackets(advancements.story.obtain_armor.title()))
+   435.0 death.attack.player(🏹 [Outlaw] Vexia, Db071)
+   435.0 multiplayer.player.left(🏹 [Outlaw] Vexia)
+   435.1 multiplayer.player.joined(❄ [Outlaw] Bjorn)
+   435.3 multiplayer.player.joined(🔱 [Outlaw] Corvus)
+   438.1 multiplayer.player.left(Db071)
+   438.4 multiplayer.player.joined(Db093)
+   439.4 death.attack.spear(Db083, 🏜 [Outlaw] Zahir)
+   439.9 chat.type.advancement.task(Db093, chat.square_brackets(advancements.story.shiny_gear.title()))
+   440.2 multiplayer.player.joined(🏹 [Outlaw] Vexia)
+   440.8 [✦ Kaelen → @Db082] Rise and bite, old promises!
+   440.8 [bar] ✦ Kaelen wakes the fangs. Step off the line!
+   441.6 death.attack.spear(Db082, ♛ [Boss] Kaelen)
+   441.9 text.graves.created_at(1032, 62, 18, Overworld, ∞)
+   441.9 [♛ Sir Kaelen the Fallen → @Db082] You hardly raised a shield, Db082. Lift it between your blows, and you will last longer.
+   441.9 [♛ Sir Kaelen the Fallen, Bane of Db082 → @Db082] Fall before me, Db082! I claim 'Bane of Db082' — return when thy blade is sharper!
+   441.9 [Valoria] Sir Kaelen the Fallen grows stronger from your fall, yet still dreads arrows.
+   441.9 [Valoria] Sir Kaelen the Fallen holds the field for two minutes.
+Come back, alone or with friends: strike first, and the fight is on again.
+   443.8 multiplayer.player.left(🗡 [Rogue] Garrett)
+   443.8 multiplayer.player.left(Db081)
+   445.1 multiplayer.player.left(Db072)
+   445.1 multiplayer.player.left(🌋 [Boss] Ignis)
+   449.1 multiplayer.player.joined(Db094)
+   450.5 multiplayer.player.joined(Db095)
+   450.5 chat.type.advancement.task(Db095, chat.square_brackets(advancements.story.enter_the_nether.title()))
+   450.6 chat.type.advancement.task(Db094, chat.square_brackets(advancements.story.obtain_armor.title()))
+   450.9 multiplayer.player.joined(🗡 [Rogue] Garrett)
+   451.4 chat.type.advancement.task(Db095, chat.square_brackets(advancements.nether.find_bastion.title()))
+   452.0 chat.type.advancement.task(Db095, chat.square_brackets(advancements.story.shiny_gear.title()))
+   452.3 death.attack.player(Db078, 🕸 [Witch] Morrigan)
+   452.4 multiplayer.player.joined(🌋 [Boss] Ignis)
+   453.4 death.attack.player(Db085, 👁 [Boss] Malrec)
+   454.7 death.attack.player(🔥 [Outlaw] Malakor, Db088)
+   454.7 multiplayer.player.left(🔥 [Outlaw] Malakor)
+   457.8 multiplayer.player.left(Db088)
+   458.1 multiplayer.player.joined(Db096)
+   458.1 chat.type.advancement.task(Db096, chat.square_brackets(advancements.story.enter_the_nether.title()))
+   459.6 chat.type.advancement.task(Db096, chat.square_brackets(advancements.story.shiny_gear.title()))
+   459.9 multiplayer.player.joined(🔥 [Outlaw] Malakor)
+   462.2 death.attack.player(Db091, ❄ [Outlaw] Bjorn)
+   465.0 multiplayer.player.left(🏜 [Outlaw] Zahir)
+   465.0 multiplayer.player.left(Db083)
+   465.8 death.attack.player(🗡 [Rogue] Garrett, Db094)
+   465.8 multiplayer.player.left(🗡 [Rogue] Garrett)
+   466.3 death.attack.player(Db092, 🔱 [Outlaw] Corvus)
+   466.6 death.attack.arrow(Db087, 🌊 [Outlaw] Thalassa)

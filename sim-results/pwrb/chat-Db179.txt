@@ -1,0 +1,106 @@
+   832.7 chat.type.advancement.task(Db179, chat.square_brackets(advancements.story.enter_the_end.title()))
+   832.8 multiplayer.player.joined(🌿 [Outlaw] Kiana)
+   834.2 chat.type.advancement.challenge(Db179, chat.square_brackets(advancements.nether.netherite_armor.title()))
+   834.4 multiplayer.player.joined(👁 [Boss] Malrec)
+   834.6 ✦ Welcome to Valoria, Db179.
+   834.6 Call @god anywhere for blessings, dawn, clear skies, or guidance.
+   834.6 Look at any NPC or tag @name to speak, trade, or take errands.
+   834.6 Hang a Bell at home to ward off outlaw spawns, or type !afk when away.
+   834.6 Unsure where to begin? Type !next. For all words of power, type !guide.
+   835.9 multiplayer.player.joined(Db180)
+   837.4 chat.type.advancement.challenge(Db180, chat.square_brackets(advancements.nether.netherite_armor.title()))
+   837.5 death.attack.player(🌊 [Outlaw] Thalassa, Db166)
+   837.5 multiplayer.player.left(🌊 [Outlaw] Thalassa)
+   837.7 multiplayer.player.joined(♛ [Boss] Kaelen)
+   840.1 [👁 Lord Malrec of the Outer Isles → @Db179] Thy footsteps stir old echoes across the pale stone. Draw steel and face the Void Sovereign! Even a sovereign tires of eternity, mortal.
+   840.4 [bar] ✦ Malrec crouches for a Mace leap. Shield up!
+   840.4 [Valoria] ⚔ Lord Malrec of the Outer Isles drew steel against Db179.
+   840.9 multiplayer.player.left(Db166)
+   841.2 multiplayer.player.joined(Db181)
+   842.6 multiplayer.player.left(🕸 [Witch] Morrigan)
+   842.7 multiplayer.player.left(Db158)
+   842.9 chat.type.advancement.task(Db181, chat.square_brackets(advancements.story.obtain_armor.title()))
+   843.1 multiplayer.player.joined(🌊 [Outlaw] Thalassa)
+   846.1 [👁 Lord Malrec of the Outer Isles → @Db179] Shatter beneath my relentless tide!
+   846.1 [bar] ✦ Malrec gathers the dark: step away!
+   847.9 multiplayer.player.joined(Db182)
+   848.9 death.attack.player(🗡 [Rogue] Garrett, Db171)
+   848.9 multiplayer.player.left(🗡 [Rogue] Garrett)
+   849.4 chat.type.advancement.challenge(Db182, chat.square_brackets(advancements.nether.netherite_armor.title()))
+   849.6 multiplayer.player.joined(🕸 [Witch] Morrigan)
+   850.3 [✦ Malrec → @Db179] Kneel, or be pulled to your knees!
+   850.3 [bar] ✦ Malrec opens a rift. Run from its heart!
+   852.0 multiplayer.player.left(Db171)
+   852.3 multiplayer.player.joined(Db183)
+   852.5 death.attack.spear(Db174, 🏜 [Outlaw] Zahir)
+   852.6 multiplayer.player.left(❄ [Outlaw] Bjorn)
+   852.7 multiplayer.player.left(Db169)
+   853.1 multiplayer.player.left(🌌 [Boss] Valkyr)
+   853.2 multiplayer.player.left(Db162)
+   853.6 multiplayer.player.left(🔥 [Outlaw] Malakor)
+   853.7 multiplayer.player.left(Db170)
+   853.8 chat.type.advancement.task(Db183, chat.square_brackets(advancements.story.obtain_armor.title()))
+   854.1 multiplayer.player.joined(🗡 [Rogue] Garrett)
+   854.2 [bar] ✦ Malrec crouches for a Mace leap. Shield up!
+   857.9 multiplayer.player.joined(Db184)
+   858.0 death.attack.player(Db172, 🌋 [Boss] Ignis)
+   858.4 multiplayer.player.joined(Db185)
+   858.4 chat.type.advancement.task(Db185, chat.square_brackets(advancements.story.enter_the_end.title()))
+   859.0 multiplayer.player.joined(Db186)
+   859.0 chat.type.advancement.task(Db186, chat.square_brackets(advancements.story.enter_the_nether.title()))
+   859.5 chat.type.advancement.challenge(Db184, chat.square_brackets(advancements.nether.netherite_armor.title()))
+   859.7 multiplayer.player.joined(❄ [Outlaw] Bjorn)
+   859.9 chat.type.advancement.challenge(Db185, chat.square_brackets(advancements.nether.netherite_armor.title()))
+   859.9 chat.type.advancement.task(Db186, chat.square_brackets(advancements.nether.find_bastion.title()))
+   860.2 multiplayer.player.joined(🌌 [Boss] Valkyr)
+   860.2 chat.type.advancement.task(Db173, chat.square_brackets(advancements.story.deflect_arrow.title()))
+   860.5 chat.type.advancement.task(Db186, chat.square_brackets(advancements.story.obtain_armor.title()))
+   860.8 multiplayer.player.joined(🔥 [Outlaw] Malakor)
+   864.3 [bar] ✦ Malrec gathers the dark: step away!
+   868.3 [✦ Malrec → @Db179] The void breeds. Behold!
+   868.3 [bar] ✦ Malrec calls the beasts. Strike now!
+   869.3 death.attack.player(🗡 [Rogue] Garrett, Db183)
+   869.3 multiplayer.player.left(🗡 [Rogue] Garrett)
+   869.7 [👁 Lord Malrec of the Outer Isles → @Db179] Impressive... you truly wounded a Sovereign.
+   872.4 multiplayer.player.left(Db183)
+   873.2 [✦ Malrec → @Db179] The void breeds. Behold!
+   873.2 [bar] ✦ Malrec calls the beasts. Strike now!
+   876.5 death.attack.player(Db176, ⚔ [Outlaw] Riven)
+   876.6 death.attack.player(Db181, 🌊 [Outlaw] Thalassa)
+   877.5 [bar] ✦ Malrec crouches for a Mace leap. Shield up!
+   878.1 multiplayer.player.left(🏜 [Outlaw] Zahir)
+   878.1 multiplayer.player.left(Db174)
+   879.7 death.attack.player(🔥 [Outlaw] Malakor, Db186)
+   879.7 multiplayer.player.left(🔥 [Outlaw] Malakor)
+   881.8 death.attack.player(Db175, 🧪 [Outlaw] Sylas)
+   882.5 [bar] ✦ Malrec bends the ground beneath you: step away!
+   882.9 multiplayer.player.left(Db186)
+   883.6 [👁 Lord Malrec of the Outer Isles → @Db179] Witness the Collapse of the Outer Isles! Gravity itself obeys Lord Malrec!
+   883.6 multiplayer.player.left(🌋 [Boss] Ignis)
+   883.7 multiplayer.player.left(Db172)
+   886.5 [✦ Malrec → @Db179] Even the sky serves me!
+   886.5 [bar] ✦ Malrec leaps for the sky. Shield up or run!
+   889.2 death.attack.mace_smash(Db179, 👁 [Boss] Malrec)
+   889.6 text.graves.created_at(3011, 80, -7, The End, ∞)
+   889.6 [👁 Lord Malrec of the Outer Isles → @Db179] You hardly raised a shield, Db179. Lift it between your blows, and you will last longer.
+   889.6 [👁 Lord Malrec of the Outer Isles, Bane of Db179 → @Db179] Fall before me, Db179! I claim 'Bane of Db179' — return when thy blade is sharper!
+   889.6 [Valoria] Lord Malrec of the Outer Isles grows stronger from your fall, yet still dreads water and rain.
+   889.6 [Valoria] Lord Malrec of the Outer Isles holds the field for two minutes.
+Come back, alone or with friends: strike first, and the fight is on again.
+   891.5 [🔱 Corvus the Stormreaver → @Db179] The tide claims this road, landlubber — turn back or taste my storm-forged Trident!
+   893.3 [🔱 Corvus the Stormreaver → @Db177] I yield no ground while I breathe!
+   896.0 [✦ Corvus → @Db177] Thunder, old friend, come and play!
+   899.9 death.attack.player(♛ [Boss] Kaelen, Db180)
+   899.9 multiplayer.player.left(♛ [Boss] Kaelen)
+   902.1 multiplayer.player.left(⚔ [Outlaw] Riven)
+   902.2 multiplayer.player.left(Db176)
+   902.2 multiplayer.player.left(Db181)
+   902.2 multiplayer.player.left(🌊 [Outlaw] Thalassa)
+   903.1 multiplayer.player.left(Db180)
+   904.2 [✦ Corvus → @Db177] Thunder, old friend, come and play!
+   907.4 multiplayer.player.left(🧪 [Outlaw] Sylas)
+   907.5 multiplayer.player.left(Db175)
+   912.5 death.attack.player(🏹 [Outlaw] Vexia, Db173)
+   912.5 multiplayer.player.left(🏹 [Outlaw] Vexia)
+   913.6 death.attack.player(❄ [Outlaw] Bjorn, Db184)
+   913.6 multiplayer.player.left(❄ [Outlaw] Bjorn)

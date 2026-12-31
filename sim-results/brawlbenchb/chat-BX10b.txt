@@ -1,0 +1,44 @@
+  1154.7 chat.type.advancement.task(BX10a, chat.square_brackets(advancements.story.shiny_gear.title()))
+  1154.7 chat.type.advancement.task(BX10b, chat.square_brackets(advancements.story.shiny_gear.title()))
+  1155.1 ✦ Welcome to Valoria, BX10b.
+  1155.1 Call @god anywhere for blessings, dawn, clear skies, or guidance.
+  1155.1 Look at any NPC or tag @name to speak, trade, or take errands.
+  1155.1 Hang a Bell at home to ward off outlaw spawns, or type !afk when away.
+  1155.1 Unsure where to begin? Type !next. For all words of power, type !guide.
+  1156.3 [Valoria] BX10a calls a brawl! Say 'join' within 45 seconds.
+As many foes come as you are. The caller says 'go' to begin early, or 'cancel'.
+  1158.4 [Valoria] BX10b joins the brawl. 2 signed up so far.
+  1160.5 multiplayer.player.joined(🌌 [Boss] Valkyr)
+  1161.6 multiplayer.player.joined(❄ [Outlaw] Bjorn)
+  1162.4 [🌌 Valkyr the Voidwalker → @BX10a] Starless silence breaks beneath thy boots. Draw blade before I blink behind thy shadow!
+  1162.4 [🌌 Valkyr the Voidwalker → @BX10b] A mortal drifts among the pale islands... The Void claims all interlopers, traveler — test your wings against Valkyr!
+  1162.5 [Valoria] The brawl begins: 2 of you against 2!
+Against you: Valkyr and Bjorn.
+Each of you wins 8x Emerald, 1x Golden Apple.
+  1165.4 [❄ Bjorn the Frostborn → @BX10a] Snow crunches under Rimehoof! Raise your steel and show a northern Jarl your worth!
+  1165.4 [❄ Bjorn the Frostborn → @BX10b] Only the bold cross these peaks — clash axes with Bjorn or turn back to the hearth!
+  1167.5 [✦ Valkyr → @BX10b] My blade reaches further than you think!
+  1167.5 [bar] ✦ Valkyr charges the blade. Dodge the arc!
+  1169.3 [✦ Bjorn → @BX10a] The mountain buries its guests!
+  1169.7 chat.type.advancement.task(BX10a, chat.square_brackets(advancements.adventure.shoot_arrow.title()))
+  1171.9 [❄ Bjorn the Frostborn → @BX10a] Pressing forward! Guard up, BX10a!
+  1172.1 [✦ Valkyr → @BX10b] Now you will see what I can do!
+  1172.1 [bar] ✦ Valkyr calls an avalanche. Run from the ring!
+  1173.4 [🌌 Valkyr the Voidwalker → @BX10b] Borrow more light while it lasts.
+  1176.1 [✦ Valkyr → @BX10b] Now you will see what I can do!
+  1176.1 [bar] ✦ Valkyr never misses this shot. Shield up!
+  1177.3 [bar] ✦ Valkyr lets go. SHIELD UP!
+  1185.5 [✦ Bjorn → @BX10a] Ha! Dance under the thunder!
+  1193.0 [✦ Valkyr → @BX10b] Cut the wind, cut the foe!
+  1193.0 [bar] ✦ Valkyr charges the blade. Dodge the arc!
+  1194.0 death.attack.player(BX10b, 🌌 [Boss] Valkyr)
+  1194.3 text.graves.created_at(-786, 62, 30, Overworld, ∞)
+  1194.3 [🌌 Valkyr the Voidwalker → @BX10b] Well struck, mortal BX10b.
+  1194.3 [🌌 Valkyr the Voidwalker → @BX10b] You hardly raised a shield, BX10b. Lift it between your blows, and you will last longer.
+  1194.3 [🌌 Valkyr the Voidwalker, Bane of BX10b → @BX10b] Fall before me, BX10b! I claim 'Bane of BX10b' — return when thy blade is sharper!
+  1194.3 [Valoria] Valkyr the Voidwalker grows stronger from your fall, yet still dreads open daylight.
+  1194.3 [Valoria] BX10b is down. Still standing: 1.
+  1199.3 death.attack.player(BX10a, ❄ [Outlaw] Bjorn)
+  1199.5 [Valoria] BX10a is down. Still standing: 0.
+  1199.5 [Valoria] The brawl is lost. The challengers walk off, laughing.
+  1199.5 multiplayer.player.left(❄ [Outlaw] Bjorn)

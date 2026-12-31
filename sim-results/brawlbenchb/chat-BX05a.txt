@@ -1,0 +1,78 @@
+   460.3 multiplayer.player.joined(BX05b)
+   460.4 ✦ Welcome to Valoria, BX05a.
+   460.4 Call @god anywhere for blessings, dawn, clear skies, or guidance.
+   460.4 Look at any NPC or tag @name to speak, trade, or take errands.
+   460.4 Hang a Bell at home to ward off outlaw spawns, or type !afk when away.
+   460.4 Unsure where to begin? Type !next. For all words of power, type !guide.
+   461.8 chat.type.advancement.challenge(BX05a, chat.square_brackets(advancements.nether.netherite_armor.title()))
+   461.8 chat.type.advancement.challenge(BX05b, chat.square_brackets(advancements.nether.netherite_armor.title()))
+   463.4 [Valoria] BX05a calls a brawl! Say 'join' within 45 seconds.
+As many foes come as you are. The caller says 'go' to begin early, or 'cancel'.
+   465.3 [Valoria] BX05b joins the brawl. 2 signed up so far.
+   467.6 multiplayer.player.joined(🌌 [Boss] Valkyr)
+   468.7 multiplayer.player.joined(🏹 [Raider] Duskshot)
+   469.6 [Valoria] The brawl begins: 2 of you against 2!
+Against you: Valkyr and Duskshot.
+Each of you wins 8x Emerald, 1x Golden Apple.
+   470.5 [🌌 Valkyr the Voidwalker → @BX05a] A mortal drifts among the pale islands... The Void claims all interlopers, traveler — test your wings against Valkyr!
+   470.5 [🌌 Valkyr the Voidwalker → @BX05b] Starless silence breaks beneath thy boots. Draw blade before I blink behind thy shadow!
+   470.5 [🏹 Duskshot Marksman → @BX05a] Eyes on the target! Keep moving or catch my arrows!
+   470.5 [🏹 Duskshot Marksman → @BX05b] High ground secured — dance if you can dodge Duskshot!
+   471.1 chat.type.advancement.task(BX05b, chat.square_brackets(advancements.adventure.shoot_arrow.title()))
+   474.5 [✦ Valkyr → @BX05a] Now you will see what I can do!
+   474.5 [bar] ✦ Valkyr calls an avalanche. Run from the ring!
+   475.4 [🏹 Duskshot Marksman → @BX05b] Trying to out-range a ranger? Cute.
+   476.9 [✦ Duskshot → @BX05b] Left, right, everywhere!
+   477.7 chat.type.advancement.task(BZ04a, chat.square_brackets(advancements.story.deflect_arrow.title()))
+   478.9 [🌌 Valkyr the Voidwalker → @BX05a] Well struck, mortal BX05a.
+   481.5 [✦ Valkyr → @BX05a] Now you will see what I can do!
+   481.5 [bar] ✦ Valkyr calls an avalanche. Run from the ring!
+   484.3 [✦ Duskshot → @BX05b] Chase me, then!
+   488.2 chat.type.advancement.task(BX05b, chat.square_brackets(advancements.story.deflect_arrow.title()))
+   490.5 [✦ Duskshot → @BX05b] Target set. No wind.
+   490.9 death.attack.player(BZ04a, ♛ [Boss] Kaelen)
+   497.5 [🌌 Valkyr the Voidwalker → @BX05a] The Void bends around my blade! Watch your back, traveler!
+   499.9 death.attack.arrow(BZ04b, 🌿 [Outlaw] Kiana)
+   499.9 multiplayer.player.left(♛ [Boss] Kaelen)
+   499.9 multiplayer.player.left(🌿 [Outlaw] Kiana)
+   500.0 multiplayer.player.left(BZ04b)
+   500.1 multiplayer.player.left(BZ04a)
+   501.5 [✦ Valkyr → @BX05a] Now you will see what I can do!
+   501.5 [bar] ✦ Valkyr never misses this shot. Shield up!
+   502.7 [bar] ✦ Valkyr lets go. SHIELD UP!
+   504.0 [🏹 Duskshot Marksman → @BX05b] Right on the mark, BX05b!
+   505.8 [🌌 Valkyr the Voidwalker → @BX05a] Wave upon wave, BX05a!
+   508.8 [✦ Valkyr → @BX05a] Fall toward me!
+   508.8 [bar] ✦ Valkyr opens a rift. Run from its heart!
+   509.9 [✦ Duskshot → @BX05b] Chase me, then!
+   512.6 [Valoria] Valoria enters Era II: Age of Diamond & Brimstone. Stronger foes stir beyond the walls.
+   512.8 multiplayer.player.joined(Rowan)
+   514.2 multiplayer.player.joined(BZ05a)
+   515.9 multiplayer.player.joined(BZ05b)
+   517.4 chat.type.advancement.challenge(BZ05a, chat.square_brackets(advancements.nether.netherite_armor.title()))
+   517.5 chat.type.advancement.challenge(BZ05b, chat.square_brackets(advancements.nether.netherite_armor.title()))
+   518.5 [✦ Valkyr → @BX05a] Fall toward me!
+   518.5 [bar] ✦ Valkyr opens a rift. Run from its heart!
+   523.1 multiplayer.player.joined(♛ [Boss] Kaelen)
+   524.2 multiplayer.player.joined(🌿 [Outlaw] Kiana)
+   525.0 [✦ Valkyr → @BX05a] Cut the wind, cut the foe!
+   525.0 [bar] ✦ Valkyr charges the blade. Dodge the arc!
+   526.0 [🌌 Valkyr the Voidwalker → @BX05a] My vessel cracks... the tide endures!
+   527.3 [✦ Duskshot → @BX05b] We fight in the shade!
+   529.8 chat.type.advancement.task(BZ05b, chat.square_brackets(advancements.adventure.shoot_arrow.title()))
+   531.8 [🌌 Valkyr the Voidwalker → @BY04b] A mortal drifts among the pale islands... The Void claims all interlopers, traveler — test your wings against Valkyr!
+   531.9 [✦ Valkyr → @BX05a] Cut the wind, cut the foe!
+   531.9 [bar] ✦ Valkyr charges the blade. Dodge the arc!
+   532.2 death.attack.player(🌌 [Boss] Valkyr, BY04b)
+   532.2 multiplayer.player.left(🌌 [Boss] Valkyr)
+   532.3 [Valoria] Spoils from Valkyr the Voidwalker: 3x ender pearl.
+   532.3 [🌌 Valkyr the Voidwalker → @BY04b] A swift strike... I drift back among the silent chorus...
+   532.3 [bar] ⚔ Brawl: 1 of 2 foes down, 14 minutes left.
+   542.2 [✦ Duskshot → @BX05b] Shield, or grave. Choose.
+   543.3 death.attack.player(🏹 [Raider] Duskshot, BX05a)
+   543.3 multiplayer.player.left(🏹 [Raider] Duskshot)
+   543.3 [bar] Duskshot Marksman will remember how you fight.
+   543.3 [🏹 Duskshot Marksman → @BX05a] Bowstring snapped... well shot...
+   543.3 [Valoria] Your share of the brawl: 8x Emerald, 1x Golden Apple.
+   543.3 [Valoria] ✦ BX05a and 1 more won a brawl against 2 foes!
+   543.3 [Valoria] Spoils from Duskshot Marksman: 14x arrow.

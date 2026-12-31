@@ -1,0 +1,45 @@
+  1226.0 multiplayer.player.joined(BY12b)
+  1226.1 ✦ Welcome to Valoria, BY12a.
+  1226.1 Call @god anywhere for blessings, dawn, clear skies, or guidance.
+  1226.1 Look at any NPC or tag @name to speak, trade, or take errands.
+  1226.1 Hang a Bell at home to ward off outlaw spawns, or type !afk when away.
+  1226.1 Unsure where to begin? Type !next. For all words of power, type !guide.
+  1227.5 chat.type.advancement.task(BY12a, chat.square_brackets(advancements.story.shiny_gear.title()))
+  1227.5 chat.type.advancement.task(BY12b, chat.square_brackets(advancements.story.shiny_gear.title()))
+  1229.0 [Valoria] BY12a calls a brawl! Say 'join' within 45 seconds.
+As many foes come as you are. The caller says 'go' to begin early, or 'cancel'.
+  1231.1 [Valoria] BY12b joins the brawl. 2 signed up so far.
+  1233.2 multiplayer.player.joined(👁 [Boss] Malrec)
+  1234.3 multiplayer.player.joined(🕸 [Witch] Morrigan)
+  1235.2 [Valoria] The brawl begins: 2 of you against 2!
+Against you: Malrec and Morrigan.
+Each of you wins 8x Emerald, 1x Golden Apple.
+  1237.5 [👁 Lord Malrec of the Outer Isles → @BY12a] Dragon-slayer! Thou hast shattered the Beast, yet the Outer Isles kneel to Lord Malrec alone. Prove thy Netherite worthy!
+  1237.5 [👁 Lord Malrec of the Outer Isles → @BY12b] Thy footsteps stir old echoes across the pale stone. Draw steel and face the Void Sovereign!
+  1237.5 [🕸 Morrigan the Hexblade → @BY12a] The night mist belongs to Morrigan, traveler! Step off this shadowed road — or taste my cobwebs and curses!
+  1237.6 [🕸 Morrigan the Hexblade → @BY12b] Silken snares and violet smoke — yield the road or face the Witch-Knight!
+  1238.9 [bar] ✦ Malrec crouches for a Mace leap. Shield up!
+  1241.2 [✦ Morrigan → @BY12a] Come, my pretty ones. Supper!
+  1241.2 [bar] ✦ Morrigan calls the beasts. Strike now!
+  1242.9 [✦ Malrec → @BY12a] Kneel, or be pulled to your knees!
+  1242.9 [bar] ✦ Malrec opens a rift. Run from its heart!
+  1243.2 [🕸 Morrigan the Hexblade → @BY12a] Fleeing the craft, BY12a? How quaint.
+  1243.2 chat.type.advancement.task(BY12b, chat.square_brackets(advancements.nether.obtain_blaze_rod.title()))
+  1249.6 [bar] ✦ Malrec gathers the dark: step away!
+  1253.5 [bar] ✦ Malrec crouches for a Mace leap. Shield up!
+  1256.9 [👁 Lord Malrec of the Outer Isles → @BY12a] Restore yourself — I desire a worthy duel.
+  1258.8 [✦ Malrec → @BY12a] I shall write your end from above!
+  1258.8 [bar] ✦ Malrec leaps for the sky. Shield up or run!
+  1261.7 [✦ Morrigan → @BY12b] Something below has your scent.
+  1266.5 death.attack.player(BY12a, 👁 [Boss] Malrec)
+  1266.8 text.graves.created_at(-1290, 62, -26, Overworld, ∞)
+  1266.8 [👁 Lord Malrec of the Outer Isles, Bane of BY12a → @BY12a] Fall before me, BY12a! I claim 'Bane of BY12a' — return when thy blade is sharper!
+  1266.8 [Valoria] Lord Malrec of the Outer Isles grows stronger from your fall, yet still dreads falling blows.
+  1266.8 [Valoria] BY12a is down. Still standing: 1.
+  1281.9 multiplayer.player.left(BZ09a)
+  1282.0 multiplayer.player.left(BZ09b)
+  1282.1 death.attack.mace_smash(BY12b, 👁 [Boss] Malrec)
+  1282.1 [Valoria] BY12b is down. Still standing: 0.
+  1282.1 [Valoria] The brawl is lost. The challengers walk off, laughing.
+  1282.1 multiplayer.player.left(🕸 [Witch] Morrigan)
+  1282.1 multiplayer.player.left(👁 [Boss] Malrec)

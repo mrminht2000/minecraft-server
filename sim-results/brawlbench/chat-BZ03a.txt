@@ -1,0 +1,55 @@
+   431.1 ✦ Welcome to Valoria, BZ03a.
+   431.1 Call @god anywhere for blessings, dawn, clear skies, or guidance.
+   431.1 Look at any NPC or tag @name to speak, trade, or take errands.
+   431.1 Hang a Bell at home to ward off outlaw spawns, or type !afk when away.
+   431.1 Unsure where to begin? Type !next. For all words of power, type !guide.
+   431.1 multiplayer.player.joined(BZ03b)
+   432.6 chat.type.advancement.challenge(BZ03a, chat.square_brackets(advancements.nether.netherite_armor.title()))
+   432.6 chat.type.advancement.challenge(BZ03b, chat.square_brackets(advancements.nether.netherite_armor.title()))
+   434.2 [Valoria] BZ03a calls a brawl! Say 'join' within 45 seconds.
+As many foes come as you are. The caller says 'go' to begin early, or 'cancel'.
+   436.2 [Valoria] BZ03b joins the brawl. 2 signed up so far.
+   438.3 multiplayer.player.joined(👁 [Boss] Malrec)
+   439.4 multiplayer.player.joined(🔥 [Outlaw] Malakor)
+   440.3 [Valoria] The brawl begins: 2 of you against 2!
+Against you: Malrec and Malakor.
+Each of you wins 8x Emerald, 1x Golden Apple.
+   440.7 multiplayer.player.joined(BY04a)
+   440.9 [👁 Lord Malrec of the Outer Isles → @BZ03a] Thy footsteps stir old echoes across the pale stone. Draw steel and face the Void Sovereign!
+   440.9 [👁 Lord Malrec of the Outer Isles → @BZ03b] Behold the quiet throne of the End — step forward, Ascendant, and let Malrec measure thy strength!
+   440.9 [🔥 Malakor the Ashblade → @BZ03a] Soft skin, shiny pack! Toss Malakor 4 gold ingots or fight in the ash!
+   440.9 [🔥 Malakor the Ashblade → @BZ03b] Flesh of the Overworld! You walk upon Malakor's scorched wastes — offer 4 gold ingots in tribute, or burn upon my axe!
+   442.5 multiplayer.player.joined(BY04b)
+   442.6 [bar] ✦ Malrec crouches for a Mace leap. Shield up!
+   443.9 [bar] ✦ Malakor heats his blade: step away!
+   444.0 chat.type.advancement.task(BY04a, chat.square_brackets(advancements.story.shiny_gear.title()))
+   444.0 chat.type.advancement.task(BY04b, chat.square_brackets(advancements.story.shiny_gear.title()))
+   446.9 [bar] ✦ Malrec gathers the dark: step away!
+   447.9 [✦ Malakor → @BZ03b] Catch!
+   448.9 [🔥 Malakor the Ashblade → @BZ03b] A worthy strike, BZ03b!
+   449.8 multiplayer.player.joined(🌌 [Boss] Valkyr)
+   450.4 [👁 Lord Malrec of the Outer Isles → @BZ03a] Shatter beneath my relentless tide!
+   451.1 multiplayer.player.joined(Kiana)
+   451.1 [✦ Malrec → @BZ03a] A little something I brewed!
+   451.1 [bar] ✦ Malrec juggles foul flasks. Get out of there!
+   453.5 [✦ Malakor → @BZ03b] Catch!
+   455.0 [bar] ✦ Malrec crouches for a Mace leap. Shield up!
+   461.9 [bar] ✦ Malrec gathers the dark: step away!
+   465.9 [✦ Malrec → @BZ03a] The islands fell this way too.
+   465.9 [bar] ✦ Malrec opens a rift. Run from its heart!
+   469.3 [✦ Malakor → @BZ03b] Now you will see what I can do!
+   469.8 [bar] ✦ Malrec crouches for a Mace leap. Shield up!
+   472.3 [🔥 Malakor the Ashblade → @BZ03b] Pressing forward! Guard up, BZ03b!
+   480.0 [bar] ✦ Malrec gathers the dark: step away!
+   483.9 [bar] ✦ Malrec crouches for a Mace leap. Shield up!
+   488.0 [✦ Malrec → @BZ03a] Even the sky serves me!
+   488.0 [bar] ✦ Malrec leaps for the sky. Shield up or run!
+   489.1 death.attack.player(🔥 [Outlaw] Malakor, BZ03b)
+   489.1 multiplayer.player.left(🔥 [Outlaw] Malakor)
+   489.3 [bar] ⚔ Brawl: 1 of 2 foes down, 15 minutes left.
+   490.8 death.attack.mace_smash(BZ03a, 👁 [Boss] Malrec)
+   491.1 text.graves.created_at(-1851, 62, 23, Overworld, ∞)
+   491.1 [👁 Lord Malrec of the Outer Isles, Bane of BZ03a → @BZ03a] Fall before me, BZ03a! I claim 'Bane of BZ03a' — return when thy blade is sharper!
+   491.1 [Valoria] Lord Malrec of the Outer Isles grows stronger from your fall, yet still dreads arrows.
+   491.1 [Valoria] BZ03a is down. Still standing: 1.
+   501.4 death.attack.mace_smash(BZ03b, 👁 [Boss] Malrec)

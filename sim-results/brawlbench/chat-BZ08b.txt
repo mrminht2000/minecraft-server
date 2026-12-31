@@ -1,0 +1,60 @@
+  1189.5 chat.type.advancement.task(BZ08a, chat.square_brackets(advancements.story.shiny_gear.title()))
+  1189.5 chat.type.advancement.task(BZ08b, chat.square_brackets(advancements.story.shiny_gear.title()))
+  1189.7 multiplayer.player.joined(🌋 [Boss] Ignis)
+  1189.8 ✦ Welcome to Valoria, BZ08b.
+  1189.8 Call @god anywhere for blessings, dawn, clear skies, or guidance.
+  1189.8 Look at any NPC or tag @name to speak, trade, or take errands.
+  1189.8 Hang a Bell at home to ward off outlaw spawns, or type !afk when away.
+  1189.8 Unsure where to begin? Type !next. For all words of power, type !guide.
+  1190.8 multiplayer.player.joined(🏹 [Raider] Duskshot)
+  1191.0 [Valoria] BZ08a calls a brawl! Say 'join' within 45 seconds.
+As many foes come as you are. The caller says 'go' to begin early, or 'cancel'.
+  1193.0 [Valoria] BZ08b joins the brawl. 2 signed up so far.
+  1195.3 multiplayer.player.joined(♛ [Boss] Kaelen)
+  1196.6 multiplayer.player.joined(Bjorn)
+  1197.5 [Valoria] The brawl begins: 2 of you against 2!
+Against you: Kaelen and Bjorn.
+Each of you wins 8x Emerald, 1x Golden Apple.
+  1197.8 [♛ Sir Kaelen the Fallen → @BZ08a] Stay thy step, traveler. Sir Kaelen grants thee the honor of steel — fight well, or turn aside in peace.
+  1197.8 [♛ Sir Kaelen the Fallen → @BZ08b] Halt, mortal warrior! I am Sir Kaelen, bound to a shattered oath. Draw thy blade for an honorable duel — or yield the road!
+  1200.8 [❄ Bjorn the Frostborn → @BZ08a] Hah! A warm-blooded traveler dares the frozen north! Test your shield against Bjorn's frost-axe!
+  1200.8 [❄ Bjorn the Frostborn → @BZ08b] Only the bold cross these peaks — clash axes with Bjorn or turn back to the hearth!
+  1202.2 [✦ Kaelen → @BZ08b] To me, old friend! One more charge!
+  1202.2 [bar] ✦ Kaelen whistles for a horse. Shield up!
+  1205.3 [bar] ✦ Kaelen charges! SHIELD UP!
+  1206.4 [❄ Bjorn the Frostborn → @BZ08a] A worthy strike, BZ08a!
+  1206.9 [✦ Bjorn → @BZ08a] Now you will see what I can do!
+  1207.4 [bar] ✦ Kaelen lowers their Spear to charge!
+  1207.4 [♛ Sir Kaelen the Fallen → @BZ08b] A strike worthy of the old order, BZ08b!
+  1207.9 chat.type.advancement.task(BX09b, chat.square_brackets(advancements.adventure.shoot_arrow.title()))
+  1211.4 [✦ Kaelen → @BZ08b] Cut the wind, cut the foe!
+  1211.4 [bar] ✦ Kaelen charges the blade. Dodge the arc!
+  1215.5 [bar] ✦ Kaelen lowers their Spear to charge!
+  1215.7 multiplayer.player.left(BY08a)
+  1215.7 multiplayer.player.left(BY08b)
+  1222.5 [✦ Bjorn → @BZ08a] Ha! Dance under the thunder!
+  1226.1 [bar] ✦ Kaelen lowers their Spear to charge!
+  1226.4 [❄ Bjorn the Frostborn → @BZ08a] Feel the weight of true steel!
+  1229.9 multiplayer.player.joined(BY09a)
+  1231.3 [✦ Kaelen → @BZ08b] To me, old friend! One more charge!
+  1231.3 [bar] ✦ Kaelen whistles for a horse. Shield up!
+  1231.8 multiplayer.player.joined(BY09b)
+  1233.3 chat.type.advancement.challenge(BY09a, chat.square_brackets(advancements.nether.netherite_armor.title()))
+  1233.3 chat.type.advancement.challenge(BY09b, chat.square_brackets(advancements.nether.netherite_armor.title()))
+  1234.5 [bar] ✦ Kaelen charges! SHIELD UP!
+  1236.1 death.attack.player(BZ08a, ❄ [Outlaw] Bjorn)
+  1236.2 [❄ Bjorn the Frostborn, Bane of BZ08a → @BZ08a] Fall before me, BZ08a! I claim 'Bane of BZ08a' — return when thy blade is sharper!
+  1236.2 [Valoria] BZ08a is down. Still standing: 1.
+  1236.4 [bar] ✦ Kaelen lowers their Spear to charge!
+  1236.5 [♛ Sir Kaelen the Fallen → @BZ08b] Heal well, BZ08b. I want a fair clash.
+  1239.1 multiplayer.player.joined(👁 [Boss] Malrec)
+  1240.1 multiplayer.player.joined(🧪 [Outlaw] Sylas)
+  1241.6 [✦ Bjorn → @BZ08b] The mountain buries its guests!
+  1241.6 [bar] ✦ Bjorn calls an avalanche. Run from the ring!
+  1242.4 chat.type.advancement.task(BY09b, chat.square_brackets(advancements.adventure.shoot_arrow.title()))
+  1242.9 [bar] ✦ Kaelen calls a wraith!
+  1243.9 [♛ Sir Kaelen the Fallen → @BZ08b] Thou hast earned the full fury of my broken oath! Rise, Oathbound Wraith — test this warrior's mettle!
+  1243.9 chat.type.advancement.task(BZ08b, chat.square_brackets(advancements.story.deflect_arrow.title()))
+  1246.8 [✦ Kaelen → @BZ08b] Cut the wind, cut the foe!
+  1246.8 [bar] ✦ Kaelen charges the blade. Dodge the arc!
+  1249.1 death.attack.mob(BZ08b, Oathbound Wraith)

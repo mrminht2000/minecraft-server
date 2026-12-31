@@ -1,0 +1,43 @@
+   162.3 chat.type.advancement.challenge(Db024, chat.square_brackets(advancements.nether.netherite_armor.title()))
+   162.5 multiplayer.player.joined(🕸 [Witch] Morrigan)
+   162.5 multiplayer.player.left(Db007)
+   162.7 ✦ Welcome to Valoria, Db024.
+   162.7 Call @god anywhere for blessings, dawn, clear skies, or guidance.
+   162.7 Look at any NPC or tag @name to speak, trade, or take errands.
+   162.7 Hang a Bell at home to ward off outlaw spawns, or type !afk when away.
+   162.7 Unsure where to begin? Type !next. For all words of power, type !guide.
+   163.3 multiplayer.player.joined(Db025)
+   163.3 chat.type.advancement.task(Db025, chat.square_brackets(advancements.story.enter_the_end.title()))
+   164.8 chat.type.advancement.challenge(Db025, chat.square_brackets(advancements.nether.netherite_armor.title()))
+   164.8 multiplayer.player.left(Db008)
+   165.0 multiplayer.player.joined(🌌 [Boss] Valkyr)
+   167.4 [🕸 Morrigan the Hexblade → @Db024] Silken snares and violet smoke — yield the road or face the Witch-Knight! The brew went sour, and so did my head...
+   169.7 multiplayer.player.joined(👁 [Boss] Malrec)
+   169.9 [bar] ✦ Morrigan uncorks a bubbling vial!
+   175.9 [✦ Morrigan → @Db024] The roots are hungry, little one.
+   175.9 [bar] ✦ Morrigan wakes the fangs. Step off the line!
+   179.4 multiplayer.player.left(🔨 [Raider] Talon)
+   179.5 [Valoria] ⚔ Morrigan the Hexblade drew steel against Db024.
+   179.8 [bar] ✦ Morrigan uncorks a bubbling vial!
+   182.7 multiplayer.player.joined(Rowan)
+   183.2 multiplayer.player.joined(Db026)
+   183.3 multiplayer.player.left(Db020)
+   184.7 chat.type.advancement.challenge(Db026, chat.square_brackets(advancements.nether.netherite_armor.title()))
+   185.1 multiplayer.player.joined(🏹 [Outlaw] Vexia)
+   185.7 [✦ Morrigan → @Db024] Drink up!
+   185.7 [bar] ✦ Morrigan juggles foul flasks. Get out of there!
+   192.8 multiplayer.player.left(⚔ [Outlaw] Riven)
+   193.8 multiplayer.player.joined(❄ [Outlaw] Bjorn)
+   194.0 multiplayer.player.left(🌊 [Outlaw] Thalassa)
+   196.7 multiplayer.player.joined(Db027)
+   196.7 multiplayer.player.left(Db021)
+   197.7 multiplayer.player.joined(Db028)
+   197.8 multiplayer.player.left(Db019)
+   197.9 multiplayer.player.left(🌌 [Boss] Valkyr)
+   198.2 chat.type.advancement.challenge(Db027, chat.square_brackets(advancements.nether.netherite_armor.title()))
+   198.2 [✦ Morrigan → @Db024] Come, my pretty ones. Supper!
+   198.2 [bar] ✦ Morrigan calls the beasts. Strike now!
+   198.5 multiplayer.player.joined(🌿 [Outlaw] Kiana)
+   199.2 chat.type.advancement.challenge(Db028, chat.square_brackets(advancements.nether.netherite_armor.title()))
+   199.6 multiplayer.player.joined(🏹 [Raider] Duskshot)
+   205.0 multiplayer.player.left(🕸 [Witch] Morrigan)

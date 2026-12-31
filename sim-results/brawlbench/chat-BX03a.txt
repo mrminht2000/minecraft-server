@@ -1,0 +1,113 @@
+   199.7 multiplayer.player.joined(BX03b)
+   199.8 ✦ Welcome to Valoria, BX03a.
+   199.8 Call @god anywhere for blessings, dawn, clear skies, or guidance.
+   199.8 Look at any NPC or tag @name to speak, trade, or take errands.
+   199.8 Hang a Bell at home to ward off outlaw spawns, or type !afk when away.
+   199.8 Unsure where to begin? Type !next. For all words of power, type !guide.
+   201.2 chat.type.advancement.challenge(BX03a, chat.square_brackets(advancements.nether.netherite_armor.title()))
+   201.2 chat.type.advancement.challenge(BX03b, chat.square_brackets(advancements.nether.netherite_armor.title()))
+   202.9 [Valoria] BX03a calls a brawl! Say 'join' within 45 seconds.
+As many foes come as you are. The caller says 'go' to begin early, or 'cancel'.
+   204.8 [Valoria] BX03b joins the brawl. 2 signed up so far.
+   206.9 multiplayer.player.joined(👁 [Boss] Malrec)
+   208.2 multiplayer.player.joined(Vexia)
+   209.1 [Valoria] The brawl begins: 2 of you against 2!
+Against you: Malrec and Vexia.
+Each of you wins 8x Emerald, 1x Golden Apple.
+   209.4 [👁 Lord Malrec of the Outer Isles → @BX03a] Thy footsteps stir old echoes across the pale stone. Draw steel and face the Void Sovereign!
+   209.4 [👁 Lord Malrec of the Outer Isles → @BX03b] Dragon-slayer! Thou hast shattered the Beast, yet the Outer Isles kneel to Lord Malrec alone. Prove thy Netherite worthy!
+   209.4 [🏹 Vexia Duskbow → @BX03a] Keep walking, darling — my string's already drawn and the wind favors my aim!
+   209.4 [🏹 Vexia Duskbow → @BX03b] Well, well — a fresh target wandered into range. Let us see if you can outrun Vexia Duskbow's arrows.
+   215.5 [✦ Vexia → @BX03a] One arrow, darling. Just one.
+   215.5 [bar] ✦ Vexia never misses this shot. Shield up!
+   216.7 [bar] ✦ Vexia lets go. SHIELD UP!
+   217.2 [✦ Malrec → @BX03b] The void has an edge. This is it!
+   218.3 [bar] ✦ Vexia kneels to reload!
+   223.2 [✦ Vexia → @BX03a] Pretty stars, aren't they? They fall.
+   223.2 [bar] ✦ Vexia shoots at the sky. Leave the ring!
+   227.1 [👁 Lord Malrec of the Outer Isles → @BX03b] Impressive... you truly wounded a Sovereign.
+   228.1 [✦ Malrec → @BX03b] Crawl out of the dark, my own!
+   229.8 [✦ Vexia → @BX03a] One arrow, darling. Just one.
+   229.8 [bar] ✦ Vexia never misses this shot. Shield up!
+   231.0 [bar] ✦ Vexia lets go. SHIELD UP!
+   236.7 [🏹 Vexia Duskbow → @BX03a] Catching breath mid-hunt, BX03a?
+   237.5 [✦ Vexia → @BX03a] One arrow, darling. Just one.
+   237.5 [bar] ✦ Vexia never misses this shot. Shield up!
+   237.9 death.attack.player(🧪 [Outlaw] Sylas, BY01b)
+   237.9 multiplayer.player.left(🧪 [Outlaw] Sylas)
+   238.2 multiplayer.player.left(BY01b)
+   238.2 multiplayer.player.left(BY01a)
+   238.7 [bar] ✦ Vexia lets go. SHIELD UP!
+   241.4 [bar] ✦ Vexia kneels to reload!
+   242.5 [bar] ✦ Vexia weaves a shadow snare: step away!
+   252.0 multiplayer.player.left(👁 [Boss] Malrec)
+   252.4 multiplayer.player.joined(BY02a)
+   253.3 [bar] ✦ Vexia kneels to reload!
+   254.2 multiplayer.player.joined(BY02b)
+   255.7 chat.type.advancement.task(BY02a, chat.square_brackets(advancements.story.shiny_gear.title()))
+   255.8 chat.type.advancement.task(BY02b, chat.square_brackets(advancements.story.shiny_gear.title()))
+   256.6 [bar] 🔔 Bell zone: no new outlaws here.
+   256.9 [🏹 Vexia Duskbow → @BX03a] Stings! I won't let you close again.
+   258.5 [✦ Vexia → @BX03a] Dance for me, darling!
+   258.5 [bar] ✦ Vexia shoots at the sky. Leave the ring!
+   261.5 multiplayer.player.joined(🌌 [Boss] Valkyr)
+   262.7 multiplayer.player.joined(Brute)
+   266.2 [bar] ✦ Vexia kneels to reload!
+   269.5 [bar] ✦ Vexia weaves a shadow snare: step away!
+   272.6 [✦ Vexia → @BX03a] Too slow! Over here!
+   272.6 [bar] ✦ Vexia shoots on the run. Cut the way off!
+   272.9 chat.type.advancement.task(BY02a, chat.square_brackets(advancements.adventure.shoot_arrow.title()))
+   276.9 [🏹 Vexia Duskbow → @BX03a] One eye open... one last steady draw!
+   279.5 [✦ Vexia → @BX03a] Count them, if you can!
+   279.5 [bar] ✦ Vexia loads every bolt. Take cover!
+   279.9 death.attack.player(🏹 [Outlaw] Vexia, BX03b)
+   279.9 multiplayer.player.left(🏹 [Outlaw] Vexia)
+   280.0 [Valoria] Spoils from Vexia Duskbow: shield (40% dur), 13x arrow.
+   280.0 [🏹 Vexia Duskbow → @BX03b] My bow... dropped... don't flatter yourself, I'll return...
+   280.0 [bar] ⚔ Brawl: 1 of 2 foes down, 14 minutes left.
+   300.7 death.attack.player(BY02b, 🌌 [Boss] Valkyr)
+   311.6 [Valoria] The challengers withdrew. Nobody won this brawl.
+   324.5 death.attack.player(BY02a, 🪓 [Outlaw] Brute)
+   324.7 multiplayer.player.left(BY02a)
+   324.7 multiplayer.player.left(🌌 [Boss] Valkyr)
+   324.7 multiplayer.player.left(🪓 [Outlaw] Brute)
+   324.7 multiplayer.player.left(BY02b)
+   338.9 multiplayer.player.joined(BY03a)
+   340.7 multiplayer.player.joined(BY03b)
+   342.2 chat.type.advancement.challenge(BY03a, chat.square_brackets(advancements.nether.netherite_armor.title()))
+   342.2 chat.type.advancement.challenge(BY03b, chat.square_brackets(advancements.nether.netherite_armor.title()))
+   347.9 multiplayer.player.joined(🌋 [Boss] Ignis)
+   348.9 multiplayer.player.joined(🧪 [Outlaw] Sylas)
+   407.9 death.attack.player(🌋 [Boss] Ignis, BY03b)
+   407.9 multiplayer.player.left(🌋 [Boss] Ignis)
+   408.0 chat.type.advancement.task(BY03a, chat.square_brackets(advancements.nether.obtain_blaze_rod.title()))
+   408.5 chat.type.advancement.task(BY03b, chat.square_brackets(advancements.nether.obtain_blaze_rod.title()))
+   414.9 multiplayer.player.left(BZ02a)
+   414.9 multiplayer.player.left(BZ02b)
+   426.3 death.attack.player(🧪 [Outlaw] Sylas, BY03a)
+   426.3 multiplayer.player.left(🧪 [Outlaw] Sylas)
+   426.4 multiplayer.player.left(BY03b)
+   426.5 multiplayer.player.left(BY03a)
+   429.2 multiplayer.player.joined(BZ03a)
+   431.1 multiplayer.player.joined(BZ03b)
+   432.6 chat.type.advancement.challenge(BZ03a, chat.square_brackets(advancements.nether.netherite_armor.title()))
+   432.6 chat.type.advancement.challenge(BZ03b, chat.square_brackets(advancements.nether.netherite_armor.title()))
+   438.3 multiplayer.player.joined(👁 [Boss] Malrec)
+   439.4 multiplayer.player.joined(🔥 [Outlaw] Malakor)
+   440.7 multiplayer.player.joined(BY04a)
+   442.5 multiplayer.player.joined(BY04b)
+   444.0 chat.type.advancement.task(BY04a, chat.square_brackets(advancements.story.shiny_gear.title()))
+   444.0 chat.type.advancement.task(BY04b, chat.square_brackets(advancements.story.shiny_gear.title()))
+   449.8 multiplayer.player.joined(🌌 [Boss] Valkyr)
+   451.1 multiplayer.player.joined(Kiana)
+   489.1 death.attack.player(🔥 [Outlaw] Malakor, BZ03b)
+   489.1 multiplayer.player.left(🔥 [Outlaw] Malakor)
+   490.8 death.attack.mace_smash(BZ03a, 👁 [Boss] Malrec)
+   501.0 [🌌 Valkyr the Voidwalker → @BX03a] Another wanderer chases purple sky... show Valkyr whether thy courage outlasts the Void!
+   501.0 [🌌 Valkyr the Voidwalker → @BX03b] Starless silence breaks beneath thy boots. Draw blade before I blink behind thy shadow!
+   501.4 death.attack.mace_smash(BZ03b, 👁 [Boss] Malrec)
+   501.5 multiplayer.player.left(👁 [Boss] Malrec)
+   501.6 multiplayer.player.left(BZ03a)
+   501.6 multiplayer.player.left(BZ03b)
+   501.7 death.attack.player(BY04a, 🌌 [Boss] Valkyr)
+   501.8 [🌌 Valkyr the Voidwalker, Bane of BY04a → @BY04a] Fall before me, BY04a! I claim 'Bane of BY04a' — return when thy blade is sharper!

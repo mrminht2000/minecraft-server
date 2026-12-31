@@ -1,0 +1,28 @@
+PASS hire | {'say': '@thorne hire Sera', 'read': ['multiplayer.player.joined(Sera)', '[⚔ Captain Thorne → @SimAnna] A sturdy choice, SimAnna! Sera the Shieldmaiden shall guard your flank — let her step forth!', "[Valoria] Hired Sera the Shieldmaiden for 20m (-16 Emeralds) • Say '@sera extend 1 hour' to pay ahead, or '@sera status'.", '[🛡 Sera the Shieldmaiden → @SimAnna] Glad to march at your side! Just give the word to follow or hold guard!', '[🛡 Sera the Shieldmaiden → @SimBen] Steel polished and strap tightened! Point the way, commander — Sera holds the front!', '[🛡 Sera the Shieldmaiden → @SimOp] Glad
+PASS sera-is-here | 
+PASS valen-opens-it | [Valoria] SimAnna calls a brawl! Say 'join' within 45 seconds.
+As many foes come as you are. The caller says 'go' to begin early, or 'cancel'.
+PASS win-called | ["[Valoria] SimAnna calls a brawl! Say 'join' within 45 seconds.\nAs many foes come as you are. The caller says 'go' to begin early, or 'cancel'."]
+PASS win-joined | ["[Valoria] SimAnna calls a brawl! Say 'join' within 45 seconds.\nAs many foes come as you are. The caller says 'go' to begin early, or 'cancel'.", '[Valoria] SimBen joins the brawl. 2 signed up so far.']
+PASS win-as-many-foes | ['[Valoria] The brawl begins: 3 of you against 3!\nAgainst you: Kaelen, Kiana and Acolyte.\nEach of you wins 10x Emerald, 1x Golden Apple, 1x Diamond.', ['Kaelen', 'Kiana', 'Acolyte']]
+PASS mixed-team | [['Kaelen', 'Kiana', 'Acolyte'], ['boss', 'healer', 'ranged']]
+PASS beaten | []
+PASS nobody-grows-by-company | []
+PASS won | ['chat.type.advancement.task(SimAnna, chat.square_brackets(advancements.story.mine_diamond.title()))', 'chat.type.advancement.task(SimBen, chat.square_brackets(advancements.story.mine_diamond.title()))', '[Valoria] ✦ SimAnna and 1 more won a brawl against 3 foes!', '[Valoria] Spoils from Acolyte of Dawn: only battered scraps.']
+PASS both-told | 
+PASS both-paid | [15, 10]
+PASS again-called | ["[Valoria] SimAnna calls a brawl! Say 'join' within 45 seconds.\nAs many foes come as you are. The caller says 'go' to begin early, or 'cancel'."]
+PASS again-joined | ["[Valoria] SimAnna calls a brawl! Say 'join' within 45 seconds.\nAs many foes come as you are. The caller says 'go' to begin early, or 'cancel'.", '[Valoria] SimBen joins the brawl. 2 signed up so far.']
+PASS again-as-many-foes | ['[Valoria] The brawl begins: 3 of you against 3!\nAgainst you: Ignis, Kiana and Doc.\nYour brawl prize rests for 24h 0m. This one is for honour.', ['Ignis', 'Kiana', 'Doc']]
+PASS rest-told-first | ["[🌋 Ignis the Cinder Lord → @SimAnna] The magma parts at my step. Stand firm against Ignis's wrath, or begone from my fiery court!", '[🌋 Ignis the Cinder Lord → @SimBen] Bow before the furnace wind, mortal — or draw thy blade and prove thyself forged of truer iron!', "[🌿 Kiana the Canopy Stalker → @SimAnna] Too loud for the undergrowth, traveler — turn back or outrun Kiana's crossbow!", '[Valoria] The brawl begins: 3 of you against 3!\nAgainst you: Ignis, Kiana and Doc.\nYour brawl prize rests for 24h 0m. This one is for honour.']
+PASS rest-told-after | ['[bar] Doc will remember how you fight.', '[⚗ Doc → @SimAnna] Physician... heal thyself... how tiresome...', '[Valoria] You won the brawl again. Your prize rests for 24h 0m.', '[Valoria] ✦ SimAnna and 1 more won a brawl against 3 foes!']
+PASS nothing-paid | [0, 0]
+PASS lose-called | ["[Valoria] SimAnna calls a brawl! Say 'join' within 45 seconds.\nAs many foes come as you are. The caller says 'go' to begin early, or 'cancel'."]
+PASS lose-joined | ["[Valoria] SimAnna calls a brawl! Say 'join' within 45 seconds.\nAs many foes come as you are. The caller says 'go' to begin early, or 'cancel'.", '[Valoria] SimBen joins the brawl. 2 signed up so far.']
+PASS lose-as-many-foes | ['[Valoria] The brawl begins: 3 of you against 3!\nAgainst you: Valkyr, Vexia and Acolyte.\nYour brawl prize rests for 24h 0m. This one is for honour.', ['Valkyr', 'Vexia', 'Acolyte']]
+FAIL one-down | ['[bar] ✦ Valkyr opens a rift. Run from its heart!', '[bar] ✦ Acolyte readies a healing vial. Strike now!', '[Valoria] SimBen left the brawl. Still standing: 1.']
+PASS goes-on | ['Valkyr', 'Vexia', 'Acolyte']
+PASS lost | ['multiplayer.player.left(✚ [Raider] Acolyte)', 'multiplayer.player.left(🏹 [Outlaw] Vexia)', 'multiplayer.player.left(🌌 [Boss] Valkyr)']
+PASS foes-gone | []
+PASS restart-sends-them-away | [['Malrec', 'Vexia', 'Doc'], []]
+== brawl: 25 pass, 1 fail

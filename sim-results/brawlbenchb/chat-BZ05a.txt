@@ -1,0 +1,99 @@
+   515.9 multiplayer.player.joined(BZ05b)
+   516.0 ✦ Welcome to Valoria, BZ05a.
+   516.1 Call @god anywhere for blessings, dawn, clear skies, or guidance.
+   516.1 Look at any NPC or tag @name to speak, trade, or take errands.
+   516.1 Hang a Bell at home to ward off outlaw spawns, or type !afk when away.
+   516.1 Unsure where to begin? Type !next. For all words of power, type !guide.
+   517.4 chat.type.advancement.challenge(BZ05a, chat.square_brackets(advancements.nether.netherite_armor.title()))
+   517.5 chat.type.advancement.challenge(BZ05b, chat.square_brackets(advancements.nether.netherite_armor.title()))
+   519.1 [Valoria] BZ05a calls a brawl! Say 'join' within 45 seconds.
+As many foes come as you are. The caller says 'go' to begin early, or 'cancel'.
+   521.0 [Valoria] BZ05b joins the brawl. 2 signed up so far.
+   523.1 multiplayer.player.joined(♛ [Boss] Kaelen)
+   524.2 multiplayer.player.joined(🌿 [Outlaw] Kiana)
+   525.1 [Valoria] The brawl begins: 2 of you against 2!
+Against you: Kaelen and Kiana.
+Each of you wins 8x Emerald, 1x Golden Apple.
+   525.7 [♛ Sir Kaelen the Fallen → @BZ05a] Halt, mortal warrior! I am Sir Kaelen, bound to a shattered oath. Draw thy blade for an honorable duel — or yield the road!
+   525.7 [♛ Sir Kaelen the Fallen → @BZ05b] Stay thy step, traveler. Sir Kaelen grants thee the honor of steel — fight well, or turn aside in peace.
+   525.8 [🌿 Kiana the Canopy Stalker → @BZ05a] Every vine hides a watchful eye... tread softly away or dance with my bolts!
+   525.8 [🌿 Kiana the Canopy Stalker → @BZ05b] Too loud for the undergrowth, traveler — turn back or outrun Kiana's crossbow!
+   529.8 chat.type.advancement.task(BZ05b, chat.square_brackets(advancements.adventure.shoot_arrow.title()))
+   530.7 [✦ Kaelen → @BZ05a] My blade reaches further than you think!
+   530.7 [bar] ✦ Kaelen charges the blade. Dodge the arc!
+   532.2 death.attack.player(🌌 [Boss] Valkyr, BY04b)
+   532.2 multiplayer.player.left(🌌 [Boss] Valkyr)
+   532.2 [✦ Kiana → @BZ05a] Now you will see what I can do!
+   532.2 [bar] ✦ Kiana gathers light. Step off the line!
+   535.2 [🌿 Kiana the Canopy Stalker → @BZ05a] Sharp swing! You got close.
+   538.9 [bar] ✦ Kaelen lowers their Spear to charge!
+   540.0 [♛ Sir Kaelen the Fallen → @BZ05b] A strike worthy of the old order, BZ05b!
+   540.8 [✦ Kiana → @BZ05a] The canopy rains thorns!
+   540.8 [bar] ✦ Kiana shoots at the sky. Leave the ring!
+   543.3 death.attack.player(🏹 [Raider] Duskshot, BX05a)
+   543.3 multiplayer.player.left(🏹 [Raider] Duskshot)
+   543.4 multiplayer.player.left(BY04b)
+   543.4 multiplayer.player.left(BX05b)
+   543.5 multiplayer.player.left(BY04a)
+   543.5 multiplayer.player.left(BX05a)
+   548.3 [bar] ✦ Kiana kneels to reload!
+   548.6 [✦ Kaelen → @BZ05a] My lance remembers glory!
+   548.6 [bar] ✦ Kaelen whistles for a horse. Shield up!
+   551.9 [bar] ✦ Kaelen charges! SHIELD UP!
+   555.2 [🌿 Kiana the Canopy Stalker → @BZ05a] Trying to out-range a ranger? Cute.
+   557.6 multiplayer.player.joined(BY05a)
+   557.6 multiplayer.player.joined(BX06a)
+   558.5 [bar] ✦ Kaelen lowers their Spear to charge!
+   559.3 multiplayer.player.joined(BY05b)
+   559.3 multiplayer.player.joined(BX06b)
+   560.3 [✦ Kiana → @BZ05b] This one has your name.
+   560.9 chat.type.advancement.task(BX06a, chat.square_brackets(advancements.story.shiny_gear.title()))
+   560.9 chat.type.advancement.challenge(BY05a, chat.square_brackets(advancements.nether.netherite_armor.title()))
+   560.9 chat.type.advancement.challenge(BY05b, chat.square_brackets(advancements.nether.netherite_armor.title()))
+   560.9 chat.type.advancement.task(BX06b, chat.square_brackets(advancements.story.shiny_gear.title()))
+   566.6 multiplayer.player.joined(🌌 [Boss] Valkyr)
+   567.7 multiplayer.player.joined(🏹 [Raider] Duskshot)
+   567.8 [bar] ✦ Kaelen calls a wraith!
+   568.7 multiplayer.player.joined(🌋 [Boss] Ignis)
+   569.3 [✦ Kiana → @BZ05b] This one has your name.
+   569.8 multiplayer.player.joined(❄ [Outlaw] Bjorn)
+   571.6 [✦ Kaelen → @BZ05a] The oath I broke has teeth!
+   571.6 [bar] ✦ Kaelen wakes the fangs. Step off the line!
+   572.6 [♛ Sir Kaelen the Fallen → @BZ05a] Too slow to parry, BZ05a!
+   575.0 chat.type.advancement.task(BX06a, chat.square_brackets(advancements.adventure.shoot_arrow.title()))
+   576.9 [bar] ✦ Kaelen calls a wraith!
+   577.8 [♛ Sir Kaelen the Fallen → @BZ05a] Thou hast earned the full fury of my broken oath! Rise, Oathbound Wraith — test this warrior's mettle!
+   579.6 [✦ Kiana → @BZ05b] Now you will see what I can do!
+   583.5 chat.type.advancement.task(BY05a, chat.square_brackets(advancements.story.deflect_arrow.title()))
+   584.7 [✦ Kaelen → @BZ05a] Cut the wind, cut the foe!
+   584.7 [bar] ✦ Kaelen charges the blade. Dodge the arc!
+   588.2 [🌿 Kiana the Canopy Stalker → @BZ05b] Right on the mark, BZ05b!
+   588.6 [✦ Kaelen → @BZ05a] Kneel before the blade I betrayed!
+   588.6 [bar] ✦ Kaelen gathers light. Step off the line!
+   590.2 chat.type.advancement.task(BY05b, chat.square_brackets(advancements.adventure.shoot_arrow.title()))
+   592.5 [✦ Kiana → @BZ05b] Run, prey. The sky is mine.
+   598.8 [✦ Kaelen → @BZ05a] The oath I broke has teeth!
+   598.8 [bar] ✦ Kaelen wakes the fangs. Step off the line!
+   600.7 [♛ Sir Kaelen the Fallen → @BZ05a] One final stand beneath the fallen banner!
+   603.6 [✦ Kiana → @BZ05b] I have your heartbeat. Breathe out.
+   605.9 death.attack.mob(BZ05a, Oathbound Wraith)
+   606.2 text.graves.created_at(-1781, 62, -10, Overworld, ∞)
+   606.2 [♛ Sir Kaelen the Fallen, Bane of BZ05a → @BZ05a] Fall before me, BZ05a! I claim 'Bane of BZ05a' — return when thy blade is sharper!
+   606.2 [Valoria] Sir Kaelen the Fallen grows stronger from your fall, yet still dreads fire.
+   606.2 [Valoria] BZ05a is down. Still standing: 1.
+   612.1 death.attack.player(BX06b, ❄ [Outlaw] Bjorn)
+   613.7 death.attack.player(BX06a, 🌋 [Boss] Ignis)
+   613.8 multiplayer.player.left(BX06a)
+   613.8 multiplayer.player.left(BX06b)
+   613.8 multiplayer.player.left(❄ [Outlaw] Bjorn)
+   613.8 multiplayer.player.left(🌋 [Boss] Ignis)
+   620.6 death.attack.player(♛ [Boss] Kaelen, BZ05b)
+   620.6 multiplayer.player.left(♛ [Boss] Kaelen)
+   620.6 [Valoria] Spoils from Sir Kaelen the Fallen: shield (33% dur), diamond axe (40% dur; sharpness 2), 1x golden apple, 4x emerald.
+   628.0 multiplayer.player.joined(BX07a)
+   629.9 multiplayer.player.joined(BX07b)
+   631.4 chat.type.advancement.challenge(BX07a, chat.square_brackets(advancements.nether.netherite_armor.title()))
+   631.4 chat.type.advancement.challenge(BX07b, chat.square_brackets(advancements.nether.netherite_armor.title()))
+   637.1 multiplayer.player.joined(♛ [Boss] Kaelen)
+   638.2 multiplayer.player.joined(🏹 [Outlaw] Vexia)
+   639.5 death.attack.player(BZ05b, 🌿 [Outlaw] Kiana)

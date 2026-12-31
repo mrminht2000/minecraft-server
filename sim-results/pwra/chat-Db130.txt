@@ -1,0 +1,27 @@
+   638.3 chat.type.advancement.task(Db129, chat.square_brackets(advancements.story.shiny_gear.title()))
+   638.5 multiplayer.player.joined(🧪 [Outlaw] Sylas)
+   638.8 death.attack.onFire.player(Db116, 🔥 [Outlaw] Malakor)
+   639.0 chat.type.advancement.task(Db130, chat.square_brackets(advancements.story.obtain_armor.title()))
+   639.3 multiplayer.player.joined(🗡 [Rogue] Garrett)
+   639.4 ✦ Welcome to Valoria, Db130.
+   639.4 Call @god anywhere for blessings, dawn, clear skies, or guidance.
+   639.4 Look at any NPC or tag @name to speak, trade, or take errands.
+   639.5 Hang a Bell at home to ward off outlaw spawns, or type !afk when away.
+   639.5 Unsure where to begin? Type !next. For all words of power, type !guide.
+   643.2 [🗡 Garrett the Cutpurse → @Db130] Well look who wandered off the king's road — 3 iron ingots keeps my blade sheathed! Ugh... slept in a ditch again. Mind my bad knee.
+   643.2 [🗡 Garrett the Cutpurse → @Db116] Easy now, friend! Pay Garrett 3 iron ingots to cross clean, or we both spill good daylight! Ugh... slept in a ditch again. Mind my bad knee.
+   645.2 [Valoria] ⚔ Garrett the Cutpurse drew steel against Db130.
+   650.3 death.attack.player(Db127, ❄ [Outlaw] Bjorn)
+   652.3 [🗡 Garrett the Cutpurse → @Db130] Smoke bomb! Try hitting what you can't see!
+   653.9 death.attack.player(Db119, 🌊 [Outlaw] Thalassa)
+   655.4 [🗡 Garrett the Cutpurse → @Db119] Well look who wandered off the king's road — 3 iron ingots keeps my blade sheathed! Ugh... slept in a ditch again. Mind my bad knee.
+   656.8 [🗡 Garrett the Cutpurse → @Db130] Blast it, I should've robbed a baker today!
+   663.2 death.attack.player(Db117, 🔱 [Outlaw] Corvus)
+   664.4 multiplayer.player.left(🔥 [Outlaw] Malakor)
+   664.5 multiplayer.player.left(Db116)
+   664.8 death.attack.player(🗡 [Rogue] Garrett, Db130)
+   664.8 multiplayer.player.left(🗡 [Rogue] Garrett)
+   664.9 [bar] Garrett the Cutpurse will remember how you fight.
+   664.9 [🗡 Garrett the Cutpurse → @Db130] Ack... alright, you fight dirtier than me... curse you...
+   664.9 [Valoria] Garrett the Cutpurse falls. Orin Ironforge will pay for this deed.
+   664.9 [Valoria] Spoils from Garrett the Cutpurse: iron chestplate (53% dur), iron leggings (53% dur), 2x iron ingot, 2x cooked beef.

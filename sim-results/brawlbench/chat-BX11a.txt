@@ -1,0 +1,67 @@
+  1433.1 multiplayer.player.joined(BX11b)
+  1433.3 ✦ Welcome to Valoria, BX11a.
+  1433.3 Call @god anywhere for blessings, dawn, clear skies, or guidance.
+  1433.3 Look at any NPC or tag @name to speak, trade, or take errands.
+  1433.3 Hang a Bell at home to ward off outlaw spawns, or type !afk when away.
+  1433.3 Unsure where to begin? Type !next. For all words of power, type !guide.
+  1434.7 chat.type.advancement.challenge(BX11a, chat.square_brackets(advancements.nether.netherite_armor.title()))
+  1434.7 chat.type.advancement.challenge(BX11b, chat.square_brackets(advancements.nether.netherite_armor.title()))
+  1436.2 [Valoria] BX11a calls a brawl! Say 'join' within 45 seconds.
+As many foes come as you are. The caller says 'go' to begin early, or 'cancel'.
+  1438.3 [Valoria] BX11b joins the brawl. 2 signed up so far.
+  1440.4 multiplayer.player.joined(👁 [Boss] Malrec)
+  1441.5 [👁 Lord Malrec of the Outer Isles → @BX11a] Behold the quiet throne of the End — step forward, Ascendant, and let Malrec measure thy strength!
+  1441.5 [👁 Lord Malrec of the Outer Isles → @BX11b] Thy footsteps stir old echoes across the pale stone. Draw steel and face the Void Sovereign!
+  1441.5 multiplayer.player.joined(🧪 [Outlaw] Sylas)
+  1442.4 [Valoria] The brawl begins: 2 of you against 2!
+Against you: Malrec and Sylas.
+Each of you wins 8x Emerald, 1x Golden Apple.
+  1443.1 [bar] ✦ Malrec crouches for a Mace leap. Shield up!
+  1444.5 [🧪 Sylas the Bog Alchemist → @BX11a] Don't step in the bubbles — Sylas hates muddy boots! Dry land or flasks, traveler?
+  1444.5 [🧪 Sylas the Bog Alchemist → @BX11b] Oh, marvelous! A lively specimen for tonight's green brew — care to stay?
+  1447.4 [✦ Malrec → @BX11b] The void has an edge. This is it!
+  1449.1 [🧪 Sylas the Bog Alchemist → @BX11b] Whoa — a heavy hand on you, BX11b!
+  1454.2 [✦ Malrec → @BX11a] Kneel, or be pulled to your knees!
+  1454.2 [bar] ✦ Malrec opens a rift. Run from its heart!
+  1455.1 [👁 Lord Malrec of the Outer Isles → @BX11a] So steel can bite the Void after all!
+  1455.3 death.attack.player(BZ10b, 🪓 [Outlaw] Brute)
+  1458.2 [bar] ✦ Malrec crouches for a Mace leap. Shield up!
+  1462.5 [bar] ✦ Malrec gathers the dark: step away!
+  1466.9 [✦ Sylas → @BX11b] Smell that? Fresh from the bog.
+  1469.0 chat.type.advancement.task(BZ10a, chat.square_brackets(advancements.adventure.shoot_arrow.title()))
+  1469.0 [bar] ✦ Malrec crouches for a Mace leap. Shield up!
+  1473.1 [✦ Malrec → @BX11a] I shall write your end from above!
+  1473.1 [bar] ✦ Malrec leaps for the sky. Shield up or run!
+  1477.6 [bar] ✦ Malrec bends the ground beneath you: step away!
+  1478.6 [👁 Lord Malrec of the Outer Isles → @BX11a] Witness the Collapse of the Outer Isles! Gravity itself obeys Lord Malrec!
+  1479.1 [✦ Sylas → @BX11b] Now you will see what I can do!
+  1480.9 [👁 Lord Malrec of the Outer Isles → @BX11a] Shatter beneath my relentless tide!
+  1483.3 [🧪 Sylas the Bog Alchemist → @BX11b] My pulse fades... yet the hex burns!
+  1483.4 [✦ Malrec → @BX11a] Kneel, or be pulled to your knees!
+  1483.4 [bar] ✦ Malrec opens a rift. Run from its heart!
+  1485.3 death.attack.player(BY10b, 🕸 [Witch] Morrigan)
+  1487.6 [bar] ✦ Malrec crouches for a Mace leap. Shield up!
+  1489.7 [✦ Sylas → @BX11b] Drink up!
+  1492.6 [bar] ✦ Malrec gathers the dark: step away!
+  1494.9 death.attack.player(🧪 [Outlaw] Sylas, BX11b)
+  1494.9 multiplayer.player.left(🧪 [Outlaw] Sylas)
+  1495.0 [🧪 Sylas the Bog Alchemist → @BX11b] Drat, ruined the whole batch... the bog swallows me back...
+  1495.0 [bar] ⚔ Brawl: 1 of 2 foes down, 15 minutes left.
+  1496.9 [✦ Malrec → @BX11a] Drink up!
+  1496.9 [bar] ✦ Malrec juggles foul flasks. Get out of there!
+  1500.8 [bar] ✦ Malrec crouches for a Mace leap. Shield up!
+  1502.9 death.attack.mace_smash(BX11a, 👁 [Boss] Malrec)
+  1503.2 text.graves.created_at(-797, 62, -12, Overworld, ∞)
+  1503.2 [👁 Lord Malrec of the Outer Isles, Bane of BX11a → @BX11a] Fall before me, BX11a! I claim 'Bane of BX11a' — return when thy blade is sharper!
+  1503.2 [Valoria] Lord Malrec of the Outer Isles grows stronger from your fall, yet still dreads arrows.
+  1503.2 [Valoria] BX11a is down. Still standing: 1.
+  1513.1 death.attack.player(BZ10a, 🪓 [Outlaw] Brute)
+  1513.3 multiplayer.player.left(🪓 [Outlaw] Brute)
+  1513.3 multiplayer.player.left(BZ10a)
+  1513.4 multiplayer.player.left(BZ10b)
+  1527.3 multiplayer.player.left(👁 [Boss] Malrec)
+  1537.0 death.attack.player(🕸 [Witch] Morrigan, BY10a)
+  1537.0 multiplayer.player.left(🕸 [Witch] Morrigan)
+  1561.7 [Valoria] The challengers withdrew. Nobody won this brawl.
+  1726.3 multiplayer.player.left(BY10a)
+  1726.5 multiplayer.player.left(BY10b)

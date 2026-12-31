@@ -1,0 +1,74 @@
+    49.4 multiplayer.player.joined(Corvus)
+    49.7 multiplayer.player.joined(Db013)
+    50.0 chat.type.advancement.task(Db012, chat.square_brackets(advancements.story.enter_the_nether.title()))
+    50.2 chat.type.advancement.task(Db013, chat.square_brackets(advancements.story.enter_the_nether.title()))
+    50.8 multiplayer.player.joined(Db014)
+    50.9 chat.type.advancement.task(Db014, chat.square_brackets(advancements.story.enter_the_end.title()))
+    51.5 chat.type.advancement.task(Db012, chat.square_brackets(advancements.story.obtain_armor.title()))
+    52.0 chat.type.advancement.task(Db013, chat.square_brackets(advancements.story.shiny_gear.title()))
+    52.1 multiplayer.player.joined(Zahir)
+    52.2 chat.type.advancement.task(Db013, chat.square_brackets(advancements.nether.find_bastion.title()))
+    52.3 multiplayer.player.joined(Kiana)
+    52.6 chat.type.advancement.task(Db014, chat.square_brackets(advancements.story.shiny_gear.title()))
+    52.8 multiplayer.player.joined(Riven)
+    53.5 multiplayer.player.joined(Db015)
+    53.6 chat.type.advancement.task(Db015, chat.square_brackets(advancements.story.enter_the_end.title()))
+    53.7 ✦ Welcome to Valoria, Db012.
+    53.7 Call @god anywhere for blessings, dawn, clear skies, or guidance.
+    53.7 Look at any NPC or tag @name to speak, trade, or take errands.
+    53.7 Hang a Bell at home to ward off outlaw spawns, or type !afk when away.
+    53.7 Unsure where to begin? Type !next. For all words of power, type !guide.
+    55.1 multiplayer.player.joined(Malakor)
+    55.3 multiplayer.player.joined(Ignis)
+    55.4 multiplayer.player.joined(Malrec)
+    55.5 chat.type.advancement.task(Db015, chat.square_brackets(advancements.story.shiny_gear.title()))
+    56.8 multiplayer.player.joined(Valkyr)
+    62.0 [Valoria] ⚔ Malakor the Ashblade drew steel against Db012.
+    63.1 [🔥 Malakor the Ashblade → @Db012] Flesh of the Overworld! You walk upon Malakor's scorched wastes — offer 4 gold ingots in tribute, or burn upon my axe! Bah... the fires burn low in me today.
+    67.7 [bar] ✦ Malakor heats his blade: step away!
+    71.7 [🔥 Malakor the Ashblade → @Db012] Blood and brimstone! Malakor's ashblade thirsts!
+    76.0 [✦ Malakor → @Db012] Catch!
+    76.0 [bar] ✦ Malakor will throw the axe. Dodge, don't block!
+    80.0 death.attack.player(⚔ [Outlaw] Riven, Db009)
+    80.1 multiplayer.player.left(⚔ [Outlaw] Riven)
+    80.8 death.attack.player(Db012, 🔥 [Outlaw] Malakor)
+    81.3 text.graves.created_at(268, 90, -16, The Nether, ∞)
+    81.3 [🔥 Malakor the Ashblade → @Db012] You hardly raised a shield, Db012. Lift it between your blows, and you will last longer.
+    81.3 [🔥 Malakor the Ashblade, Bane of Db012 → @Db012] Fall before me, Db012! I claim 'Bane of Db012' — return when thy blade is sharper!
+    81.3 [Valoria] Malakor the Ashblade grows stronger from your fall, yet still dreads fire.
+    81.3 [Valoria] Malakor the Ashblade holds the field for two minutes.
+Come back, alone or with friends: strike first, and the fight is on again.
+    84.0 [🕸 Morrigan the Hexblade → @Db012] Silken snares and violet smoke — yield the road or face the Witch-Knight! The moon is full in my veins tonight!
+    84.4 multiplayer.player.joined(Db016)
+    84.5 multiplayer.player.left(Db009)
+    86.1 chat.type.advancement.task(Db016, chat.square_brackets(advancements.story.shiny_gear.title()))
+    86.6 multiplayer.player.joined(⚔ [Outlaw] Riven)
+    87.7 death.attack.player(Db015, 🌌 [Boss] Valkyr)
+    88.4 [✦ Morrigan → @Db001] A little something I brewed!
+    89.9 death.attack.player(Db003, ❄ [Outlaw] Bjorn)
+    91.8 [🕸 Morrigan the Hexblade → @Db015] The night mist belongs to Morrigan, traveler! Step off this shadowed road — or taste my cobwebs and curses! The moon is full in my veins tonight!
+    91.9 [🕸 Morrigan the Hexblade → @Db003] Silken snares and violet smoke — yield the road or face the Witch-Knight! The moon is full in my veins tonight!
+    92.4 death.attack.spear(Db008, 🏜 [Outlaw] Zahir)
+    93.2 death.attack.player(🗡 [Rogue] Garrett, Db004)
+    93.2 multiplayer.player.left(🗡 [Rogue] Garrett)
+    93.7 death.attack.player(Db002, 🌊 [Outlaw] Thalassa)
+    95.2 [🕸 Morrigan the Hexblade → @Db008] The night mist belongs to Morrigan, traveler! Step off this shadowed road — or taste my cobwebs and curses! The moon is full in my veins tonight!
+    95.4 [🕸 Morrigan the Hexblade → @Db002] Silken snares and violet smoke — yield the road or face the Witch-Knight! The moon is full in my veins tonight!
+    96.6 multiplayer.player.left(Db004)
+    97.0 multiplayer.player.joined(Db017)
+    97.8 death.attack.player(Db006, 🧪 [Outlaw] Sylas)
+    98.6 chat.type.advancement.task(Db017, chat.square_brackets(advancements.story.obtain_armor.title()))
+    98.9 [🕸 Morrigan the Hexblade → @Db006] The night mist belongs to Morrigan, traveler! Step off this shadowed road — or taste my cobwebs and curses! The moon is full in my veins tonight!
+    99.2 multiplayer.player.joined(🗡 [Rogue] Garrett)
+    99.5 death.attack.mace_smash(Db014, 👁 [Boss] Malrec)
+   101.7 multiplayer.player.joined(Db018)
+   101.8 multiplayer.player.left(Db011)
+   102.7 death.attack.onFire.player(Db005, ♛ [Boss] Kaelen)
+   103.1 multiplayer.player.left(🗡 [Rogue] Garrett)
+   103.4 chat.type.advancement.task(Db018, chat.square_brackets(advancements.story.shiny_gear.title()))
+   103.8 death.attack.player(Db007, 🔱 [Outlaw] Corvus)
+   104.1 multiplayer.player.joined(Vexia)
+   104.8 death.attack.onFire.player(Db013, 🌋 [Boss] Ignis)
+   106.1 [🕸 Morrigan the Hexblade → @Db005] Silken snares and violet smoke — yield the road or face the Witch-Knight! The moon is full in my veins tonight!
+   106.4 [🕸 Morrigan the Hexblade → @Db007] Care to wander alone past midnight? Morrigan's hexes love bold company! The moon is full in my veins tonight!
+   106.5 [🕸 Morrigan the Hexblade → @Db013] Silken snares and violet smoke — yield the road or face the Witch-Knight! The moon is full in my veins tonight!

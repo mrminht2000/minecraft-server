@@ -1,0 +1,75 @@
+  1135.2 chat.type.advancement.challenge(BY11a, chat.square_brackets(advancements.nether.netherite_armor.title()))
+  1135.2 chat.type.advancement.challenge(BY11b, chat.square_brackets(advancements.nether.netherite_armor.title()))
+  1135.6 ✦ Welcome to Valoria, BY11b.
+  1135.6 Call @god anywhere for blessings, dawn, clear skies, or guidance.
+  1135.6 Look at any NPC or tag @name to speak, trade, or take errands.
+  1135.6 Hang a Bell at home to ward off outlaw spawns, or type !afk when away.
+  1135.6 Unsure where to begin? Type !next. For all words of power, type !guide.
+  1136.8 [Valoria] BY11a calls a brawl! Say 'join' within 45 seconds.
+As many foes come as you are. The caller says 'go' to begin early, or 'cancel'.
+  1137.2 death.attack.player(❄ [Outlaw] Bjorn, BX09a)
+  1137.2 multiplayer.player.left(❄ [Outlaw] Bjorn)
+  1137.3 chat.type.advancement.task(BX09b, chat.square_brackets(advancements.story.obtain_armor.title()))
+  1137.4 multiplayer.player.left(BX09a)
+  1137.5 multiplayer.player.left(BX09b)
+  1138.8 [Valoria] BY11b joins the brawl. 2 signed up so far.
+  1140.9 multiplayer.player.joined(🌋 [Boss] Ignis)
+  1142.0 multiplayer.player.joined(🔨 [Raider] Talon)
+  1142.9 [Valoria] The brawl begins: 2 of you against 2!
+Against you: Ignis and Talon.
+Each of you wins 8x Emerald, 1x Golden Apple.
+  1144.4 [🌋 Ignis the Cinder Lord → @BY11a] Ash-walker... thou treadest upon the Throne of Embers. Face Ignis the Cinder Lord in trial by flame, or flee back to thy green world!
+  1144.4 [🌋 Ignis the Cinder Lord → @BY11b] The magma parts at my step. Stand firm against Ignis's wrath, or begone from my fiery court!
+  1144.4 [🔨 Talon of the High Crags → @BY11a] You climbed far to be flattened. I crouch, I leap, you break. Go down while you can walk.
+  1144.4 [🔨 Talon of the High Crags → @BY11b] Small thing, you stand where I land. Move your feet, or I shall come down on them.
+  1149.0 [🌋 Ignis the Cinder Lord → @BY11b] A mighty blow, BY11b!
+  1149.6 [✦ Talon → @BY11b] Now you will see what I can do!
+  1149.6 [bar] ✦ Talon shoots at the sky. Leave the ring!
+  1151.5 multiplayer.player.joined(BX10a)
+  1151.7 [✦ Ignis → @BY11b] A star dies for you tonight!
+  1151.7 [bar] ✦ Ignis pulls a star down. Leave the ring!
+  1153.2 multiplayer.player.joined(BX10b)
+  1154.7 chat.type.advancement.task(BX10a, chat.square_brackets(advancements.story.shiny_gear.title()))
+  1154.7 chat.type.advancement.task(BX10b, chat.square_brackets(advancements.story.shiny_gear.title()))
+  1157.5 [🌋 Ignis the Cinder Lord → @BY11a] The Throne of Embers awakens! Rise, Cinder Sentinels — reduce this intruder to ash!
+  1158.7 [✦ Talon → @BY11b] Look up.
+  1158.7 [bar] ✦ Talon leaps for the sky. Shield up or run!
+  1160.5 multiplayer.player.joined(🌌 [Boss] Valkyr)
+  1161.6 multiplayer.player.joined(❄ [Outlaw] Bjorn)
+  1165.3 [✦ Ignis → @BY11a] The sky itself will burn for me!
+  1166.1 [🔨 Talon of the High Crags → @BY11b] Pressing forward! Guard up, BY11b!
+  1169.7 chat.type.advancement.task(BX10a, chat.square_brackets(advancements.adventure.shoot_arrow.title()))
+  1171.5 [bar] ✦ Talon crouches for a Mace leap. Shield up!
+  1174.3 [✦ Ignis → @BY11a] The sky itself will burn for me!
+  1174.6 [bar] ✦ Talon crouches for a Mace leap. Shield up!
+  1175.8 [🌋 Ignis the Cinder Lord → @BY11a] Feast on gold — it only buys a breath.
+  1178.8 [✦ Talon → @BY11b] Hide behind that shield. Go on!
+  1178.8 [bar] ✦ Talon will throw the axe. Dodge, don't block!
+  1185.2 [✦ Talon → @BY11b] Now you will see what I can do!
+  1185.2 [bar] ✦ Talon shoots at the sky. Leave the ring!
+  1187.9 [🔨 Talon of the High Crags → @BY11b] Good arm. Slow feet?
+  1189.4 [bar] ✦ Talon crouches for a Mace leap. Shield up!
+  1193.4 [✦ Talon → @BY11b] Now you will see what I can do!
+  1193.4 [bar] ✦ Talon shoots at the sky. Leave the ring!
+  1194.0 death.attack.player(BX10b, 🌌 [Boss] Valkyr)
+  1199.3 death.attack.player(BX10a, ❄ [Outlaw] Bjorn)
+  1199.5 multiplayer.player.left(❄ [Outlaw] Bjorn)
+  1199.5 multiplayer.player.left(🌌 [Boss] Valkyr)
+  1199.5 multiplayer.player.left(BX10a)
+  1199.5 multiplayer.player.left(BX10b)
+  1200.0 [bar] ✦ Talon crouches for a Mace leap. Shield up!
+  1201.4 death.attack.player(🌋 [Boss] Ignis, BY11a)
+  1201.4 multiplayer.player.left(🌋 [Boss] Ignis)
+  1201.4 chat.type.advancement.task(BY11b, chat.square_brackets(advancements.nether.obtain_blaze_rod.title()))
+  1201.4 [Valoria] Spoils from Ignis the Cinder Lord: shield (52% dur), 9x gold ingot, 1x blaze rod.
+  1201.5 [bar] ⚔ Brawl: 1 of 2 foes down, 14 minutes left.
+  1203.4 [bar] ✦ Talon crouches for a Mace leap. Shield up!
+  1207.2 [bar] ✦ Talon crouches for a Mace leap. Shield up!
+  1208.4 [🔨 Talon of the High Crags → @BY11b] The crag... still stands...
+  1210.0 death.attack.player(🔨 [Raider] Talon, BY11b)
+  1210.0 multiplayer.player.left(🔨 [Raider] Talon)
+  1210.0 [bar] Talon of the High Crags will remember how you fight.
+  1210.0 [🔨 Talon of the High Crags → @BY11b] Falling... I always knew it would be the last one...
+  1210.0 [Valoria] Your share of the brawl: 8x Emerald, 1x Golden Apple.
+  1210.0 [Valoria] ✦ BY11a and 1 more won a brawl against 2 foes!
+  1210.0 [Valoria] Spoils from Talon of the High Crags: 4x emerald.

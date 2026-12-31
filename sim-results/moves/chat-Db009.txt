@@ -1,0 +1,71 @@
+    13.8 chat.type.advancement.task(Db009, chat.square_brackets(advancements.story.enter_the_end.title()))
+    14.0 multiplayer.player.joined(Duskshot)
+    14.2 multiplayer.player.joined(Zahir)
+    15.3 chat.type.advancement.challenge(Db008, chat.square_brackets(advancements.nether.netherite_armor.title()))
+    15.3 chat.type.advancement.challenge(Db009, chat.square_brackets(advancements.nether.netherite_armor.title()))
+    15.7 multiplayer.player.joined(Db010)
+    15.9 chat.type.advancement.task(Db010, chat.square_brackets(advancements.story.enter_the_nether.title()))
+    16.6 ✦ Welcome to Valoria, Db009.
+    16.6 Call @god anywhere for blessings, dawn, clear skies, or guidance.
+    16.6 Look at any NPC or tag @name to speak, trade, or take errands.
+    16.6 Hang a Bell at home to ward off outlaw spawns, or type !afk when away.
+    16.7 Unsure where to begin? Type !next. For all words of power, type !guide.
+    16.8 multiplayer.player.joined(Valkyr)
+    17.1 multiplayer.player.joined(Db011)
+    17.1 multiplayer.player.joined(Malrec)
+    17.2 chat.type.advancement.task(Db011, chat.square_brackets(advancements.story.enter_the_nether.title()))
+    17.4 chat.type.advancement.challenge(Db010, chat.square_brackets(advancements.nether.netherite_armor.title()))
+    17.6 chat.type.advancement.task(Db010, chat.square_brackets(advancements.nether.find_bastion.title()))
+    18.0 multiplayer.player.joined(Ignis)
+    18.8 chat.type.advancement.challenge(Db011, chat.square_brackets(advancements.nether.netherite_armor.title()))
+    20.0 multiplayer.player.joined(Malakor)
+    20.6 [👁 Lord Malrec of the Outer Isles → @Db009] Behold the quiet throne of the End — step forward, Ascendant, and let Malrec measure thy strength! Even a sovereign tires of eternity, mortal.
+    24.5 [bar] ✦ Malrec crouches for a Mace leap. Shield up!
+    33.8 [✦ Malrec → @Db009] Crawl out of the dark, my own!
+    33.8 [bar] ✦ Malrec calls the beasts. Strike now!
+    47.4 [✦ Malrec → @Db009] The islands fell this way too.
+    47.4 [bar] ✦ Malrec opens a rift. Run from its heart!
+    58.2 [✦ Malrec → @Db009] Kneel, or be pulled to your knees!
+    58.2 [bar] ✦ Malrec opens a rift. Run from its heart!
+    60.7 [Valoria] ⚔ Lord Malrec of the Outer Isles drew steel against Db009.
+    64.1 [bar] ✦ Malrec bends the ground beneath you: step away!
+    65.2 [👁 Lord Malrec of the Outer Isles → @Db009] Witness the Collapse of the Outer Isles! Gravity itself obeys Lord Malrec!
+    65.3 multiplayer.player.left(🏹 [Raider] Duskshot)
+    65.8 multiplayer.player.left(🏹 [Outlaw] Vexia)
+    66.1 [👁 Lord Malrec of the Outer Isles → @Db009] Shatter beneath my relentless tide!
+    66.6 multiplayer.player.joined(Morrigan)
+    68.1 [bar] ✦ Malrec crouches for a Mace leap. Shield up!
+    68.5 multiplayer.player.joined(Kiana)
+    69.4 multiplayer.player.joined(Db012)
+    69.9 multiplayer.player.joined(Db013)
+    70.0 multiplayer.player.left(Db004)
+    70.9 multiplayer.player.left(Db006)
+    71.1 chat.type.advancement.challenge(Db012, chat.square_brackets(advancements.nether.netherite_armor.title()))
+    71.5 chat.type.advancement.challenge(Db013, chat.square_brackets(advancements.nether.netherite_armor.title()))
+    71.6 multiplayer.player.joined(Vanguard)
+    72.0 multiplayer.player.joined(Sylas)
+    72.5 [✦ Malrec → @Db009] I part the dark, and you with it!
+    72.5 [bar] ✦ Malrec gathers light. Step off the line!
+    78.5 multiplayer.player.left(🌌 [Boss] Valkyr)
+    78.7 [bar] ✦ Malrec crouches for a Mace leap. Shield up!
+    81.3 multiplayer.player.left(🏜 [Outlaw] Zahir)
+    83.7 [✦ Malrec → @Db009] Kneel, or be pulled to your knees!
+    83.7 [bar] ✦ Malrec opens a rift. Run from its heart!
+    83.9 multiplayer.player.left(🌋 [Boss] Ignis)
+    87.5 multiplayer.player.left(Db010)
+    87.6 multiplayer.player.joined(Db014)
+    87.7 chat.type.advancement.task(Db014, chat.square_brackets(advancements.story.enter_the_nether.title()))
+    88.2 multiplayer.player.left(🔥 [Outlaw] Malakor)
+    88.6 chat.type.advancement.task(Db014, chat.square_brackets(advancements.nether.find_bastion.title()))
+    89.2 chat.type.advancement.challenge(Db014, chat.square_brackets(advancements.nether.netherite_armor.title()))
+    89.3 [bar] ✦ Malrec crouches for a Mace leap. Shield up!
+    89.4 multiplayer.player.joined(🌋 [Boss] Ignis)
+    92.0 multiplayer.player.joined(Db015)
+    92.0 chat.type.advancement.task(Db015, chat.square_brackets(advancements.story.enter_the_nether.title()))
+    92.1 multiplayer.player.left(Db011)
+    93.5 chat.type.advancement.challenge(Db015, chat.square_brackets(advancements.nether.netherite_armor.title()))
+    93.8 [bar] ✦ Malrec gathers the dark: step away!
+    97.9 [✦ Malrec → @Db009] I shall write your end from above!
+    97.9 [bar] ✦ Malrec leaps for the sky. Shield up or run!
+   103.8 multiplayer.player.left(♛ [Boss] Kaelen)
+   104.0 multiplayer.player.left(👁 [Boss] Malrec)

@@ -1,0 +1,90 @@
+   542.7 multiplayer.player.joined(BY05b)
+   542.8 ✦ Welcome to Valoria, BY05a.
+   542.8 Call @god anywhere for blessings, dawn, clear skies, or guidance.
+   542.8 Look at any NPC or tag @name to speak, trade, or take errands.
+   542.8 Hang a Bell at home to ward off outlaw spawns, or type !afk when away.
+   542.8 Unsure where to begin? Type !next. For all words of power, type !guide.
+   544.3 chat.type.advancement.challenge(BY05a, chat.square_brackets(advancements.nether.netherite_armor.title()))
+   544.3 chat.type.advancement.challenge(BY05b, chat.square_brackets(advancements.nether.netherite_armor.title()))
+   545.9 [Valoria] BY05a calls a brawl! Say 'join' within 45 seconds.
+As many foes come as you are. The caller says 'go' to begin early, or 'cancel'.
+   547.8 [Valoria] BY05b joins the brawl. 2 signed up so far.
+   550.1 multiplayer.player.joined(🌋 [Boss] Ignis)
+   551.1 [bar] ✦ Ignis kindles a Fire Charge!
+   551.4 multiplayer.player.joined(Duskshot)
+   552.1 [🌋 Ignis the Cinder Lord → @BY05a] Ash-walker... thou treadest upon the Throne of Embers. Face Ignis the Cinder Lord in trial by flame, or flee back to thy green world!
+   552.2 [🌋 Ignis the Cinder Lord → @BY05b] Bow before the furnace wind, mortal — or draw thy blade and prove thyself forged of truer iron!
+   552.2 [Valoria] The brawl begins: 2 of you against 2!
+Against you: Ignis and Duskshot.
+Each of you wins 8x Emerald, 1x Golden Apple.
+   555.2 [bar] ✦ Ignis breathes ash: step away!
+   555.2 [🏹 Duskshot Marksman → @BY05a] High ground secured — dance if you can dodge Duskshot!
+   555.2 [🏹 Duskshot Marksman → @BY05b] Quiver full, wind steady — challenger spotted!
+   557.9 [🏹 Duskshot Marksman → @BY05b] Trying to out-range a ranger? Cute.
+   558.8 [✦ Duskshot → @BY05b] Too slow! Over here!
+   562.7 chat.type.advancement.task(BY05b, chat.square_brackets(advancements.story.deflect_arrow.title()))
+   564.4 [🌋 Ignis the Cinder Lord → @BY05a] Too slow to parry, BY05a!
+   565.7 [✦ Ignis → @BY05a] A star dies for you tonight!
+   565.7 [bar] ✦ Ignis pulls a star down. Leave the ring!
+   566.7 chat.type.advancement.task(BY05b, chat.square_brackets(advancements.adventure.shoot_arrow.title()))
+   569.7 [bar] ✦ Ignis kindles a Fire Charge!
+   573.7 [✦ Ignis → @BY05a] A star dies for you tonight!
+   573.7 [bar] ✦ Ignis pulls a star down. Leave the ring!
+   574.0 death.attack.player(BZ04a, 👁 [Boss] Malrec)
+   579.2 [bar] ✦ Ignis calls the fire!
+   580.3 [🌋 Ignis the Cinder Lord → @BY05a] The Throne of Embers awakens! Rise, Cinder Sentinels — reduce this intruder to ash!
+   581.5 death.attack.mace_smash(BZ04b, 👁 [Boss] Malrec)
+   581.6 multiplayer.player.left(👁 [Boss] Malrec)
+   581.7 multiplayer.player.left(BZ04a)
+   581.7 multiplayer.player.left(BZ04b)
+   581.7 multiplayer.player.left(🏹 [Outlaw] Vexia)
+   587.5 [bar] ✦ Ignis kindles a Fire Charge!
+   588.7 [🌋 Ignis the Cinder Lord → @BY05a] You flee a champion? Face my edge, BY05a!
+   591.5 [✦ Ignis → @BY05a] One cut. One river of fire.
+   591.5 [bar] ✦ Ignis gathers light. Step off the line!
+   596.0 multiplayer.player.joined(BZ05a)
+   596.2 death.attack.player(BX04a, 🕸 [Witch] Morrigan)
+   597.4 [bar] ✦ Ignis kindles a Fire Charge!
+   597.8 multiplayer.player.joined(BZ05b)
+   599.5 chat.type.advancement.challenge(BZ05a, chat.square_brackets(advancements.nether.netherite_armor.title()))
+   599.5 chat.type.advancement.challenge(BZ05b, chat.square_brackets(advancements.nether.netherite_armor.title()))
+   603.3 [bar] ✦ Ignis breathes ash: step away!
+   605.2 multiplayer.player.joined(🌌 [Boss] Valkyr)
+   606.3 multiplayer.player.joined(🧪 [Outlaw] Sylas)
+   608.9 [✦ Ignis → @BY05a] The sky itself will burn for me!
+   608.9 [bar] ✦ Ignis pulls lava from above. Leave the flames!
+   611.4 chat.type.advancement.task(BZ05a, chat.square_brackets(advancements.story.deflect_arrow.title()))
+   612.2 [🌋 Ignis the Cinder Lord → @BY05a] Feast on gold — it only buys a breath.
+   613.9 death.attack.player(BX04b, 🕸 [Witch] Morrigan)
+   614.2 multiplayer.player.left(BX04b)
+   614.3 multiplayer.player.left(BX04a)
+   614.3 multiplayer.player.left(🕸 [Witch] Morrigan)
+   615.3 [bar] ✦ Ignis breathes ash: step away!
+   619.6 [✦ Ignis → @BY05a] One cut. One river of fire.
+   619.6 [bar] ✦ Ignis gathers light. Step off the line!
+   624.1 [bar] ✦ Ignis crouches for a Mace leap. Shield up!
+   627.8 death.attack.player(🌋 [Boss] Ignis, BY05a)
+   627.8 multiplayer.player.left(🌋 [Boss] Ignis)
+   627.8 [bar] Ignis the Cinder Lord will remember how you fight.
+   627.8 [🌋 Ignis the Cinder Lord → @BY05a] My flame dims... yet thy valor burns bright, mortal... Claim the embers of my crown...
+   627.8 [bar] ⚔ Brawl: 1 of 2 foes down, 14 minutes left.
+   627.8 [Valoria] Ignis the Cinder Lord falls. Orin Ironforge will pay for this deed.
+   627.8 [Valoria] Spoils from Ignis the Cinder Lord: 9x gold ingot, 1x blaze rod.
+   627.9 multiplayer.player.left(🌌 [Boss] Valkyr)
+   628.4 multiplayer.player.joined(BX05a)
+   628.4 chat.type.advancement.task(BY05a, chat.square_brackets(advancements.nether.obtain_blaze_rod.title()))
+   630.2 multiplayer.player.joined(BX05b)
+   631.7 chat.type.advancement.challenge(BX05a, chat.square_brackets(advancements.nether.netherite_armor.title()))
+   631.7 chat.type.advancement.challenge(BX05b, chat.square_brackets(advancements.nether.netherite_armor.title()))
+   637.5 multiplayer.player.joined(♛ [Boss] Kaelen)
+   638.6 multiplayer.player.joined(🕸 [Witch] Morrigan)
+   648.7 chat.type.advancement.task(BX05b, chat.square_brackets(advancements.adventure.shoot_arrow.title()))
+   654.9 [🏹 Duskshot Marksman → @BY05b] One eye open... one last steady draw!
+   655.9 [✦ Duskshot → @BY05b] Left, right, everywhere!
+   659.2 death.attack.player(🏹 [Raider] Duskshot, BY05a)
+   659.3 multiplayer.player.left(🏹 [Raider] Duskshot)
+   659.3 [bar] Duskshot Marksman will remember how you fight.
+   659.3 [🏹 Duskshot Marksman → @BY05a] Good angle... my sight dims...
+   659.3 [Valoria] Your share of the brawl: 8x Emerald, 1x Golden Apple.
+   659.3 [Valoria] ✦ BY05a and 1 more won a brawl against 2 foes!
+   659.3 [Valoria] Spoils from Duskshot Marksman: only battered scraps.

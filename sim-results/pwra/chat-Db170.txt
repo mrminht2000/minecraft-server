@@ -1,0 +1,67 @@
+   831.6 chat.type.advancement.task(Db170, chat.square_brackets(advancements.story.shiny_gear.title()))
+   831.8 multiplayer.player.joined(🌊 [Outlaw] Thalassa)
+   831.9 ✦ Welcome to Valoria, Db170.
+   831.9 Call @god anywhere for blessings, dawn, clear skies, or guidance.
+   831.9 Look at any NPC or tag @name to speak, trade, or take errands.
+   831.9 Hang a Bell at home to ward off outlaw spawns, or type !afk when away.
+   831.9 Unsure where to begin? Type !next. For all words of power, type !guide.
+   831.9 multiplayer.player.left(Db156)
+   832.2 multiplayer.player.joined(Db171)
+   832.8 death.attack.spear(Db151, 🏜 [Outlaw] Zahir)
+   833.7 chat.type.advancement.task(Db171, chat.square_brackets(advancements.story.shiny_gear.title()))
+   834.0 multiplayer.player.joined(🗡 [Rogue] Garrett)
+   835.3 [🌊 Captain Thalassa the Tidebreaker → @Db170] Salt spray and flashing bronze! Turn about for Thalassa, or draw steel! Spring tide and a following wind. Fine day to win!
+   835.4 multiplayer.player.left(🏹 [Outlaw] Vexia)
+   835.5 multiplayer.player.left(Db147)
+   837.1 [Valoria] ⚔ Captain Thalassa the Tidebreaker drew steel against Db170.
+   840.7 multiplayer.player.joined(Db172)
+   842.2 chat.type.advancement.challenge(Db172, chat.square_brackets(advancements.nether.netherite_armor.title()))
+   842.4 multiplayer.player.joined(🏹 [Outlaw] Vexia)
+   843.0 [✦ Thalassa → @Db170] The sea has no shore tonight. It comes to you!
+   843.0 [bar] ✦ Thalassa calls down the storm!
+   851.4 [✦ Thalassa → @Db170] The sea has no shore tonight. It comes to you!
+   851.4 [bar] ✦ Thalassa calls down the storm!
+   852.8 [🌊 Captain Thalassa the Tidebreaker → @Db170] The abyss claims its rhythm!
+   855.5 multiplayer.player.left(Db166)
+   855.5 multiplayer.player.left(❄ [Outlaw] Bjorn)
+   857.7 [✦ Thalassa → @Db170] Brace, landling!
+   857.7 [bar] ✦ Thalassa raises the sea. Run to the side!
+   858.4 multiplayer.player.left(🏜 [Outlaw] Zahir)
+   858.5 multiplayer.player.left(Db151)
+   860.8 multiplayer.player.joined(Db173)
+   862.3 chat.type.advancement.challenge(Db173, chat.square_brackets(advancements.nether.netherite_armor.title()))
+   862.7 multiplayer.player.joined(❄ [Outlaw] Bjorn)
+   863.7 multiplayer.player.joined(Db174)
+   865.3 chat.type.advancement.task(Db174, chat.square_brackets(advancements.story.obtain_armor.title()))
+   865.6 multiplayer.player.joined(🏜 [Outlaw] Zahir)
+   867.2 death.attack.player(🧪 [Outlaw] Sylas, Db161)
+   867.2 multiplayer.player.left(🧪 [Outlaw] Sylas)
+   869.4 death.attack.player(Db168, 🔥 [Outlaw] Malakor)
+   869.8 [✦ Thalassa → @Db170] Out of my way, or through you!
+   869.8 [bar] ✦ Thalassa will ride the rain at you. Sidestep!
+   870.5 multiplayer.player.left(Db161)
+   872.4 death.attack.player(Db159, 👁 [Boss] Malrec)
+   872.8 [🌊 Captain Thalassa the Tidebreaker → @Db170] My vessel cracks... the tide endures!
+   873.6 death.attack.player(🗡 [Rogue] Garrett, Db171)
+   873.6 multiplayer.player.left(🗡 [Rogue] Garrett)
+   875.5 death.attack.player(Db170, 🌊 [Outlaw] Thalassa)
+   875.8 text.graves.created_at(2371, 62, 34, Overworld, ∞)
+   875.8 [🌊 Captain Thalassa the Tidebreaker → @Db170] You hardly raised a shield, Db170. Lift it between your blows, and you will last longer.
+   875.9 [🌊 Captain Thalassa the Tidebreaker, Bane of Db170 → @Db170] Fall before me, Db170! I claim 'Bane of Db170' — return when thy blade is sharper!
+   875.9 [Valoria] Captain Thalassa the Tidebreaker grows stronger from your fall, yet still dreads open daylight.
+   875.9 [Valoria] Captain Thalassa the Tidebreaker holds the field for two minutes.
+Come back, alone or with friends: strike first, and the fight is on again.
+   876.7 multiplayer.player.left(Db171)
+   879.4 death.attack.player(Db160, ⚔ [Outlaw] Riven)
+   881.3 death.attack.player(🕸 [Witch] Morrigan, Db162)
+   881.3 multiplayer.player.left(🕸 [Witch] Morrigan)
+   884.6 multiplayer.player.left(Db162)
+   885.6 death.attack.player(🔱 [Outlaw] Corvus, Db165)
+   885.6 multiplayer.player.left(🔱 [Outlaw] Corvus)
+   888.8 multiplayer.player.left(Db165)
+   895.1 multiplayer.player.left(Db168)
+   895.1 multiplayer.player.left(🔥 [Outlaw] Malakor)
+   897.0 death.attack.arrow(Db164, 🌿 [Outlaw] Kiana)
+   898.1 multiplayer.player.left(👁 [Boss] Malrec)
+   898.1 multiplayer.player.left(Db159)
+   900.4 death.attack.player(Db174, 🏜 [Outlaw] Zahir)

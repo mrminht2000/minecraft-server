@@ -1,0 +1,51 @@
+2026-12-31 12:57:31,075 [INFO] mc1.llm: 9Router-Style Dual-Combo Router initialized | chat_combo=[OFFLINE] | reasoning_combo=[OFFLINE]
+2026-12-31 12:57:31,561 [INFO] mc1.main: MC1 Living World AI Director started | model=qwen4-35b-npc | roaming_max=2 | personas=41
+2026-12-31 12:57:31,575 [INFO] mc1.rcon: Connected & authenticated to RCON mc:25575
+2026-12-31 12:57:31,623 [INFO] mc1.director: Synced Offline v3 UUID ops (1 entries): SimOp
+2026-12-31 12:57:31,809 [INFO] mc1.director: Startup cleanup completed (no orphaned NPC entities or Fake Players).
+2026-12-31 12:57:31,810 [INFO] mc1.logwatch: Starting real-time log watcher on /mc-data/logs/latest.log
+2026-12-31 12:57:31,810 [INFO] mc1.director: Starting World Director + Tactical Combat loop (tick=3.0s)
+2026-12-31 12:57:50,603 [INFO] mc1.director: Synced players_sleeping_percentage=100% (real Overworld players=3)
+2026-12-31 12:57:53,677 [INFO] mc1.director: Synced players_sleeping_percentage=75% (real Overworld players=3)
+2026-12-31 12:57:56,699 [INFO] mc1.director: Synced players_sleeping_percentage=42% (real Overworld players=3)
+2026-12-31 12:58:01,991 [INFO] mc1.director: Synced players_sleeping_percentage=25% (real Overworld players=3)
+2026-12-31 12:58:04,205 [INFO] mc1.director: Spawned adaptive NPC 'Sera the Shieldmaiden' (FakePlayer=Sera, style=knight, minecraft:overworld, gearTier=3, power=0, form=+0.000, tune=+0.000, player=SimAnna, adapt=Lv.0, nemesis=0, squad=none) at -2, 62, 8
+2026-12-31 12:58:05,021 [INFO] mc1.director: Synced players_sleeping_percentage=23% (real Overworld players=3)
+2026-12-31 12:58:18,585 [INFO] mc1.director: Spawned adaptive NPC 'Sir Kaelen the Fallen' (FakePlayer=Kaelen, style=knight, minecraft:overworld, gearTier=3, power=172, form=+0.000, tune=-0.217, player=SimAnna, adapt=Lv.4, nemesis=0, squad=brawl_simanna_96697) at 286, 62, -14
+2026-12-31 12:58:19,757 [INFO] mc1.director: Spawned adaptive NPC 'Kiana the Canopy Stalker' (FakePlayer=Kiana, style=archer, minecraft:overworld, gearTier=3, power=165, form=+0.000, tune=-0.077, player=SimBen, adapt=Lv.4, nemesis=0, squad=brawl_simanna_96697) at 296, 62, -2
+2026-12-31 12:58:20,305 [INFO] mc1.director: Synced players_sleeping_percentage=18% (real Overworld players=3)
+2026-12-31 12:58:20,865 [INFO] mc1.director: Spawned adaptive NPC 'Acolyte of Dawn' (FakePlayer=Acolyte, style=cleric, minecraft:overworld, gearTier=3, power=146, form=+0.000, tune=-0.051, player=SimAnna, adapt=Lv.4, nemesis=0, squad=brawl_simanna_96697) at 318, 62, 16
+2026-12-31 12:58:20,870 [INFO] mc1.brawl: Brawl brawl_simanna_96697: SimAnna, SimBen and 1 hired against kaelen, kiana, acolyte
+2026-12-31 12:58:33,213 [INFO] mc1.harness: Combat Harness updated kaelen vs SimAnna: won=False fitness=129.2 adapt=Lv.1 policy={'gapple_hp': 0.45, 'crit_chance': 0.43, 'strafe_flip': 19, 'axe_shield_break': True, 'use_ender_pearl': True, 'anti_pillar_bow': False, 'use_cobweb_trap': False, 'use_water_mlg': True, 'use_wind_charge': False, 'use_crossbow_burst': False, 'bait_and_retreat': False, 'flank_aggression': 0.25}
+2026-12-31 12:58:33,245 [INFO] mc1.harness: Combat Harness updated kiana vs SimAnna: won=False fitness=133.8 adapt=Lv.1 policy={'gapple_hp': 0.52, 'crit_chance': 0.23, 'strafe_flip': 22, 'axe_shield_break': False, 'use_ender_pearl': False, 'anti_pillar_bow': True, 'use_cobweb_trap': False, 'use_water_mlg': False, 'use_wind_charge': False, 'use_crossbow_burst': True, 'bait_and_retreat': False, 'flank_aggression': 0.7}
+2026-12-31 12:58:33,266 [INFO] mc1.harness: Combat Harness updated acolyte vs SimAnna: won=False fitness=-2.6 adapt=Lv.1 policy={'gapple_hp': 0.52, 'crit_chance': 0.39, 'strafe_flip': 22, 'axe_shield_break': False, 'use_ender_pearl': False, 'anti_pillar_bow': False, 'use_cobweb_trap': False, 'use_water_mlg': False, 'use_wind_charge': False, 'use_crossbow_burst': False, 'bait_and_retreat': False, 'flank_aggression': 0.25}
+2026-12-31 12:58:35,424 [INFO] mc1.director: Synced players_sleeping_percentage=23% (real Overworld players=3)
+2026-12-31 12:58:39,401 [INFO] mc1.director: Spawned adaptive NPC 'Ignis the Cinder Lord' (FakePlayer=Ignis, style=knight, minecraft:overworld, gearTier=3, power=144, form=+0.000, tune=-0.220, player=SimAnna, adapt=Lv.4, nemesis=0, squad=brawl_simanna_96718) at 314, 62, 18
+2026-12-31 12:58:40,488 [INFO] mc1.director: Spawned adaptive NPC 'Kiana the Canopy Stalker' (FakePlayer=Kiana, style=archer, minecraft:overworld, gearTier=3, power=165, form=+0.000, tune=-0.077, player=SimBen, adapt=Lv.4, nemesis=0, squad=brawl_simanna_96718) at 292, 62, 22
+2026-12-31 12:58:41,437 [INFO] mc1.director: Synced players_sleeping_percentage=18% (real Overworld players=3)
+2026-12-31 12:58:41,579 [INFO] mc1.director: Spawned adaptive NPC 'Doc' (FakePlayer=Doc, style=cleric, minecraft:overworld, gearTier=3, power=181, form=+0.000, tune=-0.103, player=SimAnna, adapt=Lv.4, nemesis=0, squad=brawl_simanna_96718) at 310, 62, -16
+2026-12-31 12:58:41,588 [INFO] mc1.brawl: Brawl brawl_simanna_96718: SimAnna, SimBen and 1 hired against ignis, kiana, doc
+2026-12-31 12:58:41,744 [INFO] mc1.harness: Combat Harness updated ignis vs SimAnna: won=False fitness=3.2 adapt=Lv.1 policy={'gapple_hp': 0.52, 'crit_chance': 0.43, 'strafe_flip': 19, 'axe_shield_break': True, 'use_ender_pearl': True, 'anti_pillar_bow': False, 'use_cobweb_trap': False, 'use_water_mlg': True, 'use_wind_charge': False, 'use_crossbow_burst': False, 'bait_and_retreat': False, 'flank_aggression': 0.25}
+2026-12-31 12:58:42,959 [INFO] mc1.harness: Combat Harness updated kiana vs SimAnna: won=False fitness=-6.4 adapt=Lv.2 policy={'gapple_hp': 0.52, 'crit_chance': 0.23, 'strafe_flip': 19, 'axe_shield_break': False, 'use_ender_pearl': True, 'anti_pillar_bow': True, 'use_cobweb_trap': False, 'use_water_mlg': False, 'use_wind_charge': False, 'use_crossbow_burst': True, 'bait_and_retreat': False, 'flank_aggression': 0.7, 'use_spear_charge': True}
+2026-12-31 12:58:44,173 [INFO] mc1.harness: Combat Harness updated doc vs SimAnna: won=False fitness=-6.4 adapt=Lv.1 policy={'gapple_hp': 0.52, 'crit_chance': 0.39, 'strafe_flip': 19, 'axe_shield_break': False, 'use_ender_pearl': True, 'anti_pillar_bow': False, 'use_cobweb_trap': False, 'use_water_mlg': False, 'use_wind_charge': False, 'use_crossbow_burst': False, 'bait_and_retreat': False, 'flank_aggression': 0.25}
+2026-12-31 12:58:44,456 [INFO] mc1.director: Synced players_sleeping_percentage=23% (real Overworld players=3)
+2026-12-31 12:58:51,466 [INFO] mc1.director: Spawned adaptive NPC 'Valkyr the Voidwalker' (FakePlayer=Valkyr, style=voidwalker, minecraft:overworld, gearTier=3, power=190, form=+0.000, tune=-0.096, player=SimAnna, adapt=Lv.4, nemesis=0, squad=brawl_simanna_96730) at 314, 62, -12
+2026-12-31 12:58:52,566 [INFO] mc1.director: Spawned adaptive NPC 'Vexia Duskbow' (FakePlayer=Vexia, style=archer, minecraft:overworld, gearTier=3, power=191, form=+0.000, tune=-0.050, player=SimBen, adapt=Lv.4, nemesis=0, squad=brawl_simanna_96730) at 286, 62, -18
+2026-12-31 12:58:53,466 [INFO] mc1.director: Synced players_sleeping_percentage=18% (real Overworld players=3)
+2026-12-31 12:58:53,650 [INFO] mc1.director: Spawned adaptive NPC 'Acolyte of Dawn' (FakePlayer=Acolyte, style=cleric, minecraft:overworld, gearTier=3, power=146, form=+0.000, tune=-0.087, player=SimAnna, adapt=Lv.4, nemesis=0, squad=brawl_simanna_96730) at 314, 62, -14
+2026-12-31 12:58:53,652 [INFO] mc1.brawl: Brawl brawl_simanna_96730: SimAnna, SimBen and 1 hired against valkyr, vexia, acolyte
+2026-12-31 12:59:08,853 [INFO] mc1.harness: Combat Harness updated valkyr vs SimAnna: won=True fitness=122.1 adapt=Lv.0 policy={'gapple_hp': 0.45, 'crit_chance': 0.42, 'strafe_flip': 18, 'axe_shield_break': False, 'use_ender_pearl': True, 'anti_pillar_bow': True, 'use_cobweb_trap': False, 'use_water_mlg': True, 'use_wind_charge': False, 'use_crossbow_burst': False, 'bait_and_retreat': True, 'flank_aggression': 0.45}
+2026-12-31 12:59:11,607 [INFO] mc1.director: Synced players_sleeping_percentage=23% (real Overworld players=3)
+2026-12-31 12:59:13,914 [INFO] mc1.director: Spawned adaptive NPC 'Lord Malrec of the Outer Isles' (FakePlayer=Malrec, style=knight, minecraft:overworld, gearTier=3, power=187, form=+0.000, tune=-0.153, player=SimAnna, adapt=Lv.4, nemesis=0, squad=brawl_simanna_96752) at 310, 62, 20
+2026-12-31 12:59:14,611 [INFO] mc1.director: Synced players_sleeping_percentage=20% (real Overworld players=3)
+2026-12-31 12:59:15,001 [INFO] mc1.director: Spawned adaptive NPC 'Vexia Duskbow' (FakePlayer=Vexia, style=archer, minecraft:overworld, gearTier=3, power=191, form=+0.000, tune=-0.050, player=SimBen, adapt=Lv.4, nemesis=0, squad=brawl_simanna_96752) at 290, 62, -6
+2026-12-31 12:59:16,079 [INFO] mc1.director: Spawned adaptive NPC 'Doc' (FakePlayer=Doc, style=cleric, minecraft:overworld, gearTier=3, power=181, form=+0.000, tune=-0.103, player=SimAnna, adapt=Lv.4, nemesis=0, squad=brawl_simanna_96752) at 322, 62, -8
+2026-12-31 12:59:16,087 [INFO] mc1.brawl: Brawl brawl_simanna_96752: SimAnna, SimBen and 1 hired against malrec, vexia, doc
+2026-12-31 12:59:18,266 [INFO] mc1.llm: 9Router-Style Dual-Combo Router initialized | chat_combo=[OFFLINE] | reasoning_combo=[OFFLINE]
+2026-12-31 12:59:18,785 [INFO] mc1.main: MC1 Living World AI Director started | model=qwen4-35b-npc | roaming_max=2 | personas=41
+2026-12-31 12:59:18,847 [INFO] mc1.rcon: Connected & authenticated to RCON mc:25575
+2026-12-31 12:59:18,870 [INFO] mc1.director: Synced Offline v3 UUID ops (1 entries): SimOp
+2026-12-31 12:59:18,993 [INFO] mc1.director: Zero-downtime AI soft-reload: adopted live NPCs seamlessly (god=False, merchants=9, roaming=1, players=3).
+2026-12-31 12:59:18,994 [INFO] mc1.logwatch: Starting real-time log watcher on /mc-data/logs/latest.log
+2026-12-31 12:59:18,994 [INFO] mc1.director: Starting World Director + Tactical Combat loop (tick=3.0s)
+2026-12-31 12:59:18,997 [INFO] mc1.director: Synced players_sleeping_percentage=23% (real Overworld players=3)

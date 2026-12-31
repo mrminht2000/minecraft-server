@@ -1,0 +1,91 @@
+   106.7 chat.type.advancement.task(BZ02a, chat.square_brackets(advancements.story.shiny_gear.title()))
+   106.8 chat.type.advancement.task(BZ02b, chat.square_brackets(advancements.story.shiny_gear.title()))
+   107.1 ✦ Welcome to Valoria, BZ02b.
+   107.1 Call @god anywhere for blessings, dawn, clear skies, or guidance.
+   107.1 Look at any NPC or tag @name to speak, trade, or take errands.
+   107.1 Hang a Bell at home to ward off outlaw spawns, or type !afk when away.
+   107.1 Unsure where to begin? Type !next. For all words of power, type !guide.
+   108.3 [Valoria] BZ02a calls a brawl! Say 'join' within 45 seconds.
+As many foes come as you are. The caller says 'go' to begin early, or 'cancel'.
+   110.4 [Valoria] BZ02b joins the brawl. 2 signed up so far.
+   112.6 multiplayer.player.joined(🌋 [Boss] Ignis)
+   113.8 multiplayer.player.joined(Talon)
+   114.7 [Valoria] The brawl begins: 2 of you against 2!
+Against you: Ignis and Talon.
+Each of you wins 8x Emerald, 1x Golden Apple.
+   114.8 [🌋 Ignis the Cinder Lord → @BZ02a] The magma parts at my step. Stand firm against Ignis's wrath, or begone from my fiery court!
+   114.8 [🌋 Ignis the Cinder Lord → @BZ02b] Ash-walker... thou treadest upon the Throne of Embers. Face Ignis the Cinder Lord in trial by flame, or flee back to thy green world!
+   116.3 chat.type.advancement.task(BZ02a, chat.square_brackets(advancements.adventure.shoot_arrow.title()))
+   117.8 [🔨 Talon of the High Crags → @BZ02a] The crags are mine. Hear the wind hold its breath? That is me, about to jump.
+   117.8 [🔨 Talon of the High Crags → @BZ02b] Small thing, you stand where I land. Move your feet, or I shall come down on them.
+   118.5 multiplayer.player.left(🌋 [Boss] Ignis)
+   118.8 multiplayer.player.joined(BX02a)
+   120.3 [bar] ✦ Talon crouches for a Mace leap. Shield up!
+   120.6 multiplayer.player.joined(BX02b)
+   122.1 chat.type.advancement.task(BX02a, chat.square_brackets(advancements.story.shiny_gear.title()))
+   122.1 chat.type.advancement.task(BX02b, chat.square_brackets(advancements.story.shiny_gear.title()))
+   123.3 [🔨 Talon of the High Crags → @BZ02b] Hm. That one had weight.
+   124.2 [✦ Talon → @BZ02b] Now you will see what I can do!
+   124.2 [bar] ✦ Talon shoots at the sky. Leave the ring!
+   128.1 multiplayer.player.joined(Valkyr)
+   128.4 [bar] ✦ Talon crouches for a Mace leap. Shield up!
+   129.2 multiplayer.player.joined(🔥 [Outlaw] Malakor)
+   135.1 [✦ Talon → @BZ02b] Look up.
+   135.1 [bar] ✦ Talon leaps for the sky. Shield up or run!
+   143.4 [🔨 Talon of the High Crags → @BZ02b] One more leap. One is enough.
+   145.7 [bar] ✦ Talon crouches for a Mace leap. Shield up!
+   149.7 [✦ Talon → @BZ02b] Now you will see what I can do!
+   149.7 [bar] ✦ Talon shoots at the sky. Leave the ring!
+   150.6 multiplayer.player.left(👁 [Boss] Malrec)
+   150.9 death.attack.player(🔨 [Raider] Talon, BZ02b)
+   150.9 multiplayer.player.left(🔨 [Raider] Talon)
+   151.0 [bar] Talon of the High Crags will remember how you fight.
+   151.1 [🔨 Talon of the High Crags → @BZ02b] The ground... it finally hit back...
+   151.1 [bar] ⚔ Brawl: 1 of 2 foes down, 15 minutes left.
+   151.1 [Valoria] Talon of the High Crags falls. Orin Ironforge will pay for this deed.
+   151.1 [Valoria] Spoils from Talon of the High Crags: 7x wind charge, 5x emerald.
+   154.6 chat.type.advancement.task(BX02a, chat.square_brackets(advancements.adventure.shoot_arrow.title()))
+   160.1 death.attack.player(BX02b, 🔥 [Outlaw] Malakor)
+   183.6 death.attack.player(BX02a, 🌌 [Boss] Valkyr)
+   183.7 multiplayer.player.left(🔥 [Outlaw] Malakor)
+   183.7 multiplayer.player.left(🌌 [Boss] Valkyr)
+   183.9 multiplayer.player.left(BX02a)
+   183.9 multiplayer.player.left(BX02b)
+   184.0 [Valoria] The challengers withdrew. Nobody won this brawl.
+   184.4 multiplayer.player.joined(Rowan)
+   198.0 multiplayer.player.joined(BX03a)
+   199.7 multiplayer.player.joined(BX03b)
+   201.2 chat.type.advancement.challenge(BX03a, chat.square_brackets(advancements.nether.netherite_armor.title()))
+   201.2 chat.type.advancement.challenge(BX03b, chat.square_brackets(advancements.nether.netherite_armor.title()))
+   206.9 multiplayer.player.joined(👁 [Boss] Malrec)
+   208.2 multiplayer.player.joined(Vexia)
+   237.9 death.attack.player(🧪 [Outlaw] Sylas, BY01b)
+   237.9 multiplayer.player.left(🧪 [Outlaw] Sylas)
+   238.2 multiplayer.player.left(BY01b)
+   238.2 multiplayer.player.left(BY01a)
+   252.0 multiplayer.player.left(👁 [Boss] Malrec)
+   252.4 multiplayer.player.joined(BY02a)
+   254.2 multiplayer.player.joined(BY02b)
+   255.7 chat.type.advancement.task(BY02a, chat.square_brackets(advancements.story.shiny_gear.title()))
+   255.8 chat.type.advancement.task(BY02b, chat.square_brackets(advancements.story.shiny_gear.title()))
+   261.5 multiplayer.player.joined(🌌 [Boss] Valkyr)
+   262.7 multiplayer.player.joined(Brute)
+   272.9 chat.type.advancement.task(BY02a, chat.square_brackets(advancements.adventure.shoot_arrow.title()))
+   279.9 death.attack.player(🏹 [Outlaw] Vexia, BX03b)
+   279.9 multiplayer.player.left(🏹 [Outlaw] Vexia)
+   300.7 death.attack.player(BY02b, 🌌 [Boss] Valkyr)
+   324.5 death.attack.player(BY02a, 🪓 [Outlaw] Brute)
+   324.7 multiplayer.player.left(BY02a)
+   324.7 multiplayer.player.left(🌌 [Boss] Valkyr)
+   324.7 multiplayer.player.left(🪓 [Outlaw] Brute)
+   324.7 multiplayer.player.left(BY02b)
+   338.9 multiplayer.player.joined(BY03a)
+   340.7 multiplayer.player.joined(BY03b)
+   342.2 chat.type.advancement.challenge(BY03a, chat.square_brackets(advancements.nether.netherite_armor.title()))
+   342.2 chat.type.advancement.challenge(BY03b, chat.square_brackets(advancements.nether.netherite_armor.title()))
+   347.9 multiplayer.player.joined(🌋 [Boss] Ignis)
+   348.9 multiplayer.player.joined(🧪 [Outlaw] Sylas)
+   407.9 death.attack.player(🌋 [Boss] Ignis, BY03b)
+   407.9 multiplayer.player.left(🌋 [Boss] Ignis)
+   408.0 chat.type.advancement.task(BY03a, chat.square_brackets(advancements.nether.obtain_blaze_rod.title()))
+   408.5 chat.type.advancement.task(BY03b, chat.square_brackets(advancements.nether.obtain_blaze_rod.title()))

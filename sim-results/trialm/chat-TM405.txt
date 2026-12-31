@@ -1,0 +1,61 @@
+   543.1 chat.type.advancement.challenge(TM405, chat.square_brackets(advancements.nether.netherite_armor.title()))
+   543.4 ✦ Welcome to Valoria, TM405.
+   543.4 Call @god anywhere for blessings, dawn, clear skies, or guidance.
+   543.4 Look at any NPC or tag @name to speak, trade, or take errands.
+   543.4 Hang a Bell at home to ward off outlaw spawns, or type !afk when away.
+   543.4 Unsure where to begin? Type !next. For all words of power, type !guide.
+   544.2 [Valoria] Trial IV: Ignis, then Valkyr.
+Prize: Silence Armor Trim, Netherite Upgrade Template, Shulker Shell, 2x Golden Apple.
+   544.3 multiplayer.player.joined(🌋 [Boss] Ignis)
+   545.3 [bar] ✦ Ignis kindles a Fire Charge!
+   546.6 [🌋 Ignis the Cinder Lord → @TM405] Bow before the furnace wind, mortal — or draw thy blade and prove thyself forged of truer iron!
+   547.9 death.attack.arrow(TM305, 🏹 [Raider] Duskshot)
+   547.9 multiplayer.player.left(🏹 [Raider] Duskshot)
+   549.6 [bar] ✦ Ignis breathes ash: step away!
+   550.8 multiplayer.player.left(TM305)
+   553.6 [✦ Ignis → @TM405] A little something I brewed!
+   553.6 [bar] ✦ Ignis juggles foul flasks. Get out of there!
+   554.6 [🌋 Ignis the Cinder Lord → @TM405] Hah! Blood at last! Now you earn my fury.
+   556.7 multiplayer.player.joined(TM306)
+   558.2 chat.type.advancement.task(TM306, chat.square_brackets(advancements.story.shiny_gear.title()))
+   558.6 [bar] ✦ Ignis calls the fire!
+   559.4 multiplayer.player.joined(🛡 [Raider] Vanguard)
+   559.7 [🌋 Ignis the Cinder Lord → @TM405] The Throne of Embers awakens! Rise, Cinder Sentinels — reduce this intruder to ash!
+   564.8 [✦ Ignis → @TM405] The heavens burn at my word!
+   564.8 [bar] ✦ Ignis pulls a star down. Leave the ring!
+   570.7 [bar] ✦ Ignis breathes ash: step away!
+   574.6 [🌋 Ignis the Cinder Lord → @TM405] Wounded, never broken! Come finish me!
+   578.4 [✦ Ignis → @TM405] The sky itself will burn for me!
+   578.4 [bar] ✦ Ignis pulls lava from above. Leave the flames!
+   582.2 death.attack.player(🌋 [Boss] Ignis, TM405)
+   582.2 multiplayer.player.left(🌋 [Boss] Ignis)
+   582.3 [bar] Ignis the Cinder Lord will remember how you fight.
+   582.3 [🌋 Ignis the Cinder Lord → @TM405] Rest, ember heart... this challenger hath earned the heat...
+   582.3 [Valoria] Wave 1 of 2 is down. Eat and mend: 20 seconds.
+Next: Valkyr.
+   582.3 [Valoria] Ignis the Cinder Lord falls. Orin Ironforge will pay for this deed.
+   582.3 [Valoria] Spoils from Ignis the Cinder Lord: netherite leggings (49% dur), 1x rib armor trim smithing template, 5x gold ingot, 1x blaze rod.
+   582.8 death.attack.player(🛡 [Raider] Vanguard, TM306)
+   582.8 multiplayer.player.left(🛡 [Raider] Vanguard)
+   585.8 multiplayer.player.joined(🏹 [Raider] Duskshot)
+   586.9 multiplayer.player.joined(✚ [Raider] Acolyte)
+   603.0 multiplayer.player.joined(🌌 [Boss] Valkyr)
+   604.8 chat.type.advancement.task(TM405, chat.square_brackets(advancements.nether.obtain_blaze_rod.title()))
+   605.5 [🌌 Valkyr the Voidwalker → @TM405] Wave upon wave, TM405!
+   607.0 [🌌 Valkyr the Voidwalker → @TM405] Another wanderer chases purple sky... show Valkyr whether thy courage outlasts the Void!
+   610.0 [✦ Valkyr → @TM405] We fight in the shade!
+   610.0 [bar] ✦ Valkyr darkens the sky. Get out or shield!
+   616.8 [✦ Valkyr → @TM405] The void leans in. So will you.
+   616.8 [bar] ✦ Valkyr opens a rift. Run from its heart!
+   625.0 [🌌 Valkyr the Voidwalker → @TM405] The Void bends around my blade! Watch your back, traveler!
+   628.5 [🌌 Valkyr the Voidwalker → @TM405] Well struck, mortal TM405.
+   633.5 [✦ Valkyr → @TM405] Cut the wind, cut the foe!
+   633.5 [bar] ✦ Valkyr charges the blade. Dodge the arc!
+   645.0 death.attack.player(TM405, 🌌 [Boss] Valkyr)
+   645.1 [🌌 Valkyr the Voidwalker, Bane of TM405 → @TM405] Fall before me, TM405! I claim 'Bane of TM405' — return when thy blade is sharper!
+   645.4 text.graves.created_at(-1296, 62, 12, Overworld, ∞)
+   645.4 [Valoria] Valkyr the Voidwalker grows stronger from your fall, yet still dreads arrows.
+   645.4 [Valoria] TM405 fell.
+Trial IV waits at wave 2 of 2 (Valkyr) for 10 minutes.
+Say 'start trial' to go on.
+   645.4 multiplayer.player.left(🌌 [Boss] Valkyr)

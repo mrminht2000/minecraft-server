@@ -1,0 +1,69 @@
+   874.5 chat.type.advancement.task(BZ08a, chat.square_brackets(advancements.story.shiny_gear.title()))
+   874.5 chat.type.advancement.task(BZ08b, chat.square_brackets(advancements.story.shiny_gear.title()))
+   874.9 ✦ Welcome to Valoria, BZ08b.
+   874.9 Call @god anywhere for blessings, dawn, clear skies, or guidance.
+   874.9 Look at any NPC or tag @name to speak, trade, or take errands.
+   874.9 Hang a Bell at home to ward off outlaw spawns, or type !afk when away.
+   874.9 Unsure where to begin? Type !next. For all words of power, type !guide.
+   876.1 [Valoria] BZ08a calls a brawl! Say 'join' within 45 seconds.
+As many foes come as you are. The caller says 'go' to begin early, or 'cancel'.
+   877.0 multiplayer.player.joined(♛ [Boss] Kaelen)
+   878.1 [Valoria] BZ08b joins the brawl. 2 signed up so far.
+   878.1 multiplayer.player.joined(🌿 [Outlaw] Kiana)
+   880.2 multiplayer.player.joined(🌌 [Boss] Valkyr)
+   881.3 multiplayer.player.joined(Talon)
+   882.2 [Valoria] The brawl begins: 2 of you against 2!
+Against you: Valkyr and Talon.
+Each of you wins 8x Emerald, 1x Golden Apple.
+   882.7 [🌌 Valkyr the Voidwalker → @BZ08a] Another wanderer chases purple sky... show Valkyr whether thy courage outlasts the Void!
+   882.7 [🌌 Valkyr the Voidwalker → @BZ08b] A mortal drifts among the pale islands... The Void claims all interlopers, traveler — test your wings against Valkyr!
+   882.7 [🔨 Talon of the High Crags → @BZ08b] You climbed far to be flattened. I crouch, I leap, you break. Go down while you can walk.
+   887.1 [✦ Valkyr → @BZ08a] My blade reaches further than you think!
+   888.7 [🔨 Talon of the High Crags → @BZ08a] Small thing, you stand where I land. Move your feet, or I shall come down on them.
+   891.7 [✦ Talon → @BZ08a] Now you will see what I can do!
+   891.9 [🌌 Valkyr the Voidwalker → @BZ08a] Wave upon wave, BZ08a!
+   893.4 [✦ Valkyr → @BZ08a] Now you will see what I can do!
+   900.3 [✦ Talon → @BZ08a] Now you will see what I can do!
+   903.8 [🔨 Talon of the High Crags → @BZ08a] Backpedaling forever, BZ08a? Meet my edge.
+   906.8 [🌌 Valkyr the Voidwalker → @BZ08a] The Void bends around my blade! Watch your back, traveler!
+   913.0 [🌌 Valkyr the Voidwalker → @BZ08b] Well struck, mortal BZ08b.
+   913.7 [✦ Valkyr → @BZ08b] Fall toward me!
+   913.7 [bar] ✦ Valkyr opens a rift. Run from its heart!
+   918.9 [✦ Talon → @BZ08a] Catch!
+   924.6 death.attack.player(BZ08a, 🔨 [Raider] Talon)
+   924.7 [Valoria] BZ08a is down. Still standing: 1.
+   924.8 [✦ Valkyr → @BZ08b] My blade reaches further than you think!
+   924.8 [bar] ✦ Valkyr charges the blade. Dodge the arc!
+   925.7 player.afk.enter(Watcher)
+   928.1 death.attack.arrow(BY08a, 🌿 [Outlaw] Kiana)
+   928.7 [✦ Valkyr → @BZ08b] My blade reaches further than you think!
+   928.7 [bar] ✦ Valkyr charges the blade. Dodge the arc!
+   929.0 death.attack.player(BY08b, ♛ [Boss] Kaelen)
+   929.1 multiplayer.player.left(BY08a)
+   929.1 multiplayer.player.left(BY08b)
+   929.1 multiplayer.player.left(♛ [Boss] Kaelen)
+   929.1 multiplayer.player.left(🌿 [Outlaw] Kiana)
+   937.7 [✦ Talon → @BZ08b] Now you will see what I can do!
+   937.7 [bar] ✦ Talon shoots at the sky. Leave the ring!
+   939.5 multiplayer.player.left(BX07a)
+   939.5 multiplayer.player.left(BX07b)
+   939.9 [✦ Valkyr → @BZ08b] Now you will see what I can do!
+   939.9 [bar] ✦ Valkyr calls an avalanche. Run from the ring!
+   940.8 [🔨 Talon of the High Crags → @BZ08b] Feel the weight of true steel!
+   941.5 [✦ Talon → @BZ08b] Now you will see what I can do!
+   941.5 [bar] ✦ Talon shoots at the sky. Leave the ring!
+   943.3 multiplayer.player.joined(BY09a)
+   945.0 multiplayer.player.joined(BY09b)
+   946.5 chat.type.advancement.challenge(BY09a, chat.square_brackets(advancements.nether.netherite_armor.title()))
+   946.6 chat.type.advancement.challenge(BY09b, chat.square_brackets(advancements.nether.netherite_armor.title()))
+   947.5 [bar] ✦ Talon crouches for a Mace leap. Shield up!
+   949.6 [✦ Valkyr → @BZ08b] Now you will see what I can do!
+   949.6 [bar] ✦ Valkyr never misses this shot. Shield up!
+   950.8 [bar] ✦ Valkyr lets go. SHIELD UP!
+   951.5 [bar] ✦ Talon crouches for a Mace leap. Shield up!
+   952.3 multiplayer.player.joined(🌋 [Boss] Ignis)
+   953.3 multiplayer.player.joined(BX08a)
+   953.4 multiplayer.player.joined(🏜 [Outlaw] Zahir)
+   955.0 multiplayer.player.joined(BX08b)
+   955.8 chat.type.advancement.task(BY09b, chat.square_brackets(advancements.adventure.shoot_arrow.title()))
+   956.4 death.attack.player(BZ08b, 🔨 [Raider] Talon)

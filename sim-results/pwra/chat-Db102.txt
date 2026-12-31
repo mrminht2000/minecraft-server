@@ -1,0 +1,88 @@
+   508.7 chat.type.advancement.task(Db102, chat.square_brackets(advancements.story.shiny_gear.title()))
+   509.0 multiplayer.player.joined(🏜 [Outlaw] Zahir)
+   509.1 ✦ Welcome to Valoria, Db102.
+   509.1 Call @god anywhere for blessings, dawn, clear skies, or guidance.
+   509.1 Look at any NPC or tag @name to speak, trade, or take errands.
+   509.1 Hang a Bell at home to ward off outlaw spawns, or type !afk when away.
+   509.1 Unsure where to begin? Type !next. For all words of power, type !guide.
+   510.1 multiplayer.player.joined(Db103)
+   511.6 chat.type.advancement.task(Db103, chat.square_brackets(advancements.story.shiny_gear.title()))
+   511.9 multiplayer.player.joined(🌊 [Outlaw] Thalassa)
+   512.9 death.attack.player(Db089, ♛ [Boss] Kaelen)
+   513.5 multiplayer.player.left(🌌 [Boss] Valkyr)
+   513.5 multiplayer.player.left(Db087)
+   514.3 [Valoria] ⚔ Zahir the Mirage Blade drew steel against Db102.
+   514.4 [🏜 Zahir the Mirage Blade → @Db102] Every caravan across these dunes answers to the Mirage Blade — will you turn, or duel?
+   516.2 multiplayer.player.left(Db095)
+   516.2 multiplayer.player.left(🔥 [Outlaw] Malakor)
+   517.1 death.attack.player(🗡 [Rogue] Garrett, Db093)
+   517.2 multiplayer.player.left(🗡 [Rogue] Garrett)
+   518.1 death.attack.player(Db096, 🌋 [Boss] Ignis)
+   518.8 death.attack.player(Db099, ❄ [Outlaw] Bjorn)
+   518.9 multiplayer.player.joined(Db104)
+   519.0 chat.type.advancement.task(Db104, chat.square_brackets(advancements.story.enter_the_end.title()))
+   519.8 [🏜 Zahir the Mirage Blade → @Db102] Swallow gold while you still have time.
+   520.2 [✦ Zahir → @Db102] The dunes ride with me!
+   520.2 [bar] ✦ Zahir whistles for a horse. Shield up!
+   520.5 chat.type.advancement.challenge(Db104, chat.square_brackets(advancements.nether.netherite_armor.title()))
+   520.7 multiplayer.player.joined(🌌 [Boss] Valkyr)
+   520.9 multiplayer.player.joined(Db105)
+   521.7 multiplayer.player.left(Db093)
+   521.8 multiplayer.player.joined(Db106)
+   521.8 multiplayer.player.left(Db080)
+   521.8 chat.type.advancement.task(Db106, chat.square_brackets(advancements.story.enter_the_nether.title()))
+   521.9 multiplayer.player.left(🕸 [Witch] Morrigan)
+   522.4 chat.type.advancement.task(Db105, chat.square_brackets(advancements.story.shiny_gear.title()))
+   522.5 [bar] ✦ Zahir charges! SHIELD UP!
+   522.7 multiplayer.player.joined(🗡 [Rogue] Garrett)
+   523.3 chat.type.advancement.challenge(Db106, chat.square_brackets(advancements.nether.netherite_armor.title()))
+   523.6 multiplayer.player.joined(🔥 [Outlaw] Malakor)
+   527.2 multiplayer.player.joined(Db107)
+   528.7 chat.type.advancement.challenge(Db107, chat.square_brackets(advancements.nether.netherite_armor.title()))
+   529.1 multiplayer.player.joined(🕸 [Witch] Morrigan)
+   533.8 [bar] ✦ Zahir lowers their Spear to charge!
+   535.3 death.attack.player(⚔ [Outlaw] Riven, Db091)
+   535.4 multiplayer.player.left(⚔ [Outlaw] Riven)
+   536.2 multiplayer.player.left(👁 [Boss] Malrec)
+   537.8 [✦ Zahir → @Db102] Breathe sand, stranger!
+   537.8 [bar] ✦ Zahir raises a sandstorm. Out of its way!
+   538.2 multiplayer.player.joined(Db108)
+   538.2 chat.type.advancement.task(Db108, chat.square_brackets(advancements.story.enter_the_end.title()))
+   538.2 multiplayer.player.left(Db097)
+   538.6 multiplayer.player.left(♛ [Boss] Kaelen)
+   538.7 multiplayer.player.left(Db089)
+   538.8 multiplayer.player.joined(Db109)
+   538.9 multiplayer.player.left(Db091)
+   539.7 chat.type.advancement.task(Db108, chat.square_brackets(advancements.story.shiny_gear.title()))
+   540.0 [🏜 Zahir the Mirage Blade → @Db102] My plate bends, my oath stands!
+   540.0 multiplayer.player.joined(👁 [Boss] Malrec)
+   540.3 chat.type.advancement.task(Db109, chat.square_brackets(advancements.story.shiny_gear.title()))
+   540.6 multiplayer.player.joined(⚔ [Outlaw] Riven)
+   540.8 death.attack.spear(Db102, 🏜 [Outlaw] Zahir)
+   541.2 text.graves.created_at(1038, 62, 2, Overworld, ∞)
+   541.2 [🏜 Zahir the Mirage Blade → @Db102] You hardly raised a shield, Db102. Lift it between your blows, and you will last longer.
+   541.2 [🏜 Zahir the Mirage Blade, Bane of Db102 → @Db102] Fall before me, Db102! I claim 'Bane of Db102' — return when thy blade is sharper!
+   541.2 [Valoria] Zahir the Mirage Blade grows stronger from your fall, yet still dreads open daylight.
+   541.2 [Valoria] Zahir the Mirage Blade holds the field for two minutes.
+Come back, alone or with friends: strike first, and the fight is on again.
+   542.1 [🗡 Garrett the Cutpurse → @Db102] Well look who wandered off the king's road — 3 iron ingots keeps my blade sheathed! Slept well, ate better. My knife fair hums today!
+   543.8 multiplayer.player.left(🌋 [Boss] Ignis)
+   543.8 multiplayer.player.left(Db096)
+   544.2 multiplayer.player.joined(Db110)
+   544.5 multiplayer.player.left(❄ [Outlaw] Bjorn)
+   544.5 multiplayer.player.left(Db099)
+   545.8 chat.type.advancement.task(Db110, chat.square_brackets(advancements.story.shiny_gear.title()))
+   546.0 multiplayer.player.joined(♛ [Boss] Kaelen)
+   549.1 multiplayer.player.joined(Db111)
+   549.2 chat.type.advancement.task(Db111, chat.square_brackets(advancements.story.enter_the_nether.title()))
+   550.0 multiplayer.player.joined(Db112)
+   550.1 chat.type.advancement.task(Db111, chat.square_brackets(advancements.nether.find_bastion.title()))
+   550.7 chat.type.advancement.challenge(Db111, chat.square_brackets(advancements.nether.netherite_armor.title()))
+   551.0 multiplayer.player.joined(🌋 [Boss] Ignis)
+   551.5 chat.type.advancement.challenge(Db112, chat.square_brackets(advancements.nether.netherite_armor.title()))
+   551.8 multiplayer.player.joined(❄ [Outlaw] Bjorn)
+   557.1 death.attack.arrow(Db092, 🌿 [Outlaw] Kiana)
+   557.5 [🗡 Garrett the Cutpurse → @Db105] Ouch — alright, no more laughing at that blade.
+   566.0 death.attack.player(Db101, 🔱 [Outlaw] Corvus)
+   566.1 death.attack.player(🗡 [Rogue] Garrett, Db105)
+   566.1 multiplayer.player.left(🗡 [Rogue] Garrett)

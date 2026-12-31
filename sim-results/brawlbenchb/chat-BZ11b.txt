@@ -1,0 +1,68 @@
+  1424.0 chat.type.advancement.challenge(BZ11a, chat.square_brackets(advancements.nether.netherite_armor.title()))
+  1424.1 chat.type.advancement.challenge(BZ11b, chat.square_brackets(advancements.nether.netherite_armor.title()))
+  1424.5 ✦ Welcome to Valoria, BZ11b.
+  1424.5 Call @god anywhere for blessings, dawn, clear skies, or guidance.
+  1424.5 Look at any NPC or tag @name to speak, trade, or take errands.
+  1424.5 Hang a Bell at home to ward off outlaw spawns, or type !afk when away.
+  1424.5 Unsure where to begin? Type !next. For all words of power, type !guide.
+  1425.7 [Valoria] BZ11a calls a brawl! Say 'join' within 45 seconds.
+As many foes come as you are. The caller says 'go' to begin early, or 'cancel'.
+  1427.6 [Valoria] BZ11b joins the brawl. 2 signed up so far.
+  1429.7 multiplayer.player.joined(👁 [Boss] Malrec)
+  1430.8 multiplayer.player.joined(🧪 [Outlaw] Sylas)
+  1431.7 [Valoria] The brawl begins: 2 of you against 2!
+Against you: Malrec and Sylas.
+Each of you wins 8x Emerald, 1x Golden Apple.
+  1432.7 [bar] ✦ Sylas uncorks a bubbling vial!
+  1432.9 [👁 Lord Malrec of the Outer Isles → @BZ11a] Behold the quiet throne of the End — step forward, Ascendant, and let Malrec measure thy strength!
+  1432.9 [🧪 Sylas the Bog Alchemist → @BZ11b] Hehehe... fresh test subject wading into my mire! Wade back out or sample my finest venom!
+  1437.2 [✦ Malrec → @BZ11a] Crawl out of the dark, my own!
+  1438.6 [🧪 Sylas the Bog Alchemist → @BZ11b] Run in circles; the brew reaches far.
+  1438.9 [👁 Lord Malrec of the Outer Isles → @BZ11b] Dragon-slayer! Thou hast shattered the Beast, yet the Outer Isles kneel to Lord Malrec alone. Prove thy Netherite worthy!
+  1438.9 [🧪 Sylas the Bog Alchemist → @BZ11a] Oh, marvelous! A lively specimen for tonight's green brew — care to stay?
+  1440.6 [bar] ✦ Sylas uncorks a bubbling vial!
+  1440.9 [👁 Lord Malrec of the Outer Isles → @BZ11a] Consume your gold; delay the reckoning.
+  1444.4 [bar] ✦ Sylas uncorks a bubbling vial!
+  1447.9 [bar] ✦ Sylas uncorks a bubbling vial!
+  1452.7 [✦ Malrec → @BZ11a] The islands fell this way too.
+  1453.3 [bar] ✦ Sylas uncorks a bubbling vial!
+  1457.6 [bar] ✦ Sylas uncorks a bubbling vial!
+  1461.5 [✦ Sylas → @BZ11b] A little something I brewed!
+  1461.5 [bar] ✦ Sylas juggles foul flasks. Get out of there!
+  1462.4 death.attack.player(♛ [Boss] Kaelen, BY13a)
+  1462.4 multiplayer.player.left(♛ [Boss] Kaelen)
+  1464.2 [👁 Lord Malrec of the Outer Isles → @BZ11a] Shatter beneath my relentless tide!
+  1466.2 [🧪 Sylas the Bog Alchemist → @BZ11b] Whoa — a heavy hand on you, BZ11b!
+  1467.0 [✦ Malrec → @BZ11a] Crawl out of the dark, my own!
+  1467.1 [bar] ✦ Sylas uncorks a bubbling vial!
+  1471.0 [✦ Sylas → @BZ11b] Now you will see what I can do!
+  1471.0 [bar] ✦ Sylas pulls a star down. Leave the ring!
+  1471.1 chat.type.advancement.task(BX13b, chat.square_brackets(advancements.story.deflect_arrow.title()))
+  1474.5 [bar] ✦ Sylas uncorks a bubbling vial!
+  1478.4 [✦ Sylas → @BZ11b] Smell that? Fresh from the bog.
+  1478.4 [bar] ✦ Sylas spills a plague. Leave the green ground!
+  1479.7 death.attack.player(BZ11a, 👁 [Boss] Malrec)
+  1479.9 [Valoria] BZ11a is down. Still standing: 1.
+  1481.9 [bar] ✦ Sylas uncorks a bubbling vial!
+  1484.0 death.attack.player(🏹 [Raider] Duskshot, BX13b)
+  1484.0 multiplayer.player.left(🏹 [Raider] Duskshot)
+  1484.2 multiplayer.player.left(BX13a)
+  1484.2 multiplayer.player.left(BX13b)
+  1484.2 [👁 Lord Malrec of the Outer Isles → @BZ11b] Fleeing a sovereign? The very horizon bends.
+  1485.2 [✦ Malrec → @BZ11b] The islands fell this way too.
+  1485.2 [bar] ✦ Malrec opens a rift. Run from its heart!
+  1485.7 [bar] ✦ Sylas uncorks a bubbling vial!
+  1489.7 [bar] ✦ Sylas uncorks a bubbling vial!
+  1492.4 death.attack.player(🧪 [Outlaw] Sylas, BZ11b)
+  1492.4 multiplayer.player.left(🧪 [Outlaw] Sylas)
+  1492.5 [bar] Sylas the Bog Alchemist will remember how you fight.
+  1492.5 [🧪 Sylas the Bog Alchemist → @BZ11b] Cough... potent hit... I'll brew something sharper next time...
+  1492.5 [bar] ⚔ Brawl: 1 of 2 foes down, 14 minutes left.
+  1492.5 [Valoria] Sylas the Bog Alchemist falls. Orin Ironforge will pay for this deed.
+  1492.5 [Valoria] Spoils from Sylas the Bog Alchemist: only battered scraps.
+  1494.3 [bar] ✦ Malrec crouches for a Mace leap. Shield up!
+  1498.4 [✦ Malrec → @BZ11b] The void has an edge. This is it!
+  1498.4 [bar] ✦ Malrec gathers light. Step off the line!
+  1503.6 [✦ Malrec → @BZ11b] Even the sky serves me!
+  1503.6 [bar] ✦ Malrec leaps for the sky. Shield up or run!
+  1506.4 death.attack.mace_smash(BZ11b, 👁 [Boss] Malrec)

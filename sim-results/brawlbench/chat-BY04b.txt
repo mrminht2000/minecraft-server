@@ -1,0 +1,62 @@
+   444.0 chat.type.advancement.task(BY04a, chat.square_brackets(advancements.story.shiny_gear.title()))
+   444.0 chat.type.advancement.task(BY04b, chat.square_brackets(advancements.story.shiny_gear.title()))
+   444.3 ✦ Welcome to Valoria, BY04b.
+   444.3 Call @god anywhere for blessings, dawn, clear skies, or guidance.
+   444.3 Look at any NPC or tag @name to speak, trade, or take errands.
+   444.3 Hang a Bell at home to ward off outlaw spawns, or type !afk when away.
+   444.3 Unsure where to begin? Type !next. For all words of power, type !guide.
+   445.5 [Valoria] BY04a calls a brawl! Say 'join' within 45 seconds.
+As many foes come as you are. The caller says 'go' to begin early, or 'cancel'.
+   447.7 [Valoria] BY04b joins the brawl. 2 signed up so far.
+   449.8 multiplayer.player.joined(🌌 [Boss] Valkyr)
+   451.1 multiplayer.player.joined(Kiana)
+   452.0 [Valoria] The brawl begins: 2 of you against 2!
+Against you: Valkyr and Kiana.
+Each of you wins 8x Emerald, 1x Golden Apple.
+   452.9 [🌌 Valkyr the Voidwalker → @BY04a] Starless silence breaks beneath thy boots. Draw blade before I blink behind thy shadow!
+   452.9 [🌌 Valkyr the Voidwalker → @BY04b] A mortal drifts among the pale islands... The Void claims all interlopers, traveler — test your wings against Valkyr!
+   452.9 [🌿 Kiana the Canopy Stalker → @BY04a] Shhh... you stepped beneath my canopy! Slip away quietly, or feel venom-tipped bolts!
+   452.9 [🌿 Kiana the Canopy Stalker → @BY04b] Too loud for the undergrowth, traveler — turn back or outrun Kiana's crossbow!
+   456.7 [✦ Valkyr → @BY04a] Now you will see what I can do!
+   458.0 [✦ Kiana → @BY04a] The canopy rains thorns!
+   460.1 [🌿 Kiana the Canopy Stalker → @BY04b] Sharp swing! You got close.
+   463.5 [✦ Valkyr → @BY04b] The void leans in. So will you.
+   463.5 [bar] ✦ Valkyr opens a rift. Run from its heart!
+   466.9 [🌌 Valkyr the Voidwalker → @BY04a] Wave upon wave, BY04a!
+   472.0 [bar] ✦ Kiana kneels to reload!
+   472.5 [✦ Kiana → @BY04b] Chase me, then!
+   472.5 [bar] ✦ Kiana shoots on the run. Cut the way off!
+   481.8 [🌿 Kiana the Canopy Stalker → @BY04b] Catching breath mid-hunt, BY04b?
+   485.1 [bar] ✦ Kiana kneels to reload!
+   487.3 [✦ Kiana → @BY04b] The canopy rains thorns!
+   487.3 [bar] ✦ Kiana shoots at the sky. Leave the ring!
+   489.1 death.attack.player(🔥 [Outlaw] Malakor, BZ03b)
+   489.1 multiplayer.player.left(🔥 [Outlaw] Malakor)
+   490.8 death.attack.mace_smash(BZ03a, 👁 [Boss] Malrec)
+   493.8 [✦ Kiana → @BY04b] I have your heartbeat. Breathe out.
+   493.8 [bar] ✦ Kiana never misses this shot. Shield up!
+   495.9 [bar] ✦ Kiana kneels to reload!
+   500.9 [✦ Kiana → @BY04b] Now you will see what I can do!
+   500.9 [bar] ✦ Kiana gathers light. Step off the line!
+   501.4 death.attack.mace_smash(BZ03b, 👁 [Boss] Malrec)
+   501.5 multiplayer.player.left(👁 [Boss] Malrec)
+   501.6 multiplayer.player.left(BZ03a)
+   501.6 multiplayer.player.left(BZ03b)
+   501.7 death.attack.player(BY04a, 🌌 [Boss] Valkyr)
+   501.8 [Valoria] BY04a is down. Still standing: 1.
+   509.4 multiplayer.player.left(BX03a)
+   509.4 multiplayer.player.left(BX03b)
+   509.9 [bar] ✦ Kiana kneels to reload!
+   510.1 [🌿 Kiana the Canopy Stalker → @BY04b] Every draw finds its home!
+   516.0 multiplayer.player.joined(BZ04a)
+   517.8 multiplayer.player.joined(BZ04b)
+   519.4 chat.type.advancement.task(BZ04a, chat.square_brackets(advancements.story.shiny_gear.title()))
+   519.4 chat.type.advancement.task(BZ04b, chat.square_brackets(advancements.story.shiny_gear.title()))
+   520.2 [✦ Kiana → @BY04b] Run, prey. The sky is mine.
+   520.2 [bar] ✦ Kiana shoots at the sky. Leave the ring!
+   522.1 [bar] ✦ Kiana kneels to reload!
+   523.6 multiplayer.player.joined(BX04a)
+   525.1 multiplayer.player.joined(👁 [Boss] Malrec)
+   525.4 multiplayer.player.joined(BX04b)
+   526.2 multiplayer.player.joined(🏹 [Outlaw] Vexia)
+   526.5 death.attack.arrow(BY04b, 🌿 [Outlaw] Kiana)

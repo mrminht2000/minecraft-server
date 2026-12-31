@@ -1,0 +1,34 @@
+    26.1 chat.type.advancement.task(Db001, chat.square_brackets(advancements.story.obtain_armor.title()))
+    26.4 chat.type.advancement.task(Db002, chat.square_brackets(advancements.story.shiny_gear.title()))
+    26.7 multiplayer.player.joined(Db004)
+    26.7 [Valoria] Valoria enters Era II: Age of Diamond & Brimstone. Stronger foes stir beyond the walls.
+    27.3 chat.type.advancement.challenge(Db003, chat.square_brackets(advancements.nether.netherite_armor.title()))
+    27.5 multiplayer.player.joined(Thalassa)
+    27.7 multiplayer.player.joined(Corvus)
+    27.7 ✦ Welcome to Valoria, Db003.
+    27.7 Call @god anywhere for blessings, dawn, clear skies, or guidance.
+    27.8 Look at any NPC or tag @name to speak, trade, or take errands.
+    27.8 Hang a Bell at home to ward off outlaw spawns, or type !afk when away.
+    27.8 multiplayer.player.joined(Db005)
+    27.8 [Valoria] Valoria enters Era IV: Ascendant Endgame (Mythic Trials). Stronger foes stir beyond the walls.
+    27.8 Unsure where to begin? Type !next. For all words of power, type !guide.
+    28.2 chat.type.advancement.task(Db004, chat.square_brackets(advancements.story.shiny_gear.title()))
+    28.6 multiplayer.player.joined(Garrett)
+    28.8 multiplayer.player.joined(Db006)
+    29.4 chat.type.advancement.task(Db005, chat.square_brackets(advancements.story.shiny_gear.title()))
+    29.6 multiplayer.player.joined(Db007)
+    30.4 chat.type.advancement.task(Db006, chat.square_brackets(advancements.story.obtain_armor.title()))
+    30.5 multiplayer.player.joined(Zahir)
+    30.7 multiplayer.player.joined(Db008)
+    31.2 multiplayer.player.joined(Riven)
+    31.2 chat.type.advancement.challenge(Db007, chat.square_brackets(advancements.nether.netherite_armor.title()))
+    31.7 multiplayer.player.joined(Db009)
+    32.3 chat.type.advancement.task(Db008, chat.square_brackets(advancements.story.obtain_armor.title()))
+    32.8 multiplayer.player.joined(Db010)
+    33.4 chat.type.advancement.task(Db009, chat.square_brackets(advancements.story.shiny_gear.title()))
+    33.7 multiplayer.player.joined(Db011)
+    34.3 multiplayer.player.joined(Sylas)
+    34.3 chat.type.advancement.task(Db010, chat.square_brackets(advancements.story.shiny_gear.title()))
+    36.3 death.attack.player(🗡 [Rogue] Garrett, Db003)
+    36.7 multiplayer.player.left(🗡 [Rogue] Garrett)
+    37.6 chat.type.advancement.task(Db011, chat.square_brackets(advancements.story.shiny_gear.title()))

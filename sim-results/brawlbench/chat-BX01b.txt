@@ -1,0 +1,69 @@
+     6.6 multiplayer.player.joined(BY01b)
+     7.8 chat.type.advancement.challenge(BZ01a, chat.square_brackets(advancements.nether.netherite_armor.title()))
+     7.8 chat.type.advancement.challenge(BZ01b, chat.square_brackets(advancements.nether.netherite_armor.title()))
+     7.8 chat.type.advancement.challenge(BX01a, chat.square_brackets(advancements.nether.netherite_armor.title()))
+     7.9 chat.type.advancement.challenge(BX01b, chat.square_brackets(advancements.nether.netherite_armor.title()))
+     8.2 chat.type.advancement.challenge(BY01a, chat.square_brackets(advancements.nether.netherite_armor.title()))
+     8.3 chat.type.advancement.challenge(BY01b, chat.square_brackets(advancements.nether.netherite_armor.title()))
+     8.5 ✦ Welcome to Valoria, BX01b.
+     8.5 Call @god anywhere for blessings, dawn, clear skies, or guidance.
+     8.5 Look at any NPC or tag @name to speak, trade, or take errands.
+     8.5 Hang a Bell at home to ward off outlaw spawns, or type !afk when away.
+     8.5 Unsure where to begin? Type !next. For all words of power, type !guide.
+     9.7 [Valoria] BX01a calls a brawl! Say 'join' within 45 seconds.
+As many foes come as you are. The caller says 'go' to begin early, or 'cancel'.
+    11.7 [Valoria] BX01b joins the brawl. 2 signed up so far.
+    14.2 multiplayer.player.joined(Kaelen)
+    15.6 multiplayer.player.joined(Malakor)
+    16.8 multiplayer.player.joined(Ignis)
+    18.0 multiplayer.player.joined(Thalassa)
+    18.2 [🌋 Ignis the Cinder Lord → @BX01a] The magma parts at my step. Stand firm against Ignis's wrath, or begone from my fiery court!
+    18.2 [🌋 Ignis the Cinder Lord → @BX01b] Bow before the furnace wind, mortal — or draw thy blade and prove thyself forged of truer iron!
+    19.0 [Valoria] The brawl begins: 2 of you against 2!
+Against you: Ignis and Thalassa.
+Each of you wins 8x Emerald, 1x Golden Apple.
+    19.4 multiplayer.player.joined(Malrec)
+    20.7 multiplayer.player.joined(Sylas)
+    21.3 [🌊 Captain Thalassa the Tidebreaker → @BX01a] Salt spray and flashing bronze! Turn about for Thalassa, or draw steel!
+    21.3 [🌊 Captain Thalassa the Tidebreaker → @BX01b] Ahoy, landlubber! These tides belong to Captain Thalassa — sail wide or feed the deep!
+    23.9 [🌋 Ignis the Cinder Lord → @BX01b] Kneel beneath the champion's rhythm!
+    24.1 [✦ Ignis → @BX01a] Burn a road through them, Cinderbrand!
+    25.7 [✦ Thalassa → @BX01b] The sea has no shore tonight. It comes to you!
+    25.7 [bar] ✦ Thalassa calls down the storm!
+    26.2 chat.type.advancement.task(BY01b, chat.square_brackets(advancements.adventure.shoot_arrow.title()))
+    30.2 [✦ Thalassa → @BX01b] Try to dodge a wall!
+    30.2 [bar] ✦ Thalassa loads a wide volley. Between the bolts!
+    32.4 chat.type.advancement.task(BX01b, chat.square_brackets(advancements.story.deflect_arrow.title()))
+    35.4 [bar] ✦ Thalassa marked you for the lightning. Move!
+    42.8 [🌊 Captain Thalassa the Tidebreaker → @BX01b] Wave upon wave, BX01b!
+    48.2 [bar] ✦ Thalassa marked you for the lightning. Move!
+    51.4 [✦ Thalassa → @BX01b] Out of my way, or through you!
+    51.4 [bar] ✦ Thalassa will ride the rain at you. Sidestep!
+    59.5 [bar] ✦ Thalassa marked you for the lightning. Move!
+    70.5 [✦ Thalassa → @BX01b] Strike them down!
+    70.5 [bar] ✦ Thalassa points at the clouds. Leave the sparks!
+    71.3 [🌊 Captain Thalassa the Tidebreaker → @BX01b] Mend flesh; the abyss waits patiently.
+    73.9 chat.type.advancement.task(BZ01b, chat.square_brackets(advancements.adventure.kill_a_mob.title()))
+    73.9 chat.type.advancement.task(BZ01b, chat.square_brackets(advancements.adventure.shoot_arrow.title()))
+    76.5 death.attack.player(BZ01a, 🔥 [Outlaw] Malakor)
+    84.1 [✦ Thalassa → @BX01b] The sea has no shore tonight. It comes to you!
+    84.1 [bar] ✦ Thalassa calls down the storm!
+    88.5 [✦ Thalassa → @BX01b] The clouds have picked you!
+    88.5 [bar] ✦ Thalassa points at the clouds. Leave the sparks!
+    88.7 death.attack.player(BZ01b, 🔥 [Outlaw] Malakor)
+    88.8 multiplayer.player.left(♛ [Boss] Kaelen)
+    88.8 multiplayer.player.left(🔥 [Outlaw] Malakor)
+    88.9 multiplayer.player.left(BZ01b)
+    88.9 multiplayer.player.left(BZ01a)
+    90.4 death.attack.player(BY01a, 👁 [Boss] Malrec)
+    93.4 [🌊 Captain Thalassa the Tidebreaker → @BX01b] A sharp tremor in the veil!
+    94.1 death.attack.player(BX01a, 🌋 [Boss] Ignis)
+    94.2 [Valoria] BX01a is down. Still standing: 1.
+    95.7 [✦ Thalassa → @BX01b] The clouds have picked you!
+    95.7 [bar] ✦ Thalassa points at the clouds. Leave the sparks!
+   103.3 multiplayer.player.joined(BZ02a)
+   104.4 death.attack.player(BX01b, 🌊 [Outlaw] Thalassa)
+   104.4 [🌊 Captain Thalassa the Tidebreaker, Bane of BX01b → @BX01b] Fall before me, BX01b! I claim 'Bane of BX01b' — return when thy blade is sharper!
+   104.4 [Valoria] Captain Thalassa the Tidebreaker grows stronger from your fall, yet still dreads water and rain.
+   104.4 [Valoria] BX01b is down. Still standing: 0.
+   104.4 [Valoria] The brawl is lost. The challengers walk off, laughing.

@@ -1,0 +1,123 @@
+   827.9 multiplayer.player.joined(Db176)
+   828.0 chat.type.advancement.task(Db176, chat.square_brackets(advancements.story.enter_the_end.title()))
+   828.0 multiplayer.player.left(Db156)
+   828.3 chat.type.advancement.task(Db157, chat.square_brackets(advancements.story.deflect_arrow.title()))
+   829.0 chat.type.advancement.task(Db175, chat.square_brackets(advancements.story.shiny_gear.title()))
+   829.0 death.attack.player(🌊 [Outlaw] Thalassa, Db166)
+   829.0 multiplayer.player.left(🌊 [Outlaw] Thalassa)
+   829.2 multiplayer.player.joined(🌿 [Outlaw] Kiana)
+   829.3 death.attack.mace_smash(Db165, 👁 [Boss] Malrec)
+   829.3 ✦ Welcome to Valoria, Db175.
+   829.3 Call @god anywhere for blessings, dawn, clear skies, or guidance.
+   829.3 Look at any NPC or tag @name to speak, trade, or take errands.
+   829.3 Hang a Bell at home to ward off outlaw spawns, or type !afk when away.
+   829.3 Unsure where to begin? Type !next. For all words of power, type !guide.
+   829.5 chat.type.advancement.task(Db176, chat.square_brackets(advancements.story.shiny_gear.title()))
+   829.7 multiplayer.player.joined(🌌 [Boss] Valkyr)
+   832.3 multiplayer.player.joined(Db177)
+   832.4 multiplayer.player.left(Db166)
+   833.9 chat.type.advancement.task(Db177, chat.square_brackets(advancements.story.shiny_gear.title()))
+   834.2 multiplayer.player.joined(🌊 [Outlaw] Thalassa)
+   834.7 [🌿 Kiana the Canopy Stalker → @Db175] Shhh... you stepped beneath my canopy! Slip away quietly, or feel venom-tipped bolts! A fever from the swamp... I still see two of you.
+   835.8 death.attack.player(🗡 [Rogue] Garrett, Db170)
+   835.8 multiplayer.player.left(🗡 [Rogue] Garrett)
+   837.1 death.attack.player(Db174, ❄ [Outlaw] Bjorn)
+   837.9 death.attack.spear(Db171, 🏜 [Outlaw] Zahir)
+   839.0 multiplayer.player.joined(Db178)
+   839.1 multiplayer.player.left(Db170)
+   840.6 chat.type.advancement.challenge(Db178, chat.square_brackets(advancements.nether.netherite_armor.title()))
+   840.9 multiplayer.player.joined(🗡 [Rogue] Garrett)
+   843.7 death.attack.player(🕸 [Witch] Morrigan, Db162)
+   843.7 multiplayer.player.left(🕸 [Witch] Morrigan)
+   844.5 death.attack.player(⚔ [Outlaw] Riven, Db159)
+   844.5 multiplayer.player.left(⚔ [Outlaw] Riven)
+   846.0 death.attack.player(🏹 [Outlaw] Vexia, Db157)
+   846.0 multiplayer.player.left(🏹 [Outlaw] Vexia)
+   846.9 multiplayer.player.left(Db162)
+   847.1 multiplayer.player.joined(Db179)
+   847.8 multiplayer.player.joined(Db180)
+   847.9 multiplayer.player.left(Db159)
+   848.7 chat.type.advancement.task(Db179, chat.square_brackets(advancements.story.shiny_gear.title()))
+   849.0 multiplayer.player.joined(🕸 [Witch] Morrigan)
+   849.2 multiplayer.player.left(Db157)
+   849.4 chat.type.advancement.task(Db180, chat.square_brackets(advancements.story.obtain_armor.title()))
+   849.5 multiplayer.player.joined(Db181)
+   849.7 multiplayer.player.joined(⚔ [Outlaw] Riven)
+   850.7 death.attack.player(Db169, 🔥 [Outlaw] Malakor)
+   851.0 chat.type.advancement.challenge(Db181, chat.square_brackets(advancements.nether.netherite_armor.title()))
+   851.3 multiplayer.player.joined(🏹 [Outlaw] Vexia)
+   852.2 [Valoria] ⚔ Kiana the Canopy Stalker drew steel against Db175.
+   854.9 multiplayer.player.left(👁 [Boss] Malrec)
+   854.9 multiplayer.player.left(Db165)
+   855.3 [bar] ✦ Kiana kneels to reload!
+   857.3 [🌿 Kiana the Canopy Stalker → @Db175] Sharp swing! You got close.
+   858.1 [✦ Kiana → @Db175] The canopy rains thorns!
+   858.1 [bar] ✦ Kiana shoots at the sky. Leave the ring!
+   860.1 multiplayer.player.joined(Db182)
+   860.2 chat.type.advancement.task(Db182, chat.square_brackets(advancements.story.enter_the_end.title()))
+   861.5 [bar] ✦ Kiana kneels to reload!
+   861.7 chat.type.advancement.challenge(Db182, chat.square_brackets(advancements.nether.netherite_armor.title()))
+   862.0 multiplayer.player.joined(👁 [Boss] Malrec)
+   862.8 multiplayer.player.left(❄ [Outlaw] Bjorn)
+   862.8 multiplayer.player.left(Db174)
+   863.3 death.attack.player(♛ [Boss] Kaelen, Db167)
+   863.3 multiplayer.player.left(♛ [Boss] Kaelen)
+   863.6 multiplayer.player.left(🏜 [Outlaw] Zahir)
+   863.7 multiplayer.player.left(Db171)
+   864.4 [✦ Kiana → @Db175] The canopy rains thorns!
+   864.4 [bar] ✦ Kiana shoots at the sky. Leave the ring!
+   866.4 multiplayer.player.left(Db167)
+   871.5 [bar] ✦ Kiana kneels to reload!
+   872.6 death.attack.player(Db180, ⚔ [Outlaw] Riven)
+   873.5 chat.type.advancement.task(Db181, chat.square_brackets(advancements.story.deflect_arrow.title()))
+   874.2 death.attack.player(🧪 [Outlaw] Sylas, Db173)
+   874.3 multiplayer.player.left(🧪 [Outlaw] Sylas)
+   875.2 death.attack.player(Db172, 🔱 [Outlaw] Corvus)
+   876.4 multiplayer.player.left(🔥 [Outlaw] Malakor)
+   876.5 multiplayer.player.left(Db169)
+   877.4 multiplayer.player.left(Db173)
+   877.6 [bar] ✦ Kiana kneels to reload!
+   881.4 death.attack.player(Db176, 🌌 [Boss] Valkyr)
+   883.3 [bar] ✦ Kiana kneels to reload!
+   883.5 [✦ Kiana → @Db175] This one has your name.
+   883.5 [bar] ✦ Kiana never misses this shot. Shield up!
+   884.7 [bar] ✦ Kiana lets go. SHIELD UP!
+   889.1 [🌿 Kiana the Canopy Stalker → @Db175] Patch up fast — the next arrow flies.
+   889.5 [bar] ✦ Kiana kneels to reload!
+   895.1 [bar] ✦ Kiana kneels to reload!
+   895.6 [✦ Kiana → @Db175] Too slow! Over here!
+   895.6 [bar] ✦ Kiana shoots on the run. Cut the way off!
+   898.2 multiplayer.player.left(⚔ [Outlaw] Riven)
+   898.3 multiplayer.player.left(Db180)
+   900.9 multiplayer.player.left(🔱 [Outlaw] Corvus)
+   900.9 multiplayer.player.left(Db172)
+   901.7 death.attack.player(🗡 [Rogue] Garrett, Db178)
+   901.7 multiplayer.player.left(🗡 [Rogue] Garrett)
+   905.1 [bar] ✦ Kiana kneels to reload!
+   905.2 death.attack.player(🌊 [Outlaw] Thalassa, Db177)
+   905.2 multiplayer.player.left(Db178)
+   905.2 multiplayer.player.left(🌊 [Outlaw] Thalassa)
+   905.8 [✦ Kiana → @Db175] This one has your name.
+   905.8 [bar] ✦ Kiana never misses this shot. Shield up!
+   907.0 multiplayer.player.left(🌌 [Boss] Valkyr)
+   907.0 multiplayer.player.left(Db176)
+   908.4 multiplayer.player.left(Db177)
+   910.5 [bar] ✦ Kiana kneels to reload!
+   912.2 [✦ Kiana → @Db175] This one has your name.
+   912.2 [bar] ✦ Kiana never misses this shot. Shield up!
+   913.4 [bar] ✦ Kiana lets go. SHIELD UP!
+   917.2 [bar] ✦ Kiana kneels to reload!
+   917.9 death.attack.player(👁 [Boss] Malrec, Db182)
+   917.9 multiplayer.player.left(👁 [Boss] Malrec)
+   920.5 death.attack.player(Db179, 🕸 [Witch] Morrigan)
+   921.3 multiplayer.player.left(Db182)
+   922.9 [bar] ✦ Kiana kneels to reload!
+   926.9 death.attack.arrow(Db175, 🌿 [Outlaw] Kiana)
+   927.2 text.graves.created_at(2371, 62, 90, Overworld, ∞)
+   927.2 [🌿 Kiana the Canopy Stalker → @Db175] You hardly raised a shield, Db175. Lift it between your blows, and you will last longer.
+   927.2 [🌿 Kiana the Canopy Stalker, Bane of Db175 → @Db175] Fall before me, Db175! I claim 'Bane of Db175' — return when thy blade is sharper!
+   927.2 [Valoria] Kiana the Canopy Stalker grows stronger from your fall, yet still dreads open daylight.
+   927.2 [Valoria] Kiana the Canopy Stalker holds the field for two minutes.
+Come back, alone or with friends: strike first, and the fight is on again.
+   946.1 multiplayer.player.left(🕸 [Witch] Morrigan)
+   946.1 multiplayer.player.left(Db179)

@@ -1,0 +1,70 @@
+   946.5 chat.type.advancement.challenge(BY09a, chat.square_brackets(advancements.nether.netherite_armor.title()))
+   946.6 chat.type.advancement.challenge(BY09b, chat.square_brackets(advancements.nether.netherite_armor.title()))
+   946.9 ✦ Welcome to Valoria, BY09b.
+   946.9 Call @god anywhere for blessings, dawn, clear skies, or guidance.
+   946.9 Look at any NPC or tag @name to speak, trade, or take errands.
+   946.9 Hang a Bell at home to ward off outlaw spawns, or type !afk when away.
+   946.9 Unsure where to begin? Type !next. For all words of power, type !guide.
+   948.1 [Valoria] BY09a calls a brawl! Say 'join' within 45 seconds.
+As many foes come as you are. The caller says 'go' to begin early, or 'cancel'.
+   950.2 [Valoria] BY09b joins the brawl. 2 signed up so far.
+   952.3 multiplayer.player.joined(🌋 [Boss] Ignis)
+   953.3 multiplayer.player.joined(BX08a)
+   953.4 multiplayer.player.joined(🏜 [Outlaw] Zahir)
+   954.3 [Valoria] The brawl begins: 2 of you against 2!
+Against you: Ignis and Zahir.
+Each of you wins 8x Emerald, 1x Golden Apple.
+   954.9 [🌋 Ignis the Cinder Lord → @BY09a] The magma parts at my step. Stand firm against Ignis's wrath, or begone from my fiery court!
+   954.9 [🌋 Ignis the Cinder Lord → @BY09b] Ash-walker... thou treadest upon the Throne of Embers. Face Ignis the Cinder Lord in trial by flame, or flee back to thy green world!
+   955.0 multiplayer.player.joined(BX08b)
+   955.5 [bar] ✦ Zahir kindles a Fire Charge!
+   955.8 chat.type.advancement.task(BY09b, chat.square_brackets(advancements.adventure.shoot_arrow.title()))
+   956.4 death.attack.player(BZ08b, 🔨 [Raider] Talon)
+   956.5 multiplayer.player.left(🔨 [Raider] Talon)
+   956.5 multiplayer.player.left(🌌 [Boss] Valkyr)
+   956.5 chat.type.advancement.task(BX08a, chat.square_brackets(advancements.story.shiny_gear.title()))
+   956.5 chat.type.advancement.task(BX08b, chat.square_brackets(advancements.story.shiny_gear.title()))
+   956.6 multiplayer.player.left(BZ08b)
+   956.6 multiplayer.player.left(BZ08a)
+   957.9 [🏜 Zahir the Mirage Blade → @BY09b] Every caravan across these dunes answers to the Mirage Blade — will you turn, or duel?
+   959.3 [✦ Ignis → @BY09a] Burn a road through them, Cinderbrand!
+   961.3 [✦ Zahir → @BY09b] Look up! It rains iron!
+   961.3 [bar] ✦ Zahir hurls a spear up high. Leave the ring!
+   962.3 multiplayer.player.joined(🌌 [Boss] Valkyr)
+   962.6 [🌋 Ignis the Cinder Lord → @BY09a] A mighty blow, BY09a!
+   963.4 multiplayer.player.joined(❄ [Outlaw] Bjorn)
+   963.5 [🏜 Zahir the Mirage Blade → @BY09b] Pressing forward! Guard up, BY09b!
+   966.1 [bar] ✦ Zahir kindles a Fire Charge!
+   970.6 multiplayer.player.left(🌌 [Boss] Valkyr)
+   970.7 multiplayer.player.joined(BZ09a)
+   972.5 multiplayer.player.joined(BZ09b)
+   974.0 chat.type.advancement.challenge(BZ09a, chat.square_brackets(advancements.nether.netherite_armor.title()))
+   974.0 chat.type.advancement.challenge(BZ09b, chat.square_brackets(advancements.nether.netherite_armor.title()))
+   974.7 [bar] ✦ Zahir kindles a Fire Charge!
+   979.8 multiplayer.player.joined(🌌 [Boss] Valkyr)
+   980.4 [✦ Zahir → @BY09b] Breathe sand, stranger!
+   980.4 [bar] ✦ Zahir raises a sandstorm. Out of its way!
+   980.8 multiplayer.player.joined(🏹 [Raider] Duskshot)
+   982.8 chat.type.advancement.task(BZ09b, chat.square_brackets(advancements.story.deflect_arrow.title()))
+   988.2 [🏜 Zahir the Mirage Blade → @BY09b] A worthy strike, BY09b!
+   989.1 chat.type.advancement.task(BZ09a, chat.square_brackets(advancements.story.deflect_arrow.title()))
+   991.3 death.attack.player(BX08a, ❄ [Outlaw] Bjorn)
+   998.0 [✦ Zahir → @BY09b] Now you will see what I can do!
+   998.0 [bar] ✦ Zahir shoots at the sky. Leave the ring!
+  1001.4 death.attack.player(BX08b, ❄ [Outlaw] Bjorn)
+  1001.4 multiplayer.player.left(❄ [Outlaw] Bjorn)
+  1001.5 multiplayer.player.left(BX08b)
+  1001.5 multiplayer.player.left(BX08a)
+  1006.4 [bar] ✦ Zahir lowers their Spear to charge!
+  1011.8 death.attack.spear(BY09b, 🏜 [Outlaw] Zahir)
+  1011.8 [🏜 Zahir the Mirage Blade, Bane of BY09b → @BY09b] Fall before me, BY09b! I claim 'Bane of BY09b' — return when thy blade is sharper!
+  1011.8 [Valoria] Zahir the Mirage Blade grows stronger from your fall, yet still dreads open daylight.
+  1011.8 [Valoria] BY09b is down. Still standing: 1.
+  1012.1 text.graves.created_at(-1329, 62, 9, Overworld, ∞)
+  1015.5 multiplayer.player.left(🌌 [Boss] Valkyr)
+  1015.8 multiplayer.player.joined(BX09a)
+  1017.5 multiplayer.player.joined(BX09b)
+  1017.7 chat.type.advancement.task(BZ09b, chat.square_brackets(advancements.adventure.shoot_arrow.title()))
+  1019.0 chat.type.advancement.challenge(BX09a, chat.square_brackets(advancements.nether.netherite_armor.title()))
+  1019.0 chat.type.advancement.challenge(BX09b, chat.square_brackets(advancements.nether.netherite_armor.title()))
+  1022.5 death.attack.onFire.player(BY09a, 🏜 [Outlaw] Zahir)

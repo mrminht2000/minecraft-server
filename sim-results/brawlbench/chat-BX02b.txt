@@ -1,0 +1,42 @@
+   122.1 chat.type.advancement.task(BX02a, chat.square_brackets(advancements.story.shiny_gear.title()))
+   122.1 chat.type.advancement.task(BX02b, chat.square_brackets(advancements.story.shiny_gear.title()))
+   122.4 ✦ Welcome to Valoria, BX02b.
+   122.4 Call @god anywhere for blessings, dawn, clear skies, or guidance.
+   122.4 Look at any NPC or tag @name to speak, trade, or take errands.
+   122.4 Hang a Bell at home to ward off outlaw spawns, or type !afk when away.
+   122.4 Unsure where to begin? Type !next. For all words of power, type !guide.
+   123.8 [Valoria] BX02a calls a brawl! Say 'join' within 45 seconds.
+As many foes come as you are. The caller says 'go' to begin early, or 'cancel'.
+   125.8 [Valoria] BX02b joins the brawl. 2 signed up so far.
+   128.1 multiplayer.player.joined(Valkyr)
+   129.1 multiplayer.player.joined(🔥 [Outlaw] Malakor)
+   129.9 [🌌 Valkyr the Voidwalker → @BX02a] Starless silence breaks beneath thy boots. Draw blade before I blink behind thy shadow!
+   130.1 [Valoria] The brawl begins: 2 of you against 2!
+Against you: Valkyr and Malakor.
+Each of you wins 8x Emerald, 1x Golden Apple.
+   132.9 [🌌 Valkyr the Voidwalker → @BX02b] Another wanderer chases purple sky... show Valkyr whether thy courage outlasts the Void!
+   132.9 [🔥 Malakor the Ashblade → @BX02a] Hear that crackling heat? Four gold ingots keeps your hide cool in Malakor's domain!
+   132.9 [🔥 Malakor the Ashblade → @BX02b] Flesh of the Overworld! You walk upon Malakor's scorched wastes — offer 4 gold ingots in tribute, or burn upon my axe!
+   135.0 [✦ Valkyr → @BX02a] Now you will see what I can do!
+   135.9 [bar] ✦ Malakor heats his blade: step away!
+   137.9 [🔥 Malakor the Ashblade → @BX02b] Feel the weight of true steel!
+   139.8 [✦ Malakor → @BX02b] I bring the Nether to your doorstep!
+   139.8 [bar] ✦ Malakor pulls lava from above. Leave the flames!
+   150.6 multiplayer.player.left(👁 [Boss] Malrec)
+   150.9 [bar] ✦ Malakor heats his blade: step away!
+   150.9 death.attack.player(🔨 [Raider] Talon, BZ02b)
+   151.0 multiplayer.player.left(🔨 [Raider] Talon)
+   153.9 [✦ Valkyr → @BX02a] Fall toward me!
+   154.6 chat.type.advancement.task(BX02a, chat.square_brackets(advancements.adventure.shoot_arrow.title()))
+   154.9 [✦ Malakor → @BX02b] The Nether throws stones!
+   154.9 [bar] ✦ Malakor pulls a star down. Leave the ring!
+   158.1 [🔥 Malakor the Ashblade → @BX02b] A worthy strike, BX02b!
+   159.9 [🔥 Malakor the Ashblade → @BX02b] Blood and brimstone! Malakor's ashblade thirsts!
+   160.1 death.attack.player(BX02b, 🔥 [Outlaw] Malakor)
+   160.5 text.graves.created_at(-799, 62, 8, Overworld, ∞)
+   160.5 [🔥 Malakor the Ashblade, Bane of BX02b → @BX02b] Fall before me, BX02b! I claim 'Bane of BX02b' — return when thy blade is sharper!
+   160.5 [Valoria] Malakor the Ashblade grows stronger from your fall, yet still dreads falling blows.
+   160.5 [Valoria] BX02b is down. Still standing: 1.
+   183.6 death.attack.player(BX02a, 🌌 [Boss] Valkyr)
+   183.7 [Valoria] BX02a is down. Still standing: 0.
+   183.7 [Valoria] The brawl is lost. The challengers walk off, laughing.

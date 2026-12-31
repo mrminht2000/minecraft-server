@@ -1,0 +1,65 @@
+   682.8 death.attack.player(Db115, 🌿 [Outlaw] Kiana)
+   683.0 chat.type.advancement.task(Db134, chat.square_brackets(advancements.story.obtain_armor.title()))
+   683.2 multiplayer.player.left(Db120)
+   683.3 multiplayer.player.joined(❄ [Outlaw] Bjorn)
+   683.4 ✦ Welcome to Valoria, Db134.
+   683.4 Call @god anywhere for blessings, dawn, clear skies, or guidance.
+   683.4 Look at any NPC or tag @name to speak, trade, or take errands.
+   683.4 Hang a Bell at home to ward off outlaw spawns, or type !afk when away.
+   683.4 Unsure where to begin? Type !next. For all words of power, type !guide.
+   683.6 multiplayer.player.joined(Db135)
+   683.7 chat.type.advancement.task(Db135, chat.square_brackets(advancements.story.enter_the_end.title()))
+   684.8 multiplayer.player.joined(Db136)
+   685.2 chat.type.advancement.challenge(Db135, chat.square_brackets(advancements.nether.netherite_armor.title()))
+   685.5 multiplayer.player.joined(🌌 [Boss] Valkyr)
+   685.8 death.attack.player(👁 [Boss] Malrec, Db123)
+   685.8 multiplayer.player.left(👁 [Boss] Malrec)
+   686.4 chat.type.advancement.challenge(Db136, chat.square_brackets(advancements.nether.netherite_armor.title()))
+   686.7 multiplayer.player.joined(🌊 [Outlaw] Thalassa)
+   688.4 [Valoria] ⚔ Bjorn the Frostborn drew steel against Db134.
+   688.9 multiplayer.player.left(🔱 [Outlaw] Corvus)
+   688.9 [❄ Bjorn the Frostborn → @Db134] Only the bold cross these peaks — clash axes with Bjorn or turn back to the hearth! Hah! I wrestled a bear this morning and won!
+   688.9 multiplayer.player.left(Db117)
+   689.1 multiplayer.player.left(Db123)
+   689.5 multiplayer.player.joined(Db137)
+   689.5 chat.type.advancement.task(Db137, chat.square_brackets(advancements.story.enter_the_end.title()))
+   690.2 death.attack.player(🧪 [Outlaw] Sylas, Db129)
+   690.3 multiplayer.player.left(🧪 [Outlaw] Sylas)
+   691.0 chat.type.advancement.challenge(Db137, chat.square_brackets(advancements.nether.netherite_armor.title()))
+   691.3 multiplayer.player.joined(👁 [Boss] Malrec)
+   693.4 multiplayer.player.left(Db129)
+   693.7 multiplayer.player.joined(Db138)
+   694.1 multiplayer.player.joined(Db139)
+   694.2 [✦ Bjorn → @Db134] The mountain buries its guests!
+   694.2 [bar] ✦ Bjorn calls an avalanche. Run from the ring!
+   694.5 multiplayer.player.left(🏜 [Outlaw] Zahir)
+   694.5 multiplayer.player.left(Db128)
+   695.3 chat.type.advancement.task(Db138, chat.square_brackets(advancements.story.obtain_armor.title()))
+   695.6 multiplayer.player.joined(🧪 [Outlaw] Sylas)
+   695.7 chat.type.advancement.task(Db139, chat.square_brackets(advancements.story.obtain_armor.title()))
+   695.9 multiplayer.player.joined(🔱 [Outlaw] Corvus)
+   698.7 death.attack.player(🗡 [Rogue] Garrett, Db131)
+   698.7 multiplayer.player.left(🗡 [Rogue] Garrett)
+   700.1 multiplayer.player.joined(Db140)
+   701.6 chat.type.advancement.task(Db140, chat.square_brackets(advancements.story.obtain_armor.title()))
+   701.9 multiplayer.player.joined(🏜 [Outlaw] Zahir)
+   701.9 multiplayer.player.left(Db131)
+   702.1 multiplayer.player.joined(Db141)
+   703.2 multiplayer.player.left(⚔ [Outlaw] Riven)
+   703.2 multiplayer.player.left(Db122)
+   703.5 multiplayer.player.left(🕸 [Witch] Morrigan)
+   703.6 multiplayer.player.left(Db118)
+   703.7 chat.type.advancement.task(Db141, chat.square_brackets(advancements.story.shiny_gear.title()))
+   703.7 [❄ Bjorn the Frostborn → @Db134] I yield no ground while I breathe!
+   703.9 multiplayer.player.joined(🗡 [Rogue] Garrett)
+   705.9 death.attack.arrow(Db124, 🏹 [Outlaw] Vexia)
+   706.2 death.attack.player(❄ [Outlaw] Bjorn, Db134)
+   706.2 multiplayer.player.left(❄ [Outlaw] Bjorn)
+   706.3 [bar] Bjorn the Frostborn will remember how you fight.
+   706.3 [❄ Bjorn the Frostborn → @Db134] A warrior's death beneath the snow... may the frost honor your blade!
+   706.3 [Valoria] Bjorn the Frostborn falls. Orin Ironforge will pay for this deed.
+   706.3 [Valoria] Spoils from Bjorn the Frostborn: 1x wayfinder armor trim smithing template, 12x packed ice, 4x emerald.
+   708.5 multiplayer.player.left(🌿 [Outlaw] Kiana)
+   708.5 multiplayer.player.left(Db115)
+   708.5 multiplayer.player.joined(Db142)
+   708.8 multiplayer.player.joined(Db143)

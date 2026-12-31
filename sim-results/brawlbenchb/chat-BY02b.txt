@@ -1,0 +1,58 @@
+   148.0 chat.type.advancement.task(BY02a, chat.square_brackets(advancements.story.shiny_gear.title()))
+   148.0 chat.type.advancement.task(BY02b, chat.square_brackets(advancements.story.shiny_gear.title()))
+   148.3 ✦ Welcome to Valoria, BY02b.
+   148.3 Call @god anywhere for blessings, dawn, clear skies, or guidance.
+   148.3 Look at any NPC or tag @name to speak, trade, or take errands.
+   148.3 Hang a Bell at home to ward off outlaw spawns, or type !afk when away.
+   148.3 Unsure where to begin? Type !next. For all words of power, type !guide.
+   149.5 [Valoria] BY02a calls a brawl! Say 'join' within 45 seconds.
+As many foes come as you are. The caller says 'go' to begin early, or 'cancel'.
+   151.5 [Valoria] BY02b joins the brawl. 2 signed up so far.
+   153.8 multiplayer.player.joined(🌋 [Boss] Ignis)
+   154.7 [🌋 Ignis the Cinder Lord → @BY02a] The magma parts at my step. Stand firm against Ignis's wrath, or begone from my fiery court!
+   154.7 [🌋 Ignis the Cinder Lord → @BY02b] Bow before the furnace wind, mortal — or draw thy blade and prove thyself forged of truer iron!
+   154.9 multiplayer.player.joined(Kiana)
+   155.8 [Valoria] The brawl begins: 2 of you against 2!
+Against you: Ignis and Kiana.
+Each of you wins 8x Emerald, 1x Golden Apple.
+   156.2 death.attack.player(BX01a, 👁 [Boss] Malrec)
+   156.3 multiplayer.player.left(👁 [Boss] Malrec)
+   156.4 multiplayer.player.left(BX01a)
+   156.5 multiplayer.player.left(BX01b)
+   157.5 chat.type.advancement.task(BY02a, chat.square_brackets(advancements.adventure.shoot_arrow.title()))
+   157.7 [🌿 Kiana the Canopy Stalker → @BY02a] Too loud for the undergrowth, traveler — turn back or outrun Kiana's crossbow!
+   157.7 [🌿 Kiana the Canopy Stalker → @BY02b] Every vine hides a watchful eye... tread softly away or dance with my bolts!
+   160.8 [bar] ✦ Ignis breathes ash: step away!
+   161.8 [✦ Kiana → @BY02b] Now you will see what I can do!
+   161.8 [bar] ✦ Kiana gathers light. Step off the line!
+   164.7 [✦ Ignis → @BY02a] The sky itself will burn for me!
+   164.8 [bar] ✦ Kiana kneels to reload!
+   170.1 [✦ Kiana → @BY02b] The canopy rains thorns!
+   170.1 [bar] ✦ Kiana shoots at the sky. Leave the ring!
+   170.6 multiplayer.player.joined(BX02a)
+   172.1 [🌿 Kiana the Canopy Stalker → @BY02b] Catching breath mid-hunt, BY02b?
+   172.3 multiplayer.player.joined(BX02b)
+   173.9 chat.type.advancement.task(BX02a, chat.square_brackets(advancements.story.shiny_gear.title()))
+   173.9 chat.type.advancement.task(BX02b, chat.square_brackets(advancements.story.shiny_gear.title()))
+   175.5 [bar] ✦ Kiana kneels to reload!
+   179.7 multiplayer.player.joined(Valkyr)
+   180.7 death.attack.player(♛ [Boss] Kaelen, BZ01b)
+   180.7 multiplayer.player.left(♛ [Boss] Kaelen)
+   180.9 multiplayer.player.joined(Duskshot)
+   185.8 [bar] ✦ Kiana kneels to reload!
+   185.8 [✦ Kiana → @BY02b] This one has your name.
+   185.8 [bar] ✦ Kiana never misses this shot. Shield up!
+   187.0 [bar] ✦ Kiana lets go. SHIELD UP!
+   187.7 death.attack.player(BY02a, 🌋 [Boss] Ignis)
+   187.8 [Valoria] BY02a is down. Still standing: 1.
+   187.8 [bar] ✦ Ignis breathes ash: step away!
+   194.1 [🌿 Kiana the Canopy Stalker → @BY02b] Right on the mark, BY02b!
+   196.5 [bar] ✦ Kiana kneels to reload!
+   200.7 [✦ Kiana → @BY02b] Too slow! Over here!
+   200.7 [bar] ✦ Kiana shoots on the run. Cut the way off!
+   203.6 death.attack.player(🧪 [Outlaw] Sylas, BZ01b)
+   203.6 multiplayer.player.left(🧪 [Outlaw] Sylas)
+   203.8 multiplayer.player.left(BZ01b)
+   203.9 multiplayer.player.left(BZ01a)
+   205.9 [bar] ✦ Ignis kindles a Fire Charge!
+   206.4 death.attack.arrow(BY02b, 🌿 [Outlaw] Kiana)

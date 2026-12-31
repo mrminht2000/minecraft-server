@@ -1,0 +1,99 @@
+   132.0 multiplayer.player.left(Db001)
+   132.4 multiplayer.player.joined(Riven)
+   133.5 chat.type.advancement.challenge(Db022, chat.square_brackets(advancements.nether.netherite_armor.title()))
+   133.8 multiplayer.player.joined(Pip)
+   133.9 ✦ Welcome to Valoria, Db022.
+   133.9 Call @god anywhere for blessings, dawn, clear skies, or guidance.
+   133.9 Look at any NPC or tag @name to speak, trade, or take errands.
+   133.9 Hang a Bell at home to ward off outlaw spawns, or type !afk when away.
+   133.9 Unsure where to begin? Type !next. For all words of power, type !guide.
+   143.3 [🗡 Pip the Runaway Squire → @Db022] Halt! I am Sir... well, just Pip. But I shall be a knight, and thou shalt be my first foe! Watch my sword!
+   144.7 multiplayer.player.left(🌋 [Boss] Ignis)
+   148.0 multiplayer.player.left(🌌 [Boss] Valkyr)
+   148.2 multiplayer.player.left(Db014)
+   153.7 multiplayer.player.left(🔱 [Outlaw] Corvus)
+   153.8 multiplayer.player.joined(🔥 [Outlaw] Malakor)
+   157.4 multiplayer.player.joined(Db023)
+   157.4 multiplayer.player.left(Db018)
+   159.0 chat.type.advancement.challenge(Db023, chat.square_brackets(advancements.nether.netherite_armor.title()))
+   159.2 multiplayer.player.joined(♛ [Boss] Kaelen)
+   160.8 multiplayer.player.joined(Db024)
+   162.3 chat.type.advancement.challenge(Db024, chat.square_brackets(advancements.nether.netherite_armor.title()))
+   162.5 multiplayer.player.joined(🕸 [Witch] Morrigan)
+   162.5 multiplayer.player.left(Db007)
+   163.3 multiplayer.player.joined(Db025)
+   163.3 chat.type.advancement.task(Db025, chat.square_brackets(advancements.story.enter_the_end.title()))
+   164.8 chat.type.advancement.challenge(Db025, chat.square_brackets(advancements.nether.netherite_armor.title()))
+   164.8 multiplayer.player.left(Db008)
+   165.0 multiplayer.player.joined(🌌 [Boss] Valkyr)
+   169.7 multiplayer.player.joined(👁 [Boss] Malrec)
+   170.4 [Valoria] ⚔ Pip the Runaway Squire drew steel against Db022.
+   171.7 [bar] ✦ Pip raises the weapon high. Step aside!
+   175.7 [bar] ✦ Pip raises the weapon high. Step aside!
+   179.4 multiplayer.player.left(🔨 [Raider] Talon)
+   179.7 [bar] ✦ Pip raises the weapon high. Step aside!
+   182.7 multiplayer.player.joined(Rowan)
+   183.2 multiplayer.player.joined(Db026)
+   183.3 multiplayer.player.left(Db020)
+   183.7 [bar] ✦ Pip raises the weapon high. Step aside!
+   184.7 chat.type.advancement.challenge(Db026, chat.square_brackets(advancements.nether.netherite_armor.title()))
+   185.1 multiplayer.player.joined(🏹 [Outlaw] Vexia)
+   187.7 [bar] ✦ Pip raises the weapon high. Step aside!
+   191.7 [bar] ✦ Pip raises the weapon high. Step aside!
+   192.8 multiplayer.player.left(⚔ [Outlaw] Riven)
+   193.8 multiplayer.player.joined(❄ [Outlaw] Bjorn)
+   194.0 multiplayer.player.left(🌊 [Outlaw] Thalassa)
+   195.7 [bar] ✦ Pip raises the weapon high. Step aside!
+   196.7 multiplayer.player.joined(Db027)
+   196.7 multiplayer.player.left(Db021)
+   197.4 [🗡 Pip the Runaway Squire → @Db022] Look at thee, Db022, barely standing. I do not butcher beginners. Hand over your golden apple, and I walk away.
+   197.4 [Valoria] Say 'give' to hand over your golden apple, or 'refuse' to fight on:
+but then even a win brings you nothing. You have 15 seconds.
+   197.7 multiplayer.player.joined(Db028)
+   197.8 multiplayer.player.left(Db019)
+   197.9 multiplayer.player.left(🌌 [Boss] Valkyr)
+   198.2 chat.type.advancement.challenge(Db027, chat.square_brackets(advancements.nether.netherite_armor.title()))
+   198.5 multiplayer.player.joined(🌿 [Outlaw] Kiana)
+   198.8 [❄ Bjorn the Frostborn → @Db022] Hah! A warm-blooded traveler dares the frozen north! Test your shield against Bjorn's frost-axe! Too much mead last night... speak softly.
+   199.2 chat.type.advancement.challenge(Db028, chat.square_brackets(advancements.nether.netherite_armor.title()))
+   199.6 multiplayer.player.joined(🏹 [Raider] Duskshot)
+   205.0 multiplayer.player.left(🕸 [Witch] Morrigan)
+   208.0 [✦ Bjorn → @Db022] The mountain buries its guests!
+   208.0 [bar] ✦ Bjorn calls an avalanche. Run from the ring!
+   208.7 multiplayer.player.joined(Db029)
+   208.7 multiplayer.player.left(Db024)
+   210.2 chat.type.advancement.challenge(Db029, chat.square_brackets(advancements.nether.netherite_armor.title()))
+   210.4 multiplayer.player.joined(🏜 [Outlaw] Zahir)
+   212.4 [🗡 Pip the Runaway Squire → @Db022] Not even a word. Go, Db022, before I think better of it.
+   212.5 [🗡 Pip the Runaway Squire → @Db022] You hardly raised a shield, Db022. Lift it between your blows, and you will last longer.
+   215.8 multiplayer.player.left(🗡 [Outlaw] Pip)
+   216.6 multiplayer.player.left(🔥 [Outlaw] Malakor)
+   217.2 [✦ Bjorn → @Db022] Hide behind that shield. Go on!
+   217.2 [bar] ✦ Bjorn will throw the axe. Dodge, don't block!
+   220.2 multiplayer.player.left(Db015)
+   227.3 multiplayer.player.left(👁 [Boss] Malrec)
+   228.0 [✦ Bjorn → @Db022] The mountain buries its guests!
+   228.0 [bar] ✦ Bjorn calls an avalanche. Run from the ring!
+   228.0 multiplayer.player.left(✚ [Raider] Acolyte)
+   230.9 multiplayer.player.left(Db017)
+   231.4 multiplayer.player.left(🏹 [Outlaw] Vexia)
+   231.9 multiplayer.player.joined(Db030)
+   231.9 multiplayer.player.left(Db016)
+   233.4 chat.type.advancement.challenge(Db030, chat.square_brackets(advancements.nether.netherite_armor.title()))
+   233.6 multiplayer.player.joined(🛡 [Raider] Vanguard)
+   235.0 [Valoria] ⚔ Bjorn the Frostborn drew steel against Db022.
+   235.2 multiplayer.player.joined(Db031)
+   235.3 multiplayer.player.left(Db026)
+   236.7 chat.type.advancement.challenge(Db031, chat.square_brackets(advancements.nether.netherite_armor.title()))
+   236.9 multiplayer.player.joined(🧪 [Outlaw] Sylas)
+   237.3 [✦ Bjorn → @Db022] Ha! Dance under the thunder!
+   237.3 [bar] ✦ Bjorn calls lightning on you. Keep moving!
+   240.0 multiplayer.player.left(🌿 [Outlaw] Kiana)
+   242.3 multiplayer.player.left(🏹 [Raider] Duskshot)
+   243.3 multiplayer.player.left(❄ [Outlaw] Bjorn)
+   243.7 multiplayer.player.joined(Db032)
+   245.2 chat.type.advancement.challenge(Db032, chat.square_brackets(advancements.nether.netherite_armor.title()))
+   245.2 multiplayer.player.left(Db027)
+   245.4 multiplayer.player.joined(✚ [Raider] Acolyte)
+   246.1 multiplayer.player.joined(Db033)
+   246.2 multiplayer.player.left(Db028)

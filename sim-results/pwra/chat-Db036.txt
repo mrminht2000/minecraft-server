@@ -1,0 +1,95 @@
+   195.3 chat.type.advancement.task(Db036, chat.square_brackets(advancements.story.enter_the_nether.title()))
+   196.8 chat.type.advancement.task(Db036, chat.square_brackets(advancements.story.shiny_gear.title()))
+   197.1 multiplayer.player.joined(🔥 [Outlaw] Malakor)
+   197.2 ✦ Welcome to Valoria, Db036.
+   197.2 Call @god anywhere for blessings, dawn, clear skies, or guidance.
+   197.2 Look at any NPC or tag @name to speak, trade, or take errands.
+   197.2 Hang a Bell at home to ward off outlaw spawns, or type !afk when away.
+   197.2 Unsure where to begin? Type !next. For all words of power, type !guide.
+   202.2 multiplayer.player.left(🔱 [Outlaw] Corvus)
+   202.2 [Valoria] ⚔ Malakor the Ashblade drew steel against Db036.
+   202.3 multiplayer.player.left(Db026)
+   202.5 death.attack.player(🧪 [Outlaw] Sylas, Db020)
+   202.5 multiplayer.player.left(🧪 [Outlaw] Sylas)
+   202.9 [bar] ✦ Malakor heats his blade: step away!
+   202.9 [🔥 Malakor the Ashblade → @Db036] Soft skin, shiny pack! Toss Malakor 4 gold ingots or fight in the ash! Fresh from the forge! The ash sings in me!
+   204.7 death.attack.player(Db021, ♛ [Boss] Kaelen)
+   205.5 multiplayer.player.left(Db019)
+   205.5 multiplayer.player.left(👁 [Boss] Malrec)
+   205.7 multiplayer.player.left(Db020)
+   206.1 multiplayer.player.left(Db022)
+   206.1 multiplayer.player.left(⚔ [Outlaw] Riven)
+   206.1 multiplayer.player.joined(Db037)
+   206.5 death.attack.player(Db028, 🗡 [Outlaw] Pip)
+   206.7 multiplayer.player.joined(Rowan)
+   206.8 multiplayer.player.left(🗡 [Outlaw] Pip)
+   207.5 multiplayer.player.joined(Db038)
+   207.6 [🔥 Malakor the Ashblade → @Db036] By iron, that blow rang true!
+   207.7 chat.type.advancement.task(Db037, chat.square_brackets(advancements.story.obtain_armor.title()))
+   208.0 [✦ Malakor → @Db036] Catch!
+   208.0 [bar] ✦ Malakor will throw the axe. Dodge, don't block!
+   208.3 multiplayer.player.joined(🧪 [Outlaw] Sylas)
+   209.1 chat.type.advancement.task(Db038, chat.square_brackets(advancements.story.shiny_gear.title()))
+   209.6 multiplayer.player.joined(🔱 [Outlaw] Corvus)
+   209.8 multiplayer.player.left(Db028)
+   210.1 multiplayer.player.joined(Db039)
+   210.9 multiplayer.player.joined(Db040)
+   211.0 chat.type.advancement.task(Db040, chat.square_brackets(advancements.story.enter_the_end.title()))
+   211.4 multiplayer.player.joined(Db041)
+   211.7 chat.type.advancement.task(Db039, chat.square_brackets(advancements.story.shiny_gear.title()))
+   212.2 multiplayer.player.joined(🌊 [Outlaw] Thalassa)
+   212.5 chat.type.advancement.challenge(Db040, chat.square_brackets(advancements.nether.netherite_armor.title()))
+   212.9 multiplayer.player.joined(👁 [Boss] Malrec)
+   213.1 chat.type.advancement.task(Db041, chat.square_brackets(advancements.story.shiny_gear.title()))
+   213.7 multiplayer.player.left(🌋 [Boss] Ignis)
+   213.7 multiplayer.player.left(Db025)
+   213.9 multiplayer.player.joined(Rosalind)
+   214.0 [✦ Malakor → @Db036] I bring the Nether to your doorstep!
+   214.0 [bar] ✦ Malakor pulls lava from above. Leave the flames!
+   216.2 death.attack.player(Db034, 🗡 [Rogue] Garrett)
+   218.8 death.attack.spear(Db033, 🏜 [Outlaw] Zahir)
+   219.1 multiplayer.player.joined(Db042)
+   219.1 chat.type.advancement.task(Db042, chat.square_brackets(advancements.story.enter_the_nether.title()))
+   219.6 death.attack.player(Db032, 🪓 [Outlaw] Brute)
+   219.8 multiplayer.player.left(🪓 [Outlaw] Brute)
+   220.0 chat.type.advancement.task(Db042, chat.square_brackets(advancements.nether.find_bastion.title()))
+   220.2 [🔥 Malakor the Ashblade → @Db036] Blood and brimstone! Malakor's ashblade thirsts!
+   220.6 chat.type.advancement.task(Db042, chat.square_brackets(advancements.story.shiny_gear.title()))
+   220.9 multiplayer.player.joined(🌋 [Boss] Ignis)
+   224.1 multiplayer.player.joined(Db043)
+   224.1 multiplayer.player.left(Db032)
+   224.4 death.attack.player(🕸 [Witch] Morrigan, Db027)
+   224.4 multiplayer.player.left(🕸 [Witch] Morrigan)
+   225.3 death.attack.arrow(Db029, 🏹 [Outlaw] Vexia)
+   225.6 chat.type.advancement.task(Db043, chat.square_brackets(advancements.story.shiny_gear.title()))
+   225.8 [✦ Malakor → @Db036] The Nether throws stones!
+   225.8 [bar] ✦ Malakor pulls a star down. Leave the ring!
+   225.9 multiplayer.player.joined(❄ [Outlaw] Bjorn)
+   227.5 multiplayer.player.left(Db027)
+   227.8 multiplayer.player.joined(Db044)
+   229.2 [🔥 Malakor the Ashblade → @Db036] Mend your breath. I await your blade.
+   229.3 chat.type.advancement.challenge(Db044, chat.square_brackets(advancements.nether.netherite_armor.title()))
+   229.6 multiplayer.player.joined(🕸 [Witch] Morrigan)
+   230.3 multiplayer.player.left(♛ [Boss] Kaelen)
+   230.3 multiplayer.player.left(Db021)
+   230.9 death.attack.player(Db035, 🌌 [Boss] Valkyr)
+   233.0 death.attack.player(🧪 [Outlaw] Sylas, Db037)
+   233.0 multiplayer.player.left(🧪 [Outlaw] Sylas)
+   235.3 [✦ Malakor → @Db036] I bring the Nether to your doorstep!
+   235.3 [bar] ✦ Malakor pulls lava from above. Leave the flames!
+   235.7 multiplayer.player.joined(Db045)
+   236.1 multiplayer.player.left(Db037)
+   236.4 multiplayer.player.joined(Db046)
+   236.6 death.attack.player(🔥 [Outlaw] Malakor, Db036)
+   236.6 multiplayer.player.left(🔥 [Outlaw] Malakor)
+   236.7 [bar] Malakor the Ashblade will remember how you fight.
+   236.8 [🔥 Malakor the Ashblade → @Db036] Argh... the cinders claim me... you carry fire in your veins, mortal...
+   236.8 [Valoria] Malakor the Ashblade falls. Orin Ironforge will pay for this deed.
+   236.8 [Valoria] Spoils from Malakor the Ashblade: 5x gold ingot.
+   237.2 chat.type.advancement.challenge(Db045, chat.square_brackets(advancements.nether.netherite_armor.title()))
+   237.8 multiplayer.player.joined(♛ [Boss] Kaelen)
+   238.0 chat.type.advancement.task(Db046, chat.square_brackets(advancements.story.shiny_gear.title()))
+   238.5 multiplayer.player.joined(🧪 [Outlaw] Sylas)
+   238.5 multiplayer.player.left(⚗ [Outlaw] Doc)
+   239.0 death.attack.lava(Db036)
+   239.3 text.graves.created_at(248, 90, 40, The Nether, ∞)

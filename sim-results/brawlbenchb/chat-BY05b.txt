@@ -1,0 +1,95 @@
+   559.3 multiplayer.player.joined(BX06b)
+   560.9 chat.type.advancement.task(BX06a, chat.square_brackets(advancements.story.shiny_gear.title()))
+   560.9 chat.type.advancement.challenge(BY05a, chat.square_brackets(advancements.nether.netherite_armor.title()))
+   560.9 chat.type.advancement.challenge(BY05b, chat.square_brackets(advancements.nether.netherite_armor.title()))
+   560.9 chat.type.advancement.task(BX06b, chat.square_brackets(advancements.story.shiny_gear.title()))
+   561.3 ✦ Welcome to Valoria, BY05b.
+   561.3 Call @god anywhere for blessings, dawn, clear skies, or guidance.
+   561.3 Look at any NPC or tag @name to speak, trade, or take errands.
+   561.3 Hang a Bell at home to ward off outlaw spawns, or type !afk when away.
+   561.3 Unsure where to begin? Type !next. For all words of power, type !guide.
+   562.5 [Valoria] BY05a calls a brawl! Say 'join' within 45 seconds.
+As many foes come as you are. The caller says 'go' to begin early, or 'cancel'.
+   564.4 [Valoria] BY05b joins the brawl. 2 signed up so far.
+   566.6 multiplayer.player.joined(🌌 [Boss] Valkyr)
+   567.7 multiplayer.player.joined(🏹 [Raider] Duskshot)
+   567.8 [🌌 Valkyr the Voidwalker → @BY05a] Starless silence breaks beneath thy boots. Draw blade before I blink behind thy shadow!
+   568.6 [Valoria] The brawl begins: 2 of you against 2!
+Against you: Valkyr and Duskshot.
+Each of you wins 8x Emerald, 1x Golden Apple.
+   568.7 multiplayer.player.joined(🌋 [Boss] Ignis)
+   569.8 multiplayer.player.joined(❄ [Outlaw] Bjorn)
+   570.8 [🌌 Valkyr the Voidwalker → @BY05b] A mortal drifts among the pale islands... The Void claims all interlopers, traveler — test your wings against Valkyr!
+   570.8 [🏹 Duskshot Marksman → @BY05a] Eyes on the target! Keep moving or catch my arrows!
+   570.8 [🏹 Duskshot Marksman → @BY05b] High ground secured — dance if you can dodge Duskshot!
+   573.5 [✦ Valkyr → @BY05a] My blade reaches further than you think!
+   574.9 [✦ Duskshot → @BY05a] Left, right, everywhere!
+   575.0 chat.type.advancement.task(BX06a, chat.square_brackets(advancements.adventure.shoot_arrow.title()))
+   577.8 [🌌 Valkyr the Voidwalker → @BY05b] Wave upon wave, BY05b!
+   582.2 [🏹 Duskshot Marksman → @BY05a] Stay in the open, let the wind guide my shot.
+   583.5 chat.type.advancement.task(BY05a, chat.square_brackets(advancements.story.deflect_arrow.title()))
+   590.2 chat.type.advancement.task(BY05b, chat.square_brackets(advancements.adventure.shoot_arrow.title()))
+   590.3 [✦ Valkyr → @BY05a] Fall toward me!
+   591.6 [✦ Duskshot → @BY05a] Chase me, then!
+   591.9 [🌌 Valkyr the Voidwalker → @BY05b] The Void bends around my blade! Watch your back, traveler!
+   597.8 [✦ Valkyr → @BY05a] Fall toward me!
+   599.1 [bar] ✦ Duskshot kneels to reload!
+   601.2 [✦ Duskshot → @BY05b] Left, right, everywhere!
+   601.2 [bar] ✦ Duskshot loads a wide volley. Between the bolts!
+   605.9 death.attack.mob(BZ05a, Oathbound Wraith)
+   608.1 [✦ Duskshot → @BY05b] Left, right, everywhere!
+   608.1 [bar] ✦ Duskshot loads a wide volley. Between the bolts!
+   612.1 death.attack.player(BX06b, ❄ [Outlaw] Bjorn)
+   612.9 [bar] ✦ Duskshot kneels to reload!
+   613.2 [✦ Valkyr → @BY05a] My blade reaches further than you think!
+   613.7 death.attack.player(BX06a, 🌋 [Boss] Ignis)
+   613.8 multiplayer.player.left(BX06a)
+   613.8 multiplayer.player.left(BX06b)
+   613.8 multiplayer.player.left(❄ [Outlaw] Bjorn)
+   613.8 multiplayer.player.left(🌋 [Boss] Ignis)
+   615.8 [🏹 Duskshot Marksman → @BY05b] One eye open... one last steady draw!
+   619.4 [✦ Valkyr → @BY05a] My blade reaches further than you think!
+   620.6 death.attack.player(♛ [Boss] Kaelen, BZ05b)
+   620.6 multiplayer.player.left(♛ [Boss] Kaelen)
+   622.2 [bar] ✦ Duskshot kneels to reload!
+   627.9 [✦ Duskshot → @BY05b] Shield, or grave. Choose.
+   627.9 [bar] ✦ Duskshot never misses this shot. Shield up!
+   628.0 multiplayer.player.joined(BX07a)
+   629.1 [bar] ✦ Duskshot lets go. SHIELD UP!
+   629.9 multiplayer.player.joined(BX07b)
+   631.4 chat.type.advancement.challenge(BX07a, chat.square_brackets(advancements.nether.netherite_armor.title()))
+   631.4 chat.type.advancement.challenge(BX07b, chat.square_brackets(advancements.nether.netherite_armor.title()))
+   634.6 [bar] ✦ Duskshot kneels to reload!
+   637.1 multiplayer.player.joined(♛ [Boss] Kaelen)
+   638.2 multiplayer.player.joined(🏹 [Outlaw] Vexia)
+   639.5 death.attack.player(BZ05b, 🌿 [Outlaw] Kiana)
+   639.6 multiplayer.player.left(BZ05a)
+   639.6 multiplayer.player.left(BZ05b)
+   639.6 multiplayer.player.left(🌿 [Outlaw] Kiana)
+   640.0 [✦ Duskshot → @BY05b] Too slow! Over here!
+   640.0 [bar] ✦ Duskshot shoots on the run. Cut the way off!
+   649.3 [bar] ✦ Duskshot kneels to reload!
+   652.3 [✦ Duskshot → @BY05b] Every arrow I have!
+   652.3 [bar] ✦ Duskshot darkens the sky. Get out or shield!
+   652.3 chat.type.advancement.task(BX07b, chat.square_brackets(advancements.story.deflect_arrow.title()))
+   653.6 multiplayer.player.left(♛ [Boss] Kaelen)
+   653.8 multiplayer.player.joined(BZ06a)
+   655.3 death.attack.player(🌌 [Boss] Valkyr, BY05a)
+   655.3 multiplayer.player.left(🌌 [Boss] Valkyr)
+   655.3 [Valoria] Spoils from Valkyr the Voidwalker: 1x shulker shell, 3x ender pearl.
+   655.3 [bar] ⚔ Brawl: 1 of 2 foes down, 14 minutes left.
+   655.3 [🏹 Duskshot Marksman → @BY05b] They won't fall unavenged, BY05b!
+   655.5 multiplayer.player.joined(BZ06b)
+   657.0 chat.type.advancement.task(BZ06a, chat.square_brackets(advancements.story.shiny_gear.title()))
+   657.1 chat.type.advancement.task(BZ06b, chat.square_brackets(advancements.story.shiny_gear.title()))
+   660.2 [bar] ✦ Duskshot kneels to reload!
+   662.9 multiplayer.player.joined(👁 [Boss] Malrec)
+   663.3 [✦ Duskshot → @BY05b] Target set. No wind.
+   663.3 [bar] ✦ Duskshot never misses this shot. Shield up!
+   663.9 multiplayer.player.joined(🏜 [Outlaw] Zahir)
+   664.7 death.attack.player(🏹 [Raider] Duskshot, BY05a)
+   664.7 multiplayer.player.left(🏹 [Raider] Duskshot)
+   664.8 [Valoria] Spoils from Duskshot Marksman: 8x arrow.
+   664.8 [🏹 Duskshot Marksman → @BY05a] Couldn't draw fast enough... press on, squad!
+   664.8 [Valoria] Your share of the brawl: 8x Emerald, 1x Golden Apple.
+   664.8 [Valoria] ✦ BY05a and 1 more won a brawl against 2 foes!

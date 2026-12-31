@@ -1,0 +1,66 @@
+   761.8 chat.type.advancement.challenge(BY07a, chat.square_brackets(advancements.nether.netherite_armor.title()))
+   761.8 chat.type.advancement.challenge(BY07b, chat.square_brackets(advancements.nether.netherite_armor.title()))
+   762.1 ✦ Welcome to Valoria, BY07b.
+   762.1 Call @god anywhere for blessings, dawn, clear skies, or guidance.
+   762.1 Look at any NPC or tag @name to speak, trade, or take errands.
+   762.2 Hang a Bell at home to ward off outlaw spawns, or type !afk when away.
+   762.2 Unsure where to begin? Type !next. For all words of power, type !guide.
+   763.4 [Valoria] BY07a calls a brawl! Say 'join' within 45 seconds.
+As many foes come as you are. The caller says 'go' to begin early, or 'cancel'.
+   765.3 [Valoria] BY07b joins the brawl. 2 signed up so far.
+   767.6 multiplayer.player.joined(🌌 [Boss] Valkyr)
+   768.7 multiplayer.player.joined(🪓 [Outlaw] Brute)
+   769.3 [🌌 Valkyr the Voidwalker → @BY07a] Another wanderer chases purple sky... show Valkyr whether thy courage outlasts the Void!
+   769.3 [🌌 Valkyr the Voidwalker → @BY07b] Starless silence breaks beneath thy boots. Draw blade before I blink behind thy shadow!
+   769.6 [Valoria] The brawl begins: 2 of you against 2!
+Against you: Valkyr and Brute.
+Each of you wins 8x Emerald, 1x Golden Apple.
+   772.3 [🪓 Brute → @BY07b] Brute swings, Doc mends. That is the plan. Brute likes the plan!
+   774.5 [✦ Valkyr → @BY07a] My blade reaches further than you think!
+   775.3 [🪓 Brute → @BY07a] You go away, or Brute lifts the axe. Everybody sees when Brute lifts the axe. Nobody leaves.
+   776.1 [🪓 Brute → @BY07b] Hold your ground and cross steel like a warrior!
+   776.5 [✦ Brute → @BY07b] Now you will see what I can do!
+   776.5 [bar] ✦ Brute never misses this shot. Shield up!
+   777.7 [🌌 Valkyr the Voidwalker → @BY07a] Well struck, mortal BY07a.
+   777.7 [bar] ✦ Brute lets go. SHIELD UP!
+   780.7 [✦ Valkyr → @BY07a] Now you will see what I can do!
+   781.3 [🌌 Valkyr the Voidwalker → @BY07a] The Void bends around my blade! Watch your back, traveler!
+   786.9 [✦ Valkyr → @BY07b] Now you will see what I can do!
+   786.9 [bar] ✦ Valkyr calls an avalanche. Run from the ring!
+   790.2 [bar] ✦ Brute raises the weapon high. Step aside!
+   793.5 [✦ Valkyr → @BY07a] My blade reaches further than you think!
+   796.2 [✦ Brute → @BY07b] Hide behind that shield. Go on!
+   796.2 [bar] ✦ Brute will throw the axe. Dodge, don't block!
+   799.2 [🪓 Brute → @BY07b] Feel the weight of true steel!
+   800.3 [bar] ✦ Brute raises the weapon high. Step aside!
+   800.8 [🌌 Valkyr the Voidwalker → @BY07a] My vessel cracks... the tide endures!
+   805.4 [✦ Valkyr → @BY07a] Now you will see what I can do!
+   808.2 [✦ Brute → @BY07b] Catch!
+   808.2 [bar] ✦ Brute will throw the axe. Dodge, don't block!
+   808.5 death.attack.player(BZ07b, 👁 [Boss] Malrec)
+   812.3 [bar] ✦ Brute raises the weapon high. Step aside!
+   818.2 [✦ Valkyr → @BY07a] My blade reaches further than you think!
+   818.8 death.attack.player(🕸 [Witch] Morrigan, BZ07a)
+   818.8 multiplayer.player.left(🕸 [Witch] Morrigan)
+   820.1 death.attack.player(🌌 [Boss] Valkyr, BY07a)
+   820.1 multiplayer.player.left(🌌 [Boss] Valkyr)
+   820.1 chat.type.advancement.goal(BY07b, chat.square_brackets(advancements.end.dragon_breath.title()))
+   820.1 [Valoria] Spoils from Valkyr the Voidwalker: 5x ender pearl, 1x dragon breath.
+   820.1 [bar] ⚔ Brawl: 1 of 2 foes down, 15 minutes left.
+   820.1 [🪓 Brute → @BY07b] Hold the line! Strike for our fallen!
+   821.8 [bar] ✦ Brute raises the weapon high. Step aside!
+   825.9 [✦ Brute → @BY07b] Hide behind that shield. Go on!
+   825.9 [bar] ✦ Brute will throw the axe. Dodge, don't block!
+   832.2 [bar] ✦ Brute raises the weapon high. Step aside!
+   838.7 [✦ Brute → @BY07b] Catch!
+   838.7 [bar] ✦ Brute will throw the axe. Dodge, don't block!
+   843.0 [🪓 Brute → @BY07b] Doc... the red stuff again...
+   843.1 [bar] ✦ Brute raises the weapon high. Step aside!
+   850.7 [✦ Brute → @BY07b] Now you will see what I can do!
+   850.7 [bar] ✦ Brute never misses this shot. Shield up!
+   853.8 death.attack.player(🪓 [Outlaw] Brute, BY07a)
+   853.8 multiplayer.player.left(🪓 [Outlaw] Brute)
+   853.8 [Valoria] Spoils from Brute: 5x cooked porkchop.
+   853.8 [🪓 Brute → @BY07a] Tell Doc... good plan... bad luck...
+   853.8 [Valoria] Your share of the brawl: 8x Emerald, 1x Golden Apple.
+   853.8 [Valoria] ✦ BY07a and 1 more won a brawl against 2 foes!

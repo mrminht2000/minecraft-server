@@ -1,0 +1,64 @@
+   853.9 chat.type.advancement.task(BX06a, chat.square_brackets(advancements.story.shiny_gear.title()))
+   853.9 chat.type.advancement.task(BX06b, chat.square_brackets(advancements.story.shiny_gear.title()))
+   854.2 ✦ Welcome to Valoria, BX06b.
+   854.2 Call @god anywhere for blessings, dawn, clear skies, or guidance.
+   854.2 Look at any NPC or tag @name to speak, trade, or take errands.
+   854.2 Hang a Bell at home to ward off outlaw spawns, or type !afk when away.
+   854.2 Unsure where to begin? Type !next. For all words of power, type !guide.
+   855.4 [Valoria] BX06a calls a brawl! Say 'join' within 45 seconds.
+As many foes come as you are. The caller says 'go' to begin early, or 'cancel'.
+   857.5 [Valoria] BX06b joins the brawl. 2 signed up so far.
+   859.6 multiplayer.player.joined(🌋 [Boss] Ignis)
+   860.7 multiplayer.player.joined(🏹 [Outlaw] Vexia)
+   861.6 [Valoria] The brawl begins: 2 of you against 2!
+Against you: Ignis and Vexia.
+Each of you wins 8x Emerald, 1x Golden Apple.
+   861.8 [🌋 Ignis the Cinder Lord → @BX06a] The magma parts at my step. Stand firm against Ignis's wrath, or begone from my fiery court!
+   861.8 [🌋 Ignis the Cinder Lord → @BX06b] Bow before the furnace wind, mortal — or draw thy blade and prove thyself forged of truer iron!
+   863.0 chat.type.advancement.task(BX06a, chat.square_brackets(advancements.adventure.shoot_arrow.title()))
+   864.8 [🏹 Vexia Duskbow → @BX06b] Well, well — a fresh target wandered into range. Let us see if you can outrun Vexia Duskbow's arrows.
+   866.5 [✦ Ignis → @BX06b] Now you will see what I can do!
+   866.5 [bar] ✦ Ignis raises the sea. Run to the side!
+   867.6 [✦ Vexia → @BX06b] Count them, if you can!
+   867.6 [bar] ✦ Vexia loads every bolt. Take cover!
+   867.7 [🏹 Vexia Duskbow → @BX06b] Every draw finds its home!
+   880.8 [🌋 Ignis the Cinder Lord → @BX06b] Too slow to parry, BX06b!
+   882.8 [bar] ✦ Ignis breathes ash: step away!
+   883.8 [✦ Vexia → @BX06a] Dance for me, darling!
+   886.8 [✦ Ignis → @BX06b] One cut. One river of fire.
+   886.8 [bar] ✦ Ignis gathers light. Step off the line!
+   890.0 [✦ Vexia → @BX06a] Hold still. Or don't. No matter.
+   890.0 death.attack.player(BY07a, 👁 [Boss] Malrec)
+   890.2 multiplayer.player.left(BY07a)
+   890.2 multiplayer.player.left(👁 [Boss] Malrec)
+   890.2 multiplayer.player.left(BY07b)
+   891.9 [bar] ✦ Ignis calls the fire!
+   892.9 [🌋 Ignis the Cinder Lord → @BX06b] The Throne of Embers awakens! Rise, Cinder Sentinels — reduce this intruder to ash!
+   895.7 [🏹 Vexia Duskbow → @BX06a] Flee far — the trail still carries your mark.
+   895.7 death.attack.player(BX06b, 🌋 [Boss] Ignis)
+   896.1 text.graves.created_at(-757, 62, 11, Overworld, ∞)
+   896.1 [🌋 Ignis the Cinder Lord → @BX06b] You hardly raised a shield, BX06b. Lift it between your blows, and you will last longer.
+   896.1 [🌋 Ignis the Cinder Lord, Bane of BX06b → @BX06b] Fall before me, BX06b! I claim 'Bane of BX06b' — return when thy blade is sharper!
+   896.1 [Valoria] Ignis the Cinder Lord grows stronger from your fall, yet still dreads arrows.
+   896.1 [Valoria] BX06b is down. Still standing: 1.
+   904.3 player.afk.enter(Watcher)
+   904.5 multiplayer.player.joined(BY08a)
+   906.2 multiplayer.player.joined(BY08b)
+   907.5 multiplayer.player.left(BZ05a)
+   907.6 multiplayer.player.left(BZ05b)
+   907.8 chat.type.advancement.task(BY08a, chat.square_brackets(advancements.story.shiny_gear.title()))
+   907.8 chat.type.advancement.task(BY08b, chat.square_brackets(advancements.story.shiny_gear.title()))
+   913.4 chat.type.advancement.task(BX06a, chat.square_brackets(advancements.story.deflect_arrow.title()))
+   913.5 multiplayer.player.joined(🌌 [Boss] Valkyr)
+   914.6 multiplayer.player.joined(🧪 [Outlaw] Sylas)
+   921.3 multiplayer.player.left(🌌 [Boss] Valkyr)
+   921.3 multiplayer.player.left(🧪 [Outlaw] Sylas)
+   921.5 multiplayer.player.joined(BZ06a)
+   923.3 multiplayer.player.joined(BZ06b)
+   924.8 chat.type.advancement.task(BZ06a, chat.square_brackets(advancements.story.shiny_gear.title()))
+   924.8 chat.type.advancement.task(BZ06b, chat.square_brackets(advancements.story.shiny_gear.title()))
+   928.7 death.attack.mace_smash(BX06a, 🌋 [Boss] Ignis)
+   928.7 [Valoria] BX06a is down. Still standing: 0.
+   928.7 [Valoria] The brawl is lost. The challengers walk off, laughing.
+   928.7 multiplayer.player.left(🏹 [Outlaw] Vexia)
+   928.7 multiplayer.player.left(🌋 [Boss] Ignis)

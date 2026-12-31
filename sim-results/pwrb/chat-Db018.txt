@@ -1,0 +1,192 @@
+    88.7 multiplayer.player.joined(Db019)
+    89.1 chat.type.advancement.task(Db018, chat.square_brackets(advancements.story.shiny_gear.title()))
+    89.4 ✦ Welcome to Valoria, Db018.
+    89.4 Call @god anywhere for blessings, dawn, clear skies, or guidance.
+    89.4 Look at any NPC or tag @name to speak, trade, or take errands.
+    89.5 Hang a Bell at home to ward off outlaw spawns, or type !afk when away.
+    89.6 Unsure where to begin? Type !next. For all words of power, type !guide.
+    89.8 multiplayer.player.joined(🧪 [Outlaw] Sylas)
+    89.8 multiplayer.player.left(Db004)
+    90.3 chat.type.advancement.task(Db019, chat.square_brackets(advancements.story.shiny_gear.title()))
+    91.1 multiplayer.player.joined(Bjorn)
+    91.6 multiplayer.player.left(Db007)
+    91.8 multiplayer.player.joined(Db020)
+    92.6 multiplayer.player.joined(Db021)
+    92.8 death.attack.player(Db010, 🌿 [Outlaw] Kiana)
+    93.1 death.attack.player(Db016, 🌋 [Boss] Ignis)
+    93.4 chat.type.advancement.task(Db020, chat.square_brackets(advancements.story.shiny_gear.title()))
+    94.1 multiplayer.player.joined(Db022)
+    94.3 multiplayer.player.left(Db009)
+    94.4 chat.type.advancement.task(Db021, chat.square_brackets(advancements.story.obtain_armor.title()))
+    95.4 multiplayer.player.joined(⚔ [Outlaw] Riven)
+    95.8 chat.type.advancement.task(Db022, chat.square_brackets(advancements.story.shiny_gear.title()))
+    95.9 multiplayer.player.left(Db002)
+    95.9 multiplayer.player.left(🌊 [Outlaw] Thalassa)
+    96.9 [🧪 Sylas the Bog Alchemist → @Db018] Oh, marvelous! A lively specimen for tonight's green brew — care to stay? My brew came out strong today. Very strong.
+    97.0 multiplayer.player.left(Db015)
+    97.0 multiplayer.player.left(🔥 [Outlaw] Malakor)
+    97.2 multiplayer.player.joined(Vexia)
+    97.9 multiplayer.player.left(Db011)
+    97.9 multiplayer.player.left(♛ [Boss] Kaelen)
+    98.3 [Valoria] ⚔ Sylas the Bog Alchemist drew steel against Db018.
+    98.7 [bar] ✦ Sylas uncorks a bubbling vial!
+    99.4 multiplayer.player.left(🗡 [Rogue] Garrett)
+    99.4 multiplayer.player.left(Db012)
+   100.3 [🧪 Sylas the Bog Alchemist → @Db018] No breather for you, Db018!
+   101.2 multiplayer.player.joined(Db023)
+   102.2 multiplayer.player.left(🌌 [Boss] Valkyr)
+   102.4 multiplayer.player.left(Db013)
+   102.4 multiplayer.player.joined(Db024)
+   102.5 chat.type.advancement.task(Db024, chat.square_brackets(advancements.story.enter_the_nether.title()))
+   102.8 chat.type.advancement.task(Db023, chat.square_brackets(advancements.story.obtain_armor.title()))
+   103.3 multiplayer.player.joined(Db025)
+   103.7 chat.type.advancement.task(Db024, chat.square_brackets(advancements.nether.find_bastion.title()))
+   103.9 multiplayer.player.left(👁 [Boss] Malrec)
+   104.0 multiplayer.player.left(Db014)
+   104.1 chat.type.advancement.challenge(Db024, chat.square_brackets(advancements.nether.netherite_armor.title()))
+   104.2 multiplayer.player.joined(🌊 [Outlaw] Thalassa)
+   104.7 multiplayer.player.joined(🔥 [Outlaw] Malakor)
+   104.7 multiplayer.player.joined(Db026)
+   104.9 chat.type.advancement.task(Db025, chat.square_brackets(advancements.story.shiny_gear.title()))
+   105.5 multiplayer.player.joined(♛ [Boss] Kaelen)
+   105.7 multiplayer.player.left(🏜 [Outlaw] Zahir)
+   105.8 multiplayer.player.left(Db005)
+   106.4 chat.type.advancement.challenge(Db026, chat.square_brackets(advancements.nether.netherite_armor.title()))
+   106.6 [bar] ✦ Sylas uncorks a bubbling vial!
+   107.6 multiplayer.player.joined(🗡 [Rogue] Garrett)
+   107.6 multiplayer.player.joined(Db027)
+   107.7 multiplayer.player.left(Db017)
+   107.8 multiplayer.player.left(🔱 [Outlaw] Corvus)
+   107.8 chat.type.advancement.task(Db027, chat.square_brackets(advancements.story.enter_the_end.title()))
+   109.1 multiplayer.player.joined(Db028)
+   109.2 chat.type.advancement.task(Db028, chat.square_brackets(advancements.story.enter_the_end.title()))
+   109.4 chat.type.advancement.challenge(Db027, chat.square_brackets(advancements.nether.netherite_armor.title()))
+   110.0 multiplayer.player.joined(🌌 [Boss] Valkyr)
+   110.7 chat.type.advancement.challenge(Db028, chat.square_brackets(advancements.nether.netherite_armor.title()))
+   110.9 multiplayer.player.joined(Db029)
+   111.4 multiplayer.player.left(🌌 [Boss] Valkyr)
+   111.7 multiplayer.player.joined(🌌 [Boss] Valkyr)
+   112.5 chat.type.advancement.task(Db029, chat.square_brackets(advancements.story.shiny_gear.title()))
+   113.2 multiplayer.player.joined(Db030)
+   113.6 [bar] ✦ Sylas uncorks a bubbling vial!
+   113.7 multiplayer.player.joined(🏜 [Outlaw] Zahir)
+   113.9 death.attack.player(Db019, ❄ [Outlaw] Bjorn)
+   114.8 chat.type.advancement.task(Db030, chat.square_brackets(advancements.story.obtain_armor.title()))
+   115.5 multiplayer.player.joined(Pip)
+   117.8 [bar] ✦ Sylas uncorks a bubbling vial!
+   118.6 multiplayer.player.left(🌿 [Outlaw] Kiana)
+   118.6 multiplayer.player.left(Db010)
+   118.9 multiplayer.player.left(Db016)
+   118.9 multiplayer.player.left(🌋 [Boss] Ignis)
+   120.0 death.attack.player(Db021, ⚔ [Outlaw] Riven)
+   121.0 [✦ Sylas → @Db018] Smell that? Fresh from the bog.
+   121.0 [bar] ✦ Sylas spills a plague. Leave the green ground!
+   124.1 multiplayer.player.joined(Db031)
+   124.2 death.attack.player(🌊 [Outlaw] Thalassa, Db023)
+   124.3 multiplayer.player.left(🌊 [Outlaw] Thalassa)
+   124.3 multiplayer.player.joined(Db032)
+   124.4 chat.type.advancement.task(Db032, chat.square_brackets(advancements.story.enter_the_nether.title()))
+   125.3 [bar] ✦ Sylas uncorks a bubbling vial!
+   125.7 chat.type.advancement.task(Db031, chat.square_brackets(advancements.story.shiny_gear.title()))
+   126.0 chat.type.advancement.challenge(Db032, chat.square_brackets(advancements.nether.netherite_armor.title()))
+   126.3 multiplayer.player.joined(🌿 [Outlaw] Kiana)
+   126.5 [🧪 Sylas the Bog Alchemist → @Db018] Sip away — my satchel still brims.
+   126.5 multiplayer.player.joined(🌋 [Boss] Ignis)
+   126.9 chat.type.advancement.task(Db022, chat.square_brackets(advancements.story.deflect_arrow.title()))
+   127.7 multiplayer.player.joined(Db033)
+   128.9 multiplayer.player.left(Db023)
+   129.4 chat.type.advancement.task(Db033, chat.square_brackets(advancements.story.shiny_gear.title()))
+   129.9 multiplayer.player.joined(🌊 [Outlaw] Thalassa)
+   133.7 [✦ Sylas → @Db018] They bite. I take notes.
+   133.7 [bar] ✦ Sylas calls the beasts. Strike now!
+   138.3 [bar] ✦ Sylas uncorks a bubbling vial!
+   139.5 multiplayer.player.left(❄ [Outlaw] Bjorn)
+   139.5 multiplayer.player.left(Db019)
+   142.3 [✦ Sylas → @Db018] They bite. I take notes.
+   142.3 [bar] ✦ Sylas calls the beasts. Strike now!
+   144.8 multiplayer.player.joined(Db034)
+   145.7 multiplayer.player.left(⚔ [Outlaw] Riven)
+   145.8 multiplayer.player.left(Db021)
+   146.4 chat.type.advancement.task(Db034, chat.square_brackets(advancements.story.obtain_armor.title()))
+   146.9 multiplayer.player.joined(❄ [Outlaw] Bjorn)
+   147.6 death.attack.player(Db025, ♛ [Boss] Kaelen)
+   149.4 [✦ Sylas → @Db018] They bite. I take notes.
+   149.4 [bar] ✦ Sylas calls the beasts. Strike now!
+   151.0 multiplayer.player.joined(Db035)
+   151.0 death.attack.player(🗡 [Rogue] Garrett, Db026)
+   151.1 multiplayer.player.left(🗡 [Rogue] Garrett)
+   152.7 chat.type.advancement.task(Db035, chat.square_brackets(advancements.story.obtain_armor.title()))
+   153.2 [bar] ✦ Sylas uncorks a bubbling vial!
+   153.4 multiplayer.player.joined(⚔ [Outlaw] Riven)
+   154.0 multiplayer.player.joined(Db036)
+   154.1 multiplayer.player.left(Db020)
+   154.8 multiplayer.player.joined(Db037)
+   155.0 multiplayer.player.left(Db026)
+   155.3 [🧪 Sylas the Bog Alchemist → @Db018] One last vial before the dark takes me.
+   155.6 chat.type.advancement.challenge(Db036, chat.square_brackets(advancements.nether.netherite_armor.title()))
+   156.3 multiplayer.player.joined(Morrigan)
+   156.5 chat.type.advancement.task(Db037, chat.square_brackets(advancements.story.shiny_gear.title()))
+   156.9 multiplayer.player.joined(🗡 [Rogue] Garrett)
+   157.0 [✦ Sylas → @Db018] They bite. I take notes.
+   157.0 [bar] ✦ Sylas calls the beasts. Strike now!
+   157.1 death.attack.spear(Db029, 🏜 [Outlaw] Zahir)
+   158.5 death.attack.player(Db018, 🧪 [Outlaw] Sylas)
+   158.8 text.graves.created_at(1798, 62, 0, Overworld, ∞)
+   158.8 [🧪 Sylas the Bog Alchemist → @Db018] You hardly raised a shield, Db018. Lift it between your blows, and you will last longer.
+   158.8 [🧪 Sylas the Bog Alchemist, Bane of Db018 → @Db018] Fall before me, Db018! I claim 'Bane of Db018' — return when thy blade is sharper!
+   158.8 [Valoria] Sylas the Bog Alchemist grows stronger from your fall, yet still dreads falling blows.
+   158.8 [Valoria] Sylas the Bog Alchemist holds the field for two minutes.
+Come back, alone or with friends: strike first, and the fight is on again.
+   160.8 [🗡 Pip the Runaway Squire → @Db025] Aha, a real opponent! I warn thee, I always shout before I strike. Wait, should I have told thee that? I practised on a fence post all morning. I won!
+   160.8 [🗡 Pip the Runaway Squire → @Db029] En garde! My master says I leap too far and breathe too hard. Prove him wrong with me! I practised on a fence post all morning. I won!
+   160.9 [🗡 Pip the Runaway Squire → @Db018] Halt! I am Sir... well, just Pip. But I shall be a knight, and thou shalt be my first foe! Watch my sword! I practised on a fence post all morning. I won!
+   163.9 [Valoria] ⚔ Pip the Runaway Squire drew steel against Db030.
+   169.2 death.attack.player(❄ [Outlaw] Bjorn, Db034)
+   169.3 multiplayer.player.left(❄ [Outlaw] Bjorn)
+   171.0 multiplayer.player.joined(Db038)
+   171.1 chat.type.advancement.task(Db038, chat.square_brackets(advancements.story.enter_the_end.title()))
+   171.7 death.attack.arrow(Db022, 🏹 [Outlaw] Vexia)
+   172.4 multiplayer.player.left(Db034)
+   172.4 multiplayer.player.left(Db028)
+   172.5 multiplayer.player.joined(Db039)
+   172.6 chat.type.advancement.task(Db038, chat.square_brackets(advancements.story.shiny_gear.title()))
+   172.9 multiplayer.player.joined(👁 [Boss] Malrec)
+   173.3 multiplayer.player.left(Db025)
+   173.4 multiplayer.player.left(♛ [Boss] Kaelen)
+   173.4 [🗡 Pip the Runaway Squire → @Db022] Aha, a real opponent! I warn thee, I always shout before I strike. Wait, should I have told thee that? I practised on a fence post all morning. I won!
+   174.0 death.attack.player(🔥 [Outlaw] Malakor, Db024)
+   174.1 multiplayer.player.left(🔥 [Outlaw] Malakor)
+   174.1 chat.type.advancement.task(Db039, chat.square_brackets(advancements.story.shiny_gear.title()))
+   174.4 multiplayer.player.joined(❄ [Outlaw] Bjorn)
+   175.1 multiplayer.player.left(Db030)
+   175.3 multiplayer.player.joined(Db040)
+   176.2 death.attack.player(Db027, 🌌 [Boss] Valkyr)
+   176.6 [🗡 Pip the Runaway Squire → @Db040] En garde! My master says I leap too far and breathe too hard. Prove him wrong with me! I practised on a fence post all morning. I won!
+   176.8 chat.type.advancement.challenge(Db040, chat.square_brackets(advancements.nether.netherite_armor.title()))
+   177.1 multiplayer.player.joined(🔱 [Outlaw] Corvus)
+   177.4 multiplayer.player.joined(Db041)
+   177.4 chat.type.advancement.task(Db041, chat.square_brackets(advancements.story.enter_the_nether.title()))
+   177.6 multiplayer.player.left(Db024)
+   178.3 chat.type.advancement.task(Db041, chat.square_brackets(advancements.nether.find_bastion.title()))
+   178.6 death.attack.player(Db035, ⚔ [Outlaw] Riven)
+   178.7 multiplayer.player.joined(Db042)
+   179.0 chat.type.advancement.challenge(Db041, chat.square_brackets(advancements.nether.netherite_armor.title()))
+   179.3 multiplayer.player.left(🌋 [Boss] Ignis)
+   179.5 multiplayer.player.joined(🔥 [Outlaw] Malakor)
+   179.7 [🗡 Pip the Runaway Squire → @Db027] Halt! I am Sir... well, just Pip. But I shall be a knight, and thou shalt be my first foe! Watch my sword! I practised on a fence post all morning. I won!
+   179.7 [🗡 Pip the Runaway Squire → @Db035] En garde! My master says I leap too far and breathe too hard. Prove him wrong with me! I practised on a fence post all morning. I won!
+   180.2 chat.type.advancement.challenge(Db042, chat.square_brackets(advancements.nether.netherite_armor.title()))
+   180.7 multiplayer.player.joined(♛ [Boss] Kaelen)
+   181.3 multiplayer.player.joined(Db043)
+   181.4 chat.type.advancement.task(Db043, chat.square_brackets(advancements.story.enter_the_nether.title()))
+   181.4 multiplayer.player.left(Db032)
+   182.3 [Valoria] ⚔ Corvus the Stormreaver drew steel against Db040.
+   182.7 [🔱 Corvus the Stormreaver → @Db018] Salt in the air and steel in hand — give the Stormreaver room! Salt in every joint... curse this damp.
+   182.7 [🔱 Corvus the Stormreaver → @Db022] Hear thunder on the wind? Corvus strikes before the squall hits! Salt in every joint... curse this damp.
+   182.7 [🔱 Corvus the Stormreaver → @Db040] The tide claims this road, landlubber — turn back or taste my storm-forged Trident! Salt in every joint... curse this damp.
+   182.7 [🔱 Corvus the Stormreaver → @Db027] Salt in the air and steel in hand — give the Stormreaver room! Salt in every joint... curse this damp.
+   182.7 [🔱 Corvus the Stormreaver → @Db035] The tide claims this road, landlubber — turn back or taste my storm-forged Trident! Salt in every joint... curse this damp.
+   182.8 multiplayer.player.left(🏜 [Outlaw] Zahir)
+   182.8 multiplayer.player.left(Db029)
+   182.9 chat.type.advancement.task(Db043, chat.square_brackets(advancements.story.shiny_gear.title()))
+   183.2 multiplayer.player.joined(🌋 [Boss] Ignis)

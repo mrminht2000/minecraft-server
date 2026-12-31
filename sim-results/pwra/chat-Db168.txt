@@ -1,0 +1,74 @@
+   826.9 chat.type.advancement.task(Db168, chat.square_brackets(advancements.story.enter_the_nether.title()))
+   827.3 multiplayer.player.left(Db155)
+   828.0 multiplayer.player.joined(Db169)
+   828.0 chat.type.advancement.task(Db169, chat.square_brackets(advancements.story.enter_the_end.title()))
+   828.1 multiplayer.player.left(Db157)
+   828.4 chat.type.advancement.task(Db168, chat.square_brackets(advancements.story.shiny_gear.title()))
+   828.7 multiplayer.player.joined(🔥 [Outlaw] Malakor)
+   828.7 death.attack.player(🗡 [Rogue] Garrett, Db156)
+   828.8 multiplayer.player.left(🗡 [Rogue] Garrett)
+   828.8 ✦ Welcome to Valoria, Db168.
+   828.8 Call @god anywhere for blessings, dawn, clear skies, or guidance.
+   828.8 Look at any NPC or tag @name to speak, trade, or take errands.
+   828.8 Hang a Bell at home to ward off outlaw spawns, or type !afk when away.
+   828.8 Unsure where to begin? Type !next. For all words of power, type !guide.
+   829.5 chat.type.advancement.challenge(Db169, chat.square_brackets(advancements.nether.netherite_armor.title()))
+   829.8 multiplayer.player.left(Db163)
+   829.8 multiplayer.player.joined(🌌 [Boss] Valkyr)
+   829.8 death.attack.player(Db166, ❄ [Outlaw] Bjorn)
+   830.0 multiplayer.player.joined(Db170)
+   831.6 chat.type.advancement.task(Db170, chat.square_brackets(advancements.story.shiny_gear.title()))
+   831.8 multiplayer.player.joined(🌊 [Outlaw] Thalassa)
+   831.9 multiplayer.player.left(Db156)
+   832.2 multiplayer.player.joined(Db171)
+   832.2 [🔥 Malakor the Ashblade → @Db168] Flesh of the Overworld! You walk upon Malakor's scorched wastes — offer 4 gold ingots in tribute, or burn upon my axe! Bah... the fires burn low in me today.
+   832.8 death.attack.spear(Db151, 🏜 [Outlaw] Zahir)
+   833.7 chat.type.advancement.task(Db171, chat.square_brackets(advancements.story.shiny_gear.title()))
+   834.0 multiplayer.player.joined(🗡 [Rogue] Garrett)
+   835.4 multiplayer.player.left(🏹 [Outlaw] Vexia)
+   835.5 multiplayer.player.left(Db147)
+   836.1 [Valoria] ⚔ Malakor the Ashblade drew steel against Db168.
+   838.3 [bar] ✦ Malakor heats his blade: step away!
+   839.4 [🔥 Malakor the Ashblade → @Db168] Pressing forward! Guard up, Db168!
+   840.7 multiplayer.player.joined(Db172)
+   842.2 chat.type.advancement.challenge(Db172, chat.square_brackets(advancements.nether.netherite_armor.title()))
+   842.2 [✦ Malakor → @Db168] Catch!
+   842.2 [bar] ✦ Malakor will throw the axe. Dodge, don't block!
+   842.4 multiplayer.player.joined(🏹 [Outlaw] Vexia)
+   850.5 [🔥 Malakor the Ashblade → @Db168] Blood and brimstone! Malakor's ashblade thirsts!
+   855.5 multiplayer.player.left(Db166)
+   855.5 multiplayer.player.left(❄ [Outlaw] Bjorn)
+   858.4 multiplayer.player.left(🏜 [Outlaw] Zahir)
+   858.5 multiplayer.player.left(Db151)
+   860.8 multiplayer.player.joined(Db173)
+   861.0 [✦ Malakor → @Db168] Drink fire!
+   861.0 [bar] ✦ Malakor pulls lava from above. Leave the flames!
+   862.3 chat.type.advancement.challenge(Db173, chat.square_brackets(advancements.nether.netherite_armor.title()))
+   862.7 multiplayer.player.joined(❄ [Outlaw] Bjorn)
+   863.7 multiplayer.player.joined(Db174)
+   864.6 [🔥 Malakor the Ashblade → @Db168] My plate bends, my oath stands!
+   865.3 chat.type.advancement.task(Db174, chat.square_brackets(advancements.story.obtain_armor.title()))
+   865.6 multiplayer.player.joined(🏜 [Outlaw] Zahir)
+   865.8 [bar] ✦ Malakor heats his blade: step away!
+   867.2 death.attack.player(🧪 [Outlaw] Sylas, Db161)
+   867.2 multiplayer.player.left(🧪 [Outlaw] Sylas)
+   869.4 death.attack.player(Db168, 🔥 [Outlaw] Malakor)
+   869.7 text.graves.created_at(242, 90, -10, The Nether, ∞)
+   869.7 [🔥 Malakor the Ashblade → @Db168] You hardly raised a shield, Db168. Lift it between your blows, and you will last longer.
+   869.7 [🔥 Malakor the Ashblade, Bane of Db168 → @Db168] Fall before me, Db168! I claim 'Bane of Db168' — return when thy blade is sharper!
+   869.7 [Valoria] Malakor the Ashblade grows stronger from your fall, yet still dreads falling blows.
+   869.7 [Valoria] Malakor the Ashblade holds the field for two minutes.
+Come back, alone or with friends: strike first, and the fight is on again.
+   870.4 multiplayer.player.left(Db161)
+   872.4 death.attack.player(Db159, 👁 [Boss] Malrec)
+   873.6 death.attack.player(🗡 [Rogue] Garrett, Db171)
+   873.6 multiplayer.player.left(🗡 [Rogue] Garrett)
+   875.5 death.attack.player(Db170, 🌊 [Outlaw] Thalassa)
+   876.8 multiplayer.player.left(Db171)
+   879.4 death.attack.player(Db160, ⚔ [Outlaw] Riven)
+   881.3 death.attack.player(🕸 [Witch] Morrigan, Db162)
+   881.3 multiplayer.player.left(🕸 [Witch] Morrigan)
+   884.6 multiplayer.player.left(Db162)
+   885.6 death.attack.player(🔱 [Outlaw] Corvus, Db165)
+   885.6 multiplayer.player.left(🔱 [Outlaw] Corvus)
+   888.8 multiplayer.player.left(Db165)

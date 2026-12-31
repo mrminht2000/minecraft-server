@@ -1,0 +1,50 @@
+   123.7 multiplayer.player.left(Db013)
+   125.2 chat.type.advancement.challenge(Db020, chat.square_brackets(advancements.nether.netherite_armor.title()))
+   125.5 multiplayer.player.joined(Talon)
+   125.6 ✦ Welcome to Valoria, Db020.
+   125.6 Call @god anywhere for blessings, dawn, clear skies, or guidance.
+   125.6 Look at any NPC or tag @name to speak, trade, or take errands.
+   125.6 Hang a Bell at home to ward off outlaw spawns, or type !afk when away.
+   125.6 Unsure where to begin? Type !next. For all words of power, type !guide.
+   126.7 multiplayer.player.left(🛡 [Raider] Vanguard)
+   128.3 multiplayer.player.left(❄ [Outlaw] Bjorn)
+   130.4 multiplayer.player.joined(Db021)
+   130.5 multiplayer.player.left(Db012)
+   131.2 [🔨 Talon of the High Crags → @Db020] You climbed far to be flattened. I crouch, I leap, you break. Go down while you can walk. The wind is with me. Look up, little one.
+   131.9 chat.type.advancement.challenge(Db021, chat.square_brackets(advancements.nether.netherite_armor.title()))
+   132.0 multiplayer.player.joined(Db022)
+   132.0 multiplayer.player.left(Db001)
+   132.4 multiplayer.player.joined(Riven)
+   132.7 [bar] ✦ Talon crouches for a Mace leap. Shield up!
+   133.5 chat.type.advancement.challenge(Db022, chat.square_brackets(advancements.nether.netherite_armor.title()))
+   133.8 multiplayer.player.joined(Pip)
+   136.1 [bar] ✦ Talon crouches for a Mace leap. Shield up!
+   140.2 [✦ Talon → @Db020] Catch!
+   140.2 [bar] ✦ Talon will throw the axe. Dodge, don't block!
+   144.7 multiplayer.player.left(🌋 [Boss] Ignis)
+   147.0 [bar] ✦ Talon crouches for a Mace leap. Shield up!
+   148.0 multiplayer.player.left(🌌 [Boss] Valkyr)
+   148.2 multiplayer.player.left(Db014)
+   149.3 [Valoria] ⚔ Talon of the High Crags drew steel against Db020.
+   153.7 multiplayer.player.left(🔱 [Outlaw] Corvus)
+   153.8 multiplayer.player.joined(🔥 [Outlaw] Malakor)
+   155.7 [🔨 Talon of the High Crags → @Db020] A duel is fought face to face, not backwards.
+   157.4 multiplayer.player.joined(Db023)
+   157.4 multiplayer.player.left(Db018)
+   159.0 chat.type.advancement.challenge(Db023, chat.square_brackets(advancements.nether.netherite_armor.title()))
+   159.2 multiplayer.player.joined(♛ [Boss] Kaelen)
+   160.8 multiplayer.player.joined(Db024)
+   162.3 chat.type.advancement.challenge(Db024, chat.square_brackets(advancements.nether.netherite_armor.title()))
+   162.5 multiplayer.player.joined(🕸 [Witch] Morrigan)
+   162.5 multiplayer.player.left(Db007)
+   163.3 multiplayer.player.joined(Db025)
+   163.3 chat.type.advancement.task(Db025, chat.square_brackets(advancements.story.enter_the_end.title()))
+   164.8 chat.type.advancement.challenge(Db025, chat.square_brackets(advancements.nether.netherite_armor.title()))
+   164.8 multiplayer.player.left(Db008)
+   165.0 multiplayer.player.joined(🌌 [Boss] Valkyr)
+   169.7 multiplayer.player.joined(👁 [Boss] Malrec)
+   173.1 [✦ Talon → @Db020] I leap. You break.
+   173.1 [bar] ✦ Talon leaps for the sky. Shield up or run!
+   179.3 [🔨 Talon of the High Crags → @Db020] Feel the weight of true steel!
+   179.4 multiplayer.player.left(🔨 [Raider] Talon)
+   182.7 multiplayer.player.joined(Rowan)

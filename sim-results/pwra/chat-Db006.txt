@@ -1,0 +1,98 @@
+    31.4 multiplayer.player.joined(Corvus)
+    31.6 multiplayer.player.joined(Riven)
+    31.7 chat.type.advancement.challenge(Db004, chat.square_brackets(advancements.nether.netherite_armor.title()))
+    32.8 chat.type.advancement.task(Db005, chat.square_brackets(advancements.story.shiny_gear.title()))
+    32.8 multiplayer.player.joined(Db007)
+    33.5 chat.type.advancement.task(Db006, chat.square_brackets(advancements.story.shiny_gear.title()))
+    33.5 multiplayer.player.joined(Db008)
+    34.5 multiplayer.player.joined(Db009)
+    34.6 chat.type.advancement.task(Db007, chat.square_brackets(advancements.story.shiny_gear.title()))
+    34.7 ✦ Welcome to Valoria, Db006.
+    34.8 multiplayer.player.joined(Db010)
+    35.1 Call @god anywhere for blessings, dawn, clear skies, or guidance.
+    35.7 chat.type.advancement.task(Db008, chat.square_brackets(advancements.story.shiny_gear.title()))
+    35.8 Look at any NPC or tag @name to speak, trade, or take errands.
+    35.8 Hang a Bell at home to ward off outlaw spawns, or type !afk when away.
+    39.3 multiplayer.player.joined(Db011)
+    39.8 Unsure where to begin? Type !next. For all words of power, type !guide.
+    39.8 chat.type.advancement.task(Db010, chat.square_brackets(advancements.story.shiny_gear.title()))
+    39.8 chat.type.advancement.task(Db009, chat.square_brackets(advancements.story.shiny_gear.title()))
+    46.0 chat.type.advancement.task(Db011, chat.square_brackets(advancements.story.shiny_gear.title()))
+    47.3 multiplayer.player.joined(Db012)
+    47.8 chat.type.advancement.task(Db012, chat.square_brackets(advancements.story.enter_the_end.title()))
+    48.4 multiplayer.player.joined(Kaelen)
+    48.4 multiplayer.player.joined(Db013)
+    48.7 multiplayer.player.joined(Zahir)
+    48.8 chat.type.advancement.task(Db013, chat.square_brackets(advancements.story.enter_the_end.title()))
+    49.4 multiplayer.player.joined(Sylas)
+    50.2 chat.type.advancement.challenge(Db012, chat.square_brackets(advancements.nether.netherite_armor.title()))
+    50.8 chat.type.advancement.task(Db013, chat.square_brackets(advancements.story.shiny_gear.title()))
+    50.8 multiplayer.player.joined(Db014)
+    50.9 chat.type.advancement.task(Db014, chat.square_brackets(advancements.story.enter_the_nether.title()))
+    51.2 multiplayer.player.joined(Db015)
+    51.2 chat.type.advancement.task(Db015, chat.square_brackets(advancements.story.enter_the_nether.title()))
+    51.6 multiplayer.player.joined(Kiana)
+    52.4 chat.type.advancement.task(Db014, chat.square_brackets(advancements.story.obtain_armor.title()))
+    52.8 chat.type.advancement.task(Db015, chat.square_brackets(advancements.story.shiny_gear.title()))
+    53.3 multiplayer.player.joined(Bjorn)
+    53.8 chat.type.advancement.task(Db015, chat.square_brackets(advancements.nether.find_bastion.title()))
+    55.2 multiplayer.player.joined(Thalassa)
+    55.6 multiplayer.player.joined(Morrigan)
+    55.7 multiplayer.player.joined(Vexia)
+    57.1 multiplayer.player.joined(Valkyr)
+    57.5 multiplayer.player.joined(Malrec)
+    57.6 [Valoria] ⚔ Sylas the Bog Alchemist drew steel against Db006.
+    58.2 multiplayer.player.joined(Malakor)
+    58.6 multiplayer.player.joined(Ignis)
+    61.8 [🧪 Sylas the Bog Alchemist → @Db006] Hehehe... fresh test subject wading into my mire! Wade back out or sample my finest venom!
+    63.0 [bar] ✦ Sylas uncorks a bubbling vial!
+    64.1 death.attack.player(🗡 [Rogue] Garrett, Db001)
+    64.2 multiplayer.player.left(🗡 [Rogue] Garrett)
+    67.6 multiplayer.player.left(Db001)
+    68.1 multiplayer.player.joined(Db016)
+    68.2 [🧪 Sylas the Bog Alchemist → @Db006] That cracked my focus! Good blow.
+    69.7 chat.type.advancement.task(Db016, chat.square_brackets(advancements.story.shiny_gear.title()))
+    70.1 multiplayer.player.joined(🗡 [Rogue] Garrett)
+    70.3 [bar] ✦ Sylas uncorks a bubbling vial!
+    78.4 [✦ Sylas → @Db006] Meet my little helpers!
+    78.4 [bar] ✦ Sylas calls the beasts. Strike now!
+    83.1 death.attack.player(Db008, ❄ [Outlaw] Bjorn)
+    85.8 multiplayer.player.left(Db008)
+    87.8 multiplayer.player.left(❄ [Outlaw] Bjorn)
+    89.9 [✦ Sylas → @Db006] A little something I brewed!
+    89.9 [bar] ✦ Sylas juggles foul flasks. Get out of there!
+    91.8 death.attack.player(Db012, 🌌 [Boss] Valkyr)
+    93.3 multiplayer.player.joined(Db017)
+    93.5 death.attack.player(Db013, 👁 [Boss] Malrec)
+    95.2 chat.type.advancement.challenge(Db017, chat.square_brackets(advancements.nether.netherite_armor.title()))
+    96.1 multiplayer.player.joined(❄ [Outlaw] Bjorn)
+    96.6 death.attack.player(Db006, 🧪 [Outlaw] Sylas)
+    97.0 text.graves.created_at(1306, 62, 6, Overworld, ∞)
+    97.0 [🧪 Sylas the Bog Alchemist → @Db006] You hardly raised a shield, Db006. Lift it between your blows, and you will last longer.
+    97.0 [🧪 Sylas the Bog Alchemist, Bane of Db006 → @Db006] Fall before me, Db006! I claim 'Bane of Db006' — return when thy blade is sharper!
+    97.0 [Valoria] Sylas the Bog Alchemist grows stronger from your fall, yet still dreads falling blows.
+    97.0 [Valoria] Sylas the Bog Alchemist holds the field for two minutes.
+Come back, alone or with friends: strike first, and the fight is on again.
+    97.2 [🗡 Garrett the Cutpurse → @Db016] Smoke bomb! Try hitting what you can't see!
+    97.2 [🗡 Garrett the Cutpurse → @Db013] Hold it right there, traveler! These woods belong to Garrett — hand over 3 iron ingots for safe passage, or taste cold stone! Slept well, ate better. My knife fair hums today!
+    97.2 [🗡 Garrett the Cutpurse → @Db006] Well look who wandered off the king's road — 3 iron ingots keeps my blade sheathed! Slept well, ate better. My knife fair hums today!
+    99.1 death.attack.player(Db004, ♛ [Boss] Kaelen)
+    99.4 death.attack.player(Db003, ⚔ [Outlaw] Riven)
+   100.5 [🗡 Garrett the Cutpurse → @Db004] Hold it right there, traveler! These woods belong to Garrett — hand over 3 iron ingots for safe passage, or taste cold stone! Slept well, ate better. My knife fair hums today!
+   100.6 [🗡 Garrett the Cutpurse → @Db003] Well look who wandered off the king's road — 3 iron ingots keeps my blade sheathed! Slept well, ate better. My knife fair hums today!
+   102.1 death.attack.onFire.player(Db014, 🔥 [Outlaw] Malakor)
+   104.3 [🗡 Garrett the Cutpurse → @Db014] Easy now, friend! Pay Garrett 3 iron ingots to cross clean, or we both spill good daylight! Slept well, ate better. My knife fair hums today!
+   105.8 death.attack.player(Db016, 🗡 [Rogue] Garrett)
+   105.9 [🗡 Garrett the Cutpurse, Bane of Db016 → @Db016] Fall before me, Db016! I claim 'Bane of Db016' — return when thy blade is sharper!
+   106.6 death.attack.player(Db015, 🌋 [Boss] Ignis)
+   107.6 [🗡 Garrett the Cutpurse → @Db015] Well look who wandered off the king's road — 3 iron ingots keeps my blade sheathed! Slept well, ate better. My knife fair hums today!
+   108.6 chat.type.advancement.task(Db011, chat.square_brackets(advancements.story.deflect_arrow.title()))
+   114.9 death.attack.player(Db009, 🕸 [Witch] Morrigan)
+   117.0 death.attack.player(Db010, 🌊 [Outlaw] Thalassa)
+   117.5 multiplayer.player.left(Db012)
+   117.5 multiplayer.player.left(🌌 [Boss] Valkyr)
+   117.8 death.attack.player(Db011, 🏹 [Outlaw] Vexia)
+   119.2 multiplayer.player.left(Db013)
+   119.2 multiplayer.player.left(👁 [Boss] Malrec)
+   120.4 [🗡 Garrett the Cutpurse → @Db010] Easy now, friend! Pay Garrett 3 iron ingots to cross clean, or we both spill good daylight! Slept well, ate better. My knife fair hums today!
+   121.1 death.attack.arrow(Db007, 🌿 [Outlaw] Kiana)

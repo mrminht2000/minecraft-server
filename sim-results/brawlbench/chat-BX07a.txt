@@ -1,0 +1,67 @@
+   944.8 multiplayer.player.joined(BX07b)
+   945.0 ✦ Welcome to Valoria, BX07a.
+   945.0 Call @god anywhere for blessings, dawn, clear skies, or guidance.
+   945.0 Look at any NPC or tag @name to speak, trade, or take errands.
+   945.0 Hang a Bell at home to ward off outlaw spawns, or type !afk when away.
+   945.0 Unsure where to begin? Type !next. For all words of power, type !guide.
+   946.3 chat.type.advancement.challenge(BX07a, chat.square_brackets(advancements.nether.netherite_armor.title()))
+   946.3 chat.type.advancement.challenge(BX07b, chat.square_brackets(advancements.nether.netherite_armor.title()))
+   947.9 [Valoria] BX07a calls a brawl! Say 'join' within 45 seconds.
+As many foes come as you are. The caller says 'go' to begin early, or 'cancel'.
+   950.0 [Valoria] BX07b joins the brawl. 2 signed up so far.
+   952.1 multiplayer.player.joined(👁 [Boss] Malrec)
+   953.2 multiplayer.player.joined(🏹 [Raider] Duskshot)
+   954.1 [Valoria] The brawl begins: 2 of you against 2!
+Against you: Malrec and Duskshot.
+Each of you wins 8x Emerald, 1x Golden Apple.
+   955.0 [👁 Lord Malrec of the Outer Isles → @BX07a] Thy footsteps stir old echoes across the pale stone. Draw steel and face the Void Sovereign!
+   955.0 [👁 Lord Malrec of the Outer Isles → @BX07b] Behold the quiet throne of the End — step forward, Ascendant, and let Malrec measure thy strength!
+   956.6 [bar] ✦ Malrec crouches for a Mace leap. Shield up!
+   960.7 [👁 Lord Malrec of the Outer Isles → @BX07b] Shatter beneath my relentless tide!
+   960.7 [✦ Malrec → @BX07b] Kneel, or be pulled to your knees!
+   961.0 [🏹 Duskshot Marksman → @BX07b] High ground secured — dance if you can dodge Duskshot!
+   961.6 [✦ Duskshot → @BX07b] We fight in the shade!
+   964.0 [🏹 Duskshot Marksman → @BX07a] Eyes on the target! Keep moving or catch my arrows!
+   967.0 [bar] ✦ Malrec gathers the dark: step away!
+   975.3 [✦ Malrec → @BX07b] Drink up!
+   976.0 [🏹 Duskshot Marksman → @BX07b] Two can dance at bow's length!
+   981.3 [✦ Duskshot → @BX07a] Shield, or grave. Choose.
+   981.3 [bar] ✦ Duskshot never misses this shot. Shield up!
+   988.5 [bar] ✦ Duskshot kneels to reload!
+   988.5 [✦ Duskshot → @BX07a] Chase me, then!
+   988.5 [bar] ✦ Duskshot shoots on the run. Cut the way off!
+   989.4 [👁 Lord Malrec of the Outer Isles → @BX07b] Consume your gold; delay the reckoning.
+   996.5 death.attack.player(BZ06b, 🌿 [Outlaw] Kiana)
+   998.6 [🏹 Duskshot Marksman → @BX07a] Right on the mark, BX07a!
+  1001.0 [bar] ✦ Duskshot kneels to reload!
+  1007.6 [✦ Duskshot → @BX07a] Left, right, everywhere!
+  1007.6 [bar] ✦ Duskshot loads a wide volley. Between the bolts!
+  1015.0 death.attack.player(BX07b, 👁 [Boss] Malrec)
+  1015.1 [Valoria] BX07b is down. Still standing: 1.
+  1017.2 [bar] ✦ Duskshot kneels to reload!
+  1024.6 [bar] ✦ Duskshot kneels to reload!
+  1024.7 [✦ Duskshot → @BX07a] Shield, or grave. Choose.
+  1024.7 [bar] ✦ Duskshot never misses this shot. Shield up!
+  1030.0 [bar] ✦ Duskshot kneels to reload!
+  1031.8 [✦ Malrec → @BX07a] Crawl out of the dark, my own!
+  1031.8 [bar] ✦ Malrec calls the beasts. Strike now!
+  1034.4 [✦ Duskshot → @BX07a] Every arrow I have!
+  1034.4 [bar] ✦ Duskshot darkens the sky. Get out or shield!
+  1037.5 [👁 Lord Malrec of the Outer Isles → @BX07a] Retreat echoes loudly across my domain.
+  1039.7 chat.type.advancement.task(BX07a, chat.square_brackets(advancements.story.deflect_arrow.title()))
+  1041.7 [bar] ✦ Duskshot kneels to reload!
+  1043.6 [✦ Malrec → @BX07a] Drink up!
+  1043.6 [bar] ✦ Malrec juggles foul flasks. Get out of there!
+  1047.1 [✦ Duskshot → @BX07a] Target set. No wind.
+  1047.1 [bar] ✦ Duskshot never misses this shot. Shield up!
+  1048.3 [bar] ✦ Duskshot lets go. SHIELD UP!
+  1050.6 [bar] ✦ Malrec crouches for a Mace leap. Shield up!
+  1051.4 [🏹 Duskshot Marksman → @BX07a] My hands shake, my aim does not.
+  1054.9 [✦ Malrec → @BX07a] Even the sky serves me!
+  1054.9 [bar] ✦ Malrec leaps for the sky. Shield up or run!
+  1055.0 [bar] ✦ Duskshot kneels to reload!
+  1057.3 death.attack.arrow(BZ06a, 🌿 [Outlaw] Kiana)
+  1057.4 multiplayer.player.left(🌿 [Outlaw] Kiana)
+  1057.4 multiplayer.player.left(BZ06a)
+  1057.5 multiplayer.player.left(BZ06b)
+  1057.6 death.attack.mace_smash(BX07a, 👁 [Boss] Malrec)

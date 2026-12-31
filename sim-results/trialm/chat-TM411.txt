@@ -1,0 +1,54 @@
+  1276.1 chat.type.advancement.challenge(TM411, chat.square_brackets(advancements.nether.netherite_armor.title()))
+  1276.5 ✦ Welcome to Valoria, TM411.
+  1276.5 Call @god anywhere for blessings, dawn, clear skies, or guidance.
+  1276.5 Look at any NPC or tag @name to speak, trade, or take errands.
+  1276.5 Hang a Bell at home to ward off outlaw spawns, or type !afk when away.
+  1276.5 Unsure where to begin? Type !next. For all words of power, type !guide.
+  1277.3 [Valoria] Trial IV: Ignis, then Valkyr.
+Prize: Silence Armor Trim, Netherite Upgrade Template, Shulker Shell, 2x Golden Apple.
+  1277.5 multiplayer.player.joined(🌋 [Boss] Ignis)
+  1278.4 [bar] ✦ Ignis kindles a Fire Charge!
+  1278.7 [🌋 Ignis the Cinder Lord → @TM411] Ash-walker... thou treadest upon the Throne of Embers. Face Ignis the Cinder Lord in trial by flame, or flee back to thy green world!
+  1282.6 death.attack.player(🛡 [Raider] Vanguard, TM312)
+  1282.6 multiplayer.player.left(🛡 [Raider] Vanguard)
+  1284.7 [bar] ✦ Ignis breathes ash: step away!
+  1284.9 multiplayer.player.joined(🏹 [Raider] Duskshot)
+  1286.0 multiplayer.player.joined(✚ [Raider] Acolyte)
+  1287.7 [🌋 Ignis the Cinder Lord → @TM411] A mighty blow, TM411!
+  1288.7 [✦ Ignis → @TM411] A little something I brewed!
+  1288.7 [bar] ✦ Ignis juggles foul flasks. Get out of there!
+  1295.9 [bar] ✦ Ignis calls the fire!
+  1297.0 [🌋 Ignis the Cinder Lord → @TM411] The Throne of Embers awakens! Rise, Cinder Sentinels — reduce this intruder to ash!
+  1300.3 chat.type.advancement.task(TM411, chat.square_brackets(advancements.adventure.kill_a_mob.title()))
+  1303.5 [bar] ✦ Ignis kindles a Fire Charge!
+  1307.7 [🌋 Ignis the Cinder Lord → @TM411] Heal well, TM411. I want a fair clash.
+  1307.9 [bar] ✦ Ignis breathes ash: step away!
+  1311.9 [✦ Ignis → @TM411] Look up, ash-to-be!
+  1311.9 [bar] ✦ Ignis pulls lava from above. Leave the flames!
+  1320.0 [bar] ✦ Ignis breathes ash: step away!
+  1322.3 death.attack.player(🌋 [Boss] Ignis, TM411)
+  1322.3 multiplayer.player.left(🌋 [Boss] Ignis)
+  1322.4 [bar] Ignis the Cinder Lord will remember how you fight.
+  1322.5 [🌋 Ignis the Cinder Lord → @TM411] My flame dims... yet thy valor burns bright, mortal... Claim the embers of my crown...
+  1322.5 [Valoria] Wave 1 of 2 is down. Eat and mend: 20 seconds.
+Next: Valkyr.
+  1322.5 [Valoria] Ignis the Cinder Lord falls. Orin Ironforge will pay for this deed.
+  1322.5 [Valoria] Spoils from Ignis the Cinder Lord: shield (43% dur), diamond leggings (34% dur; fire_protection 3), 1x ancient debris, 8x gold ingot, 1x blaze rod.
+  1323.0 chat.type.advancement.task(TM411, chat.square_brackets(advancements.story.shiny_gear.title()))
+  1344.2 multiplayer.player.joined(🌌 [Boss] Valkyr)
+  1346.0 chat.type.advancement.task(TM411, chat.square_brackets(advancements.nether.obtain_ancient_debris.title()))
+  1347.3 chat.type.advancement.task(TM411, chat.square_brackets(advancements.nether.obtain_blaze_rod.title()))
+  1348.1 [🌌 Valkyr the Voidwalker → @TM411] A mortal drifts among the pale islands... The Void claims all interlopers, traveler — test your wings against Valkyr!
+  1349.5 [🌌 Valkyr the Voidwalker → @TM411] Wave upon wave, TM411!
+  1351.1 [✦ Valkyr → @TM411] We fight in the shade!
+  1351.1 [bar] ✦ Valkyr darkens the sky. Get out or shield!
+  1357.4 [✦ Valkyr → @TM411] Now you will see what I can do!
+  1357.4 [bar] ✦ Valkyr never misses this shot. Shield up!
+  1359.4 death.attack.player(TM411, 🌌 [Boss] Valkyr)
+  1359.8 text.graves.created_at(-1307, 63, 8, Overworld, ∞)
+  1359.8 [🌌 Valkyr the Voidwalker, Bane of TM411 → @TM411] Fall before me, TM411! I claim 'Bane of TM411' — return when thy blade is sharper!
+  1359.8 [Valoria] Valkyr the Voidwalker grows stronger from your fall, yet still dreads fire.
+  1359.8 [Valoria] TM411 fell.
+Trial IV waits at wave 2 of 2 (Valkyr) for 10 minutes.
+Say 'start trial' to go on.
+  1359.8 multiplayer.player.left(🌌 [Boss] Valkyr)

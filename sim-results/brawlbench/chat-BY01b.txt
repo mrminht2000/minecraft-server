@@ -1,0 +1,146 @@
+     7.8 chat.type.advancement.challenge(BZ01a, chat.square_brackets(advancements.nether.netherite_armor.title()))
+     7.8 chat.type.advancement.challenge(BZ01b, chat.square_brackets(advancements.nether.netherite_armor.title()))
+     7.8 chat.type.advancement.challenge(BX01a, chat.square_brackets(advancements.nether.netherite_armor.title()))
+     7.9 chat.type.advancement.challenge(BX01b, chat.square_brackets(advancements.nether.netherite_armor.title()))
+     8.2 chat.type.advancement.challenge(BY01a, chat.square_brackets(advancements.nether.netherite_armor.title()))
+     8.3 chat.type.advancement.challenge(BY01b, chat.square_brackets(advancements.nether.netherite_armor.title()))
+     8.5 ✦ Welcome to Valoria, BY01b.
+     8.5 Call @god anywhere for blessings, dawn, clear skies, or guidance.
+     8.5 Look at any NPC or tag @name to speak, trade, or take errands.
+     8.5 Hang a Bell at home to ward off outlaw spawns, or type !afk when away.
+     8.5 Unsure where to begin? Type !next. For all words of power, type !guide.
+     9.9 [Valoria] BY01a calls a brawl! Say 'join' within 45 seconds.
+As many foes come as you are. The caller says 'go' to begin early, or 'cancel'.
+    12.0 [Valoria] BY01b joins the brawl. 2 signed up so far.
+    14.2 multiplayer.player.joined(Kaelen)
+    15.6 multiplayer.player.joined(Malakor)
+    16.8 multiplayer.player.joined(Ignis)
+    18.1 multiplayer.player.joined(Thalassa)
+    19.4 multiplayer.player.joined(Malrec)
+    20.7 multiplayer.player.joined(Sylas)
+    21.3 [👁 Lord Malrec of the Outer Isles → @BY01a] Dragon-slayer! Thou hast shattered the Beast, yet the Outer Isles kneel to Lord Malrec alone. Prove thy Netherite worthy!
+    21.8 [Valoria] The brawl begins: 2 of you against 2!
+Against you: Malrec and Sylas.
+Each of you wins 8x Emerald, 1x Golden Apple.
+    24.4 [👁 Lord Malrec of the Outer Isles → @BY01b] Behold the quiet throne of the End — step forward, Ascendant, and let Malrec measure thy strength!
+    24.4 [🧪 Sylas the Bog Alchemist → @BY01b] Don't step in the bubbles — Sylas hates muddy boots! Dry land or flasks, traveler?
+    26.0 [🧪 Sylas the Bog Alchemist → @BY01a] Keep spacing — potions splash just the same.
+    26.2 chat.type.advancement.task(BY01b, chat.square_brackets(advancements.adventure.shoot_arrow.title()))
+    27.1 [bar] ✦ Sylas uncorks a bubbling vial!
+    28.4 [✦ Malrec → @BY01a] Crawl out of the dark, my own!
+    31.0 [bar] ✦ Sylas uncorks a bubbling vial!
+    32.4 chat.type.advancement.task(BX01b, chat.square_brackets(advancements.story.deflect_arrow.title()))
+    33.4 [🧪 Sylas the Bog Alchemist → @BY01a] Oh, marvelous! A lively specimen for tonight's green brew — care to stay?
+    34.9 [bar] ✦ Sylas uncorks a bubbling vial!
+    37.5 [✦ Malrec → @BY01a] Kneel, or be pulled to your knees!
+    38.6 [👁 Lord Malrec of the Outer Isles → @BY01a] Bend before the Sovereign's rhythm!
+    38.8 [bar] ✦ Sylas uncorks a bubbling vial!
+    42.7 [bar] ✦ Sylas uncorks a bubbling vial!
+    46.6 [bar] ✦ Sylas uncorks a bubbling vial!
+    50.5 [bar] ✦ Sylas uncorks a bubbling vial!
+    54.4 [bar] ✦ Sylas uncorks a bubbling vial!
+    58.3 [bar] ✦ Sylas uncorks a bubbling vial!
+    62.2 [bar] ✦ Sylas uncorks a bubbling vial!
+    66.1 [bar] ✦ Sylas uncorks a bubbling vial!
+    70.1 [bar] ✦ Sylas uncorks a bubbling vial!
+    73.9 chat.type.advancement.task(BZ01b, chat.square_brackets(advancements.adventure.kill_a_mob.title()))
+    73.9 chat.type.advancement.task(BZ01b, chat.square_brackets(advancements.adventure.shoot_arrow.title()))
+    74.0 [bar] ✦ Sylas uncorks a bubbling vial!
+    76.5 death.attack.player(BZ01a, 🔥 [Outlaw] Malakor)
+    77.9 [bar] ✦ Sylas uncorks a bubbling vial!
+    81.8 [bar] ✦ Sylas uncorks a bubbling vial!
+    85.7 [bar] ✦ Sylas uncorks a bubbling vial!
+    88.7 death.attack.player(BZ01b, 🔥 [Outlaw] Malakor)
+    88.8 multiplayer.player.left(♛ [Boss] Kaelen)
+    88.8 multiplayer.player.left(🔥 [Outlaw] Malakor)
+    88.9 multiplayer.player.left(BZ01b)
+    88.9 multiplayer.player.left(BZ01a)
+    89.6 [bar] ✦ Sylas uncorks a bubbling vial!
+    90.4 death.attack.player(BY01a, 👁 [Boss] Malrec)
+    90.5 [Valoria] BY01a is down. Still standing: 1.
+    93.5 [bar] ✦ Sylas uncorks a bubbling vial!
+    94.1 death.attack.player(BX01a, 🌋 [Boss] Ignis)
+    97.4 [bar] ✦ Sylas uncorks a bubbling vial!
+   101.3 [bar] ✦ Sylas uncorks a bubbling vial!
+   103.3 multiplayer.player.joined(BZ02a)
+   104.4 death.attack.player(BX01b, 🌊 [Outlaw] Thalassa)
+   104.4 multiplayer.player.left(🌋 [Boss] Ignis)
+   104.4 multiplayer.player.left(🌊 [Outlaw] Thalassa)
+   104.5 multiplayer.player.left(BX01b)
+   104.6 multiplayer.player.left(BX01a)
+   105.2 multiplayer.player.joined(BZ02b)
+   105.2 [bar] ✦ Sylas uncorks a bubbling vial!
+   106.7 chat.type.advancement.task(BZ02a, chat.square_brackets(advancements.story.shiny_gear.title()))
+   106.8 chat.type.advancement.task(BZ02b, chat.square_brackets(advancements.story.shiny_gear.title()))
+   109.1 [bar] ✦ Sylas uncorks a bubbling vial!
+   112.6 multiplayer.player.joined(🌋 [Boss] Ignis)
+   113.0 [bar] ✦ Sylas uncorks a bubbling vial!
+   113.8 multiplayer.player.joined(Talon)
+   116.3 chat.type.advancement.task(BZ02a, chat.square_brackets(advancements.adventure.shoot_arrow.title()))
+   116.9 [bar] ✦ Sylas uncorks a bubbling vial!
+   118.5 multiplayer.player.left(🌋 [Boss] Ignis)
+   118.8 multiplayer.player.joined(BX02a)
+   120.5 multiplayer.player.joined(BX02b)
+   120.8 [bar] ✦ Sylas uncorks a bubbling vial!
+   122.1 chat.type.advancement.task(BX02a, chat.square_brackets(advancements.story.shiny_gear.title()))
+   122.1 chat.type.advancement.task(BX02b, chat.square_brackets(advancements.story.shiny_gear.title()))
+   124.7 [bar] ✦ Sylas uncorks a bubbling vial!
+   128.1 multiplayer.player.joined(Valkyr)
+   128.6 [bar] ✦ Sylas uncorks a bubbling vial!
+   129.2 multiplayer.player.joined(🔥 [Outlaw] Malakor)
+   132.5 [bar] ✦ Sylas uncorks a bubbling vial!
+   136.4 [bar] ✦ Sylas uncorks a bubbling vial!
+   140.3 [bar] ✦ Sylas uncorks a bubbling vial!
+   144.2 [bar] ✦ Sylas uncorks a bubbling vial!
+   148.1 [bar] ✦ Sylas uncorks a bubbling vial!
+   150.6 [bar] ⚔ Brawl: 1 of 2 foes down, 13 minutes left.
+   150.6 multiplayer.player.left(👁 [Boss] Malrec)
+   150.9 death.attack.player(🔨 [Raider] Talon, BZ02b)
+   151.0 multiplayer.player.left(🔨 [Raider] Talon)
+   152.2 [bar] ✦ Sylas uncorks a bubbling vial!
+   153.2 [🧪 Sylas the Bog Alchemist → @BY01b] Feel the sting of brewed shadow!
+   154.6 chat.type.advancement.task(BX02a, chat.square_brackets(advancements.adventure.shoot_arrow.title()))
+   156.1 [bar] ✦ Sylas uncorks a bubbling vial!
+   160.1 death.attack.player(BX02b, 🔥 [Outlaw] Malakor)
+   162.5 [bar] ✦ Sylas uncorks a bubbling vial!
+   170.4 [bar] ✦ Sylas uncorks a bubbling vial!
+   178.3 [bar] ✦ Sylas uncorks a bubbling vial!
+   182.0 [bar] ✦ Sylas uncorks a bubbling vial!
+   183.6 death.attack.player(BX02a, 🌌 [Boss] Valkyr)
+   183.7 multiplayer.player.left(🔥 [Outlaw] Malakor)
+   183.7 multiplayer.player.left(🌌 [Boss] Valkyr)
+   183.9 multiplayer.player.left(BX02a)
+   183.9 multiplayer.player.left(BX02b)
+   184.4 multiplayer.player.joined(Rowan)
+   187.4 [bar] ✦ Sylas uncorks a bubbling vial!
+   188.4 [🧪 Sylas the Bog Alchemist → @BY01b] Sip away — my satchel still brims.
+   191.5 [✦ Sylas → @BY01b] Now you will see what I can do!
+   191.5 [bar] ✦ Sylas pulls a star down. Leave the ring!
+   198.0 multiplayer.player.joined(BX03a)
+   198.0 [bar] ✦ Sylas uncorks a bubbling vial!
+   199.7 multiplayer.player.joined(BX03b)
+   201.2 chat.type.advancement.challenge(BX03a, chat.square_brackets(advancements.nether.netherite_armor.title()))
+   201.2 chat.type.advancement.challenge(BX03b, chat.square_brackets(advancements.nether.netherite_armor.title()))
+   201.6 [✦ Sylas → @BY01b] A little something I brewed!
+   201.6 [bar] ✦ Sylas juggles foul flasks. Get out of there!
+   206.9 multiplayer.player.joined(👁 [Boss] Malrec)
+   207.3 [bar] ✦ Sylas uncorks a bubbling vial!
+   208.2 multiplayer.player.joined(Vexia)
+   211.2 [✦ Sylas → @BY01b] Meet my little helpers!
+   211.2 [bar] ✦ Sylas calls the beasts. Strike now!
+   212.9 [🧪 Sylas the Bog Alchemist → @BY01b] One last vial before the dark takes me.
+   216.6 [bar] ✦ Sylas uncorks a bubbling vial!
+   220.2 [bar] ✦ Sylas uncorks a bubbling vial!
+   224.8 [✦ Sylas → @BY01b] Meet my little helpers!
+   224.8 [bar] ✦ Sylas calls the beasts. Strike now!
+   228.8 [bar] ✦ Sylas uncorks a bubbling vial!
+   232.7 [✦ Sylas → @BY01b] Smell that? Fresh from the bog.
+   232.7 [bar] ✦ Sylas spills a plague. Leave the green ground!
+   236.6 [bar] ✦ Sylas uncorks a bubbling vial!
+   237.9 death.attack.player(🧪 [Outlaw] Sylas, BY01b)
+   237.9 multiplayer.player.left(🧪 [Outlaw] Sylas)
+   237.9 [bar] Sylas the Bog Alchemist will remember how you fight.
+   237.9 [🧪 Sylas the Bog Alchemist → @BY01b] Drat, ruined the whole batch... the bog swallows me back...
+   237.9 [Valoria] Your share of the brawl: 8x Emerald, 1x Golden Apple.
+   237.9 [Valoria] ✦ BY01a and 1 more won a brawl against 2 foes!
+   237.9 [Valoria] Spoils from Sylas the Bog Alchemist: 5x glowstone dust, 2x fermented spider eye, 2x slime ball.

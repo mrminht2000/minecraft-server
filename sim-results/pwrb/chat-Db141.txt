@@ -1,0 +1,68 @@
+   638.1 multiplayer.player.joined(Db142)
+   638.2 multiplayer.player.left(Db135)
+   638.3 multiplayer.player.joined(Db143)
+   638.3 multiplayer.player.left(Db125)
+   638.3 chat.type.advancement.task(Db140, chat.square_brackets(advancements.nether.find_bastion.title()))
+   638.9 chat.type.advancement.challenge(Db140, chat.square_brackets(advancements.nether.netherite_armor.title()))
+   639.2 multiplayer.player.joined(🔥 [Outlaw] Malakor)
+   639.6 chat.type.advancement.task(Db141, chat.square_brackets(advancements.story.obtain_armor.title()))
+   639.6 chat.type.advancement.task(Db142, chat.square_brackets(advancements.story.obtain_armor.title()))
+   639.8 chat.type.advancement.task(Db143, chat.square_brackets(advancements.story.shiny_gear.title()))
+   639.9 multiplayer.player.joined(❄ [Outlaw] Bjorn)
+   639.9 multiplayer.player.joined(🗡 [Rogue] Garrett)
+   639.9 ✦ Welcome to Valoria, Db141.
+   639.9 Call @god anywhere for blessings, dawn, clear skies, or guidance.
+   639.9 Look at any NPC or tag @name to speak, trade, or take errands.
+   639.9 Hang a Bell at home to ward off outlaw spawns, or type !afk when away.
+   639.9 Unsure where to begin? Type !next. For all words of power, type !guide.
+   640.0 multiplayer.player.joined(🧪 [Outlaw] Sylas)
+   640.4 multiplayer.player.left(Db134)
+   640.6 multiplayer.player.joined(Db144)
+   642.1 chat.type.advancement.challenge(Db144, chat.square_brackets(advancements.nether.netherite_armor.title()))
+   642.4 multiplayer.player.joined(🌊 [Outlaw] Thalassa)
+   642.9 [❄ Bjorn the Frostborn → @Db141] Hah! A warm-blooded traveler dares the frozen north! Test your shield against Bjorn's frost-axe!
+   644.7 [Valoria] ⚔ Bjorn the Frostborn drew steel against Db141.
+   650.5 death.attack.player(Db137, ⚔ [Outlaw] Riven)
+   650.5 death.attack.mob(Db132, Oathbound Wraith)
+   650.8 [❄ Bjorn the Frostborn → @Db141] My plate bends, my oath stands!
+   652.0 [✦ Bjorn → @Db141] Catch!
+   652.0 [bar] ✦ Bjorn will throw the axe. Dodge, don't block!
+   657.2 death.attack.player(Db127, 🌿 [Outlaw] Kiana)
+   661.7 death.attack.player(Db136, 🏜 [Outlaw] Zahir)
+   662.2 death.attack.player(Db141, ❄ [Outlaw] Bjorn)
+   662.2 [❄ Bjorn the Frostborn → @Db141] You hardly raised a shield, Db141. Lift it between your blows, and you will last longer.
+   662.2 [❄ Bjorn the Frostborn, Bane of Db141 → @Db141] Fall before me, Db141! I claim 'Bane of Db141' — return when thy blade is sharper!
+   662.2 [Valoria] Bjorn the Frostborn grows stronger from your fall, yet still dreads falling blows.
+   662.2 [Valoria] Bjorn the Frostborn holds the field for two minutes.
+Come back, alone or with friends: strike first, and the fight is on again.
+   662.5 text.graves.created_at(782, 62, -10, Overworld, ∞)
+   664.1 [🔱 Corvus the Stormreaver → @Db136] Salt in the air and steel in hand — give the Stormreaver room! There's a gale in my bones today!
+   664.1 [🔱 Corvus the Stormreaver → @Db141] The tide claims this road, landlubber — turn back or taste my storm-forged Trident! There's a gale in my bones today!
+   671.1 [🔱 Corvus the Stormreaver → @Db139] Hold your ground and cross steel like a warrior!
+   673.7 death.attack.player(Db142, 🗡 [Rogue] Garrett)
+   675.1 [✦ Corvus → @Db139] Here comes the tide!
+   676.1 multiplayer.player.left(⚔ [Outlaw] Riven)
+   676.1 multiplayer.player.left(♛ [Boss] Kaelen)
+   676.4 multiplayer.player.left(Db132)
+   676.4 multiplayer.player.left(Db137)
+   676.4 [🔱 Corvus the Stormreaver → @Db142] Hear thunder on the wind? Corvus strikes before the squall hits! There's a gale in my bones today!
+   677.1 death.attack.player(🏹 [Outlaw] Vexia, Db128)
+   677.1 multiplayer.player.left(🏹 [Outlaw] Vexia)
+   680.2 multiplayer.player.left(Db128)
+   680.6 multiplayer.player.joined(Db145)
+   681.3 multiplayer.player.joined(Db146)
+   681.4 multiplayer.player.joined(Db147)
+   682.1 chat.type.advancement.task(Db145, chat.square_brackets(advancements.story.shiny_gear.title()))
+   682.6 multiplayer.player.joined(🏹 [Outlaw] Vexia)
+   682.7 [✦ Corvus → @Db139] Light them up!
+   682.8 multiplayer.player.left(🌿 [Outlaw] Kiana)
+   682.9 chat.type.advancement.challenge(Db146, chat.square_brackets(advancements.nether.netherite_armor.title()))
+   682.9 multiplayer.player.left(Db127)
+   682.9 chat.type.advancement.task(Db147, chat.square_brackets(advancements.story.shiny_gear.title()))
+   683.3 multiplayer.player.joined(⚔ [Outlaw] Riven)
+   683.3 multiplayer.player.joined(♛ [Boss] Kaelen)
+   686.1 death.attack.player(🌊 [Outlaw] Thalassa, Db144)
+   686.1 multiplayer.player.left(🌊 [Outlaw] Thalassa)
+   687.4 multiplayer.player.left(🏜 [Outlaw] Zahir)
+   687.4 multiplayer.player.left(Db136)
+   687.6 death.attack.player(Db131, 👁 [Boss] Malrec)

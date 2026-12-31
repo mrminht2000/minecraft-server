@@ -1,0 +1,96 @@
+   220.7 multiplayer.player.joined(BY03a)
+   221.2 chat.type.advancement.task(BZ02a, chat.square_brackets(advancements.story.shiny_gear.title()))
+   221.3 chat.type.advancement.task(BZ02b, chat.square_brackets(advancements.story.shiny_gear.title()))
+   221.6 ✦ Welcome to Valoria, BZ02b.
+   221.6 Call @god anywhere for blessings, dawn, clear skies, or guidance.
+   221.6 Look at any NPC or tag @name to speak, trade, or take errands.
+   221.6 Hang a Bell at home to ward off outlaw spawns, or type !afk when away.
+   221.6 Unsure where to begin? Type !next. For all words of power, type !guide.
+   222.7 multiplayer.player.joined(BY03b)
+   222.9 [Valoria] BZ02a calls a brawl! Say 'join' within 45 seconds.
+As many foes come as you are. The caller says 'go' to begin early, or 'cancel'.
+   224.2 chat.type.advancement.challenge(BY03a, chat.square_brackets(advancements.nether.netherite_armor.title()))
+   224.2 chat.type.advancement.challenge(BY03b, chat.square_brackets(advancements.nether.netherite_armor.title()))
+   224.8 [Valoria] BZ02b joins the brawl. 2 signed up so far.
+   226.9 multiplayer.player.joined(👁 [Boss] Malrec)
+   228.0 multiplayer.player.joined(🧪 [Outlaw] Sylas)
+   228.1 death.attack.player(BX02a, 🌌 [Boss] Valkyr)
+   228.9 [Valoria] The brawl begins: 2 of you against 2!
+Against you: Malrec and Sylas.
+Each of you wins 8x Emerald, 1x Golden Apple.
+   229.7 [bar] ✦ Sylas uncorks a bubbling vial!
+   229.9 [👁 Lord Malrec of the Outer Isles → @BZ02a] Behold the quiet throne of the End — step forward, Ascendant, and let Malrec measure thy strength!
+   229.9 [👁 Lord Malrec of the Outer Isles → @BZ02b] Thy footsteps stir old echoes across the pale stone. Draw steel and face the Void Sovereign!
+   229.9 [🧪 Sylas the Bog Alchemist → @BZ02a] Oh, marvelous! A lively specimen for tonight's green brew — care to stay?
+   229.9 [🧪 Sylas the Bog Alchemist → @BZ02b] Hehehe... fresh test subject wading into my mire! Wade back out or sample my finest venom!
+   230.0 multiplayer.player.joined(🌋 [Boss] Ignis)
+   231.1 multiplayer.player.joined(Morrigan)
+   234.1 [✦ Malrec → @BZ02b] Crawl out of the dark, my own!
+   234.1 [bar] ✦ Malrec calls the beasts. Strike now!
+   234.9 [🧪 Sylas the Bog Alchemist → @BZ02b] Keep spacing — potions splash just the same.
+   237.6 [bar] ✦ Sylas uncorks a bubbling vial!
+   238.4 [bar] ✦ Malrec crouches for a Mace leap. Shield up!
+   241.5 [bar] ✦ Sylas uncorks a bubbling vial!
+   242.4 chat.type.advancement.task(BZ02a, chat.square_brackets(advancements.adventure.shoot_arrow.title()))
+   245.4 [bar] ✦ Sylas uncorks a bubbling vial!
+   246.3 death.attack.player(BX02b, 🏹 [Raider] Duskshot)
+   246.3 multiplayer.player.left(🏹 [Raider] Duskshot)
+   246.4 multiplayer.player.left(🌌 [Boss] Valkyr)
+   246.5 multiplayer.player.left(BX02b)
+   246.5 multiplayer.player.left(BX02a)
+   248.3 [✦ Malrec → @BZ02a] The islands fell this way too.
+   249.2 [👁 Lord Malrec of the Outer Isles → @BZ02a] So steel can bite the Void after all!
+   249.5 [bar] ✦ Sylas uncorks a bubbling vial!
+   253.5 [bar] ✦ Sylas uncorks a bubbling vial!
+   255.5 [✦ Malrec → @BZ02a] The islands fell this way too.
+   257.4 [bar] ✦ Sylas uncorks a bubbling vial!
+   257.5 [🧪 Sylas the Bog Alchemist → @BZ02b] Whoa — a heavy hand on you, BZ02b!
+   260.7 multiplayer.player.joined(BX03a)
+   261.3 [✦ Sylas → @BZ02b] Smell that? Fresh from the bog.
+   261.3 [bar] ✦ Sylas spills a plague. Leave the green ground!
+   262.5 multiplayer.player.joined(BX03b)
+   264.0 chat.type.advancement.challenge(BX03a, chat.square_brackets(advancements.nether.netherite_armor.title()))
+   264.0 chat.type.advancement.challenge(BX03b, chat.square_brackets(advancements.nether.netherite_armor.title()))
+   265.2 [bar] ✦ Sylas uncorks a bubbling vial!
+   269.1 [bar] ✦ Sylas uncorks a bubbling vial!
+   269.7 multiplayer.player.joined(🌌 [Boss] Valkyr)
+   270.8 multiplayer.player.joined(🏹 [Raider] Duskshot)
+   271.3 [👁 Lord Malrec of the Outer Isles → @BZ02a] Fleeing a sovereign? The very horizon bends.
+   273.0 [✦ Sylas → @BZ02b] Now you will see what I can do!
+   273.0 [bar] ✦ Sylas pulls a star down. Leave the ring!
+   276.5 [✦ Malrec → @BZ02a] The void has an edge. This is it!
+   277.2 [bar] ✦ Sylas uncorks a bubbling vial!
+   285.0 [✦ Malrec → @BZ02a] The void has an edge. This is it!
+   285.1 [bar] ✦ Sylas uncorks a bubbling vial!
+   288.8 [✦ Sylas → @BZ02b] A little something I brewed!
+   288.8 [bar] ✦ Sylas juggles foul flasks. Get out of there!
+   291.2 [👁 Lord Malrec of the Outer Isles → @BZ02a] Witness the Collapse of the Outer Isles! Gravity itself obeys Lord Malrec!
+   292.7 [bar] ✦ Sylas uncorks a bubbling vial!
+   294.9 death.attack.player(🌋 [Boss] Ignis, BY03a)
+   294.9 multiplayer.player.left(🌋 [Boss] Ignis)
+   295.5 chat.type.advancement.task(BY03a, chat.square_brackets(advancements.nether.obtain_blaze_rod.title()))
+   296.2 [🧪 Sylas the Bog Alchemist → @BZ02b] Fleeing the craft, BZ02b? How quaint.
+   296.6 [✦ Sylas → @BZ02b] A little something I brewed!
+   296.6 [bar] ✦ Sylas juggles foul flasks. Get out of there!
+   298.5 [✦ Malrec → @BZ02a] The void breeds. Behold!
+   300.5 [bar] ✦ Sylas uncorks a bubbling vial!
+   301.0 [👁 Lord Malrec of the Outer Isles → @BZ02a] Reveal yourself before my gaze tears the rock.
+   304.4 [bar] ✦ Sylas uncorks a bubbling vial!
+   308.3 [✦ Sylas → @BZ02b] Now you will see what I can do!
+   308.3 [bar] ✦ Sylas pulls a star down. Leave the ring!
+   310.4 [✦ Malrec → @BZ02a] A little something I brewed!
+   312.5 [bar] ✦ Sylas uncorks a bubbling vial!
+   313.0 death.attack.player(BZ02a, 👁 [Boss] Malrec)
+   313.1 [👁 Lord Malrec of the Outer Isles, Bane of BZ02a → @BZ02a] Fall before me, BZ02a! I claim 'Bane of BZ02a' — return when thy blade is sharper!
+   313.1 [Valoria] BZ02a is down. Still standing: 1.
+   315.5 [bar] ✦ Malrec crouches for a Mace leap. Shield up!
+   316.2 [🧪 Sylas the Bog Alchemist → @BZ02b] My pulse fades... yet the hex burns!
+   316.4 [bar] ✦ Sylas uncorks a bubbling vial!
+   317.3 death.attack.player(🕸 [Witch] Morrigan, BY03a)
+   317.3 multiplayer.player.left(🕸 [Witch] Morrigan)
+   317.6 multiplayer.player.left(BY03a)
+   317.7 multiplayer.player.left(BY03b)
+   320.0 [bar] ✦ Malrec crouches for a Mace leap. Shield up!
+   320.5 [bar] ✦ Sylas uncorks a bubbling vial!
+   322.1 death.attack.mace_smash(BZ02b, 👁 [Boss] Malrec)
+   322.1 [👁 Lord Malrec of the Outer Isles → @BZ02b] You hardly raised a shield, BZ02b. Lift it between your blows, and you will last longer.

@@ -1,0 +1,62 @@
+  1416.9 death.attack.player(BX10a, 🌋 [Boss] Ignis)
+  1417.0 multiplayer.player.left(🌋 [Boss] Ignis)
+  1417.0 multiplayer.player.left(🌊 [Outlaw] Thalassa)
+  1417.1 multiplayer.player.left(BX10a)
+  1417.2 multiplayer.player.left(BX10b)
+  1418.1 chat.type.advancement.task(BY10a, chat.square_brackets(advancements.story.shiny_gear.title()))
+  1418.1 chat.type.advancement.task(BY10b, chat.square_brackets(advancements.story.shiny_gear.title()))
+  1418.5 ✦ Welcome to Valoria, BY10b.
+  1418.5 Call @god anywhere for blessings, dawn, clear skies, or guidance.
+  1418.5 Look at any NPC or tag @name to speak, trade, or take errands.
+  1418.5 Hang a Bell at home to ward off outlaw spawns, or type !afk when away.
+  1418.5 Unsure where to begin? Type !next. For all words of power, type !guide.
+  1419.6 [Valoria] BY10a calls a brawl! Say 'join' within 45 seconds.
+As many foes come as you are. The caller says 'go' to begin early, or 'cancel'.
+  1421.6 [Valoria] BY10b joins the brawl. 2 signed up so far.
+  1423.9 multiplayer.player.joined(🌋 [Boss] Ignis)
+  1424.9 multiplayer.player.joined(🕸 [Witch] Morrigan)
+  1425.8 [Valoria] The brawl begins: 2 of you against 2!
+Against you: Ignis and Morrigan.
+Each of you wins 8x Emerald, 1x Golden Apple.
+  1425.8 [bar] ✦ Morrigan uncorks a bubbling vial!
+  1426.4 [🌋 Ignis the Cinder Lord → @BY10a] Bow before the furnace wind, mortal — or draw thy blade and prove thyself forged of truer iron!
+  1426.4 [🌋 Ignis the Cinder Lord → @BY10b] Ash-walker... thou treadest upon the Throne of Embers. Face Ignis the Cinder Lord in trial by flame, or flee back to thy green world!
+  1426.4 [🕸 Morrigan the Hexblade → @BY10a] Silken snares and violet smoke — yield the road or face the Witch-Knight!
+  1426.4 [🕸 Morrigan the Hexblade → @BY10b] The night mist belongs to Morrigan, traveler! Step off this shadowed road — or taste my cobwebs and curses!
+  1427.4 chat.type.advancement.task(BY10a, chat.square_brackets(advancements.adventure.shoot_arrow.title()))
+  1430.8 [✦ Ignis → @BY10b] Burn a road through them, Cinderbrand!
+  1430.8 [bar] ✦ Ignis gathers light. Step off the line!
+  1431.1 multiplayer.player.left(🌋 [Boss] Ignis)
+  1431.4 multiplayer.player.joined(BX11a)
+  1431.7 [🕸 Morrigan the Hexblade → @BY10b] Keep spacing — potions splash just the same.
+  1431.8 [✦ Morrigan → @BY10b] The roots are hungry, little one.
+  1431.8 [bar] ✦ Morrigan wakes the fangs. Step off the line!
+  1433.1 multiplayer.player.joined(BX11b)
+  1434.7 chat.type.advancement.challenge(BX11a, chat.square_brackets(advancements.nether.netherite_armor.title()))
+  1434.7 chat.type.advancement.challenge(BX11b, chat.square_brackets(advancements.nether.netherite_armor.title()))
+  1440.4 multiplayer.player.joined(👁 [Boss] Malrec)
+  1441.5 multiplayer.player.joined(🧪 [Outlaw] Sylas)
+  1446.5 [✦ Morrigan → @BY10b] The wood sends its children.
+  1446.5 [bar] ✦ Morrigan calls the beasts. Strike now!
+  1453.5 [🕸 Morrigan the Hexblade → @BY10a] Whoa — a heavy hand on you, BY10a!
+  1455.3 death.attack.player(BZ10b, 🪓 [Outlaw] Brute)
+  1469.0 chat.type.advancement.task(BZ10a, chat.square_brackets(advancements.adventure.shoot_arrow.title()))
+  1469.7 [✦ Morrigan → @BY10a] Now you will see what I can do!
+  1478.2 [✦ Morrigan → @BY10a] A little something I brewed!
+  1485.3 death.attack.player(BY10b, 🕸 [Witch] Morrigan)
+  1485.7 text.graves.created_at(-1320, 62, 5, Overworld, ∞)
+  1485.7 [🕸 Morrigan the Hexblade, Bane of BY10b → @BY10b] Fall before me, BY10b! I claim 'Bane of BY10b' — return when thy blade is sharper!
+  1485.7 [Valoria] Morrigan the Hexblade grows stronger from your fall, yet still dreads falling blows.
+  1485.7 [Valoria] BY10b is down. Still standing: 1.
+  1494.9 death.attack.player(🧪 [Outlaw] Sylas, BX11b)
+  1494.9 multiplayer.player.left(🧪 [Outlaw] Sylas)
+  1502.9 death.attack.mace_smash(BX11a, 👁 [Boss] Malrec)
+  1513.1 death.attack.player(BZ10a, 🪓 [Outlaw] Brute)
+  1513.3 multiplayer.player.left(🪓 [Outlaw] Brute)
+  1513.3 multiplayer.player.left(BZ10a)
+  1513.4 multiplayer.player.left(BZ10b)
+  1527.3 multiplayer.player.left(👁 [Boss] Malrec)
+  1537.0 death.attack.player(🕸 [Witch] Morrigan, BY10a)
+  1537.0 multiplayer.player.left(🕸 [Witch] Morrigan)
+  1537.2 [Valoria] Spoils from Morrigan the Hexblade: diamond helmet (23% dur), 3x glowstone dust, 1x fermented spider eye.
+  1567.7 [Valoria] The challengers withdrew. Nobody won this brawl.

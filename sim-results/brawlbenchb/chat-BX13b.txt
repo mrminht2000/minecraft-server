@@ -1,0 +1,83 @@
+  1383.7 chat.type.advancement.challenge(BX13a, chat.square_brackets(advancements.nether.netherite_armor.title()))
+  1383.7 chat.type.advancement.challenge(BX13b, chat.square_brackets(advancements.nether.netherite_armor.title()))
+  1384.1 ✦ Welcome to Valoria, BX13b.
+  1384.1 Call @god anywhere for blessings, dawn, clear skies, or guidance.
+  1384.1 Look at any NPC or tag @name to speak, trade, or take errands.
+  1384.1 Hang a Bell at home to ward off outlaw spawns, or type !afk when away.
+  1384.1 Unsure where to begin? Type !next. For all words of power, type !guide.
+  1385.3 [Valoria] BX13a calls a brawl! Say 'join' within 45 seconds.
+As many foes come as you are. The caller says 'go' to begin early, or 'cancel'.
+  1387.3 [Valoria] BX13b joins the brawl. 2 signed up so far.
+  1389.5 multiplayer.player.joined(♛ [Boss] Kaelen)
+  1390.6 multiplayer.player.joined(🏹 [Raider] Duskshot)
+  1391.5 [Valoria] The brawl begins: 2 of you against 2!
+Against you: Kaelen and Duskshot.
+Each of you wins 8x Emerald, 1x Golden Apple.
+  1393.3 chat.type.advancement.task(BX13b, chat.square_brackets(advancements.adventure.shoot_arrow.title()))
+  1393.8 [♛ Sir Kaelen the Fallen → @BX13a] My steed smells courage on thee. Raise thy shield and test an oathbreaker's blade!
+  1393.8 [♛ Sir Kaelen the Fallen → @BX13b] Stay thy step, traveler. Sir Kaelen grants thee the honor of steel — fight well, or turn aside in peace.
+  1393.8 [🏹 Duskshot Marksman → @BX13a] High ground secured — dance if you can dodge Duskshot!
+  1393.8 [🏹 Duskshot Marksman → @BX13b] Eyes on the target! Keep moving or catch my arrows!
+  1397.3 chat.type.advancement.task(BX13a, chat.square_brackets(advancements.story.deflect_arrow.title()))
+  1397.5 [✦ Duskshot → @BX13b] We fight in the shade!
+  1397.5 [bar] ✦ Duskshot darkens the sky. Get out or shield!
+  1398.5 [bar] ✦ Duskshot kneels to reload!
+  1403.1 [✦ Kaelen → @BX13a] My blade reaches further than you think!
+  1406.5 death.attack.arrow(BZ10a, 🌿 [Outlaw] Kiana)
+  1406.5 multiplayer.player.left(👁 [Boss] Malrec)
+  1406.5 multiplayer.player.left(🌿 [Outlaw] Kiana)
+  1406.6 multiplayer.player.left(BZ10a)
+  1406.6 multiplayer.player.left(BZ10b)
+  1407.7 [🏹 Duskshot Marksman → @BX13b] Right on the mark, BX13b!
+  1408.7 [bar] ✦ Duskshot kneels to reload!
+  1410.8 [♛ Sir Kaelen the Fallen → @BX13a] Heal well, BX13a. I want a fair clash.
+  1415.3 [✦ Duskshot → @BX13b] Chase me, then!
+  1415.3 [bar] ✦ Duskshot shoots on the run. Cut the way off!
+  1417.9 [🏹 Duskshot Marksman → @BY13a] Quiver full, wind steady — challenger spotted!
+  1420.8 multiplayer.player.joined(BZ11a)
+  1421.4 [✦ Kaelen → @BX13a] Kneel before the blade I betrayed!
+  1422.5 multiplayer.player.joined(BZ11b)
+  1423.3 [bar] ✦ Duskshot kneels to reload!
+  1423.9 [♛ Sir Kaelen the Fallen → @BY13a] My steed smells courage on thee. Raise thy shield and test an oathbreaker's blade!
+  1424.0 chat.type.advancement.challenge(BZ11a, chat.square_brackets(advancements.nether.netherite_armor.title()))
+  1424.1 chat.type.advancement.challenge(BZ11b, chat.square_brackets(advancements.nether.netherite_armor.title()))
+  1427.8 [🏹 Duskshot Marksman → @BX13b] Two can dance at bow's length!
+  1427.9 [♛ Sir Kaelen the Fallen → @BX13a] Thou hast earned the full fury of my broken oath! Rise, Oathbound Wraith — test this warrior's mettle!
+  1429.7 multiplayer.player.joined(👁 [Boss] Malrec)
+  1430.8 multiplayer.player.joined(🧪 [Outlaw] Sylas)
+  1430.9 [✦ Kaelen → @BX13a] Kneel before the blade I betrayed!
+  1433.0 [bar] ✦ Duskshot kneels to reload!
+  1434.6 [✦ Duskshot → @BX13b] We fight in the shade!
+  1434.6 [bar] ✦ Duskshot darkens the sky. Get out or shield!
+  1442.6 [bar] ✦ Duskshot kneels to reload!
+  1443.5 [✦ Kaelen → @BX13a] My blade reaches further than you think!
+  1450.9 [♛ Sir Kaelen the Fallen → @BX13a] One final stand beneath the fallen banner!
+  1454.5 [✦ Kaelen → @BX13a] Kneel before the blade I betrayed!
+  1455.4 [✦ Duskshot → @BX13b] Shield, or grave. Choose.
+  1455.4 [bar] ✦ Duskshot never misses this shot. Shield up!
+  1456.6 [bar] ✦ Duskshot lets go. SHIELD UP!
+  1457.7 [🏹 Duskshot Marksman → @BX13b] Sharp swing! You got close.
+  1461.1 [✦ Kaelen → @BX13a] Rise and bite, old promises!
+  1461.8 [bar] ✦ Duskshot kneels to reload!
+  1462.4 death.attack.player(♛ [Boss] Kaelen, BY13a)
+  1462.4 multiplayer.player.left(♛ [Boss] Kaelen)
+  1462.5 [Valoria] Spoils from Sir Kaelen the Fallen: 2x emerald.
+  1462.5 [♛ Sir Kaelen the Fallen → @BY13a] At last... a worthy blade hath broken my curse... Bear this honor well...
+  1462.5 [bar] ⚔ Brawl: 1 of 2 foes down, 14 minutes left.
+  1463.0 [✦ Duskshot → @BX13b] Every arrow I have!
+  1463.0 [bar] ✦ Duskshot darkens the sky. Get out or shield!
+  1470.0 [✦ Duskshot → @BX13b] Chase me, then!
+  1470.0 [bar] ✦ Duskshot shoots on the run. Cut the way off!
+  1471.1 chat.type.advancement.task(BX13b, chat.square_brackets(advancements.story.deflect_arrow.title()))
+  1477.7 [🏹 Duskshot Marksman → @BX13b] One eye open... one last steady draw!
+  1479.7 death.attack.player(BZ11a, 👁 [Boss] Malrec)
+  1481.6 [bar] ✦ Duskshot kneels to reload!
+  1482.0 [✦ Duskshot → @BX13b] Left, right, everywhere!
+  1482.0 [bar] ✦ Duskshot loads a wide volley. Between the bolts!
+  1484.0 death.attack.player(🏹 [Raider] Duskshot, BX13b)
+  1484.0 multiplayer.player.left(🏹 [Raider] Duskshot)
+  1484.1 [bar] Duskshot Marksman will remember how you fight.
+  1484.1 [🏹 Duskshot Marksman → @BX13b] Good angle... my sight dims...
+  1484.1 [Valoria] Your share of the brawl: 8x Emerald, 1x Golden Apple.
+  1484.1 [Valoria] ✦ BX13a and 1 more won a brawl against 2 foes!
+  1484.1 [Valoria] Spoils from Duskshot Marksman: 14x arrow.

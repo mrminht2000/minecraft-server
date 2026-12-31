@@ -1,0 +1,83 @@
+   628.4 chat.type.advancement.task(BY05a, chat.square_brackets(advancements.nether.obtain_blaze_rod.title()))
+   630.2 multiplayer.player.joined(BX05b)
+   630.3 ✦ Welcome to Valoria, BX05a.
+   630.3 Call @god anywhere for blessings, dawn, clear skies, or guidance.
+   630.3 Look at any NPC or tag @name to speak, trade, or take errands.
+   630.3 Hang a Bell at home to ward off outlaw spawns, or type !afk when away.
+   630.3 Unsure where to begin? Type !next. For all words of power, type !guide.
+   631.7 chat.type.advancement.challenge(BX05a, chat.square_brackets(advancements.nether.netherite_armor.title()))
+   631.7 chat.type.advancement.challenge(BX05b, chat.square_brackets(advancements.nether.netherite_armor.title()))
+   633.3 [Valoria] BX05a calls a brawl! Say 'join' within 45 seconds.
+As many foes come as you are. The caller says 'go' to begin early, or 'cancel'.
+   635.2 [Valoria] BX05b joins the brawl. 2 signed up so far.
+   637.5 multiplayer.player.joined(♛ [Boss] Kaelen)
+   638.6 multiplayer.player.joined(🕸 [Witch] Morrigan)
+   639.4 [♛ Sir Kaelen the Fallen → @BX05a] Halt, mortal warrior! I am Sir Kaelen, bound to a shattered oath. Draw thy blade for an honorable duel — or yield the road!
+   639.4 [♛ Sir Kaelen the Fallen → @BX05b] My steed smells courage on thee. Raise thy shield and test an oathbreaker's blade!
+   639.5 [Valoria] The brawl begins: 2 of you against 2!
+Against you: Kaelen and Morrigan.
+Each of you wins 8x Emerald, 1x Golden Apple.
+   641.7 [bar] ✦ Kaelen lowers their Spear to charge!
+   642.4 [🕸 Morrigan the Hexblade → @BX05a] The night mist belongs to Morrigan, traveler! Step off this shadowed road — or taste my cobwebs and curses!
+   642.4 [🕸 Morrigan the Hexblade → @BX05b] Silken snares and violet smoke — yield the road or face the Witch-Knight!
+   643.4 [bar] ✦ Morrigan uncorks a bubbling vial!
+   646.3 [✦ Kaelen → @BX05a] To me, old friend! One more charge!
+   646.3 [bar] ✦ Kaelen whistles for a horse. Shield up!
+   647.4 [🕸 Morrigan the Hexblade → @BX05a] Fleeing the craft, BX05a? How quaint.
+   648.7 chat.type.advancement.task(BX05b, chat.square_brackets(advancements.adventure.shoot_arrow.title()))
+   649.4 [bar] ✦ Kaelen charges! SHIELD UP!
+   652.1 [✦ Morrigan → @BX05b] Come, my pretty ones. Supper!
+   655.8 [bar] ✦ Kaelen lowers their Spear to charge!
+   659.2 death.attack.player(🏹 [Raider] Duskshot, BY05a)
+   659.3 multiplayer.player.left(🏹 [Raider] Duskshot)
+   659.4 multiplayer.player.left(BY05a)
+   659.4 multiplayer.player.left(BY05b)
+   661.6 [✦ Kaelen → @BX05a] Kneel before the blade I betrayed!
+   661.6 [bar] ✦ Kaelen gathers light. Step off the line!
+   661.8 chat.type.advancement.task(BZ05b, chat.square_brackets(advancements.adventure.shoot_arrow.title()))
+   666.1 [♛ Sir Kaelen the Fallen → @BX05a] Too slow to parry, BX05a!
+   672.5 death.attack.player(🧪 [Outlaw] Sylas, BZ05a)
+   672.5 multiplayer.player.left(🧪 [Outlaw] Sylas)
+   673.6 multiplayer.player.joined(BY06a)
+   675.4 multiplayer.player.joined(BY06b)
+   676.9 chat.type.advancement.task(BY06a, chat.square_brackets(advancements.story.shiny_gear.title()))
+   676.9 chat.type.advancement.task(BY06b, chat.square_brackets(advancements.story.shiny_gear.title()))
+   681.5 [✦ Kaelen → @BX05a] To me, old friend! One more charge!
+   681.5 [bar] ✦ Kaelen whistles for a horse. Shield up!
+   682.7 multiplayer.player.joined(🌋 [Boss] Ignis)
+   683.8 multiplayer.player.joined(🌿 [Outlaw] Kiana)
+   684.8 [bar] ✦ Kaelen charges! SHIELD UP!
+   687.8 chat.type.advancement.task(BY06a, chat.square_brackets(advancements.adventure.shoot_arrow.title()))
+   689.3 [bar] ✦ Kaelen lowers their Spear to charge!
+   690.4 [♛ Sir Kaelen the Fallen → @BX05a] Heal well, BX05a. I want a fair clash.
+   696.7 [✦ Kaelen → @BX05a] Rise and bite, old promises!
+   696.7 [bar] ✦ Kaelen wakes the fangs. Step off the line!
+   711.5 [bar] ✦ Kaelen calls a wraith!
+   712.6 [♛ Sir Kaelen the Fallen → @BX05a] Thou hast earned the full fury of my broken oath! Rise, Oathbound Wraith — test this warrior's mettle!
+   715.5 [✦ Kaelen → @BX05a] To me, old friend! One more charge!
+   715.5 [bar] ✦ Kaelen whistles for a horse. Shield up!
+   718.7 [bar] ✦ Kaelen charges! SHIELD UP!
+   718.9 [🕸 Morrigan the Hexblade → @BX05b] Distance only gives my hexes time to bloom.
+   722.2 death.attack.player(BY06b, 🌋 [Boss] Ignis)
+   724.4 [bar] ✦ Kaelen lowers their Spear to charge!
+   728.4 [✦ Kaelen → @BX05a] Rise and bite, old promises!
+   728.4 [bar] ✦ Kaelen wakes the fangs. Step off the line!
+   729.5 [♛ Sir Kaelen the Fallen → @BX05a] Kneel beneath the champion's rhythm!
+   733.2 death.attack.mob(BX05a, Oathbound Wraith)
+   733.5 text.graves.created_at(-819, 62, -39, Overworld, ∞)
+   733.5 [♛ Sir Kaelen the Fallen, Bane of BX05a → @BX05a] Fall before me, BX05a! I claim 'Bane of BX05a' — return when thy blade is sharper!
+   733.5 [Valoria] Sir Kaelen the Fallen grows stronger from your fall, yet still dreads fire.
+   733.5 [Valoria] BX05a is down. Still standing: 1.
+   754.3 death.attack.player(BY06a, 🌋 [Boss] Ignis)
+   754.5 multiplayer.player.left(🌋 [Boss] Ignis)
+   754.5 multiplayer.player.left(🌿 [Outlaw] Kiana)
+   754.5 multiplayer.player.left(BY06a)
+   754.5 multiplayer.player.left(BY06b)
+   768.9 multiplayer.player.joined(BY07a)
+   770.6 multiplayer.player.joined(BY07b)
+   772.1 chat.type.advancement.challenge(BY07a, chat.square_brackets(advancements.nether.netherite_armor.title()))
+   772.1 chat.type.advancement.challenge(BY07b, chat.square_brackets(advancements.nether.netherite_armor.title()))
+   777.8 multiplayer.player.joined(👁 [Boss] Malrec)
+   778.9 multiplayer.player.joined(🧪 [Outlaw] Sylas)
+   831.5 death.attack.player(BY07b, 👁 [Boss] Malrec)
+   835.9 death.attack.player(BX05b, ♛ [Boss] Kaelen)

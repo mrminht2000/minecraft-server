@@ -1,0 +1,112 @@
+  1183.9 chat.type.advancement.challenge(BX09a, chat.square_brackets(advancements.nether.netherite_armor.title()))
+  1183.9 chat.type.advancement.challenge(BX09b, chat.square_brackets(advancements.nether.netherite_armor.title()))
+  1184.2 ✦ Welcome to Valoria, BX09b.
+  1184.2 Call @god anywhere for blessings, dawn, clear skies, or guidance.
+  1184.2 Look at any NPC or tag @name to speak, trade, or take errands.
+  1184.2 Hang a Bell at home to ward off outlaw spawns, or type !afk when away.
+  1184.2 Unsure where to begin? Type !next. For all words of power, type !guide.
+  1185.5 [Valoria] BX09a calls a brawl! Say 'join' within 45 seconds.
+As many foes come as you are. The caller says 'go' to begin early, or 'cancel'.
+  1186.1 multiplayer.player.joined(BZ08a)
+  1187.4 [Valoria] BX09b joins the brawl. 2 signed up so far.
+  1188.0 multiplayer.player.joined(BZ08b)
+  1189.5 chat.type.advancement.task(BZ08a, chat.square_brackets(advancements.story.shiny_gear.title()))
+  1189.5 chat.type.advancement.task(BZ08b, chat.square_brackets(advancements.story.shiny_gear.title()))
+  1189.7 multiplayer.player.joined(🌋 [Boss] Ignis)
+  1190.8 multiplayer.player.joined(🏹 [Raider] Duskshot)
+  1191.7 [Valoria] The brawl begins: 2 of you against 2!
+Against you: Ignis and Duskshot.
+Each of you wins 8x Emerald, 1x Golden Apple.
+  1191.7 [🌋 Ignis the Cinder Lord → @BX09a] Ash-walker... thou treadest upon the Throne of Embers. Face Ignis the Cinder Lord in trial by flame, or flee back to thy green world!
+  1191.7 [🌋 Ignis the Cinder Lord → @BX09b] The magma parts at my step. Stand firm against Ignis's wrath, or begone from my fiery court!
+  1191.7 [🏹 Duskshot Marksman → @BX09a] High ground secured — dance if you can dodge Duskshot!
+  1191.7 [🏹 Duskshot Marksman → @BX09b] Eyes on the target! Keep moving or catch my arrows!
+  1195.3 multiplayer.player.joined(♛ [Boss] Kaelen)
+  1196.6 multiplayer.player.joined(Bjorn)
+  1197.7 [✦ Duskshot → @BX09b] Target set. No wind.
+  1197.7 [bar] ✦ Duskshot never misses this shot. Shield up!
+  1198.9 [bar] ✦ Duskshot lets go. SHIELD UP!
+  1199.6 [✦ Ignis → @BX09a] A star dies for you tonight!
+  1200.0 [bar] ✦ Duskshot kneels to reload!
+  1201.0 [🌋 Ignis the Cinder Lord → @BX09a] A mighty blow, BX09a!
+  1203.7 [🏹 Duskshot Marksman → @BX09b] Keep weaving, BX09b — my quiver waits.
+  1207.3 [✦ Ignis → @BX09a] A star dies for you tonight!
+  1207.9 chat.type.advancement.task(BX09b, chat.square_brackets(advancements.adventure.shoot_arrow.title()))
+  1212.6 [bar] ✦ Duskshot kneels to reload!
+  1212.6 [✦ Duskshot → @BX09b] Try to dodge a wall!
+  1212.6 [bar] ✦ Duskshot loads a wide volley. Between the bolts!
+  1215.7 multiplayer.player.left(BY08a)
+  1215.7 multiplayer.player.left(BY08b)
+  1216.1 [✦ Ignis → @BX09a] A star dies for you tonight!
+  1221.0 [🌋 Ignis the Cinder Lord → @BX09a] Run all you wish — my banner claims this ground.
+  1223.1 [bar] ✦ Duskshot kneels to reload!
+  1223.8 [🏹 Duskshot Marksman → @BX09b] Sharp swing! You got close.
+  1226.2 [✦ Ignis → @BX09a] A star dies for you tonight!
+  1229.3 [✦ Duskshot → @BX09b] We fight in the shade!
+  1229.3 [bar] ✦ Duskshot darkens the sky. Get out or shield!
+  1229.9 multiplayer.player.joined(BY09a)
+  1231.8 multiplayer.player.joined(BY09b)
+  1231.8 [🌋 Ignis the Cinder Lord → @BX09a] The Throne of Embers awakens! Rise, Cinder Sentinels — reduce this intruder to ash!
+  1233.3 chat.type.advancement.challenge(BY09a, chat.square_brackets(advancements.nether.netherite_armor.title()))
+  1233.3 chat.type.advancement.challenge(BY09b, chat.square_brackets(advancements.nether.netherite_armor.title()))
+  1234.9 [bar] ✦ Duskshot kneels to reload!
+  1236.1 death.attack.player(BZ08a, ❄ [Outlaw] Bjorn)
+  1239.1 multiplayer.player.joined(👁 [Boss] Malrec)
+  1240.1 multiplayer.player.joined(🧪 [Outlaw] Sylas)
+  1242.4 chat.type.advancement.task(BY09b, chat.square_brackets(advancements.adventure.shoot_arrow.title()))
+  1242.4 [✦ Duskshot → @BX09b] Chase me, then!
+  1242.4 [bar] ✦ Duskshot shoots on the run. Cut the way off!
+  1243.9 chat.type.advancement.task(BZ08b, chat.square_brackets(advancements.story.deflect_arrow.title()))
+  1249.1 death.attack.mob(BZ08b, Oathbound Wraith)
+  1249.2 multiplayer.player.left(♛ [Boss] Kaelen)
+  1249.2 multiplayer.player.left(❄ [Outlaw] Bjorn)
+  1249.2 multiplayer.player.left(BZ08a)
+  1249.2 multiplayer.player.left(BZ08b)
+  1249.6 [bar] ✦ Duskshot kneels to reload!
+  1257.0 [🏹 Duskshot Marksman → @BX09b] Right on the mark, BX09b!
+  1258.2 [✦ Duskshot → @BX09b] Left, right, everywhere!
+  1258.2 [bar] ✦ Duskshot loads a wide volley. Between the bolts!
+  1259.6 chat.type.advancement.task(BX09b, chat.square_brackets(advancements.story.deflect_arrow.title()))
+  1259.9 death.attack.player(🌋 [Boss] Ignis, BX09a)
+  1259.9 multiplayer.player.left(🌋 [Boss] Ignis)
+  1260.0 [Valoria] Spoils from Ignis the Cinder Lord: shield (18% dur), 8x gold ingot.
+  1260.1 [bar] ⚔ Brawl: 1 of 2 foes down, 14 minutes left.
+  1263.4 multiplayer.player.joined(BZ09a)
+  1264.3 [bar] ✦ Duskshot kneels to reload!
+  1265.2 multiplayer.player.joined(BZ09b)
+  1266.7 chat.type.advancement.challenge(BZ09a, chat.square_brackets(advancements.nether.netherite_armor.title()))
+  1266.7 chat.type.advancement.challenge(BZ09b, chat.square_brackets(advancements.nether.netherite_armor.title()))
+  1268.7 [✦ Duskshot → @BX09b] Chase me, then!
+  1268.7 [bar] ✦ Duskshot shoots on the run. Cut the way off!
+  1272.4 death.attack.arrow(BX09a, 🏹 [Raider] Duskshot)
+  1272.4 [🏹 Duskshot Marksman → @BX09a] You hardly raised a shield, BX09a. Lift it between your blows, and you will last longer.
+  1272.4 [🏹 Duskshot Marksman, Bane of BX09a → @BX09a] Fall before me, BX09a! I claim 'Bane of BX09a' — return when thy blade is sharper!
+  1272.4 multiplayer.player.joined(🌌 [Boss] Valkyr)
+  1272.4 [Valoria] BX09a is down. Still standing: 1.
+  1273.5 multiplayer.player.joined(🪓 [Outlaw] Brute)
+  1279.6 [✦ Duskshot → @BX09b] We fight in the shade!
+  1279.6 [bar] ✦ Duskshot darkens the sky. Get out or shield!
+  1280.2 chat.type.advancement.task(BZ09b, chat.square_brackets(advancements.adventure.shoot_arrow.title()))
+  1282.1 [bar] ✦ Duskshot kneels to reload!
+  1286.5 [✦ Duskshot → @BX09b] We fight in the shade!
+  1286.5 [bar] ✦ Duskshot darkens the sky. Get out or shield!
+  1293.6 chat.type.advancement.task(BZ09b, chat.square_brackets(advancements.story.deflect_arrow.title()))
+  1294.5 [bar] ✦ Duskshot kneels to reload!
+  1295.7 [🏹 Duskshot Marksman → @BX09b] Catching breath mid-hunt, BX09b?
+  1298.4 [✦ Duskshot → @BX09b] Try to dodge a wall!
+  1298.4 [bar] ✦ Duskshot loads a wide volley. Between the bolts!
+  1304.7 [bar] ✦ Duskshot kneels to reload!
+  1305.3 [✦ Duskshot → @BX09b] Try to dodge a wall!
+  1305.3 [bar] ✦ Duskshot loads a wide volley. Between the bolts!
+  1311.5 [✦ Duskshot → @BX09b] Chase me, then!
+  1311.5 [bar] ✦ Duskshot shoots on the run. Cut the way off!
+  1315.1 death.attack.player(BY09a, 👁 [Boss] Malrec)
+  1317.7 [🏹 Duskshot Marksman → @BX09b] One eye open... one last steady draw!
+  1320.0 [bar] ✦ Duskshot kneels to reload!
+  1320.9 death.attack.player(🏹 [Raider] Duskshot, BX09b)
+  1320.9 multiplayer.player.left(🏹 [Raider] Duskshot)
+  1321.0 [bar] Duskshot Marksman will remember how you fight.
+  1321.0 [🏹 Duskshot Marksman → @BX09b] Couldn't draw fast enough... press on, squad!
+  1321.0 [Valoria] Your share of the brawl: 8x Emerald, 1x Golden Apple.
+  1321.0 [Valoria] ✦ BX09a and 1 more won a brawl against 2 foes!
+  1321.0 [Valoria] Spoils from Duskshot Marksman: 12x arrow.

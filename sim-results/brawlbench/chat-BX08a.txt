@@ -1,0 +1,67 @@
+  1073.5 multiplayer.player.joined(BZ07b)
+  1073.9 multiplayer.player.joined(BX08b)
+  1074.0 ✦ Welcome to Valoria, BX08a.
+  1074.0 Call @god anywhere for blessings, dawn, clear skies, or guidance.
+  1074.0 Look at any NPC or tag @name to speak, trade, or take errands.
+  1074.0 Hang a Bell at home to ward off outlaw spawns, or type !afk when away.
+  1074.0 Unsure where to begin? Type !next. For all words of power, type !guide.
+  1075.1 chat.type.advancement.challenge(BZ07a, chat.square_brackets(advancements.nether.netherite_armor.title()))
+  1075.1 chat.type.advancement.challenge(BZ07b, chat.square_brackets(advancements.nether.netherite_armor.title()))
+  1075.5 chat.type.advancement.task(BX08a, chat.square_brackets(advancements.story.shiny_gear.title()))
+  1075.5 chat.type.advancement.task(BX08b, chat.square_brackets(advancements.story.shiny_gear.title()))
+  1077.0 [Valoria] BX08a calls a brawl! Say 'join' within 45 seconds.
+As many foes come as you are. The caller says 'go' to begin early, or 'cancel'.
+  1079.1 [Valoria] BX08b joins the brawl. 2 signed up so far.
+  1080.8 multiplayer.player.joined(🌌 [Boss] Valkyr)
+  1081.8 multiplayer.player.joined(🕸 [Witch] Morrigan)
+  1082.9 multiplayer.player.joined(👁 [Boss] Malrec)
+  1084.0 multiplayer.player.joined(🧪 [Outlaw] Sylas)
+  1084.9 [Valoria] The brawl begins: 2 of you against 2!
+Against you: Malrec and Sylas.
+Each of you wins 8x Emerald, 1x Golden Apple.
+  1087.2 [🧪 Sylas the Bog Alchemist → @BX08a] Hehehe... fresh test subject wading into my mire! Wade back out or sample my finest venom!
+  1087.2 [🧪 Sylas the Bog Alchemist → @BX08b] Oh, marvelous! A lively specimen for tonight's green brew — care to stay?
+  1089.5 [🧪 Sylas the Bog Alchemist → @BX08b] That cracked my focus! Good blow.
+  1090.0 [✦ Malrec → @BX08b] Crawl out of the dark, my own!
+  1093.2 [👁 Lord Malrec of the Outer Isles → @BX08a] Thy footsteps stir old echoes across the pale stone. Draw steel and face the Void Sovereign!
+  1093.2 [👁 Lord Malrec of the Outer Isles → @BX08b] Behold the quiet throne of the End — step forward, Ascendant, and let Malrec measure thy strength!
+  1094.5 [bar] ✦ Sylas uncorks a bubbling vial!
+  1098.4 [bar] ✦ Sylas uncorks a bubbling vial!
+  1102.3 [👁 Lord Malrec of the Outer Isles → @BX08b] Fleeing a sovereign? The very horizon bends.
+  1102.3 [✦ Sylas → @BX08a] A little something I brewed!
+  1102.3 [bar] ✦ Sylas juggles foul flasks. Get out of there!
+  1106.7 [bar] ✦ Sylas uncorks a bubbling vial!
+  1110.2 [🧪 Sylas the Bog Alchemist → @BX08a] Keep spacing — potions splash just the same.
+  1112.0 [✦ Sylas → @BX08a] They bite. I take notes.
+  1112.0 [bar] ✦ Sylas calls the beasts. Strike now!
+  1116.2 [bar] ✦ Sylas uncorks a bubbling vial!
+  1120.1 [✦ Sylas → @BX08a] Now you will see what I can do!
+  1120.1 [bar] ✦ Sylas pulls a star down. Leave the ring!
+  1123.3 death.attack.player(🌌 [Boss] Valkyr, BZ07b)
+  1123.4 multiplayer.player.left(🌌 [Boss] Valkyr)
+  1123.5 chat.type.advancement.goal(BZ07a, chat.square_brackets(advancements.end.dragon_breath.title()))
+  1124.3 [bar] ✦ Sylas uncorks a bubbling vial!
+  1130.3 [✦ Sylas → @BX08a] Smell that? Fresh from the bog.
+  1130.3 [bar] ✦ Sylas spills a plague. Leave the green ground!
+  1133.4 [🧪 Sylas the Bog Alchemist → @BX08a] No breather for you, BX08a!
+  1134.2 [bar] ✦ Sylas uncorks a bubbling vial!
+  1140.4 [✦ Sylas → @BX08a] They bite. I take notes.
+  1140.4 [bar] ✦ Sylas calls the beasts. Strike now!
+  1142.3 death.attack.player(BX08b, 👁 [Boss] Malrec)
+  1142.3 [Valoria] BX08b is down. Still standing: 1.
+  1151.1 [✦ Malrec → @BX08a] The void breeds. Behold!
+  1151.1 [bar] ✦ Malrec calls the beasts. Strike now!
+  1152.5 [✦ Sylas → @BX08a] Smell that? Fresh from the bog.
+  1152.5 [bar] ✦ Sylas spills a plague. Leave the green ground!
+  1153.4 [🧪 Sylas the Bog Alchemist → @BX08a] One last vial before the dark takes me.
+  1158.6 [✦ Malrec → @BX08a] The void has an edge. This is it!
+  1158.6 [bar] ✦ Malrec gathers light. Step off the line!
+  1163.5 [✦ Malrec → @BX08a] Even the sky serves me!
+  1163.5 [bar] ✦ Malrec leaps for the sky. Shield up or run!
+  1166.2 death.attack.mace_smash(BX08a, 👁 [Boss] Malrec)
+  1166.2 [👁 Lord Malrec of the Outer Isles, Bane of BX08a → @BX08a] Fall before me, BX08a! I claim 'Bane of BX08a' — return when thy blade is sharper!
+  1166.2 [Valoria] Lord Malrec of the Outer Isles grows stronger from your fall, yet still dreads falling blows.
+  1166.2 [Valoria] BX08a is down. Still standing: 0.
+  1166.2 [Valoria] The brawl is lost. The challengers walk off, laughing.
+  1166.2 multiplayer.player.left(👁 [Boss] Malrec)
+  1166.2 multiplayer.player.left(🧪 [Outlaw] Sylas)

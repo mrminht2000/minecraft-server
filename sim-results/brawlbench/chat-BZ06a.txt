@@ -1,0 +1,71 @@
+   923.3 multiplayer.player.joined(BZ06b)
+   923.4 ✦ Welcome to Valoria, BZ06a.
+   923.4 Call @god anywhere for blessings, dawn, clear skies, or guidance.
+   923.4 Look at any NPC or tag @name to speak, trade, or take errands.
+   923.4 Hang a Bell at home to ward off outlaw spawns, or type !afk when away.
+   923.4 Unsure where to begin? Type !next. For all words of power, type !guide.
+   924.8 chat.type.advancement.task(BZ06a, chat.square_brackets(advancements.story.shiny_gear.title()))
+   924.8 chat.type.advancement.task(BZ06b, chat.square_brackets(advancements.story.shiny_gear.title()))
+   926.5 [Valoria] BZ06a calls a brawl! Say 'join' within 45 seconds.
+As many foes come as you are. The caller says 'go' to begin early, or 'cancel'.
+   928.4 [Valoria] BZ06b joins the brawl. 2 signed up so far.
+   928.7 death.attack.mace_smash(BX06a, 🌋 [Boss] Ignis)
+   928.7 multiplayer.player.left(🏹 [Outlaw] Vexia)
+   928.7 multiplayer.player.left(🌋 [Boss] Ignis)
+   928.8 multiplayer.player.left(BX06a)
+   928.9 multiplayer.player.left(BX06b)
+   930.6 multiplayer.player.joined(🌋 [Boss] Ignis)
+   931.5 [bar] ✦ Ignis kindles a Fire Charge!
+   931.6 multiplayer.player.joined(🌿 [Outlaw] Kiana)
+   932.5 [Valoria] The brawl begins: 2 of you against 2!
+Against you: Ignis and Kiana.
+Each of you wins 8x Emerald, 1x Golden Apple.
+   933.9 [🌋 Ignis the Cinder Lord → @BZ06a] The magma parts at my step. Stand firm against Ignis's wrath, or begone from my fiery court!
+   933.9 [🌋 Ignis the Cinder Lord → @BZ06b] Bow before the furnace wind, mortal — or draw thy blade and prove thyself forged of truer iron!
+   933.9 [🌿 Kiana the Canopy Stalker → @BZ06a] Shhh... you stepped beneath my canopy! Slip away quietly, or feel venom-tipped bolts!
+   934.1 chat.type.advancement.task(BZ06a, chat.square_brackets(advancements.adventure.shoot_arrow.title()))
+   937.5 [✦ Ignis → @BZ06b] Burn a road through them, Cinderbrand!
+   939.8 [✦ Kiana → @BZ06a] Too slow! Over here!
+   939.8 [bar] ✦ Kiana shoots on the run. Cut the way off!
+   942.8 multiplayer.player.left(🌋 [Boss] Ignis)
+   943.0 multiplayer.player.joined(BX07a)
+   944.8 multiplayer.player.joined(BX07b)
+   946.0 [🌿 Kiana the Canopy Stalker → @BZ06b] Every vine hides a watchful eye... tread softly away or dance with my bolts!
+   946.1 [🌿 Kiana the Canopy Stalker → @BZ06a] Right on the mark, BZ06a!
+   946.3 chat.type.advancement.challenge(BX07a, chat.square_brackets(advancements.nether.netherite_armor.title()))
+   946.3 chat.type.advancement.challenge(BX07b, chat.square_brackets(advancements.nether.netherite_armor.title()))
+   946.7 [bar] ✦ Kiana kneels to reload!
+   952.1 multiplayer.player.joined(👁 [Boss] Malrec)
+   953.2 multiplayer.player.joined(🏹 [Raider] Duskshot)
+   955.0 [✦ Kiana → @BZ06b] Run, prey. The sky is mine.
+   996.5 death.attack.player(BZ06b, 🌿 [Outlaw] Kiana)
+   996.6 [🌿 Kiana the Canopy Stalker, Bane of BZ06b → @BZ06b] Fall before me, BZ06b! I claim 'Bane of BZ06b' — return when thy blade is sharper!
+   996.6 [Valoria] BZ06b is down. Still standing: 1.
+   999.4 [✦ Kiana → @BZ06a] Run, prey. The sky is mine.
+   999.4 [bar] ✦ Kiana shoots at the sky. Leave the ring!
+  1002.2 [bar] ✦ Kiana kneels to reload!
+  1007.7 [bar] ✦ Kiana kneels to reload!
+  1011.7 [✦ Kiana → @BZ06a] Now you will see what I can do!
+  1011.7 [bar] ✦ Kiana gathers light. Step off the line!
+  1013.3 [🌿 Kiana the Canopy Stalker → @BZ06a] Every draw finds its home!
+  1015.0 death.attack.player(BX07b, 👁 [Boss] Malrec)
+  1015.1 [bar] ✦ Kiana kneels to reload!
+  1020.6 [bar] ✦ Kiana kneels to reload!
+  1023.1 [✦ Kiana → @BZ06a] Chase me, then!
+  1023.1 [bar] ✦ Kiana shoots on the run. Cut the way off!
+  1032.4 [bar] ✦ Kiana kneels to reload!
+  1032.5 [✦ Kiana → @BZ06a] I have your heartbeat. Breathe out.
+  1032.5 [bar] ✦ Kiana never misses this shot. Shield up!
+  1033.7 [bar] ✦ Kiana lets go. SHIELD UP!
+  1037.8 [bar] ✦ Kiana kneels to reload!
+  1039.3 [🌿 Kiana the Canopy Stalker → @BZ06a] Stings! I won't let you close again.
+  1039.7 chat.type.advancement.task(BX07a, chat.square_brackets(advancements.story.deflect_arrow.title()))
+  1040.2 [✦ Kiana → @BZ06a] Now you will see what I can do!
+  1040.2 [bar] ✦ Kiana gathers light. Step off the line!
+  1047.1 [bar] ✦ Kiana kneels to reload!
+  1047.1 [✦ Kiana → @BZ06a] The canopy rains thorns!
+  1047.1 [bar] ✦ Kiana shoots at the sky. Leave the ring!
+  1057.2 [bar] ✦ Kiana kneels to reload!
+  1057.2 [✦ Kiana → @BZ06a] Chase me, then!
+  1057.2 [bar] ✦ Kiana shoots on the run. Cut the way off!
+  1057.3 death.attack.arrow(BZ06a, 🌿 [Outlaw] Kiana)

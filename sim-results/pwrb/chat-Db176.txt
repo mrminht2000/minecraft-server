@@ -1,0 +1,99 @@
+   827.7 multiplayer.player.joined(Db177)
+   828.0 death.attack.player(Db170, 🔥 [Outlaw] Malakor)
+   828.4 chat.type.advancement.task(Db175, chat.square_brackets(advancements.story.shiny_gear.title()))
+   828.7 multiplayer.player.joined(🧪 [Outlaw] Sylas)
+   829.1 chat.type.advancement.task(Db176, chat.square_brackets(advancements.story.shiny_gear.title()))
+   829.3 multiplayer.player.joined(⚔ [Outlaw] Riven)
+   829.3 chat.type.advancement.challenge(Db177, chat.square_brackets(advancements.nether.netherite_armor.title()))
+   829.6 multiplayer.player.joined(🔱 [Outlaw] Corvus)
+   829.6 ✦ Welcome to Valoria, Db176.
+   829.6 Call @god anywhere for blessings, dawn, clear skies, or guidance.
+   829.6 Look at any NPC or tag @name to speak, trade, or take errands.
+   829.6 Hang a Bell at home to ward off outlaw spawns, or type !afk when away.
+   829.6 Unsure where to begin? Type !next. For all words of power, type !guide.
+   830.6 multiplayer.player.left(♛ [Boss] Kaelen)
+   830.7 multiplayer.player.left(Db165)
+   831.0 multiplayer.player.joined(Db178)
+   832.5 chat.type.advancement.challenge(Db178, chat.square_brackets(advancements.nether.netherite_armor.title()))
+   832.7 multiplayer.player.joined(Db179)
+   832.7 chat.type.advancement.task(Db179, chat.square_brackets(advancements.story.enter_the_end.title()))
+   832.8 multiplayer.player.joined(🌿 [Outlaw] Kiana)
+   834.0 [⚔ Riven Nightstalker → @Db176] Riven claims this ridge. Turn back alive, or settle it in steel. My edge is fresh and so am I.
+   834.2 chat.type.advancement.challenge(Db179, chat.square_brackets(advancements.nether.netherite_armor.title()))
+   834.4 [Valoria] ⚔ Riven Nightstalker drew steel against Db176.
+   834.4 multiplayer.player.joined(👁 [Boss] Malrec)
+   835.9 multiplayer.player.joined(Db180)
+   837.4 chat.type.advancement.challenge(Db180, chat.square_brackets(advancements.nether.netherite_armor.title()))
+   837.5 death.attack.player(🌊 [Outlaw] Thalassa, Db166)
+   837.5 multiplayer.player.left(🌊 [Outlaw] Thalassa)
+   837.7 multiplayer.player.joined(♛ [Boss] Kaelen)
+   840.9 multiplayer.player.left(Db166)
+   841.2 multiplayer.player.joined(Db181)
+   842.6 multiplayer.player.left(🕸 [Witch] Morrigan)
+   842.7 multiplayer.player.left(Db158)
+   842.9 chat.type.advancement.task(Db181, chat.square_brackets(advancements.story.obtain_armor.title()))
+   843.1 multiplayer.player.joined(🌊 [Outlaw] Thalassa)
+   845.6 [⚔ Riven Nightstalker → @Db176] Mend your breath. I await your blade.
+   847.9 multiplayer.player.joined(Db182)
+   848.9 death.attack.player(🗡 [Rogue] Garrett, Db171)
+   848.9 multiplayer.player.left(🗡 [Rogue] Garrett)
+   849.4 chat.type.advancement.challenge(Db182, chat.square_brackets(advancements.nether.netherite_armor.title()))
+   849.6 multiplayer.player.joined(🕸 [Witch] Morrigan)
+   852.0 multiplayer.player.left(Db171)
+   852.3 multiplayer.player.joined(Db183)
+   852.5 death.attack.spear(Db174, 🏜 [Outlaw] Zahir)
+   852.6 multiplayer.player.left(❄ [Outlaw] Bjorn)
+   852.7 multiplayer.player.left(Db169)
+   853.1 multiplayer.player.left(🌌 [Boss] Valkyr)
+   853.2 multiplayer.player.left(Db162)
+   853.6 multiplayer.player.left(🔥 [Outlaw] Malakor)
+   853.7 multiplayer.player.left(Db170)
+   853.8 chat.type.advancement.task(Db183, chat.square_brackets(advancements.story.obtain_armor.title()))
+   854.1 multiplayer.player.joined(🗡 [Rogue] Garrett)
+   857.9 multiplayer.player.joined(Db184)
+   858.0 death.attack.player(Db172, 🌋 [Boss] Ignis)
+   858.4 multiplayer.player.joined(Db185)
+   858.4 chat.type.advancement.task(Db185, chat.square_brackets(advancements.story.enter_the_end.title()))
+   859.0 multiplayer.player.joined(Db186)
+   859.0 chat.type.advancement.task(Db186, chat.square_brackets(advancements.story.enter_the_nether.title()))
+   859.5 chat.type.advancement.challenge(Db184, chat.square_brackets(advancements.nether.netherite_armor.title()))
+   859.7 multiplayer.player.joined(❄ [Outlaw] Bjorn)
+   859.9 chat.type.advancement.challenge(Db185, chat.square_brackets(advancements.nether.netherite_armor.title()))
+   859.9 chat.type.advancement.task(Db186, chat.square_brackets(advancements.nether.find_bastion.title()))
+   860.2 multiplayer.player.joined(🌌 [Boss] Valkyr)
+   860.2 chat.type.advancement.task(Db173, chat.square_brackets(advancements.story.deflect_arrow.title()))
+   860.5 chat.type.advancement.task(Db186, chat.square_brackets(advancements.story.obtain_armor.title()))
+   860.8 multiplayer.player.joined(🔥 [Outlaw] Malakor)
+   865.9 [⚔ Riven Nightstalker → @Db176] A worthy strike, Db176!
+   868.0 [✦ Riven → @Db176] My blade reaches further than you think!
+   868.0 [bar] ✦ Riven charges the blade. Dodge the arc!
+   869.3 death.attack.player(🗡 [Rogue] Garrett, Db183)
+   869.3 multiplayer.player.left(🗡 [Rogue] Garrett)
+   870.4 [⚔ Riven Nightstalker → @Db176] Enough warm-up! Feel the true edge of dusk!
+   872.4 multiplayer.player.left(Db183)
+   876.5 death.attack.player(Db176, ⚔ [Outlaw] Riven)
+   876.8 text.graves.created_at(1226, 62, 113, Overworld, ∞)
+   876.8 death.attack.player(Db181, 🌊 [Outlaw] Thalassa)
+   876.8 [⚔ Riven Nightstalker → @Db176] You hardly raised a shield, Db176. Lift it between your blows, and you will last longer.
+   876.8 [⚔ Riven Nightstalker, Bane of Db176 → @Db176] Fall before me, Db176! I claim 'Bane of Db176' — return when thy blade is sharper!
+   876.8 [Valoria] Riven Nightstalker grows stronger from your fall, yet still dreads falling blows.
+   876.8 [Valoria] Riven Nightstalker holds the field for two minutes.
+Come back, alone or with friends: strike first, and the fight is on again.
+   878.1 multiplayer.player.left(🏜 [Outlaw] Zahir)
+   878.1 multiplayer.player.left(Db174)
+   879.4 [🔱 Corvus the Stormreaver → @Db176] Hear thunder on the wind? Corvus strikes before the squall hits!
+   879.5 [🔱 Corvus the Stormreaver → @Db181] The tide claims this road, landlubber — turn back or taste my storm-forged Trident!
+   879.7 death.attack.player(🔥 [Outlaw] Malakor, Db186)
+   879.7 multiplayer.player.left(🔥 [Outlaw] Malakor)
+   881.8 death.attack.player(Db175, 🧪 [Outlaw] Sylas)
+   882.5 [🔱 Corvus the Stormreaver → @Db175] Hear thunder on the wind? Corvus strikes before the squall hits!
+   882.9 multiplayer.player.left(Db186)
+   883.6 multiplayer.player.left(🌋 [Boss] Ignis)
+   883.7 multiplayer.player.left(Db172)
+   888.9 [✦ Corvus → @Db177] Strike them down!
+   889.2 death.attack.mace_smash(Db179, 👁 [Boss] Malrec)
+   891.5 [🔱 Corvus the Stormreaver → @Db179] The tide claims this road, landlubber — turn back or taste my storm-forged Trident!
+   893.3 [🔱 Corvus the Stormreaver → @Db177] I yield no ground while I breathe!
+   896.0 [✦ Corvus → @Db177] Thunder, old friend, come and play!
+   899.9 death.attack.player(♛ [Boss] Kaelen, Db180)
+   899.9 multiplayer.player.left(♛ [Boss] Kaelen)

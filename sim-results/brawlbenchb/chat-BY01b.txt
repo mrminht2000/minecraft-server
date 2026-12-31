@@ -1,0 +1,71 @@
+    28.2 multiplayer.player.joined(BX01b)
+    28.8 chat.type.advancement.challenge(BZ01a, chat.square_brackets(advancements.nether.netherite_armor.title()))
+    28.9 chat.type.advancement.challenge(BY01a, chat.square_brackets(advancements.nether.netherite_armor.title()))
+    29.0 chat.type.advancement.challenge(BZ01b, chat.square_brackets(advancements.nether.netherite_armor.title()))
+    29.0 chat.type.advancement.challenge(BY01b, chat.square_brackets(advancements.nether.netherite_armor.title()))
+    29.2 ✦ Welcome to Valoria, BY01b.
+    29.2 Call @god anywhere for blessings, dawn, clear skies, or guidance.
+    29.2 Look at any NPC or tag @name to speak, trade, or take errands.
+    29.2 Hang a Bell at home to ward off outlaw spawns, or type !afk when away.
+    29.2 Unsure where to begin? Type !next. For all words of power, type !guide.
+    29.8 chat.type.advancement.challenge(BX01a, chat.square_brackets(advancements.nether.netherite_armor.title()))
+    29.8 chat.type.advancement.challenge(BX01b, chat.square_brackets(advancements.nether.netherite_armor.title()))
+    30.8 [Valoria] BY01a calls a brawl! Say 'join' within 45 seconds.
+As many foes come as you are. The caller says 'go' to begin early, or 'cancel'.
+    32.8 [Valoria] BY01b joins the brawl. 2 signed up so far.
+    35.2 multiplayer.player.joined(Kaelen)
+    36.8 multiplayer.player.joined(Sylas)
+    38.2 multiplayer.player.joined(Ignis)
+    39.6 multiplayer.player.joined(Zahir)
+    40.0 [🌋 Ignis the Cinder Lord → @BY01a] The magma parts at my step. Stand firm against Ignis's wrath, or begone from my fiery court!
+    40.0 [🌋 Ignis the Cinder Lord → @BY01b] Ash-walker... thou treadest upon the Throne of Embers. Face Ignis the Cinder Lord in trial by flame, or flee back to thy green world!
+    40.7 [Valoria] The brawl begins: 2 of you against 2!
+Against you: Ignis and Zahir.
+Each of you wins 8x Emerald, 1x Golden Apple.
+    41.0 multiplayer.player.joined(Malrec)
+    41.4 [bar] ✦ Zahir kindles a Fire Charge!
+    42.2 multiplayer.player.joined(Bjorn)
+    43.0 [🏜 Zahir the Mirage Blade → @BY01a] Out of the heat haze rides Zahir! Ride around him, or face my camel-mounted lance!
+    43.0 [🏜 Zahir the Mirage Blade → @BY01b] Every caravan across these dunes answers to the Mirage Blade — will you turn, or duel?
+    43.5 chat.type.advancement.task(BZ01b, chat.square_brackets(advancements.adventure.shoot_arrow.title()))
+    43.7 chat.type.advancement.task(BY01b, chat.square_brackets(advancements.adventure.shoot_arrow.title()))
+    43.8 [🌋 Ignis the Cinder Lord → @BY01b] Hah! Blood at last! Now you earn my fury.
+    45.1 [🏜 Zahir the Mirage Blade → @BY01a] Pressing forward! Guard up, BY01a!
+    45.2 [✦ Ignis → @BY01a] Burn a road through them, Cinderbrand!
+    51.1 [✦ Zahir → @BY01a] The desert walks with me!
+    56.1 [✦ Ignis → @BY01a] Now you will see what I can do!
+    59.6 [bar] ✦ Zahir kindles a Fire Charge!
+    68.1 [bar] ✦ Zahir kindles a Fire Charge!
+    72.4 [✦ Zahir → @BY01b] One goes up. Many come down.
+    72.4 [bar] ✦ Zahir hurls a spear up high. Leave the ring!
+    82.9 [🏜 Zahir the Mirage Blade → @BY01b] Backpedaling forever, BY01b? Meet my edge.
+    88.0 [✦ Ignis → @BY01a] Now you will see what I can do!
+    89.3 [✦ Zahir → @BY01b] Now you will see what I can do!
+    89.3 [bar] ✦ Zahir shoots at the sky. Leave the ring!
+    96.5 [✦ Zahir → @BY01b] The desert walks with me!
+    96.5 [bar] ✦ Zahir raises a sandstorm. Out of its way!
+    97.2 [🌋 Ignis the Cinder Lord → @BY01a] Even bleeding, my wrath burns bright!
+   101.5 [bar] ✦ Zahir lowers their Spear to charge!
+   102.5 [✦ Ignis → @BY01a] One cut. One river of fire.
+   105.9 death.attack.player(BY01a, 🌋 [Boss] Ignis)
+   105.9 [🌋 Ignis the Cinder Lord, Bane of BY01a → @BY01a] Fall before me, BY01a! I claim 'Bane of BY01a' — return when thy blade is sharper!
+   105.9 [Valoria] BY01a is down. Still standing: 1.
+   107.3 [bar] ✦ Ignis kindles a Fire Charge!
+   108.2 death.attack.player(❄ [Outlaw] Bjorn, BX01a)
+   108.3 multiplayer.player.left(❄ [Outlaw] Bjorn)
+   110.9 [✦ Zahir → @BY01b] One goes up. Many come down.
+   110.9 [bar] ✦ Zahir hurls a spear up high. Leave the ring!
+   111.2 chat.type.advancement.task(BX01b, chat.square_brackets(advancements.adventure.shoot_arrow.title()))
+   111.3 [bar] ✦ Ignis crouches for a Mace leap. Shield up!
+   111.7 chat.type.advancement.task(BZ01b, chat.square_brackets(advancements.adventure.kill_a_mob.title()))
+   115.3 [✦ Ignis → @BY01b] The sky itself will burn for me!
+   115.3 [bar] ✦ Ignis pulls lava from above. Leave the flames!
+   117.0 [bar] ✦ Zahir lowers their Spear to charge!
+   119.3 [bar] ✦ Ignis kindles a Fire Charge!
+   119.5 [🏜 Zahir the Mirage Blade → @BY01b] Pressing forward! Guard up, BY01b!
+   121.0 death.attack.mace_smash(BX01b, 👁 [Boss] Malrec)
+   123.3 [bar] ✦ Ignis crouches for a Mace leap. Shield up!
+   123.4 death.attack.player(BZ01a, ♛ [Boss] Kaelen)
+   127.4 [✦ Ignis → @BY01b] The heavens burn at my word!
+   127.4 [bar] ✦ Ignis pulls a star down. Leave the ring!
+   130.4 death.attack.player(BY01b, 🌋 [Boss] Ignis)

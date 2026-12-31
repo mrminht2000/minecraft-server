@@ -1,0 +1,94 @@
+   250.8 chat.type.advancement.task(Db051, chat.square_brackets(advancements.story.shiny_gear.title()))
+   251.1 multiplayer.player.joined(🌊 [Outlaw] Thalassa)
+   251.2 ✦ Welcome to Valoria, Db051.
+   251.2 Call @god anywhere for blessings, dawn, clear skies, or guidance.
+   251.2 Look at any NPC or tag @name to speak, trade, or take errands.
+   251.2 Hang a Bell at home to ward off outlaw spawns, or type !afk when away.
+   251.2 Unsure where to begin? Type !next. For all words of power, type !guide.
+   252.4 multiplayer.player.left(🌋 [Boss] Ignis)
+   252.5 multiplayer.player.left(Db030)
+   252.8 multiplayer.player.left(🕸 [Witch] Morrigan)
+   252.9 multiplayer.player.left(Db032)
+   255.1 [🌊 Captain Thalassa the Tidebreaker → @Db051] No ship sails these waters unchallenged — let's see if you swim faster than my trident! No wind, no luck, no rum. Make it quick.
+   257.1 [Valoria] ⚔ Captain Thalassa the Tidebreaker drew steel against Db051.
+   257.3 multiplayer.player.left(Db039)
+   257.5 multiplayer.player.joined(Db052)
+   257.5 chat.type.advancement.task(Db052, chat.square_brackets(advancements.story.enter_the_nether.title()))
+   257.7 multiplayer.player.joined(Db053)
+   257.7 chat.type.advancement.task(Db053, chat.square_brackets(advancements.story.enter_the_nether.title()))
+   258.1 multiplayer.player.joined(Db054)
+   258.6 chat.type.advancement.task(Db053, chat.square_brackets(advancements.nether.find_bastion.title()))
+   259.0 chat.type.advancement.task(Db052, chat.square_brackets(advancements.story.obtain_armor.title()))
+   259.2 chat.type.advancement.task(Db053, chat.square_brackets(advancements.story.shiny_gear.title()))
+   259.3 multiplayer.player.joined(🔥 [Outlaw] Malakor)
+   259.4 multiplayer.player.joined(🌋 [Boss] Ignis)
+   259.6 chat.type.advancement.challenge(Db054, chat.square_brackets(advancements.nether.netherite_armor.title()))
+   259.9 multiplayer.player.joined(🕸 [Witch] Morrigan)
+   260.8 death.attack.player(🔱 [Outlaw] Corvus, Db047)
+   260.9 multiplayer.player.left(🔱 [Outlaw] Corvus)
+   263.4 [🌊 Captain Thalassa the Tidebreaker → @Db051] Wave upon wave, Db051!
+   263.5 death.attack.player(⚔ [Outlaw] Riven, Db043)
+   263.5 multiplayer.player.left(⚔ [Outlaw] Riven)
+   264.1 multiplayer.player.left(Db047)
+   264.3 multiplayer.player.joined(Db055)
+   264.8 [✦ Thalassa → @Db051] The sea has no shore tonight. It comes to you!
+   264.8 [bar] ✦ Thalassa calls down the storm!
+   265.9 chat.type.advancement.task(Db055, chat.square_brackets(advancements.story.obtain_armor.title()))
+   266.1 multiplayer.player.joined(🔱 [Outlaw] Corvus)
+   266.7 multiplayer.player.left(Db043)
+   266.8 death.attack.player(❄ [Outlaw] Bjorn, Db040)
+   266.9 multiplayer.player.left(❄ [Outlaw] Bjorn)
+   267.0 multiplayer.player.joined(Db056)
+   268.0 multiplayer.player.left(🏜 [Outlaw] Zahir)
+   268.0 multiplayer.player.left(Db037)
+   268.5 chat.type.advancement.challenge(Db056, chat.square_brackets(advancements.nether.netherite_armor.title()))
+   268.8 multiplayer.player.joined(⚔ [Outlaw] Riven)
+   269.2 [✦ Thalassa → @Db051] Light them up!
+   269.2 [bar] ✦ Thalassa points at the clouds. Leave the sparks!
+   270.1 multiplayer.player.left(Db040)
+   270.2 multiplayer.player.joined(Db057)
+   271.0 death.attack.player(Db041, 🪓 [Outlaw] Brute)
+   271.1 multiplayer.player.left(🪓 [Outlaw] Brute)
+   271.8 multiplayer.player.left(Db041)
+   271.8 chat.type.advancement.task(Db057, chat.square_brackets(advancements.story.shiny_gear.title()))
+   271.9 multiplayer.player.left(🌌 [Boss] Valkyr)
+   272.0 multiplayer.player.left(Db036)
+   272.1 multiplayer.player.joined(Db058)
+   272.3 multiplayer.player.joined(❄ [Outlaw] Bjorn)
+   273.3 multiplayer.player.joined(Db059)
+   273.7 chat.type.advancement.challenge(Db058, chat.square_brackets(advancements.nether.netherite_armor.title()))
+   274.0 death.attack.player(Db052, 🔥 [Outlaw] Malakor)
+   274.0 multiplayer.player.joined(♛ [Boss] Kaelen)
+   274.9 chat.type.advancement.task(Db059, chat.square_brackets(advancements.story.obtain_armor.title()))
+   275.1 multiplayer.player.joined(🏜 [Outlaw] Zahir)
+   277.2 multiplayer.player.joined(Db060)
+   277.2 chat.type.advancement.task(Db060, chat.square_brackets(advancements.story.enter_the_end.title()))
+   278.2 death.attack.player(Db050, 🧪 [Outlaw] Sylas)
+   278.7 chat.type.advancement.challenge(Db060, chat.square_brackets(advancements.nether.netherite_armor.title()))
+   279.0 multiplayer.player.joined(🌌 [Boss] Valkyr)
+   279.9 death.attack.player(❄ [Outlaw] Bjorn, Db057)
+   279.9 multiplayer.player.left(❄ [Outlaw] Bjorn)
+   282.2 [✦ Thalassa → @Db051] The sea takes what it wants!
+   282.2 [bar] ✦ Thalassa raises the sea. Run to the side!
+   283.1 multiplayer.player.left(⚗ [Outlaw] Doc)
+   283.2 multiplayer.player.joined(Db061)
+   283.3 multiplayer.player.left(Db057)
+   284.8 chat.type.advancement.task(Db061, chat.square_brackets(advancements.story.shiny_gear.title()))
+   285.2 multiplayer.player.joined(❄ [Outlaw] Bjorn)
+   285.3 [🌊 Captain Thalassa the Tidebreaker → @Db051] A sharp tremor in the veil!
+   290.8 death.attack.mace_smash(Db049, 👁 [Boss] Malrec)
+   291.3 [✦ Thalassa → @Db051] The clouds have picked you!
+   291.3 [bar] ✦ Thalassa points at the clouds. Leave the sparks!
+   292.3 death.attack.player(Db046, 🏹 [Outlaw] Vexia)
+   295.5 death.attack.player(🔱 [Outlaw] Corvus, Db055)
+   295.5 multiplayer.player.left(🔱 [Outlaw] Corvus)
+   296.8 death.attack.player(🌊 [Outlaw] Thalassa, Db051)
+   296.8 multiplayer.player.left(🌊 [Outlaw] Thalassa)
+   296.8 [bar] Captain Thalassa the Tidebreaker will remember how you fight.
+   296.9 [🌊 Captain Thalassa the Tidebreaker → @Db051] Down into the kelp I drift... well fought...
+   296.9 [Valoria] Captain Thalassa the Tidebreaker falls. Orin Ironforge will pay for this deed.
+   296.9 [Valoria] Spoils from Captain Thalassa the Tidebreaker: 5x prismarine crystals.
+   298.8 multiplayer.player.left(Db055)
+   299.0 multiplayer.player.joined(Db062)
+   299.7 multiplayer.player.left(🔥 [Outlaw] Malakor)
+   299.7 multiplayer.player.left(Db052)

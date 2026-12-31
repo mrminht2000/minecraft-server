@@ -1,0 +1,59 @@
+   772.1 chat.type.advancement.challenge(BY07a, chat.square_brackets(advancements.nether.netherite_armor.title()))
+   772.1 chat.type.advancement.challenge(BY07b, chat.square_brackets(advancements.nether.netherite_armor.title()))
+   772.5 ✦ Welcome to Valoria, BY07b.
+   772.5 Call @god anywhere for blessings, dawn, clear skies, or guidance.
+   772.5 Look at any NPC or tag @name to speak, trade, or take errands.
+   772.5 Hang a Bell at home to ward off outlaw spawns, or type !afk when away.
+   772.5 Unsure where to begin? Type !next. For all words of power, type !guide.
+   773.7 [Valoria] BY07a calls a brawl! Say 'join' within 45 seconds.
+As many foes come as you are. The caller says 'go' to begin early, or 'cancel'.
+   775.7 [Valoria] BY07b joins the brawl. 2 signed up so far.
+   777.8 multiplayer.player.joined(👁 [Boss] Malrec)
+   778.9 multiplayer.player.joined(🧪 [Outlaw] Sylas)
+   779.8 [Valoria] The brawl begins: 2 of you against 2!
+Against you: Malrec and Sylas.
+Each of you wins 8x Emerald, 1x Golden Apple.
+   780.6 [👁 Lord Malrec of the Outer Isles → @BY07a] Thy footsteps stir old echoes across the pale stone. Draw steel and face the Void Sovereign!
+   780.6 [👁 Lord Malrec of the Outer Isles → @BY07b] Behold the quiet throne of the End — step forward, Ascendant, and let Malrec measure thy strength!
+   780.6 [🧪 Sylas the Bog Alchemist → @BY07a] Don't step in the bubbles — Sylas hates muddy boots! Dry land or flasks, traveler?
+   780.6 [🧪 Sylas the Bog Alchemist → @BY07b] Hehehe... fresh test subject wading into my mire! Wade back out or sample my finest venom!
+   781.3 [bar] ✦ Sylas uncorks a bubbling vial!
+   785.5 [✦ Malrec → @BY07a] A little something I brewed!
+   790.9 [👁 Lord Malrec of the Outer Isles → @BY07b] Consume your gold; delay the reckoning.
+   791.5 [🧪 Sylas the Bog Alchemist → @BY07a] Whoa — a heavy hand on you, BY07a!
+   791.9 [bar] ✦ Malrec crouches for a Mace leap. Shield up!
+   796.3 [✦ Malrec → @BY07b] Kneel, or be pulled to your knees!
+   796.3 [bar] ✦ Malrec opens a rift. Run from its heart!
+   801.7 [bar] ✦ Malrec gathers the dark: step away!
+   805.6 [bar] ✦ Malrec crouches for a Mace leap. Shield up!
+   809.8 [✦ Sylas → @BY07a] Smell that? Fresh from the bog.
+   815.6 [✦ Malrec → @BY07b] Drink up!
+   815.6 [bar] ✦ Malrec juggles foul flasks. Get out of there!
+   818.2 [✦ Sylas → @BY07a] Meet my little helpers!
+   819.8 [bar] ✦ Malrec crouches for a Mace leap. Shield up!
+   821.1 [🧪 Sylas the Bog Alchemist → @BY07a] Fleeing the craft, BY07a? How quaint.
+   823.1 [👁 Lord Malrec of the Outer Isles → @BY07b] So steel can bite the Void after all!
+   825.7 [bar] ✦ Malrec gathers the dark: step away!
+   830.0 [✦ Malrec → @BY07b] Kneel, or be pulled to your knees!
+   830.0 [bar] ✦ Malrec opens a rift. Run from its heart!
+   831.6 death.attack.player(BY07b, 👁 [Boss] Malrec)
+   831.9 text.graves.created_at(-1339, 62, 1, Overworld, ∞)
+   831.9 [👁 Lord Malrec of the Outer Isles → @BY07b] You hardly raised a shield, BY07b. Lift it between your blows, and you will last longer.
+   831.9 [👁 Lord Malrec of the Outer Isles, Bane of BY07b → @BY07b] Fall before me, BY07b! I claim 'Bane of BY07b' — return when thy blade is sharper!
+   831.9 [Valoria] Lord Malrec of the Outer Isles grows stronger from your fall, yet still dreads open daylight.
+   831.9 [Valoria] BY07b is down. Still standing: 1.
+   835.9 death.attack.player(BX05b, ♛ [Boss] Kaelen)
+   836.0 multiplayer.player.left(♛ [Boss] Kaelen)
+   836.1 multiplayer.player.left(BX05a)
+   836.1 multiplayer.player.left(BX05b)
+   836.1 multiplayer.player.left(🕸 [Witch] Morrigan)
+   837.7 death.attack.player(🧪 [Outlaw] Sylas, BY07a)
+   837.7 multiplayer.player.left(🧪 [Outlaw] Sylas)
+   850.4 multiplayer.player.joined(BX06a)
+   852.4 multiplayer.player.joined(BX06b)
+   853.9 chat.type.advancement.task(BX06a, chat.square_brackets(advancements.story.shiny_gear.title()))
+   853.9 chat.type.advancement.task(BX06b, chat.square_brackets(advancements.story.shiny_gear.title()))
+   859.6 multiplayer.player.joined(🌋 [Boss] Ignis)
+   860.7 multiplayer.player.joined(🏹 [Outlaw] Vexia)
+   863.0 chat.type.advancement.task(BX06a, chat.square_brackets(advancements.adventure.shoot_arrow.title()))
+   890.0 death.attack.player(BY07a, 👁 [Boss] Malrec)

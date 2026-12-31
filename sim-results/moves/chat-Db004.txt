@@ -1,0 +1,58 @@
+     5.0 [Valoria] Valoria enters Era II: Age of Diamond & Brimstone. Stronger foes stir beyond the walls.
+     5.1 chat.type.advancement.challenge(Db002, chat.square_brackets(advancements.nether.netherite_armor.title()))
+     5.2 [Valoria] Valoria enters Era IV: Ascendant Endgame (Mythic Trials). Stronger foes stir beyond the walls.
+     5.5 multiplayer.player.joined(Db005)
+     5.6 multiplayer.player.joined(Bjorn)
+     5.7 multiplayer.player.joined(Kaelen)
+     5.7 chat.type.advancement.challenge(Db003, chat.square_brackets(advancements.nether.netherite_armor.title()))
+     6.3 chat.type.advancement.challenge(Db004, chat.square_brackets(advancements.nether.netherite_armor.title()))
+     6.5 multiplayer.player.joined(Db006)
+     6.9 ✦ Welcome to Valoria, Db004.
+     6.9 Call @god anywhere for blessings, dawn, clear skies, or guidance.
+     6.9 Look at any NPC or tag @name to speak, trade, or take errands.
+     6.9 Hang a Bell at home to ward off outlaw spawns, or type !afk when away.
+     7.1 Unsure where to begin? Type !next. For all words of power, type !guide.
+     7.2 multiplayer.player.joined(Db007)
+     7.3 multiplayer.player.joined(Vexia)
+     7.3 chat.type.advancement.challenge(Db005, chat.square_brackets(advancements.nether.netherite_armor.title()))
+     9.0 chat.type.advancement.challenge(Db007, chat.square_brackets(advancements.nether.netherite_armor.title()))
+     9.0 chat.type.advancement.challenge(Db006, chat.square_brackets(advancements.nether.netherite_armor.title()))
+    13.1 multiplayer.player.joined(Db008)
+    13.3 chat.type.advancement.task(Db008, chat.square_brackets(advancements.story.enter_the_end.title()))
+    13.7 multiplayer.player.joined(Db009)
+    13.8 chat.type.advancement.task(Db009, chat.square_brackets(advancements.story.enter_the_end.title()))
+    14.0 multiplayer.player.joined(Duskshot)
+    14.2 multiplayer.player.joined(Zahir)
+    15.3 chat.type.advancement.challenge(Db008, chat.square_brackets(advancements.nether.netherite_armor.title()))
+    15.3 chat.type.advancement.challenge(Db009, chat.square_brackets(advancements.nether.netherite_armor.title()))
+    15.7 multiplayer.player.joined(Db010)
+    15.8 chat.type.advancement.task(Db010, chat.square_brackets(advancements.story.enter_the_nether.title()))
+    16.8 multiplayer.player.joined(Valkyr)
+    17.1 multiplayer.player.joined(Db011)
+    17.1 multiplayer.player.joined(Malrec)
+    17.2 chat.type.advancement.task(Db011, chat.square_brackets(advancements.story.enter_the_nether.title()))
+    17.4 chat.type.advancement.challenge(Db010, chat.square_brackets(advancements.nether.netherite_armor.title()))
+    17.6 chat.type.advancement.task(Db010, chat.square_brackets(advancements.nether.find_bastion.title()))
+    18.0 multiplayer.player.joined(Ignis)
+    18.8 chat.type.advancement.challenge(Db011, chat.square_brackets(advancements.nether.netherite_armor.title()))
+    20.0 multiplayer.player.joined(Malakor)
+    20.0 [🏹 Vexia Duskbow → @Db004] Oh, how polite of you to stand in the open. Care to dance with Vexia's arrows? The string bites my fingers today... count yourself lucky.
+    22.0 [bar] ✦ Vexia kneels to reload!
+    26.5 [✦ Vexia → @Db004] Count them, if you can!
+    26.5 [bar] ✦ Vexia loads every bolt. Take cover!
+    32.1 [✦ Vexia → @Db004] Count them, if you can!
+    32.1 [bar] ✦ Vexia loads every bolt. Take cover!
+    38.9 [bar] ✦ Vexia kneels to reload!
+    45.6 [bar] ✦ Vexia kneels to reload!
+    46.2 [✦ Vexia → @Db004] Dance for me, darling!
+    46.2 [bar] ✦ Vexia shoots at the sky. Leave the ring!
+    51.7 [bar] ✦ Vexia kneels to reload!
+    58.6 [✦ Vexia → @Db004] One arrow, darling. Just one.
+    58.6 [bar] ✦ Vexia never misses this shot. Shield up!
+    59.8 [bar] ✦ Vexia lets go. SHIELD UP!
+    62.9 [bar] ✦ Vexia kneels to reload!
+    65.3 multiplayer.player.left(🏹 [Raider] Duskshot)
+    65.8 multiplayer.player.left(🏹 [Outlaw] Vexia)
+    66.6 multiplayer.player.joined(Morrigan)
+    68.5 multiplayer.player.joined(Kiana)
+    69.4 multiplayer.player.joined(Db012)

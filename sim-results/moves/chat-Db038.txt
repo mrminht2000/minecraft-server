@@ -1,0 +1,62 @@
+   290.0 multiplayer.player.left(Db031)
+   291.4 chat.type.advancement.challenge(Db038, chat.square_brackets(advancements.nether.netherite_armor.title()))
+   291.6 multiplayer.player.joined(♛ [Boss] Kaelen)
+   291.7 ✦ Welcome to Valoria, Db038.
+   291.7 Call @god anywhere for blessings, dawn, clear skies, or guidance.
+   291.7 Look at any NPC or tag @name to speak, trade, or take errands.
+   291.7 Hang a Bell at home to ward off outlaw spawns, or type !afk when away.
+   291.7 Unsure where to begin? Type !next. For all words of power, type !guide.
+   294.6 multiplayer.player.left(✚ [Raider] Acolyte)
+   295.3 [♛ Sir Kaelen the Fallen → @Db038] Stay thy step, traveler. Sir Kaelen grants thee the honor of steel — fight well, or turn aside in peace. Tonight mine oath burns bright. Guard thyself well.
+   297.9 multiplayer.player.left(🔱 [Outlaw] Corvus)
+   298.4 multiplayer.player.joined(Db039)
+   298.5 multiplayer.player.left(Db032)
+   299.0 [bar] ✦ Kaelen lowers their Spear to charge!
+   299.9 chat.type.advancement.challenge(Db039, chat.square_brackets(advancements.nether.netherite_armor.title()))
+   300.2 multiplayer.player.joined(🏹 [Outlaw] Vexia)
+   301.6 multiplayer.player.joined(Db040)
+   301.6 multiplayer.player.left(Db033)
+   302.2 chat.type.advancement.task(Db038, chat.square_brackets(advancements.story.deflect_arrow.title()))
+   303.1 chat.type.advancement.challenge(Db040, chat.square_brackets(advancements.nether.netherite_armor.title()))
+   303.4 multiplayer.player.joined(🏹 [Raider] Duskshot)
+   307.7 chat.type.advancement.task(Db037, chat.square_brackets(advancements.story.deflect_arrow.title()))
+   308.4 chat.type.advancement.task(Db039, chat.square_brackets(advancements.story.deflect_arrow.title()))
+   312.0 multiplayer.player.left(Db025)
+   312.7 chat.type.advancement.task(Db040, chat.square_brackets(advancements.story.deflect_arrow.title()))
+   314.5 multiplayer.player.left(🔨 [Raider] Talon)
+   318.2 multiplayer.player.left(Db035)
+   318.3 multiplayer.player.joined(Db041)
+   319.8 chat.type.advancement.challenge(Db041, chat.square_brackets(advancements.nether.netherite_armor.title()))
+   320.1 multiplayer.player.joined(🔨 [Raider] Talon)
+   321.7 [✦ Kaelen → @Db038] The oath I broke has teeth!
+   321.7 [bar] ✦ Kaelen wakes the fangs. Step off the line!
+   325.4 [Valoria] ⚔ Sir Kaelen the Fallen drew steel against Db038.
+   325.8 [♛ Sir Kaelen the Fallen → @Db038] Too slow to parry, Db038!
+   328.4 [bar] ✦ Kaelen calls a wraith!
+   329.4 [♛ Sir Kaelen the Fallen → @Db038] Thou hast earned the full fury of my broken oath! Rise, Oathbound Wraith — test this warrior's mettle!
+   330.5 chat.type.advancement.task(Db041, chat.square_brackets(advancements.story.deflect_arrow.title()))
+   332.7 [✦ Kaelen → @Db038] Kneel before the blade I betrayed!
+   332.7 [bar] ✦ Kaelen gathers light. Step off the line!
+   338.3 multiplayer.player.left(❄ [Outlaw] Bjorn)
+   339.2 multiplayer.player.left(⚔ [Outlaw] Riven)
+   342.0 multiplayer.player.left(Db037)
+   342.7 multiplayer.player.left(Db036)
+   343.3 multiplayer.player.left(🏹 [Outlaw] Vexia)
+   343.5 [✦ Kaelen → @Db038] The oath I broke has teeth!
+   343.5 [bar] ✦ Kaelen wakes the fangs. Step off the line!
+   345.6 multiplayer.player.left(🏹 [Raider] Duskshot)
+   346.9 multiplayer.player.left(Db039)
+   349.3 multiplayer.player.left(Db040)
+   352.3 [♛ Sir Kaelen the Fallen → @Db038] Face Sir Kaelen's oathblade cleanly, Db038!
+   355.9 [✦ Kaelen → @Db038] Cut the wind, cut the foe!
+   355.9 [bar] ✦ Kaelen charges the blade. Dodge the arc!
+   365.8 [✦ Kaelen → @Db038] Light of my broken oath, cut one last time!
+   365.8 [bar] ✦ Kaelen gathers light. Step off the line!
+   371.2 multiplayer.player.left(🔨 [Raider] Talon)
+   374.8 multiplayer.player.left(Db041)
+   379.4 [✦ Kaelen → @Db038] My lance remembers glory!
+   379.4 [bar] ✦ Kaelen whistles for a horse. Shield up!
+   381.4 [bar] ✦ Kaelen charges! SHIELD UP!
+   383.7 multiplayer.player.left(🌊 [Outlaw] Thalassa)
+   385.7 multiplayer.player.left(♛ [Boss] Kaelen)
+   387.6 multiplayer.player.left(Db034)

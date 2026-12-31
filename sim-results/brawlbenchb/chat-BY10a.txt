@@ -1,0 +1,48 @@
+  1038.5 multiplayer.player.joined(BY10b)
+  1038.7 ✦ Welcome to Valoria, BY10a.
+  1038.7 Call @god anywhere for blessings, dawn, clear skies, or guidance.
+  1038.7 Look at any NPC or tag @name to speak, trade, or take errands.
+  1038.7 Hang a Bell at home to ward off outlaw spawns, or type !afk when away.
+  1038.7 Unsure where to begin? Type !next. For all words of power, type !guide.
+  1040.0 chat.type.advancement.task(BY10a, chat.square_brackets(advancements.story.shiny_gear.title()))
+  1040.0 chat.type.advancement.task(BY10b, chat.square_brackets(advancements.story.shiny_gear.title()))
+  1041.7 [Valoria] BY10a calls a brawl! Say 'join' within 45 seconds.
+As many foes come as you are. The caller says 'go' to begin early, or 'cancel'.
+  1043.6 [Valoria] BY10b joins the brawl. 2 signed up so far.
+  1045.8 multiplayer.player.joined(🌋 [Boss] Ignis)
+  1046.7 [bar] ✦ Ignis kindles a Fire Charge!
+  1046.8 multiplayer.player.joined(🏹 [Outlaw] Vexia)
+  1047.7 [Valoria] The brawl begins: 2 of you against 2!
+Against you: Ignis and Vexia.
+Each of you wins 8x Emerald, 1x Golden Apple.
+  1048.1 [🌋 Ignis the Cinder Lord → @BY10a] Bow before the furnace wind, mortal — or draw thy blade and prove thyself forged of truer iron!
+  1048.1 [🌋 Ignis the Cinder Lord → @BY10b] The magma parts at my step. Stand firm against Ignis's wrath, or begone from my fiery court!
+  1048.1 [🏹 Vexia Duskbow → @BY10a] Oh, how polite of you to stand in the open. Care to dance with Vexia's arrows?
+  1048.1 [🏹 Vexia Duskbow → @BY10b] Keep walking, darling — my string's already drawn and the wind favors my aim!
+  1050.8 chat.type.advancement.task(BY10a, chat.square_brackets(advancements.adventure.shoot_arrow.title()))
+  1052.7 [✦ Ignis → @BY10a] A star dies for you tonight!
+  1052.7 [bar] ✦ Ignis pulls a star down. Leave the ring!
+  1053.9 [✦ Vexia → @BY10a] Pretty stars, aren't they? They fall.
+  1053.9 [bar] ✦ Vexia shoots at the sky. Leave the ring!
+  1054.8 chat.type.advancement.task(BY10b, chat.square_brackets(advancements.story.deflect_arrow.title()))
+  1055.7 [bar] ✦ Vexia kneels to reload!
+  1057.9 [bar] ✦ Ignis kindles a Fire Charge!
+  1061.7 [🌋 Ignis the Cinder Lord → @BY10a] Too slow to parry, BY10a!
+  1062.1 [🏹 Vexia Duskbow → @BY10b] Right on the mark, BY10b!
+  1062.7 [bar] ✦ Ignis kindles a Fire Charge!
+  1066.9 [bar] ✦ Ignis kindles a Fire Charge!
+  1071.7 [bar] ✦ Ignis kindles a Fire Charge!
+  1076.6 [✦ Ignis → @BY10a] Look up, ash-to-be!
+  1076.6 [bar] ✦ Ignis pulls lava from above. Leave the flames!
+  1080.8 death.attack.player(🌌 [Boss] Valkyr, BX09a)
+  1080.8 multiplayer.player.left(🌌 [Boss] Valkyr)
+  1081.2 [bar] ✦ Ignis breathes ash: step away!
+  1091.4 death.attack.player(BY10a, 🌋 [Boss] Ignis)
+  1091.7 text.graves.created_at(-1363, 62, -66, Overworld, ∞)
+  1091.7 [🌋 Ignis the Cinder Lord, Bane of BY10a → @BY10a] Fall before me, BY10a! I claim 'Bane of BY10a' — return when thy blade is sharper!
+  1091.7 [Valoria] Ignis the Cinder Lord grows stronger from your fall, yet still dreads falling blows.
+  1091.7 [Valoria] BY10a is down. Still standing: 1.
+  1104.5 death.attack.player(BZ09a, 🏹 [Raider] Duskshot)
+  1104.6 multiplayer.player.left(🏹 [Raider] Duskshot)
+  1114.9 death.attack.player(BX09b, ❄ [Outlaw] Bjorn)
+  1117.8 death.attack.arrow(BY10b, 🏹 [Outlaw] Vexia)

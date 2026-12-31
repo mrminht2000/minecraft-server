@@ -1,0 +1,62 @@
+   438.4 multiplayer.player.joined(BZ04b)
+   438.5 ✦ Welcome to Valoria, BZ04a.
+   438.5 Call @god anywhere for blessings, dawn, clear skies, or guidance.
+   438.5 Look at any NPC or tag @name to speak, trade, or take errands.
+   438.5 Hang a Bell at home to ward off outlaw spawns, or type !afk when away.
+   438.5 Unsure where to begin? Type !next. For all words of power, type !guide.
+   439.8 death.attack.player(BX04b, 👁 [Boss] Malrec)
+   439.9 chat.type.advancement.task(BZ04a, chat.square_brackets(advancements.story.shiny_gear.title()))
+   439.9 chat.type.advancement.task(BZ04b, chat.square_brackets(advancements.story.shiny_gear.title()))
+   441.5 [Valoria] BZ04a calls a brawl! Say 'join' within 45 seconds.
+As many foes come as you are. The caller says 'go' to begin early, or 'cancel'.
+   443.5 [Valoria] BZ04b joins the brawl. 2 signed up so far.
+   444.2 death.attack.mace_smash(BX04a, 👁 [Boss] Malrec)
+   444.3 multiplayer.player.left(BX04a)
+   444.4 multiplayer.player.left(BX04b)
+   444.4 multiplayer.player.left(🏹 [Outlaw] Vexia)
+   444.4 multiplayer.player.left(👁 [Boss] Malrec)
+   445.6 multiplayer.player.joined(♛ [Boss] Kaelen)
+   446.7 multiplayer.player.joined(🌿 [Outlaw] Kiana)
+   447.6 [Valoria] The brawl begins: 2 of you against 2!
+Against you: Kaelen and Kiana.
+Each of you wins 8x Emerald, 1x Golden Apple.
+   449.4 [♛ Sir Kaelen the Fallen → @BZ04a] Halt, mortal warrior! I am Sir Kaelen, bound to a shattered oath. Draw thy blade for an honorable duel — or yield the road!
+   449.4 [♛ Sir Kaelen the Fallen → @BZ04b] Stay thy step, traveler. Sir Kaelen grants thee the honor of steel — fight well, or turn aside in peace.
+   449.4 [🌿 Kiana the Canopy Stalker → @BZ04a] Shhh... you stepped beneath my canopy! Slip away quietly, or feel venom-tipped bolts!
+   449.4 [🌿 Kiana the Canopy Stalker → @BZ04b] Too loud for the undergrowth, traveler — turn back or outrun Kiana's crossbow!
+   454.0 [✦ Kiana → @BZ04a] The canopy rains thorns!
+   454.0 [bar] ✦ Kiana shoots at the sky. Leave the ring!
+   456.0 [bar] ✦ Kiana kneels to reload!
+   456.8 [✦ Kaelen → @BZ04a] My blade reaches further than you think!
+   456.8 [bar] ✦ Kaelen charges the blade. Dodge the arc!
+   456.9 [🌿 Kiana the Canopy Stalker → @BZ04a] Stings! I won't let you close again.
+   458.5 multiplayer.player.joined(BX05a)
+   458.6 [♛ Sir Kaelen the Fallen → @BZ04b] Kneel beneath the champion's rhythm!
+   460.3 multiplayer.player.joined(BX05b)
+   461.8 chat.type.advancement.challenge(BX05a, chat.square_brackets(advancements.nether.netherite_armor.title()))
+   461.8 chat.type.advancement.challenge(BX05b, chat.square_brackets(advancements.nether.netherite_armor.title()))
+   467.6 multiplayer.player.joined(🌌 [Boss] Valkyr)
+   468.7 multiplayer.player.joined(🏹 [Raider] Duskshot)
+   469.0 [bar] ✦ Kiana kneels to reload!
+   471.1 chat.type.advancement.task(BX05b, chat.square_brackets(advancements.adventure.shoot_arrow.title()))
+   474.5 [✦ Kiana → @BZ04a] Chase me, then!
+   474.5 [bar] ✦ Kiana shoots on the run. Cut the way off!
+   477.7 chat.type.advancement.task(BZ04a, chat.square_brackets(advancements.story.deflect_arrow.title()))
+   480.7 [✦ Kaelen → @BZ04a] Kneel before the blade I betrayed!
+   480.7 [bar] ✦ Kaelen gathers light. Step off the line!
+   484.4 [♛ Sir Kaelen the Fallen → @BZ04a] A strike worthy of the old order, BZ04a!
+   485.5 [bar] ✦ Kaelen calls a wraith!
+   485.6 [bar] ✦ Kiana kneels to reload!
+   488.2 chat.type.advancement.task(BX05b, chat.square_brackets(advancements.story.deflect_arrow.title()))
+   490.1 [✦ Kaelen → @BZ04a] Rise and bite, old promises!
+   490.1 [bar] ✦ Kaelen wakes the fangs. Step off the line!
+   490.9 death.attack.player(BZ04a, ♛ [Boss] Kaelen)
+   491.3 text.graves.created_at(-1823, 62, -16, Overworld, ∞)
+   491.3 [♛ Sir Kaelen the Fallen, Bane of BZ04a → @BZ04a] Fall before me, BZ04a! I claim 'Bane of BZ04a' — return when thy blade is sharper!
+   491.3 [Valoria] Sir Kaelen the Fallen grows stronger from your fall, yet still dreads falling blows.
+   491.3 [Valoria] BZ04a is down. Still standing: 1.
+   499.9 death.attack.arrow(BZ04b, 🌿 [Outlaw] Kiana)
+   499.9 [Valoria] BZ04b is down. Still standing: 0.
+   499.9 [Valoria] The brawl is lost. The challengers walk off, laughing.
+   499.9 multiplayer.player.left(♛ [Boss] Kaelen)
+   499.9 multiplayer.player.left(🌿 [Outlaw] Kiana)

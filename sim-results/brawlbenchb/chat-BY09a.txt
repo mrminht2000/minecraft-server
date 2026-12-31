@@ -1,0 +1,80 @@
+   945.0 multiplayer.player.joined(BY09b)
+   945.2 ✦ Welcome to Valoria, BY09a.
+   945.2 Call @god anywhere for blessings, dawn, clear skies, or guidance.
+   945.2 Look at any NPC or tag @name to speak, trade, or take errands.
+   945.2 Hang a Bell at home to ward off outlaw spawns, or type !afk when away.
+   945.2 Unsure where to begin? Type !next. For all words of power, type !guide.
+   946.5 chat.type.advancement.challenge(BY09a, chat.square_brackets(advancements.nether.netherite_armor.title()))
+   946.6 chat.type.advancement.challenge(BY09b, chat.square_brackets(advancements.nether.netherite_armor.title()))
+   948.1 [Valoria] BY09a calls a brawl! Say 'join' within 45 seconds.
+As many foes come as you are. The caller says 'go' to begin early, or 'cancel'.
+   950.2 [Valoria] BY09b joins the brawl. 2 signed up so far.
+   952.3 multiplayer.player.joined(🌋 [Boss] Ignis)
+   953.3 multiplayer.player.joined(BX08a)
+   953.4 multiplayer.player.joined(🏜 [Outlaw] Zahir)
+   954.2 [bar] ✦ Ignis kindles a Fire Charge!
+   954.3 [Valoria] The brawl begins: 2 of you against 2!
+Against you: Ignis and Zahir.
+Each of you wins 8x Emerald, 1x Golden Apple.
+   954.9 [🌋 Ignis the Cinder Lord → @BY09a] The magma parts at my step. Stand firm against Ignis's wrath, or begone from my fiery court!
+   954.9 [🌋 Ignis the Cinder Lord → @BY09b] Ash-walker... thou treadest upon the Throne of Embers. Face Ignis the Cinder Lord in trial by flame, or flee back to thy green world!
+   955.0 multiplayer.player.joined(BX08b)
+   955.8 chat.type.advancement.task(BY09b, chat.square_brackets(advancements.adventure.shoot_arrow.title()))
+   956.4 death.attack.player(BZ08b, 🔨 [Raider] Talon)
+   956.5 multiplayer.player.left(🔨 [Raider] Talon)
+   956.5 multiplayer.player.left(🌌 [Boss] Valkyr)
+   956.5 chat.type.advancement.task(BX08a, chat.square_brackets(advancements.story.shiny_gear.title()))
+   956.5 chat.type.advancement.task(BX08b, chat.square_brackets(advancements.story.shiny_gear.title()))
+   956.6 multiplayer.player.left(BZ08b)
+   956.6 multiplayer.player.left(BZ08a)
+   959.3 [✦ Ignis → @BY09a] Burn a road through them, Cinderbrand!
+   959.3 [bar] ✦ Ignis gathers light. Step off the line!
+   961.3 [✦ Zahir → @BY09b] Look up! It rains iron!
+   962.3 multiplayer.player.joined(🌌 [Boss] Valkyr)
+   962.6 [🌋 Ignis the Cinder Lord → @BY09a] A mighty blow, BY09a!
+   963.4 multiplayer.player.joined(❄ [Outlaw] Bjorn)
+   963.5 [🏜 Zahir the Mirage Blade → @BY09b] Pressing forward! Guard up, BY09b!
+   966.9 [bar] ✦ Ignis breathes ash: step away!
+   970.6 multiplayer.player.left(🌌 [Boss] Valkyr)
+   970.7 multiplayer.player.joined(BZ09a)
+   971.2 [bar] ✦ Ignis kindles a Fire Charge!
+   972.5 multiplayer.player.joined(BZ09b)
+   974.0 chat.type.advancement.challenge(BZ09a, chat.square_brackets(advancements.nether.netherite_armor.title()))
+   974.0 chat.type.advancement.challenge(BZ09b, chat.square_brackets(advancements.nether.netherite_armor.title()))
+   975.9 [bar] ✦ Ignis calls the fire!
+   976.9 [🌋 Ignis the Cinder Lord → @BY09a] The Throne of Embers awakens! Rise, Cinder Sentinels — reduce this intruder to ash!
+   979.8 multiplayer.player.joined(🌌 [Boss] Valkyr)
+   979.9 [✦ Ignis → @BY09a] Look up, ash-to-be!
+   979.9 [bar] ✦ Ignis pulls lava from above. Leave the flames!
+   980.8 multiplayer.player.joined(🏹 [Raider] Duskshot)
+   982.8 chat.type.advancement.task(BZ09b, chat.square_brackets(advancements.story.deflect_arrow.title()))
+   987.0 [bar] ✦ Ignis kindles a Fire Charge!
+   988.2 [🌋 Ignis the Cinder Lord → @BY09a] Heal well, BY09a. I want a fair clash.
+   989.1 chat.type.advancement.task(BZ09a, chat.square_brackets(advancements.story.deflect_arrow.title()))
+   991.3 death.attack.player(BX08a, ❄ [Outlaw] Bjorn)
+   992.3 [✦ Ignis → @BY09a] Now you will see what I can do!
+   992.3 [bar] ✦ Ignis raises the sea. Run to the side!
+   997.0 [bar] ✦ Ignis breathes ash: step away!
+  1001.4 death.attack.player(BX08b, ❄ [Outlaw] Bjorn)
+  1001.4 multiplayer.player.left(❄ [Outlaw] Bjorn)
+  1001.5 multiplayer.player.left(BX08b)
+  1001.5 multiplayer.player.left(BX08a)
+  1003.3 [bar] ✦ Ignis kindles a Fire Charge!
+  1008.8 [✦ Ignis → @BY09a] One cut. One river of fire.
+  1008.8 [bar] ✦ Ignis gathers light. Step off the line!
+  1011.8 death.attack.spear(BY09b, 🏜 [Outlaw] Zahir)
+  1011.8 [Valoria] BY09b is down. Still standing: 1.
+  1012.4 [🌋 Ignis the Cinder Lord → @BY09a] Too slow to parry, BY09a!
+  1012.9 [bar] ✦ Ignis crouches for a Mace leap. Shield up!
+  1015.5 multiplayer.player.left(🌌 [Boss] Valkyr)
+  1015.8 multiplayer.player.joined(BX09a)
+  1017.5 multiplayer.player.joined(BX09b)
+  1017.5 [✦ Ignis → @BY09a] The throne comes down on you!
+  1017.5 [bar] ✦ Ignis leaps for the sky. Shield up or run!
+  1017.7 chat.type.advancement.task(BZ09b, chat.square_brackets(advancements.adventure.shoot_arrow.title()))
+  1019.0 chat.type.advancement.challenge(BX09a, chat.square_brackets(advancements.nether.netherite_armor.title()))
+  1019.0 chat.type.advancement.challenge(BX09b, chat.square_brackets(advancements.nether.netherite_armor.title()))
+  1021.0 [🏜 Zahir the Mirage Blade → @BY09a] Golden dust heralds my stride! Step aside, or meet Sirocco's charge!
+  1021.3 [✦ Zahir → @BY09a] One goes up. Many come down.
+  1021.3 [bar] ✦ Zahir hurls a spear up high. Leave the ring!
+  1022.5 death.attack.onFire.player(BY09a, 🏜 [Outlaw] Zahir)

@@ -1,0 +1,57 @@
+   847.9 multiplayer.player.left(Db159)
+   848.7 chat.type.advancement.task(Db179, chat.square_brackets(advancements.story.shiny_gear.title()))
+   849.0 multiplayer.player.joined(🕸 [Witch] Morrigan)
+   849.2 multiplayer.player.left(Db157)
+   849.4 chat.type.advancement.task(Db180, chat.square_brackets(advancements.story.obtain_armor.title()))
+   849.5 multiplayer.player.joined(Db181)
+   849.6 ✦ Welcome to Valoria, Db180.
+   849.7 Call @god anywhere for blessings, dawn, clear skies, or guidance.
+   849.7 Look at any NPC or tag @name to speak, trade, or take errands.
+   849.7 Hang a Bell at home to ward off outlaw spawns, or type !afk when away.
+   849.7 Unsure where to begin? Type !next. For all words of power, type !guide.
+   849.7 multiplayer.player.joined(⚔ [Outlaw] Riven)
+   850.7 death.attack.player(Db169, 🔥 [Outlaw] Malakor)
+   851.0 chat.type.advancement.challenge(Db181, chat.square_brackets(advancements.nether.netherite_armor.title()))
+   851.3 multiplayer.player.joined(🏹 [Outlaw] Vexia)
+   853.1 [⚔ Riven Nightstalker → @Db180] Riven claims this ridge. Turn back alive, or settle it in steel. An old wound pulls tonight. Do not grow bold.
+   854.9 multiplayer.player.left(👁 [Boss] Malrec)
+   854.9 multiplayer.player.left(Db165)
+   855.3 [Valoria] ⚔ Riven Nightstalker drew steel against Db180.
+   859.8 [⚔ Riven Nightstalker → @Db180] A worthy strike, Db180!
+   860.1 multiplayer.player.joined(Db182)
+   860.2 chat.type.advancement.task(Db182, chat.square_brackets(advancements.story.enter_the_end.title()))
+   861.5 [✦ Riven → @Db180] My blade reaches further than you think!
+   861.5 [bar] ✦ Riven charges the blade. Dodge the arc!
+   861.7 chat.type.advancement.challenge(Db182, chat.square_brackets(advancements.nether.netherite_armor.title()))
+   862.0 multiplayer.player.joined(👁 [Boss] Malrec)
+   862.2 [⚔ Riven Nightstalker → @Db180] Enough warm-up! Feel the true edge of dusk!
+   862.8 multiplayer.player.left(❄ [Outlaw] Bjorn)
+   862.8 multiplayer.player.left(Db174)
+   863.3 death.attack.player(♛ [Boss] Kaelen, Db167)
+   863.3 multiplayer.player.left(♛ [Boss] Kaelen)
+   863.6 multiplayer.player.left(🏜 [Outlaw] Zahir)
+   863.7 multiplayer.player.left(Db171)
+   866.4 multiplayer.player.left(Db167)
+   871.0 [✦ Riven → @Db180] Cut the wind, cut the foe!
+   871.0 [bar] ✦ Riven charges the blade. Dodge the arc!
+   872.6 death.attack.player(Db180, ⚔ [Outlaw] Riven)
+   872.6 [⚔ Riven Nightstalker → @Db180] You hardly raised a shield, Db180. Lift it between your blows, and you will last longer.
+   872.6 [⚔ Riven Nightstalker, Bane of Db180 → @Db180] Fall before me, Db180! I claim 'Bane of Db180' — return when thy blade is sharper!
+   872.6 [Valoria] Riven Nightstalker grows stronger from your fall, yet still dreads water and rain.
+   872.6 [Valoria] Riven Nightstalker holds the field for two minutes.
+Come back, alone or with friends: strike first, and the fight is on again.
+   872.9 text.graves.created_at(2043, 62, 4, Overworld, ∞)
+   873.5 chat.type.advancement.task(Db181, chat.square_brackets(advancements.story.deflect_arrow.title()))
+   874.2 death.attack.player(🧪 [Outlaw] Sylas, Db173)
+   874.3 multiplayer.player.left(🧪 [Outlaw] Sylas)
+   874.5 [🕸 Morrigan the Hexblade → @Db180] Silken snares and violet smoke — yield the road or face the Witch-Knight! The brew went sour, and so did my head...
+   875.2 death.attack.player(Db172, 🔱 [Outlaw] Corvus)
+   876.4 multiplayer.player.left(🔥 [Outlaw] Malakor)
+   876.5 multiplayer.player.left(Db169)
+   877.4 multiplayer.player.left(Db173)
+   880.5 [🕸 Morrigan the Hexblade → @Db172] Care to wander alone past midnight? Morrigan's hexes love bold company! The brew went sour, and so did my head...
+   881.4 death.attack.player(Db176, 🌌 [Boss] Valkyr)
+   882.7 [✦ Morrigan → @Db179] Something below has your scent.
+   883.5 [🕸 Morrigan the Hexblade → @Db176] Silken snares and violet smoke — yield the road or face the Witch-Knight! The brew went sour, and so did my head...
+   885.4 [🕸 Morrigan the Hexblade → @Db179] Whoa — a heavy hand on you, Db179!
+   894.3 [✦ Morrigan → @Db179] Come, my pretty ones. Supper!
