@@ -129,6 +129,7 @@ public final class MiraStorageManager {
         boolean returnRefunded = false;
         boolean fullScan = false;
         boolean scanSkippedChunks = false;
+        boolean permitMissed = false;
         int farWaitTicks = 0;
         long lastFullScanMs = 0L;
         int lastScanDurationMs = 0;
@@ -247,6 +248,7 @@ public final class MiraStorageManager {
         if (!(hr instanceof BlockHitResult bhr) || hr.getType() != HitResult.Type.BLOCK) {
             return "ERR no_chest_in_sight";
         }
+        if (!EditGuard.mayUse(sp.level(), bhr.getBlockPos(), sp.getScoreboardName())) return "ERR no_permit";
         return labelChestAt(server, contractId, bhr.getBlockPos(), labelText);
     }
 
@@ -259,6 +261,7 @@ public final class MiraStorageManager {
         boolean outside = !isInsideBox(targetPos, c.zoneMin, c.zoneMax);
         BlockState bs = lvl.getBlockState(targetPos);
         if (!isAllowedContainer(bs)) return "ERR not_allowed_container";
+        if (!EditGuard.mayUse(lvl, targetPos, c.ownerName) || !EditGuard.mayEdit(lvl, targetPos.above(), c.ownerName)) return "ERR no_permit";
         if (manager.getWorkerManager().isPayChest(getContainerHalves(lvl, targetPos, bs))) return "ERR same_as_pay";
         List<String> labels = H1MiraPlanner.extractLabels(labelText);
         if (labels.isEmpty()) return "ERR no_label";
@@ -318,6 +321,7 @@ public final class MiraStorageManager {
         if (!lvl.dimension().identifier().toString().equals(c.dimId)) return "ERR overworld_only";
         BlockPos pos = chestBehind(lvl, bhr.getBlockPos());
         if (!isAllowedContainer(lvl.getBlockState(pos))) return "ERR no_chest_in_sight";
+        if (!EditGuard.mayUse(lvl, pos, sp.getScoreboardName())) return "ERR no_permit";
         List<BlockPos> far = c.moreChests.get(WorkerContractManager.FAR);
         boolean known = far != null && far.removeIf(getContainerHalves(lvl, pos, lvl.getBlockState(pos))::contains);
         if (!known && (c.zoneMin == null || !isInsideBox(pos, c.zoneMin, c.zoneMax))) return "ERR outside_zone";
@@ -446,7 +450,7 @@ public final class MiraStorageManager {
                     String key = posKey(canon);
                     if (!seenCanon.add(key)) continue;
                     if (manager.getWorkerManager().isPayChest(halves)) continue;
-                    Container cont = openContainer(lvl, canon);
+                    Container cont = openContainer(lvl, canon, c.ownerName);
                     if (cont == null) continue;
                     chestsSeen++;
                     for (int s = 0; s < cont.getContainerSize(); s++) {
@@ -529,6 +533,7 @@ public final class MiraStorageManager {
             }
             return false;
         }
+        if (!wm.mayUseChests(lvl, c)) return false;
         if (st.phase == Phase.SCANNING) {
             tickScanSlice(lvl, c, st, deadline);
             return false;
@@ -588,7 +593,7 @@ public final class MiraStorageManager {
     private static boolean anyDropChestHasItems(ServerLevel lvl, WorkerContractManager.WorkerContract c, MiraState st) {
         for (BlockPos dp : dropPositions(c, st)) {
             if (!lvl.isLoaded(dp) || !isAllowedContainer(lvl.getBlockState(dp))) continue;
-            Container cont = openContainer(lvl, dp);
+            Container cont = openContainer(lvl, dp, c.ownerName);
             if (cont != null && !cont.isEmpty()) return true;
         }
         return false;
@@ -719,9 +724,13 @@ public final class MiraStorageManager {
         if (st.chests.containsKey(key) && !st.chests.get(key).dirty) {
             return;
         }
-        Container cont = allowed ? openContainer(lvl, canon) : null;
+        Container cont = allowed ? openContainer(lvl, canon, c.ownerName) : null;
         if (cont == null) {
             st.chests.remove(key); // gone or locked since the last scan: stop planning trips to it
+            if (allowed && !st.permitMissed && !EditGuard.mayUse(lvl, canon, c.ownerName)) {
+                st.permitMissed = true; // told once
+                manager.getWorkerManager().reportReason(c, "no_permit", canon);
+            }
             return;
         }
         ScannedChest sc = new ScannedChest(key, canon, halves);
@@ -912,7 +921,7 @@ public final class MiraStorageManager {
             return;
         }
         ScannedChest sc = st.activeChestId != null ? st.chests.get(st.activeChestId) : null;
-        Container cont = sc != null && lvl.isLoaded(sc.canonPos) ? openContainer(lvl, sc.canonPos) : null;
+        Container cont = sc != null && lvl.isLoaded(sc.canonPos) ? openContainer(lvl, sc.canonPos, c.ownerName) : null;
         if (sc != null) sc.dirty = true; // even when nothing is left in it, so it is not planned again blindly
         if (cont != null && st.currentPlan != null) {
             List<H1MiraPlanner.ItemEntry> live = new ArrayList<>(cont.getContainerSize());
@@ -975,7 +984,7 @@ public final class MiraStorageManager {
             for (ScannedChest dst : cluster) {
                 dst.dirty = true;
                 if (!lvl.isLoaded(dst.canonPos) || c.escrow.isEmpty()) continue;
-                Container cont = openContainer(lvl, dst.canonPos);
+                Container cont = openContainer(lvl, dst.canonPos, c.ownerName);
                 if (cont == null) continue;
                 List<ItemStack> forThis = new ArrayList<>();
                 List<ItemStack> keep = new ArrayList<>();
@@ -1039,7 +1048,7 @@ public final class MiraStorageManager {
             if (!lvl.isLoaded(dp)) continue;
             BlockState bs = lvl.getBlockState(dp);
             if (!isAllowedContainer(bs)) continue;
-            Container cont = openContainer(lvl, dp);
+            Container cont = openContainer(lvl, dp, c.ownerName);
             if (cont == null) continue;
             int before = c.escrow.auditTotalCount();
             List<ItemStack> left = WorkerContractManager.depositIntoContainerPublic(cont, c.escrow.drainAll());
@@ -1139,7 +1148,8 @@ public final class MiraStorageManager {
         return Integer.compare(a.getZ(), b.getZ());
     }
 
-    private static Container openContainer(ServerLevel lvl, BlockPos pos) {
+    private static Container openContainer(ServerLevel lvl, BlockPos pos, String ownerName) {
+        if (!EditGuard.mayUse(lvl, pos, ownerName)) return null;
         BlockEntity be = lvl.getBlockEntity(pos);
         if (be instanceof RandomizableContainerBlockEntity r && r.getLootTable() != null) {
             return null;

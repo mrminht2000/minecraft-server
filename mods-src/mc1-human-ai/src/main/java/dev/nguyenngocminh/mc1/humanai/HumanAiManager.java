@@ -782,8 +782,8 @@ public final class HumanAiManager {
     }
 
     /** Takes down the camps and stalls that NPCs put up in this box. */
-    int clearCamps(ServerLevel level, BlockPos a, BlockPos b) {
-        return campManager.clearInside(level, a, b);
+    int clearCamps(ServerLevel level, BlockPos a, BlockPos b, String asker) {
+        return campManager.clearInside(level, a, b, asker);
     }
 
     public void clearCamp(String botName) {
@@ -2008,7 +2008,7 @@ public final class HumanAiManager {
     /** Safely place a temporary combat block (Cobweb/Water) and auto-clean it back to Air! */
     public boolean placeTempBlock(ServerLevel level, BlockPos pos, BlockState stateToPlace, int durationTicks) {
         BlockState existing = level.getBlockState(pos);
-        if (!(existing.isAir() || existing.is(Blocks.WATER)) || TrialArena.holds(level, pos)) {
+        if (!(existing.isAir() || existing.is(Blocks.WATER)) || TrialArena.holds(level, pos) || !EditGuard.mayEdit(level, pos, null)) {
             return false;
         }
         if (!level.setBlockAndUpdate(pos, stateToPlace)) {
@@ -2167,6 +2167,14 @@ public final class HumanAiManager {
             return true;
         }
         return false;
+    }
+
+    /** The player this NPC is out for now, or null: its doors are those he may open. */
+    String employerOf(ServerPlayer bot) {
+        HumanAiState st = getState(bot.getScoreboardName());
+        if (st != null && st.isCompanion) return st.ownerName;
+        String builds = builderManager.ownerOfJob(bot.getScoreboardName());
+        return builds != null ? builds : workerManager.employerOf(WorkerContractManager.workerIdOf(bot.getScoreboardName()));
     }
 
     public HumanAiState getState(String name) {

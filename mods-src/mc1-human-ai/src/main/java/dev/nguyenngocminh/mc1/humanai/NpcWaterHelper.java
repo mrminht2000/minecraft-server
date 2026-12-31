@@ -303,7 +303,7 @@ public final class NpcWaterHelper {
         if (speed < 0.0f || speed >= 50.0f) {
             return false;
         }
-        return isNaturalDiggableBlock(bs.getBlock());
+        return isNaturalDiggableBlock(bs.getBlock()) && EditGuard.mayEdit(level, pos, null);
     }
 
     public static boolean canSafelyDigCombatBlock(
@@ -323,10 +323,8 @@ public final class NpcWaterHelper {
         if (speed < 0.0f || speed >= 50.0f) {
             return false;
         }
-        if (isNaturalDiggableBlock(bs.getBlock())) {
-            return true;
-        }
-        return combatPlacedBlocks != null && combatPlacedBlocks.contains(pos);
+        return (isNaturalDiggableBlock(bs.getBlock()) || (combatPlacedBlocks != null && combatPlacedBlocks.contains(pos)))
+                && EditGuard.mayEdit(level, pos, null);
     }
 
     private static boolean hasAquaAffinity(ServerPlayer bot) {

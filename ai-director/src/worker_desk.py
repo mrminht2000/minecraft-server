@@ -139,8 +139,8 @@ _LAND = ("field", "pen", "area")
 _SHOWN_LAND = (*_LAND, "tunnel")
 _LOOK_DIRECTIONS = ("south", "west", "north", "east")
 # Stops that end only with a word from the owner, and reports of a worker that is not stopped but has nothing it can do.
-_NEEDS_CONTINUE = ("owner", "obstacle", "no_cobble", "output_missing", "inactive_7d", "error")
-_STUCK = ("no_labels", "no_room", "no_seed")
+_NEEDS_CONTINUE = ("owner", "obstacle", "chest_no_permit", "no_cobble", "output_missing", "inactive_7d", "error")
+_STUCK = ("no_labels", "no_room", "no_seed", "no_permit")
 # The chest each trade needs besides the pay chest, and what a stop says about a chest that is not there.
 _TRADE_CHEST = {"mira": "drop", "tomas": "produce", "dorin": "output", "odette": "stock"}
 _STOP_CHEST = {"unpaid": "pay", "no_paybox": "pay", "produce_missing": "produce", "output_missing": "output", "no_seed": "supply",

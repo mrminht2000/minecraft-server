@@ -293,6 +293,10 @@ class TestH6BramV2(unittest.IsolatedAsyncioTestCase):
             self.assertEqual(cmds[-1], "humanai builder start Bram P01 bridge journeyman any_wood north")
             self.assertEqual(inv["P01"]["minecraft:emerald"], 64)
 
+            rc.replies["humanai builder estimate "] = "ERR no_permit 12 64 -7"
+            text, cmds = await turn("@bram build a stone bridge")
+            self.assertIn("You may not build at 12 64 -7 yourself", text)
+            self.assertEqual(len(cmds), 1, "nothing is started or paid")
             rc.replies["humanai builder estimate "] = "ERR too_steep"
             text, cmds = await turn("@bram build a stone bridge")
             self.assertEqual(cmds, ["humanai builder estimate P01 bridge any_stone north"])

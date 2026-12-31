@@ -287,7 +287,7 @@ public final class DorinMinerManager {
         boolean working = flagEnabled && !c.paused && c.hasWork && c.caveTicksLeft <= 0 // the tunnel rests during a caving trip
                 && lvl != null && "minecraft:overworld".equals(c.dimId)
                 && c.dorinStartPos != null && !c.dorinSegments.isEmpty()
-                && wm.isActiveTurnForOwner("dorin", c.ownerName);
+                && wm.isActiveTurnForOwner("dorin", c.ownerName) && wm.mayUseChests(lvl, c);
         if (working) {
             tickContract(server, lvl, wm, c, serverTick);
         } else if (!c.forcedChunkKeys.isEmpty()) {
@@ -615,7 +615,7 @@ public final class DorinMinerManager {
             String other = manager.getBuilderManager().findOtherOwnerAt(lvl, bp, c.ownerLower);
             if (other != null) return "claimed:" + other;
         }
-        return null;
+        return EditGuard.mayEdit(lvl, bp, c.ownerName) ? null : "no_permit";
     }
 
     /** A placed block (rail, torch, sign, cane...) that would pop off when bp is dug, or null. */
@@ -979,7 +979,7 @@ public final class DorinMinerManager {
     /** True once nothing is left in escrow. A chest that is full or gone pauses the job; the items stay in escrow. */
     private boolean flushEscrow(ServerLevel lvl, WorkerContractManager wm, WorkerContractManager.WorkerContract c, DorinRuntime rt) {
         if (c.escrow.isEmpty()) return true;
-        String left = WorkerContractManager.putAway(lvl, c.chests("output"), c.escrow);
+        String left = WorkerContractManager.putAway(lvl, c.chests("output"), c.escrow, c.ownerName);
         if ("wait".equals(left)) return false;
         if ("missing".equals(left)) {
             pauseWithReason(wm, c, rt, "output_missing", c.dorinOutputChest != null ? c.dorinOutputChest : c.dorinStartPos);

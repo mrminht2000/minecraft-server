@@ -173,6 +173,18 @@ Các trường tùy chọn của `MATCH_REPORT`/`MATCH_DRAW` (jar cũ không có
 - Trước khi dựng, quét bán kính **`12 block`**: nếu phát hiện bất kỳ block công trình của người chơi (giường, rương, lò, bàn chế tạo, cửa, kính, gạch nhân tạo...) → **hủy dựng trại** để bảo vệ tuyệt đối công trình người chơi.
 - Lưu toàn bộ `(BlockPos, originalBlockState)` vào bộ nhớ; khi NPC chết, despawn hoặc server shutdown → **hoàn nguyên 100%** từng block về trạng thái nguyên bản.
 
+### 4.3 Vùng được bảo vệ (`EditGuard` + `EditGuardPolicy`, `MC1_NPC_CLAIM_GUARD=true`)
+- **Một câu hỏi trước khi NPC đổi block, mở rương hay mở cửa:** người mà NPC làm thay có được tự làm việc đó ở đây không? `mayEdit(level, pos, tên)` cho block, `mayUse(level, pos, tên)` cho rương (cả hai nửa rương đôi) và cửa. Tên `null` nghĩa là không ai ra lệnh: đánh nhau, dựng trại, cửa của NPC không ai thuê.
+- **Hỏi theo thứ tự:**
+  1. `ServerLevel.mayInteract`: spawn protection và world border như vanilla, OP được miễn.
+  2. [Common Protection API](https://github.com/Patbox/common-protection-api), chỉ khi mod `common-protection-api` có mặt (thường nằm sẵn trong jar của mod khác). Gọi bằng reflection nên mod không phụ thuộc vào nó. Block nằm trong claim thì câu trả lời ở đây là cuối cùng.
+  3. `PlayerBlockBreakEvents.BEFORE` của Fabric API, cho mod claim không dùng API trên. Người hỏi là một `FakePlayer` mang UUID của chủ, tay không, chế độ sáng tạo, để mod đào cả vỉa không coi câu hỏi là một cú đào thật. `UseBlockCallback` và `AttackBlockCallback` không được gọi, vì nhiều mod làm việc thật ngay trong đó.
+- **Không ai ra lệnh:** không đổi gì trong bất kỳ claim nào; cửa chỉ mở khi khách lạ cũng mở được. Cửa trên đường của NPC đang được thuê thì tính theo quyền của chủ thuê.
+- **Lỗi khi hỏi là từ chối**, ghi log `CLAIM_CHECK_FAILED` nhiều nhất mỗi phút một lần. Câu trả lời được nhớ `20` tick theo từng block, người và loại việc, không theo chunk vì ranh giới claim có thể cắt ngang chunk.
+- **Khi bị từ chối:** Bram không báo giá và không nhận tiền (`ERR no_permit x y z`), đang làm thì dừng với `no_permit@x,y,z`. Dorin dừng như gặp vật cản (`obstacle:no_permit`), hoặc đi vòng khi chủ offline. Tomas và Mira bỏ qua phần đó và nói một lần (`no_permit`). Rương của hợp đồng mà chủ không còn được mở thì hợp đồng dừng (`chest_no_permit`), đợi chủ nói `continue`.
+- **Không hỏi khi NPC dọn đồ của chính mình:** hoàn nguyên trại và block tạm, đóng cửa đã mở, tháo giàn giáo, dọn rương mod đã đặt.
+- **Chưa bao gồm thực thể:** cho thú ăn, dời Villager và đánh nhau không hỏi mod claim.
+
 ---
 
 ## 5. Kiến trúc Zero-Disconnect CI/CD & Soft-Reload Adoption

@@ -84,6 +84,13 @@ public final class NpcCampManager {
             return false;
         }
 
+        // Safety Check #3: every plan fits into this box, and nobody ordered a camp in a claim
+        for (BlockPos p : BlockPos.betweenClosed(ground.offset(-1, 0, -1), ground.offset(2, 3, 1))) {
+            if (!EditGuard.mayEdit(level, p, null)) {
+                return false;
+            }
+        }
+
         List<SavedBlock> placed = new ArrayList<>();
         String type = (campType == null) ? "bandit" : campType.trim().toLowerCase(Locale.ROOT);
         switch (type) {
@@ -142,7 +149,7 @@ public final class NpcCampManager {
      * Takes down every camp, stall and shrine that stands at least partly in this box, also one left over from a server
      * that crashed: nobody remembers that one, so it is known by its shape. Returns how many went.
      */
-    public int clearInside(ServerLevel level, BlockPos a, BlockPos b) {
+    public int clearInside(ServerLevel level, BlockPos a, BlockPos b, String asker) {
         BlockPos min = BlockPos.min(a, b), max = BlockPos.max(a, b);
         int gone = 0;
         for (ActiveCamp camp : new ArrayList<>(camps.values())) {
@@ -157,7 +164,8 @@ public final class NpcCampManager {
                 int top = level.getHeight(Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, x, z);
                 for (int y = Math.min(top, max.getY() + 1); y >= Math.max(top - 5, min.getY() - 3); y--) {
                     ActiveCamp left = leftover(level, new BlockPos(x, y, z), camps.values());
-                    if (left == null || left.blocks.stream().noneMatch(sb -> isInside(sb.pos, min, max))) continue;
+                    if (left == null || left.blocks.stream().noneMatch(sb -> isInside(sb.pos, min, max))
+                            || !left.blocks.stream().allMatch(sb -> EditGuard.mayEdit(level, sb.pos, asker))) continue;
                     restoreCamp(left);
                     gone++;
                 }
