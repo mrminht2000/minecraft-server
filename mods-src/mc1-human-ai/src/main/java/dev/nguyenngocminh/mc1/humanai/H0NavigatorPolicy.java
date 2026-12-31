@@ -18,7 +18,7 @@ public final class H0NavigatorPolicy {
     public static final int DEFAULT_TICK_NODE_BUDGET = 2400;
     public static final long STUCK_STEP_TICKS = 30L;   // 1.5s
     public static final long MAX_STUCK_TICKS = 200L;   // 10.0s hard cap
-    public static final long DEFAULT_DOOR_CLOSE_DELAY_TICKS = 20L;
+    public static final long DEFAULT_DOOR_CLOSE_DELAY_TICKS = 14L;
 
     public enum TransportMode {
         FOOT,
@@ -295,6 +295,11 @@ public final class H0NavigatorPolicy {
         public synchronized void recordOpened(String dim, int x, int y, int z, long nowTick) {
             DoorKey key = new DoorKey(dim == null ? "minecraft:overworld" : dim, x, y, z);
             pending.put(key, nowTick + closeDelayTicks);
+        }
+
+        /** Somebody stands in it: look again in a moment. */
+        public synchronized void postpone(DoorKey key, long nowTick) {
+            pending.putIfAbsent(key, nowTick + 2L);
         }
 
         public synchronized List<DoorKey> drainDue(long nowTick) {

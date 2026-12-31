@@ -14,14 +14,14 @@ import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.animal.golem.IronGolem;
 import net.minecraft.world.entity.animal.wolf.Wolf;
+import net.minecraft.world.entity.Mob;
 import net.minecraft.world.entity.monster.Creeper;
-import net.minecraft.world.entity.monster.Monster;
+import net.minecraft.world.entity.monster.Enemy;
 import net.minecraft.world.entity.projectile.hurtingprojectile.SmallFireball;
 import net.minecraft.world.item.CrossbowItem;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
-import net.minecraft.world.item.MaceItem;
 import net.minecraft.world.item.component.SwingAnimation;
 import net.minecraft.world.level.ClipContext;
 import net.minecraft.world.level.block.Block;
@@ -56,6 +56,10 @@ public final class HumanAiController {
     private static final double MELEE_REACH = 3.35;
     private static final double FELL_BELOW_HOME = 5.0; // a wayfarer this far down goes home before he strolls on
     private static final double CATCH_UP_DISTANCE = 8.0; // a companion this far behind sprint-jumps
+
+    /** The Ranger: he goes after every monster around, the others only fight what comes near. */
+    private static final String HUNTER = "rowan";
+    private static final double HUNT_RANGE = 28.0;
 
     private HumanAiController() {
     }
@@ -104,7 +108,6 @@ public final class HumanAiController {
         if (state.retreatCooldownTicks > 0) state.retreatCooldownTicks--;
         if (state.spearChargeTicks > 0) state.spearChargeTicks--;
         if (state.spearChargeCooldownTicks > 0) state.spearChargeCooldownTicks--;
-        if (state.maceLeapTicks > 0) state.maceLeapTicks--;
         if (state.maceCooldownTicks > 0) state.maceCooldownTicks--;
         if (state.blowCooldownTicks > 0) state.blowCooldownTicks--;
         if (state.shieldDisabledTargetTicks > 0) state.shieldDisabledTargetTicks--;
@@ -116,7 +119,10 @@ public final class HumanAiController {
         if (state.voidSaveCooldownTicks > 0) state.voidSaveCooldownTicks--;
         if (state.postBlinkAttackLockTicks > 0) state.postBlinkAttackLockTicks--;
         if (state.signaturePause > 0) state.signaturePause--;
-        if (state.stance != HumanAiState.Stance.HOSTILE) SignatureMoves.land(bot, state); // the fight ended while he was in the air
+        if (state.stance != HumanAiState.Stance.HOSTILE) { // the fight ended in the middle of a move
+            SignatureMoves.land(bot, state);
+            WeaponMoves.endHeld(bot, state);
+        }
 
         // HP.3: Finish any pending combat blink telegraph (0.5s particles/sound -> teleport -> 0.75s attack lock!)
         if (state.pendingBlinkTicks > 0) {
@@ -275,7 +281,8 @@ public final class HumanAiController {
         }
 
         // Open wooden doors & fence gates naturally when moving around villages/bases
-        if (state.doorCooldownTicks == 0 && state.tickAge % 5 == 0) {
+        // Only on the way through: somebody who stands and looks at a door would hold it open for ever
+        if (state.doorCooldownTicks == 0 && state.tickAge % 5 == 0 && ((ActionPackMoveAccessor) (Object) pack).mc1$forward() > 0.0f) {
             tryOpenDoorAhead(bot, state, manager, state.currentYaw);
         }
 
@@ -284,6 +291,7 @@ public final class HumanAiController {
                 || state.bowDrawTicks > 0
                 || state.crossbowChargeTicks > 0
                 || state.shieldTicks > 0
+                || state.held != null
                 || state.isEatingGapple
                 || state.isEatingChorus
                 || state.pauseTicks > 0
@@ -380,10 +388,14 @@ public final class HumanAiController {
         syncNightTorch(bot, state);
 
         // Friendly patrollers (e.g. Rowan) defend themselves & nearby players from ANY attacking mob or Monster!
-        LivingEntity nearbyMob = resolveMobThreat(bot, state, 12.0, null);
+        boolean hunts = state.key.equals(HUNTER);
+        if (hunts && state.tickAge % 200 == 0 && !hasArrowInInventory(bot)) {
+            bot.getInventory().setItem(9, new ItemStack(Items.ARROW, 32));
+        }
+        LivingEntity nearbyMob = resolveMobThreat(bot, state, hunts ? HUNT_RANGE : 12.0, null);
         if (nearbyMob != null) {
             pack.setSneaking(false);
-            tickFightMob(bot, pack, state, nearbyMob);
+            tickFightMob(bot, pack, state, nearbyMob, manager);
             return;
         }
 
@@ -657,7 +669,7 @@ public final class HumanAiController {
     private static LivingEntity resolveMobThreat(ServerPlayer bot, HumanAiState state, double scanRange, ServerPlayer owner) {
         if (state.mobTargetUuid != null) {
             Entity e = bot.level().getEntity(state.mobTargetUuid);
-            if (e instanceof LivingEntity le && le.isAlive() && !le.isRemoved() && bot.distanceTo(le) <= 20.0) {
+            if (e instanceof LivingEntity le && le.isAlive() && !le.isRemoved() && bot.distanceTo(le) <= Math.max(24.0, scanRange + 8.0)) {
                 if (bot.hasLineOfSight(le)) {
                     state.mobNoLosTicks = 0;
                     return le;
@@ -683,14 +695,14 @@ public final class HumanAiController {
     private static LivingEntity findNearestHostileMob(
             ServerPlayer bot, double range, ServerPlayer owner, java.util.function.Predicate<LivingEntity> wanted
     ) {
-        List<Monster> mobs = bot.level().getEntitiesOfClass(
-                Monster.class,
+        List<Mob> mobs = bot.level().getEntitiesOfClass( // also Slimes, Phantoms, Ghasts and Shulkers, which are no `Monster`
+                Mob.class,
                 bot.getBoundingBox().inflate(range),
                 m -> m.isAlive() && !m.isRemoved() && isRealThreat(m) && wanted.test(m) && bot.hasLineOfSight(m)
         );
         LivingEntity best = null;
         double bestScore = Double.MAX_VALUE;
-        for (Monster m : mobs) {
+        for (Mob m : mobs) {
             double d = bot.distanceTo(m);
             if (owner != null && m.distanceTo(owner) < d) {
                 d = m.distanceTo(owner) * 0.75; // prioritize threats near owner!
@@ -732,9 +744,9 @@ public final class HumanAiController {
 
     /** Endermen and Zombified Piglins count only once they are after a player or an NPC. */
     /** Neutral mobs count only once they are after somebody. */
-    static boolean isRealThreat(Monster m) {
-        return m.getTarget() instanceof ServerPlayer || !H5CompanionPolicy.isNeutralMob(
-                net.minecraft.core.registries.BuiltInRegistries.ENTITY_TYPE.getKey(m.getType()).getPath());
+    static boolean isRealThreat(Mob m) {
+        return m instanceof Enemy && (m.getTarget() instanceof ServerPlayer || !H5CompanionPolicy.isNeutralMob(
+                net.minecraft.core.registries.BuiltInRegistries.ENTITY_TYPE.getKey(m.getType()).getPath()));
     }
 
     private static Vec3 pickCompanionTacticalPos(
@@ -836,8 +848,8 @@ public final class HumanAiController {
         return false;
     }
 
-    private static void tickFightMob(ServerPlayer bot, EntityPlayerActionPack pack, HumanAiState state, LivingEntity mob) {
-        tickFightMob(bot, pack, state, mob, null, null);
+    private static void tickFightMob(ServerPlayer bot, EntityPlayerActionPack pack, HumanAiState state, LivingEntity mob, HumanAiManager manager) {
+        tickFightMob(bot, pack, state, mob, null, manager);
     }
 
     private static void tickFightMob(
@@ -851,7 +863,7 @@ public final class HumanAiController {
         state.navSession.way.reset(); // a fight comes before the way out of a cave
         double dist = bot.distanceTo(mob);
         float hpRatio = bot.getHealth() / Math.max(1.0f, bot.getMaxHealth());
-        boolean v2 = manager != null && manager.isCompanionV2Enabled();
+        boolean v2 = state.isCompanion && manager.isCompanionV2Enabled();
 
         // Self-heal with Golden Apple if mobs chunked this NPC!
         if (state.isEatingGapple) {
@@ -936,13 +948,7 @@ public final class HumanAiController {
             pack.setSprinting(false);
         } else if (dist > 2.8 && (isHazardAhead(bot, state.currentYaw) || !isDirectWaySafe(bot, state, mob))) {
             // Lava, a drop or a wall: look for a way around, or let the mob come
-            if (manager != null) {
-                moveTowardPoint(bot, pack, state, manager, mob.position(), false);
-            } else {
-                pack.setForward(0.0f);
-                pack.setStrafing(0.0f);
-                pack.setSprinting(false);
-            }
+            moveTowardPoint(bot, pack, state, manager, mob.position(), false);
         } else if (dist > 2.8) {
             pack.setForward(1.0f);
             pack.setStrafing(state.strafeDir * 0.3f);
@@ -1312,7 +1318,7 @@ public final class HumanAiController {
                 moveTowardPoint(bot, pack, state, manager, mobThreat.position(), true);
                 return;
             }
-            tickFightMob(bot, pack, state, mobThreat);
+            tickFightMob(bot, pack, state, mobThreat, manager);
             return;
         }
 
@@ -1480,7 +1486,7 @@ public final class HumanAiController {
     }
 
     /** One tick of the wind-up; true while the NPC does nothing else. */
-    private static boolean tickBigMoveWarning(ServerPlayer bot, EntityPlayerActionPack pack, HumanAiState state, ServerPlayer target) {
+    private static boolean tickBigMoveWarning(ServerPlayer bot, EntityPlayerActionPack pack, HumanAiState state, HumanAiManager manager, ServerPlayer target) {
         if (!state.bigMove.isWindingUp()) {
             return false;
         }
@@ -1503,13 +1509,11 @@ public final class HumanAiController {
         if (state.bigMove.ticksLeft() >= AIM_TICKS || state.blowAim == null) {
             state.blowAim = target.position();
         }
-        smoothLookAt(bot, pack, state, kind.equals("blow") ? state.blowAim.add(0, 1.4, 0) : target.getEyePosition(), state.style.combatTurnSpeedDeg);
-        if (state.tickAge % 4 == 0) {
-            if (spell) {
-                bot.swing(InteractionHand.MAIN_HAND, SwingAnimation.DEFAULT, true);
-            }
-            bot.level().sendParticles(spell ? ParticleTypes.WITCH : ParticleTypes.CRIT,
-                    bot.getX(), bot.getY() + 1.0, bot.getZ(), 10, 0.5, 0.7, 0.5, 0.02);
+        manager.getSignatures().weapons.charge(bot, state, target, state.bigMove.ticksLeft());
+        Vec3 fixed = state.signature != null && state.moveAim != null ? bot.getEyePosition().add(state.moveAim.scale(6)) : null;
+        smoothLookAt(bot, pack, state, kind.equals("blow") ? state.blowAim.add(0, 1.4, 0) : fixed != null ? fixed : target.getEyePosition(), state.style.combatTurnSpeedDeg);
+        if (state.tickAge % 4 == 0 && spell) {
+            bot.swing(InteractionHand.MAIN_HAND, SwingAnimation.DEFAULT, true);
         }
         return true;
     }
@@ -1567,8 +1571,13 @@ public final class HumanAiController {
             return;
         }
 
+        if (manager.getSignatures().weapons.tickHeld(bot, pack, state, state.walkingAwayTicks > 0 ? null : target)) {
+            if (target != null) state.lastTargetPos = target.position();
+            return;
+        }
+
         boolean spares = state.walkingAwayTicks > 0 || target != null && isLeftAlone(state, target, serverTick);
-        if (tickBigMoveWarning(bot, pack, state, spares ? null : target)) {
+        if (tickBigMoveWarning(bot, pack, state, manager, spares ? null : target)) {
             return;
         }
         if (target != null && state.walkingAwayTicks == 0 && isLeftAlone(state, target, serverTick)) {
@@ -1590,7 +1599,7 @@ public final class HumanAiController {
             if (HpCombatPolicy.holdsTheField(state.walkingAwayTicks, state.walkAwayReason)) {
                 if (state.mobTargetUuid != null && bot.level().getEntity(state.mobTargetUuid) instanceof LivingEntity mob
                         && mob.isAlive() && bot.distanceTo(mob) <= 6.0) {
-                    tickFightMob(bot, pack, state, mob); // only what bit him
+                    tickFightMob(bot, pack, state, mob, manager); // only what bit him
                     return;
                 }
                 pack.setForward(0.0f);
@@ -1674,6 +1683,11 @@ public final class HumanAiController {
         }
 
         if (target == null) {
+            LivingEntity biter = state.mobTargetUuid == null ? null : resolveMobThreat(bot, state, 7.5, null);
+            if (biter != null) {
+                tickFightMob(bot, pack, state, biter, manager);
+                return;
+            }
             stopActiveCombatItems(bot, pack, state);
             pack.setForward(0.0f);
             pack.setStrafing(0.0f);
@@ -1710,7 +1724,7 @@ public final class HumanAiController {
                 if (state.tickAge % FightStatePolicy.SAMPLE_TICKS == 0) {
                     state.telemetry.sampleState(FightStatePolicy.State.BUSY_WITH_MOB);
                 }
-                tickFightMob(bot, pack, state, mle);
+                tickFightMob(bot, pack, state, mle, manager);
                 return;
             }
             if (me == null || !me.isAlive() || me.isRemoved()) {
@@ -1949,6 +1963,33 @@ public final class HumanAiController {
             return;
         }
 
+        // --- Priority B2b: a larger group: badly hurt behind the others, archers and healers in the second line, the rest around him ---
+        Vec3 place = manager.squadPlace(bot, state, target);
+        state.squadSide = 0;
+        if (place != null) {
+            double fromFoe = Math.hypot(place.x - target.getX(), place.z - target.getZ()), off = Math.hypot(place.x - bot.getX(), place.z - bot.getZ());
+            if (fromFoe > SquadPolicy.FRONT_FAR + 0.1) {
+                boolean shoots = state.style.prefersBow || state.style.isCleric;
+                if (off > (shoots ? 5.0 : 2.5) && !bot.isUsingItem() && state.held == null) {
+                    moveTowardPoint(bot, pack, state, manager, place, true);
+                    return;
+                }
+                if (!shoots) {
+                    tickBackLine(bot, pack, state, target, targetVel, dist);
+                    return;
+                }
+            } else if (dist > 4.2 && dist < 12.0 && off > 2.0 && bot.hasLineOfSight(target)) {
+                // Not straight at him but around to his own side; whoever comes first already keeps him busy
+                Vec3 round = SquadPolicy.FRONT_FAR + 1.5 < dist ? place.add(place.subtract(target.position()).multiply(1, 0, 1)) : place;
+                moveTowardPoint(bot, pack, state, manager, round, true);
+                return;
+            } else if (dist <= 4.2 && off > 1.2) { // close: circle toward that side while striking
+                double now = Math.atan2(bot.getZ() - target.getZ(), bot.getX() - target.getX());
+                double want = Math.atan2(place.z - target.getZ(), place.x - target.getX());
+                state.squadSide = Math.IEEEremainder(want - now, 2 * Math.PI) > 0 ? 1 : -1;
+            }
+        }
+
         // --- Priority B3: one announced leaping blow (squire, bruiser) ---
         if (tickAnnouncedBlow(bot, pack, state, manager, target, dist)) {
             return;
@@ -1992,112 +2033,21 @@ public final class HumanAiController {
             state.pendingShieldDuration = 0;
         }
 
-        // --- Priority D0 (v3.6): Active Mace Aerial Smash Descent! ---
+        // --- Priority D0: a crouch, a leap that follows him, and down with the mace (SignatureMoves.leap) ---
         int maceSlot = findHotbarItem(bot, Items.MACE);
-        if (state.maceLeapTicks > 0 && maceSlot >= 0) {
-            bot.getInventory().setSelectedSlot(maceSlot);
-            Vec3 aimPoint = new Vec3(target.getX(), target.getY() + target.getBbHeight() * 0.65, target.getZ());
-            smoothLookAt(bot, pack, state, aimPoint, 36.0f);
-            pack.setForward(1.0f);
-            pack.setStrafing(0.0f);
-            pack.setSprinting(true);
-            Vec3 toT = target.position().subtract(bot.position());
-            double hDist = Math.max(0.01, Math.hypot(toT.x, toT.z));
-            Vec3 curVel = bot.getDeltaMovement();
-            boolean smasher = state.style == CombatStyle.SMASHER;
-            double keep = smasher ? 0.96 : 0.78, steer = smasher ? 0.004 : 0.14; // he falls where he aimed: who runs is missed
-            if (!bot.onGround() && hDist > 1.2) {
-                bot.setDeltaMovement(
-                        curVel.x * keep + (toT.x / hDist) * steer,
-                        curVel.y,
-                        curVel.z * keep + (toT.z / hDist) * steer
-                );
-            }
-            if ((MaceItem.canSmashAttack(bot) || bot.fallDistance > 1.5f)
-                    && dist <= (smasher ? SMASH_REACH : 4.6)
-                    && bot.hasLineOfSight(target)
-                    && bot.getDeltaMovement().y < -0.05) {
-                if (state.style == CombatStyle.SMASHER) {
-                    bot.fallDistance = Math.min(bot.fallDistance, MIN_SMASH_FALL + 0.3 * Math.max(0, target.getArmorValue() - 15));
-                    bot.setSprinting(true); // no critical hit on top of the smash
-                }
-                bot.attack(target);
-                bot.swing(InteractionHand.MAIN_HAND, SwingAnimation.DEFAULT, true);
-                bot.resetAttackStrengthTicker();
-                bot.resetLastActionTime();
-                state.maceLeapTicks = 0;
-                bot.level().sendParticles(ParticleTypes.GUST_EMITTER_SMALL, target.getX(), target.getY() + 0.5, target.getZ(), 2, 0.3, 0.2, 0.3, 0.05);
-                return;
-            }
-            if (bot.onGround() && state.maceLeapTicks < 22) {
-                state.maceLeapTicks = 0;
-                if (state.style == CombatStyle.SMASHER) {
-                    HumanAiManager.LOGGER.info("[MC1-HUMAN-AI] PVP_SKILL {} SMASH_MISSED target={}", state.botName, target.getScoreboardName());
-                    state.windedTicks = SMASH_MISS_TICKS;
-                }
-            } else {
-                return;
-            }
-        }
-
-        if (state.style == CombatStyle.SMASHER && maceSlot >= 0) {
-            boolean wanted = state.maceCooldownTicks == 0 && bot.onGround() && !bot.isUsingItem() && dist >= 1.0 && dist <= 9.0
-                    && bot.hasLineOfSight(target) && hasOpenHeadroom(bot.level(), bot.blockPosition(), 5);
-            BigMovePolicy.Phase phase = wanted ? warnBefore(bot, state, BigMovePolicy.DEFAULT_WARN_TICKS, "smash") : BigMovePolicy.Phase.NO;
+        if (maceSlot >= 0 && state.maceCooldownTicks == 0 && bot.onGround() && !bot.isPassenger() && !bot.isUsingItem()
+                && dist >= 1.5 && dist <= 10.0 && bot.hasLineOfSight(target)
+                && (state.style == CombatStyle.SMASHER || findHotbarItem(bot, Items.WIND_CHARGE) >= 0)
+                && hasOpenHeadroom(bot.level(), bot.blockPosition(), 6)) {
+            BigMovePolicy.Phase phase = warnBefore(bot, state, BigMovePolicy.DEFAULT_WARN_TICKS, "smash");
             if (phase == BigMovePolicy.Phase.WAIT) {
                 bot.getInventory().setSelectedSlot(maceSlot);
-                sayBigMove(target, state, " crouches for a leap. Step aside!");
+                sayBigMove(target, state, " crouches for a Mace leap. Shield up!");
                 return;
             }
             if (phase == BigMovePolicy.Phase.GO) {
-                Vec3 toT = target.position().subtract(bot.position());
-                double speed = Math.min(0.62, dist * 0.065);
-                double norm = Math.max(0.01, Math.hypot(toT.x, toT.z));
-                bot.getInventory().setSelectedSlot(maceSlot);
-                bot.setDeltaMovement((toT.x / norm) * speed, 0.92, (toT.z / norm) * speed);
-                bot.level().sendParticles(ParticleTypes.GUST, bot.getX(), bot.getY() + 0.3, bot.getZ(), 5, 0.4, 0.2, 0.4, 0.05);
-                state.maceLeapTicks = 34;
-                state.maceCooldownTicks = 170;
+                manager.getSignatures().leap(bot, state, state.style != CombatStyle.SMASHER);
                 return;
-            }
-        }
-
-        // --- Priority D0b (v3.6): Launch Telegraphed Wind-Charge + Mace Smash Combo! ---
-        if (maceSlot >= 0
-                && state.style != CombatStyle.SMASHER
-                && state.maceCooldownTicks == 0
-                && bot.onGround()
-                && !bot.isUsingItem()
-                && dist >= 2.8 && dist <= 7.8
-                && bot.hasLineOfSight(target)) {
-            int windSlotM = findHotbarItem(bot, Items.WIND_CHARGE);
-            if (windSlotM >= 0 && hasOpenHeadroom(bot.level(), bot.blockPosition(), 5)) {
-                ItemStack wStack = bot.getInventory().getItem(windSlotM);
-                BigMovePolicy.Phase phase = wStack.isEmpty() || bot.getCooldowns().isOnCooldown(wStack)
-                        ? BigMovePolicy.Phase.NO : warnBefore(bot, state, BigMovePolicy.DEFAULT_WARN_TICKS, "mace");
-                if (phase == BigMovePolicy.Phase.WAIT) {
-                    bot.getInventory().setSelectedSlot(maceSlot);
-                    sayBigMove(target, state, " crouches for a Mace leap!");
-                    return;
-                }
-                if (phase == BigMovePolicy.Phase.GO) {
-                    bot.level().sendParticles(ParticleTypes.GUST, bot.getX(), bot.getY() + 0.3, bot.getZ(), 5, 0.4, 0.2, 0.4, 0.05);
-                    Vec3 toT = target.position().subtract(bot.position());
-                    double hNorm = Math.max(0.01, Math.hypot(toT.x, toT.z));
-                    state.currentYaw = (float) (Math.toDegrees(Math.atan2(toT.z, toT.x)) - 90.0);
-                    state.currentPitch = 86.0f;
-                    pack.look(state.currentYaw, state.currentPitch);
-                    bot.setYRot(state.currentYaw);
-                    bot.setXRot(state.currentPitch);
-                    bot.getInventory().setSelectedSlot(windSlotM);
-                    bot.gameMode.useItem(bot, bot.level(), bot.getMainHandItem(), InteractionHand.MAIN_HAND);
-                    bot.swing(InteractionHand.MAIN_HAND, SwingAnimation.DEFAULT, true);
-                    bot.setDeltaMovement((toT.x / hNorm) * 0.38, 0.92, (toT.z / hNorm) * 0.38);
-                    bot.getInventory().setSelectedSlot(maceSlot);
-                    state.maceLeapTicks = 28;
-                    state.maceCooldownTicks = 170; // 8.5s cooldown
-                    return;
-                }
             }
         }
 
@@ -2315,11 +2265,8 @@ public final class HumanAiController {
         tickMeleeCombat(bot, pack, state, manager, target, dist, shouldFlank, allyNeedsPeel);
     }
 
-    private static final double MIN_SMASH_FALL = 2.0; // against iron, which survives it easily; a little more against better armour
-    private static final int SMASH_MISS_TICKS = 30;
     private static final int BLOW_LEAP_TICKS = 14;
     private static final double BLOW_REACH = 2.9; // a person who turns aside and runs at the leap is 3.3 blocks away when it lands
-    private static final double SMASH_REACH = 3.2;
     private static final int AIM_TICKS = 1;
 
     /** Out of breath, or off balance after a miss: he stands bent over and does nothing. */
@@ -2411,7 +2358,7 @@ public final class HumanAiController {
         }
     }
 
-    private static void circle(ServerPlayer bot, EntityPlayerActionPack pack, HumanAiState state, ServerPlayer target, double dist, double near, double far) {
+    static void circle(ServerPlayer bot, EntityPlayerActionPack pack, HumanAiState state, ServerPlayer target, double dist, double near, double far) {
         smoothLookAt(bot, pack, state, target.getEyePosition(), state.style.combatTurnSpeedDeg);
         if (--state.strafeFlipTicks <= 0) {
             state.strafeDir = -state.strafeDir;
@@ -2843,6 +2790,8 @@ public final class HumanAiController {
             state.strafeFlipTicks = Math.max(10, state.policy.strafeFlipTicks - 5)
                     + ThreadLocalRandom.current().nextInt(12);
         }
+
+        if (state.squadSide != 0) state.strafeDir = state.squadSide;
 
         double aimHeightFrac = 0.68 + Math.sin(state.tickAge * 0.31) * 0.10;
         double meleeJit = state.style.aimJitterRad * 0.45;
@@ -3342,7 +3291,7 @@ public final class HumanAiController {
         pack.setSneaking(on && !bot.isPassenger());
     }
 
-    private static boolean isOwnMount(ServerPlayer bot) {
+    static boolean isOwnMount(ServerPlayer bot) {
         return bot.getVehicle() != null && bot.getVehicle().entityTags().contains("mc1_mount");
     }
 
@@ -3541,7 +3490,7 @@ public final class HumanAiController {
         return !level.getBlockState(pos).getCollisionShape(level, pos).isEmpty();
     }
 
-    private static void triggerJump(EntityPlayerActionPack pack, HumanAiState state, int cooldownTicks) {
+    static void triggerJump(EntityPlayerActionPack pack, HumanAiState state, int cooldownTicks) {
         if (state.waterTracker.swimUpActive) {
             return;
         }
@@ -3570,6 +3519,13 @@ public final class HumanAiController {
     }
 
     /** Turns to this point within the tick. */
+    /** Turns toward this place by at most so many degrees, and looks and shoots there at once. */
+    static void aim(ServerPlayer bot, EntityPlayerActionPack pack, HumanAiState state, Vec3 at, float maxTurn) {
+        smoothLookAt(bot, pack, state, at, maxTurn);
+        bot.setYRot(state.currentYaw);
+        bot.setXRot(state.currentPitch);
+    }
+
     static void lookAtNow(ServerPlayer bot, EntityPlayerActionPack pack, HumanAiState state, Vec3 at) {
         smoothLookAt(bot, pack, state, at, 360.0f);
         bot.setYRot(state.currentYaw);

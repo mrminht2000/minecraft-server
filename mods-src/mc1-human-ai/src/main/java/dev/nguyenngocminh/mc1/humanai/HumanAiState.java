@@ -178,7 +178,6 @@ public final class HumanAiState {
     // v3.6 MC 26.4.1 PvP Mechanics (Mace Aerial Smash, Kinetic Spear Charge, Crossbow Charge, Shield-Bait, Duel Arena)
     public int spearChargeTicks;
     public int spearChargeCooldownTicks;
-    public int maceLeapTicks;
     public int maceCooldownTicks;
     public int crossbowChargeTicks;
     public int shieldDisabledTargetTicks;
@@ -213,6 +212,13 @@ public final class HumanAiState {
     SignatureMoves.Flight flight = SignatureMoves.Flight.NO;
     int flightTicks;
     Vec3 flightAim = Vec3.ZERO;
+    SignaturePolicy.Move held;       // a move he is busy with for some seconds: shooting, riding
+    int heldTicks;
+    int heldPhase;
+    int squadSide;                   // -1 or 1: which way round the foe his place in the group is, 0: wherever he likes
+    Vec3 moveAim;                    // the direction a move has chosen
+    net.minecraft.world.entity.Entity steed; // the horse he called for one charge
+    double strikePower = 7.0;        // attack damage with his own weapon
     net.minecraft.world.item.ItemStack flightChest; // his own chestplate while he wears an Elytra
     public float healthSeen; // at the start of this tick, before anybody struck
     public int wayTick = -100; // tickAge of the last look for a way to the opponent

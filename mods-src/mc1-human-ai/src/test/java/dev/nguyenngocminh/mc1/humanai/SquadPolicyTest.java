@@ -21,6 +21,20 @@ public final class SquadPolicyTest {
             eq(true, SquadPolicy.waits("a", 0.2f, false, "b", 0.9f, false, t), "the wounded one steps back");
             eq(false, SquadPolicy.waits("b", 0.9f, false, "a", 0.2f, false, t), "and is relieved");
         }
+        for (int all = 2; all <= 6; all++) {
+            for (int a = 0; a < all; a++) {
+                for (int b = 0; b < a; b++) {
+                    double apart = Math.abs(Math.IEEEremainder(SquadPolicy.side(a, all, 0.4) - SquadPolicy.side(b, all, 0.4), 2 * Math.PI));
+                    eq(true, apart > 2 * Math.PI / all - 0.01 || apart > Math.PI / 2, all + " fighters stand on different sides: " + a + ", " + b);
+                }
+            }
+        }
+        eq(true, SquadPolicy.side(0, 4, 1.0) == 1.0, "the first stays where he is");
+        for (int i = 0; i < 4; i++) {
+            double off = Math.abs(SquadPolicy.sideBehind(i, 0.0));
+            eq(true, off > 0.5 && off < Math.PI / 2, "archers behind the first, but not in his back");
+        }
+        eq(true, SquadPolicy.fallsBack(0.2f, 0.9f) && !SquadPolicy.fallsBack(0.2f, 0.3f) && !SquadPolicy.fallsBack(0.5f, 1f), "only behind somebody healthier");
         System.out.println("SquadPolicyTest: " + checks + " assertions passed");
     }
 }

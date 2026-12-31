@@ -2,6 +2,10 @@ package dev.nguyenngocminh.mc1.humanai;
 
 import java.util.EnumSet;
 import java.util.List;
+import java.util.Set;
+
+import dev.nguyenngocminh.mc1.humanai.SignaturePolicy.Move;
+import dev.nguyenngocminh.mc1.humanai.SignaturePolicy.Weapon;
 
 public final class SignaturePolicyTest {
 
@@ -21,24 +25,37 @@ public final class SignaturePolicyTest {
             check(SignaturePolicy.shout("nobody", m, 7).length() > 3, m + " has words for everybody");
         }
         // Who has what
-        check(SignaturePolicy.movesOf("corvus", true, false, false).equals(List.of(SignaturePolicy.Move.STORM)), "a trident calls the storm first");
-        check(SignaturePolicy.movesOf("corvus", true, false, true).equals(List.of(SignaturePolicy.Move.RIPTIDE, SignaturePolicy.Move.BOLT)), "then uses it");
-        check(SignaturePolicy.movesOf("ignis", false, true, false).equals(List.of(SignaturePolicy.Move.LAVA, SignaturePolicy.Move.SKYFALL)), "lava and mace");
-        check(SignaturePolicy.movesOf("riven", false, true, false).equals(List.of(SignaturePolicy.Move.SKYFALL)), "whoever learned the mace");
-        check(SignaturePolicy.movesOf("garrett", false, false, false).isEmpty(), "a beginner's foe stays plain");
-        EnumSet<SignaturePolicy.Move> used = EnumSet.noneOf(SignaturePolicy.Move.class);
-        for (String n : List.of("ignis", "bjorn", "kaelen", "valkyr", "vexia", "zahir", "sylas")) used.addAll(SignaturePolicy.movesOf(n, false, false, false));
-        used.addAll(SignaturePolicy.movesOf("x", true, true, true));
-        used.addAll(SignaturePolicy.movesOf("x", true, true, false));
-        check(used.size() == SignaturePolicy.Move.values().length, "every move belongs to somebody: " + used);
+        Set<Weapon> none = EnumSet.noneOf(Weapon.class), all = EnumSet.allOf(Weapon.class);
+        check(SignaturePolicy.movesOf("corvus", EnumSet.of(Weapon.TRIDENT), false).equals(List.of(Move.STORM)), "a trident calls the storm first");
+        check(SignaturePolicy.movesOf("corvus", EnumSet.of(Weapon.TRIDENT), true).equals(List.of(Move.RIPTIDE, Move.BOLT)), "then uses it");
+        check(SignaturePolicy.movesOf("ignis", EnumSet.of(Weapon.MACE), false).equals(List.of(Move.METEOR, Move.LAVA, Move.SKYFALL)), "no great cut without a sword");
+        check(SignaturePolicy.movesOf("riven", EnumSet.of(Weapon.SWORD, Weapon.MACE, Weapon.SPEAR, Weapon.CROSSBOW), false)
+                .equals(List.of(Move.SWORD_WAVE, Move.SKYFALL, Move.SPEAR_DIVE, Move.RAPID)), "whoever learned a weapon has its move");
+        check(SignaturePolicy.movesOf("garrett", all, false).isEmpty() && SignaturePolicy.movesOf("pip", all, true).isEmpty(), "a beginner's foe stays plain");
+        EnumSet<Move> used = EnumSet.noneOf(Move.class);
+        for (String n : List.of("ignis", "malakor", "bjorn", "kaelen", "morrigan", "valkyr", "malrec", "vexia", "kiana", "duskshot", "zahir", "vanguard", "sylas",
+                "acolyte", "doc", "thalassa", "talon", "brute", "riven", "rosalind")) {
+            Set<Weapon> had = EnumSet.allOf(Weapon.class);
+            had.remove(Weapon.TRIDENT);
+            check(!SignaturePolicy.movesOf(n, had, false).isEmpty(), n + " has a move");
+            used.addAll(SignaturePolicy.movesOf(n, had, false));
+        }
+        used.addAll(SignaturePolicy.movesOf("x", all, true));
+        used.addAll(SignaturePolicy.movesOf("x", all, false));
+        check(used.size() == Move.values().length, "every move belongs to somebody: " + EnumSet.complementOf(used));
+        check(SignaturePolicy.movesOf("x", none, false).isEmpty(), "empty hands");
         // When
-        check(!SignaturePolicy.mayStart(0.56f, 0, false), "not in the first half");
-        check(SignaturePolicy.mayStart(0.55f, 0, false), "from half on");
-        check(!SignaturePolicy.mayStart(0.3f, 1, false), "not one after the other");
-        check(!SignaturePolicy.mayStart(0.3f, 0, true), "not in a practice duel");
+        check(SignaturePolicy.mayStart("kaelen", 1.0f, 120, 0, false), "after the first seconds");
+        check(!SignaturePolicy.mayStart("kaelen", 1.0f, 100, 0, false), "not as a greeting");
+        check(!SignaturePolicy.mayStart("riven", 0.56f, 900, 0, false) && SignaturePolicy.mayStart("riven", 0.55f, 900, 0, false), "an easy foe waits for the second half");
+        check(!SignaturePolicy.mayStart("kaelen", 0.3f, 900, 1, false), "not one after the other");
+        check(!SignaturePolicy.mayStart("kaelen", 0.3f, 900, 0, true), "not in a practice duel");
+        check(SignaturePolicy.pauseAfter(Move.LAVA, 0.4f) < SignaturePolicy.pauseAfter(Move.LAVA, 0.9f), "faster when it gets serious");
+        // The great cut stands still long enough to step off it
+        check((SignaturePolicy.LINE_FIXED_TICKS - 3) * 0.28 + 0.3 > SignaturePolicy.LINE_WIDE, "off the line in time");
         // A way out: from the middle of any move, within what a person runs after noticing it (0.3 s), there is safe ground
         double run = (SignaturePolicy.FALL_TICKS - 6) * 0.28;
-        for (SignaturePolicy.Move m : List.of(SignaturePolicy.Move.LAVA, SignaturePolicy.Move.BOLT, SignaturePolicy.Move.SNOW, SignaturePolicy.Move.VOLLEY, SignaturePolicy.Move.PLAGUE)) {
+        for (SignaturePolicy.Move m : List.of(SignaturePolicy.Move.LAVA, SignaturePolicy.Move.BOLT, SignaturePolicy.Move.SNOW, SignaturePolicy.Move.VOLLEY, SignaturePolicy.Move.PLAGUE, Move.HEX, Move.METEOR, Move.SPEAR_RAIN)) {
             for (double turn = 0; turn < 6.3; turn += 0.35) {
                 boolean out = false;
                 List<double[]> spots = SignaturePolicy.spots(m, turn);
