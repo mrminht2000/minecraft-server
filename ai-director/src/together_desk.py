@@ -51,7 +51,7 @@ class TogetherMixin:
             p = sanitize_player(player)
             reply = await self.rcon.command(f"data get entity {p} UUID") or ""
             # With his name in it: the server sometimes hands out the reply to another command
-            got = re.fullmatch(rf"(?i:.*{re.escape(p)}.*) has the following entity data: \[I; (-?\d+), (-?\d+), (-?\d+), (-?\d+)\]", reply.strip())
+            got = re.fullmatch(rf"(?i:(?:.*[^\w.+-])?{re.escape(p)}(?:[^\w.+-].*)?) has the following entity data: \[I; (-?\d+), (-?\d+), (-?\d+), (-?\d+)\]", reply.strip())
             return bool(got) and uuid.UUID(bytes=struct.pack(">4i", *map(int, got.groups()))) in ops
         except Exception as exc:  # noqa: BLE001
             log.info("Nobody could say whether %r is an operator: %s", player, exc)

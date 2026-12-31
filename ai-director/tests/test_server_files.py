@@ -102,8 +102,11 @@ class TestOnTheServer(unittest.IsolatedAsyncioTestCase):
         self.assertTrue(await d._is_op("Ann"), "with the prefix of a team")
         self._plays("Ann", BOB)
         self.assertFalse(await d._is_op("Ann"), "the name of an operator under another UUID")
-        self._plays("Ann", ANN, shown="Zed")
-        self.assertFalse(await d._is_op("Ann"), "the reply to somebody else's command")
+        for other in ("Zed", "Annabel", "JoAnn", ".Ann", "Ann.B", "[Ann-x] Zed"):
+            self._plays("Ann", ANN, shown=other)
+            self.assertFalse(await d._is_op("Ann"), f"the reply about {other}")
+        self._plays(".Ann", ANN)
+        self.assertTrue(await d._is_op(".Ann"), "a name with a dot")
         for reply in ("", "No entity was found", "Ann has the following entity data: [I; 1, 2, 3]", "Ann has the following entity data: [I; 99999999999, 2, 3, 4]"):
             self.says["data get entity Ann UUID"] = reply
             self.assertFalse(await d._is_op("Ann"), reply)
