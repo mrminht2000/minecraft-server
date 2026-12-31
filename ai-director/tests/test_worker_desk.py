@@ -126,6 +126,14 @@ class TestHireConsent(WorkerCase):
         await self.say("@orin đồng ý")
         self.assertIn("dorin-p01", self.server.contracts)
 
+    async def test_the_price_is_told_after_start_hired_her(self) -> None:
+        await self.say("@barnaby hire Mira", tool="hire_mira")
+        self.mark("0,64,-20", "20,70,0")
+        await self.say("@mira start")
+        self.assertIn("mira-p01", self.server.contracts)
+        self.equip("mira")
+        self.assertIn("54 stacks per Emerald", await self.say("@mira giá bao nhiêu?"))
+
     async def test_ok_after_a_topic_change_or_too_late_or_to_someone_else_hires_nobody(self) -> None:
         await self.say("@orin anyone I can hire?", tool="hire_dorin")
         await self.say("@orin how are your wares today?")

@@ -189,6 +189,12 @@ class TestCaveTrip(CaveCase):
             self.assertEqual(self.server.ran(DO)[-1], f"{DO} dorin-p01 {word}")
         self.assertEqual(self.contract["paused"], "false")  # "stop" was about the trip, not the tunnel
 
+    async def test_wait_here_is_no_chest_even_right_after_one_was_chosen(self) -> None:
+        await self.go()
+        self.d._chest_taken_last["p01"] = ("dorin-p01", "output", time.time())
+        await self.say("@dorin wait here")
+        self.assertEqual(self.server.ran(DO)[-1], f"{DO} dorin-p01 stay")
+
     async def test_status_tells_time_torches_ore_and_familiarity(self) -> None:
         await self.go()
         shown = await self.say("@dorin how long left?")

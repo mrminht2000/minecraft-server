@@ -81,8 +81,8 @@ def run(sim):
     sim.check("tomas-patience", None, {"said while waiting 25 s": lines(a, t), "online": sim.rcon("list")})
     talk(sim, a, "tomas-asks-again", "@tomas status", r"[Ww]hich chest")
     look_at_chest(sim, a, FAR)
-    talk(sim, a, "far-chest", "@tomas this one", r"too far")
-    talk(sim, a, "same-as-mira", "@tomas use the same chest as Mira", r"20, 64, 0")
+    talk(sim, a, "far-chest", "@tomas this one", r"150, 64, 0")     # a pay chest may stand anywhere
+    talk(sim, a, "same-as-mira", "@tomas use the same chest as Mira", r"22, 64, 0")     # for the harvest: the one she empties
     talk(sim, a, "tomas-status", "@tomas status")
 
     # No money: dig order, nothing happens until he is paid

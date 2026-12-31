@@ -452,7 +452,7 @@ def asks_again(message: str) -> bool:
     return len(plain.split()) <= 6 and not re.search(r"\d|\byou (?:cost|charge|take)\b", plain) and bool(_AGAIN.search(plain))
 
 
-_CORRECTS = re.compile(r"^(?:(?:no|nope|wait|sorry|oops|actually|không|khong|nhầm|nham|nhầm rồi|à|ấy|ý (?:tôi|mình|em|anh) là|i mean(?:t)?|not that|wrong|make it|make that|change (?:it|that) to|đổi thành|doi thanh|đổi sang|doi sang)(?:[\s,.!]+|$))+", re.IGNORECASE)
+_CORRECTS = re.compile(r"^(?:(?:no|nope|wait(?=\s*[,.!])|sorry|oops|actually|không|khong|nhầm|nham|nhầm rồi|à|ấy|ý (?:tôi|mình|em|anh) là|i mean(?:t)?|not that|wrong|make it|make that|change (?:it|that) to|đổi thành|doi thanh|đổi sang|doi sang)(?:[\s,.!]+|$))+", re.IGNORECASE)
 
 
 def corrected(message: str) -> str:

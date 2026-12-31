@@ -1052,6 +1052,8 @@ class WorkerDeskMixin:
         if intent == "use_chest" and wtype == "mira" and parse_chest_role(text) != "pay":
             intent = "label_chest"  # "this chest is for farm produce" names goods, not a role, when Mira hears it
         pending = self._pending_worker_confirms.get(p.lower())
+        if pending and pending["wtype"] == wtype and pending["kind"] == "hire" and contract:
+            pending = self._pending_worker_confirms.pop(p.lower()) and None  # "start" hired him: that question is settled
         if pending and pending["wtype"] == wtype and time.time() <= pending["expires_at"]:
             if pending.get("said") and asks_again(text):  # "how much then?": the question stays open
                 now = time.time()

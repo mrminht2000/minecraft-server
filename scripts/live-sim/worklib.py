@@ -229,4 +229,4 @@ def hire(sim, p, cid: str, merchant: str, name: str, at=(0.5, G, 1.5)) -> list[s
     pos = sim.pos(merchant.capitalize())
     stand(sim, p, *((pos[0] + 1.5, G, pos[2]) if pos else at))
     talk(sim, p, f"{cid}-offer", f"@{merchant} I would like to hire {name.capitalize()}, what does it cost?", r"Emerald")
-    return talk(sim, p, f"{cid}-yes", f"@{merchant} yes", r"chest|wand|at your service|Name a place")
+    return talk(sim, p, f"{cid}-yes", f"@{merchant} yes", r"chest|wand|at your service|Name a place|Go there")
