@@ -1,0 +1,77 @@
+   934.0 multiplayer.player.joined(BX12b)
+   934.1 ✦ Welcome to Valoria, BX12a.
+   934.1 Call @god anywhere for blessings, dawn, clear skies, or guidance.
+   934.1 Look at any NPC or tag @name to speak, trade, or take errands.
+   934.1 Hang a Bell at home to ward off outlaw spawns, or type !afk when away.
+   934.1 Unsure where to begin? Type !next. For all words of power, type !guide.
+   935.5 chat.type.advancement.task(BX12a, chat.square_brackets(advancements.story.shiny_gear.title()))
+   935.5 chat.type.advancement.task(BX12b, chat.square_brackets(advancements.story.shiny_gear.title()))
+   937.0 [Valoria] BX12a calls a brawl! Say 'join' within 45 seconds.
+As many foes come as you are. The caller says 'go' to begin early, or 'cancel'.
+   939.1 [Valoria] BX12b joins the brawl. 2 signed up so far.
+   941.3 multiplayer.player.joined(🔱 [Outlaw] Corvus)
+   942.3 multiplayer.player.joined(🧪 [Outlaw] Sylas)
+   943.2 [Valoria] The brawl begins: 2 of you against 2!
+Against you: Corvus and Sylas.
+Each of you wins 8x Emerald, 1x Golden Apple.
+   944.7 multiplayer.player.joined(BY11a)
+   945.7 [🔱 Corvus the Stormreaver → @BX12a] The tide claims this road, landlubber — turn back or taste my storm-forged Trident!
+   945.8 [🔱 Corvus the Stormreaver → @BX12b] Hear thunder on the wind? Corvus strikes before the squall hits!
+   945.8 [🧪 Sylas the Bog Alchemist → @BX12a] Hehehe... fresh test subject wading into my mire! Wade back out or sample my finest venom!
+   945.8 [🧪 Sylas the Bog Alchemist → @BX12b] Don't step in the bubbles — Sylas hates muddy boots! Dry land or flasks, traveler?
+   946.4 multiplayer.player.joined(BY11b)
+   947.6 [bar] ✦ Corvus kindles a Fire Charge!
+   948.0 chat.type.advancement.challenge(BY11a, chat.square_brackets(advancements.nether.netherite_armor.title()))
+   948.0 chat.type.advancement.challenge(BY11b, chat.square_brackets(advancements.nether.netherite_armor.title()))
+   950.1 [🔱 Corvus the Stormreaver → @BX12b] A worthy strike, BX12b!
+   951.2 [🧪 Sylas the Bog Alchemist → @BX12a] Distance only gives my hexes time to bloom.
+   951.6 [✦ Corvus → @BX12b] Hear that? The storm is on my side!
+   952.6 [bar] ✦ Sylas uncorks a bubbling vial!
+   953.8 multiplayer.player.joined(🔥 [Outlaw] Malakor)
+   954.9 multiplayer.player.joined(Kaelen)
+   955.8 [bar] ✦ Corvus kindles a Fire Charge!
+   956.5 [bar] ✦ Sylas uncorks a bubbling vial!
+   959.2 [✦ Corvus → @BX12b] Hear that? The storm is on my side!
+   963.4 [✦ Corvus → @BX12a] Here comes the tide!
+   963.4 [bar] ✦ Corvus will ride the rain at you. Sidestep!
+   967.2 [bar] ✦ Corvus kindles a Fire Charge!
+   970.0 [🔱 Corvus the Stormreaver → @BX12a] My plate bends, my oath stands!
+   973.0 death.attack.player(BZ10a, 🪓 [Outlaw] Brute)
+   973.0 multiplayer.player.left(🪓 [Outlaw] Brute)
+   973.0 multiplayer.player.left(🕸 [Witch] Morrigan)
+   973.1 multiplayer.player.left(BZ10a)
+   973.2 multiplayer.player.left(BZ10b)
+   973.4 [✦ Corvus → @BX12a] The clouds have picked you!
+   973.4 [bar] ✦ Corvus points at the clouds. Leave the sparks!
+   977.1 [🧪 Sylas the Bog Alchemist → @BX12b] Whoa — a heavy hand on you, BX12b!
+   980.0 [✦ Sylas → @BX12b] Meet my little helpers!
+   981.1 [bar] ✦ Corvus kindles a Fire Charge!
+   986.9 [bar] ✦ Corvus marked you for the lightning. Move!
+   987.3 multiplayer.player.joined(BZ11a)
+   989.0 multiplayer.player.joined(BZ11b)
+   989.7 [✦ Corvus → @BX12a] Catch me if you can!
+   989.7 [bar] ✦ Corvus will ride the rain at you. Sidestep!
+   990.6 chat.type.advancement.challenge(BZ11a, chat.square_brackets(advancements.nether.netherite_armor.title()))
+   990.6 chat.type.advancement.challenge(BZ11b, chat.square_brackets(advancements.nether.netherite_armor.title()))
+   992.3 [✦ Sylas → @BX12a] Meet my little helpers!
+   992.3 [bar] ✦ Sylas calls the beasts. Strike now!
+   996.3 multiplayer.player.joined(🌊 [Outlaw] Thalassa)
+   997.3 multiplayer.player.joined(🏹 [Raider] Duskshot)
+   997.6 [🧪 Sylas the Bog Alchemist → @BX12b] My pulse fades... yet the hex burns!
+   998.1 death.attack.player(♛ [Boss] Kaelen, BY11a)
+   998.1 multiplayer.player.left(♛ [Boss] Kaelen)
+   999.9 [✦ Corvus → @BX12a] Light them up!
+   999.9 [bar] ✦ Corvus points at the clouds. Leave the sparks!
+  1004.4 [bar] ✦ Sylas uncorks a bubbling vial!
+  1004.7 death.attack.player(🧪 [Outlaw] Sylas, BX12b)
+  1004.7 multiplayer.player.left(🧪 [Outlaw] Sylas)
+  1004.9 [Valoria] Spoils from Sylas the Bog Alchemist: diamond boots (41% dur), 5x glowstone dust, 2x emerald.
+  1004.9 [🧪 Sylas the Bog Alchemist → @BX12b] My vials... shattered... you will rue disturbing the mire...
+  1004.9 [bar] ⚔ Brawl: 1 of 2 foes down, 14 minutes left.
+  1004.9 [🔱 Corvus the Stormreaver → @BX12a] Their fall will be avenged, BX12a!
+  1008.1 death.attack.player(🔱 [Outlaw] Corvus, BX12b)
+  1008.1 multiplayer.player.left(🔱 [Outlaw] Corvus)
+  1008.2 [Valoria] Spoils from Corvus the Stormreaver: 1x emerald.
+  1008.2 [🔱 Corvus the Stormreaver → @BX12b] My trident sinks... fair fight, landlubber...
+  1008.2 [Valoria] Your share of the brawl: 8x Emerald, 1x Golden Apple.
+  1008.2 [Valoria] ✦ BX12a and 1 more won a brawl against 2 foes!

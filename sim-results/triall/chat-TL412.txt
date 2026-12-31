@@ -1,0 +1,59 @@
+  1320.3 chat.type.advancement.challenge(TL412, chat.square_brackets(advancements.nether.netherite_armor.title()))
+  1320.6 ✦ Welcome to Valoria, TL412.
+  1320.6 Call @god anywhere for blessings, dawn, clear skies, or guidance.
+  1320.6 Look at any NPC or tag @name to speak, trade, or take errands.
+  1320.6 Hang a Bell at home to ward off outlaw spawns, or type !afk when away.
+  1320.6 Unsure where to begin? Type !next. For all words of power, type !guide.
+  1321.4 [Valoria] Trial IV: Ignis, then Valkyr.
+Prize: Silence Armor Trim, Netherite Upgrade Template, Shulker Shell, 2x Golden Apple.
+  1321.5 multiplayer.player.joined(🌋 [Boss] Ignis)
+  1323.6 [bar] ✦ Ignis breathes ash: step away!
+  1323.6 [🌋 Ignis the Cinder Lord → @TL412] Ash-walker... thou treadest upon the Throne of Embers. Face Ignis the Cinder Lord in trial by flame, or flee back to thy green world!
+  1327.6 [bar] ✦ Ignis crouches for a Mace leap. Shield up!
+  1332.5 [✦ Ignis → @TL412] A little something I brewed!
+  1332.5 [bar] ✦ Ignis juggles foul flasks. Get out of there!
+  1334.6 [🌋 Ignis the Cinder Lord → @TL412] Kneel beneath the champion's rhythm!
+  1335.8 death.attack.player(✚ [Raider] Acolyte, TL510)
+  1335.8 multiplayer.player.left(✚ [Raider] Acolyte)
+  1336.1 [bar] ✦ Ignis kindles a Fire Charge!
+  1340.1 [✦ Ignis → @TL412] I fall like the last ember of the world!
+  1340.1 [bar] ✦ Ignis leaps for the sky. Shield up or run!
+  1344.6 [bar] ✦ Ignis calls the fire!
+  1350.6 [bar] ✦ Ignis calls the fire!
+  1351.6 [🌋 Ignis the Cinder Lord → @TL412] The Throne of Embers awakens! Rise, Cinder Sentinels — reduce this intruder to ash!
+  1354.6 [🌋 Ignis the Cinder Lord → @TL412] Wounded, never broken! Come finish me!
+  1355.1 [✦ Ignis → @TL412] The heavens burn at my word!
+  1355.1 [bar] ✦ Ignis pulls a star down. Leave the ring!
+  1356.8 multiplayer.player.joined(👁 [Boss] Malrec)
+  1359.3 [bar] ✦ Ignis crouches for a Mace leap. Shield up!
+  1363.7 [bar] ✦ Ignis breathes ash: step away!
+  1366.1 death.attack.player(🌋 [Boss] Ignis, TL412)
+  1366.1 multiplayer.player.left(🌋 [Boss] Ignis)
+  1366.2 [bar] Ignis the Cinder Lord will remember how you fight.
+  1366.2 [🌋 Ignis the Cinder Lord → @TL412] Rest, ember heart... this challenger hath earned the heat...
+  1366.2 [Valoria] Wave 1 of 2 is down. Eat and mend: 20 seconds.
+Next: Valkyr.
+  1366.2 [Valoria] Ignis the Cinder Lord falls. Orin Ironforge will pay for this deed.
+  1366.2 [Valoria] Spoils from Ignis the Cinder Lord: netherite leggings (36% dur), shield (16% dur), 1x rib armor trim smithing template, 7x gold ingot, 2x blaze rod.
+  1387.9 multiplayer.player.joined(🌌 [Boss] Valkyr)
+  1391.8 [🌌 Valkyr the Voidwalker → @TL412] A mortal drifts among the pale islands... The Void claims all interlopers, traveler — test your wings against Valkyr!
+  1391.9 chat.type.advancement.task(TL412, chat.square_brackets(advancements.nether.obtain_blaze_rod.title()))
+  1393.3 [🌌 Valkyr the Voidwalker → @TL412] Wave upon wave, TL412!
+  1394.8 [✦ Valkyr → @TL412] The void leans in. So will you.
+  1394.8 [bar] ✦ Valkyr opens a rift. Run from its heart!
+  1401.4 [✦ Valkyr → @TL412] The void leans in. So will you.
+  1401.4 [bar] ✦ Valkyr opens a rift. Run from its heart!
+  1406.8 [🌌 Valkyr the Voidwalker → @TL412] The Void bends around my blade! Watch your back, traveler!
+  1414.8 [🌌 Valkyr the Voidwalker → @TL412] A sharp tremor in the veil!
+  1416.2 [✦ Valkyr → @TL412] Every arrow I have!
+  1416.2 [bar] ✦ Valkyr darkens the sky. Get out or shield!
+  1423.5 death.attack.player(TL412, 🌌 [Boss] Valkyr)
+  1423.5 [🌌 Valkyr the Voidwalker, Bane of TL412 → @TL412] Fall before me, TL412! I claim 'Bane of TL412' — return when thy blade is sharper!
+  1423.5 [Valoria] Valkyr the Voidwalker grows stronger from your fall, yet still dreads arrows.
+  1423.5 [Valoria] TL412 fell.
+Trial IV waits at wave 2 of 2 (Valkyr) for 10 minutes.
+Say 'start trial' to go on.
+  1423.5 multiplayer.player.left(🌌 [Boss] Valkyr)
+  1423.8 text.graves.created_at(-1310, 62, 6, Overworld, ∞)
+  1425.0 death.attack.mob(TL510, M4x192x4)
+  1425.2 multiplayer.player.left(👁 [Boss] Malrec)

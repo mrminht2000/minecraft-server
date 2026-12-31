@@ -1,0 +1,101 @@
+   769.7 death.attack.player(🕸 [Witch] Morrigan, BX09a)
+   769.7 multiplayer.player.left(🕸 [Witch] Morrigan)
+   769.9 multiplayer.player.left(BX09a)
+   769.9 multiplayer.player.left(BX09b)
+   771.2 multiplayer.player.joined(BY09b)
+   771.4 ✦ Welcome to Valoria, BY09a.
+   771.4 Call @god anywhere for blessings, dawn, clear skies, or guidance.
+   771.4 Look at any NPC or tag @name to speak, trade, or take errands.
+   771.4 Hang a Bell at home to ward off outlaw spawns, or type !afk when away.
+   771.4 Unsure where to begin? Type !next. For all words of power, type !guide.
+   772.7 chat.type.advancement.challenge(BY09a, chat.square_brackets(advancements.nether.netherite_armor.title()))
+   772.7 chat.type.advancement.challenge(BY09b, chat.square_brackets(advancements.nether.netherite_armor.title()))
+   774.3 [Valoria] BY09a calls a brawl! Say 'join' within 45 seconds.
+As many foes come as you are. The caller says 'go' to begin early, or 'cancel'.
+   776.3 [Valoria] BY09b joins the brawl. 2 signed up so far.
+   778.4 multiplayer.player.joined(🔨 [Raider] Talon)
+   779.5 multiplayer.player.joined(🌿 [Outlaw] Kiana)
+   780.3 [🔨 Talon of the High Crags → @BY09a] The crags are mine. Hear the wind hold its breath? That is me, about to jump.
+   780.3 [🔨 Talon of the High Crags → @BY09b] You climbed far to be flattened. I crouch, I leap, you break. Go down while you can walk.
+   780.4 [Valoria] The brawl begins: 2 of you against 2!
+Against you: Talon and Kiana.
+Each of you wins 8x Emerald, 1x Golden Apple.
+   782.3 [bar] ✦ Talon crouches for a Mace leap. Shield up!
+   783.4 [🌿 Kiana the Canopy Stalker → @BY09b] Every vine hides a watchful eye... tread softly away or dance with my bolts!
+   784.0 multiplayer.player.joined(BX10a)
+   785.7 multiplayer.player.joined(BX10b)
+   786.3 [✦ Talon → @BY09a] Look up.
+   786.3 [bar] ✦ Talon leaps for the sky. Shield up or run!
+   786.4 [🌿 Kiana the Canopy Stalker → @BY09a] Shhh... you stepped beneath my canopy! Slip away quietly, or feel venom-tipped bolts!
+   786.9 [✦ Kiana → @BY09a] The canopy rains thorns!
+   786.9 [bar] ✦ Kiana shoots at the sky. Leave the ring!
+   787.1 chat.type.advancement.task(BY09b, chat.square_brackets(advancements.adventure.shoot_arrow.title()))
+   787.2 chat.type.advancement.task(BX10a, chat.square_brackets(advancements.story.shiny_gear.title()))
+   787.2 chat.type.advancement.task(BX10b, chat.square_brackets(advancements.story.shiny_gear.title()))
+   787.3 [🌿 Kiana the Canopy Stalker → @BY09b] Sharp swing! You got close.
+   790.6 [🔨 Talon of the High Crags → @BY09a] Good arm. Slow feet?
+   792.8 [✦ Talon → @BY09a] Catch!
+   792.8 [bar] ✦ Talon will throw the axe. Dodge, don't block!
+   793.0 multiplayer.player.joined(⚔ [Outlaw] Riven)
+   793.6 [✦ Kiana → @BY09b] Now you will see what I can do!
+   794.1 multiplayer.player.joined(🏹 [Outlaw] Vexia)
+   794.4 chat.type.advancement.task(BZ09b, chat.square_brackets(advancements.story.deflect_arrow.title()))
+   796.6 chat.type.advancement.task(BX10a, chat.square_brackets(advancements.adventure.shoot_arrow.title()))
+   796.6 [bar] ✦ Talon crouches for a Mace leap. Shield up!
+   800.4 [✦ Kiana → @BY09b] The canopy rains thorns!
+   802.7 [✦ Talon → @BY09a] Catch!
+   802.7 [bar] ✦ Talon will throw the axe. Dodge, don't block!
+   807.1 [🌿 Kiana the Canopy Stalker → @BY09b] Two can dance at bow's length!
+   807.2 [bar] ✦ Talon crouches for a Mace leap. Shield up!
+   808.5 death.attack.player(🪓 [Outlaw] Brute, BZ09a)
+   808.5 multiplayer.player.left(🪓 [Outlaw] Brute)
+   809.0 chat.type.advancement.task(BZ09a, chat.square_brackets(advancements.story.smelt_iron.title()))
+   811.2 [✦ Talon → @BY09a] Catch!
+   811.2 [bar] ✦ Talon will throw the axe. Dodge, don't block!
+   812.3 [🔨 Talon of the High Crags → @BY09a] Swallow gold while you still have time.
+   813.6 death.attack.player(🏹 [Raider] Duskshot, BZ09b)
+   813.6 multiplayer.player.left(🏹 [Raider] Duskshot)
+   813.9 multiplayer.player.left(BZ09a)
+   813.9 multiplayer.player.left(BZ09b)
+   818.3 [bar] ✦ Talon crouches for a Mace leap. Shield up!
+   819.7 [✦ Kiana → @BY09b] This one has your name.
+   821.8 [bar] ✦ Talon crouches for a Mace leap. Shield up!
+   825.7 [✦ Talon → @BY09a] Now you will see what I can do!
+   825.7 [bar] ✦ Talon shoots at the sky. Leave the ring!
+   826.0 [✦ Kiana → @BY09b] Chase me, then!
+   828.1 multiplayer.player.joined(BZ10a)
+   828.5 death.attack.player(🔨 [Raider] Talon, BY09a)
+   828.5 multiplayer.player.left(🔨 [Raider] Talon)
+   828.6 [bar] Talon of the High Crags will remember how you fight.
+   828.6 [🔨 Talon of the High Crags → @BY09a] The ground... it finally hit back...
+   828.6 [bar] ⚔ Brawl: 1 of 2 foes down, 15 minutes left.
+   828.6 [Valoria] Talon of the High Crags falls. Orin Ironforge will pay for this deed.
+   828.6 [Valoria] Spoils from Talon of the High Crags: 9x wind charge, 4x emerald, 4x feather.
+   829.9 multiplayer.player.joined(BZ10b)
+   831.4 chat.type.advancement.task(BZ10a, chat.square_brackets(advancements.story.shiny_gear.title()))
+   831.4 chat.type.advancement.task(BZ10b, chat.square_brackets(advancements.story.shiny_gear.title()))
+   831.5 death.attack.player(⚔ [Outlaw] Riven, BX10b)
+   831.5 multiplayer.player.left(⚔ [Outlaw] Riven)
+   833.1 [✦ Kiana → @BY09b] Chase me, then!
+   837.2 multiplayer.player.joined(🪓 [Outlaw] Brute)
+   838.3 multiplayer.player.joined(🕸 [Witch] Morrigan)
+   840.5 death.attack.player(🏹 [Outlaw] Vexia, BX10b)
+   840.5 multiplayer.player.left(🏹 [Outlaw] Vexia)
+   840.6 multiplayer.player.left(BX10a)
+   840.6 multiplayer.player.left(BX10b)
+   844.6 [✦ Kiana → @BY09b] The canopy rains thorns!
+   846.7 chat.type.advancement.task(BY09a, chat.square_brackets(advancements.story.deflect_arrow.title()))
+   848.7 [🌿 Kiana the Canopy Stalker → @BY09a] My hands shake, my aim does not.
+   853.4 chat.type.advancement.task(BZ10a, chat.square_brackets(advancements.adventure.shoot_arrow.title()))
+   854.7 multiplayer.player.joined(BX11a)
+   855.9 [bar] ✦ Kiana kneels to reload!
+   856.5 multiplayer.player.joined(BX11b)
+   856.8 [✦ Kiana → @BY09a] Now you will see what I can do!
+   856.8 [bar] ✦ Kiana gathers light. Step off the line!
+   857.3 death.attack.player(🌿 [Outlaw] Kiana, BY09a)
+   857.3 multiplayer.player.left(🌿 [Outlaw] Kiana)
+   857.4 [bar] Kiana the Canopy Stalker will remember how you fight.
+   857.4 [🌿 Kiana the Canopy Stalker → @BY09a] Quick eyes, prey... the jungle remembers your scent...
+   857.4 [Valoria] Your share of the brawl: 8x Emerald, 1x Golden Apple.
+   857.4 [Valoria] ✦ BY09a and 1 more won a brawl against 2 foes!
+   857.4 [Valoria] Spoils from Kiana the Canopy Stalker: diamond sword (53% dur), 4x slime ball, 3x emerald.

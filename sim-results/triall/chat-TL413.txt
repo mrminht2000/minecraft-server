@@ -1,0 +1,56 @@
+  1433.8 multiplayer.player.joined(TL511)
+  1433.8 chat.type.advancement.challenge(TL413, chat.square_brackets(advancements.nether.netherite_armor.title()))
+  1434.2 ✦ Welcome to Valoria, TL413.
+  1434.2 Call @god anywhere for blessings, dawn, clear skies, or guidance.
+  1434.2 Look at any NPC or tag @name to speak, trade, or take errands.
+  1434.2 Hang a Bell at home to ward off outlaw spawns, or type !afk when away.
+  1434.2 Unsure where to begin? Type !next. For all words of power, type !guide.
+  1434.8 [Valoria] Trial IV: Ignis, then Valkyr.
+Prize: Silence Armor Trim, Netherite Upgrade Template, Shulker Shell, 2x Golden Apple.
+  1435.0 multiplayer.player.joined(🌋 [Boss] Ignis)
+  1435.3 chat.type.advancement.challenge(TL511, chat.square_brackets(advancements.nether.netherite_armor.title()))
+  1435.9 [bar] ✦ Ignis kindles a Fire Charge!
+  1436.5 multiplayer.player.joined(🛡 [Raider] Vanguard)
+  1436.9 [🌋 Ignis the Cinder Lord → @TL413] The magma parts at my step. Stand firm against Ignis's wrath, or begone from my fiery court!
+  1437.6 multiplayer.player.joined(✚ [Raider] Acolyte)
+  1441.9 [✦ Ignis → @TL413] A star dies for you tonight!
+  1441.9 [bar] ✦ Ignis pulls a star down. Leave the ring!
+  1448.5 [🌋 Ignis the Cinder Lord → @TL413] Too slow to parry, TL413!
+  1448.9 [bar] ✦ Ignis breathes ash: step away!
+  1456.0 [✦ Ignis → @TL413] Look up, ash-to-be!
+  1456.0 [bar] ✦ Ignis pulls lava from above. Leave the flames!
+  1460.9 [bar] ✦ Ignis breathes ash: step away!
+  1466.6 [bar] ✦ Ignis kindles a Fire Charge!
+  1472.1 [🌋 Ignis the Cinder Lord → @TL413] A mighty blow, TL413!
+  1473.0 [bar] ✦ Ignis calls the fire!
+  1474.0 [🌋 Ignis the Cinder Lord → @TL413] The Throne of Embers awakens! Rise, Cinder Sentinels — reduce this intruder to ash!
+  1476.9 [✦ Ignis → @TL413] Now you will see what I can do!
+  1476.9 [bar] ✦ Ignis raises the sea. Run to the side!
+  1482.9 [bar] ✦ Ignis kindles a Fire Charge!
+  1488.0 [bar] ✦ Ignis breathes ash: step away!
+  1490.3 death.attack.player(🛡 [Raider] Vanguard, TL511)
+  1490.4 multiplayer.player.left(🛡 [Raider] Vanguard)
+  1491.3 [✦ Ignis → @TL413] The heavens burn at my word!
+  1491.3 [bar] ✦ Ignis pulls a star down. Leave the ring!
+  1492.2 [🌋 Ignis the Cinder Lord → @TL413] Even bleeding, my wrath burns bright!
+  1494.4 death.attack.player(🌋 [Boss] Ignis, TL413)
+  1494.4 multiplayer.player.left(🌋 [Boss] Ignis)
+  1494.6 [bar] Ignis the Cinder Lord will remember how you fight.
+  1494.6 [🌋 Ignis the Cinder Lord → @TL413] Even ancient coals yield to a fiercer spark... honor awaits thee...
+  1494.6 [Valoria] Wave 1 of 2 is down. Eat and mend: 20 seconds.
+Next: Valkyr.
+  1494.6 [Valoria] Ignis the Cinder Lord falls. Orin Ironforge will pay for this deed.
+  1494.6 [Valoria] Spoils from Ignis the Cinder Lord: netherite helmet (31% dur), 6x gold ingot, 2x blaze rod.
+  1509.5 death.attack.player(✚ [Raider] Acolyte, TL511)
+  1509.5 multiplayer.player.left(✚ [Raider] Acolyte)
+  1515.2 multiplayer.player.joined(🌌 [Boss] Valkyr)
+  1516.8 chat.type.advancement.task(TL413, chat.square_brackets(advancements.nether.obtain_blaze_rod.title()))
+  1518.4 [🌌 Valkyr the Voidwalker → @TL413] Well struck, mortal TL413.
+  1518.6 death.attack.player(TL413, 🌌 [Boss] Valkyr)
+  1518.9 text.graves.created_at(-1364, 62, 123, Overworld, ∞)
+  1518.9 [🌌 Valkyr the Voidwalker, Bane of TL413 → @TL413] Fall before me, TL413! I claim 'Bane of TL413' — return when thy blade is sharper!
+  1518.9 [Valoria] Valkyr the Voidwalker grows stronger from your fall, yet still dreads fire.
+  1518.9 [Valoria] TL413 fell.
+Trial IV waits at wave 2 of 2 (Valkyr) for 10 minutes.
+Say 'start trial' to go on.
+  1518.9 multiplayer.player.left(🌌 [Boss] Valkyr)

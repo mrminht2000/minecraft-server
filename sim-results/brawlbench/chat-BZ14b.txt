@@ -1,0 +1,63 @@
+  1272.2 chat.type.advancement.task(BZ14a, chat.square_brackets(advancements.story.shiny_gear.title()))
+  1272.2 chat.type.advancement.task(BZ14b, chat.square_brackets(advancements.story.shiny_gear.title()))
+  1272.5 ✦ Welcome to Valoria, BZ14b.
+  1272.5 Call @god anywhere for blessings, dawn, clear skies, or guidance.
+  1272.5 Look at any NPC or tag @name to speak, trade, or take errands.
+  1272.5 Hang a Bell at home to ward off outlaw spawns, or type !afk when away.
+  1272.5 Unsure where to begin? Type !next. For all words of power, type !guide.
+  1273.8 [Valoria] BZ14a calls a brawl! Say 'join' within 45 seconds.
+As many foes come as you are. The caller says 'go' to begin early, or 'cancel'.
+  1275.9 [Valoria] BZ14b joins the brawl. 2 signed up so far.
+  1278.0 multiplayer.player.joined(🔥 [Outlaw] Malakor)
+  1279.1 multiplayer.player.joined(🏹 [Raider] Duskshot)
+  1279.6 [🔥 Malakor the Ashblade → @BZ14a] Soft skin, shiny pack! Toss Malakor 4 gold ingots or fight in the ash!
+  1279.6 [🔥 Malakor the Ashblade → @BZ14b] Flesh of the Overworld! You walk upon Malakor's scorched wastes — offer 4 gold ingots in tribute, or burn upon my axe!
+  1280.0 [Valoria] The brawl begins: 2 of you against 2!
+Against you: Malakor and Duskshot.
+Each of you wins 8x Emerald, 1x Golden Apple.
+  1282.6 [🏹 Duskshot Marksman → @BZ14a] Eyes on the target! Keep moving or catch my arrows!
+  1282.6 [🏹 Duskshot Marksman → @BZ14b] High ground secured — dance if you can dodge Duskshot!
+  1285.5 [✦ Malakor → @BZ14a] I bring the Nether to your doorstep!
+  1287.2 [bar] ✦ Duskshot kneels to reload!
+  1287.2 [✦ Duskshot → @BZ14b] Too slow! Over here!
+  1287.2 [bar] ✦ Duskshot shoots on the run. Cut the way off!
+  1288.0 [🔥 Malakor the Ashblade → @BZ14a] Pressing forward! Guard up, BZ14a!
+  1293.0 death.attack.player(🌿 [Outlaw] Kiana, BX15b)
+  1293.0 multiplayer.player.left(🌿 [Outlaw] Kiana)
+  1293.1 multiplayer.player.left(BX15a)
+  1293.1 multiplayer.player.left(BX15b)
+  1293.5 [🏹 Duskshot Marksman → @BZ14b] Right on the mark, BZ14b!
+  1301.0 [bar] ✦ Duskshot kneels to reload!
+  1301.9 [✦ Duskshot → @BZ14b] Shield, or grave. Choose.
+  1301.9 [bar] ✦ Duskshot never misses this shot. Shield up!
+  1303.1 [bar] ✦ Duskshot lets go. SHIELD UP!
+  1307.3 multiplayer.player.joined(BX16a)
+  1309.0 multiplayer.player.joined(BX16b)
+  1310.4 [bar] ✦ Duskshot kneels to reload!
+  1310.5 chat.type.advancement.task(BX16a, chat.square_brackets(advancements.story.shiny_gear.title()))
+  1310.5 chat.type.advancement.task(BX16b, chat.square_brackets(advancements.story.shiny_gear.title()))
+  1313.4 death.attack.player(🧪 [Outlaw] Sylas, BY14b)
+  1313.4 multiplayer.player.left(🧪 [Outlaw] Sylas)
+  1314.3 [🏹 Duskshot Marksman → @BZ14b] Sharp swing! You got close.
+  1316.3 multiplayer.player.joined(🔨 [Raider] Talon)
+  1317.4 multiplayer.player.joined(🧪 [Outlaw] Sylas)
+  1318.1 [✦ Duskshot → @BZ14b] Too slow! Over here!
+  1318.1 [bar] ✦ Duskshot shoots on the run. Cut the way off!
+  1327.4 [bar] ✦ Duskshot kneels to reload!
+  1334.2 [bar] ✦ Duskshot kneels to reload!
+  1334.3 [✦ Duskshot → @BZ14b] Shield, or grave. Choose.
+  1334.3 [bar] ✦ Duskshot never misses this shot. Shield up!
+  1335.5 [bar] ✦ Duskshot lets go. SHIELD UP!
+  1339.4 chat.type.advancement.task(BZ14a, chat.square_brackets(advancements.adventure.shoot_arrow.title()))
+  1342.2 [bar] ✦ Duskshot kneels to reload!
+  1349.1 [✦ Duskshot → @BZ14b] Left, right, everywhere!
+  1349.1 [bar] ✦ Duskshot loads a wide volley. Between the bolts!
+  1352.6 death.attack.player(BZ14a, 🔥 [Outlaw] Malakor)
+  1352.7 [Valoria] BZ14a is down. Still standing: 1.
+  1354.0 [bar] ✦ Duskshot kneels to reload!
+  1354.2 [🏹 Duskshot Marksman → @BZ14b] Every draw finds its home!
+  1355.9 death.attack.player(🔨 [Raider] Talon, BX16a)
+  1355.9 multiplayer.player.left(🔨 [Raider] Talon)
+  1360.5 [✦ Duskshot → @BZ14b] Every arrow I have!
+  1360.5 [bar] ✦ Duskshot darkens the sky. Get out or shield!
+  1361.7 death.attack.arrow(BZ14b, 🏹 [Raider] Duskshot)

@@ -1,0 +1,55 @@
+   794.3 chat.type.advancement.task(TH209, chat.square_brackets(advancements.story.shiny_gear.title()))
+   794.6 ✦ Welcome to Valoria, TH209.
+   794.6 Call @god anywhere for blessings, dawn, clear skies, or guidance.
+   794.6 Look at any NPC or tag @name to speak, trade, or take errands.
+   794.6 Hang a Bell at home to ward off outlaw spawns, or type !afk when away.
+   794.6 Unsure where to begin? Type !next. For all words of power, type !guide.
+   795.4 [Valoria] Trial II: Vanguard, joined by Duskshot at half health.
+Prize: Tide Armor Trim, Shulker Shell, 8x Emerald.
+   795.5 multiplayer.player.joined(🛡 [Raider] Vanguard)
+   797.8 [🛡 Valoria Vanguard → @TH209] Lance leveled — none break the Vanguard's wall today!
+   801.0 chat.type.advancement.task(TH209, chat.square_brackets(advancements.adventure.shoot_arrow.title()))
+   803.6 [✦ Vanguard → @TH209] Look up! It rains iron!
+   803.6 [bar] ✦ Vanguard hurls a spear up high. Leave the ring!
+   816.4 [🛡 Valoria Vanguard → @TH209] A swift exit spares no honor today.
+   819.4 [✦ Vanguard → @TH209] One goes up. Many come down.
+   819.4 [bar] ✦ Vanguard hurls a spear up high. Leave the ring!
+   825.0 multiplayer.player.joined(🏹 [Raider] Duskshot)
+   825.9 [Valoria] Duskshot joins the fight!
+   828.3 [bar] ✦ Vanguard lowers their Spear to charge!
+   829.0 [🏹 Duskshot Marksman → @TH209] Eyes on the target! Keep moving or catch my arrows!
+   830.9 chat.type.advancement.task(TH209, chat.square_brackets(advancements.story.deflect_arrow.title()))
+   831.0 [🏹 Duskshot Marksman → @TH209] Right on the mark, TH209!
+   831.9 [✦ Duskshot → @TH209] Too slow! Over here!
+   831.9 [bar] ✦ Duskshot shoots on the run. Cut the way off!
+   838.1 [bar] ✦ Duskshot kneels to reload!
+   838.1 [✦ Vanguard → @TH209] Cavalry, forward!
+   838.1 [bar] ✦ Vanguard whistles for a horse. Shield up!
+   841.8 death.attack.player(🛡 [Raider] Vanguard, TH209)
+   841.8 multiplayer.player.left(🛡 [Raider] Vanguard)
+   841.8 [bar] Valoria Vanguard will remember how you fight.
+   841.8 [🛡 Valoria Vanguard → @TH209] Well struck... the banner still stands...
+   841.8 [bar] ⚔ Wave 1 of 1: 1 of 2 down, 20 minutes left.
+   841.8 [Valoria] Valoria Vanguard falls. Orin Ironforge will pay for this deed.
+   841.8 [Valoria] Spoils from Valoria Vanguard: diamond chestplate (33% dur).
+   846.7 [✦ Duskshot → @TH209] Every arrow I have!
+   846.7 [bar] ✦ Duskshot darkens the sky. Get out or shield!
+   848.6 [bar] ✦ Duskshot kneels to reload!
+   859.5 [bar] ✦ Duskshot kneels to reload!
+   859.9 [🏹 Duskshot Marksman → @TH209] Keep weaving, TH209 — my quiver waits.
+   863.2 [✦ Duskshot → @TH209] Too slow! Over here!
+   863.2 [bar] ✦ Duskshot shoots on the run. Cut the way off!
+   872.5 [✦ Duskshot → @TH209] Every arrow I have!
+   872.5 [bar] ✦ Duskshot darkens the sky. Get out or shield!
+   877.8 [bar] ✦ Duskshot kneels to reload!
+   879.9 [🏹 Duskshot Marksman → @TH209] Sharp swing! You got close.
+   887.3 [✦ Duskshot → @TH209] Left, right, everywhere!
+   887.3 [bar] ✦ Duskshot loads a wide volley. Between the bolts!
+   891.1 death.attack.arrow(TH209, 🏹 [Raider] Duskshot)
+   891.4 text.graves.created_at(-744, 62, 49, Overworld, ∞)
+   891.4 [🏹 Duskshot Marksman, Bane of TH209 → @TH209] Fall before me, TH209! I claim 'Bane of TH209' — return when thy blade is sharper!
+   891.4 [Valoria] Duskshot Marksman grows stronger from your fall, yet still dreads arrows.
+   891.4 [Valoria] TH209 fell.
+Trial II waits at wave 1 of 1 (Vanguard, joined by Duskshot at half health) for 10 minutes.
+Say 'start trial' to go on.
+   891.4 multiplayer.player.left(🏹 [Raider] Duskshot)

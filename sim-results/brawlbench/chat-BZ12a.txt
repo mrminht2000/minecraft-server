@@ -1,0 +1,76 @@
+  1106.9 multiplayer.player.joined(BZ12b)
+  1107.0 ✦ Welcome to Valoria, BZ12a.
+  1107.0 Call @god anywhere for blessings, dawn, clear skies, or guidance.
+  1107.0 Look at any NPC or tag @name to speak, trade, or take errands.
+  1107.0 Hang a Bell at home to ward off outlaw spawns, or type !afk when away.
+  1107.0 Unsure where to begin? Type !next. For all words of power, type !guide.
+  1108.4 chat.type.advancement.task(BZ12a, chat.square_brackets(advancements.story.shiny_gear.title()))
+  1108.4 chat.type.advancement.task(BZ12b, chat.square_brackets(advancements.story.shiny_gear.title()))
+  1109.9 multiplayer.player.joined(🪓 [Outlaw] Brute)
+  1110.0 [Valoria] BZ12a calls a brawl! Say 'join' within 45 seconds.
+As many foes come as you are. The caller says 'go' to begin early, or 'cancel'.
+  1110.9 multiplayer.player.joined(🏹 [Raider] Duskshot)
+  1112.0 [Valoria] BZ12b joins the brawl. 2 signed up so far.
+  1114.1 multiplayer.player.joined(🔱 [Outlaw] Corvus)
+  1114.4 death.attack.player(⚔ [Outlaw] Riven, BX13a)
+  1114.4 multiplayer.player.left(⚔ [Outlaw] Riven)
+  1114.7 chat.type.advancement.task(BY13b, chat.square_brackets(advancements.adventure.shoot_arrow.title()))
+  1115.2 multiplayer.player.joined(🏹 [Outlaw] Vexia)
+  1115.4 chat.type.advancement.task(BY13a, chat.square_brackets(advancements.story.deflect_arrow.title()))
+  1116.1 [Valoria] The brawl begins: 2 of you against 2!
+Against you: Corvus and Vexia.
+Each of you wins 8x Emerald, 1x Golden Apple.
+  1117.2 [🔱 Corvus the Stormreaver → @BZ12b] Salt in the air and steel in hand — give the Stormreaver room!
+  1117.2 [🏹 Vexia Duskbow → @BZ12a] Well, well — a fresh target wandered into range. Let us see if you can outrun Vexia Duskbow's arrows.
+  1118.4 chat.type.advancement.task(BZ12b, chat.square_brackets(advancements.story.deflect_arrow.title()))
+  1120.2 [🔱 Corvus the Stormreaver → @BZ12a] Hear thunder on the wind? Corvus strikes before the squall hits!
+  1120.2 [🏹 Vexia Duskbow → @BZ12b] Keep walking, darling — my string's already drawn and the wind favors my aim!
+  1122.2 [✦ Vexia → @BZ12a] Count them, if you can!
+  1122.2 [bar] ✦ Vexia loads every bolt. Take cover!
+  1125.7 [bar] ✦ Vexia kneels to reload!
+  1126.0 [🏹 Vexia Duskbow → @BZ12a] Every draw finds its home!
+  1127.9 [✦ Corvus → @BZ12b] Hear that? The storm is on my side!
+  1132.6 [🔱 Corvus the Stormreaver → @BZ12b] A worthy strike, BZ12b!
+  1135.2 death.attack.player(🕸 [Witch] Morrigan, BX13a)
+  1135.2 multiplayer.player.left(🕸 [Witch] Morrigan)
+  1135.5 multiplayer.player.left(BX13a)
+  1135.5 multiplayer.player.left(BX13b)
+  1137.3 [✦ Vexia → @BZ12a] Dance for me, darling!
+  1137.3 [bar] ✦ Vexia shoots at the sky. Leave the ring!
+  1139.1 [bar] ✦ Vexia kneels to reload!
+  1139.8 [✦ Corvus → @BZ12b] Light them up!
+  1143.5 [bar] ✦ Corvus kindles a Fire Charge!
+  1146.2 [🏹 Vexia Duskbow → @BZ12a] My bowstring misses your haste.
+  1147.5 [✦ Corvus → @BZ12a] Here comes the tide!
+  1147.5 [bar] ✦ Corvus will ride the rain at you. Sidestep!
+  1147.9 [bar] ✦ Vexia kneels to reload!
+  1149.6 multiplayer.player.joined(BX14a)
+  1150.7 death.attack.player(🔱 [Outlaw] Corvus, BZ12a)
+  1150.7 multiplayer.player.left(🔱 [Outlaw] Corvus)
+  1150.7 [bar] Corvus the Stormreaver will remember how you fight.
+  1150.7 [🔱 Corvus the Stormreaver → @BZ12a] Storm breaks... the tide carries me out...
+  1150.7 [bar] ⚔ Brawl: 1 of 2 foes down, 15 minutes left.
+  1150.7 [Valoria] Corvus the Stormreaver falls. Orin Ironforge will pay for this deed.
+  1150.7 [Valoria] Spoils from Corvus the Stormreaver: diamond helmet (53% dur), diamond leggings (39% dur), 3x prismarine crystals, 2x emerald.
+  1151.3 multiplayer.player.joined(BX14b)
+  1152.9 chat.type.advancement.task(BX14a, chat.square_brackets(advancements.story.shiny_gear.title()))
+  1152.9 chat.type.advancement.task(BX14b, chat.square_brackets(advancements.story.shiny_gear.title()))
+  1152.9 [✦ Vexia → @BZ12a] Count them, if you can!
+  1152.9 [bar] ✦ Vexia loads every bolt. Take cover!
+  1158.6 multiplayer.player.joined(🔥 [Outlaw] Malakor)
+  1159.3 [bar] ✦ Vexia weaves a shadow snare: step away!
+  1159.6 multiplayer.player.joined(🧪 [Outlaw] Sylas)
+  1160.4 [🏹 Vexia Duskbow → @BZ12a] Too slow, darling! Shadows don't stand still for your sword!
+  1162.3 chat.type.advancement.task(BZ12a, chat.square_brackets(advancements.story.deflect_arrow.title()))
+  1166.2 [🏹 Vexia Duskbow → @BZ12a] My hands shake, my aim does not.
+  1166.6 chat.type.advancement.task(BX14a, chat.square_brackets(advancements.adventure.shoot_arrow.title()))
+  1167.3 [bar] ✦ Vexia kneels to reload!
+  1171.0 [✦ Vexia → @BZ12a] Hold still. Or don't. No matter.
+  1171.0 [bar] ✦ Vexia never misses this shot. Shield up!
+  1172.2 [bar] ✦ Vexia lets go. SHIELD UP!
+  1173.5 death.attack.player(🏹 [Outlaw] Vexia, BZ12b)
+  1173.5 multiplayer.player.left(🏹 [Outlaw] Vexia)
+  1173.6 [Valoria] Spoils from Vexia Duskbow: 10x arrow.
+  1173.6 [🏹 Vexia Duskbow → @BZ12b] My bow... dropped... don't flatter yourself, I'll return...
+  1173.6 [Valoria] Your share of the brawl: 8x Emerald, 1x Golden Apple.
+  1173.6 [Valoria] ✦ BZ12a and 1 more won a brawl against 2 foes!

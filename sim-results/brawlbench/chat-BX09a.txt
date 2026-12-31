@@ -1,0 +1,95 @@
+   672.3 multiplayer.player.joined(BY08b)
+   672.8 multiplayer.player.joined(BX09b)
+   673.0 ✦ Welcome to Valoria, BX09a.
+   673.0 Call @god anywhere for blessings, dawn, clear skies, or guidance.
+   673.0 Look at any NPC or tag @name to speak, trade, or take errands.
+   673.0 Hang a Bell at home to ward off outlaw spawns, or type !afk when away.
+   673.0 Unsure where to begin? Type !next. For all words of power, type !guide.
+   673.8 chat.type.advancement.task(BY08a, chat.square_brackets(advancements.story.shiny_gear.title()))
+   673.8 chat.type.advancement.task(BY08b, chat.square_brackets(advancements.story.shiny_gear.title()))
+   674.4 chat.type.advancement.challenge(BX09a, chat.square_brackets(advancements.nether.netherite_armor.title()))
+   674.4 chat.type.advancement.challenge(BX09b, chat.square_brackets(advancements.nether.netherite_armor.title()))
+   675.9 [Valoria] BX09a calls a brawl! Say 'join' within 45 seconds.
+As many foes come as you are. The caller says 'go' to begin early, or 'cancel'.
+   678.0 [Valoria] BX09b joins the brawl. 2 signed up so far.
+   679.5 multiplayer.player.joined(🔱 [Outlaw] Corvus)
+   680.6 multiplayer.player.joined(🌿 [Outlaw] Kiana)
+   681.7 multiplayer.player.joined(⚔ [Outlaw] Riven)
+   682.7 multiplayer.player.joined(🕸 [Witch] Morrigan)
+   683.6 [Valoria] The brawl begins: 2 of you against 2!
+Against you: Riven and Morrigan.
+Each of you wins 8x Emerald, 1x Golden Apple.
+   684.1 [⚔ Riven Nightstalker → @BX09a] Who dares trespass on Riven Nightstalker's hunting ground? Draw your steel — I have no mercy for strays.
+   684.1 [🕸 Morrigan the Hexblade → @BX09a] The night mist belongs to Morrigan, traveler! Step off this shadowed road — or taste my cobwebs and curses!
+   684.1 [🕸 Morrigan the Hexblade → @BX09b] Care to wander alone past midnight? Morrigan's hexes love bold company!
+   687.1 [⚔ Riven Nightstalker → @BX09b] Riven claims this ridge. Turn back alive, or settle it in steel.
+   687.3 [bar] ✦ Morrigan uncorks a bubbling vial!
+   689.3 death.attack.player(🧪 [Outlaw] Sylas, BZ08a)
+   689.3 multiplayer.player.left(🧪 [Outlaw] Sylas)
+   689.3 chat.type.advancement.task(BX09b, chat.square_brackets(advancements.adventure.shoot_arrow.title()))
+   689.4 [⚔ Riven Nightstalker → @BX09b] By iron, that blow rang true!
+   691.2 [✦ Morrigan → @BX09a] A little something I brewed!
+   691.2 [bar] ✦ Morrigan juggles foul flasks. Get out of there!
+   692.0 [🕸 Morrigan the Hexblade → @BX09a] Whoa — a heavy hand on you, BX09a!
+   694.9 [bar] ✦ Morrigan uncorks a bubbling vial!
+   697.4 death.attack.player(❄ [Outlaw] Bjorn, BZ08b)
+   697.4 multiplayer.player.left(❄ [Outlaw] Bjorn)
+   697.5 multiplayer.player.left(BZ08a)
+   697.5 multiplayer.player.left(BZ08b)
+   698.8 [✦ Morrigan → @BX09a] Come, my pretty ones. Supper!
+   698.8 [bar] ✦ Morrigan calls the beasts. Strike now!
+   700.2 [✦ Riven → @BX09b] My blade reaches further than you think!
+   702.8 [bar] ✦ Morrigan uncorks a bubbling vial!
+   706.7 [✦ Morrigan → @BX09a] A little something I brewed!
+   706.7 [bar] ✦ Morrigan juggles foul flasks. Get out of there!
+   710.4 [bar] ✦ Morrigan uncorks a bubbling vial!
+   711.7 multiplayer.player.joined(BZ09a)
+   713.4 multiplayer.player.joined(BZ09b)
+   714.3 [✦ Morrigan → @BX09a] The roots are hungry, little one.
+   714.3 [bar] ✦ Morrigan wakes the fangs. Step off the line!
+   715.0 chat.type.advancement.challenge(BZ09a, chat.square_brackets(advancements.nether.netherite_armor.title()))
+   715.0 chat.type.advancement.challenge(BZ09b, chat.square_brackets(advancements.nether.netherite_armor.title()))
+   718.0 [bar] ✦ Morrigan uncorks a bubbling vial!
+   720.7 multiplayer.player.joined(Brute)
+   721.8 multiplayer.player.joined(🏹 [Raider] Duskshot)
+   722.2 [✦ Morrigan → @BX09a] Now you will see what I can do!
+   722.2 [bar] ✦ Morrigan never misses this shot. Shield up!
+   722.5 chat.type.advancement.task(BX09a, chat.square_brackets(advancements.story.shiny_gear.title()))
+   725.5 chat.type.advancement.task(BZ09b, chat.square_brackets(advancements.adventure.shoot_arrow.title()))
+   726.4 [bar] ✦ Morrigan uncorks a bubbling vial!
+   730.3 [✦ Morrigan → @BX09a] The roots are hungry, little one.
+   730.3 [bar] ✦ Morrigan wakes the fangs. Step off the line!
+   734.1 chat.type.advancement.task(BZ09a, chat.square_brackets(advancements.story.deflect_arrow.title()))
+   734.1 [bar] ✦ Morrigan uncorks a bubbling vial!
+   738.0 [bar] ✦ Morrigan uncorks a bubbling vial!
+   741.9 [✦ Morrigan → @BX09a] The wood sends its children.
+   741.9 [bar] ✦ Morrigan calls the beasts. Strike now!
+   743.5 death.attack.player(🔱 [Outlaw] Corvus, BY08b)
+   743.5 multiplayer.player.left(🔱 [Outlaw] Corvus)
+   745.8 [bar] ✦ Morrigan uncorks a bubbling vial!
+   749.7 [✦ Morrigan → @BX09a] Now you will see what I can do!
+   749.7 [bar] ✦ Morrigan never misses this shot. Shield up!
+   750.9 [bar] ✦ Morrigan lets go. SHIELD UP!
+   751.4 [🕸 Morrigan the Hexblade → @BX09a] My pulse fades... yet the hex burns!
+   752.1 death.attack.arrow(BY08a, 🌿 [Outlaw] Kiana)
+   753.1 death.attack.player(⚔ [Outlaw] Riven, BX09b)
+   753.1 multiplayer.player.left(⚔ [Outlaw] Riven)
+   753.2 [bar] ⚔ Brawl: 1 of 2 foes down, 14 minutes left.
+   754.5 [bar] ✦ Morrigan uncorks a bubbling vial!
+   755.0 death.attack.player(🌿 [Outlaw] Kiana, BY08b)
+   755.0 multiplayer.player.left(🌿 [Outlaw] Kiana)
+   755.2 multiplayer.player.left(BY08a)
+   755.2 multiplayer.player.left(BY08b)
+   758.4 [✦ Morrigan → @BX09a] Drink up!
+   758.4 [bar] ✦ Morrigan juggles foul flasks. Get out of there!
+   761.9 [bar] ✦ Morrigan uncorks a bubbling vial!
+   765.8 [✦ Morrigan → @BX09a] Drink up!
+   765.8 [bar] ✦ Morrigan juggles foul flasks. Get out of there!
+   769.5 multiplayer.player.joined(BY09a)
+   769.7 death.attack.player(🕸 [Witch] Morrigan, BX09a)
+   769.7 multiplayer.player.left(🕸 [Witch] Morrigan)
+   769.8 [bar] Morrigan the Hexblade will remember how you fight.
+   769.8 [🕸 Morrigan the Hexblade → @BX09a] Agh... the moon wanes... the Syndicate will remember thy face...
+   769.8 [Valoria] Your share of the brawl: 8x Emerald, 1x Golden Apple.
+   769.8 [Valoria] ✦ BX09a and 1 more won a brawl against 2 foes!
+   769.8 [Valoria] Spoils from Morrigan the Hexblade: 3x fermented spider eye, 2x emerald.

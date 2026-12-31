@@ -1,0 +1,65 @@
+  1377.7 multiplayer.player.joined(BZ15b)
+  1377.9 ✦ Welcome to Valoria, BZ15a.
+  1377.9 Call @god anywhere for blessings, dawn, clear skies, or guidance.
+  1377.9 Look at any NPC or tag @name to speak, trade, or take errands.
+  1377.9 Hang a Bell at home to ward off outlaw spawns, or type !afk when away.
+  1377.9 Unsure where to begin? Type !next. For all words of power, type !guide.
+  1379.3 chat.type.advancement.challenge(BZ15a, chat.square_brackets(advancements.nether.netherite_armor.title()))
+  1379.3 chat.type.advancement.challenge(BZ15b, chat.square_brackets(advancements.nether.netherite_armor.title()))
+  1380.9 [Valoria] BZ15a calls a brawl! Say 'join' within 45 seconds.
+As many foes come as you are. The caller says 'go' to begin early, or 'cancel'.
+  1382.9 [Valoria] BZ15b joins the brawl. 2 signed up so far.
+  1383.1 multiplayer.player.joined(BX17a)
+  1384.8 multiplayer.player.left(🌿 [Ranger] Rowan)
+  1384.9 multiplayer.player.joined(BX17b)
+  1385.0 multiplayer.player.joined(❄ [Outlaw] Bjorn)
+  1386.1 multiplayer.player.joined(🕸 [Witch] Morrigan)
+  1386.4 chat.type.advancement.challenge(BX17a, chat.square_brackets(advancements.nether.netherite_armor.title()))
+  1386.4 chat.type.advancement.challenge(BX17b, chat.square_brackets(advancements.nether.netherite_armor.title()))
+  1387.0 [Valoria] The brawl begins: 2 of you against 2!
+Against you: Bjorn and Morrigan.
+Each of you wins 8x Emerald, 1x Golden Apple.
+  1387.8 [❄ Bjorn the Frostborn → @BZ15a] Hah! A warm-blooded traveler dares the frozen north! Test your shield against Bjorn's frost-axe!
+  1387.8 [❄ Bjorn the Frostborn → @BZ15b] Only the bold cross these peaks — clash axes with Bjorn or turn back to the hearth!
+  1387.8 [🕸 Morrigan the Hexblade → @BZ15a] Care to wander alone past midnight? Morrigan's hexes love bold company!
+  1387.8 [🕸 Morrigan the Hexblade → @BZ15b] Silken snares and violet smoke — yield the road or face the Witch-Knight!
+  1391.9 [✦ Bjorn → @BZ15b] Now you will see what I can do!
+  1392.1 multiplayer.player.joined(⚔ [Outlaw] Riven)
+  1393.0 [✦ Morrigan → @BZ15a] The roots are hungry, little one.
+  1393.0 [bar] ✦ Morrigan wakes the fangs. Step off the line!
+  1393.2 multiplayer.player.joined(🏹 [Raider] Duskshot)
+  1394.8 [❄ Bjorn the Frostborn → @BZ15b] Pressing forward! Guard up, BZ15b!
+  1394.9 [🕸 Morrigan the Hexblade → @BZ15a] That cracked my focus! Good blow.
+  1406.6 [✦ Morrigan → @BZ15a] Now you will see what I can do!
+  1406.6 [bar] ✦ Morrigan never misses this shot. Shield up!
+  1409.1 chat.type.advancement.task(BX17b, chat.square_brackets(advancements.adventure.shoot_arrow.title()))
+  1409.4 [✦ Bjorn → @BZ15b] Ha! Dig yourself out of this!
+  1410.7 [bar] ✦ Morrigan uncorks a bubbling vial!
+  1414.4 [✦ Morrigan → @BZ15a] The wood sends its children.
+  1414.4 [bar] ✦ Morrigan calls the beasts. Strike now!
+  1417.5 [❄ Bjorn the Frostborn → @BZ15b] A worthy strike, BZ15b!
+  1418.0 [bar] ✦ Morrigan uncorks a bubbling vial!
+  1421.9 [✦ Morrigan → @BZ15a] Drink up!
+  1421.9 [bar] ✦ Morrigan juggles foul flasks. Get out of there!
+  1425.5 [🕸 Morrigan the Hexblade → @BZ15a] My pulse fades... yet the hex burns!
+  1425.5 [bar] ✦ Morrigan uncorks a bubbling vial!
+  1426.9 [✦ Bjorn → @BZ15b] Sky-father, throw me a hammer!
+  1429.4 [✦ Morrigan → @BZ15a] The wood sends its children.
+  1429.4 [bar] ✦ Morrigan calls the beasts. Strike now!
+  1434.2 death.attack.player(🕸 [Witch] Morrigan, BZ15a)
+  1434.2 multiplayer.player.left(🕸 [Witch] Morrigan)
+  1434.2 [bar] Morrigan the Hexblade will remember how you fight.
+  1434.2 [🕸 Morrigan the Hexblade → @BZ15a] Agh... the moon wanes... the Syndicate will remember thy face...
+  1434.2 [bar] ⚔ Brawl: 1 of 2 foes down, 15 minutes left.
+  1434.2 [Valoria] Morrigan the Hexblade falls. Orin Ironforge will pay for this deed.
+  1434.2 [Valoria] Spoils from Morrigan the Hexblade: 3x fermented spider eye.
+  1441.4 death.attack.player(⚔ [Outlaw] Riven, BX17a)
+  1441.4 multiplayer.player.left(⚔ [Outlaw] Riven)
+  1441.6 [❄ Bjorn the Frostborn → @BZ15b] My plate bends, my oath stands!
+  1443.9 [✦ Bjorn → @BZ15b] Hide behind that shield. Go on!
+  1447.4 death.attack.player(❄ [Outlaw] Bjorn, BZ15b)
+  1447.4 multiplayer.player.left(❄ [Outlaw] Bjorn)
+  1447.5 [Valoria] Spoils from Bjorn the Frostborn: shield (22% dur).
+  1447.5 [❄ Bjorn the Frostborn → @BZ15b] A warrior's death beneath the snow... may the frost honor your blade!
+  1447.5 [Valoria] Your share of the brawl: 8x Emerald, 1x Golden Apple.
+  1447.5 [Valoria] ✦ BZ15a and 1 more won a brawl against 2 foes!

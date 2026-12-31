@@ -1,0 +1,23 @@
+INFO unlocked | ok
+PASS floor | Test failed
+INFO mspt | {'max': 10.7, 'all': [10.7, 2.2, 2.2, 1.7, 2.4, 1.8, 1.5, 1.7, 1.6, 1.7, 1.9, 1.6, 1.1, 1.6, 1.8, 1.3, 1.8, 1.6, 1.7, 1.5, 1.5, 1.9, 1.6, 1.4, 1.5, 1.7, 1.4]}
+PASS server ticks per second | {'target': 20, 'min': 20.0, 'all': [20.5, 20.0, 20.0, 20.0, 20.0, 20.0, 20.0, 20.0, 20.0, 20.0, 20.0, 20.0, 20.0, 20.0, 20.0, 20.0, 20.0, 20.0, 20.0, 20.0, 20.0, 20.0, 20.0, 20.0, 20.0, 20.0, 20.0]}
+INFO ticks until an answer | {0.5: 0.02, 0.9: 0.05, 0.99: 0.82}
+PASS fights | 14
+INFO ends | {'npc_wins': 11, 'player_wins': 3}
+INFO trial3 diamond 0.6 | {'n': 14, 'win': 0.21, 'secs': 96.5}
+INFO client:TJ301 | {'why': "OSError(9, 'Bad file descriptor')", 'unread': [], 'deaths': 1}
+INFO client:TJ302 | {'why': "OSError(9, 'Bad file descriptor')", 'unread': [], 'deaths': 1}
+INFO client:TJ303 | {'why': "OSError(9, 'Bad file descriptor')", 'unread': [], 'deaths': 1}
+INFO client:TJ304 | {'why': "OSError(9, 'Bad file descriptor')", 'unread': [], 'deaths': 1}
+INFO client:TJ305 | {'why': "OSError(9, 'Bad file descriptor')", 'unread': [], 'deaths': 1}
+INFO client:TJ306 | {'why': "OSError(9, 'Bad file descriptor')", 'unread': [], 'deaths': 1}
+INFO client:TJ307 | {'why': "OSError(9, 'Bad file descriptor')", 'unread': [], 'deaths': 0}
+INFO client:TJ308 | {'why': "OSError(9, 'Bad file descriptor')", 'unread': [], 'deaths': 1}
+INFO client:TJ309 | {'why': "OSError(9, 'Bad file descriptor')", 'unread': [], 'deaths': 1}
+INFO client:TJ310 | {'why': "OSError(9, 'Bad file descriptor')", 'unread': [], 'deaths': 0}
+INFO client:TJ311 | {'why': "OSError(9, 'Bad file descriptor')", 'unread': [], 'deaths': 1}
+INFO client:TJ312 | {'why': "OSError(9, 'Bad file descriptor')", 'unread': [], 'deaths': 1}
+INFO client:TJ313 | {'why': "OSError(9, 'Bad file descriptor')", 'unread': [], 'deaths': 0}
+INFO client:TJ314 | {'why': "OSError(9, 'Bad file descriptor')", 'unread': [], 'deaths': 1}
+== trialj: 3 pass, 0 fail

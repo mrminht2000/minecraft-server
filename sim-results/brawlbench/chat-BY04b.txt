@@ -1,0 +1,64 @@
+   273.9 chat.type.advancement.task(BY04a, chat.square_brackets(advancements.story.shiny_gear.title()))
+   273.9 chat.type.advancement.task(BY04b, chat.square_brackets(advancements.story.shiny_gear.title()))
+   274.3 ✦ Welcome to Valoria, BY04b.
+   274.3 Call @god anywhere for blessings, dawn, clear skies, or guidance.
+   274.3 Look at any NPC or tag @name to speak, trade, or take errands.
+   274.3 Hang a Bell at home to ward off outlaw spawns, or type !afk when away.
+   274.3 Unsure where to begin? Type !next. For all words of power, type !guide.
+   274.6 multiplayer.player.joined(🌊 [Outlaw] Thalassa)
+   275.5 [Valoria] BY04a calls a brawl! Say 'join' within 45 seconds.
+As many foes come as you are. The caller says 'go' to begin early, or 'cancel'.
+   275.7 multiplayer.player.joined(🏹 [Outlaw] Vexia)
+   277.5 [Valoria] BY04b joins the brawl. 2 signed up so far.
+   279.6 multiplayer.player.joined(❄ [Outlaw] Bjorn)
+   280.7 multiplayer.player.joined(Kiana)
+   281.0 [❄ Bjorn the Frostborn → @BY04a] Hah! A warm-blooded traveler dares the frozen north! Test your shield against Bjorn's frost-axe!
+   281.0 [❄ Bjorn the Frostborn → @BY04b] Only the bold cross these peaks — clash axes with Bjorn or turn back to the hearth!
+   281.6 [Valoria] The brawl begins: 2 of you against 2!
+Against you: Bjorn and Kiana.
+Each of you wins 8x Emerald, 1x Golden Apple.
+   284.0 [🌿 Kiana the Canopy Stalker → @BY04a] Too loud for the undergrowth, traveler — turn back or outrun Kiana's crossbow!
+   284.0 [🌿 Kiana the Canopy Stalker → @BY04b] Shhh... you stepped beneath my canopy! Slip away quietly, or feel venom-tipped bolts!
+   286.7 [✦ Bjorn → @BY04a] The mountain buries its guests!
+   287.9 [✦ Kiana → @BY04a] Too slow! Over here!
+   291.2 [❄ Bjorn the Frostborn → @BY04a] A worthy strike, BY04a!
+   294.1 [✦ Kiana → @BY04b] Run, prey. The sky is mine.
+   294.1 [bar] ✦ Kiana shoots at the sky. Leave the ring!
+   294.2 [🌿 Kiana the Canopy Stalker → @BY04b] Right on the mark, BY04b!
+   294.9 [bar] ✦ Kiana kneels to reload!
+   299.6 death.attack.player(🌊 [Outlaw] Thalassa, BX04b)
+   299.6 multiplayer.player.left(🌊 [Outlaw] Thalassa)
+   300.3 chat.type.advancement.task(BY04b, chat.square_brackets(advancements.story.deflect_arrow.title()))
+   301.6 [✦ Bjorn → @BY04a] Ha! Dance under the thunder!
+   306.3 death.attack.player(🏹 [Raider] Duskshot, BZ03a)
+   306.3 multiplayer.player.left(🏹 [Raider] Duskshot)
+   306.4 multiplayer.player.left(BZ03b)
+   306.5 multiplayer.player.left(BZ03a)
+   307.7 [✦ Kiana → @BY04a] Now you will see what I can do!
+   313.0 [❄ Bjorn the Frostborn → @BY04a] Mend your breath. I await your blade.
+   318.8 [✦ Kiana → @BY04a] Run, prey. The sky is mine.
+   320.3 [✦ Bjorn → @BY04a] The mountain buries its guests!
+   320.6 multiplayer.player.joined(BZ04a)
+   322.2 death.attack.player(❄ [Outlaw] Bjorn, BY04a)
+   322.2 multiplayer.player.left(❄ [Outlaw] Bjorn)
+   322.4 multiplayer.player.joined(BZ04b)
+   322.4 [Valoria] Spoils from Bjorn the Frostborn: 9x packed ice, 4x emerald.
+   322.4 [❄ Bjorn the Frostborn → @BY04a] Hah... strong arm, traveler! Save a mug for Bjorn by the fire!
+   322.4 [bar] ⚔ Brawl: 1 of 2 foes down, 15 minutes left.
+   323.9 chat.type.advancement.task(BZ04a, chat.square_brackets(advancements.story.shiny_gear.title()))
+   323.9 chat.type.advancement.task(BZ04b, chat.square_brackets(advancements.story.shiny_gear.title()))
+   325.0 [🌿 Kiana the Canopy Stalker → @BY04a] My hands shake, my aim does not.
+   329.7 multiplayer.player.joined(🛡 [Raider] Vanguard)
+   330.7 multiplayer.player.joined(🕸 [Witch] Morrigan)
+   332.3 [✦ Kiana → @BY04a] I have your heartbeat. Breathe out.
+   332.3 death.attack.arrow(BY04a, 🌿 [Outlaw] Kiana)
+   332.4 [🌿 Kiana the Canopy Stalker → @BY04a] You hardly raised a shield, BY04a. Lift it between your blows, and you will last longer.
+   332.4 [🌿 Kiana the Canopy Stalker, Bane of BY04a → @BY04a] Fall before me, BY04a! I claim 'Bane of BY04a' — return when thy blade is sharper!
+   332.4 [Valoria] BY04a is down. Still standing: 1.
+   333.2 death.attack.player(🌿 [Outlaw] Kiana, BY04b)
+   333.2 multiplayer.player.left(🌿 [Outlaw] Kiana)
+   333.3 [bar] Kiana the Canopy Stalker will remember how you fight.
+   333.3 [🌿 Kiana the Canopy Stalker → @BY04b] I slip back into the leaves... you earned your passage...
+   333.3 [Valoria] Your share of the brawl: 8x Emerald, 1x Golden Apple.
+   333.3 [Valoria] ✦ BY04a and 1 more won a brawl against 2 foes!
+   333.3 [Valoria] Spoils from Kiana the Canopy Stalker: 1x wild armor trim smithing template.

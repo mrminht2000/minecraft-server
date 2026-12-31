@@ -1,0 +1,56 @@
+   656.1 chat.type.advancement.task(TG208, chat.square_brackets(advancements.story.shiny_gear.title()))
+   656.5 ✦ Welcome to Valoria, TG208.
+   656.5 Call @god anywhere for blessings, dawn, clear skies, or guidance.
+   656.5 Look at any NPC or tag @name to speak, trade, or take errands.
+   656.5 Hang a Bell at home to ward off outlaw spawns, or type !afk when away.
+   656.5 Unsure where to begin? Type !next. For all words of power, type !guide.
+   657.1 [Valoria] Trial II: Vanguard, joined by Duskshot at half health.
+Prize: Tide Armor Trim, Shulker Shell, 8x Emerald.
+   657.3 multiplayer.player.joined(🛡 [Raider] Vanguard)
+   660.4 [bar] ✦ Vanguard lowers their Spear to charge!
+   660.8 [🛡 Valoria Vanguard → @TG208] Shields up! Hold the line and test this challenger's steel!
+   664.4 [✦ Vanguard → @TG208] Cavalry, forward!
+   664.4 [bar] ✦ Vanguard whistles for a horse. Shield up!
+   667.6 [🛡 Valoria Vanguard → @TG208] A worthy strike, TG208!
+   669.9 multiplayer.player.joined(🏹 [Raider] Duskshot)
+   670.6 [bar] ✦ Vanguard lowers their Spear to charge!
+   670.9 [Valoria] Duskshot joins the fight!
+   673.9 [🏹 Duskshot Marksman → @TG208] High ground secured — dance if you can dodge Duskshot!
+   674.6 [✦ Vanguard → @TG208] Cavalry, forward!
+   674.6 [bar] ✦ Vanguard whistles for a horse. Shield up!
+   677.1 [bar] ✦ Vanguard charges! SHIELD UP!
+   677.2 [bar] ✦ Duskshot kneels to reload!
+   678.7 [✦ Duskshot → @TG208] Target set. No wind.
+   678.7 [bar] ✦ Duskshot never misses this shot. Shield up!
+   679.9 [bar] ✦ Duskshot lets go. SHIELD UP!
+   680.6 [🏹 Duskshot Marksman → @TG208] Trying to out-range a ranger? Cute.
+   683.5 death.attack.player(🛡 [Raider] Vanguard, TG208)
+   683.5 multiplayer.player.left(🛡 [Raider] Vanguard)
+   683.6 [bar] Valoria Vanguard will remember how you fight.
+   683.6 [🛡 Valoria Vanguard → @TG208] Hold the formation without me... fight true!
+   683.6 [bar] ⚔ Wave 1 of 1: 1 of 2 down, 20 minutes left.
+   683.6 [Valoria] Valoria Vanguard falls. Orin Ironforge will pay for this deed.
+   683.6 [Valoria] Spoils from Valoria Vanguard: diamond helmet (49% dur), shield (47% dur), 2x emerald.
+   683.6 [✦ Duskshot → @TG208] Left, right, everywhere!
+   683.6 [bar] ✦ Duskshot loads a wide volley. Between the bolts!
+   690.0 [bar] ✦ Duskshot kneels to reload!
+   700.6 [bar] ✦ Duskshot kneels to reload!
+   701.9 [🏹 Duskshot Marksman → @TG208] Stings! I won't let you close again.
+   703.6 [✦ Duskshot → @TG208] Every arrow I have!
+   703.6 [bar] ✦ Duskshot darkens the sky. Get out or shield!
+   711.2 [bar] ✦ Duskshot kneels to reload!
+   720.6 [✦ Duskshot → @TG208] Left, right, everywhere!
+   720.6 [bar] ✦ Duskshot loads a wide volley. Between the bolts!
+   728.9 [bar] ✦ Duskshot kneels to reload!
+   737.8 [✦ Duskshot → @TG208] Every arrow I have!
+   737.8 [bar] ✦ Duskshot darkens the sky. Get out or shield!
+   741.9 [bar] ✦ Duskshot kneels to reload!
+   751.4 [bar] ✦ Duskshot kneels to reload!
+   751.5 death.attack.arrow(TG208, 🏹 [Raider] Duskshot)
+   751.8 text.graves.created_at(-807, 63, 62, Overworld, ∞)
+   751.8 [🏹 Duskshot Marksman, Bane of TG208 → @TG208] Fall before me, TG208! I claim 'Bane of TG208' — return when thy blade is sharper!
+   751.8 [Valoria] Duskshot Marksman grows stronger from your fall, yet still dreads open daylight.
+   751.8 [Valoria] TG208 fell.
+Trial II waits at wave 1 of 1 (Vanguard, joined by Duskshot at half health) for 10 minutes.
+Say 'start trial' to go on.
+   751.8 multiplayer.player.left(🏹 [Raider] Duskshot)

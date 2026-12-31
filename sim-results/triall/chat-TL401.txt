@@ -1,0 +1,60 @@
+     3.2 multiplayer.player.joined(TL501)
+     4.4 chat.type.advancement.challenge(TL401, chat.square_brackets(advancements.nether.netherite_armor.title()))
+     4.8 chat.type.advancement.challenge(TL501, chat.square_brackets(advancements.nether.netherite_armor.title()))
+     4.9 ✦ Welcome to Valoria, TL401.
+     4.9 Call @god anywhere for blessings, dawn, clear skies, or guidance.
+     4.9 Look at any NPC or tag @name to speak, trade, or take errands.
+     4.9 Hang a Bell at home to ward off outlaw spawns, or type !afk when away.
+     4.9 Unsure where to begin? Type !next. For all words of power, type !guide.
+     5.5 [Valoria] Trial IV: Ignis, then Valkyr.
+Prize: Silence Armor Trim, Netherite Upgrade Template, Shulker Shell, 2x Golden Apple.
+     5.8 multiplayer.player.joined(Ignis)
+     6.9 [bar] ✦ Ignis kindles a Fire Charge!
+     7.0 [🌋 Ignis the Cinder Lord → @TL401] Bow before the furnace wind, mortal — or draw thy blade and prove thyself forged of truer iron!
+     7.2 multiplayer.player.joined(Vanguard)
+     8.4 multiplayer.player.joined(Acolyte)
+    11.3 [bar] ✦ Ignis crouches for a Mace leap. Shield up!
+    15.5 [✦ Ignis → @TL401] Now you will see what I can do!
+    15.5 [bar] ✦ Ignis raises the sea. Run to the side!
+    19.8 [bar] ✦ Ignis kindles a Fire Charge!
+    21.6 [🌋 Ignis the Cinder Lord → @TL401] Kneel beneath the champion's rhythm!
+    23.8 [bar] ✦ Ignis crouches for a Mace leap. Shield up!
+    28.2 [bar] ✦ Ignis breathes ash: step away!
+    29.1 death.attack.player(🛡 [Raider] Vanguard, TL501)
+    29.2 multiplayer.player.left(🛡 [Raider] Vanguard)
+    34.2 [bar] ✦ Ignis calls the fire!
+    38.0 [✦ Ignis → @TL401] Look up, ash-to-be!
+    38.0 [bar] ✦ Ignis pulls lava from above. Leave the flames!
+    41.5 death.attack.player(🌋 [Boss] Ignis, TL401)
+    41.5 multiplayer.player.left(🌋 [Boss] Ignis)
+    41.6 [bar] Ignis the Cinder Lord will remember how you fight.
+    41.6 [🌋 Ignis the Cinder Lord → @TL401] Rest, ember heart... this challenger hath earned the heat...
+    41.6 [Valoria] Wave 1 of 2 is down. Eat and mend: 20 seconds.
+Next: Valkyr.
+    41.6 [Valoria] Ignis the Cinder Lord falls. Orin Ironforge will pay for this deed.
+    41.6 [Valoria] Spoils from Ignis the Cinder Lord: shield (20% dur), 1x rib armor trim smithing template, 8x gold ingot, 1x blaze rod.
+    43.3 death.attack.player(✚ [Raider] Acolyte, TL501)
+    43.3 multiplayer.player.left(✚ [Raider] Acolyte)
+    64.4 multiplayer.player.joined(Valkyr)
+    65.5 multiplayer.player.joined(Malrec)
+    66.1 chat.type.advancement.task(TL401, chat.square_brackets(advancements.nether.obtain_blaze_rod.title()))
+    69.5 [🌌 Valkyr the Voidwalker → @TL401] Starless silence breaks beneath thy boots. Draw blade before I blink behind thy shadow!
+    71.3 [✦ Valkyr → @TL401] We fight in the shade!
+    71.3 [bar] ✦ Valkyr darkens the sky. Get out or shield!
+    78.6 [🌌 Valkyr the Voidwalker → @TL401] Wave upon wave, TL401!
+    87.0 [✦ Valkyr → @TL401] Cut the wind, cut the foe!
+    87.0 [bar] ✦ Valkyr charges the blade. Dodge the arc!
+    93.2 [✦ Valkyr → @TL401] Cut the wind, cut the foe!
+    93.2 [bar] ✦ Valkyr charges the blade. Dodge the arc!
+    99.4 [🌌 Valkyr the Voidwalker → @TL401] A sharp tremor in the veil!
+   105.5 [🌌 Valkyr the Voidwalker → @TL401] The Void bends around my blade! Watch your back, traveler!
+   111.4 [✦ Valkyr → @TL401] The void leans in. So will you.
+   111.4 [bar] ✦ Valkyr opens a rift. Run from its heart!
+   119.7 death.attack.player(TL401, 🌌 [Boss] Valkyr)
+   119.7 [🌌 Valkyr the Voidwalker, Bane of TL401 → @TL401] Fall before me, TL401! I claim 'Bane of TL401' — return when thy blade is sharper!
+   119.7 [Valoria] Valkyr the Voidwalker grows stronger from your fall, yet still dreads falling blows.
+   119.7 [Valoria] TL401 fell.
+Trial IV waits at wave 2 of 2 (Valkyr) for 10 minutes.
+Say 'start trial' to go on.
+   119.7 multiplayer.player.left(🌌 [Boss] Valkyr)
+   120.0 text.graves.created_at(-1297, 62, -21, Overworld, ∞)

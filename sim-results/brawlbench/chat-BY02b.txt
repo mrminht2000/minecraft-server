@@ -1,0 +1,61 @@
+   126.3 multiplayer.player.joined(BZ02b)
+   127.2 chat.type.advancement.task(BY02a, chat.square_brackets(advancements.story.shiny_gear.title()))
+   127.2 chat.type.advancement.task(BY02b, chat.square_brackets(advancements.story.shiny_gear.title()))
+   127.6 ✦ Welcome to Valoria, BY02b.
+   127.6 Call @god anywhere for blessings, dawn, clear skies, or guidance.
+   127.6 Look at any NPC or tag @name to speak, trade, or take errands.
+   127.6 Hang a Bell at home to ward off outlaw spawns, or type !afk when away.
+   127.6 Unsure where to begin? Type !next. For all words of power, type !guide.
+   127.9 chat.type.advancement.task(BZ02a, chat.square_brackets(advancements.story.shiny_gear.title()))
+   127.9 chat.type.advancement.task(BZ02b, chat.square_brackets(advancements.story.shiny_gear.title()))
+   128.8 [Valoria] BY02a calls a brawl! Say 'join' within 45 seconds.
+As many foes come as you are. The caller says 'go' to begin early, or 'cancel'.
+   130.3 multiplayer.player.joined(Bjorn)
+   130.8 [Valoria] BY02b joins the brawl. 2 signed up so far.
+   131.4 multiplayer.player.joined(🏹 [Outlaw] Vexia)
+   133.0 multiplayer.player.joined(Riven)
+   134.1 multiplayer.player.joined(Duskshot)
+   135.0 [Valoria] The brawl begins: 2 of you against 2!
+Against you: Riven and Duskshot.
+Each of you wins 8x Emerald, 1x Golden Apple.
+   135.2 multiplayer.player.joined(Vanguard)
+   135.5 [⚔ Riven Nightstalker → @BY02a] Riven claims this ridge. Turn back alive, or settle it in steel.
+   135.5 [⚔ Riven Nightstalker → @BY02b] Who dares trespass on Riven Nightstalker's hunting ground? Draw your steel — I have no mercy for strays.
+   136.3 multiplayer.player.joined(🕸 [Witch] Morrigan)
+   138.5 [🏹 Duskshot Marksman → @BY02a] High ground secured — dance if you can dodge Duskshot!
+   138.5 [🏹 Duskshot Marksman → @BY02b] Quiver full, wind steady — challenger spotted!
+   138.5 chat.type.advancement.task(BX02a, chat.square_brackets(advancements.adventure.shoot_arrow.title()))
+   138.7 chat.type.advancement.task(BZ02a, chat.square_brackets(advancements.adventure.shoot_arrow.title()))
+   139.4 chat.type.advancement.task(BY02a, chat.square_brackets(advancements.adventure.shoot_arrow.title()))
+   140.9 [🏹 Duskshot Marksman → @BY02b] Trying to out-range a ranger? Cute.
+   141.4 [✦ Duskshot → @BY02b] Left, right, everywhere!
+   141.4 [bar] ✦ Duskshot loads a wide volley. Between the bolts!
+   145.3 [bar] ✦ Duskshot kneels to reload!
+   147.9 [✦ Riven → @BY02b] Now you will see what I can do!
+   147.9 [bar] ✦ Riven gathers light. Step off the line!
+   150.5 [⚔ Riven Nightstalker → @BY02a] Enough warm-up! Feel the true edge of dusk!
+   153.5 [⚔ Riven Nightstalker → @BY02b] A worthy strike, BY02b!
+   160.0 death.attack.player(🛡 [Raider] Vanguard, BZ02b)
+   160.0 multiplayer.player.left(🛡 [Raider] Vanguard)
+   162.6 [✦ Duskshot → @BY02a] Shield, or grave. Choose.
+   164.5 [✦ Riven → @BY02b] Cut the wind, cut the foe!
+   164.5 [bar] ✦ Riven charges the blade. Dodge the arc!
+   167.0 death.attack.arrow(🏹 [Outlaw] Vexia, BX02a)
+   167.0 multiplayer.player.left(🏹 [Outlaw] Vexia)
+   168.3 death.attack.player(❄ [Outlaw] Bjorn, BX02b)
+   168.3 multiplayer.player.left(❄ [Outlaw] Bjorn)
+   168.5 multiplayer.player.left(BX02a)
+   168.6 multiplayer.player.left(BX02b)
+   173.7 [⚔ Riven Nightstalker → @BY02b] Pressing forward! Guard up, BY02b!
+   175.9 [✦ Riven → @BY02b] Now you will see what I can do!
+   175.9 [bar] ✦ Riven gathers light. Step off the line!
+   176.8 death.attack.arrow(🏹 [Raider] Duskshot, BY02a)
+   176.8 multiplayer.player.left(🏹 [Raider] Duskshot)
+   176.9 [bar] ⚔ Brawl: 1 of 2 foes down, 15 minutes left.
+   177.4 death.attack.player(⚔ [Outlaw] Riven, BY02b)
+   177.4 multiplayer.player.left(⚔ [Outlaw] Riven)
+   177.5 [bar] Riven Nightstalker will remember how you fight.
+   177.5 [⚔ Riven Nightstalker → @BY02b] Damn you... next time I won't leave an opening...
+   177.5 [Valoria] Your share of the brawl: 8x Emerald, 1x Golden Apple.
+   177.5 [Valoria] ✦ BY02a and 1 more won a brawl against 2 foes!
+   177.5 [Valoria] Spoils from Riven Nightstalker: 3x emerald.

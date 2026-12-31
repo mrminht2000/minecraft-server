@@ -1,0 +1,64 @@
+   970.2 chat.type.advancement.challenge(TK507, chat.square_brackets(advancements.nether.netherite_armor.title()))
+   970.6 ✦ Welcome to Valoria, TK507.
+   970.6 Call @god anywhere for blessings, dawn, clear skies, or guidance.
+   970.6 Look at any NPC or tag @name to speak, trade, or take errands.
+   970.6 Hang a Bell at home to ward off outlaw spawns, or type !afk when away.
+   970.6 Unsure where to begin? Type !next. For all words of power, type !guide.
+   971.4 [Valoria] Trial V: Vanguard, then Acolyte, then Malrec.
+Prize: Heavy Core, Silence Armor Trim, Enchanted Golden Apple, 2x Netherite Scrap, Crownbreaker of TK507.
+   971.5 multiplayer.player.joined(🛡 [Raider] Vanguard)
+   972.9 [🛡 Valoria Vanguard → @TK507] Shields up! Hold the line and test this challenger's steel!
+   973.4 [bar] ✦ Vanguard lowers their Spear to charge!
+   980.2 [bar] ✦ Vanguard lowers their Spear to charge!
+   984.2 [✦ Vanguard → @TK507] My blade reaches further than you think!
+   984.2 [bar] ✦ Vanguard charges the blade. Dodge the arc!
+   986.4 [🛡 Valoria Vanguard → @TK507] My plate bends, my oath stands!
+   990.8 [✦ Vanguard → @TK507] Now you will see what I can do!
+   990.8 [bar] ✦ Vanguard gathers light. Step off the line!
+   990.9 death.attack.player(🛡 [Raider] Vanguard, TK507)
+   990.9 multiplayer.player.left(🛡 [Raider] Vanguard)
+   991.1 [bar] Valoria Vanguard will remember how you fight.
+   991.1 [🛡 Valoria Vanguard → @TK507] Hold the formation without me... fight true!
+   991.1 [Valoria] Foe 1 of 3 is down. Eat and mend: 20 seconds.
+Next: Acolyte.
+   991.1 [Valoria] Valoria Vanguard falls. Orin Ironforge will pay for this deed.
+   991.1 [Valoria] Spoils from Valoria Vanguard: 3x emerald.
+  1012.1 multiplayer.player.joined(✚ [Raider] Acolyte)
+  1015.0 [bar] ✦ Acolyte uncorks a bubbling vial!
+  1016.0 [✚ Acolyte of Dawn → @TK507] By dawn's grace, my brethren shall not fall today!
+  1018.3 [✚ Acolyte of Dawn → @TK507] That cracked my focus! Good blow.
+  1018.9 [bar] ✦ Acolyte uncorks a bubbling vial!
+  1022.5 [✦ Acolyte → @TK507] Catch!
+  1022.5 [bar] ✦ Acolyte will throw the axe. Dodge, don't block!
+  1026.8 [bar] ✦ Acolyte uncorks a bubbling vial!
+  1038.9 [✚ Acolyte of Dawn → @TK507] No breather for you, TK507!
+  1042.2 [✦ Acolyte → @TK507] Drink up!
+  1042.2 [bar] ✦ Acolyte juggles foul flasks. Get out of there!
+  1056.9 [✦ Acolyte → @TK507] Now you will see what I can do!
+  1056.9 [bar] ✦ Acolyte pulls a star down. Leave the ring!
+  1058.7 death.attack.player(✚ [Raider] Acolyte, TK507)
+  1058.7 multiplayer.player.left(✚ [Raider] Acolyte)
+  1058.8 [bar] Acolyte of Dawn will remember how you fight.
+  1058.8 [✚ Acolyte of Dawn → @TK507] My vials shatter... may the light endure...
+  1058.8 [Valoria] Foe 2 of 3 is down. Eat and mend: 20 seconds.
+Next: Malrec.
+  1058.8 [Valoria] Acolyte of Dawn carried little, so soon after your last win. Rest 20 minutes for more.
+  1058.8 [Valoria] Spoils from Acolyte of Dawn: only battered scraps.
+  1079.3 multiplayer.player.joined(👁 [Boss] Malrec)
+  1081.8 [bar] ✦ Malrec crouches for a Mace leap. Shield up!
+  1083.2 [👁 Lord Malrec of the Outer Isles → @TK507] Dragon-slayer! Thou hast shattered the Beast, yet the Outer Isles kneel to Lord Malrec alone. Prove thy Netherite worthy!
+  1086.8 [✦ Malrec → @TK507] Kneel, or be pulled to your knees!
+  1086.8 [bar] ✦ Malrec opens a rift. Run from its heart!
+  1088.2 [👁 Lord Malrec of the Outer Isles → @TK507] Bend before the Sovereign's rhythm!
+  1092.2 [bar] ✦ Malrec gathers the dark: step away!
+  1096.5 [bar] ✦ Malrec crouches for a Mace leap. Shield up!
+  1103.5 [✦ Malrec → @TK507] Now you will see what I can do!
+  1103.5 [bar] ✦ Malrec pulls a star down. Leave the ring!
+  1105.4 death.attack.player(TK507, 👁 [Boss] Malrec)
+  1105.8 text.graves.created_at(-804, 62, 47, Overworld, ∞)
+  1105.8 [👁 Lord Malrec of the Outer Isles, Bane of TK507 → @TK507] Fall before me, TK507! I claim 'Bane of TK507' — return when thy blade is sharper!
+  1105.8 [Valoria] Lord Malrec of the Outer Isles grows stronger from your fall, yet still dreads water and rain.
+  1105.8 [Valoria] TK507 fell.
+Trial V waits at foe 3 of 3 (Malrec) for 10 minutes.
+Say 'start trial' to go on.
+  1105.8 multiplayer.player.left(👁 [Boss] Malrec)

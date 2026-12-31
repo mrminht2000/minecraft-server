@@ -1,0 +1,66 @@
+  1071.8 chat.type.advancement.challenge(TL410, chat.square_brackets(advancements.nether.netherite_armor.title()))
+  1072.1 ✦ Welcome to Valoria, TL410.
+  1072.1 Call @god anywhere for blessings, dawn, clear skies, or guidance.
+  1072.1 Look at any NPC or tag @name to speak, trade, or take errands.
+  1072.1 Hang a Bell at home to ward off outlaw spawns, or type !afk when away.
+  1072.1 Unsure where to begin? Type !next. For all words of power, type !guide.
+  1072.9 [Valoria] Trial IV: Ignis, then Valkyr.
+Prize: Silence Armor Trim, Netherite Upgrade Template, Shulker Shell, 2x Golden Apple.
+  1073.1 multiplayer.player.joined(🌋 [Boss] Ignis)
+  1074.0 [bar] ✦ Ignis kindles a Fire Charge!
+  1074.0 [🌋 Ignis the Cinder Lord → @TL410] Ash-walker... thou treadest upon the Throne of Embers. Face Ignis the Cinder Lord in trial by flame, or flee back to thy green world!
+  1080.0 [✦ Ignis → @TL410] The sky itself will burn for me!
+  1080.0 [bar] ✦ Ignis pulls lava from above. Leave the flames!
+  1083.3 [🌋 Ignis the Cinder Lord → @TL410] A mighty blow, TL410!
+  1086.0 [bar] ✦ Ignis calls the fire!
+  1087.0 [🌋 Ignis the Cinder Lord → @TL410] The Throne of Embers awakens! Rise, Cinder Sentinels — reduce this intruder to ash!
+  1091.0 [bar] ✦ Ignis kindles a Fire Charge!
+  1098.1 [bar] ✦ Ignis breathes ash: step away!
+  1102.5 [✦ Ignis → @TL410] One cut. One river of fire.
+  1102.5 [bar] ✦ Ignis gathers light. Step off the line!
+  1106.0 [🌋 Ignis the Cinder Lord → @TL410] Arrows sting like gnats. Step closer!
+  1107.3 [✦ Ignis → @TL410] The heavens burn at my word!
+  1107.3 [bar] ✦ Ignis pulls a star down. Leave the ring!
+  1109.3 chat.type.advancement.task(TL508, chat.square_brackets(advancements.adventure.shoot_arrow.title()))
+  1113.1 [bar] ✦ Ignis breathes ash: step away!
+  1118.8 [✦ Ignis → @TL410] A little something I brewed!
+  1118.8 [bar] ✦ Ignis juggles foul flasks. Get out of there!
+  1123.4 [bar] ✦ Ignis kindles a Fire Charge!
+  1126.3 [🌋 Ignis the Cinder Lord → @TL410] Wounded, never broken! Come finish me!
+  1128.1 [bar] ✦ Ignis breathes ash: step away!
+  1128.3 death.attack.player(🌋 [Boss] Ignis, TL410)
+  1128.3 multiplayer.player.left(🌋 [Boss] Ignis)
+  1128.4 [bar] Ignis the Cinder Lord will remember how you fight.
+  1128.4 [🌋 Ignis the Cinder Lord → @TL410] Even ancient coals yield to a fiercer spark... honor awaits thee...
+  1128.4 [Valoria] Wave 1 of 2 is down. Eat and mend: 20 seconds.
+Next: Valkyr.
+  1128.4 [Valoria] Ignis the Cinder Lord falls. Orin Ironforge will pay for this deed.
+  1128.4 [Valoria] Spoils from Ignis the Cinder Lord: netherite chestplate (24% dur), shield (26% dur), 8x gold ingot, 1x blaze rod.
+  1136.6 death.attack.player(TL508, 👁 [Boss] Malrec)
+  1136.7 multiplayer.player.left(👁 [Boss] Malrec)
+  1140.1 multiplayer.player.left(TL508)
+  1145.5 multiplayer.player.joined(TL509)
+  1147.0 chat.type.advancement.challenge(TL509, chat.square_brackets(advancements.nether.netherite_armor.title()))
+  1148.3 multiplayer.player.joined(🛡 [Raider] Vanguard)
+  1149.4 multiplayer.player.joined(✚ [Raider] Acolyte)
+  1152.3 multiplayer.player.joined(🌌 [Boss] Valkyr)
+  1156.2 [🌌 Valkyr the Voidwalker → @TL410] A mortal drifts among the pale islands... The Void claims all interlopers, traveler — test your wings against Valkyr!
+  1156.5 chat.type.advancement.task(TL410, chat.square_brackets(advancements.nether.obtain_blaze_rod.title()))
+  1159.2 [✦ Valkyr → @TL410] Now you will see what I can do!
+  1159.2 [bar] ✦ Valkyr calls an avalanche. Run from the ring!
+  1160.3 [🌌 Valkyr the Voidwalker → @TL410] Well struck, mortal TL410.
+  1166.2 [✦ Valkyr → @TL410] Now you will see what I can do!
+  1166.2 [bar] ✦ Valkyr calls an avalanche. Run from the ring!
+  1166.7 death.attack.player(🛡 [Raider] Vanguard, TL509)
+  1166.7 multiplayer.player.left(🛡 [Raider] Vanguard)
+  1171.2 [🌌 Valkyr the Voidwalker → @TL410] The Void bends around my blade! Watch your back, traveler!
+  1177.0 [✦ Valkyr → @TL410] My blade reaches further than you think!
+  1177.0 [bar] ✦ Valkyr charges the blade. Dodge the arc!
+  1182.0 death.attack.player(TL410, 🌌 [Boss] Valkyr)
+  1182.3 text.graves.created_at(-1140, 62, 18, Overworld, ∞)
+  1182.3 [🌌 Valkyr the Voidwalker, Bane of TL410 → @TL410] Fall before me, TL410! I claim 'Bane of TL410' — return when thy blade is sharper!
+  1182.3 [Valoria] Valkyr the Voidwalker grows stronger from your fall, yet still dreads falling blows.
+  1182.3 [Valoria] TL410 fell.
+Trial IV waits at wave 2 of 2 (Valkyr) for 10 minutes.
+Say 'start trial' to go on.
+  1182.3 multiplayer.player.left(🌌 [Boss] Valkyr)

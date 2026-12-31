@@ -1,0 +1,105 @@
+  1024.2 multiplayer.player.joined(BX13b)
+  1024.4 ✦ Welcome to Valoria, BX13a.
+  1024.4 Call @god anywhere for blessings, dawn, clear skies, or guidance.
+  1024.4 Look at any NPC or tag @name to speak, trade, or take errands.
+  1024.4 Hang a Bell at home to ward off outlaw spawns, or type !afk when away.
+  1024.4 Unsure where to begin? Type !next. For all words of power, type !guide.
+  1025.7 chat.type.advancement.challenge(BX13a, chat.square_brackets(advancements.nether.netherite_armor.title()))
+  1025.7 chat.type.advancement.challenge(BX13b, chat.square_brackets(advancements.nether.netherite_armor.title()))
+  1027.2 [Valoria] BX13a calls a brawl! Say 'join' within 45 seconds.
+As many foes come as you are. The caller says 'go' to begin early, or 'cancel'.
+  1029.3 [Valoria] BX13b joins the brawl. 2 signed up so far.
+  1029.5 multiplayer.player.joined(BY12a)
+  1031.2 multiplayer.player.joined(BY12b)
+  1031.5 multiplayer.player.joined(⚔ [Outlaw] Riven)
+  1032.5 multiplayer.player.joined(🕸 [Witch] Morrigan)
+  1032.8 chat.type.advancement.task(BY12a, chat.square_brackets(advancements.story.shiny_gear.title()))
+  1032.8 chat.type.advancement.task(BY12b, chat.square_brackets(advancements.story.shiny_gear.title()))
+  1033.0 [⚔ Riven Nightstalker → @BX13a] Who dares trespass on Riven Nightstalker's hunting ground? Draw your steel — I have no mercy for strays.
+  1033.0 [⚔ Riven Nightstalker → @BX13b] Riven claims this ridge. Turn back alive, or settle it in steel.
+  1033.4 [Valoria] The brawl begins: 2 of you against 2!
+Against you: Riven and Morrigan.
+Each of you wins 8x Emerald, 1x Golden Apple.
+  1036.0 [🕸 Morrigan the Hexblade → @BX13a] Silken snares and violet smoke — yield the road or face the Witch-Knight!
+  1036.0 [🕸 Morrigan the Hexblade → @BX13b] The night mist belongs to Morrigan, traveler! Step off this shadowed road — or taste my cobwebs and curses!
+  1036.2 [bar] ✦ Morrigan uncorks a bubbling vial!
+  1038.6 multiplayer.player.joined(🔱 [Outlaw] Corvus)
+  1039.6 multiplayer.player.joined(🧪 [Outlaw] Sylas)
+  1040.1 chat.type.advancement.task(BX13b, chat.square_brackets(advancements.adventure.shoot_arrow.title()))
+  1040.4 [✦ Morrigan → @BX13a] The roots are hungry, little one.
+  1040.4 [bar] ✦ Morrigan wakes the fangs. Step off the line!
+  1041.4 [🕸 Morrigan the Hexblade → @BX13a] Run in circles; the brew reaches far.
+  1054.3 [⚔ Riven Nightstalker → @BX13a] A worthy strike, BX13a!
+  1056.3 [✦ Morrigan → @BX13a] The wood sends its children.
+  1056.3 [bar] ✦ Morrigan calls the beasts. Strike now!
+  1067.5 death.attack.player(🌊 [Outlaw] Thalassa, BZ11b)
+  1067.5 multiplayer.player.left(🌊 [Outlaw] Thalassa)
+  1072.8 death.attack.player(🧪 [Outlaw] Sylas, BY12a)
+  1072.8 multiplayer.player.left(🧪 [Outlaw] Sylas)
+  1073.9 [✦ Morrigan → @BX13a] A little something I brewed!
+  1073.9 [bar] ✦ Morrigan juggles foul flasks. Get out of there!
+  1079.8 [⚔ Riven Nightstalker → @BX13a] Pressing forward! Guard up, BX13a!
+  1080.9 [✦ Riven → @BX13a] My blade reaches further than you think!
+  1080.9 [bar] ✦ Riven charges the blade. Dodge the arc!
+  1082.9 [✦ Morrigan → @BX13a] The wood sends its children.
+  1082.9 [bar] ✦ Morrigan calls the beasts. Strike now!
+  1084.1 [⚔ Riven Nightstalker → @BX13a] Enough warm-up! Feel the true edge of dusk!
+  1086.6 death.attack.player(🔱 [Outlaw] Corvus, BY12b)
+  1086.6 multiplayer.player.left(🔱 [Outlaw] Corvus)
+  1086.6 multiplayer.player.left(BY12a)
+  1086.7 multiplayer.player.left(BY12b)
+  1090.7 death.attack.player(🏹 [Raider] Duskshot, BZ11b)
+  1090.7 multiplayer.player.left(🏹 [Raider] Duskshot)
+  1091.0 multiplayer.player.left(BZ11a)
+  1091.0 multiplayer.player.left(BZ11b)
+  1093.1 [✦ Morrigan → @BX13a] The roots are hungry, little one.
+  1093.1 [bar] ✦ Morrigan wakes the fangs. Step off the line!
+  1093.9 [✦ Riven → @BX13a] Now you will see what I can do!
+  1093.9 [bar] ✦ Riven gathers light. Step off the line!
+  1096.9 [✦ Morrigan → @BX13a] Now you will see what I can do!
+  1096.9 [bar] ✦ Morrigan never misses this shot. Shield up!
+  1098.1 [bar] ✦ Morrigan lets go. SHIELD UP!
+  1100.8 multiplayer.player.joined(BY13a)
+  1101.8 [⚔ Riven Nightstalker → @BX13a] I yield no ground while I breathe!
+  1102.1 [✦ Morrigan → @BX13a] Now you will see what I can do!
+  1102.1 [bar] ✦ Morrigan never misses this shot. Shield up!
+  1102.5 multiplayer.player.joined(BY13b)
+  1103.3 [bar] ✦ Morrigan lets go. SHIELD UP!
+  1104.1 chat.type.advancement.challenge(BY13a, chat.square_brackets(advancements.nether.netherite_armor.title()))
+  1104.1 chat.type.advancement.challenge(BY13b, chat.square_brackets(advancements.nether.netherite_armor.title()))
+  1104.4 [✦ Riven → @BX13a] Now you will see what I can do!
+  1104.4 [bar] ✦ Riven gathers light. Step off the line!
+  1105.1 multiplayer.player.joined(BZ12a)
+  1106.9 multiplayer.player.joined(BZ12b)
+  1108.4 chat.type.advancement.task(BZ12a, chat.square_brackets(advancements.story.shiny_gear.title()))
+  1108.4 chat.type.advancement.task(BZ12b, chat.square_brackets(advancements.story.shiny_gear.title()))
+  1109.9 multiplayer.player.joined(🪓 [Outlaw] Brute)
+  1110.9 multiplayer.player.joined(🏹 [Raider] Duskshot)
+  1114.1 [🕸 Morrigan the Hexblade → @BX13a] Distance only gives my hexes time to bloom.
+  1114.1 multiplayer.player.joined(🔱 [Outlaw] Corvus)
+  1114.1 [bar] ✦ Morrigan uncorks a bubbling vial!
+  1114.4 death.attack.player(⚔ [Outlaw] Riven, BX13a)
+  1114.4 multiplayer.player.left(⚔ [Outlaw] Riven)
+  1114.5 [bar] Riven Nightstalker will remember how you fight.
+  1114.5 [⚔ Riven Nightstalker → @BX13a] Tch... a sharper blade than I expected... Orin will pay well for my head...
+  1114.5 [bar] ⚔ Brawl: 1 of 2 foes down, 14 minutes left.
+  1114.5 [Valoria] Riven Nightstalker falls. Orin Ironforge will pay for this deed.
+  1114.5 [Valoria] Spoils from Riven Nightstalker: 2x emerald.
+  1114.7 chat.type.advancement.task(BY13b, chat.square_brackets(advancements.adventure.shoot_arrow.title()))
+  1115.2 multiplayer.player.joined(🏹 [Outlaw] Vexia)
+  1115.4 chat.type.advancement.task(BY13a, chat.square_brackets(advancements.story.deflect_arrow.title()))
+  1118.4 chat.type.advancement.task(BZ12b, chat.square_brackets(advancements.story.deflect_arrow.title()))
+  1119.1 [✦ Morrigan → @BX13a] Something below has your scent.
+  1119.1 [bar] ✦ Morrigan wakes the fangs. Step off the line!
+  1122.6 [bar] ✦ Morrigan uncorks a bubbling vial!
+  1126.5 [✦ Morrigan → @BX13a] Something below has your scent.
+  1126.5 [bar] ✦ Morrigan wakes the fangs. Step off the line!
+  1134.1 [🕸 Morrigan the Hexblade → @BX13a] One last vial before the dark takes me.
+  1134.1 [bar] ✦ Morrigan uncorks a bubbling vial!
+  1135.2 death.attack.player(🕸 [Witch] Morrigan, BX13a)
+  1135.2 multiplayer.player.left(🕸 [Witch] Morrigan)
+  1135.3 [bar] Morrigan the Hexblade will remember how you fight.
+  1135.3 [🕸 Morrigan the Hexblade → @BX13a] Torn silk and spilled draughts... you'll pay for this night...
+  1135.3 [Valoria] Your share of the brawl: 8x Emerald, 1x Golden Apple.
+  1135.3 [Valoria] ✦ BX13a and 1 more won a brawl against 2 foes!
+  1135.3 [Valoria] Spoils from Morrigan the Hexblade: netherite boots (41% dur).

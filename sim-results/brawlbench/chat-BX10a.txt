@@ -1,0 +1,68 @@
+   785.7 multiplayer.player.joined(BX10b)
+   785.9 ✦ Welcome to Valoria, BX10a.
+   785.9 Call @god anywhere for blessings, dawn, clear skies, or guidance.
+   785.9 Look at any NPC or tag @name to speak, trade, or take errands.
+   785.9 Hang a Bell at home to ward off outlaw spawns, or type !afk when away.
+   785.9 Unsure where to begin? Type !next. For all words of power, type !guide.
+   787.1 chat.type.advancement.task(BY09b, chat.square_brackets(advancements.adventure.shoot_arrow.title()))
+   787.2 chat.type.advancement.task(BX10a, chat.square_brackets(advancements.story.shiny_gear.title()))
+   787.2 chat.type.advancement.task(BX10b, chat.square_brackets(advancements.story.shiny_gear.title()))
+   788.8 [Valoria] BX10a calls a brawl! Say 'join' within 45 seconds.
+As many foes come as you are. The caller says 'go' to begin early, or 'cancel'.
+   790.7 [Valoria] BX10b joins the brawl. 2 signed up so far.
+   793.0 multiplayer.player.joined(⚔ [Outlaw] Riven)
+   794.1 multiplayer.player.joined(🏹 [Outlaw] Vexia)
+   794.4 chat.type.advancement.task(BZ09b, chat.square_brackets(advancements.story.deflect_arrow.title()))
+   795.0 [Valoria] The brawl begins: 2 of you against 2!
+Against you: Riven and Vexia.
+Each of you wins 8x Emerald, 1x Golden Apple.
+   795.4 [⚔ Riven Nightstalker → @BX10a] Who dares trespass on Riven Nightstalker's hunting ground? Draw your steel — I have no mercy for strays.
+   795.4 [⚔ Riven Nightstalker → @BX10b] Another fool walking into my ambush. Ready your sword or bleed on the trail.
+   795.4 [🏹 Vexia Duskbow → @BX10a] Well, well — a fresh target wandered into range. Let us see if you can outrun Vexia Duskbow's arrows.
+   795.4 [🏹 Vexia Duskbow → @BX10b] Oh, how polite of you to stand in the open. Care to dance with Vexia's arrows?
+   796.6 chat.type.advancement.task(BX10a, chat.square_brackets(advancements.adventure.shoot_arrow.title()))
+   800.6 [✦ Riven → @BX10b] Now you will see what I can do!
+   801.3 [bar] ✦ Vexia kneels to reload!
+   802.8 [✦ Vexia → @BX10a] Count them, if you can!
+   802.8 [bar] ✦ Vexia loads every bolt. Take cover!
+   805.0 [🏹 Vexia Duskbow → @BX10a] Stings! I won't let you close again.
+   807.6 [⚔ Riven Nightstalker → @BX10b] Pressing forward! Guard up, BX10b!
+   808.5 death.attack.player(🪓 [Outlaw] Brute, BZ09a)
+   808.5 multiplayer.player.left(🪓 [Outlaw] Brute)
+   809.0 chat.type.advancement.task(BZ09a, chat.square_brackets(advancements.story.smelt_iron.title()))
+   810.4 [✦ Vexia → @BX10a] One arrow, darling. Just one.
+   810.4 [bar] ✦ Vexia never misses this shot. Shield up!
+   811.6 [bar] ✦ Vexia lets go. SHIELD UP!
+   812.9 [✦ Riven → @BX10b] Cut the wind, cut the foe!
+   813.4 [⚔ Riven Nightstalker → @BX10b] Enough warm-up! Feel the true edge of dusk!
+   813.6 death.attack.player(🏹 [Raider] Duskshot, BZ09b)
+   813.6 multiplayer.player.left(🏹 [Raider] Duskshot)
+   813.9 multiplayer.player.left(BZ09a)
+   813.9 multiplayer.player.left(BZ09b)
+   819.2 [✦ Riven → @BX10b] Cut the wind, cut the foe!
+   820.5 [✦ Vexia → @BX10a] No pause for you!
+   820.5 [bar] ✦ Vexia loads every bolt. Take cover!
+   825.5 [bar] ✦ Vexia kneels to reload!
+   828.1 multiplayer.player.joined(BZ10a)
+   828.5 death.attack.player(🔨 [Raider] Talon, BY09a)
+   828.5 multiplayer.player.left(🔨 [Raider] Talon)
+   829.0 [🏹 Vexia Duskbow → @BX10a] One eye open... one last steady draw!
+   829.9 multiplayer.player.joined(BZ10b)
+   831.4 chat.type.advancement.task(BZ10a, chat.square_brackets(advancements.story.shiny_gear.title()))
+   831.4 chat.type.advancement.task(BZ10b, chat.square_brackets(advancements.story.shiny_gear.title()))
+   831.5 death.attack.player(⚔ [Outlaw] Riven, BX10b)
+   831.5 multiplayer.player.left(⚔ [Outlaw] Riven)
+   831.6 [Valoria] Spoils from Riven Nightstalker: 2x emerald.
+   831.6 [bar] ⚔ Brawl: 1 of 2 foes down, 15 minutes left.
+   831.8 [✦ Vexia → @BX10a] One arrow, darling. Just one.
+   831.8 [bar] ✦ Vexia never misses this shot. Shield up!
+   833.0 [bar] ✦ Vexia lets go. SHIELD UP!
+   837.2 multiplayer.player.joined(🪓 [Outlaw] Brute)
+   838.3 multiplayer.player.joined(🕸 [Witch] Morrigan)
+   838.6 [bar] ✦ Vexia kneels to reload!
+   840.5 death.attack.player(🏹 [Outlaw] Vexia, BX10b)
+   840.5 multiplayer.player.left(🏹 [Outlaw] Vexia)
+   840.5 [Valoria] Spoils from Vexia Duskbow: shield (48% dur), 11x arrow, 3x emerald.
+   840.5 [🏹 Vexia Duskbow → @BX10b] Impossible... how did you close the distance so fast...?
+   840.5 [Valoria] Your share of the brawl: 8x Emerald, 1x Golden Apple.
+   840.5 [Valoria] ✦ BX10a and 1 more won a brawl against 2 foes!

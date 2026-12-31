@@ -1,0 +1,67 @@
+   857.3 death.attack.player(🌿 [Outlaw] Kiana, BY09a)
+   857.3 multiplayer.player.left(🌿 [Outlaw] Kiana)
+   857.6 multiplayer.player.left(BY09a)
+   857.6 multiplayer.player.left(BY09b)
+   858.0 chat.type.advancement.challenge(BX11a, chat.square_brackets(advancements.nether.netherite_armor.title()))
+   858.0 chat.type.advancement.challenge(BX11b, chat.square_brackets(advancements.nether.netherite_armor.title()))
+   858.4 ✦ Welcome to Valoria, BX11b.
+   858.4 Call @god anywhere for blessings, dawn, clear skies, or guidance.
+   858.4 Look at any NPC or tag @name to speak, trade, or take errands.
+   858.4 Hang a Bell at home to ward off outlaw spawns, or type !afk when away.
+   858.4 Unsure where to begin? Type !next. For all words of power, type !guide.
+   859.5 [Valoria] BX11a calls a brawl! Say 'join' within 45 seconds.
+As many foes come as you are. The caller says 'go' to begin early, or 'cancel'.
+   861.6 [Valoria] BX11b joins the brawl. 2 signed up so far.
+   863.8 multiplayer.player.joined(🔥 [Outlaw] Malakor)
+   864.8 multiplayer.player.joined(🧪 [Outlaw] Sylas)
+   865.7 [Valoria] The brawl begins: 2 of you against 2!
+Against you: Malakor and Sylas.
+Each of you wins 8x Emerald, 1x Golden Apple.
+   866.7 [bar] ✦ Sylas uncorks a bubbling vial!
+   867.6 [🔥 Malakor the Ashblade → @BX11a] Flesh of the Overworld! You walk upon Malakor's scorched wastes — offer 4 gold ingots in tribute, or burn upon my axe!
+   867.6 [🔥 Malakor the Ashblade → @BX11b] Hear that crackling heat? Four gold ingots keeps your hide cool in Malakor's domain!
+   867.6 [🧪 Sylas the Bog Alchemist → @BX11a] Oh, marvelous! A lively specimen for tonight's green brew — care to stay?
+   867.6 [🧪 Sylas the Bog Alchemist → @BX11b] Don't step in the bubbles — Sylas hates muddy boots! Dry land or flasks, traveler?
+   871.7 multiplayer.player.joined(BY10a)
+   873.4 multiplayer.player.joined(BY10b)
+   873.6 [✦ Malakor → @BX11a] Now you will see what I can do!
+   875.0 chat.type.advancement.task(BY10a, chat.square_brackets(advancements.story.shiny_gear.title()))
+   875.0 chat.type.advancement.task(BY10b, chat.square_brackets(advancements.story.shiny_gear.title()))
+   878.0 [bar] ✦ Sylas uncorks a bubbling vial!
+   880.2 [🧪 Sylas the Bog Alchemist → @BX11b] That cracked my focus! Good blow.
+   880.5 [🔥 Malakor the Ashblade → @BX11a] Mend your breath. I await your blade.
+   880.8 multiplayer.player.joined(⚔ [Outlaw] Riven)
+   881.9 multiplayer.player.joined(🌿 [Outlaw] Kiana)
+   881.9 [bar] ✦ Sylas uncorks a bubbling vial!
+   884.3 chat.type.advancement.task(BY10a, chat.square_brackets(advancements.adventure.shoot_arrow.title()))
+   886.1 [✦ Sylas → @BX11b] Smell that? Fresh from the bog.
+   886.1 [bar] ✦ Sylas spills a plague. Leave the green ground!
+   888.6 [🔥 Malakor the Ashblade → @BX11a] Blood and brimstone! Malakor's ashblade thirsts!
+   891.1 [bar] ✦ Sylas uncorks a bubbling vial!
+   893.0 [✦ Malakor → @BX11a] Hide behind that shield. Go on!
+   895.4 death.attack.player(⚔ [Outlaw] Riven, BY10b)
+   895.4 multiplayer.player.left(⚔ [Outlaw] Riven)
+   895.6 [bar] ✦ Sylas uncorks a bubbling vial!
+   899.4 [✦ Sylas → @BX11b] Now you will see what I can do!
+   899.4 [bar] ✦ Sylas pulls a star down. Leave the ring!
+   900.5 [✦ Malakor → @BX11a] Hide behind that shield. Go on!
+   901.7 [🔥 Malakor the Ashblade → @BX11a] Pressing forward! Guard up, BX11a!
+   903.5 [🧪 Sylas the Bog Alchemist → @BX11b] One last vial before the dark takes me.
+   904.3 [bar] ✦ Sylas uncorks a bubbling vial!
+   904.4 player.afk.enter(Watcher)
+   907.8 chat.type.advancement.task(BY10b, chat.square_brackets(advancements.story.deflect_arrow.title()))
+   908.0 [✦ Sylas → @BX11b] Drink up!
+   908.0 [bar] ✦ Sylas juggles foul flasks. Get out of there!
+   909.8 death.attack.player(🧪 [Outlaw] Sylas, BX11b)
+   909.8 multiplayer.player.left(🧪 [Outlaw] Sylas)
+   909.8 [bar] Sylas the Bog Alchemist will remember how you fight.
+   909.9 [🧪 Sylas the Bog Alchemist → @BX11b] Drat, ruined the whole batch... the bog swallows me back...
+   909.9 [bar] ⚔ Brawl: 1 of 2 foes down, 15 minutes left.
+   909.9 [Valoria] Sylas the Bog Alchemist falls. Orin Ironforge will pay for this deed.
+   909.9 [Valoria] Spoils from Sylas the Bog Alchemist: 1x fermented spider eye, 5x slime ball.
+   917.0 death.attack.player(BZ10b, 🪓 [Outlaw] Brute)
+   917.9 death.attack.player(🔥 [Outlaw] Malakor, BX11a)
+   917.9 multiplayer.player.left(🔥 [Outlaw] Malakor)
+   918.0 [🔥 Malakor the Ashblade → @BX11a] Bah! Ash eats my heels... enjoy the spoils while you breathe...
+   918.0 [Valoria] Your share of the brawl: 8x Emerald, 1x Golden Apple.
+   918.0 [Valoria] ✦ BX11a and 1 more won a brawl against 2 foes!

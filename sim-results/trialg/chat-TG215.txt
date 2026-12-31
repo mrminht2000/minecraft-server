@@ -1,0 +1,65 @@
+  1339.2 chat.type.advancement.task(TG215, chat.square_brackets(advancements.story.shiny_gear.title()))
+  1339.6 ✦ Welcome to Valoria, TG215.
+  1339.6 Call @god anywhere for blessings, dawn, clear skies, or guidance.
+  1339.6 Look at any NPC or tag @name to speak, trade, or take errands.
+  1339.6 Hang a Bell at home to ward off outlaw spawns, or type !afk when away.
+  1339.6 Unsure where to begin? Type !next. For all words of power, type !guide.
+  1340.4 [Valoria] Trial II: Vanguard, joined by Duskshot at half health.
+Prize: Tide Armor Trim, Shulker Shell, 8x Emerald.
+  1340.5 multiplayer.player.joined(🛡 [Raider] Vanguard)
+  1343.6 [bar] ✦ Vanguard lowers their Spear to charge!
+  1344.1 [🛡 Valoria Vanguard → @TG215] Close ranks, squad! Let this warrior earn every inch!
+  1347.6 [✦ Vanguard → @TG215] Now you will see what I can do!
+  1347.6 [bar] ✦ Vanguard gathers light. Step off the line!
+  1352.5 [bar] ✦ Vanguard lowers their Spear to charge!
+  1353.3 multiplayer.player.joined(🏹 [Raider] Duskshot)
+  1354.2 [Valoria] Duskshot joins the fight!
+  1354.9 [🛡 Valoria Vanguard → @TG215] A worthy strike, TG215!
+  1356.5 [✦ Vanguard → @TG215] Now you will see what I can do!
+  1356.5 [bar] ✦ Vanguard gathers light. Step off the line!
+  1357.2 [🏹 Duskshot Marksman → @TG215] Eyes on the target! Keep moving or catch my arrows!
+  1360.5 death.attack.player(🛡 [Raider] Vanguard, TG215)
+  1360.5 multiplayer.player.left(🛡 [Raider] Vanguard)
+  1360.7 [bar] Valoria Vanguard will remember how you fight.
+  1360.7 [🛡 Valoria Vanguard → @TG215] My shield breaks... press on, squadmates!
+  1360.7 [bar] ⚔ Wave 1 of 1: 1 of 2 down, 20 minutes left.
+  1360.7 [Valoria] Valoria Vanguard falls. Orin Ironforge will pay for this deed.
+  1360.7 [Valoria] Spoils from Valoria Vanguard: iron sword (48% dur), 3x emerald.
+  1361.6 [✦ Duskshot → @TG215] We fight in the shade!
+  1361.6 [bar] ✦ Duskshot darkens the sky. Get out or shield!
+  1362.9 [bar] ✦ Duskshot kneels to reload!
+  1371.2 [🏹 Duskshot Marksman → @TG215] Lean out once more — I dare you.
+  1376.5 [✦ Duskshot → @TG215] Chase me, then!
+  1376.5 [bar] ✦ Duskshot shoots on the run. Cut the way off!
+  1385.8 [bar] ✦ Duskshot kneels to reload!
+  1391.5 [✦ Duskshot → @TG215] We fight in the shade!
+  1391.5 [bar] ✦ Duskshot darkens the sky. Get out or shield!
+  1395.7 [🏹 Duskshot Marksman → @TG215] Trying to out-range a ranger? Cute.
+  1398.3 [bar] ✦ Duskshot kneels to reload!
+  1405.9 [✦ Duskshot → @TG215] Chase me, then!
+  1405.9 [bar] ✦ Duskshot shoots on the run. Cut the way off!
+  1406.9 chat.type.advancement.task(TG215, chat.square_brackets(advancements.story.deflect_arrow.title()))
+  1412.9 [bar] ✦ Duskshot kneels to reload!
+  1422.0 [✦ Duskshot → @TG215] Left, right, everywhere!
+  1422.0 [bar] ✦ Duskshot loads a wide volley. Between the bolts!
+  1425.2 [bar] ✦ Duskshot kneels to reload!
+  1426.1 [✦ Duskshot → @TG215] We fight in the shade!
+  1426.1 [bar] ✦ Duskshot darkens the sky. Get out or shield!
+  1439.8 [bar] ✦ Duskshot kneels to reload!
+  1446.3 [✦ Duskshot → @TG215] Try to dodge a wall!
+  1446.3 [bar] ✦ Duskshot loads a wide volley. Between the bolts!
+  1455.9 [🏹 Duskshot Marksman → @TG215] Keep weaving, TG215 — my quiver waits.
+  1457.1 [bar] ✦ Duskshot kneels to reload!
+  1462.2 [✦ Duskshot → @TG215] Too slow! Over here!
+  1462.2 [bar] ✦ Duskshot shoots on the run. Cut the way off!
+  1476.1 [bar] ✦ Duskshot kneels to reload!
+  1478.7 [✦ Duskshot → @TG215] Every arrow I have!
+  1478.7 [bar] ✦ Duskshot darkens the sky. Get out or shield!
+  1483.1 death.attack.arrow(TG215, 🏹 [Raider] Duskshot)
+  1483.4 text.graves.created_at(-784, 63, -28, Overworld, ∞)
+  1483.4 [🏹 Duskshot Marksman, Bane of TG215 → @TG215] Fall before me, TG215! I claim 'Bane of TG215' — return when thy blade is sharper!
+  1483.4 [Valoria] Duskshot Marksman grows stronger from your fall, yet still dreads water and rain.
+  1483.4 [Valoria] TG215 fell.
+Trial II waits at wave 1 of 1 (Vanguard, joined by Duskshot at half health) for 10 minutes.
+Say 'start trial' to go on.
+  1483.4 multiplayer.player.left(🏹 [Raider] Duskshot)

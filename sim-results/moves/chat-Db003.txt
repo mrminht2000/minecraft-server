@@ -1,0 +1,83 @@
+     6.7 chat.type.advancement.challenge(Db002, chat.square_brackets(advancements.nether.netherite_armor.title()))
+     7.0 [Valoria] Valoria enters Era IV: Ascendant Endgame (Mythic Trials). Stronger foes stir beyond the walls.
+     7.1 multiplayer.player.joined(Db004)
+     7.8 multiplayer.player.joined(Db005)
+     8.2 multiplayer.player.joined(Bjorn)
+     8.4 multiplayer.player.joined(Db006)
+     8.5 multiplayer.player.joined(Kaelen)
+     8.5 ✦ Welcome to Valoria, Db003.
+     8.5 Call @god anywhere for blessings, dawn, clear skies, or guidance.
+     8.5 chat.type.advancement.challenge(Db003, chat.square_brackets(advancements.nether.netherite_armor.title()))
+     9.0 Look at any NPC or tag @name to speak, trade, or take errands.
+     9.0 Hang a Bell at home to ward off outlaw spawns, or type !afk when away.
+     9.0 Unsure where to begin? Type !next. For all words of power, type !guide.
+     9.5 chat.type.advancement.challenge(Db004, chat.square_brackets(advancements.nether.netherite_armor.title()))
+    12.0 multiplayer.player.joined(Db007)
+    16.8 chat.type.advancement.challenge(Db006, chat.square_brackets(advancements.nether.netherite_armor.title()))
+    16.8 chat.type.advancement.challenge(Db007, chat.square_brackets(advancements.nether.netherite_armor.title()))
+    17.3 chat.type.advancement.challenge(Db005, chat.square_brackets(advancements.nether.netherite_armor.title()))
+    21.9 multiplayer.player.joined(Morrigan)
+    21.9 multiplayer.player.joined(Db008)
+    22.2 chat.type.advancement.task(Db008, chat.square_brackets(advancements.story.enter_the_end.title()))
+    22.5 multiplayer.player.joined(Db009)
+    22.8 chat.type.advancement.task(Db009, chat.square_brackets(advancements.story.enter_the_nether.title()))
+    23.8 chat.type.advancement.challenge(Db008, chat.square_brackets(advancements.nether.netherite_armor.title()))
+    24.4 multiplayer.player.joined(Duskshot)
+    24.6 multiplayer.player.joined(Kiana)
+    25.3 chat.type.advancement.task(Db009, chat.square_brackets(advancements.nether.find_bastion.title()))
+    25.5 chat.type.advancement.challenge(Db009, chat.square_brackets(advancements.nether.netherite_armor.title()))
+    25.9 multiplayer.player.joined(Db010)
+    25.9 multiplayer.player.joined(Db011)
+    26.0 chat.type.advancement.task(Db010, chat.square_brackets(advancements.story.enter_the_nether.title()))
+    26.1 chat.type.advancement.task(Db011, chat.square_brackets(advancements.story.enter_the_end.title()))
+    27.3 multiplayer.player.joined(Valkyr)
+    27.5 multiplayer.player.joined(Ignis)
+    27.7 chat.type.advancement.challenge(Db010, chat.square_brackets(advancements.nether.netherite_armor.title()))
+    28.0 chat.type.advancement.challenge(Db011, chat.square_brackets(advancements.nether.netherite_armor.title()))
+    28.7 multiplayer.player.joined(Malakor)
+    29.6 multiplayer.player.joined(Malrec)
+    31.2 [bar] ✦ Morrigan uncorks a bubbling vial!
+    35.8 [🕸 Morrigan the Hexblade → @Db003] Silken snares and violet smoke — yield the road or face the Witch-Knight! The moon is full in my veins tonight!
+    41.2 [✦ Morrigan → @Db003] Come, my pretty ones. Supper!
+    41.2 [bar] ✦ Morrigan calls the beasts. Strike now!
+    57.8 [✦ Morrigan → @Db003] Drink up!
+    57.8 [bar] ✦ Morrigan juggles foul flasks. Get out of there!
+    71.3 [✦ Morrigan → @Db003] A little something I brewed!
+    71.3 [bar] ✦ Morrigan juggles foul flasks. Get out of there!
+    75.8 multiplayer.player.joined(Vexia)
+    77.2 [Valoria] ⚔ Morrigan the Hexblade drew steel against Db003.
+    81.0 [bar] ✦ Morrigan uncorks a bubbling vial!
+    86.1 [✦ Morrigan → @Db003] The wood sends its children.
+    86.1 [bar] ✦ Morrigan calls the beasts. Strike now!
+    88.6 [🕸 Morrigan the Hexblade → @Db003] Feel the sting of brewed shadow!
+    89.3 multiplayer.player.left(🌌 [Boss] Valkyr)
+    90.6 multiplayer.player.left(❄ [Outlaw] Bjorn)
+    90.9 [bar] ✦ Morrigan uncorks a bubbling vial!
+    92.7 multiplayer.player.left(🌋 [Boss] Ignis)
+    93.6 multiplayer.player.joined(Db012)
+    93.8 multiplayer.player.left(Db008)
+    93.8 chat.type.advancement.task(Db012, chat.square_brackets(advancements.story.enter_the_end.title()))
+    94.5 multiplayer.player.joined(Db013)
+    95.4 chat.type.advancement.challenge(Db012, chat.square_brackets(advancements.nether.netherite_armor.title()))
+    96.1 multiplayer.player.left(🔥 [Outlaw] Malakor)
+    96.2 multiplayer.player.joined(🌌 [Boss] Valkyr)
+    96.7 multiplayer.player.left(Db009)
+    96.7 chat.type.advancement.challenge(Db013, chat.square_brackets(advancements.nether.netherite_armor.title()))
+    96.9 multiplayer.player.joined(Db014)
+    97.0 multiplayer.player.left(Db001)
+    97.0 chat.type.advancement.task(Db014, chat.square_brackets(advancements.story.enter_the_nether.title()))
+    97.9 multiplayer.player.joined(Vanguard)
+    98.1 chat.type.advancement.task(Db014, chat.square_brackets(advancements.nether.find_bastion.title()))
+    98.6 chat.type.advancement.challenge(Db014, chat.square_brackets(advancements.nether.netherite_armor.title()))
+    99.1 multiplayer.player.joined(🌋 [Boss] Ignis)
+    99.6 [✦ Morrigan → @Db003] A little something I brewed!
+    99.6 [bar] ✦ Morrigan juggles foul flasks. Get out of there!
+   100.2 multiplayer.player.left(Db010)
+   100.3 multiplayer.player.joined(Db015)
+   100.4 chat.type.advancement.task(Db015, chat.square_brackets(advancements.story.enter_the_nether.title()))
+   102.0 chat.type.advancement.challenge(Db015, chat.square_brackets(advancements.nether.netherite_armor.title()))
+   102.8 multiplayer.player.joined(🔥 [Outlaw] Malakor)
+   108.6 [✦ Morrigan → @Db003] Something below has your scent.
+   108.6 [bar] ✦ Morrigan wakes the fangs. Step off the line!
+   114.8 multiplayer.player.left(🕸 [Witch] Morrigan)
+   117.7 multiplayer.player.left(🏹 [Outlaw] Vexia)

@@ -1,0 +1,102 @@
+   475.9 multiplayer.player.joined(BY06b)
+   476.1 ✦ Welcome to Valoria, BY06a.
+   476.1 Call @god anywhere for blessings, dawn, clear skies, or guidance.
+   476.1 Look at any NPC or tag @name to speak, trade, or take errands.
+   476.1 Hang a Bell at home to ward off outlaw spawns, or type !afk when away.
+   476.1 Unsure where to begin? Type !next. For all words of power, type !guide.
+   477.5 chat.type.advancement.task(BY06a, chat.square_brackets(advancements.story.shiny_gear.title()))
+   477.5 chat.type.advancement.task(BY06b, chat.square_brackets(advancements.story.shiny_gear.title()))
+   479.0 [Valoria] BY06a calls a brawl! Say 'join' within 45 seconds.
+As many foes come as you are. The caller says 'go' to begin early, or 'cancel'.
+   481.1 [Valoria] BY06b joins the brawl. 2 signed up so far.
+   481.4 death.attack.player(🔥 [Outlaw] Malakor, BX06b)
+   481.4 multiplayer.player.left(🔥 [Outlaw] Malakor)
+   483.3 multiplayer.player.joined(🌊 [Outlaw] Thalassa)
+   484.4 multiplayer.player.joined(🏹 [Raider] Duskshot)
+   485.3 [Valoria] The brawl begins: 2 of you against 2!
+Against you: Thalassa and Duskshot.
+Each of you wins 8x Emerald, 1x Golden Apple.
+   485.5 [🌊 Captain Thalassa the Tidebreaker → @BY06a] Ahoy, landlubber! These tides belong to Captain Thalassa — sail wide or feed the deep!
+   485.5 [🌊 Captain Thalassa the Tidebreaker → @BY06b] No ship sails these waters unchallenged — let's see if you swim faster than my trident!
+   488.5 [🏹 Duskshot Marksman → @BY06b] High ground secured — dance if you can dodge Duskshot!
+   490.2 [✦ Thalassa → @BY06b] The sea has no shore tonight. It comes to you!
+   491.1 chat.type.advancement.task(BY06a, chat.square_brackets(advancements.adventure.shoot_arrow.title()))
+   491.2 [🌊 Captain Thalassa the Tidebreaker → @BY06b] Well struck, mortal BY06b.
+   491.9 [✦ Duskshot → @BY06b] Too slow! Over here!
+   494.4 chat.type.advancement.task(BZ05a, chat.square_brackets(advancements.story.deflect_arrow.title()))
+   497.6 [🏹 Duskshot Marksman → @BY06a] Eyes on the target! Keep moving or catch my arrows!
+   499.0 [✦ Thalassa → @BY06b] The sea has no shore tonight. It comes to you!
+   499.8 death.attack.player(🌿 [Outlaw] Kiana, BX06b)
+   499.8 multiplayer.player.left(🌿 [Outlaw] Kiana)
+   500.1 multiplayer.player.left(BX06a)
+   500.1 multiplayer.player.left(BX06b)
+   500.3 death.attack.player(🏹 [Outlaw] Vexia, BZ05b)
+   500.3 multiplayer.player.left(🏹 [Outlaw] Vexia)
+   500.6 multiplayer.player.left(BZ05a)
+   500.6 multiplayer.player.left(BZ05b)
+   503.2 [🏹 Duskshot Marksman → @BY06b] Stay in the open, let the wind guide my shot.
+   503.4 [✦ Thalassa → @BY06b] Here comes the tide!
+   506.4 [✦ Duskshot → @BY06b] Every arrow I have!
+   513.4 [🌊 Captain Thalassa the Tidebreaker → @BY06a] My vessel cracks... the tide endures!
+   514.3 multiplayer.player.joined(BX07a)
+   514.4 [✦ Thalassa → @BY06a] Left, right, everywhere!
+   514.4 [bar] ✦ Thalassa loads a wide volley. Between the bolts!
+   514.8 multiplayer.player.joined(BZ06a)
+   516.0 multiplayer.player.joined(BX07b)
+   516.1 chat.type.advancement.task(BY06b, chat.square_brackets(advancements.story.deflect_arrow.title()))
+   516.5 multiplayer.player.joined(BZ06b)
+   517.6 chat.type.advancement.challenge(BX07a, chat.square_brackets(advancements.nether.netherite_armor.title()))
+   517.6 chat.type.advancement.challenge(BX07b, chat.square_brackets(advancements.nether.netherite_armor.title()))
+   518.1 chat.type.advancement.task(BZ06a, chat.square_brackets(advancements.story.shiny_gear.title()))
+   518.1 chat.type.advancement.task(BZ06b, chat.square_brackets(advancements.story.shiny_gear.title()))
+   520.7 death.attack.player(🌊 [Outlaw] Thalassa, BY06b)
+   520.7 multiplayer.player.left(🌊 [Outlaw] Thalassa)
+   520.8 [Valoria] Spoils from Captain Thalassa the Tidebreaker: shield (49% dur), 6x prismarine crystals.
+   520.8 [🌊 Captain Thalassa the Tidebreaker → @BY06b] The tide turns against me... fair winds, sailor...
+   520.8 [bar] ⚔ Brawl: 1 of 2 foes down, 15 minutes left.
+   523.3 multiplayer.player.joined(❄ [Outlaw] Bjorn)
+   524.1 [bar] ✦ Duskshot kneels to reload!
+   524.2 [✦ Duskshot → @BY06a] Too slow! Over here!
+   524.2 [bar] ✦ Duskshot shoots on the run. Cut the way off!
+   524.4 multiplayer.player.joined(🕸 [Witch] Morrigan)
+   524.6 [🏹 Duskshot Marksman → @BY06b] Stings! I won't let you close again.
+   525.4 multiplayer.player.joined(⚔ [Outlaw] Riven)
+   526.5 multiplayer.player.joined(🌿 [Outlaw] Kiana)
+   530.6 chat.type.advancement.task(BZ06a, chat.square_brackets(advancements.adventure.shoot_arrow.title()))
+   531.1 [✦ Duskshot → @BY06b] Target set. No wind.
+   543.5 [✦ Duskshot → @BY06b] Chase me, then!
+   544.6 chat.type.advancement.task(BY06a, chat.square_brackets(advancements.story.deflect_arrow.title()))
+   549.9 [🏹 Duskshot Marksman → @BY06b] One eye open... one last steady draw!
+   550.3 chat.type.advancement.task(BX07b, chat.square_brackets(advancements.story.shiny_gear.title()))
+   553.1 [✦ Duskshot → @BY06b] Target set. No wind.
+   554.3 [bar] ✦ Duskshot lets go. SHIELD UP!
+   557.0 death.attack.arrow(⚔ [Outlaw] Riven, BZ06a)
+   557.0 multiplayer.player.left(⚔ [Outlaw] Riven)
+   563.3 death.attack.player(🌿 [Outlaw] Kiana, BZ06b)
+   563.3 multiplayer.player.left(🌿 [Outlaw] Kiana)
+   563.4 multiplayer.player.left(BZ06a)
+   563.4 multiplayer.player.left(BZ06b)
+   564.0 [✦ Duskshot → @BY06b] Try to dodge a wall!
+   574.0 death.attack.arrow(BY06b, 🏹 [Raider] Duskshot)
+   574.0 [🏹 Duskshot Marksman, Bane of BY06b → @BY06b] Fall before me, BY06b! I claim 'Bane of BY06b' — return when thy blade is sharper!
+   574.0 [Valoria] BY06b is down. Still standing: 1.
+   575.5 [✦ Duskshot → @BY06a] Too slow! Over here!
+   575.5 [bar] ✦ Duskshot shoots on the run. Cut the way off!
+   577.6 multiplayer.player.joined(BZ07a)
+   579.0 death.attack.player(🕸 [Witch] Morrigan, BX07b)
+   579.0 multiplayer.player.left(🕸 [Witch] Morrigan)
+   579.3 death.attack.player(❄ [Outlaw] Bjorn, BX07a)
+   579.3 multiplayer.player.joined(BZ07b)
+   579.4 multiplayer.player.left(❄ [Outlaw] Bjorn)
+   579.6 multiplayer.player.left(BX07a)
+   579.6 multiplayer.player.left(BX07b)
+   580.9 chat.type.advancement.challenge(BZ07a, chat.square_brackets(advancements.nether.netherite_armor.title()))
+   580.9 chat.type.advancement.challenge(BZ07b, chat.square_brackets(advancements.nether.netherite_armor.title()))
+   581.6 [bar] ✦ Duskshot kneels to reload!
+   583.7 death.attack.player(🏹 [Raider] Duskshot, BY06a)
+   583.7 multiplayer.player.left(🏹 [Raider] Duskshot)
+   583.9 [bar] Duskshot Marksman will remember how you fight.
+   583.9 [🏹 Duskshot Marksman → @BY06a] Couldn't draw fast enough... press on, squad!
+   583.9 [Valoria] Your share of the brawl: 8x Emerald, 1x Golden Apple.
+   583.9 [Valoria] ✦ BY06a and 1 more won a brawl against 2 foes!
+   583.9 [Valoria] Spoils from Duskshot Marksman: only battered scraps.

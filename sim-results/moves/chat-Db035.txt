@@ -1,0 +1,65 @@
+   302.6 multiplayer.player.left(Db019)
+   304.1 chat.type.advancement.challenge(Db035, chat.square_brackets(advancements.nether.netherite_armor.title()))
+   304.4 multiplayer.player.joined(🌊 [Outlaw] Thalassa)
+   304.5 ✦ Welcome to Valoria, Db035.
+   304.5 Call @god anywhere for blessings, dawn, clear skies, or guidance.
+   304.5 Look at any NPC or tag @name to speak, trade, or take errands.
+   304.5 Hang a Bell at home to ward off outlaw spawns, or type !afk when away.
+   304.5 Unsure where to begin? Type !next. For all words of power, type !guide.
+   305.0 multiplayer.player.left(♛ [Boss] Kaelen)
+   308.5 [🌊 Captain Thalassa the Tidebreaker → @Db035] Salt spray and flashing bronze! Turn about for Thalassa, or draw steel! Spring tide and a following wind. Fine day to win!
+   308.7 multiplayer.player.joined(Db036)
+   308.8 multiplayer.player.left(Db024)
+   310.3 chat.type.advancement.challenge(Db036, chat.square_brackets(advancements.nether.netherite_armor.title()))
+   310.6 multiplayer.player.joined(⚔ [Outlaw] Riven)
+   317.7 [✦ Thalassa → @Db035] The sea has no shore tonight. It comes to you!
+   317.7 [bar] ✦ Thalassa calls down the storm!
+   322.0 [✦ Thalassa → @Db035] Light them up!
+   322.0 [bar] ✦ Thalassa points at the clouds. Leave the sparks!
+   326.7 [Valoria] ⚔ Captain Thalassa the Tidebreaker drew steel against Db035.
+   328.7 [bar] ✦ Thalassa marked you for the lightning. Move!
+   331.4 multiplayer.player.left(✚ [Raider] Acolyte)
+   331.6 multiplayer.player.left(🧪 [Outlaw] Sylas)
+   331.9 [✦ Thalassa → @Db035] Out of my way, or through you!
+   331.9 [bar] ✦ Thalassa will ride the rain at you. Sidestep!
+   334.1 multiplayer.player.left(🛡 [Raider] Vanguard)
+   335.3 multiplayer.player.joined(Db038)
+   335.4 multiplayer.player.left(Db031)
+   335.4 multiplayer.player.joined(Db037)
+   335.4 multiplayer.player.left(Db032)
+   336.8 chat.type.advancement.challenge(Db038, chat.square_brackets(advancements.nether.netherite_armor.title()))
+   337.0 chat.type.advancement.challenge(Db037, chat.square_brackets(advancements.nether.netherite_armor.title()))
+   337.1 multiplayer.player.joined(♛ [Boss] Kaelen)
+   337.2 multiplayer.player.joined(❄ [Outlaw] Bjorn)
+   337.9 multiplayer.player.joined(Db039)
+   338.0 multiplayer.player.left(Db030)
+   339.4 chat.type.advancement.challenge(Db039, chat.square_brackets(advancements.nether.netherite_armor.title()))
+   339.6 multiplayer.player.joined(🏹 [Outlaw] Vexia)
+   340.8 multiplayer.player.left(🔱 [Outlaw] Corvus)
+   341.2 [bar] ✦ Thalassa marked you for the lightning. Move!
+   344.3 [✦ Thalassa → @Db035] Strike them down!
+   344.3 [bar] ✦ Thalassa points at the clouds. Leave the sparks!
+   344.6 multiplayer.player.joined(Db040)
+   344.7 multiplayer.player.left(Db033)
+   346.1 chat.type.advancement.challenge(Db040, chat.square_brackets(advancements.nether.netherite_armor.title()))
+   346.4 multiplayer.player.joined(🏹 [Raider] Duskshot)
+   347.9 chat.type.advancement.task(Db039, chat.square_brackets(advancements.story.deflect_arrow.title()))
+   350.4 [bar] ✦ Thalassa marked you for the lightning. Move!
+   352.8 multiplayer.player.left(🔨 [Raider] Talon)
+   353.4 [✦ Thalassa → @Db035] The sea takes what it wants!
+   353.4 [bar] ✦ Thalassa raises the sea. Run to the side!
+   355.7 chat.type.advancement.task(Db040, chat.square_brackets(advancements.story.deflect_arrow.title()))
+   356.6 multiplayer.player.joined(Db041)
+   356.6 multiplayer.player.left(Db034)
+   358.1 chat.type.advancement.challenge(Db041, chat.square_brackets(advancements.nether.netherite_armor.title()))
+   358.3 multiplayer.player.joined(🔨 [Raider] Talon)
+   359.1 [🌊 Captain Thalassa the Tidebreaker → @Db035] Arrows ripple harmlessly across the abyss.
+   364.5 multiplayer.player.left(⚔ [Outlaw] Riven)
+   368.1 multiplayer.player.left(Db036)
+   369.5 [✦ Thalassa → @Db035] Rise, waves! Fall, sky!
+   369.5 [bar] ✦ Thalassa calls down the storm!
+   370.7 chat.type.advancement.task(Db037, chat.square_brackets(advancements.story.deflect_arrow.title()))
+   373.9 [✦ Thalassa → @Db035] Too slow! Over here!
+   373.9 [bar] ✦ Thalassa shoots on the run. Cut the way off!
+   379.6 chat.type.advancement.task(Db038, chat.square_brackets(advancements.story.deflect_arrow.title()))
+   379.7 multiplayer.player.left(🌊 [Outlaw] Thalassa)

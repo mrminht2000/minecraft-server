@@ -1,0 +1,93 @@
+  1122.8 chat.type.advancement.task(TI310, chat.square_brackets(advancements.story.shiny_gear.title()))
+  1123.1 ✦ Welcome to Valoria, TI310.
+  1123.1 Call @god anywhere for blessings, dawn, clear skies, or guidance.
+  1123.1 Look at any NPC or tag @name to speak, trade, or take errands.
+  1123.1 Hang a Bell at home to ward off outlaw spawns, or type !afk when away.
+  1123.1 Unsure where to begin? Type !next. For all words of power, type !guide.
+  1123.9 [Valoria] Trial III: Vanguard, then Duskshot and Acolyte.
+Prize: Ward Armor Trim, Ominous Trial Key, 2x Diamond.
+  1124.1 multiplayer.player.joined(🛡 [Raider] Vanguard)
+  1127.1 [🛡 Valoria Vanguard → @TI310] Lance leveled — none break the Vanguard's wall today!
+  1133.2 [bar] ✦ Vanguard lowers their Spear to charge!
+  1134.3 [🛡 Valoria Vanguard → @TI310] Feel the weight of true steel!
+  1137.2 [✦ Vanguard → @TI310] Cavalry, forward!
+  1137.2 [bar] ✦ Vanguard whistles for a horse. Shield up!
+  1141.6 death.attack.player(🛡 [Raider] Vanguard, TI310)
+  1141.6 multiplayer.player.left(🛡 [Raider] Vanguard)
+  1141.6 [bar] Valoria Vanguard will remember how you fight.
+  1141.7 [🛡 Valoria Vanguard → @TI310] My shield breaks... press on, squadmates!
+  1141.7 [Valoria] Wave 1 of 2 is down. Next: Duskshot and Acolyte.
+  1141.7 [Valoria] Valoria Vanguard falls. Orin Ironforge will pay for this deed.
+  1141.7 [Valoria] Spoils from Valoria Vanguard: shield (22% dur), 3x emerald.
+  1142.3 multiplayer.player.joined(🏹 [Raider] Duskshot)
+  1143.3 multiplayer.player.joined(✚ [Raider] Acolyte)
+  1144.5 [bar] ✦ Acolyte uncorks a bubbling vial!
+  1147.2 [🏹 Duskshot Marksman → @TI310] High ground secured — dance if you can dodge Duskshot!
+  1147.3 [✚ Acolyte of Dawn → @TI310] Phials drawn, prayers spoken — let the trial begin!
+  1148.4 [✚ Acolyte of Dawn → @TI310] Fleeing the craft, TI310? How quaint.
+  1149.1 [bar] ✦ Acolyte uncorks a bubbling vial!
+  1151.0 [✦ Duskshot → @TI310] We fight in the shade!
+  1151.0 [bar] ✦ Duskshot darkens the sky. Get out or shield!
+  1153.0 [✦ Acolyte → @TI310] A little something I brewed!
+  1153.0 [bar] ✦ Acolyte juggles foul flasks. Get out of there!
+  1156.2 [✦ Duskshot → @TI310] Cut the wind, cut the foe!
+  1156.2 [bar] ✦ Duskshot charges the blade. Dodge the arc!
+  1156.9 [bar] ✦ Acolyte uncorks a bubbling vial!
+  1158.1 [bar] ✦ Duskshot kneels to reload!
+  1166.3 [🏹 Duskshot Marksman → @TI310] Right on the mark, TI310!
+  1168.1 [✦ Acolyte → @TI310] Now you will see what I can do!
+  1168.1 [bar] ✦ Acolyte pulls a star down. Leave the ring!
+  1168.3 [bar] ✦ Duskshot kneels to reload!
+  1170.5 [✦ Duskshot → @TI310] Target set. No wind.
+  1170.5 [bar] ✦ Duskshot never misses this shot. Shield up!
+  1171.7 [bar] ✦ Duskshot lets go. SHIELD UP!
+  1176.5 [✦ Duskshot → @TI310] Target set. No wind.
+  1176.5 [bar] ✦ Duskshot never misses this shot. Shield up!
+  1177.7 [bar] ✦ Duskshot lets go. SHIELD UP!
+  1181.6 [bar] ✦ Duskshot kneels to reload!
+  1185.5 [✦ Acolyte → @TI310] Dawn, lift them up again!
+  1185.5 [bar] ✦ Acolyte prays for the others. Strike now!
+  1190.9 [bar] ✦ Duskshot kneels to reload!
+  1194.0 [🏹 Duskshot Marksman → @TI310] Out of my sightline already, TI310?
+  1196.2 [✦ Duskshot → @TI310] Try to dodge a wall!
+  1196.2 [bar] ✦ Duskshot loads a wide volley. Between the bolts!
+  1201.9 [✦ Acolyte → @TI310] Now you will see what I can do!
+  1201.9 [bar] ✦ Acolyte pulls a star down. Leave the ring!
+  1204.4 [bar] ✦ Duskshot kneels to reload!
+  1208.6 [✦ Acolyte → @TI310] Drink up!
+  1208.6 [bar] ✦ Acolyte juggles foul flasks. Get out of there!
+  1210.0 chat.type.advancement.task(TI310, chat.square_brackets(advancements.story.deflect_arrow.title()))
+  1211.8 [✦ Duskshot → @TI310] We fight in the shade!
+  1211.8 [bar] ✦ Duskshot darkens the sky. Get out or shield!
+  1214.0 [🏹 Duskshot Marksman → @TI310] Stay in the open, let the wind guide my shot.
+  1215.3 [bar] ✦ Duskshot kneels to reload!
+  1225.0 [bar] ✦ Duskshot kneels to reload!
+  1227.4 [✦ Acolyte → @TI310] Catch!
+  1227.4 [bar] ✦ Acolyte will throw the axe. Dodge, don't block!
+  1231.6 [bar] ✦ Acolyte uncorks a bubbling vial!
+  1232.3 [✚ Acolyte of Dawn → @TI310] Whoa — a heavy hand on you, TI310!
+  1233.0 [✦ Duskshot → @TI310] Try to dodge a wall!
+  1233.0 [bar] ✦ Duskshot loads a wide volley. Between the bolts!
+  1235.3 [bar] ✦ Acolyte uncorks a bubbling vial!
+  1237.7 [bar] ✦ Duskshot kneels to reload!
+  1241.8 [✦ Acolyte → @TI310] Now you will see what I can do!
+  1241.8 [bar] ✦ Acolyte pulls a star down. Leave the ring!
+  1247.6 [bar] ✦ Duskshot kneels to reload!
+  1248.4 death.attack.player(✚ [Raider] Acolyte, TI310)
+  1248.4 multiplayer.player.left(✚ [Raider] Acolyte)
+  1248.4 [bar] Acolyte of Dawn will remember how you fight.
+  1248.4 [✚ Acolyte of Dawn → @TI310] Grace fades from my hands... fight on...
+  1248.4 [bar] ⚔ Wave 2 of 2: 1 of 2 down, 18 minutes left.
+  1248.4 [Valoria] Acolyte of Dawn carried little, so soon after your last win. Rest 20 minutes for more.
+  1248.4 [Valoria] Spoils from Acolyte of Dawn: only battered scraps.
+  1248.4 [🏹 Duskshot Marksman → @TI310] You just made every arrow personal!
+  1251.3 [✦ Duskshot → @TI310] My blade reaches further than you think!
+  1251.3 [bar] ✦ Duskshot charges the blade. Dodge the arc!
+  1253.5 death.attack.arrow(TI310, 🏹 [Raider] Duskshot)
+  1253.8 text.graves.created_at(-780, 62, -32, Overworld, ∞)
+  1253.8 [🏹 Duskshot Marksman, Bane of TI310 → @TI310] Fall before me, TI310! I claim 'Bane of TI310' — return when thy blade is sharper!
+  1253.8 [Valoria] Duskshot Marksman grows stronger from your fall, yet still dreads fire.
+  1253.8 [Valoria] TI310 fell.
+Trial III waits at wave 2 of 2 (Duskshot and Acolyte) for 10 minutes.
+Say 'start trial' to go on.
+  1253.8 multiplayer.player.left(🏹 [Raider] Duskshot)

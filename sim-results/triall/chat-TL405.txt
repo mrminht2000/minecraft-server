@@ -1,0 +1,63 @@
+   486.9 chat.type.advancement.challenge(TL405, chat.square_brackets(advancements.nether.netherite_armor.title()))
+   487.2 ✦ Welcome to Valoria, TL405.
+   487.2 Call @god anywhere for blessings, dawn, clear skies, or guidance.
+   487.2 Look at any NPC or tag @name to speak, trade, or take errands.
+   487.2 Hang a Bell at home to ward off outlaw spawns, or type !afk when away.
+   487.2 Unsure where to begin? Type !next. For all words of power, type !guide.
+   488.0 [Valoria] Trial IV: Ignis, then Valkyr.
+Prize: Silence Armor Trim, Netherite Upgrade Template, Shulker Shell, 2x Golden Apple.
+   488.1 multiplayer.player.joined(🌋 [Boss] Ignis)
+   490.6 [bar] ✦ Ignis breathes ash: step away!
+   490.6 [🌋 Ignis the Cinder Lord → @TL405] The magma parts at my step. Stand firm against Ignis's wrath, or begone from my fiery court!
+   494.6 [bar] ✦ Ignis crouches for a Mace leap. Shield up!
+   498.7 [✦ Ignis → @TL405] Burn a road through them, Cinderbrand!
+   498.7 [bar] ✦ Ignis gathers light. Step off the line!
+   503.3 [bar] ✦ Ignis kindles a Fire Charge!
+   507.4 [bar] ✦ Ignis crouches for a Mace leap. Shield up!
+   508.7 [🌋 Ignis the Cinder Lord → @TL405] Wounded, never broken! Come finish me!
+   511.6 [bar] ✦ Ignis calls the fire!
+   512.6 [🌋 Ignis the Cinder Lord → @TL405] The Throne of Embers awakens! Rise, Cinder Sentinels — reduce this intruder to ash!
+   516.1 [bar] ✦ Ignis kindles a Fire Charge!
+   519.7 chat.type.advancement.task(TL504, chat.square_brackets(advancements.adventure.kill_a_mob.title()))
+   520.6 [✦ Ignis → @TL405] Look up, ash-to-be!
+   520.6 [bar] ✦ Ignis pulls lava from above. Leave the flames!
+   524.6 [bar] ✦ Ignis crouches for a Mace leap. Shield up!
+   528.6 [bar] ✦ Ignis kindles a Fire Charge!
+   532.6 [bar] ✦ Ignis breathes ash: step away!
+   533.6 death.attack.player(🌋 [Boss] Ignis, TL405)
+   533.6 multiplayer.player.left(🌋 [Boss] Ignis)
+   533.7 [bar] Ignis the Cinder Lord will remember how you fight.
+   533.7 [🌋 Ignis the Cinder Lord → @TL405] Even ancient coals yield to a fiercer spark... honor awaits thee...
+   533.7 [Valoria] Wave 1 of 2 is down. Eat and mend: 20 seconds.
+Next: Valkyr.
+   533.7 [Valoria] Ignis the Cinder Lord falls. Orin Ironforge will pay for this deed.
+   533.7 [Valoria] Spoils from Ignis the Cinder Lord: 6x gold ingot, 2x blaze rod.
+   534.2 chat.type.advancement.task(TL405, chat.square_brackets(advancements.nether.obtain_blaze_rod.title()))
+   556.8 multiplayer.player.joined(🌌 [Boss] Valkyr)
+   559.1 death.attack.player(TL504, 👁 [Boss] Malrec)
+   559.3 multiplayer.player.left(👁 [Boss] Malrec)
+   560.7 [🌌 Valkyr the Voidwalker → @TL405] Starless silence breaks beneath thy boots. Draw blade before I blink behind thy shadow!
+   562.1 multiplayer.player.left(TL504)
+   563.6 [🌌 Valkyr the Voidwalker → @TL405] The abyss claims its rhythm!
+   563.7 [✦ Valkyr → @TL405] We fight in the shade!
+   563.7 [bar] ✦ Valkyr darkens the sky. Get out or shield!
+   567.9 multiplayer.player.joined(TL505)
+   569.4 chat.type.advancement.challenge(TL505, chat.square_brackets(advancements.nether.netherite_armor.title()))
+   570.7 multiplayer.player.joined(🛡 [Raider] Vanguard)
+   571.8 multiplayer.player.joined(✚ [Raider] Acolyte)
+   582.8 [✦ Valkyr → @TL405] Fall toward me!
+   582.8 [bar] ✦ Valkyr opens a rift. Run from its heart!
+   586.3 [🌌 Valkyr the Voidwalker → @TL405] A sharp tremor in the veil!
+   586.4 death.attack.player(🛡 [Raider] Vanguard, TL505)
+   586.4 multiplayer.player.left(🛡 [Raider] Vanguard)
+   589.1 [✦ Valkyr → @TL405] Now you will see what I can do!
+   589.1 [bar] ✦ Valkyr calls an avalanche. Run from the ring!
+   593.8 [🌌 Valkyr the Voidwalker → @TL405] The Void bends around my blade! Watch your back, traveler!
+   602.6 death.attack.player(TL405, 🌌 [Boss] Valkyr)
+   602.9 text.graves.created_at(-1366, 62, -33, Overworld, ∞)
+   602.9 [🌌 Valkyr the Voidwalker, Bane of TL405 → @TL405] Fall before me, TL405! I claim 'Bane of TL405' — return when thy blade is sharper!
+   602.9 [Valoria] Valkyr the Voidwalker grows stronger from your fall, yet still dreads fire.
+   602.9 [Valoria] TL405 fell.
+Trial IV waits at wave 2 of 2 (Valkyr) for 10 minutes.
+Say 'start trial' to go on.
+   602.9 multiplayer.player.left(🌌 [Boss] Valkyr)

@@ -1,0 +1,25 @@
+INFO unlocked | ok
+PASS floor | Test failed
+INFO mspt | {'max': 5.2, 'all': [5.2, 1.7, 1.8, 2.1, 1.5, 1.8, 0.5, 1.8, 1.7, 2.0, 2.1, 2.4, 2.0, 1.8, 2.0, 2.1, 2.0, 2.0, 2.2, 2.1, 1.6, 2.0, 1.0, 1.9, 1.5, 1.8, 2.0]}
+PASS server ticks per second | {'target': 20, 'min': 20.0, 'all': [21.1, 20.0, 20.0, 20.0, 20.0, 20.0, 20.0, 20.0, 20.0, 20.0, 20.0, 20.0, 20.0, 20.0, 20.0, 20.0, 20.0, 20.0, 20.0, 20.1, 20.0, 20.0, 20.0, 20.0, 20.0, 20.0, 20.0]}
+INFO ticks until an answer | {0.5: 0.02, 0.9: 0.04, 0.99: 0.79}
+PASS fights | 16
+INFO ends | {'npc_wins': 14, 'player_wins': 2}
+INFO trial2 diamond 0.6 | {'n': 16, 'win': 0.12, 'secs': 85.3}
+INFO client:TG201 | {'why': "OSError(9, 'Bad file descriptor')", 'unread': [], 'deaths': 1}
+INFO client:TG202 | {'why': "OSError(9, 'Bad file descriptor')", 'unread': [], 'deaths': 1}
+INFO client:TG203 | {'why': "OSError(9, 'Bad file descriptor')", 'unread': [], 'deaths': 0}
+INFO client:TG204 | {'why': "OSError(9, 'Bad file descriptor')", 'unread': [], 'deaths': 0}
+INFO client:TG205 | {'why': "OSError(9, 'Bad file descriptor')", 'unread': [], 'deaths': 1}
+INFO client:TG206 | {'why': "OSError(9, 'Bad file descriptor')", 'unread': [], 'deaths': 1}
+INFO client:TG207 | {'why': "OSError(9, 'Bad file descriptor')", 'unread': [], 'deaths': 1}
+INFO client:TG208 | {'why': "OSError(9, 'Bad file descriptor')", 'unread': [], 'deaths': 1}
+INFO client:TG209 | {'why': "OSError(9, 'Bad file descriptor')", 'unread': [], 'deaths': 1}
+INFO client:TG210 | {'why': "OSError(9, 'Bad file descriptor')", 'unread': [], 'deaths': 1}
+INFO client:TG211 | {'why': "OSError(9, 'Bad file descriptor')", 'unread': [], 'deaths': 1}
+INFO client:TG212 | {'why': "OSError(9, 'Bad file descriptor')", 'unread': [], 'deaths': 1}
+INFO client:TG213 | {'why': "OSError(9, 'Bad file descriptor')", 'unread': [], 'deaths': 1}
+INFO client:TG214 | {'why': "OSError(9, 'Bad file descriptor')", 'unread': [], 'deaths': 1}
+INFO client:TG215 | {'why': "OSError(9, 'Bad file descriptor')", 'unread': [], 'deaths': 1}
+INFO client:TG216 | {'why': "OSError(9, 'Bad file descriptor')", 'unread': [], 'deaths': 1}
+== trialg: 3 pass, 0 fail

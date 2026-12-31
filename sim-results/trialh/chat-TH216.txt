@@ -1,0 +1,59 @@
+  1494.0 chat.type.advancement.task(TH216, chat.square_brackets(advancements.story.shiny_gear.title()))
+  1494.3 ✦ Welcome to Valoria, TH216.
+  1494.3 Call @god anywhere for blessings, dawn, clear skies, or guidance.
+  1494.3 Look at any NPC or tag @name to speak, trade, or take errands.
+  1494.3 Hang a Bell at home to ward off outlaw spawns, or type !afk when away.
+  1494.3 Unsure where to begin? Type !next. For all words of power, type !guide.
+  1495.1 [Valoria] Trial II: Vanguard, joined by Duskshot at half health.
+Prize: Tide Armor Trim, Shulker Shell, 8x Emerald.
+  1495.3 multiplayer.player.joined(🛡 [Raider] Vanguard)
+  1498.5 [bar] ✦ Vanguard lowers their Spear to charge!
+  1499.2 [🛡 Valoria Vanguard → @TH216] Shields up! Hold the line and test this challenger's steel!
+  1502.5 [✦ Vanguard → @TH216] Now you will see what I can do!
+  1502.5 [bar] ✦ Vanguard gathers light. Step off the line!
+  1508.4 multiplayer.player.joined(🏹 [Raider] Duskshot)
+  1508.6 [🛡 Valoria Vanguard → @TH216] My plate bends, my oath stands!
+  1509.3 [Valoria] Duskshot joins the fight!
+  1510.1 [✦ Vanguard → @TH216] Cavalry, forward!
+  1510.1 [bar] ✦ Vanguard whistles for a horse. Shield up!
+  1513.3 [bar] ✦ Vanguard charges! SHIELD UP!
+  1515.3 [🏹 Duskshot Marksman → @TH216] Quiver full, wind steady — challenger spotted!
+  1515.3 [✦ Duskshot → @TH216] Target set. No wind.
+  1515.3 [bar] ✦ Duskshot never misses this shot. Shield up!
+  1516.5 [bar] ✦ Duskshot lets go. SHIELD UP!
+  1517.1 [bar] ✦ Duskshot kneels to reload!
+  1521.3 [🏹 Duskshot Marksman → @TH216] Keep weaving, TH216 — my quiver waits.
+  1521.3 [✦ Vanguard → @TH216] Now you will see what I can do!
+  1521.3 [bar] ✦ Vanguard gathers light. Step off the line!
+  1527.2 [bar] ✦ Duskshot kneels to reload!
+  1527.5 death.attack.arrow(🛡 [Raider] Vanguard, 🏹 [Raider] Duskshot)
+  1527.5 multiplayer.player.left(🛡 [Raider] Vanguard)
+  1527.6 [bar] Valoria Vanguard will remember how you fight.
+  1527.6 [🛡 Valoria Vanguard → @TH216] My shield breaks... press on, squadmates!
+  1527.6 [bar] ⚔ Wave 1 of 1: 1 of 2 down, 20 minutes left.
+  1527.6 [Valoria] Valoria Vanguard fell to the wilds, leaving scraps. Most blows and the last must be your own.
+  1527.6 [Valoria] Spoils from Valoria Vanguard: 1x emerald.
+  1532.7 [✦ Duskshot → @TH216] Try to dodge a wall!
+  1532.7 [bar] ✦ Duskshot loads a wide volley. Between the bolts!
+  1537.8 chat.type.advancement.task(TH216, chat.square_brackets(advancements.story.deflect_arrow.title()))
+  1545.2 [bar] ✦ Duskshot kneels to reload!
+  1550.8 [✦ Duskshot → @TH216] We fight in the shade!
+  1550.8 [bar] ✦ Duskshot darkens the sky. Get out or shield!
+  1550.9 [🏹 Duskshot Marksman → @TH216] Right on the mark, TH216!
+  1563.8 [bar] ✦ Duskshot kneels to reload!
+  1564.8 [✦ Duskshot → @TH216] Shield, or grave. Choose.
+  1564.8 [bar] ✦ Duskshot never misses this shot. Shield up!
+  1572.2 [✦ Duskshot → @TH216] Chase me, then!
+  1572.2 [bar] ✦ Duskshot shoots on the run. Cut the way off!
+  1578.4 [🏹 Duskshot Marksman → @TH216] Sharp swing! You got close.
+  1581.5 [bar] ✦ Duskshot kneels to reload!
+  1589.9 [✦ Duskshot → @TH216] Left, right, everywhere!
+  1589.9 [bar] ✦ Duskshot loads a wide volley. Between the bolts!
+  1591.3 death.attack.arrow(TH216, 🏹 [Raider] Duskshot)
+  1591.6 text.graves.created_at(-800, 62, 30, Overworld, ∞)
+  1591.6 [🏹 Duskshot Marksman, Bane of TH216 → @TH216] Fall before me, TH216! I claim 'Bane of TH216' — return when thy blade is sharper!
+  1591.6 [Valoria] Duskshot Marksman grows stronger from your fall, yet still dreads arrows.
+  1591.6 [Valoria] TH216 fell.
+Trial II waits at wave 1 of 1 (Vanguard, joined by Duskshot at half health) for 10 minutes.
+Say 'start trial' to go on.
+  1591.6 multiplayer.player.left(🏹 [Raider] Duskshot)

@@ -1,0 +1,76 @@
+  1190.0 death.attack.player(🔥 [Outlaw] Malakor, BX14b)
+  1190.0 multiplayer.player.left(🔥 [Outlaw] Malakor)
+  1191.1 chat.type.advancement.challenge(BZ13a, chat.square_brackets(advancements.nether.netherite_armor.title()))
+  1191.1 chat.type.advancement.challenge(BZ13b, chat.square_brackets(advancements.nether.netherite_armor.title()))
+  1191.5 ✦ Welcome to Valoria, BZ13b.
+  1191.5 Call @god anywhere for blessings, dawn, clear skies, or guidance.
+  1191.5 Look at any NPC or tag @name to speak, trade, or take errands.
+  1191.5 Hang a Bell at home to ward off outlaw spawns, or type !afk when away.
+  1191.5 Unsure where to begin? Type !next. For all words of power, type !guide.
+  1192.8 [Valoria] BZ13a calls a brawl! Say 'join' within 45 seconds.
+As many foes come as you are. The caller says 'go' to begin early, or 'cancel'.
+  1194.7 [Valoria] BZ13b joins the brawl. 2 signed up so far.
+  1195.6 death.attack.player(🪓 [Outlaw] Brute, BY13a)
+  1195.6 multiplayer.player.left(🪓 [Outlaw] Brute)
+  1195.6 chat.type.advancement.task(BY13b, chat.square_brackets(advancements.story.smelt_iron.title()))
+  1196.9 multiplayer.player.joined(🔨 [Raider] Talon)
+  1197.9 multiplayer.player.joined(🏹 [Outlaw] Vexia)
+  1198.4 [🔨 Talon of the High Crags → @BZ13a] The crags are mine. Hear the wind hold its breath? That is me, about to jump.
+  1198.4 [🔨 Talon of the High Crags → @BZ13b] Small thing, you stand where I land. Move your feet, or I shall come down on them.
+  1198.8 [Valoria] The brawl begins: 2 of you against 2!
+Against you: Talon and Vexia.
+Each of you wins 8x Emerald, 1x Golden Apple.
+  1201.4 [🏹 Vexia Duskbow → @BZ13b] Oh, how polite of you to stand in the open. Care to dance with Vexia's arrows?
+  1201.5 chat.type.advancement.task(BZ13b, chat.square_brackets(advancements.adventure.shoot_arrow.title()))
+  1204.5 [✦ Talon → @BZ13a] Catch!
+  1205.7 [🔨 Talon of the High Crags → @BZ13b] Hm. That one had weight.
+  1205.7 [✦ Vexia → @BZ13b] One arrow, darling. Just one.
+  1205.7 [bar] ✦ Vexia never misses this shot. Shield up!
+  1206.9 [bar] ✦ Vexia lets go. SHIELD UP!
+  1207.4 [🏹 Vexia Duskbow → @BZ13a] Keep walking, darling — my string's already drawn and the wind favors my aim!
+  1208.6 chat.type.advancement.task(BZ13b, chat.square_brackets(advancements.story.deflect_arrow.title()))
+  1210.8 [bar] ✦ Vexia kneels to reload!
+  1211.0 death.attack.player(🧪 [Outlaw] Sylas, BX14a)
+  1211.0 multiplayer.player.left(🧪 [Outlaw] Sylas)
+  1211.2 multiplayer.player.left(BX14a)
+  1211.2 multiplayer.player.left(BX14b)
+  1211.9 [✦ Talon → @BZ13b] Now you will see what I can do!
+  1211.9 [bar] ✦ Talon shoots at the sky. Leave the ring!
+  1219.0 [✦ Talon → @BZ13a] Catch!
+  1222.0 [✦ Vexia → @BZ13b] No pause for you!
+  1222.0 [bar] ✦ Vexia loads every bolt. Take cover!
+  1222.8 death.attack.player(🔨 [Raider] Talon, BZ13a)
+  1222.8 multiplayer.player.left(🔨 [Raider] Talon)
+  1222.9 [Valoria] Spoils from Talon of the High Crags: netherite chestplate (19% dur), diamond axe (33% dur), 7x wind charge, 4x emerald.
+  1222.9 [🔨 Talon of the High Crags → @BZ13a] You stepped aside... nobody steps aside...
+  1222.9 [bar] ⚔ Brawl: 1 of 2 foes down, 15 minutes left.
+  1223.4 [🏹 Vexia Duskbow → @BZ13b] You just made every arrow personal!
+  1224.0 death.attack.player(🏹 [Raider] Duskshot, BY13a)
+  1224.0 multiplayer.player.left(🏹 [Raider] Duskshot)
+  1224.3 multiplayer.player.left(BY13a)
+  1224.3 multiplayer.player.left(BY13b)
+  1225.4 multiplayer.player.joined(BX15a)
+  1227.2 multiplayer.player.joined(BX15b)
+  1228.7 chat.type.advancement.challenge(BX15a, chat.square_brackets(advancements.nether.netherite_armor.title()))
+  1228.7 chat.type.advancement.challenge(BX15b, chat.square_brackets(advancements.nether.netherite_armor.title()))
+  1228.8 [bar] ✦ Vexia kneels to reload!
+  1234.4 multiplayer.player.joined(🛡 [Raider] Vanguard)
+  1235.5 multiplayer.player.joined(🌿 [Outlaw] Kiana)
+  1238.4 multiplayer.player.joined(BY14a)
+  1240.1 multiplayer.player.joined(BY14b)
+  1241.7 chat.type.advancement.task(BY14a, chat.square_brackets(advancements.story.shiny_gear.title()))
+  1241.7 chat.type.advancement.task(BY14b, chat.square_brackets(advancements.story.shiny_gear.title()))
+  1242.6 [✦ Vexia → @BZ13b] Pretty stars, aren't they? They fall.
+  1242.6 [bar] ✦ Vexia shoots at the sky. Leave the ring!
+  1243.4 [🏹 Vexia Duskbow → @BZ13b] Sharp swing! You got close.
+  1247.4 multiplayer.player.joined(🔨 [Raider] Talon)
+  1248.4 multiplayer.player.joined(🧪 [Outlaw] Sylas)
+  1249.5 [✦ Vexia → @BZ13a] Pretty stars, aren't they? They fall.
+  1250.9 chat.type.advancement.task(BY14a, chat.square_brackets(advancements.adventure.shoot_arrow.title()))
+  1254.6 death.attack.arrow(🏹 [Outlaw] Vexia, BZ13b)
+  1254.6 multiplayer.player.left(🏹 [Outlaw] Vexia)
+  1254.7 [bar] Vexia Duskbow will remember how you fight.
+  1254.7 [🏹 Vexia Duskbow → @BZ13b] Lucky shot, wanderer... next quiver has your name on it...
+  1254.7 [Valoria] Your share of the brawl: 8x Emerald, 1x Golden Apple.
+  1254.8 [Valoria] ✦ BZ13a and 1 more won a brawl against 2 foes!
+  1254.8 [Valoria] Spoils from Vexia Duskbow: 8x arrow, 4x emerald.

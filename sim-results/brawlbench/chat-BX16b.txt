@@ -1,0 +1,57 @@
+  1310.5 chat.type.advancement.task(BX16a, chat.square_brackets(advancements.story.shiny_gear.title()))
+  1310.5 chat.type.advancement.task(BX16b, chat.square_brackets(advancements.story.shiny_gear.title()))
+  1310.8 ✦ Welcome to Valoria, BX16b.
+  1310.8 Call @god anywhere for blessings, dawn, clear skies, or guidance.
+  1310.8 Look at any NPC or tag @name to speak, trade, or take errands.
+  1310.8 Hang a Bell at home to ward off outlaw spawns, or type !afk when away.
+  1310.8 Unsure where to begin? Type !next. For all words of power, type !guide.
+  1312.2 [Valoria] BX16a calls a brawl! Say 'join' within 45 seconds.
+As many foes come as you are. The caller says 'go' to begin early, or 'cancel'.
+  1313.4 death.attack.player(🧪 [Outlaw] Sylas, BY14b)
+  1313.4 multiplayer.player.left(🧪 [Outlaw] Sylas)
+  1314.2 [Valoria] BX16b joins the brawl. 2 signed up so far.
+  1316.3 multiplayer.player.joined(🔨 [Raider] Talon)
+  1317.4 multiplayer.player.joined(🧪 [Outlaw] Sylas)
+  1318.3 [Valoria] The brawl begins: 2 of you against 2!
+Against you: Talon and Sylas.
+Each of you wins 8x Emerald, 1x Golden Apple.
+  1318.7 [🔨 Talon of the High Crags → @BX16a] The crags are mine. Hear the wind hold its breath? That is me, about to jump.
+  1321.7 [🔨 Talon of the High Crags → @BX16b] Small thing, you stand where I land. Move your feet, or I shall come down on them.
+  1321.7 [🧪 Sylas the Bog Alchemist → @BX16a] Don't step in the bubbles — Sylas hates muddy boots! Dry land or flasks, traveler?
+  1321.7 [🧪 Sylas the Bog Alchemist → @BX16b] Oh, marvelous! A lively specimen for tonight's green brew — care to stay?
+  1323.6 [✦ Talon → @BX16b] Look up.
+  1323.6 [bar] ✦ Talon leaps for the sky. Shield up or run!
+  1327.2 [🧪 Sylas the Bog Alchemist → @BX16a] Fleeing the craft, BX16a? How quaint.
+  1329.8 [✦ Talon → @BX16a] Look up.
+  1339.3 [✦ Talon → @BX16a] Hide behind that shield. Go on!
+  1339.4 chat.type.advancement.task(BZ14a, chat.square_brackets(advancements.adventure.shoot_arrow.title()))
+  1343.1 [bar] ✦ Sylas uncorks a bubbling vial!
+  1343.6 [🔨 Talon of the High Crags → @BX16a] One more leap. One is enough.
+  1347.0 [bar] ✦ Sylas uncorks a bubbling vial!
+  1348.8 [✦ Talon → @BX16a] Now you will see what I can do!
+  1350.9 [bar] ✦ Sylas uncorks a bubbling vial!
+  1351.9 [🧪 Sylas the Bog Alchemist → @BX16b] Whoa — a heavy hand on you, BX16b!
+  1352.6 death.attack.player(BZ14a, 🔥 [Outlaw] Malakor)
+  1354.8 [✦ Sylas → @BX16b] Meet my little helpers!
+  1354.8 [bar] ✦ Sylas calls the beasts. Strike now!
+  1355.9 death.attack.player(🔨 [Raider] Talon, BX16a)
+  1355.9 multiplayer.player.left(🔨 [Raider] Talon)
+  1356.0 [Valoria] Spoils from Talon of the High Crags: 8x wind charge, 4x emerald, 3x feather.
+  1356.0 [🔨 Talon of the High Crags → @BX16a] The ground... it finally hit back...
+  1356.0 [bar] ⚔ Brawl: 1 of 2 foes down, 15 minutes left.
+  1358.8 [bar] ✦ Sylas uncorks a bubbling vial!
+  1361.7 death.attack.arrow(BZ14b, 🏹 [Raider] Duskshot)
+  1361.8 multiplayer.player.left(BZ14b)
+  1361.9 multiplayer.player.left(🔥 [Outlaw] Malakor)
+  1361.9 multiplayer.player.left(BZ14a)
+  1361.9 multiplayer.player.left(🏹 [Raider] Duskshot)
+  1362.7 [✦ Sylas → @BX16b] Meet my little helpers!
+  1362.7 [bar] ✦ Sylas calls the beasts. Strike now!
+  1366.8 [bar] ✦ Sylas uncorks a bubbling vial!
+  1368.8 death.attack.player(🧪 [Outlaw] Sylas, BX16b)
+  1368.8 multiplayer.player.left(🧪 [Outlaw] Sylas)
+  1368.9 [bar] Sylas the Bog Alchemist will remember how you fight.
+  1368.9 [🧪 Sylas the Bog Alchemist → @BX16b] My vials... shattered... you will rue disturbing the mire...
+  1368.9 [Valoria] Your share of the brawl: 8x Emerald, 1x Golden Apple.
+  1368.9 [Valoria] ✦ BX16a and 1 more won a brawl against 2 foes!
+  1368.9 [Valoria] Spoils from Sylas the Bog Alchemist: 2x emerald.

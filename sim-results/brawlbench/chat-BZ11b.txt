@@ -1,0 +1,94 @@
+   990.6 chat.type.advancement.challenge(BZ11a, chat.square_brackets(advancements.nether.netherite_armor.title()))
+   990.6 chat.type.advancement.challenge(BZ11b, chat.square_brackets(advancements.nether.netherite_armor.title()))
+   991.0 ✦ Welcome to Valoria, BZ11b.
+   991.0 Call @god anywhere for blessings, dawn, clear skies, or guidance.
+   991.0 Look at any NPC or tag @name to speak, trade, or take errands.
+   991.0 Hang a Bell at home to ward off outlaw spawns, or type !afk when away.
+   991.0 Unsure where to begin? Type !next. For all words of power, type !guide.
+   992.2 [Valoria] BZ11a calls a brawl! Say 'join' within 45 seconds.
+As many foes come as you are. The caller says 'go' to begin early, or 'cancel'.
+   994.1 [Valoria] BZ11b joins the brawl. 2 signed up so far.
+   996.3 multiplayer.player.joined(🌊 [Outlaw] Thalassa)
+   997.3 multiplayer.player.joined(🏹 [Raider] Duskshot)
+   998.1 death.attack.player(♛ [Boss] Kaelen, BY11a)
+   998.1 multiplayer.player.left(♛ [Boss] Kaelen)
+   998.3 [Valoria] The brawl begins: 2 of you against 2!
+Against you: Thalassa and Duskshot.
+Each of you wins 8x Emerald, 1x Golden Apple.
+   999.9 [🌊 Captain Thalassa the Tidebreaker → @BZ11a] Ahoy, landlubber! These tides belong to Captain Thalassa — sail wide or feed the deep!
+   999.9 [🌊 Captain Thalassa the Tidebreaker → @BZ11b] No ship sails these waters unchallenged — let's see if you swim faster than my trident!
+   999.9 [🏹 Duskshot Marksman → @BZ11a] High ground secured — dance if you can dodge Duskshot!
+   999.9 [🏹 Duskshot Marksman → @BZ11b] Eyes on the target! Keep moving or catch my arrows!
+  1003.2 [✦ Thalassa → @BZ11a] The sea has no shore tonight. It comes to you!
+  1004.4 [✦ Duskshot → @BZ11a] Left, right, everywhere!
+  1004.7 death.attack.player(🧪 [Outlaw] Sylas, BX12b)
+  1004.7 multiplayer.player.left(🧪 [Outlaw] Sylas)
+  1007.9 [🌊 Captain Thalassa the Tidebreaker → @BZ11a] The abyss claims its rhythm!
+  1008.1 death.attack.player(🔱 [Outlaw] Corvus, BX12b)
+  1008.1 multiplayer.player.left(🔱 [Outlaw] Corvus)
+  1008.3 multiplayer.player.left(BX12b)
+  1008.3 multiplayer.player.left(BX12a)
+  1008.4 [🏹 Duskshot Marksman → @BZ11b] Stings! I won't let you close again.
+  1008.4 [✦ Thalassa → @BZ11a] Here comes the tide!
+  1009.2 [bar] ✦ Duskshot kneels to reload!
+  1015.2 death.attack.player(🔥 [Outlaw] Malakor, BY11b)
+  1015.2 multiplayer.player.left(🔥 [Outlaw] Malakor)
+  1015.3 chat.type.advancement.task(BY11a, chat.square_brackets(advancements.nether.obtain_blaze_rod.title()))
+  1015.4 multiplayer.player.left(BY11a)
+  1015.4 multiplayer.player.left(BY11b)
+  1019.8 chat.type.advancement.task(BZ11a, chat.square_brackets(advancements.story.deflect_arrow.title()))
+  1022.5 multiplayer.player.joined(BX13a)
+  1023.5 [✦ Duskshot → @BZ11a] Shield, or grave. Choose.
+  1024.2 multiplayer.player.joined(BX13b)
+  1025.3 [✦ Thalassa → @BZ11b] The clouds have picked you!
+  1025.3 [bar] ✦ Thalassa points at the clouds. Leave the sparks!
+  1025.7 chat.type.advancement.challenge(BX13a, chat.square_brackets(advancements.nether.netherite_armor.title()))
+  1025.7 chat.type.advancement.challenge(BX13b, chat.square_brackets(advancements.nether.netherite_armor.title()))
+  1029.5 multiplayer.player.joined(BY12a)
+  1030.4 [🏹 Duskshot Marksman → @BZ11a] Trying to out-range a ranger? Cute.
+  1031.2 [🌊 Captain Thalassa the Tidebreaker → @BZ11b] Well struck, mortal BZ11b.
+  1031.2 multiplayer.player.joined(BY12b)
+  1031.5 multiplayer.player.joined(⚔ [Outlaw] Riven)
+  1032.5 multiplayer.player.joined(🕸 [Witch] Morrigan)
+  1032.8 chat.type.advancement.task(BY12a, chat.square_brackets(advancements.story.shiny_gear.title()))
+  1032.8 chat.type.advancement.task(BY12b, chat.square_brackets(advancements.story.shiny_gear.title()))
+  1038.6 multiplayer.player.joined(🔱 [Outlaw] Corvus)
+  1039.6 multiplayer.player.joined(🧪 [Outlaw] Sylas)
+  1039.7 [✦ Duskshot → @BZ11a] Too slow! Over here!
+  1040.1 chat.type.advancement.task(BX13b, chat.square_brackets(advancements.adventure.shoot_arrow.title()))
+  1045.8 [✦ Thalassa → @BZ11b] Brace, landling!
+  1045.8 [bar] ✦ Thalassa raises the sea. Run to the side!
+  1048.4 [✦ Duskshot → @BZ11a] Try to dodge a wall!
+  1057.0 [✦ Thalassa → @BZ11b] The sea has no shore tonight. It comes to you!
+  1057.0 [bar] ✦ Thalassa calls down the storm!
+  1059.0 [🌊 Captain Thalassa the Tidebreaker → @BZ11b] Dimming now, yet far from silent.
+  1064.3 [✦ Thalassa → @BZ11b] The sea has no shore tonight. It comes to you!
+  1064.3 [bar] ✦ Thalassa calls down the storm!
+  1065.5 [🏹 Duskshot Marksman → @BZ11a] Right on the mark, BZ11a!
+  1067.5 death.attack.player(🌊 [Outlaw] Thalassa, BZ11b)
+  1067.5 multiplayer.player.left(🌊 [Outlaw] Thalassa)
+  1067.6 [bar] Captain Thalassa the Tidebreaker will remember how you fight.
+  1067.6 [🌊 Captain Thalassa the Tidebreaker → @BZ11b] You've won this squall... the sea never forgets...
+  1067.6 [bar] ⚔ Brawl: 1 of 2 foes down, 14 minutes left.
+  1067.6 [Valoria] Captain Thalassa the Tidebreaker falls. Orin Ironforge will pay for this deed.
+  1067.6 [Valoria] Spoils from Captain Thalassa the Tidebreaker: shield (33% dur), 1x nautilus shell.
+  1067.9 [✦ Duskshot → @BZ11a] Too slow! Over here!
+  1072.8 death.attack.player(🧪 [Outlaw] Sylas, BY12a)
+  1072.8 multiplayer.player.left(🧪 [Outlaw] Sylas)
+  1079.8 [bar] ✦ Duskshot kneels to reload!
+  1081.7 [✦ Duskshot → @BZ11b] Try to dodge a wall!
+  1081.7 [bar] ✦ Duskshot loads a wide volley. Between the bolts!
+  1086.4 [🏹 Duskshot Marksman → @BZ11a] One eye open... one last steady draw!
+  1086.6 death.attack.player(🔱 [Outlaw] Corvus, BY12b)
+  1086.6 multiplayer.player.left(🔱 [Outlaw] Corvus)
+  1086.6 multiplayer.player.left(BY12a)
+  1086.7 multiplayer.player.left(BY12b)
+  1088.2 [✦ Duskshot → @BZ11b] Every arrow I have!
+  1088.2 [bar] ✦ Duskshot darkens the sky. Get out or shield!
+  1090.7 death.attack.player(🏹 [Raider] Duskshot, BZ11b)
+  1090.7 multiplayer.player.left(🏹 [Raider] Duskshot)
+  1090.8 [bar] Duskshot Marksman will remember how you fight.
+  1090.8 [🏹 Duskshot Marksman → @BZ11b] Bowstring snapped... well shot...
+  1090.8 [Valoria] Your share of the brawl: 8x Emerald, 1x Golden Apple.
+  1090.9 [Valoria] ✦ BZ11a and 1 more won a brawl against 2 foes!
+  1090.9 [Valoria] Spoils from Duskshot Marksman: 8x arrow.

@@ -1,0 +1,284 @@
+[
+ {
+  "id": "unlocked",
+  "ok": null,
+  "detail": "ok",
+  "t": 0.1
+ },
+ {
+  "id": "floor",
+  "ok": true,
+  "detail": "Test failed",
+  "t": 0.6
+ },
+ {
+  "id": "mspt",
+  "ok": null,
+  "detail": {
+   "max": 10.8,
+   "all": [
+    10.8,
+    1.9,
+    2.0,
+    1.5,
+    2.5,
+    2.0,
+    2.2,
+    1.5,
+    2.0,
+    1.6,
+    1.9,
+    1.5,
+    1.5,
+    2.3,
+    1.8,
+    1.9,
+    1.3,
+    1.6,
+    1.7,
+    1.5,
+    1.6,
+    1.9,
+    1.6,
+    1.7,
+    1.7,
+    2.0,
+    1.9
+   ]
+  },
+  "t": 1608.1
+ },
+ {
+  "id": "server ticks per second",
+  "ok": true,
+  "detail": {
+   "target": 20,
+   "min": 20.0,
+   "all": [
+    21.3,
+    20.0,
+    20.0,
+    20.0,
+    20.0,
+    20.0,
+    20.0,
+    20.0,
+    20.0,
+    20.0,
+    20.0,
+    20.0,
+    20.0,
+    20.0,
+    20.0,
+    20.0,
+    20.0,
+    20.0,
+    20.0,
+    20.0,
+    20.0,
+    20.0,
+    20.1,
+    20.0,
+    20.0,
+    20.0,
+    20.0
+   ]
+  },
+  "t": 1608.1
+ },
+ {
+  "id": "ticks until an answer",
+  "ok": null,
+  "detail": {
+   "0.5": 0.02,
+   "0.9": 0.05,
+   "0.99": 0.82
+  },
+  "t": 1608.1
+ },
+ {
+  "id": "fights",
+  "ok": true,
+  "detail": 16,
+  "t": 1608.1
+ },
+ {
+  "id": "ends",
+  "ok": null,
+  "detail": {
+   "npc_wins": 14,
+   "player_wins": 2
+  },
+  "t": 1608.1
+ },
+ {
+  "id": "trial2 diamond 0.6",
+  "ok": null,
+  "detail": {
+   "n": 16,
+   "win": 0.12,
+   "secs": 89.5
+  },
+  "t": 1608.1
+ },
+ {
+  "id": "client:TH201",
+  "ok": null,
+  "detail": {
+   "why": "OSError(9, 'Bad file descriptor')",
+   "unread": [],
+   "deaths": 1
+  },
+  "t": 1608.1
+ },
+ {
+  "id": "client:TH202",
+  "ok": null,
+  "detail": {
+   "why": "OSError(9, 'Bad file descriptor')",
+   "unread": [],
+   "deaths": 1
+  },
+  "t": 1608.1
+ },
+ {
+  "id": "client:TH203",
+  "ok": null,
+  "detail": {
+   "why": "OSError(9, 'Bad file descriptor')",
+   "unread": [],
+   "deaths": 0
+  },
+  "t": 1608.1
+ },
+ {
+  "id": "client:TH204",
+  "ok": null,
+  "detail": {
+   "why": "OSError(9, 'Bad file descriptor')",
+   "unread": [],
+   "deaths": 1
+  },
+  "t": 1608.1
+ },
+ {
+  "id": "client:TH205",
+  "ok": null,
+  "detail": {
+   "why": "OSError(9, 'Bad file descriptor')",
+   "unread": [],
+   "deaths": 0
+  },
+  "t": 1608.1
+ },
+ {
+  "id": "client:TH206",
+  "ok": null,
+  "detail": {
+   "why": "OSError(9, 'Bad file descriptor')",
+   "unread": [],
+   "deaths": 1
+  },
+  "t": 1608.1
+ },
+ {
+  "id": "client:TH207",
+  "ok": null,
+  "detail": {
+   "why": "OSError(9, 'Bad file descriptor')",
+   "unread": [],
+   "deaths": 1
+  },
+  "t": 1608.1
+ },
+ {
+  "id": "client:TH208",
+  "ok": null,
+  "detail": {
+   "why": "OSError(9, 'Bad file descriptor')",
+   "unread": [],
+   "deaths": 1
+  },
+  "t": 1608.1
+ },
+ {
+  "id": "client:TH209",
+  "ok": null,
+  "detail": {
+   "why": "OSError(9, 'Bad file descriptor')",
+   "unread": [],
+   "deaths": 1
+  },
+  "t": 1608.1
+ },
+ {
+  "id": "client:TH210",
+  "ok": null,
+  "detail": {
+   "why": "OSError(9, 'Bad file descriptor')",
+   "unread": [],
+   "deaths": 1
+  },
+  "t": 1608.1
+ },
+ {
+  "id": "client:TH211",
+  "ok": null,
+  "detail": {
+   "why": "OSError(9, 'Bad file descriptor')",
+   "unread": [],
+   "deaths": 1
+  },
+  "t": 1608.1
+ },
+ {
+  "id": "client:TH212",
+  "ok": null,
+  "detail": {
+   "why": "OSError(9, 'Bad file descriptor')",
+   "unread": [],
+   "deaths": 1
+  },
+  "t": 1608.1
+ },
+ {
+  "id": "client:TH213",
+  "ok": null,
+  "detail": {
+   "why": "OSError(9, 'Bad file descriptor')",
+   "unread": [],
+   "deaths": 1
+  },
+  "t": 1608.1
+ },
+ {
+  "id": "client:TH214",
+  "ok": null,
+  "detail": {
+   "why": "OSError(9, 'Bad file descriptor')",
+   "unread": [],
+   "deaths": 1
+  },
+  "t": 1608.1
+ },
+ {
+  "id": "client:TH215",
+  "ok": null,
+  "detail": {
+   "why": "OSError(9, 'Bad file descriptor')",
+   "unread": [],
+   "deaths": 1
+  },
+  "t": 1608.1
+ },
+ {
+  "id": "client:TH216",
+  "ok": null,
+  "detail": {
+   "why": "OSError(9, 'Bad file descriptor')",
+   "unread": [],
+   "deaths": 1
+  },
+  "t": 1608.1
+ }
+]

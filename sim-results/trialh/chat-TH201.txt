@@ -1,0 +1,54 @@
+     5.3 chat.type.advancement.task(TH201, chat.square_brackets(advancements.story.shiny_gear.title()))
+     6.0 ✦ Welcome to Valoria, TH201.
+     6.0 Call @god anywhere for blessings, dawn, clear skies, or guidance.
+     6.0 Look at any NPC or tag @name to speak, trade, or take errands.
+     6.0 Hang a Bell at home to ward off outlaw spawns, or type !afk when away.
+     6.0 Unsure where to begin? Type !next. For all words of power, type !guide.
+     6.6 [Valoria] Trial II: Vanguard, joined by Duskshot at half health.
+Prize: Tide Armor Trim, Shulker Shell, 8x Emerald.
+     6.9 multiplayer.player.joined(Vanguard)
+     9.0 [bar] ✦ Vanguard lowers their Spear to charge!
+    10.7 [🛡 Valoria Vanguard → @TH201] Shields up! Hold the line and test this challenger's steel!
+    13.8 [✦ Vanguard → @TH201] Cavalry, forward!
+    13.8 [bar] ✦ Vanguard whistles for a horse. Shield up!
+    17.0 multiplayer.player.joined(Duskshot)
+    17.3 [🛡 Valoria Vanguard → @TH201] My plate bends, my oath stands!
+    18.2 [bar] ✦ Vanguard lowers their Spear to charge!
+    18.3 [Valoria] Duskshot joins the fight!
+    21.3 [🏹 Duskshot Marksman → @TH201] Quiver full, wind steady — challenger spotted!
+    22.2 [✦ Vanguard → @TH201] Look up! It rains iron!
+    22.2 [bar] ✦ Vanguard hurls a spear up high. Leave the ring!
+    24.3 [✦ Duskshot → @TH201] Left, right, everywhere!
+    24.3 [bar] ✦ Duskshot loads a wide volley. Between the bolts!
+    28.2 [bar] ✦ Duskshot kneels to reload!
+    28.5 death.attack.player(🛡 [Raider] Vanguard, TH201)
+    28.6 multiplayer.player.left(🛡 [Raider] Vanguard)
+    28.6 [bar] Valoria Vanguard will remember how you fight.
+    28.6 [🛡 Valoria Vanguard → @TH201] My shield breaks... press on, squadmates!
+    28.6 [bar] ⚔ Wave 1 of 1: 1 of 2 down, 20 minutes left.
+    28.6 [Valoria] Valoria Vanguard falls. Orin Ironforge will pay for this deed.
+    28.6 [Valoria] Spoils from Valoria Vanguard: 2x emerald.
+    31.9 [🏹 Duskshot Marksman → @TH201] Sharp swing! You got close.
+    39.5 [✦ Duskshot → @TH201] Every arrow I have!
+    39.5 [bar] ✦ Duskshot darkens the sky. Get out or shield!
+    47.0 [bar] ✦ Duskshot kneels to reload!
+    55.1 [🏹 Duskshot Marksman → @TH201] Every draw finds its home!
+    57.4 [✦ Duskshot → @TH201] We fight in the shade!
+    57.4 [bar] ✦ Duskshot darkens the sky. Get out or shield!
+    63.7 [bar] ✦ Duskshot kneels to reload!
+    70.3 [✦ Duskshot → @TH201] Shield, or grave. Choose.
+    70.3 [bar] ✦ Duskshot never misses this shot. Shield up!
+    71.5 [bar] ✦ Duskshot lets go. SHIELD UP!
+    75.2 [✦ Duskshot → @TH201] Every arrow I have!
+    75.2 [bar] ✦ Duskshot darkens the sky. Get out or shield!
+    78.6 [bar] ✦ Duskshot kneels to reload!
+    87.7 [✦ Duskshot → @TH201] Left, right, everywhere!
+    87.7 [bar] ✦ Duskshot loads a wide volley. Between the bolts!
+    87.8 death.attack.arrow(TH201, 🏹 [Raider] Duskshot)
+    88.1 text.graves.created_at(-761, 63, 1, Overworld, ∞)
+    88.1 [🏹 Duskshot Marksman, Bane of TH201 → @TH201] Fall before me, TH201! I claim 'Bane of TH201' — return when thy blade is sharper!
+    88.5 [Valoria] Duskshot Marksman grows stronger from your fall, yet still dreads arrows.
+    88.5 [Valoria] TH201 fell.
+Trial II waits at wave 1 of 1 (Vanguard, joined by Duskshot at half health) for 10 minutes.
+Say 'start trial' to go on.
+    88.5 multiplayer.player.left(🏹 [Raider] Duskshot)

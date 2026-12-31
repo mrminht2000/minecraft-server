@@ -1,0 +1,32 @@
+   237.6 chat.type.advancement.challenge(Db028, chat.square_brackets(advancements.nether.netherite_armor.title()))
+   237.9 multiplayer.player.joined(🏹 [Raider] Duskshot)
+   238.4 chat.type.advancement.challenge(Db029, chat.square_brackets(advancements.nether.netherite_armor.title()))
+   238.6 multiplayer.player.joined(🏜 [Outlaw] Zahir)
+   238.7 ✦ Welcome to Valoria, Db029.
+   238.7 Call @god anywhere for blessings, dawn, clear skies, or guidance.
+   238.7 Look at any NPC or tag @name to speak, trade, or take errands.
+   238.7 Hang a Bell at home to ward off outlaw spawns, or type !afk when away.
+   238.7 Unsure where to begin? Type !next. For all words of power, type !guide.
+   242.2 [🏜 Zahir the Mirage Blade → @Db029] Golden dust heralds my stride! Step aside, or meet Sirocco's charge! My waterskin ran dry two dunes ago...
+   245.9 [bar] ✦ Zahir lowers their Spear to charge!
+   246.3 multiplayer.player.left(👁 [Boss] Malrec)
+   250.0 multiplayer.player.left(Db020)
+   251.9 [✦ Zahir → @Db029] The desert walks with me!
+   251.9 [bar] ✦ Zahir raises a sandstorm. Out of its way!
+   255.8 [bar] ✦ Zahir lowers their Spear to charge!
+   260.3 [Valoria] ⚔ Zahir the Mirage Blade drew steel against Db029.
+   262.7 multiplayer.player.left(🕸 [Witch] Morrigan)
+   264.5 [✦ Zahir → @Db029] One goes up. Many come down.
+   264.5 [bar] ✦ Zahir hurls a spear up high. Leave the ring!
+   266.6 multiplayer.player.joined(Db030)
+   266.6 multiplayer.player.left(Db025)
+   268.1 chat.type.advancement.challenge(Db030, chat.square_brackets(advancements.nether.netherite_armor.title()))
+   268.3 multiplayer.player.joined(🛡 [Raider] Vanguard)
+   276.8 [✦ Zahir → @Db029] The dunes ride with me!
+   276.8 [bar] ✦ Zahir whistles for a horse. Shield up!
+   278.6 [bar] ✦ Zahir charges! SHIELD UP!
+   281.1 multiplayer.player.left(🌿 [Outlaw] Kiana)
+   283.0 multiplayer.player.left(🏜 [Outlaw] Zahir)
+   285.0 multiplayer.player.joined(Db031)
+   285.1 multiplayer.player.left(Db027)
+   286.3 multiplayer.player.left(🏹 [Raider] Duskshot)

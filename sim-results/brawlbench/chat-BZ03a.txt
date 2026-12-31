@@ -1,0 +1,80 @@
+   229.7 multiplayer.player.joined(BZ03b)
+   229.9 ✦ Welcome to Valoria, BZ03a.
+   229.9 Call @god anywhere for blessings, dawn, clear skies, or guidance.
+   229.9 Look at any NPC or tag @name to speak, trade, or take errands.
+   229.9 Hang a Bell at home to ward off outlaw spawns, or type !afk when away.
+   229.9 Unsure where to begin? Type !next. For all words of power, type !guide.
+   231.2 chat.type.advancement.challenge(BZ03a, chat.square_brackets(advancements.nether.netherite_armor.title()))
+   231.2 chat.type.advancement.challenge(BZ03b, chat.square_brackets(advancements.nether.netherite_armor.title()))
+   232.8 [Valoria] BZ03a calls a brawl! Say 'join' within 45 seconds.
+As many foes come as you are. The caller says 'go' to begin early, or 'cancel'.
+   234.8 [Valoria] BZ03b joins the brawl. 2 signed up so far.
+   237.1 multiplayer.player.joined(Corvus)
+   238.2 multiplayer.player.joined(🏹 [Raider] Duskshot)
+   238.3 death.attack.player(❄ [Outlaw] Bjorn, BY03a)
+   238.3 multiplayer.player.left(❄ [Outlaw] Bjorn)
+   239.1 [Valoria] The brawl begins: 2 of you against 2!
+Against you: Corvus and Duskshot.
+Each of you wins 8x Emerald, 1x Golden Apple.
+   241.9 [🔱 Corvus the Stormreaver → @BZ03a] Hear thunder on the wind? Corvus strikes before the squall hits!
+   241.9 [🔱 Corvus the Stormreaver → @BZ03b] The tide claims this road, landlubber — turn back or taste my storm-forged Trident!
+   241.9 [🏹 Duskshot Marksman → @BZ03a] High ground secured — dance if you can dodge Duskshot!
+   241.9 [🏹 Duskshot Marksman → @BZ03b] Eyes on the target! Keep moving or catch my arrows!
+   243.4 [bar] ✦ Corvus kindles a Fire Charge!
+   245.5 [✦ Duskshot → @BZ03a] Left, right, everywhere!
+   245.5 [bar] ✦ Duskshot loads a wide volley. Between the bolts!
+   248.2 [🔱 Corvus the Stormreaver → @BZ03a] A worthy strike, BZ03a!
+   251.0 [✦ Corvus → @BZ03b] Hear that? The storm is on my side!
+   251.2 death.attack.player(🏹 [Outlaw] Vexia, BX03a)
+   251.2 multiplayer.player.left(🏹 [Outlaw] Vexia)
+   251.5 multiplayer.player.left(BX03a)
+   251.5 multiplayer.player.left(BX03b)
+   252.6 [bar] ✦ Duskshot kneels to reload!
+   256.2 death.attack.player(🧪 [Outlaw] Sylas, BY03b)
+   256.2 multiplayer.player.left(🧪 [Outlaw] Sylas)
+   256.5 multiplayer.player.left(BY03b)
+   256.6 multiplayer.player.left(BY03a)
+   258.4 [✦ Corvus → @BZ03b] Hear that? The storm is on my side!
+   261.2 [✦ Duskshot → @BZ03a] Chase me, then!
+   261.2 [bar] ✦ Duskshot shoots on the run. Cut the way off!
+   265.6 multiplayer.player.joined(BX04a)
+   267.3 [✦ Corvus → @BZ03b] Hear that? The storm is on my side!
+   267.4 multiplayer.player.joined(BX04b)
+   268.2 [🔱 Corvus the Stormreaver → @BZ03b] I yield no ground while I breathe!
+   268.9 chat.type.advancement.task(BX04a, chat.square_brackets(advancements.story.shiny_gear.title()))
+   268.9 chat.type.advancement.task(BX04b, chat.square_brackets(advancements.story.shiny_gear.title()))
+   270.7 multiplayer.player.joined(BY04a)
+   270.7 death.attack.player(🔱 [Outlaw] Corvus, BZ03a)
+   270.7 multiplayer.player.left(🔱 [Outlaw] Corvus)
+   270.8 [bar] ✦ Duskshot kneels to reload!
+   270.8 [bar] Corvus the Stormreaver will remember how you fight.
+   270.8 [🔱 Corvus the Stormreaver → @BZ03a] My trident sinks... fair fight, landlubber...
+   270.8 [bar] ⚔ Brawl: 1 of 2 foes down, 15 minutes left.
+   270.8 [Valoria] Corvus the Stormreaver falls. Orin Ironforge will pay for this deed.
+   270.8 [Valoria] Spoils from Corvus the Stormreaver: shield (17% dur), 5x prismarine crystals, 2x emerald.
+   270.8 [🏹 Duskshot Marksman → @BZ03a] You just made every arrow personal!
+   272.4 multiplayer.player.joined(BY04b)
+   273.9 chat.type.advancement.task(BY04a, chat.square_brackets(advancements.story.shiny_gear.title()))
+   273.9 chat.type.advancement.task(BY04b, chat.square_brackets(advancements.story.shiny_gear.title()))
+   274.6 multiplayer.player.joined(🌊 [Outlaw] Thalassa)
+   275.7 multiplayer.player.joined(🏹 [Outlaw] Vexia)
+   276.5 [✦ Duskshot → @BZ03a] We fight in the shade!
+   276.5 [bar] ✦ Duskshot darkens the sky. Get out or shield!
+   279.6 multiplayer.player.joined(❄ [Outlaw] Bjorn)
+   280.7 multiplayer.player.joined(Kiana)
+   284.3 [✦ Duskshot → @BZ03a] We fight in the shade!
+   284.3 [bar] ✦ Duskshot darkens the sky. Get out or shield!
+   291.3 [🏹 Duskshot Marksman → @BZ03b] Catching breath mid-hunt, BZ03b?
+   293.8 [✦ Duskshot → @BZ03b] Chase me, then!
+   299.6 death.attack.player(🌊 [Outlaw] Thalassa, BX04b)
+   299.6 multiplayer.player.left(🌊 [Outlaw] Thalassa)
+   300.3 chat.type.advancement.task(BY04b, chat.square_brackets(advancements.story.deflect_arrow.title()))
+   300.8 [bar] ✦ Duskshot kneels to reload!
+   304.6 [✦ Duskshot → @BZ03b] We fight in the shade!
+   306.3 death.attack.player(🏹 [Raider] Duskshot, BZ03a)
+   306.3 multiplayer.player.left(🏹 [Raider] Duskshot)
+   306.4 [bar] Duskshot Marksman will remember how you fight.
+   306.4 [🏹 Duskshot Marksman → @BZ03a] Bowstring snapped... well shot...
+   306.4 [Valoria] Your share of the brawl: 8x Emerald, 1x Golden Apple.
+   306.4 [Valoria] ✦ BZ03a and 1 more won a brawl against 2 foes!
+   306.4 [Valoria] Spoils from Duskshot Marksman: only battered scraps.

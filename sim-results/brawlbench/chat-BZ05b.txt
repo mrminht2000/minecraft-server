@@ -1,0 +1,96 @@
+   388.7 chat.type.advancement.challenge(BZ05a, chat.square_brackets(advancements.nether.netherite_armor.title()))
+   388.7 chat.type.advancement.challenge(BZ05b, chat.square_brackets(advancements.nether.netherite_armor.title()))
+   389.1 ✦ Welcome to Valoria, BZ05b.
+   389.1 Call @god anywhere for blessings, dawn, clear skies, or guidance.
+   389.1 Look at any NPC or tag @name to speak, trade, or take errands.
+   389.1 Hang a Bell at home to ward off outlaw spawns, or type !afk when away.
+   389.1 Unsure where to begin? Type !next. For all words of power, type !guide.
+   390.3 [Valoria] BZ05a calls a brawl! Say 'join' within 45 seconds.
+As many foes come as you are. The caller says 'go' to begin early, or 'cancel'.
+   392.2 [Valoria] BZ05b joins the brawl. 2 signed up so far.
+   394.4 multiplayer.player.joined(⚔ [Outlaw] Riven)
+   395.4 multiplayer.player.joined(🏹 [Outlaw] Vexia)
+   396.3 [Valoria] The brawl begins: 2 of you against 2!
+Against you: Riven and Vexia.
+Each of you wins 8x Emerald, 1x Golden Apple.
+   398.3 [⚔ Riven Nightstalker → @BZ05a] Riven claims this ridge. Turn back alive, or settle it in steel.
+   398.3 [🏹 Vexia Duskbow → @BZ05a] Well, well — a fresh target wandered into range. Let us see if you can outrun Vexia Duskbow's arrows.
+   398.3 [🏹 Vexia Duskbow → @BZ05b] Keep walking, darling — my string's already drawn and the wind favors my aim!
+   401.1 chat.type.advancement.task(BZ05b, chat.square_brackets(advancements.adventure.shoot_arrow.title()))
+   401.3 [⚔ Riven Nightstalker → @BZ05b] Who dares trespass on Riven Nightstalker's hunting ground? Draw your steel — I have no mercy for strays.
+   402.3 [✦ Vexia → @BZ05b] Count them, if you can!
+   402.3 [bar] ✦ Vexia loads every bolt. Take cover!
+   405.8 [⚔ Riven Nightstalker → @BZ05a] Feel the weight of true steel!
+   406.8 [bar] ✦ Vexia kneels to reload!
+   410.3 [🏹 Vexia Duskbow → @BZ05b] Keep weaving, BZ05b — my quiver waits.
+   412.4 death.attack.player(🔱 [Outlaw] Corvus, BX05a)
+   412.4 multiplayer.player.left(🔱 [Outlaw] Corvus)
+   420.1 [bar] ✦ Vexia kneels to reload!
+   423.1 [✦ Vexia → @BZ05b] Dance for me, darling!
+   423.1 [bar] ✦ Vexia shoots at the sky. Leave the ring!
+   425.7 death.attack.player(🌊 [Outlaw] Thalassa, BX05b)
+   425.7 multiplayer.player.left(🌊 [Outlaw] Thalassa)
+   425.9 multiplayer.player.left(BX05b)
+   426.0 multiplayer.player.left(BX05a)
+   431.2 [🏹 Vexia Duskbow → @BZ05b] Flee far — the trail still carries your mark.
+   434.3 [bar] ✦ Vexia kneels to reload!
+   435.2 death.attack.player(🏜 [Outlaw] Zahir, BY05b)
+   435.2 multiplayer.player.left(🏜 [Outlaw] Zahir)
+   440.1 multiplayer.player.joined(BX06a)
+   441.8 multiplayer.player.joined(BX06b)
+   442.7 [✦ Vexia → @BZ05b] Too slow! Over here!
+   442.7 [bar] ✦ Vexia shoots on the run. Cut the way off!
+   443.3 chat.type.advancement.task(BX06a, chat.square_brackets(advancements.story.shiny_gear.title()))
+   443.4 chat.type.advancement.task(BX06b, chat.square_brackets(advancements.story.shiny_gear.title()))
+   449.1 multiplayer.player.joined(🔥 [Outlaw] Malakor)
+   450.2 multiplayer.player.joined(🌿 [Outlaw] Kiana)
+   453.7 [bar] ✦ Vexia kneels to reload!
+   455.4 [bar] ✦ Vexia weaves a shadow snare: step away!
+   456.8 death.attack.player(⚔ [Outlaw] Riven, BZ05a)
+   456.8 multiplayer.player.left(⚔ [Outlaw] Riven)
+   456.9 [bar] ⚔ Brawl: 1 of 2 foes down, 14 minutes left.
+   456.9 [🏹 Vexia Duskbow → @BZ05b] They won't fall unavenged, BZ05b!
+   457.4 chat.type.advancement.task(BX06a, chat.square_brackets(advancements.adventure.shoot_arrow.title()))
+   459.8 death.attack.player(🧪 [Outlaw] Sylas, BY05a)
+   459.8 multiplayer.player.left(🧪 [Outlaw] Sylas)
+   460.0 multiplayer.player.left(BY05a)
+   460.0 multiplayer.player.left(BY05b)
+   460.2 [✦ Vexia → @BZ05b] Hold still. Or don't. No matter.
+   460.2 [bar] ✦ Vexia never misses this shot. Shield up!
+   461.4 [bar] ✦ Vexia lets go. SHIELD UP!
+   464.3 [bar] ✦ Vexia kneels to reload!
+   468.3 [✦ Vexia → @BZ05b] Hold still. Or don't. No matter.
+   468.3 [bar] ✦ Vexia never misses this shot. Shield up!
+   469.5 [bar] ✦ Vexia lets go. SHIELD UP!
+   472.4 [bar] ✦ Vexia kneels to reload!
+   474.2 multiplayer.player.joined(BY06a)
+   475.9 multiplayer.player.joined(BY06b)
+   477.5 chat.type.advancement.task(BY06a, chat.square_brackets(advancements.story.shiny_gear.title()))
+   477.5 chat.type.advancement.task(BY06b, chat.square_brackets(advancements.story.shiny_gear.title()))
+   477.8 [🏹 Vexia Duskbow → @BZ05b] Right on the mark, BZ05b!
+   477.9 [bar] ✦ Vexia kneels to reload!
+   479.5 [bar] ✦ Vexia weaves a shadow snare: step away!
+   481.4 death.attack.player(🔥 [Outlaw] Malakor, BX06b)
+   481.4 multiplayer.player.left(🔥 [Outlaw] Malakor)
+   483.3 multiplayer.player.joined(🌊 [Outlaw] Thalassa)
+   484.2 [bar] ✦ Vexia kneels to reload!
+   484.4 multiplayer.player.joined(🏹 [Raider] Duskshot)
+   485.3 [✦ Vexia → @BZ05b] Pretty stars, aren't they? They fall.
+   485.3 [bar] ✦ Vexia shoots at the sky. Leave the ring!
+   491.1 chat.type.advancement.task(BY06a, chat.square_brackets(advancements.adventure.shoot_arrow.title()))
+   492.1 [bar] ✦ Vexia kneels to reload!
+   492.1 [✦ Vexia → @BZ05b] Pretty stars, aren't they? They fall.
+   492.1 [bar] ✦ Vexia shoots at the sky. Leave the ring!
+   494.4 chat.type.advancement.task(BZ05a, chat.square_brackets(advancements.story.deflect_arrow.title()))
+   498.2 [🏹 Vexia Duskbow → @BZ05a] One eye open... one last steady draw!
+   499.8 death.attack.player(🌿 [Outlaw] Kiana, BX06b)
+   499.8 multiplayer.player.left(🌿 [Outlaw] Kiana)
+   500.1 multiplayer.player.left(BX06a)
+   500.1 multiplayer.player.left(BX06b)
+   500.3 death.attack.player(🏹 [Outlaw] Vexia, BZ05b)
+   500.3 multiplayer.player.left(🏹 [Outlaw] Vexia)
+   500.4 [bar] Vexia Duskbow will remember how you fight.
+   500.5 [🏹 Vexia Duskbow → @BZ05b] Impossible... how did you close the distance so fast...?
+   500.5 [Valoria] Your share of the brawl: 8x Emerald, 1x Golden Apple.
+   500.5 [Valoria] ✦ BZ05a and 1 more won a brawl against 2 foes!
+   500.5 [Valoria] Spoils from Vexia Duskbow: iron boots (48% dur; protection 2), 16x arrow, 4x emerald.

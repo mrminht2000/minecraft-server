@@ -1,0 +1,61 @@
+   651.2 chat.type.advancement.task(BZ08a, chat.square_brackets(advancements.story.shiny_gear.title()))
+   651.2 chat.type.advancement.task(BZ08b, chat.square_brackets(advancements.story.shiny_gear.title()))
+   651.5 ✦ Welcome to Valoria, BZ08b.
+   651.5 Call @god anywhere for blessings, dawn, clear skies, or guidance.
+   651.5 Look at any NPC or tag @name to speak, trade, or take errands.
+   651.5 Hang a Bell at home to ward off outlaw spawns, or type !afk when away.
+   651.5 Unsure where to begin? Type !next. For all words of power, type !guide.
+   652.7 [Valoria] BZ08a calls a brawl! Say 'join' within 45 seconds.
+As many foes come as you are. The caller says 'go' to begin early, or 'cancel'.
+   654.8 [Valoria] BZ08b joins the brawl. 2 signed up so far.
+   656.2 death.attack.player(🕸 [Witch] Morrigan, BY07b)
+   656.2 multiplayer.player.left(🕸 [Witch] Morrigan)
+   656.5 multiplayer.player.left(BY07a)
+   656.5 multiplayer.player.left(BY07b)
+   656.8 death.attack.player(🏹 [Outlaw] Vexia, BX08a)
+   656.8 multiplayer.player.left(🏹 [Outlaw] Vexia)
+   656.9 multiplayer.player.left(BX08b)
+   657.0 multiplayer.player.left(BX08a)
+   657.0 multiplayer.player.joined(❄ [Outlaw] Bjorn)
+   658.1 multiplayer.player.joined(🧪 [Outlaw] Sylas)
+   659.0 [Valoria] The brawl begins: 2 of you against 2!
+Against you: Bjorn and Sylas.
+Each of you wins 8x Emerald, 1x Golden Apple.
+   660.1 [❄ Bjorn the Frostborn → @BZ08a] Only the bold cross these peaks — clash axes with Bjorn or turn back to the hearth!
+   660.1 [❄ Bjorn the Frostborn → @BZ08b] Snow crunches under Rimehoof! Raise your steel and show a northern Jarl your worth!
+   660.1 [🧪 Sylas the Bog Alchemist → @BZ08a] Oh, marvelous! A lively specimen for tonight's green brew — care to stay?
+   660.1 [🧪 Sylas the Bog Alchemist → @BZ08b] Hehehe... fresh test subject wading into my mire! Wade back out or sample my finest venom!
+   661.8 chat.type.advancement.task(BZ08b, chat.square_brackets(advancements.story.deflect_arrow.title()))
+   663.9 [✦ Bjorn → @BZ08b] The mountain buries its guests!
+   663.9 [bar] ✦ Bjorn calls an avalanche. Run from the ring!
+   665.0 [❄ Bjorn the Frostborn → @BZ08b] A worthy strike, BZ08b!
+   667.4 [🧪 Sylas the Bog Alchemist → @BZ08a] Whoa — a heavy hand on you, BZ08a!
+   670.6 multiplayer.player.joined(BY08a)
+   671.1 multiplayer.player.joined(BX09a)
+   672.3 multiplayer.player.joined(BY08b)
+   672.8 multiplayer.player.joined(BX09b)
+   673.1 [✦ Sylas → @BZ08a] Meet my little helpers!
+   673.8 chat.type.advancement.task(BY08a, chat.square_brackets(advancements.story.shiny_gear.title()))
+   673.8 chat.type.advancement.task(BY08b, chat.square_brackets(advancements.story.shiny_gear.title()))
+   674.4 chat.type.advancement.challenge(BX09a, chat.square_brackets(advancements.nether.netherite_armor.title()))
+   674.4 chat.type.advancement.challenge(BX09b, chat.square_brackets(advancements.nether.netherite_armor.title()))
+   679.5 multiplayer.player.joined(🔱 [Outlaw] Corvus)
+   680.6 multiplayer.player.joined(🌿 [Outlaw] Kiana)
+   680.7 [✦ Bjorn → @BZ08b] Ha! Dance under the thunder!
+   680.7 [bar] ✦ Bjorn calls lightning on you. Keep moving!
+   681.7 multiplayer.player.joined(⚔ [Outlaw] Riven)
+   682.7 multiplayer.player.joined(🕸 [Witch] Morrigan)
+   685.2 [❄ Bjorn the Frostborn → @BZ08b] Swallow gold while you still have time.
+   689.3 death.attack.player(🧪 [Outlaw] Sylas, BZ08a)
+   689.3 multiplayer.player.left(🧪 [Outlaw] Sylas)
+   689.3 chat.type.advancement.task(BX09b, chat.square_brackets(advancements.adventure.shoot_arrow.title()))
+   689.4 [bar] ⚔ Brawl: 1 of 2 foes down, 15 minutes left.
+   689.7 [✦ Bjorn → @BZ08b] Catch!
+   689.7 [bar] ✦ Bjorn will throw the axe. Dodge, don't block!
+   697.4 death.attack.player(❄ [Outlaw] Bjorn, BZ08b)
+   697.4 multiplayer.player.left(❄ [Outlaw] Bjorn)
+   697.4 [bar] Bjorn the Frostborn will remember how you fight.
+   697.4 [❄ Bjorn the Frostborn → @BZ08b] Hah... strong arm, traveler! Save a mug for Bjorn by the fire!
+   697.4 [Valoria] Your share of the brawl: 8x Emerald, 1x Golden Apple.
+   697.5 [Valoria] ✦ BZ08a and 1 more won a brawl against 2 foes!
+   697.5 [Valoria] Spoils from Bjorn the Frostborn: diamond chestplate (45% dur), 8x packed ice, 2x emerald.

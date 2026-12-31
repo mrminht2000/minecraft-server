@@ -1,0 +1,35 @@
+   100.4 chat.type.advancement.task(Db015, chat.square_brackets(advancements.story.enter_the_nether.title()))
+   102.0 chat.type.advancement.challenge(Db015, chat.square_brackets(advancements.nether.netherite_armor.title()))
+   102.3 ✦ Welcome to Valoria, Db015.
+   102.4 Call @god anywhere for blessings, dawn, clear skies, or guidance.
+   102.4 Look at any NPC or tag @name to speak, trade, or take errands.
+   102.5 Hang a Bell at home to ward off outlaw spawns, or type !afk when away.
+   102.5 Unsure where to begin? Type !next. For all words of power, type !guide.
+   102.8 multiplayer.player.joined(🔥 [Outlaw] Malakor)
+   106.1 [🔥 Malakor the Ashblade → @Db015] Flesh of the Overworld! You walk upon Malakor's scorched wastes — offer 4 gold ingots in tribute, or burn upon my axe! Fresh from the forge! The ash sings in me!
+   114.8 multiplayer.player.left(🕸 [Witch] Morrigan)
+   116.1 [✦ Malakor → @Db015] I bring the Nether to your doorstep!
+   116.1 [bar] ✦ Malakor pulls lava from above. Leave the flames!
+   117.0 [Valoria] ⚔ Malakor the Ashblade drew steel against Db015.
+   117.7 multiplayer.player.left(🏹 [Outlaw] Vexia)
+   118.9 multiplayer.player.joined(Db016)
+   120.5 chat.type.advancement.challenge(Db016, chat.square_brackets(advancements.nether.netherite_armor.title()))
+   120.7 multiplayer.player.left(Db003)
+   121.7 multiplayer.player.joined(Db017)
+   123.4 chat.type.advancement.challenge(Db017, chat.square_brackets(advancements.nether.netherite_armor.title()))
+   123.5 [🔥 Malakor the Ashblade → @Db015] Blood and brimstone! Malakor's ashblade thirsts!
+   124.1 multiplayer.player.joined(Acolyte)
+   124.2 multiplayer.player.joined(Rowan)
+   124.3 multiplayer.player.left(Db004)
+   125.9 [✦ Malakor → @Db015] Hide behind that shield. Go on!
+   125.9 [bar] ✦ Malakor will throw the axe. Dodge, don't block!
+   130.1 multiplayer.player.left(🌿 [Outlaw] Kiana)
+   134.0 multiplayer.player.left(Db005)
+   134.2 multiplayer.player.joined(Db018)
+   135.8 chat.type.advancement.challenge(Db018, chat.square_brackets(advancements.nether.netherite_armor.title()))
+   136.0 [✦ Malakor → @Db015] Eat brimstone!
+   136.0 [bar] ✦ Malakor pulls a star down. Leave the ring!
+   136.3 multiplayer.player.joined(Corvus)
+   137.5 multiplayer.player.joined(Zahir)
+   142.6 multiplayer.player.left(🔥 [Outlaw] Malakor)
+   144.9 multiplayer.player.left(♛ [Boss] Kaelen)

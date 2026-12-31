@@ -1,0 +1,64 @@
+  1503.4 chat.type.advancement.task(TI313, chat.square_brackets(advancements.story.shiny_gear.title()))
+  1503.8 ✦ Welcome to Valoria, TI313.
+  1503.8 Call @god anywhere for blessings, dawn, clear skies, or guidance.
+  1503.8 Look at any NPC or tag @name to speak, trade, or take errands.
+  1503.8 Hang a Bell at home to ward off outlaw spawns, or type !afk when away.
+  1503.8 Unsure where to begin? Type !next. For all words of power, type !guide.
+  1504.6 [Valoria] Trial III: Vanguard, then Duskshot and Acolyte.
+Prize: Ward Armor Trim, Ominous Trial Key, 2x Diamond.
+  1504.7 multiplayer.player.joined(🛡 [Raider] Vanguard)
+  1509.1 [🛡 Valoria Vanguard → @TI313] Close ranks, squad! Let this warrior earn every inch!
+  1511.6 [✦ Vanguard → @TI313] Cavalry, forward!
+  1511.6 [bar] ✦ Vanguard whistles for a horse. Shield up!
+  1514.9 [bar] ✦ Vanguard charges! SHIELD UP!
+  1516.9 [🛡 Valoria Vanguard → @TI313] A worthy strike, TI313!
+  1527.0 death.attack.player(🛡 [Raider] Vanguard, TI313)
+  1527.0 multiplayer.player.left(🛡 [Raider] Vanguard)
+  1527.1 [bar] Valoria Vanguard will remember how you fight.
+  1527.1 [🛡 Valoria Vanguard → @TI313] Hold the formation without me... fight true!
+  1527.1 [Valoria] Wave 1 of 2 is down. Next: Duskshot and Acolyte.
+  1527.1 [Valoria] Valoria Vanguard falls. Orin Ironforge will pay for this deed.
+  1527.1 [Valoria] Spoils from Valoria Vanguard: iron sword (19% dur), 2x emerald.
+  1530.3 multiplayer.player.joined(🏹 [Raider] Duskshot)
+  1531.3 multiplayer.player.joined(✚ [Raider] Acolyte)
+  1534.0 [bar] ✦ Acolyte uncorks a bubbling vial!
+  1535.2 [🏹 Duskshot Marksman → @TI313] High ground secured — dance if you can dodge Duskshot!
+  1535.3 [✚ Acolyte of Dawn → @TI313] By dawn's grace, my brethren shall not fall today!
+  1536.8 [✚ Acolyte of Dawn → @TI313] Fleeing the craft, TI313? How quaint.
+  1537.9 [✦ Duskshot → @TI313] My blade reaches further than you think!
+  1537.9 [bar] ✦ Duskshot charges the blade. Dodge the arc!
+  1539.7 [✦ Acolyte → @TI313] Catch!
+  1539.7 [bar] ✦ Acolyte will throw the axe. Dodge, don't block!
+  1541.3 [bar] ✦ Duskshot kneels to reload!
+  1543.6 [bar] ✦ Acolyte uncorks a bubbling vial!
+  1549.5 [🏹 Duskshot Marksman → @TI313] Right on the mark, TI313!
+  1550.5 [bar] ✦ Duskshot kneels to reload!
+  1553.8 [✦ Acolyte → @TI313] Drink up!
+  1553.8 [bar] ✦ Acolyte juggles foul flasks. Get out of there!
+  1554.5 chat.type.advancement.task(TI313, chat.square_brackets(advancements.story.deflect_arrow.title()))
+  1556.8 [✦ Duskshot → @TI313] Chase me, then!
+  1556.8 [bar] ✦ Duskshot shoots on the run. Cut the way off!
+  1565.2 [bar] ✦ Duskshot kneels to reload!
+  1569.5 [🏹 Duskshot Marksman → @TI313] Stay in the open, let the wind guide my shot.
+  1569.6 [✦ Acolyte → @TI313] Catch!
+  1569.6 [bar] ✦ Acolyte will throw the axe. Dodge, don't block!
+  1571.7 [✦ Duskshot → @TI313] Left, right, everywhere!
+  1571.7 [bar] ✦ Duskshot loads a wide volley. Between the bolts!
+  1578.2 [bar] ✦ Duskshot kneels to reload!
+  1582.8 [bar] ✦ Acolyte readies a healing vial. Strike now!
+  1586.7 [bar] ✦ Acolyte readies a healing vial. Strike now!
+  1587.3 [✚ Acolyte of Dawn → @TI313] Whoa — a heavy hand on you, TI313!
+  1588.4 [bar] ✦ Duskshot kneels to reload!
+  1588.5 [✦ Duskshot → @TI313] Cut the wind, cut the foe!
+  1588.5 [bar] ✦ Duskshot charges the blade. Dodge the arc!
+  1593.6 [✦ Acolyte → @TI313] Now you will see what I can do!
+  1593.6 [bar] ✦ Acolyte pulls a star down. Leave the ring!
+  1596.5 death.attack.arrow(TI313, 🏹 [Raider] Duskshot)
+  1596.8 text.graves.created_at(-797, 62, -16, Overworld, ∞)
+  1596.8 [🏹 Duskshot Marksman, Bane of TI313 → @TI313] Fall before me, TI313! I claim 'Bane of TI313' — return when thy blade is sharper!
+  1596.8 [Valoria] Duskshot Marksman grows stronger from your fall, yet still dreads falling blows.
+  1596.8 [Valoria] TI313 fell.
+Trial III waits at wave 2 of 2 (Duskshot and Acolyte) for 10 minutes.
+Say 'start trial' to go on.
+  1596.8 multiplayer.player.left(✚ [Raider] Acolyte)
+  1596.8 multiplayer.player.left(🏹 [Raider] Duskshot)

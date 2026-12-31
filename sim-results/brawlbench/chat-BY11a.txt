@@ -1,0 +1,68 @@
+   946.4 multiplayer.player.joined(BY11b)
+   946.5 ✦ Welcome to Valoria, BY11a.
+   946.5 Call @god anywhere for blessings, dawn, clear skies, or guidance.
+   946.5 Look at any NPC or tag @name to speak, trade, or take errands.
+   946.5 Hang a Bell at home to ward off outlaw spawns, or type !afk when away.
+   946.5 Unsure where to begin? Type !next. For all words of power, type !guide.
+   948.0 chat.type.advancement.challenge(BY11a, chat.square_brackets(advancements.nether.netherite_armor.title()))
+   948.0 chat.type.advancement.challenge(BY11b, chat.square_brackets(advancements.nether.netherite_armor.title()))
+   949.5 [Valoria] BY11a calls a brawl! Say 'join' within 45 seconds.
+As many foes come as you are. The caller says 'go' to begin early, or 'cancel'.
+   951.5 [Valoria] BY11b joins the brawl. 2 signed up so far.
+   953.8 multiplayer.player.joined(🔥 [Outlaw] Malakor)
+   954.9 multiplayer.player.joined(Kaelen)
+   955.8 [Valoria] The brawl begins: 2 of you against 2!
+Against you: Malakor and Kaelen.
+Each of you wins 8x Emerald, 1x Golden Apple.
+   957.8 [🔥 Malakor the Ashblade → @BY11a] Soft skin, shiny pack! Toss Malakor 4 gold ingots or fight in the ash!
+   957.8 [🔥 Malakor the Ashblade → @BY11b] Flesh of the Overworld! You walk upon Malakor's scorched wastes — offer 4 gold ingots in tribute, or burn upon my axe!
+   957.8 [♛ Sir Kaelen the Fallen → @BY11a] Halt, mortal warrior! I am Sir Kaelen, bound to a shattered oath. Draw thy blade for an honorable duel — or yield the road!
+   957.8 [♛ Sir Kaelen the Fallen → @BY11b] Stay thy step, traveler. Sir Kaelen grants thee the honor of steel — fight well, or turn aside in peace.
+   961.0 [✦ Malakor → @BY11b] Eat brimstone!
+   962.2 [✦ Kaelen → @BY11b] The oath I broke has teeth!
+   962.3 [🔥 Malakor the Ashblade → @BY11b] Hold your ground and cross steel like a warrior!
+   965.9 [✦ Malakor → @BY11b] I bring the Nether to your doorstep!
+   973.0 death.attack.player(BZ10a, 🪓 [Outlaw] Brute)
+   973.0 multiplayer.player.left(🪓 [Outlaw] Brute)
+   973.0 multiplayer.player.left(🕸 [Witch] Morrigan)
+   973.1 multiplayer.player.left(BZ10a)
+   973.2 multiplayer.player.left(BZ10b)
+   973.8 [♛ Sir Kaelen the Fallen → @BY11b] Thou hast earned the full fury of my broken oath! Rise, Oathbound Wraith — test this warrior's mettle!
+   980.5 [✦ Kaelen → @BY11b] My lance remembers glory!
+   985.0 [♛ Sir Kaelen the Fallen → @BY11a] One final stand beneath the fallen banner!
+   985.8 [✦ Malakor → @BY11b] Now you will see what I can do!
+   987.3 multiplayer.player.joined(BZ11a)
+   987.4 [✦ Kaelen → @BY11a] Cut the wind, cut the foe!
+   987.4 [bar] ✦ Kaelen charges the blade. Dodge the arc!
+   989.0 multiplayer.player.joined(BZ11b)
+   990.6 chat.type.advancement.challenge(BZ11a, chat.square_brackets(advancements.nether.netherite_armor.title()))
+   990.6 chat.type.advancement.challenge(BZ11b, chat.square_brackets(advancements.nether.netherite_armor.title()))
+   992.8 [🔥 Malakor the Ashblade → @BY11b] Pressing forward! Guard up, BY11b!
+   996.3 multiplayer.player.joined(🌊 [Outlaw] Thalassa)
+   997.3 multiplayer.player.joined(🏹 [Raider] Duskshot)
+   998.1 death.attack.player(♛ [Boss] Kaelen, BY11a)
+   998.1 multiplayer.player.left(♛ [Boss] Kaelen)
+   998.2 [bar] Sir Kaelen the Fallen will remember how you fight.
+   998.2 [♛ Sir Kaelen the Fallen → @BY11a] At last... a worthy blade hath broken my curse... Bear this honor well...
+   998.2 [bar] ⚔ Brawl: 1 of 2 foes down, 15 minutes left.
+   998.2 [Valoria] Sir Kaelen the Fallen falls. Orin Ironforge will pay for this deed.
+   998.2 [Valoria] Spoils from Sir Kaelen the Fallen: shield (53% dur), diamond axe (22% dur), 5x emerald.
+  1001.5 [✦ Malakor → @BY11b] Eat brimstone!
+  1004.7 death.attack.player(🧪 [Outlaw] Sylas, BX12b)
+  1004.7 multiplayer.player.left(🧪 [Outlaw] Sylas)
+  1005.9 [🔥 Malakor the Ashblade → @BY11b] Blood and brimstone! Malakor's ashblade thirsts!
+  1008.0 [✦ Malakor → @BY11b] I bring the Nether to your doorstep!
+  1008.1 death.attack.player(🔱 [Outlaw] Corvus, BX12b)
+  1008.1 multiplayer.player.left(🔱 [Outlaw] Corvus)
+  1008.3 multiplayer.player.left(BX12b)
+  1008.3 multiplayer.player.left(BX12a)
+  1012.9 [🔥 Malakor the Ashblade → @BY11b] I yield no ground while I breathe!
+  1014.6 [✦ Malakor → @BY11a] Catch!
+  1014.6 [bar] ✦ Malakor will throw the axe. Dodge, don't block!
+  1015.2 death.attack.player(🔥 [Outlaw] Malakor, BY11b)
+  1015.2 multiplayer.player.left(🔥 [Outlaw] Malakor)
+  1015.3 chat.type.advancement.task(BY11a, chat.square_brackets(advancements.nether.obtain_blaze_rod.title()))
+  1015.3 [Valoria] Spoils from Malakor the Ashblade: 5x gold ingot, 2x blaze rod, 3x magma cream.
+  1015.3 [🔥 Malakor the Ashblade → @BY11b] Argh... the cinders claim me... you carry fire in your veins, mortal...
+  1015.3 [Valoria] Your share of the brawl: 8x Emerald, 1x Golden Apple.
+  1015.3 [Valoria] ✦ BY11a and 1 more won a brawl against 2 foes!

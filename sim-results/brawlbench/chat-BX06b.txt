@@ -1,0 +1,64 @@
+   443.3 chat.type.advancement.task(BX06a, chat.square_brackets(advancements.story.shiny_gear.title()))
+   443.4 chat.type.advancement.task(BX06b, chat.square_brackets(advancements.story.shiny_gear.title()))
+   443.7 ✦ Welcome to Valoria, BX06b.
+   443.7 Call @god anywhere for blessings, dawn, clear skies, or guidance.
+   443.7 Look at any NPC or tag @name to speak, trade, or take errands.
+   443.7 Hang a Bell at home to ward off outlaw spawns, or type !afk when away.
+   443.7 Unsure where to begin? Type !next. For all words of power, type !guide.
+   444.9 [Valoria] BX06a calls a brawl! Say 'join' within 45 seconds.
+As many foes come as you are. The caller says 'go' to begin early, or 'cancel'.
+   447.0 [Valoria] BX06b joins the brawl. 2 signed up so far.
+   449.1 multiplayer.player.joined(🔥 [Outlaw] Malakor)
+   450.2 multiplayer.player.joined(🌿 [Outlaw] Kiana)
+   451.1 [Valoria] The brawl begins: 2 of you against 2!
+Against you: Malakor and Kiana.
+Each of you wins 8x Emerald, 1x Golden Apple.
+   452.4 [🔥 Malakor the Ashblade → @BX06a] Flesh of the Overworld! You walk upon Malakor's scorched wastes — offer 4 gold ingots in tribute, or burn upon my axe!
+   452.4 [🔥 Malakor the Ashblade → @BX06b] Soft skin, shiny pack! Toss Malakor 4 gold ingots or fight in the ash!
+   452.4 [🌿 Kiana the Canopy Stalker → @BX06a] Too loud for the undergrowth, traveler — turn back or outrun Kiana's crossbow!
+   455.4 [🌿 Kiana the Canopy Stalker → @BX06b] Every vine hides a watchful eye... tread softly away or dance with my bolts!
+   456.0 [✦ Malakor → @BX06b] Now you will see what I can do!
+   456.0 [bar] ✦ Malakor calls lightning on you. Keep moving!
+   456.8 death.attack.player(⚔ [Outlaw] Riven, BZ05a)
+   456.8 multiplayer.player.left(⚔ [Outlaw] Riven)
+   457.4 [🔥 Malakor the Ashblade → @BX06b] A worthy strike, BX06b!
+   457.4 chat.type.advancement.task(BX06a, chat.square_brackets(advancements.adventure.shoot_arrow.title()))
+   457.9 [✦ Kiana → @BX06a] I have your heartbeat. Breathe out.
+   459.8 death.attack.player(🧪 [Outlaw] Sylas, BY05a)
+   459.8 multiplayer.player.left(🧪 [Outlaw] Sylas)
+   460.0 multiplayer.player.left(BY05a)
+   460.0 multiplayer.player.left(BY05b)
+   460.3 [🌿 Kiana the Canopy Stalker → @BX06a] Stings! I won't let you close again.
+   461.5 [🔥 Malakor the Ashblade → @BX06b] Blood and brimstone! Malakor's ashblade thirsts!
+   462.7 [✦ Malakor → @BX06b] I bring the Nether to your doorstep!
+   462.7 [bar] ✦ Malakor pulls lava from above. Leave the flames!
+   468.8 [✦ Malakor → @BX06b] Now you will see what I can do!
+   468.8 [bar] ✦ Malakor calls lightning on you. Keep moving!
+   474.2 multiplayer.player.joined(BY06a)
+   475.5 [✦ Malakor → @BX06b] Catch!
+   475.5 [bar] ✦ Malakor will throw the axe. Dodge, don't block!
+   475.9 multiplayer.player.joined(BY06b)
+   477.5 chat.type.advancement.task(BY06a, chat.square_brackets(advancements.story.shiny_gear.title()))
+   477.5 chat.type.advancement.task(BY06b, chat.square_brackets(advancements.story.shiny_gear.title()))
+   477.5 [🔥 Malakor the Ashblade → @BX06b] I yield no ground while I breathe!
+   480.4 [🌿 Kiana the Canopy Stalker → @BX06a] Stay in the open, let the wind guide my shot.
+   481.4 death.attack.player(🔥 [Outlaw] Malakor, BX06b)
+   481.4 multiplayer.player.left(🔥 [Outlaw] Malakor)
+   481.6 [bar] Malakor the Ashblade will remember how you fight.
+   481.6 [🔥 Malakor the Ashblade → @BX06b] Strong steel, soft-skin... the Nether remembers your scent...
+   481.6 [bar] ⚔ Brawl: 1 of 2 foes down, 15 minutes left.
+   481.6 [Valoria] Malakor the Ashblade falls. Orin Ironforge will pay for this deed.
+   481.6 [Valoria] Spoils from Malakor the Ashblade: 5x gold ingot.
+   481.8 [✦ Kiana → @BX06a] Run, prey. The sky is mine.
+   483.3 multiplayer.player.joined(🌊 [Outlaw] Thalassa)
+   484.4 multiplayer.player.joined(🏹 [Raider] Duskshot)
+   491.1 chat.type.advancement.task(BY06a, chat.square_brackets(advancements.adventure.shoot_arrow.title()))
+   494.4 chat.type.advancement.task(BZ05a, chat.square_brackets(advancements.story.deflect_arrow.title()))
+   498.1 [✦ Kiana → @BX06a] Too slow! Over here!
+   499.8 death.attack.player(🌿 [Outlaw] Kiana, BX06b)
+   499.8 multiplayer.player.left(🌿 [Outlaw] Kiana)
+   500.0 [bar] Kiana the Canopy Stalker will remember how you fight.
+   500.0 [🌿 Kiana the Canopy Stalker → @BX06b] Snared in my own brush... clever hunter...
+   500.0 [Valoria] Your share of the brawl: 8x Emerald, 1x Golden Apple.
+   500.0 [Valoria] ✦ BX06a and 1 more won a brawl against 2 foes!
+   500.0 [Valoria] Spoils from Kiana the Canopy Stalker: diamond leggings (52% dur), shield (51% dur), 2x emerald.

@@ -1,0 +1,74 @@
+     6.2 multiplayer.player.joined(BX01b)
+     6.6 multiplayer.player.joined(BY01b)
+     7.9 chat.type.advancement.challenge(BX01a, chat.square_brackets(advancements.nether.netherite_armor.title()))
+     7.9 chat.type.advancement.challenge(BZ01a, chat.square_brackets(advancements.nether.netherite_armor.title()))
+     8.0 chat.type.advancement.challenge(BZ01b, chat.square_brackets(advancements.nether.netherite_armor.title()))
+     8.0 chat.type.advancement.challenge(BX01b, chat.square_brackets(advancements.nether.netherite_armor.title()))
+     8.1 ✦ Welcome to Valoria, BZ01b.
+     8.1 Call @god anywhere for blessings, dawn, clear skies, or guidance.
+     8.1 Look at any NPC or tag @name to speak, trade, or take errands.
+     8.1 Hang a Bell at home to ward off outlaw spawns, or type !afk when away.
+     8.1 Unsure where to begin? Type !next. For all words of power, type !guide.
+     8.2 chat.type.advancement.challenge(BY01a, chat.square_brackets(advancements.nether.netherite_armor.title()))
+     8.2 chat.type.advancement.challenge(BY01b, chat.square_brackets(advancements.nether.netherite_armor.title()))
+     9.8 [Valoria] BZ01a calls a brawl! Say 'join' within 45 seconds.
+As many foes come as you are. The caller says 'go' to begin early, or 'cancel'.
+    11.8 [Valoria] BZ01b joins the brawl. 2 signed up so far.
+    14.3 multiplayer.player.joined(Talon)
+    15.5 multiplayer.player.joined(Sylas)
+    16.5 [Valoria] The brawl begins: 2 of you against 2!
+Against you: Talon and Sylas.
+Each of you wins 8x Emerald, 1x Golden Apple.
+    16.9 multiplayer.player.joined(Thalassa)
+    17.8 [🔨 Talon of the High Crags → @BZ01a] The crags are mine. Hear the wind hold its breath? That is me, about to jump.
+    17.8 [🔨 Talon of the High Crags → @BZ01b] Small thing, you stand where I land. Move your feet, or I shall come down on them.
+    17.9 [🧪 Sylas the Bog Alchemist → @BZ01a] Oh, marvelous! A lively specimen for tonight's green brew — care to stay?
+    17.9 [🧪 Sylas the Bog Alchemist → @BZ01b] Hehehe... fresh test subject wading into my mire! Wade back out or sample my finest venom!
+    18.2 multiplayer.player.joined(Morrigan)
+    19.6 multiplayer.player.joined(Malakor)
+    20.8 multiplayer.player.joined(Vexia)
+    21.9 [✦ Talon → @BZ01a] Now you will see what I can do!
+    22.5 chat.type.advancement.task(BX01a, chat.square_brackets(advancements.story.deflect_arrow.title()))
+    23.6 chat.type.advancement.task(BX01b, chat.square_brackets(advancements.adventure.shoot_arrow.title()))
+    26.5 chat.type.advancement.task(BZ01b, chat.square_brackets(advancements.adventure.shoot_arrow.title()))
+    29.3 [🔨 Talon of the High Crags → @BZ01b] Hm. That one had weight.
+    36.2 [bar] ✦ Talon crouches for a Mace leap. Shield up!
+    40.2 [bar] ✦ Talon crouches for a Mace leap. Shield up!
+    47.2 [✦ Talon → @BZ01b] Hide behind that shield. Go on!
+    47.2 [bar] ✦ Talon will throw the axe. Dodge, don't block!
+    51.0 [bar] ✦ Talon crouches for a Mace leap. Shield up!
+    55.3 [✦ Talon → @BZ01b] Hide behind that shield. Go on!
+    55.3 [bar] ✦ Talon will throw the axe. Dodge, don't block!
+    58.5 [🔨 Talon of the High Crags → @BZ01b] Feel the weight of true steel!
+    61.7 [bar] ✦ Talon crouches for a Mace leap. Shield up!
+    65.2 chat.type.advancement.task(BY01b, chat.square_brackets(advancements.adventure.shoot_arrow.title()))
+    65.2 [bar] ✦ Talon crouches for a Mace leap. Shield up!
+    66.0 death.attack.player(🌊 [Outlaw] Thalassa, BX01a)
+    66.1 multiplayer.player.left(🌊 [Outlaw] Thalassa)
+    69.0 death.attack.player(🔥 [Outlaw] Malakor, BY01a)
+    69.0 multiplayer.player.left(🔥 [Outlaw] Malakor)
+    69.0 [bar] ✦ Talon crouches for a Mace leap. Shield up!
+    73.1 [✦ Talon → @BZ01b] Look up.
+    73.1 [bar] ✦ Talon leaps for the sky. Shield up or run!
+    78.6 [🔨 Talon of the High Crags → @BZ01b] One more leap. One is enough.
+    78.6 death.attack.player(🔨 [Raider] Talon, BZ01b)
+    78.6 multiplayer.player.left(🔨 [Raider] Talon)
+    78.7 [bar] Talon of the High Crags will remember how you fight.
+    78.7 [🔨 Talon of the High Crags → @BZ01b] You stepped aside... nobody steps aside...
+    78.7 [bar] ⚔ Brawl: 1 of 2 foes down, 14 minutes left.
+    78.7 [Valoria] Talon of the High Crags falls. Orin Ironforge will pay for this deed.
+    78.7 [Valoria] Spoils from Talon of the High Crags: netherite leggings (41% dur), 3x emerald.
+    78.7 [🧪 Sylas the Bog Alchemist → @BZ01a] You'll choke on the curse for that, BZ01a!
+    85.4 [✦ Sylas → @BZ01a] Now you will see what I can do!
+   106.5 death.attack.player(🕸 [Witch] Morrigan, BX01a)
+   106.5 multiplayer.player.left(🕸 [Witch] Morrigan)
+   106.8 multiplayer.player.left(BX01a)
+   106.8 multiplayer.player.left(BX01b)
+   109.5 death.attack.player(🏹 [Outlaw] Vexia, BY01b)
+   109.5 multiplayer.player.left(🏹 [Outlaw] Vexia)
+   109.8 multiplayer.player.left(BY01a)
+   109.8 multiplayer.player.left(BY01b)
+   110.0 death.attack.player(🧪 [Outlaw] Sylas, BZ01a)
+   110.0 multiplayer.player.left(🧪 [Outlaw] Sylas)
+   110.1 [Valoria] Spoils from Sylas the Bog Alchemist: only battered scraps.
+   110.2 [Valoria] Your share of the brawl: 8x Emerald, 1x Golden Apple.

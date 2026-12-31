@@ -1,0 +1,68 @@
+   323.9 chat.type.advancement.task(BZ04a, chat.square_brackets(advancements.story.shiny_gear.title()))
+   323.9 chat.type.advancement.task(BZ04b, chat.square_brackets(advancements.story.shiny_gear.title()))
+   324.2 ✦ Welcome to Valoria, BZ04b.
+   324.2 Call @god anywhere for blessings, dawn, clear skies, or guidance.
+   324.2 Look at any NPC or tag @name to speak, trade, or take errands.
+   324.2 Hang a Bell at home to ward off outlaw spawns, or type !afk when away.
+   324.2 Unsure where to begin? Type !next. For all words of power, type !guide.
+   325.4 [Valoria] BZ04a calls a brawl! Say 'join' within 45 seconds.
+As many foes come as you are. The caller says 'go' to begin early, or 'cancel'.
+   327.5 [Valoria] BZ04b joins the brawl. 2 signed up so far.
+   329.7 multiplayer.player.joined(🛡 [Raider] Vanguard)
+   330.7 multiplayer.player.joined(🕸 [Witch] Morrigan)
+   331.7 [Valoria] The brawl begins: 2 of you against 2!
+Against you: Vanguard and Morrigan.
+Each of you wins 8x Emerald, 1x Golden Apple.
+   332.1 [🛡 Valoria Vanguard → @BZ04a] Shields up! Hold the line and test this challenger's steel!
+   332.1 [🛡 Valoria Vanguard → @BZ04b] Lance leveled — none break the Vanguard's wall today!
+   332.1 [🕸 Morrigan the Hexblade → @BZ04a] Silken snares and violet smoke — yield the road or face the Witch-Knight!
+   332.1 [🕸 Morrigan the Hexblade → @BZ04b] Care to wander alone past midnight? Morrigan's hexes love bold company!
+   332.3 death.attack.arrow(BY04a, 🌿 [Outlaw] Kiana)
+   333.2 death.attack.player(🌿 [Outlaw] Kiana, BY04b)
+   333.3 multiplayer.player.left(🌿 [Outlaw] Kiana)
+   333.4 multiplayer.player.left(BY04a)
+   333.4 multiplayer.player.left(BY04b)
+   333.7 death.attack.player(🏹 [Outlaw] Vexia, BX04a)
+   333.7 multiplayer.player.left(🏹 [Outlaw] Vexia)
+   333.9 multiplayer.player.left(BX04a)
+   333.9 multiplayer.player.left(BX04b)
+   337.0 [✦ Vanguard → @BZ04b] Now you will see what I can do!
+   337.0 [bar] ✦ Vanguard gathers light. Step off the line!
+   338.8 [🛡 Valoria Vanguard → @BZ04b] By iron, that blow rang true!
+   339.3 [✦ Morrigan → @BZ04a] Come, my pretty ones. Supper!
+   340.7 [🕸 Morrigan the Hexblade → @BZ04a] Distance only gives my hexes time to bloom.
+   343.6 [✦ Morrigan → @BZ04a] The roots are hungry, little one.
+   344.6 [✦ Vanguard → @BZ04a] My blade reaches further than you think!
+   347.5 multiplayer.player.joined(BY05a)
+   348.0 multiplayer.player.joined(BX05a)
+   349.2 multiplayer.player.joined(BY05b)
+   349.7 multiplayer.player.joined(BX05b)
+   350.8 chat.type.advancement.challenge(BY05a, chat.square_brackets(advancements.nether.netherite_armor.title()))
+   350.8 chat.type.advancement.challenge(BY05b, chat.square_brackets(advancements.nether.netherite_armor.title()))
+   350.9 [✦ Morrigan → @BZ04a] Come, my pretty ones. Supper!
+   351.3 chat.type.advancement.challenge(BX05a, chat.square_brackets(advancements.nether.netherite_armor.title()))
+   351.3 chat.type.advancement.challenge(BX05b, chat.square_brackets(advancements.nether.netherite_armor.title()))
+   351.3 [✦ Vanguard → @BZ04b] Now you will see what I can do!
+   351.3 [bar] ✦ Vanguard gathers light. Step off the line!
+   354.7 death.attack.player(🛡 [Raider] Vanguard, BZ04b)
+   354.7 multiplayer.player.left(🛡 [Raider] Vanguard)
+   354.8 [bar] Valoria Vanguard will remember how you fight.
+   354.8 [🛡 Valoria Vanguard → @BZ04b] My shield breaks... press on, squadmates!
+   354.8 [bar] ⚔ Brawl: 1 of 2 foes down, 15 minutes left.
+   354.8 [Valoria] Valoria Vanguard falls. Orin Ironforge will pay for this deed.
+   354.8 [Valoria] Spoils from Valoria Vanguard: 3x emerald.
+   356.5 multiplayer.player.joined(Zahir)
+   357.6 multiplayer.player.joined(🧪 [Outlaw] Sylas)
+   358.6 [✦ Morrigan → @BZ04a] Come, my pretty ones. Supper!
+   358.7 multiplayer.player.joined(🌊 [Outlaw] Thalassa)
+   359.8 multiplayer.player.joined(🔱 [Outlaw] Corvus)
+   361.8 chat.type.advancement.task(BY05b, chat.square_brackets(advancements.adventure.shoot_arrow.title()))
+   361.9 [🕸 Morrigan the Hexblade → @BZ04a] Whoa — a heavy hand on you, BZ04a!
+   363.8 chat.type.advancement.task(BX05b, chat.square_brackets(advancements.adventure.shoot_arrow.title()))
+   371.0 death.attack.player(🕸 [Witch] Morrigan, BZ04b)
+   371.0 multiplayer.player.left(🕸 [Witch] Morrigan)
+   371.1 [bar] Morrigan the Hexblade will remember how you fight.
+   371.1 [🕸 Morrigan the Hexblade → @BZ04b] Clever pest... my curses sleep only till the next dusk...
+   371.1 [Valoria] Your share of the brawl: 8x Emerald, 1x Golden Apple.
+   371.1 [Valoria] ✦ BZ04a and 1 more won a brawl against 2 foes!
+   371.1 [Valoria] Spoils from Morrigan the Hexblade: 4x glowstone dust, 4x emerald.

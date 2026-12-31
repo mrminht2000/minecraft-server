@@ -1,0 +1,130 @@
+  1102.5 multiplayer.player.joined(BY13b)
+  1102.7 ✦ Welcome to Valoria, BY13a.
+  1102.7 Call @god anywhere for blessings, dawn, clear skies, or guidance.
+  1102.7 Look at any NPC or tag @name to speak, trade, or take errands.
+  1102.7 Hang a Bell at home to ward off outlaw spawns, or type !afk when away.
+  1102.7 Unsure where to begin? Type !next. For all words of power, type !guide.
+  1104.1 chat.type.advancement.challenge(BY13a, chat.square_brackets(advancements.nether.netherite_armor.title()))
+  1104.1 chat.type.advancement.challenge(BY13b, chat.square_brackets(advancements.nether.netherite_armor.title()))
+  1105.1 multiplayer.player.joined(BZ12a)
+  1105.6 [Valoria] BY13a calls a brawl! Say 'join' within 45 seconds.
+As many foes come as you are. The caller says 'go' to begin early, or 'cancel'.
+  1106.9 multiplayer.player.joined(BZ12b)
+  1107.6 [Valoria] BY13b joins the brawl. 2 signed up so far.
+  1108.4 chat.type.advancement.task(BZ12a, chat.square_brackets(advancements.story.shiny_gear.title()))
+  1108.4 chat.type.advancement.task(BZ12b, chat.square_brackets(advancements.story.shiny_gear.title()))
+  1109.9 multiplayer.player.joined(🪓 [Outlaw] Brute)
+  1110.9 multiplayer.player.joined(🏹 [Raider] Duskshot)
+  1111.2 [🪓 Brute → @BY13a] Doc! DOC! Look, a small one! Can Brute hit it? Doc says count to ten first. Brute only counts to three.
+  1111.2 [🪓 Brute → @BY13b] Brute swings, Doc mends. That is the plan. Brute likes the plan!
+  1111.9 [Valoria] The brawl begins: 2 of you against 2!
+Against you: Brute and Duskshot.
+Each of you wins 8x Emerald, 1x Golden Apple.
+  1113.9 [bar] ✦ Brute raises the weapon high. Step aside!
+  1114.1 multiplayer.player.joined(🔱 [Outlaw] Corvus)
+  1114.2 [🏹 Duskshot Marksman → @BY13b] High ground secured — dance if you can dodge Duskshot!
+  1114.4 death.attack.player(⚔ [Outlaw] Riven, BX13a)
+  1114.4 multiplayer.player.left(⚔ [Outlaw] Riven)
+  1114.7 chat.type.advancement.task(BY13b, chat.square_brackets(advancements.adventure.shoot_arrow.title()))
+  1115.2 multiplayer.player.joined(🏹 [Outlaw] Vexia)
+  1115.4 chat.type.advancement.task(BY13a, chat.square_brackets(advancements.story.deflect_arrow.title()))
+  1117.2 [🏹 Duskshot Marksman → @BY13a] Quiver full, wind steady — challenger spotted!
+  1117.9 [✦ Duskshot → @BY13a] Left, right, everywhere!
+  1117.9 [bar] ✦ Duskshot loads a wide volley. Between the bolts!
+  1118.4 chat.type.advancement.task(BZ12b, chat.square_brackets(advancements.story.deflect_arrow.title()))
+  1119.5 [🪓 Brute → @BY13b] Feel the weight of true steel!
+  1121.7 [bar] ✦ Duskshot kneels to reload!
+  1121.7 [✦ Brute → @BY13a] Now you will see what I can do!
+  1121.7 [bar] ✦ Brute never misses this shot. Shield up!
+  1121.8 [🏹 Duskshot Marksman → @BY13a] Every draw finds its home!
+  1122.9 [bar] ✦ Brute lets go. SHIELD UP!
+  1126.5 [bar] ✦ Brute raises the weapon high. Step aside!
+  1131.8 [bar] ✦ Duskshot kneels to reload!
+  1135.2 death.attack.player(🕸 [Witch] Morrigan, BX13a)
+  1135.2 multiplayer.player.left(🕸 [Witch] Morrigan)
+  1135.5 multiplayer.player.left(BX13a)
+  1135.5 multiplayer.player.left(BX13b)
+  1135.9 [bar] ✦ Brute raises the weapon high. Step aside!
+  1138.3 [✦ Duskshot → @BY13a] Shield, or grave. Choose.
+  1138.3 [bar] ✦ Duskshot never misses this shot. Shield up!
+  1139.5 [bar] ✦ Duskshot lets go. SHIELD UP!
+  1140.6 [✦ Brute → @BY13a] Hide behind that shield. Go on!
+  1140.6 [bar] ✦ Brute will throw the axe. Dodge, don't block!
+  1142.0 [🪓 Brute → @BY13a] Mend your breath. I await your blade.
+  1143.7 [bar] ✦ Duskshot kneels to reload!
+  1147.1 [bar] ✦ Brute raises the weapon high. Step aside!
+  1149.6 multiplayer.player.joined(BX14a)
+  1150.7 death.attack.player(🔱 [Outlaw] Corvus, BZ12a)
+  1150.7 multiplayer.player.left(🔱 [Outlaw] Corvus)
+  1151.3 multiplayer.player.joined(BX14b)
+  1152.9 chat.type.advancement.task(BX14a, chat.square_brackets(advancements.story.shiny_gear.title()))
+  1152.9 chat.type.advancement.task(BX14b, chat.square_brackets(advancements.story.shiny_gear.title()))
+  1155.1 [bar] ✦ Duskshot kneels to reload!
+  1156.2 [bar] ✦ Brute raises the weapon high. Step aside!
+  1157.3 [✦ Duskshot → @BY13a] We fight in the shade!
+  1157.3 [bar] ✦ Duskshot darkens the sky. Get out or shield!
+  1158.4 [🏹 Duskshot Marksman → @BY13a] Keep weaving, BY13a — my quiver waits.
+  1158.6 multiplayer.player.joined(🔥 [Outlaw] Malakor)
+  1159.6 multiplayer.player.joined(🧪 [Outlaw] Sylas)
+  1160.5 [✦ Brute → @BY13a] Catch!
+  1160.5 [bar] ✦ Brute will throw the axe. Dodge, don't block!
+  1162.3 chat.type.advancement.task(BZ12a, chat.square_brackets(advancements.story.deflect_arrow.title()))
+  1164.8 [bar] ✦ Brute raises the weapon high. Step aside!
+  1166.6 chat.type.advancement.task(BX14a, chat.square_brackets(advancements.adventure.shoot_arrow.title()))
+  1167.0 [bar] ✦ Duskshot kneels to reload!
+  1173.4 [✦ Brute → @BY13a] Now you will see what I can do!
+  1173.4 [bar] ✦ Brute never misses this shot. Shield up!
+  1173.5 death.attack.player(🏹 [Outlaw] Vexia, BZ12b)
+  1173.5 multiplayer.player.left(🏹 [Outlaw] Vexia)
+  1173.7 multiplayer.player.left(BZ12a)
+  1173.7 multiplayer.player.left(BZ12b)
+  1174.6 [bar] ✦ Brute lets go. SHIELD UP!
+  1175.3 [🪓 Brute → @BY13a] Backpedaling forever, BY13a? Meet my edge.
+  1176.8 [✦ Duskshot → @BY13a] Try to dodge a wall!
+  1176.8 [bar] ✦ Duskshot loads a wide volley. Between the bolts!
+  1178.2 [bar] ✦ Brute raises the weapon high. Step aside!
+  1182.3 [✦ Brute → @BY13a] Hide behind that shield. Go on!
+  1182.3 [bar] ✦ Brute will throw the axe. Dodge, don't block!
+  1185.6 [bar] ✦ Duskshot kneels to reload!
+  1187.4 [bar] ✦ Brute raises the weapon high. Step aside!
+  1187.9 multiplayer.player.joined(BZ13a)
+  1189.6 multiplayer.player.joined(BZ13b)
+  1190.0 death.attack.player(🔥 [Outlaw] Malakor, BX14b)
+  1190.0 multiplayer.player.left(🔥 [Outlaw] Malakor)
+  1191.1 chat.type.advancement.challenge(BZ13a, chat.square_brackets(advancements.nether.netherite_armor.title()))
+  1191.1 chat.type.advancement.challenge(BZ13b, chat.square_brackets(advancements.nether.netherite_armor.title()))
+  1193.3 [bar] ✦ Duskshot kneels to reload!
+  1194.7 [✦ Brute → @BY13a] Catch!
+  1194.7 [bar] ✦ Brute will throw the axe. Dodge, don't block!
+  1195.6 death.attack.player(🪓 [Outlaw] Brute, BY13a)
+  1195.6 [✦ Duskshot → @BY13a] Target set. No wind.
+  1195.6 [bar] ✦ Duskshot never misses this shot. Shield up!
+  1195.6 multiplayer.player.left(🪓 [Outlaw] Brute)
+  1195.6 [bar] Brute will remember how you fight.
+  1195.6 chat.type.advancement.task(BY13b, chat.square_brackets(advancements.story.smelt_iron.title()))
+  1195.6 [🪓 Brute → @BY13a] Tell Doc... good plan... bad luck...
+  1195.6 [bar] ⚔ Brawl: 1 of 2 foes down, 14 minutes left.
+  1195.6 [Valoria] Brute falls. Orin Ironforge will pay for this deed.
+  1195.6 [Valoria] Spoils from Brute: 5x cooked porkchop, 5x iron ingot, 2x emerald.
+  1195.6 [🏹 Duskshot Marksman → @BY13a] They won't fall unavenged, BY13a!
+  1196.8 [bar] ✦ Duskshot lets go. SHIELD UP!
+  1196.9 multiplayer.player.joined(🔨 [Raider] Talon)
+  1197.9 multiplayer.player.joined(🏹 [Outlaw] Vexia)
+  1201.5 chat.type.advancement.task(BZ13b, chat.square_brackets(advancements.adventure.shoot_arrow.title()))
+  1208.6 chat.type.advancement.task(BZ13b, chat.square_brackets(advancements.story.deflect_arrow.title()))
+  1211.0 death.attack.player(🧪 [Outlaw] Sylas, BX14a)
+  1211.0 multiplayer.player.left(🧪 [Outlaw] Sylas)
+  1211.2 multiplayer.player.left(BX14a)
+  1211.2 multiplayer.player.left(BX14b)
+  1212.1 [✦ Duskshot → @BY13b] Every arrow I have!
+  1216.9 [🏹 Duskshot Marksman → @BY13b] My hands shake, my aim does not.
+  1219.3 [✦ Duskshot → @BY13b] Try to dodge a wall!
+  1222.8 death.attack.player(🔨 [Raider] Talon, BZ13a)
+  1222.8 multiplayer.player.left(🔨 [Raider] Talon)
+  1224.0 death.attack.player(🏹 [Raider] Duskshot, BY13a)
+  1224.0 multiplayer.player.left(🏹 [Raider] Duskshot)
+  1224.1 [bar] Duskshot Marksman will remember how you fight.
+  1224.1 [🏹 Duskshot Marksman → @BY13a] Couldn't draw fast enough... press on, squad!
+  1224.1 [Valoria] Your share of the brawl: 8x Emerald, 1x Golden Apple.
+  1224.2 [Valoria] ✦ BY13a and 1 more won a brawl against 2 foes!
+  1224.2 [Valoria] Spoils from Duskshot Marksman: only battered scraps.

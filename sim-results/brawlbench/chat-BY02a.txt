@@ -1,0 +1,65 @@
+   124.3 chat.type.advancement.task(BX02a, chat.square_brackets(advancements.story.shiny_gear.title()))
+   124.3 chat.type.advancement.task(BX02b, chat.square_brackets(advancements.story.shiny_gear.title()))
+   124.6 multiplayer.player.joined(BZ02a)
+   125.7 multiplayer.player.joined(BY02b)
+   125.8 ✦ Welcome to Valoria, BY02a.
+   125.8 Call @god anywhere for blessings, dawn, clear skies, or guidance.
+   125.8 Look at any NPC or tag @name to speak, trade, or take errands.
+   125.8 Hang a Bell at home to ward off outlaw spawns, or type !afk when away.
+   125.8 Unsure where to begin? Type !next. For all words of power, type !guide.
+   126.3 multiplayer.player.joined(BZ02b)
+   127.2 chat.type.advancement.task(BY02a, chat.square_brackets(advancements.story.shiny_gear.title()))
+   127.2 chat.type.advancement.task(BY02b, chat.square_brackets(advancements.story.shiny_gear.title()))
+   127.9 chat.type.advancement.task(BZ02a, chat.square_brackets(advancements.story.shiny_gear.title()))
+   127.9 chat.type.advancement.task(BZ02b, chat.square_brackets(advancements.story.shiny_gear.title()))
+   128.8 [Valoria] BY02a calls a brawl! Say 'join' within 45 seconds.
+As many foes come as you are. The caller says 'go' to begin early, or 'cancel'.
+   130.3 multiplayer.player.joined(Bjorn)
+   130.8 [Valoria] BY02b joins the brawl. 2 signed up so far.
+   131.4 multiplayer.player.joined(🏹 [Outlaw] Vexia)
+   133.0 multiplayer.player.joined(Riven)
+   134.1 multiplayer.player.joined(Duskshot)
+   135.0 [Valoria] The brawl begins: 2 of you against 2!
+Against you: Riven and Duskshot.
+Each of you wins 8x Emerald, 1x Golden Apple.
+   135.2 multiplayer.player.joined(Vanguard)
+   135.5 [⚔ Riven Nightstalker → @BY02a] Riven claims this ridge. Turn back alive, or settle it in steel.
+   135.5 [⚔ Riven Nightstalker → @BY02b] Who dares trespass on Riven Nightstalker's hunting ground? Draw your steel — I have no mercy for strays.
+   136.3 multiplayer.player.joined(🕸 [Witch] Morrigan)
+   138.5 [🏹 Duskshot Marksman → @BY02a] High ground secured — dance if you can dodge Duskshot!
+   138.5 [🏹 Duskshot Marksman → @BY02b] Quiver full, wind steady — challenger spotted!
+   138.5 chat.type.advancement.task(BX02a, chat.square_brackets(advancements.adventure.shoot_arrow.title()))
+   138.7 chat.type.advancement.task(BZ02a, chat.square_brackets(advancements.adventure.shoot_arrow.title()))
+   139.4 chat.type.advancement.task(BY02a, chat.square_brackets(advancements.adventure.shoot_arrow.title()))
+   140.9 [🏹 Duskshot Marksman → @BY02b] Trying to out-range a ranger? Cute.
+   141.4 [✦ Duskshot → @BY02b] Left, right, everywhere!
+   147.9 [✦ Riven → @BY02b] Now you will see what I can do!
+   150.5 [⚔ Riven Nightstalker → @BY02a] Enough warm-up! Feel the true edge of dusk!
+   153.5 [⚔ Riven Nightstalker → @BY02b] A worthy strike, BY02b!
+   155.6 [bar] ✦ Duskshot kneels to reload!
+   160.0 death.attack.player(🛡 [Raider] Vanguard, BZ02b)
+   160.0 multiplayer.player.left(🛡 [Raider] Vanguard)
+   162.6 [✦ Duskshot → @BY02a] Shield, or grave. Choose.
+   162.6 [bar] ✦ Duskshot never misses this shot. Shield up!
+   163.8 [bar] ✦ Duskshot lets go. SHIELD UP!
+   167.0 death.attack.arrow(🏹 [Outlaw] Vexia, BX02a)
+   167.0 multiplayer.player.left(🏹 [Outlaw] Vexia)
+   168.3 death.attack.player(❄ [Outlaw] Bjorn, BX02b)
+   168.3 multiplayer.player.left(❄ [Outlaw] Bjorn)
+   168.5 multiplayer.player.left(BX02a)
+   168.6 multiplayer.player.left(BX02b)
+   169.4 [🏹 Duskshot Marksman → @BY02a] Flee far — the trail still carries your mark.
+   171.5 [bar] ✦ Duskshot kneels to reload!
+   172.8 [✦ Duskshot → @BY02a] Left, right, everywhere!
+   172.8 [bar] ✦ Duskshot loads a wide volley. Between the bolts!
+   176.8 death.attack.arrow(🏹 [Raider] Duskshot, BY02a)
+   176.8 multiplayer.player.left(🏹 [Raider] Duskshot)
+   176.9 [bar] Duskshot Marksman will remember how you fight.
+   176.9 [🏹 Duskshot Marksman → @BY02a] Couldn't draw fast enough... press on, squad!
+   176.9 [bar] ⚔ Brawl: 1 of 2 foes down, 15 minutes left.
+   176.9 [Valoria] Duskshot Marksman falls. Orin Ironforge will pay for this deed.
+   176.9 [Valoria] Spoils from Duskshot Marksman: diamond boots (45% dur), 8x arrow.
+   177.4 death.attack.player(⚔ [Outlaw] Riven, BY02b)
+   177.4 multiplayer.player.left(⚔ [Outlaw] Riven)
+   177.5 [Valoria] Spoils from Riven Nightstalker: only battered scraps.
+   177.5 [Valoria] Your share of the brawl: 8x Emerald, 1x Golden Apple.

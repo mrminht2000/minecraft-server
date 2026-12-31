@@ -1,0 +1,373 @@
+[
+ {
+  "id": "unlocked",
+  "ok": null,
+  "detail": "ok",
+  "t": 0.3
+ },
+ {
+  "id": "floor",
+  "ok": true,
+  "detail": "Test failed",
+  "t": 0.6
+ },
+ {
+  "id": "mspt",
+  "ok": null,
+  "detail": {
+   "max": 15.0,
+   "all": [
+    15.0,
+    3.0,
+    2.1,
+    2.0,
+    2.8,
+    2.2,
+    1.3,
+    1.7,
+    1.5,
+    1.3,
+    1.0,
+    1.4,
+    2.1,
+    1.8,
+    1.7,
+    2.2,
+    2.0,
+    1.4,
+    2.0,
+    2.7,
+    1.9,
+    2.0,
+    1.6,
+    1.7,
+    1.9,
+    1.4,
+    0.8
+   ]
+  },
+  "t": 1622.6
+ },
+ {
+  "id": "server ticks per second",
+  "ok": true,
+  "detail": {
+   "target": 20,
+   "min": 20.0,
+   "all": [
+    20.9,
+    20.0,
+    20.1,
+    20.0,
+    20.0,
+    20.0,
+    20.0,
+    20.0,
+    20.0,
+    20.0,
+    20.0,
+    20.0,
+    20.0,
+    20.0,
+    20.0,
+    20.0,
+    20.0,
+    20.0,
+    20.0,
+    20.0,
+    20.0,
+    20.0,
+    20.0,
+    20.0,
+    20.0,
+    20.0,
+    20.0
+   ]
+  },
+  "t": 1622.6
+ },
+ {
+  "id": "ticks until an answer",
+  "ok": null,
+  "detail": {
+   "0.5": 0.02,
+   "0.9": 0.05,
+   "0.99": 0.76
+  },
+  "t": 1622.6
+ },
+ {
+  "id": "fights",
+  "ok": true,
+  "detail": 24,
+  "t": 1622.6
+ },
+ {
+  "id": "ends",
+  "ok": null,
+  "detail": {
+   "npc_wins": 24
+  },
+  "t": 1622.6
+ },
+ {
+  "id": "trial4 netherite 0.6",
+  "ok": null,
+  "detail": {
+   "n": 13,
+   "win": 0.0,
+   "secs": 105.3
+  },
+  "t": 1622.6
+ },
+ {
+  "id": "trial5 netherite 0.6",
+  "ok": null,
+  "detail": {
+   "n": 11,
+   "win": 0.0,
+   "secs": 130.8
+  },
+  "t": 1622.6
+ },
+ {
+  "id": "client:TL401",
+  "ok": null,
+  "detail": {
+   "why": "OSError(9, 'Bad file descriptor')",
+   "unread": [],
+   "deaths": 1
+  },
+  "t": 1622.6
+ },
+ {
+  "id": "client:TL501",
+  "ok": null,
+  "detail": {
+   "why": "OSError(9, 'Bad file descriptor')",
+   "unread": [],
+   "deaths": 1
+  },
+  "t": 1622.6
+ },
+ {
+  "id": "client:TL402",
+  "ok": null,
+  "detail": {
+   "why": "OSError(9, 'Bad file descriptor')",
+   "unread": [],
+   "deaths": 1
+  },
+  "t": 1622.6
+ },
+ {
+  "id": "client:TL502",
+  "ok": null,
+  "detail": {
+   "why": "OSError(9, 'Bad file descriptor')",
+   "unread": [],
+   "deaths": 1
+  },
+  "t": 1622.6
+ },
+ {
+  "id": "client:TL403",
+  "ok": null,
+  "detail": {
+   "why": "OSError(9, 'Bad file descriptor')",
+   "unread": [],
+   "deaths": 1
+  },
+  "t": 1622.6
+ },
+ {
+  "id": "client:TL503",
+  "ok": null,
+  "detail": {
+   "why": "OSError(9, 'Bad file descriptor')",
+   "unread": [],
+   "deaths": 1
+  },
+  "t": 1622.6
+ },
+ {
+  "id": "client:TL404",
+  "ok": null,
+  "detail": {
+   "why": "OSError(9, 'Bad file descriptor')",
+   "unread": [],
+   "deaths": 1
+  },
+  "t": 1622.6
+ },
+ {
+  "id": "client:TL504",
+  "ok": null,
+  "detail": {
+   "why": "OSError(9, 'Bad file descriptor')",
+   "unread": [],
+   "deaths": 1
+  },
+  "t": 1622.6
+ },
+ {
+  "id": "client:TL405",
+  "ok": null,
+  "detail": {
+   "why": "OSError(9, 'Bad file descriptor')",
+   "unread": [],
+   "deaths": 1
+  },
+  "t": 1622.6
+ },
+ {
+  "id": "client:TL505",
+  "ok": null,
+  "detail": {
+   "why": "OSError(9, 'Bad file descriptor')",
+   "unread": [],
+   "deaths": 1
+  },
+  "t": 1622.6
+ },
+ {
+  "id": "client:TL406",
+  "ok": null,
+  "detail": {
+   "why": "OSError(9, 'Bad file descriptor')",
+   "unread": [],
+   "deaths": 1
+  },
+  "t": 1622.6
+ },
+ {
+  "id": "client:TL407",
+  "ok": null,
+  "detail": {
+   "why": "OSError(9, 'Bad file descriptor')",
+   "unread": [],
+   "deaths": 1
+  },
+  "t": 1622.6
+ },
+ {
+  "id": "client:TL506",
+  "ok": null,
+  "detail": {
+   "why": "OSError(9, 'Bad file descriptor')",
+   "unread": [],
+   "deaths": 1
+  },
+  "t": 1622.6
+ },
+ {
+  "id": "client:TL408",
+  "ok": null,
+  "detail": {
+   "why": "OSError(9, 'Bad file descriptor')",
+   "unread": [],
+   "deaths": 1
+  },
+  "t": 1622.6
+ },
+ {
+  "id": "client:TL507",
+  "ok": null,
+  "detail": {
+   "why": "OSError(9, 'Bad file descriptor')",
+   "unread": [],
+   "deaths": 1
+  },
+  "t": 1622.6
+ },
+ {
+  "id": "client:TL409",
+  "ok": null,
+  "detail": {
+   "why": "OSError(9, 'Bad file descriptor')",
+   "unread": [],
+   "deaths": 1
+  },
+  "t": 1622.6
+ },
+ {
+  "id": "client:TL508",
+  "ok": null,
+  "detail": {
+   "why": "OSError(9, 'Bad file descriptor')",
+   "unread": [],
+   "deaths": 1
+  },
+  "t": 1622.6
+ },
+ {
+  "id": "client:TL410",
+  "ok": null,
+  "detail": {
+   "why": "OSError(9, 'Bad file descriptor')",
+   "unread": [],
+   "deaths": 1
+  },
+  "t": 1622.6
+ },
+ {
+  "id": "client:TL509",
+  "ok": null,
+  "detail": {
+   "why": "OSError(9, 'Bad file descriptor')",
+   "unread": [],
+   "deaths": 1
+  },
+  "t": 1622.6
+ },
+ {
+  "id": "client:TL411",
+  "ok": null,
+  "detail": {
+   "why": "OSError(9, 'Bad file descriptor')",
+   "unread": [],
+   "deaths": 1
+  },
+  "t": 1622.6
+ },
+ {
+  "id": "client:TL510",
+  "ok": null,
+  "detail": {
+   "why": "OSError(9, 'Bad file descriptor')",
+   "unread": [],
+   "deaths": 1
+  },
+  "t": 1622.6
+ },
+ {
+  "id": "client:TL412",
+  "ok": null,
+  "detail": {
+   "why": "OSError(9, 'Bad file descriptor')",
+   "unread": [],
+   "deaths": 1
+  },
+  "t": 1622.6
+ },
+ {
+  "id": "client:TL413",
+  "ok": null,
+  "detail": {
+   "why": "OSError(9, 'Bad file descriptor')",
+   "unread": [],
+   "deaths": 1
+  },
+  "t": 1622.6
+ },
+ {
+  "id": "client:TL511",
+  "ok": null,
+  "detail": {
+   "why": "OSError(9, 'Bad file descriptor')",
+   "unread": [],
+   "deaths": 1
+  },
+  "t": 1622.6
+ }
+]

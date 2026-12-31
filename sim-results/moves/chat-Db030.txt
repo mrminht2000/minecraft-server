@@ -1,0 +1,67 @@
+   266.6 multiplayer.player.left(Db025)
+   268.1 chat.type.advancement.challenge(Db030, chat.square_brackets(advancements.nether.netherite_armor.title()))
+   268.3 multiplayer.player.joined(🛡 [Raider] Vanguard)
+   268.4 ✦ Welcome to Valoria, Db030.
+   268.4 Call @god anywhere for blessings, dawn, clear skies, or guidance.
+   268.4 Look at any NPC or tag @name to speak, trade, or take errands.
+   268.4 Hang a Bell at home to ward off outlaw spawns, or type !afk when away.
+   268.4 Unsure where to begin? Type !next. For all words of power, type !guide.
+   271.2 [bar] ✦ Vanguard lowers their Spear to charge!
+   272.3 [🛡 Valoria Vanguard → @Db030] Shields up! Hold the line and test this challenger's steel! Long march, sore arm. The wall holds anyway.
+   275.3 [✦ Vanguard → @Db030] Look up! It rains iron!
+   275.3 [bar] ✦ Vanguard hurls a spear up high. Leave the ring!
+   281.1 multiplayer.player.left(🌿 [Outlaw] Kiana)
+   281.7 [bar] ✦ Vanguard lowers their Spear to charge!
+   283.0 multiplayer.player.left(🏜 [Outlaw] Zahir)
+   285.0 multiplayer.player.joined(Db031)
+   285.1 multiplayer.player.left(Db027)
+   285.7 [✦ Vanguard → @Db030] Cavalry, forward!
+   285.7 [bar] ✦ Vanguard whistles for a horse. Shield up!
+   286.3 multiplayer.player.left(🏹 [Raider] Duskshot)
+   286.6 chat.type.advancement.challenge(Db031, chat.square_brackets(advancements.nether.netherite_armor.title()))
+   286.7 multiplayer.player.left(Db029)
+   286.8 multiplayer.player.joined(Db032)
+   286.8 multiplayer.player.joined(🧪 [Outlaw] Sylas)
+   287.5 [bar] ✦ Vanguard charges! SHIELD UP!
+   288.3 chat.type.advancement.challenge(Db032, chat.square_brackets(advancements.nether.netherite_armor.title()))
+   288.6 multiplayer.player.joined(✚ [Raider] Acolyte)
+   290.3 multiplayer.player.joined(Db033)
+   290.4 multiplayer.player.left(Db028)
+   291.9 chat.type.advancement.challenge(Db033, chat.square_brackets(advancements.nether.netherite_armor.title()))
+   292.3 multiplayer.player.joined(🔱 [Outlaw] Corvus)
+   294.3 multiplayer.player.left(🏹 [Outlaw] Vexia)
+   295.8 [🛡 Valoria Vanguard → @Db030] Steel meets steel — stop dancing away.
+   298.2 multiplayer.player.joined(Db034)
+   298.2 multiplayer.player.left(Db026)
+   298.6 multiplayer.player.left(🌊 [Outlaw] Thalassa)
+   299.7 chat.type.advancement.challenge(Db034, chat.square_brackets(advancements.nether.netherite_armor.title()))
+   300.0 multiplayer.player.joined(🔨 [Raider] Talon)
+   302.6 multiplayer.player.joined(Db035)
+   302.6 multiplayer.player.left(Db019)
+   302.9 [✦ Vanguard → @Db030] One goes up. Many come down.
+   302.9 [bar] ✦ Vanguard hurls a spear up high. Leave the ring!
+   304.1 chat.type.advancement.challenge(Db035, chat.square_brackets(advancements.nether.netherite_armor.title()))
+   304.4 multiplayer.player.joined(🌊 [Outlaw] Thalassa)
+   305.0 multiplayer.player.left(♛ [Boss] Kaelen)
+   308.7 multiplayer.player.joined(Db036)
+   308.8 multiplayer.player.left(Db024)
+   310.3 chat.type.advancement.challenge(Db036, chat.square_brackets(advancements.nether.netherite_armor.title()))
+   310.6 multiplayer.player.joined(⚔ [Outlaw] Riven)
+   311.5 [bar] ✦ Vanguard lowers their Spear to charge!
+   315.5 [✦ Vanguard → @Db030] Cavalry, forward!
+   315.5 [bar] ✦ Vanguard whistles for a horse. Shield up!
+   317.2 [bar] ✦ Vanguard charges! SHIELD UP!
+   323.8 [bar] ✦ Vanguard lowers their Spear to charge!
+   327.8 [✦ Vanguard → @Db030] Cut the wind, cut the foe!
+   327.8 [bar] ✦ Vanguard charges the blade. Dodge the arc!
+   331.4 multiplayer.player.left(✚ [Raider] Acolyte)
+   331.6 multiplayer.player.left(🧪 [Outlaw] Sylas)
+   334.1 multiplayer.player.left(🛡 [Raider] Vanguard)
+   335.3 multiplayer.player.joined(Db038)
+   335.4 multiplayer.player.left(Db031)
+   335.4 multiplayer.player.joined(Db037)
+   335.4 multiplayer.player.left(Db032)
+   336.8 chat.type.advancement.challenge(Db038, chat.square_brackets(advancements.nether.netherite_armor.title()))
+   337.0 chat.type.advancement.challenge(Db037, chat.square_brackets(advancements.nether.netherite_armor.title()))
+   337.1 multiplayer.player.joined(♛ [Boss] Kaelen)
+   337.2 multiplayer.player.joined(❄ [Outlaw] Bjorn)

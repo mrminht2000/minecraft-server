@@ -1,0 +1,61 @@
+   122.7 multiplayer.player.joined(BX02b)
+   122.9 ✦ Welcome to Valoria, BX02a.
+   122.9 Call @god anywhere for blessings, dawn, clear skies, or guidance.
+   122.9 Look at any NPC or tag @name to speak, trade, or take errands.
+   122.9 Hang a Bell at home to ward off outlaw spawns, or type !afk when away.
+   122.9 Unsure where to begin? Type !next. For all words of power, type !guide.
+   124.0 multiplayer.player.joined(BY02a)
+   124.3 chat.type.advancement.task(BX02a, chat.square_brackets(advancements.story.shiny_gear.title()))
+   124.3 chat.type.advancement.task(BX02b, chat.square_brackets(advancements.story.shiny_gear.title()))
+   124.6 multiplayer.player.joined(BZ02a)
+   125.7 multiplayer.player.joined(BY02b)
+   125.9 [Valoria] BX02a calls a brawl! Say 'join' within 45 seconds.
+As many foes come as you are. The caller says 'go' to begin early, or 'cancel'.
+   126.3 multiplayer.player.joined(BZ02b)
+   127.2 chat.type.advancement.task(BY02a, chat.square_brackets(advancements.story.shiny_gear.title()))
+   127.2 chat.type.advancement.task(BY02b, chat.square_brackets(advancements.story.shiny_gear.title()))
+   127.9 chat.type.advancement.task(BZ02a, chat.square_brackets(advancements.story.shiny_gear.title()))
+   127.9 chat.type.advancement.task(BZ02b, chat.square_brackets(advancements.story.shiny_gear.title()))
+   127.9 [Valoria] BX02b joins the brawl. 2 signed up so far.
+   130.3 multiplayer.player.joined(Bjorn)
+   131.4 multiplayer.player.joined(🏹 [Outlaw] Vexia)
+   132.3 [Valoria] The brawl begins: 2 of you against 2!
+Against you: Bjorn and Vexia.
+Each of you wins 8x Emerald, 1x Golden Apple.
+   132.4 [❄ Bjorn the Frostborn → @BX02a] Snow crunches under Rimehoof! Raise your steel and show a northern Jarl your worth!
+   132.4 [❄ Bjorn the Frostborn → @BX02b] Hah! A warm-blooded traveler dares the frozen north! Test your shield against Bjorn's frost-axe!
+   132.4 [🏹 Vexia Duskbow → @BX02a] Oh, how polite of you to stand in the open. Care to dance with Vexia's arrows?
+   132.4 [🏹 Vexia Duskbow → @BX02b] Well, well — a fresh target wandered into range. Let us see if you can outrun Vexia Duskbow's arrows.
+   133.0 multiplayer.player.joined(Riven)
+   134.1 multiplayer.player.joined(Duskshot)
+   135.2 multiplayer.player.joined(Vanguard)
+   136.3 multiplayer.player.joined(🕸 [Witch] Morrigan)
+   137.2 [✦ Bjorn → @BX02b] Sky-father, throw me a hammer!
+   138.3 [✦ Vexia → @BX02a] One arrow, darling. Just one.
+   138.3 [bar] ✦ Vexia never misses this shot. Shield up!
+   138.5 [❄ Bjorn the Frostborn → @BX02b] By iron, that blow rang true!
+   138.5 chat.type.advancement.task(BX02a, chat.square_brackets(advancements.adventure.shoot_arrow.title()))
+   138.7 chat.type.advancement.task(BZ02a, chat.square_brackets(advancements.adventure.shoot_arrow.title()))
+   139.4 chat.type.advancement.task(BY02a, chat.square_brackets(advancements.adventure.shoot_arrow.title()))
+   140.6 [bar] ✦ Vexia kneels to reload!
+   144.6 [✦ Vexia → @BX02a] Pretty stars, aren't they? They fall.
+   144.6 [bar] ✦ Vexia shoots at the sky. Leave the ring!
+   145.5 [🏹 Vexia Duskbow → @BX02a] Two can dance at bow's length!
+   148.7 [✦ Vexia → @BX02a] Count them, if you can!
+   148.7 [bar] ✦ Vexia loads every bolt. Take cover!
+   160.0 death.attack.player(🛡 [Raider] Vanguard, BZ02b)
+   160.0 multiplayer.player.left(🛡 [Raider] Vanguard)
+   163.0 [bar] ✦ Vexia kneels to reload!
+   165.7 [🏹 Vexia Duskbow → @BX02a] My hands shake, my aim does not.
+   166.2 [✦ Vexia → @BX02a] Chase me, then!
+   166.2 [bar] ✦ Vexia shoots on the run. Cut the way off!
+   167.0 death.attack.arrow(🏹 [Outlaw] Vexia, BX02a)
+   167.0 multiplayer.player.left(🏹 [Outlaw] Vexia)
+   167.1 [bar] Vexia Duskbow will remember how you fight.
+   167.1 [🏹 Vexia Duskbow → @BX02a] Lucky shot, wanderer... next quiver has your name on it...
+   167.1 [bar] ⚔ Brawl: 1 of 2 foes down, 15 minutes left.
+   167.1 [Valoria] Vexia Duskbow falls. Orin Ironforge will pay for this deed.
+   167.1 [Valoria] Spoils from Vexia Duskbow: bow (47% dur; power 1, unbreaking 1), 16x arrow, 2x ender pearl.
+   168.3 death.attack.player(❄ [Outlaw] Bjorn, BX02b)
+   168.3 multiplayer.player.left(❄ [Outlaw] Bjorn)
+   168.5 [Valoria] Your share of the brawl: 8x Emerald, 1x Golden Apple.

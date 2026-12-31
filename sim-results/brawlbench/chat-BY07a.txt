@@ -1,0 +1,62 @@
+   599.8 multiplayer.player.joined(BY07b)
+   600.1 ✦ Welcome to Valoria, BY07a.
+   600.1 Call @god anywhere for blessings, dawn, clear skies, or guidance.
+   600.1 Look at any NPC or tag @name to speak, trade, or take errands.
+   600.1 Hang a Bell at home to ward off outlaw spawns, or type !afk when away.
+   600.1 Unsure where to begin? Type !next. For all words of power, type !guide.
+   601.4 chat.type.advancement.challenge(BY07a, chat.square_brackets(advancements.nether.netherite_armor.title()))
+   601.4 chat.type.advancement.challenge(BY07b, chat.square_brackets(advancements.nether.netherite_armor.title()))
+   602.7 multiplayer.player.joined(🔥 [Outlaw] Malakor)
+   603.0 [Valoria] BY07a calls a brawl! Say 'join' within 45 seconds.
+As many foes come as you are. The caller says 'go' to begin early, or 'cancel'.
+   603.8 multiplayer.player.joined(🏹 [Outlaw] Vexia)
+   604.9 [Valoria] BY07b joins the brawl. 2 signed up so far.
+   607.1 multiplayer.player.joined(⚔ [Outlaw] Riven)
+   608.1 multiplayer.player.joined(🕸 [Witch] Morrigan)
+   608.9 [⚔ Riven Nightstalker → @BY07a] Another fool walking into my ambush. Ready your sword or bleed on the trail.
+   608.9 [⚔ Riven Nightstalker → @BY07b] Riven claims this ridge. Turn back alive, or settle it in steel.
+   609.0 [Valoria] The brawl begins: 2 of you against 2!
+Against you: Riven and Morrigan.
+Each of you wins 8x Emerald, 1x Golden Apple.
+   610.7 [bar] ✦ Morrigan uncorks a bubbling vial!
+   611.9 [🕸 Morrigan the Hexblade → @BY07a] Care to wander alone past midnight? Morrigan's hexes love bold company!
+   611.9 [🕸 Morrigan the Hexblade → @BY07b] Silken snares and violet smoke — yield the road or face the Witch-Knight!
+   616.7 [✦ Riven → @BY07b] Now you will see what I can do!
+   617.0 [🕸 Morrigan the Hexblade → @BY07a] Fleeing the craft, BY07a? How quaint.
+   617.9 [⚔ Riven Nightstalker → @BY07b] A worthy strike, BY07b!
+   617.9 [⚔ Riven Nightstalker → @BY07b] Enough warm-up! Feel the true edge of dusk!
+   618.6 [bar] ✦ Morrigan uncorks a bubbling vial!
+   622.6 [✦ Morrigan → @BY07a] Now you will see what I can do!
+   622.6 [bar] ✦ Morrigan never misses this shot. Shield up!
+   623.5 death.attack.player(🔥 [Outlaw] Malakor, BX08a)
+   623.5 multiplayer.player.left(🔥 [Outlaw] Malakor)
+   623.8 [bar] ✦ Morrigan lets go. SHIELD UP!
+   624.5 [✦ Riven → @BY07b] Now you will see what I can do!
+   626.4 death.attack.player(🔨 [Raider] Talon, BZ07a)
+   626.4 multiplayer.player.left(🔨 [Raider] Talon)
+   627.4 [✦ Morrigan → @BY07a] The roots are hungry, little one.
+   627.4 [bar] ✦ Morrigan wakes the fangs. Step off the line!
+   629.2 death.attack.player(⚔ [Outlaw] Riven, BY07b)
+   629.2 multiplayer.player.left(⚔ [Outlaw] Riven)
+   629.2 [Valoria] Spoils from Riven Nightstalker: iron axe (31% dur; unbreaking 1, sharpness 2).
+   629.2 [⚔ Riven Nightstalker → @BY07b] So be it... tell the Guild Riven fell fighting...
+   629.2 [bar] ⚔ Brawl: 1 of 2 foes down, 15 minutes left.
+   633.5 death.attack.player(🧪 [Outlaw] Sylas, BZ07a)
+   633.5 multiplayer.player.left(🧪 [Outlaw] Sylas)
+   633.8 multiplayer.player.left(BZ07a)
+   633.8 multiplayer.player.left(BZ07b)
+   635.1 [bar] ✦ Morrigan uncorks a bubbling vial!
+   641.4 [🕸 Morrigan the Hexblade → @BY07b] Whoa — a heavy hand on you, BY07b!
+   642.5 chat.type.advancement.task(BX08b, chat.square_brackets(advancements.story.deflect_arrow.title()))
+   645.5 [bar] ✦ Morrigan uncorks a bubbling vial!
+   647.9 multiplayer.player.joined(BZ08a)
+   649.0 [✦ Morrigan → @BY07b] Drink up!
+   649.7 multiplayer.player.joined(BZ08b)
+   651.2 chat.type.advancement.task(BZ08a, chat.square_brackets(advancements.story.shiny_gear.title()))
+   651.2 chat.type.advancement.task(BZ08b, chat.square_brackets(advancements.story.shiny_gear.title()))
+   656.2 death.attack.player(🕸 [Witch] Morrigan, BY07b)
+   656.2 multiplayer.player.left(🕸 [Witch] Morrigan)
+   656.4 [Valoria] Spoils from Morrigan the Hexblade: 5x glowstone dust.
+   656.4 [🕸 Morrigan the Hexblade → @BY07b] Torn silk and spilled draughts... you'll pay for this night...
+   656.4 [Valoria] Your share of the brawl: 8x Emerald, 1x Golden Apple.
+   656.4 [Valoria] ✦ BY07a and 1 more won a brawl against 2 foes!

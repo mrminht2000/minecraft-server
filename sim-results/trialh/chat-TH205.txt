@@ -1,0 +1,53 @@
+   387.6 chat.type.advancement.task(TH205, chat.square_brackets(advancements.story.shiny_gear.title()))
+   388.0 ✦ Welcome to Valoria, TH205.
+   388.0 Call @god anywhere for blessings, dawn, clear skies, or guidance.
+   388.0 Look at any NPC or tag @name to speak, trade, or take errands.
+   388.0 Hang a Bell at home to ward off outlaw spawns, or type !afk when away.
+   388.0 Unsure where to begin? Type !next. For all words of power, type !guide.
+   388.6 [Valoria] Trial II: Vanguard, joined by Duskshot at half health.
+Prize: Tide Armor Trim, Shulker Shell, 8x Emerald.
+   388.8 multiplayer.player.joined(🛡 [Raider] Vanguard)
+   389.7 [bar] ✦ Vanguard lowers their Spear to charge!
+   391.0 [🛡 Valoria Vanguard → @TH205] Lance leveled — none break the Vanguard's wall today!
+   397.2 multiplayer.player.joined(🏹 [Raider] Duskshot)
+   397.4 [✦ Vanguard → @TH205] Cavalry, forward!
+   397.4 [bar] ✦ Vanguard whistles for a horse. Shield up!
+   398.1 [Valoria] Duskshot joins the fight!
+   399.9 [bar] ✦ Vanguard charges! SHIELD UP!
+   401.1 [🏹 Duskshot Marksman → @TH205] High ground secured — dance if you can dodge Duskshot!
+   402.0 [bar] ✦ Vanguard lowers their Spear to charge!
+   403.1 [🛡 Valoria Vanguard → @TH205] A worthy strike, TH205!
+   406.8 [✦ Duskshot → @TH205] Too slow! Over here!
+   406.8 [bar] ✦ Duskshot shoots on the run. Cut the way off!
+   412.0 death.attack.player(🛡 [Raider] Vanguard, TH205)
+   412.0 multiplayer.player.left(🛡 [Raider] Vanguard)
+   412.1 [bar] Valoria Vanguard will remember how you fight.
+   412.1 [🛡 Valoria Vanguard → @TH205] Hold the formation without me... fight true!
+   412.1 [bar] ⚔ Wave 1 of 1: 1 of 2 down, 20 minutes left.
+   412.1 [Valoria] Valoria Vanguard falls. Orin Ironforge will pay for this deed.
+   412.1 [Valoria] Spoils from Valoria Vanguard: 4x emerald.
+   412.9 [bar] ✦ Duskshot kneels to reload!
+   420.6 [✦ Duskshot → @TH205] Every arrow I have!
+   420.6 [bar] ✦ Duskshot darkens the sky. Get out or shield!
+   424.1 [bar] ✦ Duskshot kneels to reload!
+   434.8 [🏹 Duskshot Marksman → @TH205] Stings! I won't let you close again.
+   435.1 [bar] ✦ Duskshot kneels to reload!
+   438.2 [✦ Duskshot → @TH205] Too slow! Over here!
+   438.2 [bar] ✦ Duskshot shoots on the run. Cut the way off!
+   453.0 [bar] ✦ Duskshot kneels to reload!
+   456.1 [✦ Duskshot → @TH205] Every arrow I have!
+   456.1 [bar] ✦ Duskshot darkens the sky. Get out or shield!
+   458.1 [🏹 Duskshot Marksman → @TH205] My hands shake, my aim does not.
+   463.9 [✦ Duskshot → @TH205] Shield, or grave. Choose.
+   463.9 [bar] ✦ Duskshot never misses this shot. Shield up!
+   465.1 [bar] ✦ Duskshot lets go. SHIELD UP!
+   467.5 [bar] ✦ Duskshot kneels to reload!
+   471.5 [✦ Duskshot → @TH205] Every arrow I have!
+   471.5 [bar] ✦ Duskshot darkens the sky. Get out or shield!
+   478.1 [bar] ✦ Duskshot kneels to reload!
+   479.5 death.attack.player(🏹 [Raider] Duskshot, TH205)
+   479.5 multiplayer.player.left(🏹 [Raider] Duskshot)
+   479.6 [bar] Duskshot Marksman will remember how you fight.
+   479.6 [🏹 Duskshot Marksman → @TH205] Good angle... my sight dims...
+   479.6 [Valoria] ✦ TH205 conquered the Ascension Trial and won Tide Armor Trim, Shulker Shell, 8x Emerald.
+   479.6 [Valoria] Spoils from Duskshot Marksman: 14x arrow.

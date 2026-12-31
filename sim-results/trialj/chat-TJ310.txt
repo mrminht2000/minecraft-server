@@ -1,0 +1,71 @@
+  1045.0 chat.type.advancement.task(TJ310, chat.square_brackets(advancements.story.shiny_gear.title()))
+  1045.4 ✦ Welcome to Valoria, TJ310.
+  1045.4 Call @god anywhere for blessings, dawn, clear skies, or guidance.
+  1045.4 Look at any NPC or tag @name to speak, trade, or take errands.
+  1045.4 Hang a Bell at home to ward off outlaw spawns, or type !afk when away.
+  1045.4 Unsure where to begin? Type !next. For all words of power, type !guide.
+  1046.2 [Valoria] Trial III: Vanguard, then Duskshot and Acolyte.
+Prize: Ward Armor Trim, Ominous Trial Key, 2x Diamond.
+  1046.3 multiplayer.player.joined(🛡 [Raider] Vanguard)
+  1048.4 [bar] ✦ Vanguard lowers their Spear to charge!
+  1049.7 [🛡 Valoria Vanguard → @TJ310] Close ranks, squad! Let this warrior earn every inch!
+  1053.2 [✦ Vanguard → @TJ310] Now you will see what I can do!
+  1053.2 [bar] ✦ Vanguard gathers light. Step off the line!
+  1060.1 [✦ Vanguard → @TJ310] Look up! It rains iron!
+  1060.1 [bar] ✦ Vanguard hurls a spear up high. Leave the ring!
+  1060.3 [🛡 Valoria Vanguard → @TJ310] My plate bends, my oath stands!
+  1062.1 death.attack.player(🛡 [Raider] Vanguard, TJ310)
+  1062.1 multiplayer.player.left(🛡 [Raider] Vanguard)
+  1062.4 [bar] Valoria Vanguard will remember how you fight.
+  1062.4 [🛡 Valoria Vanguard → @TJ310] Hold the formation without me... fight true!
+  1062.4 [Valoria] Wave 1 of 2 is down. Next: Duskshot and Acolyte.
+  1062.4 [Valoria] Valoria Vanguard falls. Orin Ironforge will pay for this deed.
+  1062.4 [Valoria] Spoils from Valoria Vanguard: diamond leggings (16% dur), 3x emerald.
+  1065.1 multiplayer.player.joined(🏹 [Raider] Duskshot)
+  1066.1 multiplayer.player.joined(✚ [Raider] Acolyte)
+  1069.3 [bar] ✦ Acolyte uncorks a bubbling vial!
+  1069.9 [🏹 Duskshot Marksman → @TJ310] Eyes on the target! Keep moving or catch my arrows!
+  1069.9 [✚ Acolyte of Dawn → @TJ310] Phials drawn, prayers spoken — let the trial begin!
+  1072.1 [✦ Duskshot → @TJ310] My blade reaches further than you think!
+  1072.1 [bar] ✦ Duskshot charges the blade. Dodge the arc!
+  1072.3 [✚ Acolyte of Dawn → @TJ310] Keep spacing — potions splash just the same.
+  1073.0 [bar] ✦ Duskshot kneels to reload!
+  1073.1 chat.type.advancement.task(TJ310, chat.square_brackets(advancements.adventure.shoot_arrow.title()))
+  1074.8 [✦ Acolyte → @TJ310] Strike them down!
+  1074.8 [bar] ✦ Acolyte points at the clouds. Leave the sparks!
+  1083.5 [bar] ✦ Duskshot kneels to reload!
+  1084.2 [🏹 Duskshot Marksman → @TJ310] Two can dance at bow's length!
+  1084.7 [✦ Acolyte → @TJ310] Drink up!
+  1084.7 [bar] ✦ Acolyte juggles foul flasks. Get out of there!
+  1088.6 [bar] ✦ Acolyte uncorks a bubbling vial!
+  1092.5 [✦ Duskshot → @TJ310] Every arrow I have!
+  1092.5 [bar] ✦ Duskshot darkens the sky. Get out or shield!
+  1092.5 [bar] ✦ Acolyte uncorks a bubbling vial!
+  1096.4 [✚ Acolyte of Dawn → @TJ310] My pulse fades... yet the hex burns!
+  1096.4 [bar] ✦ Acolyte uncorks a bubbling vial!
+  1099.8 [bar] ✦ Duskshot kneels to reload!
+  1100.3 [✦ Acolyte → @TJ310] Dawn, lift them up again!
+  1100.3 [bar] ✦ Acolyte prays for the others. Strike now!
+  1104.8 [bar] ✦ Acolyte readies a healing vial. Strike now!
+  1107.8 [bar] ✦ Duskshot kneels to reload!
+  1108.8 [🏹 Duskshot Marksman → @TJ310] Running saves skin, not the hunt.
+  1111.4 [✦ Acolyte → @TJ310] Drink up!
+  1111.4 [bar] ✦ Acolyte juggles foul flasks. Get out of there!
+  1113.2 [✦ Duskshot → @TJ310] Target set. No wind.
+  1113.2 [bar] ✦ Duskshot never misses this shot. Shield up!
+  1113.7 death.attack.arrow(✚ [Raider] Acolyte, TJ310)
+  1113.7 multiplayer.player.left(✚ [Raider] Acolyte)
+  1113.9 [bar] Acolyte of Dawn will remember how you fight.
+  1113.9 [✚ Acolyte of Dawn → @TJ310] My vials shatter... may the light endure...
+  1113.9 [bar] ⚔ Wave 2 of 2: 1 of 2 down, 19 minutes left.
+  1113.9 [Valoria] Acolyte of Dawn falls. Orin Ironforge will pay for this deed.
+  1113.9 [Valoria] Spoils from Acolyte of Dawn: diamond helmet (53% dur).
+  1114.4 [bar] ✦ Duskshot lets go. SHIELD UP!
+  1120.9 [bar] ✦ Duskshot kneels to reload!
+  1126.9 death.attack.arrow(🏹 [Raider] Duskshot, TJ310)
+  1126.9 multiplayer.player.left(🏹 [Raider] Duskshot)
+  1127.0 [bar] Duskshot Marksman will remember how you fight.
+  1127.0 [🏹 Duskshot Marksman → @TJ310] Bowstring snapped... well shot...
+  1127.0 chat.type.advancement.task(TJ310, chat.square_brackets(advancements.story.mine_diamond.title()))
+  1127.0 [Valoria] ✦ TJ310 conquered the Ascension Trial and won Ward Armor Trim, Ominous Trial Key, 2x Diamond.
+  1127.0 [Valoria] Spoils from Duskshot Marksman: 12x arrow.

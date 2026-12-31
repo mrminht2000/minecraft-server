@@ -1,0 +1,76 @@
+   191.9 multiplayer.player.joined(🛡 [Raider] Vanguard)
+   193.0 multiplayer.player.joined(🏹 [Outlaw] Vexia)
+   193.5 multiplayer.player.joined(BY03b)
+   193.7 ✦ Welcome to Valoria, BY03a.
+   193.7 Call @god anywhere for blessings, dawn, clear skies, or guidance.
+   193.7 Look at any NPC or tag @name to speak, trade, or take errands.
+   193.7 Hang a Bell at home to ward off outlaw spawns, or type !afk when away.
+   193.7 Unsure where to begin? Type !next. For all words of power, type !guide.
+   195.1 chat.type.advancement.challenge(BY03a, chat.square_brackets(advancements.nether.netherite_armor.title()))
+   195.1 chat.type.advancement.challenge(BY03b, chat.square_brackets(advancements.nether.netherite_armor.title()))
+   196.6 [Valoria] BY03a calls a brawl! Say 'join' within 45 seconds.
+As many foes come as you are. The caller says 'go' to begin early, or 'cancel'.
+   198.6 [Valoria] BY03b joins the brawl. 2 signed up so far.
+   200.9 multiplayer.player.joined(❄ [Outlaw] Bjorn)
+   202.0 multiplayer.player.joined(🧪 [Outlaw] Sylas)
+   202.8 [❄ Bjorn the Frostborn → @BY03a] Only the bold cross these peaks — clash axes with Bjorn or turn back to the hearth!
+   202.8 [❄ Bjorn the Frostborn → @BY03b] Snow crunches under Rimehoof! Raise your steel and show a northern Jarl your worth!
+   202.9 [Valoria] The brawl begins: 2 of you against 2!
+Against you: Bjorn and Sylas.
+Each of you wins 8x Emerald, 1x Golden Apple.
+   203.8 chat.type.advancement.task(BX03a, chat.square_brackets(advancements.story.deflect_arrow.title()))
+   203.8 chat.type.advancement.task(BX03b, chat.square_brackets(advancements.story.deflect_arrow.title()))
+   205.8 [🧪 Sylas the Bog Alchemist → @BY03a] Oh, marvelous! A lively specimen for tonight's green brew — care to stay?
+   207.8 [✦ Bjorn → @BY03a] Sky-father, throw me a hammer!
+   207.8 [bar] ✦ Bjorn calls lightning on you. Keep moving!
+   208.0 [bar] ✦ Sylas uncorks a bubbling vial!
+   208.8 [🧪 Sylas the Bog Alchemist → @BY03b] Hehehe... fresh test subject wading into my mire! Wade back out or sample my finest venom!
+   210.8 [🧪 Sylas the Bog Alchemist → @BY03a] Distance only gives my hexes time to bloom.
+   211.2 [❄ Bjorn the Frostborn → @BY03b] A worthy strike, BY03b!
+   212.3 death.attack.player(BZ02b, 🕸 [Witch] Morrigan)
+   213.3 death.attack.arrow(🕸 [Witch] Morrigan, BZ02a)
+   213.3 multiplayer.player.left(🕸 [Witch] Morrigan)
+   213.7 multiplayer.player.left(BZ02a)
+   213.8 multiplayer.player.left(BZ02b)
+   215.1 death.attack.player(🛡 [Raider] Vanguard, BX03a)
+   215.2 multiplayer.player.left(🛡 [Raider] Vanguard)
+   216.1 [bar] ✦ Sylas uncorks a bubbling vial!
+   220.2 [bar] ✦ Sylas uncorks a bubbling vial!
+   223.6 [✦ Bjorn → @BY03b] Now you will see what I can do!
+   224.7 [✦ Sylas → @BY03a] A little something I brewed!
+   224.7 [bar] ✦ Sylas juggles foul flasks. Get out of there!
+   227.9 multiplayer.player.joined(BZ03a)
+   228.6 [bar] ✦ Sylas uncorks a bubbling vial!
+   229.7 multiplayer.player.joined(BZ03b)
+   231.2 chat.type.advancement.challenge(BZ03a, chat.square_brackets(advancements.nether.netherite_armor.title()))
+   231.2 chat.type.advancement.challenge(BZ03b, chat.square_brackets(advancements.nether.netherite_armor.title()))
+   231.3 [❄ Bjorn the Frostborn → @BY03a] Swallow gold while you still have time.
+   233.0 [bar] ✦ Sylas uncorks a bubbling vial!
+   234.8 [✦ Bjorn → @BY03a] Catch!
+   234.8 [bar] ✦ Bjorn will throw the axe. Dodge, don't block!
+   236.9 [✦ Sylas → @BY03a] Now you will see what I can do!
+   236.9 [bar] ✦ Sylas pulls a star down. Leave the ring!
+   237.1 multiplayer.player.joined(Corvus)
+   238.2 multiplayer.player.joined(🏹 [Raider] Duskshot)
+   238.3 death.attack.player(❄ [Outlaw] Bjorn, BY03a)
+   238.3 multiplayer.player.left(❄ [Outlaw] Bjorn)
+   238.4 [bar] Bjorn the Frostborn will remember how you fight.
+   238.4 [❄ Bjorn the Frostborn → @BY03a] A warrior's death beneath the snow... may the frost honor your blade!
+   238.4 [bar] ⚔ Brawl: 1 of 2 foes down, 15 minutes left.
+   238.4 [Valoria] Bjorn the Frostborn falls. Orin Ironforge will pay for this deed.
+   238.4 [Valoria] Spoils from Bjorn the Frostborn: shield (47% dur), 11x packed ice, 4x emerald.
+   242.6 [✦ Sylas → @BY03a] They bite. I take notes.
+   242.6 [bar] ✦ Sylas calls the beasts. Strike now!
+   243.5 [🧪 Sylas the Bog Alchemist → @BY03a] That cracked my focus! Good blow.
+   251.2 death.attack.player(🏹 [Outlaw] Vexia, BX03a)
+   251.2 multiplayer.player.left(🏹 [Outlaw] Vexia)
+   251.5 multiplayer.player.left(BX03a)
+   251.5 multiplayer.player.left(BX03b)
+   251.5 [✦ Sylas → @BY03a] They bite. I take notes.
+   251.5 [bar] ✦ Sylas calls the beasts. Strike now!
+   256.2 death.attack.player(🧪 [Outlaw] Sylas, BY03b)
+   256.2 multiplayer.player.left(🧪 [Outlaw] Sylas)
+   256.3 [Valoria] Spoils from Sylas the Bog Alchemist: 5x glowstone dust, 5x slime ball.
+   256.3 [🧪 Sylas the Bog Alchemist → @BY03b] Drat, ruined the whole batch... the bog swallows me back...
+   256.3 [Valoria] Your share of the brawl: 8x Emerald, 1x Golden Apple.
+   256.4 [Valoria] ✦ BY03a and 1 more won a brawl against 2 foes!

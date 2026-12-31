@@ -1,0 +1,106 @@
+  1433.8 chat.type.advancement.challenge(TL413, chat.square_brackets(advancements.nether.netherite_armor.title()))
+  1435.0 multiplayer.player.joined(🌋 [Boss] Ignis)
+  1435.3 chat.type.advancement.challenge(TL511, chat.square_brackets(advancements.nether.netherite_armor.title()))
+  1435.6 ✦ Welcome to Valoria, TL511.
+  1435.6 Call @god anywhere for blessings, dawn, clear skies, or guidance.
+  1435.6 Look at any NPC or tag @name to speak, trade, or take errands.
+  1435.6 Hang a Bell at home to ward off outlaw spawns, or type !afk when away.
+  1435.6 Unsure where to begin? Type !next. For all words of power, type !guide.
+  1436.4 [Valoria] Trial V: Vanguard and Acolyte, then Malrec.
+Prize: Heavy Core, Silence Armor Trim, Enchanted Golden Apple, 2x Netherite Scrap, Crownbreaker of TL511.
+  1436.5 multiplayer.player.joined(🛡 [Raider] Vanguard)
+  1437.6 multiplayer.player.joined(✚ [Raider] Acolyte)
+  1439.9 [🛡 Valoria Vanguard → @TL511] Lance leveled — none break the Vanguard's wall today!
+  1439.9 [✚ Acolyte of Dawn → @TL511] Phials drawn, prayers spoken — let the trial begin!
+  1440.4 [bar] ✦ Acolyte uncorks a bubbling vial!
+  1443.4 [✦ Vanguard → @TL511] Catch!
+  1443.4 [bar] ✦ Vanguard will throw the axe. Dodge, don't block!
+  1444.4 [bar] ✦ Acolyte readies a healing vial. Strike now!
+  1447.0 [🛡 Valoria Vanguard → @TL511] A worthy strike, TL511!
+  1448.3 [✦ Acolyte → @TL511] Now you will see what I can do!
+  1448.3 [bar] ✦ Acolyte pulls a star down. Leave the ring!
+  1449.7 [✦ Vanguard → @TL511] Cavalry, forward!
+  1449.7 [bar] ✦ Vanguard whistles for a horse. Shield up!
+  1452.6 [✦ Acolyte → @TL511] Now you will see what I can do!
+  1452.6 [bar] ✦ Acolyte wakes the fangs. Step off the line!
+  1456.1 [✦ Vanguard → @TL511] Cavalry, forward!
+  1456.1 [bar] ✦ Vanguard whistles for a horse. Shield up!
+  1456.4 [bar] ✦ Acolyte readies a healing vial. Strike now!
+  1458.6 [bar] ✦ Vanguard charges! SHIELD UP!
+  1459.1 [✚ Acolyte of Dawn → @TL511] Fleeing the craft, TL511? How quaint.
+  1460.5 [✦ Acolyte → @TL511] Dawn, lift them up again!
+  1460.5 [bar] ✦ Acolyte prays for the others. Strike now!
+  1461.0 [bar] ✦ Vanguard lowers their Spear to charge!
+  1464.8 [bar] ✦ Acolyte readies a healing vial. Strike now!
+  1468.3 [✦ Vanguard → @TL511] One goes up. Many come down.
+  1468.3 [bar] ✦ Vanguard hurls a spear up high. Leave the ring!
+  1471.2 [bar] ✦ Acolyte uncorks a bubbling vial!
+  1475.1 [bar] ✦ Acolyte uncorks a bubbling vial!
+  1479.0 [✦ Acolyte → @TL511] Hide behind that shield. Go on!
+  1479.0 [bar] ✦ Acolyte will throw the axe. Dodge, don't block!
+  1482.1 [🛡 Valoria Vanguard → @TL511] Pressing forward! Guard up, TL511!
+  1482.9 [bar] ✦ Acolyte readies a healing vial. Strike now!
+  1486.3 [✦ Vanguard → @TL511] Now you will see what I can do!
+  1486.3 [bar] ✦ Vanguard shoots at the sky. Leave the ring!
+  1489.3 [bar] ✦ Acolyte readies a healing vial. Strike now!
+  1490.3 death.attack.player(🛡 [Raider] Vanguard, TL511)
+  1490.4 multiplayer.player.left(🛡 [Raider] Vanguard)
+  1490.4 [bar] Valoria Vanguard will remember how you fight.
+  1490.4 [🛡 Valoria Vanguard → @TL511] Hold the formation without me... fight true!
+  1490.4 [bar] ⚔ Wave 1 of 2: 1 of 2 down, 20 minutes left.
+  1490.4 [Valoria] Valoria Vanguard falls. Orin Ironforge will pay for this deed.
+  1490.4 [Valoria] Spoils from Valoria Vanguard: 2x emerald.
+  1493.3 [✦ Acolyte → @TL511] Now you will see what I can do!
+  1493.3 [bar] ✦ Acolyte pulls a star down. Leave the ring!
+  1494.4 death.attack.player(🌋 [Boss] Ignis, TL413)
+  1494.4 multiplayer.player.left(🌋 [Boss] Ignis)
+  1496.2 [✚ Acolyte of Dawn → @TL511] That cracked my focus! Good blow.
+  1501.2 [bar] ✦ Acolyte uncorks a bubbling vial!
+  1505.1 [bar] ✦ Acolyte uncorks a bubbling vial!
+  1508.9 [✦ Acolyte → @TL511] Hide behind that shield. Go on!
+  1508.9 [bar] ✦ Acolyte will throw the axe. Dodge, don't block!
+  1509.5 death.attack.player(✚ [Raider] Acolyte, TL511)
+  1509.5 multiplayer.player.left(✚ [Raider] Acolyte)
+  1509.6 [bar] Acolyte of Dawn will remember how you fight.
+  1509.6 [✚ Acolyte of Dawn → @TL511] Grace fades from my hands... fight on...
+  1509.6 [Valoria] Wave 1 of 2 is down. Eat and mend: 20 seconds.
+Next: Malrec.
+  1509.6 [Valoria] Acolyte of Dawn falls. Orin Ironforge will pay for this deed.
+  1509.6 [Valoria] Spoils from Acolyte of Dawn: netherite boots (39% dur).
+  1515.2 multiplayer.player.joined(🌌 [Boss] Valkyr)
+  1516.8 chat.type.advancement.task(TL413, chat.square_brackets(advancements.nether.obtain_blaze_rod.title()))
+  1518.6 death.attack.player(TL413, 🌌 [Boss] Valkyr)
+  1518.7 multiplayer.player.left(🌌 [Boss] Valkyr)
+  1522.1 multiplayer.player.left(TL413)
+  1531.2 multiplayer.player.joined(👁 [Boss] Malrec)
+  1532.4 [bar] ✦ Malrec crouches for a Mace leap. Shield up!
+  1535.2 [👁 Lord Malrec of the Outer Isles → @TL511] Dragon-slayer! Thou hast shattered the Beast, yet the Outer Isles kneel to Lord Malrec alone. Prove thy Netherite worthy!
+  1535.8 [👁 Lord Malrec of the Outer Isles → @TL511] Consume your gold; delay the reckoning.
+  1538.2 [✦ Malrec → @TL511] Even the sky serves me!
+  1538.2 [bar] ✦ Malrec leaps for the sky. Shield up or run!
+  1544.2 [bar] ✦ Malrec gathers the dark: step away!
+  1550.3 [bar] ✦ Malrec crouches for a Mace leap. Shield up!
+  1554.9 [✦ Malrec → @TL511] Now you will see what I can do!
+  1554.9 [bar] ✦ Malrec pulls a star down. Leave the ring!
+  1559.2 [bar] ✦ Malrec gathers the dark: step away!
+  1564.0 [bar] ✦ Malrec crouches for a Mace leap. Shield up!
+  1571.1 [✦ Malrec → @TL511] Crawl out of the dark, my own!
+  1571.1 [bar] ✦ Malrec calls the beasts. Strike now!
+  1575.4 [bar] ✦ Malrec crouches for a Mace leap. Shield up!
+  1586.2 [👁 Lord Malrec of the Outer Isles → @TL511] No flight keeps a mortal beyond my reach.
+  1588.4 chat.type.advancement.task(TL511, chat.square_brackets(advancements.adventure.shoot_arrow.title()))
+  1588.4 [✦ Malrec → @TL511] The void breeds. Behold!
+  1588.4 [bar] ✦ Malrec calls the beasts. Strike now!
+  1601.2 [bar] ✦ Malrec bends the ground beneath you: step away!
+  1602.3 [👁 Lord Malrec of the Outer Isles → @TL511] Witness the Collapse of the Outer Isles! Gravity itself obeys Lord Malrec!
+  1605.2 [✦ Malrec → @TL511] A little something I brewed!
+  1605.2 [bar] ✦ Malrec juggles foul flasks. Get out of there!
+  1608.1 [👁 Lord Malrec of the Outer Isles → @TL511] Bend before the Sovereign's rhythm!
+  1610.4 death.attack.player(TL511, 👁 [Boss] Malrec)
+  1610.8 text.graves.created_at(-765, 62, -78, Overworld, ∞)
+  1610.8 [👁 Lord Malrec of the Outer Isles, Bane of TL511 → @TL511] Fall before me, TL511! I claim 'Bane of TL511' — return when thy blade is sharper!
+  1610.8 [Valoria] Lord Malrec of the Outer Isles grows stronger from your fall, yet still dreads fire.
+  1610.8 [Valoria] TL511 fell.
+Trial V waits at wave 2 of 2 (Malrec) for 10 minutes.
+Say 'start trial' to go on.
+  1610.8 multiplayer.player.left(👁 [Boss] Malrec)

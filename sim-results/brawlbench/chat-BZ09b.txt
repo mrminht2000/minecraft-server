@@ -1,0 +1,95 @@
+   715.0 chat.type.advancement.challenge(BZ09a, chat.square_brackets(advancements.nether.netherite_armor.title()))
+   715.0 chat.type.advancement.challenge(BZ09b, chat.square_brackets(advancements.nether.netherite_armor.title()))
+   715.4 ✦ Welcome to Valoria, BZ09b.
+   715.4 Call @god anywhere for blessings, dawn, clear skies, or guidance.
+   715.4 Look at any NPC or tag @name to speak, trade, or take errands.
+   715.4 Hang a Bell at home to ward off outlaw spawns, or type !afk when away.
+   715.4 Unsure where to begin? Type !next. For all words of power, type !guide.
+   716.6 [Valoria] BZ09a calls a brawl! Say 'join' within 45 seconds.
+As many foes come as you are. The caller says 'go' to begin early, or 'cancel'.
+   718.5 [Valoria] BZ09b joins the brawl. 2 signed up so far.
+   720.7 multiplayer.player.joined(Brute)
+   721.8 multiplayer.player.joined(🏹 [Raider] Duskshot)
+   722.5 chat.type.advancement.task(BX09a, chat.square_brackets(advancements.story.shiny_gear.title()))
+   722.7 [Valoria] The brawl begins: 2 of you against 2!
+Against you: Brute and Duskshot.
+Each of you wins 8x Emerald, 1x Golden Apple.
+   723.2 [🪓 Brute → @BZ09a] You go away, or Brute lifts the axe. Everybody sees when Brute lifts the axe. Nobody leaves.
+   723.2 [🪓 Brute → @BZ09b] Doc! DOC! Look, a small one! Can Brute hit it? Doc says count to ten first. Brute only counts to three.
+   723.2 [🏹 Duskshot Marksman → @BZ09b] High ground secured — dance if you can dodge Duskshot!
+   725.5 chat.type.advancement.task(BZ09b, chat.square_brackets(advancements.adventure.shoot_arrow.title()))
+   726.2 [🏹 Duskshot Marksman → @BZ09a] Eyes on the target! Keep moving or catch my arrows!
+   729.0 [✦ Duskshot → @BZ09a] Too slow! Over here!
+   734.1 chat.type.advancement.task(BZ09a, chat.square_brackets(advancements.story.deflect_arrow.title()))
+   736.6 [🏹 Duskshot Marksman → @BZ09b] Sharp swing! You got close.
+   738.1 [✦ Brute → @BZ09a] Catch!
+   743.5 death.attack.player(🔱 [Outlaw] Corvus, BY08b)
+   743.5 multiplayer.player.left(🔱 [Outlaw] Corvus)
+   746.0 [✦ Duskshot → @BZ09b] Every arrow I have!
+   746.0 [bar] ✦ Duskshot darkens the sky. Get out or shield!
+   748.8 [bar] ✦ Duskshot kneels to reload!
+   750.4 [🪓 Brute → @BZ09a] Feel the weight of true steel!
+   752.1 death.attack.arrow(BY08a, 🌿 [Outlaw] Kiana)
+   753.1 death.attack.player(⚔ [Outlaw] Riven, BX09b)
+   753.1 multiplayer.player.left(⚔ [Outlaw] Riven)
+   755.0 death.attack.player(🌿 [Outlaw] Kiana, BY08b)
+   755.0 multiplayer.player.left(🌿 [Outlaw] Kiana)
+   755.2 multiplayer.player.left(BY08a)
+   755.2 multiplayer.player.left(BY08b)
+   756.7 [✦ Brute → @BZ09a] Now you will see what I can do!
+   758.2 [bar] ✦ Duskshot kneels to reload!
+   760.3 [✦ Duskshot → @BZ09b] Left, right, everywhere!
+   760.3 [bar] ✦ Duskshot loads a wide volley. Between the bolts!
+   761.5 [🏹 Duskshot Marksman → @BZ09b] Keep weaving, BZ09b — my quiver waits.
+   764.7 [✦ Duskshot → @BZ09b] Too slow! Over here!
+   764.7 [bar] ✦ Duskshot shoots on the run. Cut the way off!
+   769.5 multiplayer.player.joined(BY09a)
+   769.7 death.attack.player(🕸 [Witch] Morrigan, BX09a)
+   769.7 multiplayer.player.left(🕸 [Witch] Morrigan)
+   769.9 multiplayer.player.left(BX09a)
+   769.9 multiplayer.player.left(BX09b)
+   770.8 [✦ Brute → @BZ09a] Catch!
+   771.2 multiplayer.player.joined(BY09b)
+   772.7 chat.type.advancement.challenge(BY09a, chat.square_brackets(advancements.nether.netherite_armor.title()))
+   772.7 chat.type.advancement.challenge(BY09b, chat.square_brackets(advancements.nether.netherite_armor.title()))
+   773.2 [bar] ✦ Duskshot kneels to reload!
+   773.7 [✦ Duskshot → @BZ09b] Every arrow I have!
+   773.7 [bar] ✦ Duskshot darkens the sky. Get out or shield!
+   778.4 multiplayer.player.joined(🔨 [Raider] Talon)
+   779.5 multiplayer.player.joined(🌿 [Outlaw] Kiana)
+   782.8 [✦ Brute → @BZ09a] Hide behind that shield. Go on!
+   784.0 multiplayer.player.joined(BX10a)
+   784.9 [🪓 Brute → @BZ09a] Doc... the red stuff again...
+   784.9 [bar] ✦ Duskshot kneels to reload!
+   785.1 [✦ Duskshot → @BZ09b] Target set. No wind.
+   785.1 [bar] ✦ Duskshot never misses this shot. Shield up!
+   785.7 multiplayer.player.joined(BX10b)
+   787.1 chat.type.advancement.task(BY09b, chat.square_brackets(advancements.adventure.shoot_arrow.title()))
+   787.2 chat.type.advancement.task(BX10a, chat.square_brackets(advancements.story.shiny_gear.title()))
+   787.2 chat.type.advancement.task(BX10b, chat.square_brackets(advancements.story.shiny_gear.title()))
+   792.2 [✦ Duskshot → @BZ09b] Left, right, everywhere!
+   792.2 [bar] ✦ Duskshot loads a wide volley. Between the bolts!
+   793.0 multiplayer.player.joined(⚔ [Outlaw] Riven)
+   794.1 multiplayer.player.joined(🏹 [Outlaw] Vexia)
+   794.4 chat.type.advancement.task(BZ09b, chat.square_brackets(advancements.story.deflect_arrow.title()))
+   796.0 [✦ Brute → @BZ09a] Now you will see what I can do!
+   796.2 [🏹 Duskshot Marksman → @BZ09b] My hands shake, my aim does not.
+   796.6 chat.type.advancement.task(BX10a, chat.square_brackets(advancements.adventure.shoot_arrow.title()))
+   798.4 [bar] ✦ Duskshot kneels to reload!
+   802.3 [✦ Duskshot → @BZ09b] Every arrow I have!
+   802.3 [bar] ✦ Duskshot darkens the sky. Get out or shield!
+   808.5 death.attack.player(🪓 [Outlaw] Brute, BZ09a)
+   808.5 multiplayer.player.left(🪓 [Outlaw] Brute)
+   808.5 [Valoria] Spoils from Brute: 1x cooked porkchop, 1x emerald.
+   808.5 [bar] ⚔ Brawl: 1 of 2 foes down, 14 minutes left.
+   809.0 chat.type.advancement.task(BZ09a, chat.square_brackets(advancements.story.smelt_iron.title()))
+   809.3 [bar] ✦ Duskshot kneels to reload!
+   813.1 [✦ Duskshot → @BZ09b] Left, right, everywhere!
+   813.1 [bar] ✦ Duskshot loads a wide volley. Between the bolts!
+   813.6 death.attack.player(🏹 [Raider] Duskshot, BZ09b)
+   813.6 multiplayer.player.left(🏹 [Raider] Duskshot)
+   813.8 [bar] Duskshot Marksman will remember how you fight.
+   813.8 [🏹 Duskshot Marksman → @BZ09b] Good angle... my sight dims...
+   813.8 [Valoria] Your share of the brawl: 8x Emerald, 1x Golden Apple.
+   813.8 [Valoria] ✦ BZ09a and 1 more won a brawl against 2 foes!
+   813.8 [Valoria] Spoils from Duskshot Marksman: 15x arrow.

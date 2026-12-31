@@ -1,0 +1,86 @@
+   672.8 multiplayer.player.joined(BX09b)
+   673.8 chat.type.advancement.task(BY08a, chat.square_brackets(advancements.story.shiny_gear.title()))
+   673.8 chat.type.advancement.task(BY08b, chat.square_brackets(advancements.story.shiny_gear.title()))
+   674.2 ✦ Welcome to Valoria, BY08b.
+   674.2 Call @god anywhere for blessings, dawn, clear skies, or guidance.
+   674.2 Look at any NPC or tag @name to speak, trade, or take errands.
+   674.2 Hang a Bell at home to ward off outlaw spawns, or type !afk when away.
+   674.2 Unsure where to begin? Type !next. For all words of power, type !guide.
+   674.4 chat.type.advancement.challenge(BX09a, chat.square_brackets(advancements.nether.netherite_armor.title()))
+   674.4 chat.type.advancement.challenge(BX09b, chat.square_brackets(advancements.nether.netherite_armor.title()))
+   675.4 [Valoria] BY08a calls a brawl! Say 'join' within 45 seconds.
+As many foes come as you are. The caller says 'go' to begin early, or 'cancel'.
+   677.4 [Valoria] BY08b joins the brawl. 2 signed up so far.
+   679.5 multiplayer.player.joined(🔱 [Outlaw] Corvus)
+   680.6 multiplayer.player.joined(🌿 [Outlaw] Kiana)
+   681.1 [🔱 Corvus the Stormreaver → @BY08a] Hear thunder on the wind? Corvus strikes before the squall hits!
+   681.1 [🔱 Corvus the Stormreaver → @BY08b] Salt in the air and steel in hand — give the Stormreaver room!
+   681.5 [Valoria] The brawl begins: 2 of you against 2!
+Against you: Corvus and Kiana.
+Each of you wins 8x Emerald, 1x Golden Apple.
+   681.7 multiplayer.player.joined(⚔ [Outlaw] Riven)
+   682.7 multiplayer.player.joined(🕸 [Witch] Morrigan)
+   684.1 [🌿 Kiana the Canopy Stalker → @BY08a] Shhh... you stepped beneath my canopy! Slip away quietly, or feel venom-tipped bolts!
+   684.1 [🌿 Kiana the Canopy Stalker → @BY08b] Too loud for the undergrowth, traveler — turn back or outrun Kiana's crossbow!
+   684.4 [bar] ✦ Corvus kindles a Fire Charge!
+   687.5 [✦ Kiana → @BY08a] Too slow! Over here!
+   687.9 [🔱 Corvus the Stormreaver → @BY08b] By iron, that blow rang true!
+   688.4 [bar] ✦ Corvus kindles a Fire Charge!
+   689.3 death.attack.player(🧪 [Outlaw] Sylas, BZ08a)
+   689.3 multiplayer.player.left(🧪 [Outlaw] Sylas)
+   689.3 chat.type.advancement.task(BX09b, chat.square_brackets(advancements.adventure.shoot_arrow.title()))
+   693.0 [✦ Corvus → @BY08b] Hear that? The storm is on my side!
+   693.0 [bar] ✦ Corvus calls down the storm!
+   697.4 death.attack.player(❄ [Outlaw] Bjorn, BZ08b)
+   697.4 multiplayer.player.left(❄ [Outlaw] Bjorn)
+   697.4 [bar] ✦ Corvus kindles a Fire Charge!
+   697.6 multiplayer.player.left(BZ08a)
+   697.6 multiplayer.player.left(BZ08b)
+   701.4 [✦ Corvus → @BY08b] Hear that? The storm is on my side!
+   701.4 [bar] ✦ Corvus calls down the storm!
+   705.6 [bar] ✦ Corvus kindles a Fire Charge!
+   709.9 [✦ Corvus → @BY08b] Here comes the tide!
+   709.9 [bar] ✦ Corvus will ride the rain at you. Sidestep!
+   711.7 multiplayer.player.joined(BZ09a)
+   713.4 multiplayer.player.joined(BZ09b)
+   714.8 [bar] ✦ Corvus kindles a Fire Charge!
+   715.0 chat.type.advancement.challenge(BZ09a, chat.square_brackets(advancements.nether.netherite_armor.title()))
+   715.0 chat.type.advancement.challenge(BZ09b, chat.square_brackets(advancements.nether.netherite_armor.title()))
+   718.2 [🔱 Corvus the Stormreaver → @BY08b] Pressing forward! Guard up, BY08b!
+   718.8 [bar] ✦ Corvus kindles a Fire Charge!
+   720.7 multiplayer.player.joined(Brute)
+   721.8 multiplayer.player.joined(🏹 [Raider] Duskshot)
+   722.5 chat.type.advancement.task(BX09a, chat.square_brackets(advancements.story.shiny_gear.title()))
+   723.3 [✦ Corvus → @BY08b] A little something I brewed!
+   723.3 [bar] ✦ Corvus juggles foul flasks. Get out of there!
+   725.5 chat.type.advancement.task(BZ09b, chat.square_brackets(advancements.adventure.shoot_arrow.title()))
+   730.4 [✦ Kiana → @BY08a] Now you will see what I can do!
+   732.3 [✦ Corvus → @BY08b] The clouds have picked you!
+   732.3 [bar] ✦ Corvus points at the clouds. Leave the sparks!
+   734.1 chat.type.advancement.task(BZ09a, chat.square_brackets(advancements.story.deflect_arrow.title()))
+   738.2 [🔱 Corvus the Stormreaver → @BY08b] I yield no ground while I breathe!
+   738.8 [✦ Corvus → @BY08b] The clouds have picked you!
+   738.8 [bar] ✦ Corvus points at the clouds. Leave the sparks!
+   743.5 death.attack.player(🔱 [Outlaw] Corvus, BY08b)
+   743.5 multiplayer.player.left(🔱 [Outlaw] Corvus)
+   743.5 [bar] Corvus the Stormreaver will remember how you fight.
+   743.5 [🔱 Corvus the Stormreaver → @BY08b] Dragged back... beneath the dark waves...
+   743.5 [bar] ⚔ Brawl: 1 of 2 foes down, 14 minutes left.
+   743.5 [Valoria] Corvus the Stormreaver falls. Orin Ironforge will pay for this deed.
+   743.5 [Valoria] Spoils from Corvus the Stormreaver: 3x emerald.
+   743.5 [🌿 Kiana the Canopy Stalker → @BY08a] They won't fall unavenged, BY08a!
+   743.9 [✦ Kiana → @BY08a] Chase me, then!
+   752.1 death.attack.arrow(BY08a, 🌿 [Outlaw] Kiana)
+   752.3 [🌿 Kiana the Canopy Stalker → @BY08a] You hardly raised a shield, BY08a. Lift it between your blows, and you will last longer.
+   752.3 [🌿 Kiana the Canopy Stalker, Bane of BY08a → @BY08a] Fall before me, BY08a! I claim 'Bane of BY08a' — return when thy blade is sharper!
+   752.3 [Valoria] BY08a is down. Still standing: 1.
+   753.1 death.attack.player(⚔ [Outlaw] Riven, BX09b)
+   753.1 multiplayer.player.left(⚔ [Outlaw] Riven)
+   753.3 [bar] ✦ Kiana kneels to reload!
+   755.0 death.attack.player(🌿 [Outlaw] Kiana, BY08b)
+   755.0 multiplayer.player.left(🌿 [Outlaw] Kiana)
+   755.1 [bar] Kiana the Canopy Stalker will remember how you fight.
+   755.1 [🌿 Kiana the Canopy Stalker → @BY08b] Snared in my own brush... clever hunter...
+   755.2 [Valoria] Your share of the brawl: 8x Emerald, 1x Golden Apple.
+   755.2 [Valoria] ✦ BY08a and 1 more won a brawl against 2 foes!
+   755.2 [Valoria] Spoils from Kiana the Canopy Stalker: only battered scraps.

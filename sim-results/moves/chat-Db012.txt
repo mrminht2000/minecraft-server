@@ -1,0 +1,71 @@
+    93.8 multiplayer.player.left(Db008)
+    93.8 chat.type.advancement.task(Db012, chat.square_brackets(advancements.story.enter_the_end.title()))
+    94.5 multiplayer.player.joined(Db013)
+    95.4 chat.type.advancement.challenge(Db012, chat.square_brackets(advancements.nether.netherite_armor.title()))
+    95.5 ✦ Welcome to Valoria, Db012.
+    95.5 Call @god anywhere for blessings, dawn, clear skies, or guidance.
+    95.5 Look at any NPC or tag @name to speak, trade, or take errands.
+    95.6 Hang a Bell at home to ward off outlaw spawns, or type !afk when away.
+    95.6 Unsure where to begin? Type !next. For all words of power, type !guide.
+    96.1 multiplayer.player.left(🔥 [Outlaw] Malakor)
+    96.2 multiplayer.player.joined(🌌 [Boss] Valkyr)
+    96.7 multiplayer.player.left(Db009)
+    96.7 chat.type.advancement.challenge(Db013, chat.square_brackets(advancements.nether.netherite_armor.title()))
+    96.9 multiplayer.player.joined(Db014)
+    97.0 multiplayer.player.left(Db001)
+    97.0 chat.type.advancement.task(Db014, chat.square_brackets(advancements.story.enter_the_nether.title()))
+    97.9 multiplayer.player.joined(Vanguard)
+    98.1 chat.type.advancement.task(Db014, chat.square_brackets(advancements.nether.find_bastion.title()))
+    98.6 chat.type.advancement.challenge(Db014, chat.square_brackets(advancements.nether.netherite_armor.title()))
+    99.1 multiplayer.player.joined(🌋 [Boss] Ignis)
+   100.2 multiplayer.player.left(Db010)
+   100.3 multiplayer.player.joined(Db015)
+   100.4 chat.type.advancement.task(Db015, chat.square_brackets(advancements.story.enter_the_nether.title()))
+   102.0 chat.type.advancement.challenge(Db015, chat.square_brackets(advancements.nether.netherite_armor.title()))
+   102.8 multiplayer.player.joined(🔥 [Outlaw] Malakor)
+   105.9 [🌌 Valkyr the Voidwalker → @Db012] Starless silence breaks beneath thy boots. Draw blade before I blink behind thy shadow! The Void pours strength into this blade.
+   114.8 multiplayer.player.left(🕸 [Witch] Morrigan)
+   117.7 multiplayer.player.left(🏹 [Outlaw] Vexia)
+   118.9 multiplayer.player.joined(Db016)
+   120.5 chat.type.advancement.challenge(Db016, chat.square_brackets(advancements.nether.netherite_armor.title()))
+   120.6 multiplayer.player.left(Db003)
+   121.7 multiplayer.player.joined(Db017)
+   123.4 chat.type.advancement.challenge(Db017, chat.square_brackets(advancements.nether.netherite_armor.title()))
+   124.1 multiplayer.player.joined(Acolyte)
+   124.2 multiplayer.player.joined(Rowan)
+   124.3 multiplayer.player.left(Db004)
+   130.1 multiplayer.player.left(🌿 [Outlaw] Kiana)
+   134.0 multiplayer.player.left(Db005)
+   134.2 multiplayer.player.joined(Db018)
+   135.8 [✦ Valkyr → @Db012] Now you will see what I can do!
+   135.8 [bar] ✦ Valkyr never misses this shot. Shield up!
+   135.8 chat.type.advancement.challenge(Db018, chat.square_brackets(advancements.nether.netherite_armor.title()))
+   136.3 multiplayer.player.joined(Corvus)
+   137.0 [bar] ✦ Valkyr lets go. SHIELD UP!
+   137.5 multiplayer.player.joined(Zahir)
+   142.6 multiplayer.player.left(🔥 [Outlaw] Malakor)
+   144.9 multiplayer.player.left(♛ [Boss] Kaelen)
+   144.9 [Valoria] ⚔ Valkyr the Voidwalker drew steel against Db012.
+   146.1 multiplayer.player.left(Db015)
+   146.3 [✦ Valkyr → @Db012] Cut the wind, cut the foe!
+   146.3 [bar] ✦ Valkyr charges the blade. Dodge the arc!
+   148.0 [🌌 Valkyr the Voidwalker → @Db012] The Void bends around my blade! Watch your back, traveler!
+   150.4 multiplayer.player.left(🏹 [Raider] Duskshot)
+   154.2 multiplayer.player.joined(Db019)
+   154.3 multiplayer.player.left(Db006)
+   155.5 multiplayer.player.left(👁 [Boss] Malrec)
+   155.7 chat.type.advancement.challenge(Db019, chat.square_brackets(advancements.nether.netherite_armor.title()))
+   156.1 multiplayer.player.joined(Thalassa)
+   158.0 [✦ Valkyr → @Db012] The void leans in. So will you.
+   158.0 [bar] ✦ Valkyr opens a rift. Run from its heart!
+   159.2 multiplayer.player.left(Db011)
+   159.5 multiplayer.player.joined(Db020)
+   159.6 chat.type.advancement.task(Db020, chat.square_brackets(advancements.story.enter_the_end.title()))
+   159.8 [🌌 Valkyr the Voidwalker → @Db012] Running across mortal ground delays little.
+   161.1 chat.type.advancement.challenge(Db020, chat.square_brackets(advancements.nether.netherite_armor.title()))
+   161.3 multiplayer.player.joined(👁 [Boss] Malrec)
+   162.8 multiplayer.player.joined(Db021)
+   163.0 multiplayer.player.left(Db002)
+   164.1 multiplayer.player.left(🌌 [Boss] Valkyr)
+   164.3 chat.type.advancement.challenge(Db021, chat.square_brackets(advancements.nether.netherite_armor.title()))
+   164.9 multiplayer.player.joined(Talon)

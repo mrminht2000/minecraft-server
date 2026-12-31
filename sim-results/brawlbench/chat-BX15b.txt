@@ -1,0 +1,75 @@
+  1228.7 chat.type.advancement.challenge(BX15a, chat.square_brackets(advancements.nether.netherite_armor.title()))
+  1228.7 chat.type.advancement.challenge(BX15b, chat.square_brackets(advancements.nether.netherite_armor.title()))
+  1229.1 ✦ Welcome to Valoria, BX15b.
+  1229.1 Call @god anywhere for blessings, dawn, clear skies, or guidance.
+  1229.1 Look at any NPC or tag @name to speak, trade, or take errands.
+  1229.1 Hang a Bell at home to ward off outlaw spawns, or type !afk when away.
+  1229.1 Unsure where to begin? Type !next. For all words of power, type !guide.
+  1230.3 [Valoria] BX15a calls a brawl! Say 'join' within 45 seconds.
+As many foes come as you are. The caller says 'go' to begin early, or 'cancel'.
+  1232.3 [Valoria] BX15b joins the brawl. 2 signed up so far.
+  1234.4 multiplayer.player.joined(🛡 [Raider] Vanguard)
+  1235.5 multiplayer.player.joined(🌿 [Outlaw] Kiana)
+  1236.4 [Valoria] The brawl begins: 2 of you against 2!
+Against you: Vanguard and Kiana.
+Each of you wins 8x Emerald, 1x Golden Apple.
+  1237.5 [🛡 Valoria Vanguard → @BX15a] Close ranks, squad! Let this warrior earn every inch!
+  1237.5 [🛡 Valoria Vanguard → @BX15b] Lance leveled — none break the Vanguard's wall today!
+  1237.5 [🌿 Kiana the Canopy Stalker → @BX15a] Too loud for the undergrowth, traveler — turn back or outrun Kiana's crossbow!
+  1237.5 [🌿 Kiana the Canopy Stalker → @BX15b] Shhh... you stepped beneath my canopy! Slip away quietly, or feel venom-tipped bolts!
+  1238.4 multiplayer.player.joined(BY14a)
+  1240.1 multiplayer.player.joined(BY14b)
+  1241.7 chat.type.advancement.task(BY14a, chat.square_brackets(advancements.story.shiny_gear.title()))
+  1241.7 chat.type.advancement.task(BY14b, chat.square_brackets(advancements.story.shiny_gear.title()))
+  1241.8 [✦ Vanguard → @BX15b] Cavalry, forward!
+  1241.8 [bar] ✦ Vanguard whistles for a horse. Shield up!
+  1242.6 [✦ Kiana → @BX15b] I have your heartbeat. Breathe out.
+  1242.6 [bar] ✦ Kiana never misses this shot. Shield up!
+  1242.7 [🛡 Valoria Vanguard → @BX15b] A worthy strike, BX15b!
+  1243.8 [bar] ✦ Kiana lets go. SHIELD UP!
+  1245.3 [bar] ✦ Kiana kneels to reload!
+  1247.4 multiplayer.player.joined(🔨 [Raider] Talon)
+  1247.4 [✦ Kiana → @BX15a] Too slow! Over here!
+  1248.4 multiplayer.player.joined(🧪 [Outlaw] Sylas)
+  1250.9 chat.type.advancement.task(BY14a, chat.square_brackets(advancements.adventure.shoot_arrow.title()))
+  1252.3 [bar] ✦ Vanguard lowers their Spear to charge!
+  1253.7 [🌿 Kiana the Canopy Stalker → @BX15a] Right on the mark, BX15a!
+  1254.6 death.attack.arrow(🏹 [Outlaw] Vexia, BZ13b)
+  1254.6 multiplayer.player.left(🏹 [Outlaw] Vexia)
+  1254.8 multiplayer.player.left(BZ13b)
+  1254.8 multiplayer.player.left(BZ13a)
+  1256.3 [✦ Vanguard → @BX15b] Cavalry, forward!
+  1256.3 [bar] ✦ Vanguard whistles for a horse. Shield up!
+  1261.0 [bar] ✦ Kiana kneels to reload!
+  1262.9 [🛡 Valoria Vanguard → @BX15b] I yield no ground while I breathe!
+  1263.0 [✦ Vanguard → @BX15b] Cavalry, forward!
+  1263.0 [bar] ✦ Vanguard whistles for a horse. Shield up!
+  1265.1 death.attack.player(🛡 [Raider] Vanguard, BX15b)
+  1265.1 multiplayer.player.left(🛡 [Raider] Vanguard)
+  1265.1 [bar] Valoria Vanguard will remember how you fight.
+  1265.2 [🛡 Valoria Vanguard → @BX15b] Hold the formation without me... fight true!
+  1265.2 [bar] ⚔ Brawl: 1 of 2 foes down, 15 minutes left.
+  1265.2 [Valoria] Valoria Vanguard falls. Orin Ironforge will pay for this deed.
+  1265.2 [Valoria] Spoils from Valoria Vanguard: 2x emerald.
+  1266.5 [✦ Kiana → @BX15b] This one has your name.
+  1266.5 [bar] ✦ Kiana never misses this shot. Shield up!
+  1268.8 multiplayer.player.left(🔨 [Raider] Talon)
+  1269.0 multiplayer.player.joined(BZ14a)
+  1270.7 multiplayer.player.joined(BZ14b)
+  1272.2 chat.type.advancement.task(BZ14a, chat.square_brackets(advancements.story.shiny_gear.title()))
+  1272.2 chat.type.advancement.task(BZ14b, chat.square_brackets(advancements.story.shiny_gear.title()))
+  1273.6 [✦ Kiana → @BX15b] Now you will see what I can do!
+  1273.6 [bar] ✦ Kiana gathers light. Step off the line!
+  1277.4 [🌿 Kiana the Canopy Stalker → @BX15a] Sharp swing! You got close.
+  1278.0 multiplayer.player.joined(🔥 [Outlaw] Malakor)
+  1279.1 multiplayer.player.joined(🏹 [Raider] Duskshot)
+  1279.9 [✦ Kiana → @BX15a] Run, prey. The sky is mine.
+  1286.5 [✦ Kiana → @BX15b] Run, prey. The sky is mine.
+  1286.5 [bar] ✦ Kiana shoots at the sky. Leave the ring!
+  1293.0 death.attack.player(🌿 [Outlaw] Kiana, BX15b)
+  1293.0 multiplayer.player.left(🌿 [Outlaw] Kiana)
+  1293.0 [bar] Kiana the Canopy Stalker will remember how you fight.
+  1293.0 [🌿 Kiana the Canopy Stalker → @BX15b] Snared in my own brush... clever hunter...
+  1293.0 [Valoria] Your share of the brawl: 8x Emerald, 1x Golden Apple.
+  1293.0 [Valoria] ✦ BX15a and 1 more won a brawl against 2 foes!
+  1293.0 [Valoria] Spoils from Kiana the Canopy Stalker: 3x slime ball.

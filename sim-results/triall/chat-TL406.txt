@@ -1,0 +1,51 @@
+   612.9 chat.type.advancement.challenge(TL406, chat.square_brackets(advancements.nether.netherite_armor.title()))
+   613.3 ✦ Welcome to Valoria, TL406.
+   613.3 Call @god anywhere for blessings, dawn, clear skies, or guidance.
+   613.3 Look at any NPC or tag @name to speak, trade, or take errands.
+   613.3 Hang a Bell at home to ward off outlaw spawns, or type !afk when away.
+   613.3 Unsure where to begin? Type !next. For all words of power, type !guide.
+   613.9 [Valoria] Trial IV: Ignis, then Valkyr.
+Prize: Silence Armor Trim, Netherite Upgrade Template, Shulker Shell, 2x Golden Apple.
+   614.1 multiplayer.player.joined(🌋 [Boss] Ignis)
+   615.0 [bar] ✦ Ignis kindles a Fire Charge!
+   617.8 [🌋 Ignis the Cinder Lord → @TL406] Bow before the furnace wind, mortal — or draw thy blade and prove thyself forged of truer iron!
+   620.8 [bar] ✦ Ignis breathes ash: step away!
+   624.4 [✦ Ignis → @TL406] Burn a road through them, Cinderbrand!
+   624.4 [bar] ✦ Ignis gathers light. Step off the line!
+   628.2 [🌋 Ignis the Cinder Lord → @TL406] A mighty blow, TL406!
+   629.8 [bar] ✦ Ignis calls the fire!
+   630.9 [🌋 Ignis the Cinder Lord → @TL406] The Throne of Embers awakens! Rise, Cinder Sentinels — reduce this intruder to ash!
+   633.0 multiplayer.player.joined(👁 [Boss] Malrec)
+   634.7 [bar] ✦ Ignis kindles a Fire Charge!
+   642.9 [bar] ✦ Ignis breathes ash: step away!
+   644.6 chat.type.advancement.task(TL505, chat.square_brackets(advancements.adventure.shoot_arrow.title()))
+   646.9 [✦ Ignis → @TL406] The heavens burn at my word!
+   646.9 [bar] ✦ Ignis pulls a star down. Leave the ring!
+   648.2 [🌋 Ignis the Cinder Lord → @TL406] Even bleeding, my wrath burns bright!
+   654.9 [bar] ✦ Ignis breathes ash: step away!
+   658.7 death.attack.player(🌋 [Boss] Ignis, TL406)
+   658.7 multiplayer.player.left(🌋 [Boss] Ignis)
+   658.7 [bar] Ignis the Cinder Lord will remember how you fight.
+   658.7 [🌋 Ignis the Cinder Lord → @TL406] Rest, ember heart... this challenger hath earned the heat...
+   658.7 [Valoria] Wave 1 of 2 is down. Eat and mend: 20 seconds.
+Next: Valkyr.
+   658.7 [Valoria] Ignis the Cinder Lord falls. Orin Ironforge will pay for this deed.
+   658.7 [Valoria] Spoils from Ignis the Cinder Lord: shield (44% dur), 8x gold ingot.
+   679.1 multiplayer.player.joined(🌌 [Boss] Valkyr)
+   683.1 [🌌 Valkyr the Voidwalker → @TL406] Another wanderer chases purple sky... show Valkyr whether thy courage outlasts the Void!
+   684.0 [🌌 Valkyr the Voidwalker → @TL406] Wave upon wave, TL406!
+   686.0 [✦ Valkyr → @TL406] Now you will see what I can do!
+   686.0 [bar] ✦ Valkyr calls an avalanche. Run from the ring!
+   693.0 [✦ Valkyr → @TL406] We fight in the shade!
+   693.0 [bar] ✦ Valkyr darkens the sky. Get out or shield!
+   695.1 [🌌 Valkyr the Voidwalker → @TL406] The Void bends around my blade! Watch your back, traveler!
+   699.9 [✦ Valkyr → @TL406] We fight in the shade!
+   699.9 [bar] ✦ Valkyr darkens the sky. Get out or shield!
+   704.7 death.attack.player(TL406, 🌌 [Boss] Valkyr)
+   705.1 text.graves.created_at(-1295, 63, -16, Overworld, ∞)
+   705.1 [🌌 Valkyr the Voidwalker, Bane of TL406 → @TL406] Fall before me, TL406! I claim 'Bane of TL406' — return when thy blade is sharper!
+   705.1 [Valoria] Valkyr the Voidwalker grows stronger from your fall, yet still dreads falling blows.
+   705.1 [Valoria] TL406 fell.
+Trial IV waits at wave 2 of 2 (Valkyr) for 10 minutes.
+Say 'start trial' to go on.
+   705.1 multiplayer.player.left(🌌 [Boss] Valkyr)

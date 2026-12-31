@@ -1,0 +1,54 @@
+   875.0 chat.type.advancement.task(BY10a, chat.square_brackets(advancements.story.shiny_gear.title()))
+   875.0 chat.type.advancement.task(BY10b, chat.square_brackets(advancements.story.shiny_gear.title()))
+   875.3 ✦ Welcome to Valoria, BY10b.
+   875.3 Call @god anywhere for blessings, dawn, clear skies, or guidance.
+   875.3 Look at any NPC or tag @name to speak, trade, or take errands.
+   875.3 Hang a Bell at home to ward off outlaw spawns, or type !afk when away.
+   875.3 Unsure where to begin? Type !next. For all words of power, type !guide.
+   876.6 [Valoria] BY10a calls a brawl! Say 'join' within 45 seconds.
+As many foes come as you are. The caller says 'go' to begin early, or 'cancel'.
+   878.5 [Valoria] BY10b joins the brawl. 2 signed up so far.
+   880.8 multiplayer.player.joined(⚔ [Outlaw] Riven)
+   881.9 multiplayer.player.joined(🌿 [Outlaw] Kiana)
+   882.8 [Valoria] The brawl begins: 2 of you against 2!
+Against you: Riven and Kiana.
+Each of you wins 8x Emerald, 1x Golden Apple.
+   884.3 chat.type.advancement.task(BY10a, chat.square_brackets(advancements.adventure.shoot_arrow.title()))
+   885.6 [⚔ Riven Nightstalker → @BY10a] Who dares trespass on Riven Nightstalker's hunting ground? Draw your steel — I have no mercy for strays.
+   885.6 [⚔ Riven Nightstalker → @BY10b] Riven claims this ridge. Turn back alive, or settle it in steel.
+   885.6 [🌿 Kiana the Canopy Stalker → @BY10b] Every vine hides a watchful eye... tread softly away or dance with my bolts!
+   888.6 [🌿 Kiana the Canopy Stalker → @BY10b] Keep weaving, BY10b — my quiver waits.
+   888.6 [⚔ Riven Nightstalker → @BY10a] Enough warm-up! Feel the true edge of dusk!
+   889.0 [✦ Kiana → @BY10b] I have your heartbeat. Breathe out.
+   889.0 [bar] ✦ Kiana never misses this shot. Shield up!
+   890.2 [bar] ✦ Kiana lets go. SHIELD UP!
+   890.9 [⚔ Riven Nightstalker → @BY10a] My plate bends, my oath stands!
+   890.9 [bar] ✦ Kiana kneels to reload!
+   895.4 death.attack.player(⚔ [Outlaw] Riven, BY10b)
+   895.4 multiplayer.player.left(⚔ [Outlaw] Riven)
+   895.5 [bar] Riven Nightstalker will remember how you fight.
+   895.5 [⚔ Riven Nightstalker → @BY10b] So be it... tell the Guild Riven fell fighting...
+   895.5 [bar] ⚔ Brawl: 1 of 2 foes down, 15 minutes left.
+   895.5 [Valoria] Riven Nightstalker falls. Orin Ironforge will pay for this deed.
+   895.5 [Valoria] Spoils from Riven Nightstalker: shield (37% dur), iron sword (21% dur; sharpness 2, sweeping_edge 1), 3x emerald.
+   904.4 player.afk.enter(Watcher)
+   906.4 [✦ Kiana → @BY10a] Chase me, then!
+   906.7 [🌿 Kiana the Canopy Stalker → @BY10a] Shhh... you stepped beneath my canopy! Slip away quietly, or feel venom-tipped bolts!
+   907.8 chat.type.advancement.task(BY10b, chat.square_brackets(advancements.story.deflect_arrow.title()))
+   909.8 death.attack.player(🧪 [Outlaw] Sylas, BX11b)
+   909.8 multiplayer.player.left(🧪 [Outlaw] Sylas)
+   912.7 [🌿 Kiana the Canopy Stalker → @BY10b] Stings! I won't let you close again.
+   917.0 death.attack.player(BZ10b, 🪓 [Outlaw] Brute)
+   917.9 death.attack.player(🔥 [Outlaw] Malakor, BX11a)
+   917.9 multiplayer.player.left(🔥 [Outlaw] Malakor)
+   918.1 multiplayer.player.left(BX11a)
+   918.1 multiplayer.player.left(BX11b)
+   918.9 [bar] ✦ Kiana kneels to reload!
+   924.5 [✦ Kiana → @BY10a] I have your heartbeat. Breathe out.
+   929.8 [bar] ✦ Kiana kneels to reload!
+   930.4 death.attack.arrow(🌿 [Outlaw] Kiana, BY10a)
+   930.4 multiplayer.player.left(🌿 [Outlaw] Kiana)
+   930.5 [Valoria] Spoils from Kiana the Canopy Stalker: only battered scraps.
+   930.5 [🌿 Kiana the Canopy Stalker → @BY10a] I slip back into the leaves... you earned your passage...
+   930.5 [Valoria] Your share of the brawl: 8x Emerald, 1x Golden Apple.
+   930.5 [Valoria] ✦ BY10a and 1 more won a brawl against 2 foes!

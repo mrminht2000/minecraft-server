@@ -1,0 +1,73 @@
+  1384.8 multiplayer.player.left(🌿 [Ranger] Rowan)
+  1384.9 multiplayer.player.joined(BX17b)
+  1385.0 ✦ Welcome to Valoria, BX17a.
+  1385.0 Call @god anywhere for blessings, dawn, clear skies, or guidance.
+  1385.0 Look at any NPC or tag @name to speak, trade, or take errands.
+  1385.0 Hang a Bell at home to ward off outlaw spawns, or type !afk when away.
+  1385.0 Unsure where to begin? Type !next. For all words of power, type !guide.
+  1385.0 multiplayer.player.joined(❄ [Outlaw] Bjorn)
+  1386.1 multiplayer.player.joined(🕸 [Witch] Morrigan)
+  1386.4 chat.type.advancement.challenge(BX17a, chat.square_brackets(advancements.nether.netherite_armor.title()))
+  1386.4 chat.type.advancement.challenge(BX17b, chat.square_brackets(advancements.nether.netherite_armor.title()))
+  1388.0 [Valoria] BX17a calls a brawl! Say 'join' within 45 seconds.
+As many foes come as you are. The caller says 'go' to begin early, or 'cancel'.
+  1390.0 [Valoria] BX17b joins the brawl. 2 signed up so far.
+  1392.1 multiplayer.player.joined(⚔ [Outlaw] Riven)
+  1393.2 multiplayer.player.joined(🏹 [Raider] Duskshot)
+  1393.8 [⚔ Riven Nightstalker → @BX17a] Who dares trespass on Riven Nightstalker's hunting ground? Draw your steel — I have no mercy for strays.
+  1393.8 [⚔ Riven Nightstalker → @BX17b] Riven claims this ridge. Turn back alive, or settle it in steel.
+  1394.1 [Valoria] The brawl begins: 2 of you against 2!
+Against you: Riven and Duskshot.
+Each of you wins 8x Emerald, 1x Golden Apple.
+  1396.9 [🏹 Duskshot Marksman → @BX17a] Quiver full, wind steady — challenger spotted!
+  1396.9 [🏹 Duskshot Marksman → @BX17b] High ground secured — dance if you can dodge Duskshot!
+  1400.1 [🏹 Duskshot Marksman → @BX17b] Two can dance at bow's length!
+  1401.5 [✦ Duskshot → @BX17b] We fight in the shade!
+  1404.9 [✦ Riven → @BX17b] My blade reaches further than you think!
+  1406.5 [⚔ Riven Nightstalker → @BX17a] A worthy strike, BX17a!
+  1409.1 chat.type.advancement.task(BX17b, chat.square_brackets(advancements.adventure.shoot_arrow.title()))
+  1414.9 [✦ Riven → @BX17a] Now you will see what I can do!
+  1414.9 [bar] ✦ Riven gathers light. Step off the line!
+  1414.9 [⚔ Riven Nightstalker → @BX17a] Enough warm-up! Feel the true edge of dusk!
+  1426.8 [⚔ Riven Nightstalker → @BX17a] Pressing forward! Guard up, BX17a!
+  1427.7 [✦ Riven → @BX17a] My blade reaches further than you think!
+  1427.7 [bar] ✦ Riven charges the blade. Dodge the arc!
+  1434.2 death.attack.player(🕸 [Witch] Morrigan, BZ15a)
+  1434.2 multiplayer.player.left(🕸 [Witch] Morrigan)
+  1434.5 [✦ Riven → @BX17a] My blade reaches further than you think!
+  1434.5 [bar] ✦ Riven charges the blade. Dodge the arc!
+  1441.3 [✦ Riven → @BX17a] Now you will see what I can do!
+  1441.3 [bar] ✦ Riven gathers light. Step off the line!
+  1441.4 death.attack.player(⚔ [Outlaw] Riven, BX17a)
+  1441.4 multiplayer.player.left(⚔ [Outlaw] Riven)
+  1441.6 [bar] Riven Nightstalker will remember how you fight.
+  1441.6 [⚔ Riven Nightstalker → @BX17a] Damn you... next time I won't leave an opening...
+  1441.6 [bar] ⚔ Brawl: 1 of 2 foes down, 15 minutes left.
+  1441.6 [Valoria] Riven Nightstalker falls. Orin Ironforge will pay for this deed.
+  1441.6 [Valoria] Spoils from Riven Nightstalker: 3x emerald.
+  1447.4 death.attack.player(❄ [Outlaw] Bjorn, BZ15b)
+  1447.4 multiplayer.player.left(❄ [Outlaw] Bjorn)
+  1447.6 multiplayer.player.left(BZ15a)
+  1447.6 multiplayer.player.left(BZ15b)
+  1455.8 [✦ Duskshot → @BX17b] Try to dodge a wall!
+  1463.2 [✦ Duskshot → @BX17b] Chase me, then!
+  1468.8 chat.type.advancement.task(BX17b, chat.square_brackets(advancements.story.deflect_arrow.title()))
+  1469.5 [🏹 Duskshot Marksman → @BX17a] One eye open... one last steady draw!
+  1470.1 [bar] ✦ Duskshot kneels to reload!
+  1474.3 [✦ Duskshot → @BX17a] We fight in the shade!
+  1474.3 [bar] ✦ Duskshot darkens the sky. Get out or shield!
+  1480.9 [bar] ✦ Duskshot kneels to reload!
+  1486.3 [✦ Duskshot → @BX17a] Chase me, then!
+  1486.3 [bar] ✦ Duskshot shoots on the run. Cut the way off!
+  1487.4 chat.type.advancement.task(BX17a, chat.square_brackets(advancements.story.deflect_arrow.title()))
+  1496.2 [bar] ✦ Duskshot kneels to reload!
+  1496.2 [✦ Duskshot → @BX17a] Target set. No wind.
+  1496.2 [bar] ✦ Duskshot never misses this shot. Shield up!
+  1497.4 [bar] ✦ Duskshot lets go. SHIELD UP!
+  1497.8 death.attack.player(🏹 [Raider] Duskshot, BX17a)
+  1497.8 multiplayer.player.left(🏹 [Raider] Duskshot)
+  1497.9 [bar] Duskshot Marksman will remember how you fight.
+  1497.9 [🏹 Duskshot Marksman → @BX17a] Good angle... my sight dims...
+  1497.9 [Valoria] Your share of the brawl: 8x Emerald, 1x Golden Apple.
+  1497.9 [Valoria] ✦ BX17a and 1 more won a brawl against 2 foes!
+  1497.9 [Valoria] Spoils from Duskshot Marksman: 15x arrow.

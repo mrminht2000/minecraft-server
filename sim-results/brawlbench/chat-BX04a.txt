@@ -1,0 +1,83 @@
+   267.4 multiplayer.player.joined(BX04b)
+   267.5 ✦ Welcome to Valoria, BX04a.
+   267.5 Call @god anywhere for blessings, dawn, clear skies, or guidance.
+   267.5 Look at any NPC or tag @name to speak, trade, or take errands.
+   267.5 Hang a Bell at home to ward off outlaw spawns, or type !afk when away.
+   267.5 Unsure where to begin? Type !next. For all words of power, type !guide.
+   268.9 chat.type.advancement.task(BX04a, chat.square_brackets(advancements.story.shiny_gear.title()))
+   268.9 chat.type.advancement.task(BX04b, chat.square_brackets(advancements.story.shiny_gear.title()))
+   270.6 [Valoria] BX04a calls a brawl! Say 'join' within 45 seconds.
+As many foes come as you are. The caller says 'go' to begin early, or 'cancel'.
+   270.7 multiplayer.player.joined(BY04a)
+   270.7 death.attack.player(🔱 [Outlaw] Corvus, BZ03a)
+   270.7 multiplayer.player.left(🔱 [Outlaw] Corvus)
+   272.4 multiplayer.player.joined(BY04b)
+   272.5 [Valoria] BX04b joins the brawl. 2 signed up so far.
+   273.9 chat.type.advancement.task(BY04a, chat.square_brackets(advancements.story.shiny_gear.title()))
+   273.9 chat.type.advancement.task(BY04b, chat.square_brackets(advancements.story.shiny_gear.title()))
+   274.6 multiplayer.player.joined(🌊 [Outlaw] Thalassa)
+   275.7 multiplayer.player.joined(🏹 [Outlaw] Vexia)
+   276.6 [Valoria] The brawl begins: 2 of you against 2!
+Against you: Thalassa and Vexia.
+Each of you wins 8x Emerald, 1x Golden Apple.
+   278.0 [🌊 Captain Thalassa the Tidebreaker → @BX04a] No ship sails these waters unchallenged — let's see if you swim faster than my trident!
+   278.0 [🌊 Captain Thalassa the Tidebreaker → @BX04b] Ahoy, landlubber! These tides belong to Captain Thalassa — sail wide or feed the deep!
+   278.0 [🏹 Vexia Duskbow → @BX04a] Oh, how polite of you to stand in the open. Care to dance with Vexia's arrows?
+   278.0 [🏹 Vexia Duskbow → @BX04b] Keep walking, darling — my string's already drawn and the wind favors my aim!
+   279.6 multiplayer.player.joined(❄ [Outlaw] Bjorn)
+   280.7 multiplayer.player.joined(Kiana)
+   281.6 [✦ Thalassa → @BX04a] The sea has no shore tonight. It comes to you!
+   281.6 [bar] ✦ Thalassa calls down the storm!
+   282.6 [✦ Vexia → @BX04a] Count them, if you can!
+   282.6 [bar] ✦ Vexia loads every bolt. Take cover!
+   284.4 [🌊 Captain Thalassa the Tidebreaker → @BX04b] A sharp tremor in the veil!
+   287.2 [bar] ✦ Vexia kneels to reload!
+   290.4 [🏹 Vexia Duskbow → @BX04a] Trying to out-range a ranger? Cute.
+   291.5 [✦ Thalassa → @BX04a] The sea has no shore tonight. It comes to you!
+   291.5 [bar] ✦ Thalassa calls down the storm!
+   297.2 [bar] ✦ Vexia kneels to reload!
+   299.3 [✦ Thalassa → @BX04a] The sea has no shore tonight. It comes to you!
+   299.3 [bar] ✦ Thalassa calls down the storm!
+   299.6 death.attack.player(🌊 [Outlaw] Thalassa, BX04b)
+   299.6 multiplayer.player.left(🌊 [Outlaw] Thalassa)
+   299.6 [Valoria] Spoils from Captain Thalassa the Tidebreaker: diamond helmet (28% dur), 1x nautilus shell, 4x prismarine crystals.
+   299.6 [🌊 Captain Thalassa the Tidebreaker → @BX04b] Down into the kelp I drift... well fought...
+   299.6 [bar] ⚔ Brawl: 1 of 2 foes down, 15 minutes left.
+   300.3 chat.type.advancement.task(BY04b, chat.square_brackets(advancements.story.deflect_arrow.title()))
+   303.0 [✦ Vexia → @BX04a] Chase me, then!
+   303.0 [bar] ✦ Vexia shoots on the run. Cut the way off!
+   306.3 death.attack.player(🏹 [Raider] Duskshot, BZ03a)
+   306.3 multiplayer.player.left(🏹 [Raider] Duskshot)
+   306.4 multiplayer.player.left(BZ03b)
+   306.5 multiplayer.player.left(BZ03a)
+   311.3 [bar] ✦ Vexia kneels to reload!
+   312.3 [🏹 Vexia Duskbow → @BX04b] Stings! I won't let you close again.
+   314.1 [bar] ✦ Vexia weaves a shadow snare: step away!
+   318.4 [✦ Vexia → @BX04a] One arrow, darling. Just one.
+   318.4 [bar] ✦ Vexia never misses this shot. Shield up!
+   319.6 [bar] ✦ Vexia lets go. SHIELD UP!
+   320.6 multiplayer.player.joined(BZ04a)
+   322.2 death.attack.player(❄ [Outlaw] Bjorn, BY04a)
+   322.2 multiplayer.player.left(❄ [Outlaw] Bjorn)
+   322.4 multiplayer.player.joined(BZ04b)
+   323.9 chat.type.advancement.task(BZ04a, chat.square_brackets(advancements.story.shiny_gear.title()))
+   323.9 chat.type.advancement.task(BZ04b, chat.square_brackets(advancements.story.shiny_gear.title()))
+   326.1 [✦ Vexia → @BX04a] Count them, if you can!
+   326.1 [bar] ✦ Vexia loads every bolt. Take cover!
+   329.7 multiplayer.player.joined(🛡 [Raider] Vanguard)
+   330.4 [bar] ✦ Vexia kneels to reload!
+   330.7 multiplayer.player.joined(🕸 [Witch] Morrigan)
+   332.2 [🏹 Vexia Duskbow → @BX04b] My hands shake, my aim does not.
+   332.3 death.attack.arrow(BY04a, 🌿 [Outlaw] Kiana)
+   333.2 death.attack.player(🌿 [Outlaw] Kiana, BY04b)
+   333.3 multiplayer.player.left(🌿 [Outlaw] Kiana)
+   333.3 [✦ Vexia → @BX04b] Pretty stars, aren't they? They fall.
+   333.4 multiplayer.player.left(BY04a)
+   333.5 multiplayer.player.left(BY04b)
+   333.7 death.attack.player(🏹 [Outlaw] Vexia, BX04a)
+   333.7 multiplayer.player.left(🏹 [Outlaw] Vexia)
+   333.8 [bar] Vexia Duskbow will remember how you fight.
+   333.8 [🏹 Vexia Duskbow → @BX04a] My bow... dropped... don't flatter yourself, I'll return...
+   333.8 [Valoria] Your share of the brawl: 8x Emerald, 1x Golden Apple.
+   333.8 [Valoria] ✦ BX04a and 1 more won a brawl against 2 foes!
+   333.8 [Valoria] Spoils from Vexia Duskbow: 9x arrow.

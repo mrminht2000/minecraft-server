@@ -1,0 +1,110 @@
+   831.4 chat.type.advancement.task(BZ10a, chat.square_brackets(advancements.story.shiny_gear.title()))
+   831.4 chat.type.advancement.task(BZ10b, chat.square_brackets(advancements.story.shiny_gear.title()))
+   831.5 death.attack.player(⚔ [Outlaw] Riven, BX10b)
+   831.5 multiplayer.player.left(⚔ [Outlaw] Riven)
+   831.7 ✦ Welcome to Valoria, BZ10b.
+   831.7 Call @god anywhere for blessings, dawn, clear skies, or guidance.
+   831.7 Look at any NPC or tag @name to speak, trade, or take errands.
+   831.7 Hang a Bell at home to ward off outlaw spawns, or type !afk when away.
+   831.7 Unsure where to begin? Type !next. For all words of power, type !guide.
+   833.0 [Valoria] BZ10a calls a brawl! Say 'join' within 45 seconds.
+As many foes come as you are. The caller says 'go' to begin early, or 'cancel'.
+   835.1 [Valoria] BZ10b joins the brawl. 2 signed up so far.
+   837.2 multiplayer.player.joined(🪓 [Outlaw] Brute)
+   838.3 multiplayer.player.joined(🕸 [Witch] Morrigan)
+   839.2 [Valoria] The brawl begins: 2 of you against 2!
+Against you: Brute and Morrigan.
+Each of you wins 8x Emerald, 1x Golden Apple.
+   840.1 [bar] ✦ Morrigan uncorks a bubbling vial!
+   840.5 death.attack.player(🏹 [Outlaw] Vexia, BX10b)
+   840.5 multiplayer.player.left(🏹 [Outlaw] Vexia)
+   840.5 [🪓 Brute → @BZ10a] You go away, or Brute lifts the axe. Everybody sees when Brute lifts the axe. Nobody leaves.
+   840.5 [🪓 Brute → @BZ10b] Brute swings, Doc mends. That is the plan. Brute likes the plan!
+   840.5 [🕸 Morrigan the Hexblade → @BZ10a] Silken snares and violet smoke — yield the road or face the Witch-Knight!
+   840.5 [🕸 Morrigan the Hexblade → @BZ10b] The night mist belongs to Morrigan, traveler! Step off this shadowed road — or taste my cobwebs and curses!
+   840.6 multiplayer.player.left(BX10a)
+   840.6 multiplayer.player.left(BX10b)
+   843.3 [bar] ✦ Brute raises the weapon high. Step aside!
+   845.2 [🕸 Morrigan the Hexblade → @BZ10b] Distance only gives my hexes time to bloom.
+   845.2 [✦ Morrigan → @BZ10b] The roots are hungry, little one.
+   845.2 [bar] ✦ Morrigan wakes the fangs. Step off the line!
+   846.7 chat.type.advancement.task(BY09a, chat.square_brackets(advancements.story.deflect_arrow.title()))
+   847.8 [✦ Brute → @BZ10b] Catch!
+   847.8 [bar] ✦ Brute will throw the axe. Dodge, don't block!
+   852.4 [bar] ✦ Brute raises the weapon high. Step aside!
+   853.4 chat.type.advancement.task(BZ10a, chat.square_brackets(advancements.adventure.shoot_arrow.title()))
+   854.7 multiplayer.player.joined(BX11a)
+   856.5 multiplayer.player.joined(BX11b)
+   857.2 [bar] ✦ Brute raises the weapon high. Step aside!
+   857.3 death.attack.player(🌿 [Outlaw] Kiana, BY09a)
+   857.3 multiplayer.player.left(🌿 [Outlaw] Kiana)
+   857.6 multiplayer.player.left(BY09a)
+   857.6 multiplayer.player.left(BY09b)
+   858.0 chat.type.advancement.challenge(BX11a, chat.square_brackets(advancements.nether.netherite_armor.title()))
+   858.0 chat.type.advancement.challenge(BX11b, chat.square_brackets(advancements.nether.netherite_armor.title()))
+   859.3 [✦ Morrigan → @BZ10a] The wood sends its children.
+   863.8 multiplayer.player.joined(🔥 [Outlaw] Malakor)
+   864.8 multiplayer.player.joined(🧪 [Outlaw] Sylas)
+   870.2 [✦ Brute → @BZ10b] Now you will see what I can do!
+   870.2 [bar] ✦ Brute never misses this shot. Shield up!
+   871.4 [bar] ✦ Brute lets go. SHIELD UP!
+   871.7 multiplayer.player.joined(BY10a)
+   873.4 multiplayer.player.joined(BY10b)
+   874.0 [✦ Morrigan → @BZ10a] Now you will see what I can do!
+   874.3 [🪓 Brute → @BZ10b] Pressing forward! Guard up, BZ10b!
+   875.0 chat.type.advancement.task(BY10a, chat.square_brackets(advancements.story.shiny_gear.title()))
+   875.0 chat.type.advancement.task(BY10b, chat.square_brackets(advancements.story.shiny_gear.title()))
+   875.6 [bar] ✦ Brute raises the weapon high. Step aside!
+   880.8 multiplayer.player.joined(⚔ [Outlaw] Riven)
+   881.9 multiplayer.player.joined(🌿 [Outlaw] Kiana)
+   884.3 chat.type.advancement.task(BY10a, chat.square_brackets(advancements.adventure.shoot_arrow.title()))
+   884.8 [bar] ✦ Brute raises the weapon high. Step aside!
+   888.8 [✦ Brute → @BZ10b] Catch!
+   888.8 [bar] ✦ Brute will throw the axe. Dodge, don't block!
+   889.8 [✦ Morrigan → @BZ10a] Something below has your scent.
+   893.0 [bar] ✦ Brute raises the weapon high. Step aside!
+   895.4 death.attack.player(⚔ [Outlaw] Riven, BY10b)
+   895.4 multiplayer.player.left(⚔ [Outlaw] Riven)
+   896.1 [🕸 Morrigan the Hexblade → @BZ10a] Whoa — a heavy hand on you, BZ10a!
+   899.0 [✦ Brute → @BZ10b] Now you will see what I can do!
+   899.0 [bar] ✦ Brute never misses this shot. Shield up!
+   900.2 [bar] ✦ Brute lets go. SHIELD UP!
+   903.8 [bar] ✦ Brute raises the weapon high. Step aside!
+   904.4 player.afk.enter(Watcher)
+   907.8 chat.type.advancement.task(BY10b, chat.square_brackets(advancements.story.deflect_arrow.title()))
+   909.5 [✦ Brute → @BZ10b] Catch!
+   909.5 [bar] ✦ Brute will throw the axe. Dodge, don't block!
+   909.8 death.attack.player(🧪 [Outlaw] Sylas, BX11b)
+   909.8 multiplayer.player.left(🧪 [Outlaw] Sylas)
+   913.4 [bar] ✦ Brute raises the weapon high. Step aside!
+   917.0 death.attack.player(BZ10b, 🪓 [Outlaw] Brute)
+   917.1 [🪓 Brute → @BZ10b] You hardly raised a shield, BZ10b. Lift it between your blows, and you will last longer.
+   917.1 [🪓 Brute, Bane of BZ10b → @BZ10b] Fall before me, BZ10b! I claim 'Bane of BZ10b' — return when thy blade is sharper!
+   917.4 text.graves.created_at(-1819, 62, -40, Overworld, ∞)
+   917.4 [Valoria] Brute grows stronger from your fall, yet still dreads fire.
+   917.4 [Valoria] BZ10b is down. Still standing: 1.
+   917.9 death.attack.player(🔥 [Outlaw] Malakor, BX11a)
+   917.9 multiplayer.player.left(🔥 [Outlaw] Malakor)
+   918.1 multiplayer.player.left(BX11a)
+   918.1 multiplayer.player.left(BX11b)
+   930.4 death.attack.arrow(🌿 [Outlaw] Kiana, BY10a)
+   930.4 multiplayer.player.left(🌿 [Outlaw] Kiana)
+   930.6 multiplayer.player.left(BY10a)
+   930.6 multiplayer.player.left(BY10b)
+   932.3 multiplayer.player.joined(BX12a)
+   934.0 multiplayer.player.joined(BX12b)
+   935.5 chat.type.advancement.task(BX12a, chat.square_brackets(advancements.story.shiny_gear.title()))
+   935.5 chat.type.advancement.task(BX12b, chat.square_brackets(advancements.story.shiny_gear.title()))
+   941.3 multiplayer.player.joined(🔱 [Outlaw] Corvus)
+   942.3 multiplayer.player.joined(🧪 [Outlaw] Sylas)
+   944.7 multiplayer.player.joined(BY11a)
+   946.4 multiplayer.player.joined(BY11b)
+   948.0 chat.type.advancement.challenge(BY11a, chat.square_brackets(advancements.nether.netherite_armor.title()))
+   948.0 chat.type.advancement.challenge(BY11b, chat.square_brackets(advancements.nether.netherite_armor.title()))
+   953.8 multiplayer.player.joined(🔥 [Outlaw] Malakor)
+   954.9 multiplayer.player.joined(Kaelen)
+   973.0 death.attack.player(BZ10a, 🪓 [Outlaw] Brute)
+   973.0 [Valoria] BZ10a is down. Still standing: 0.
+   973.0 [Valoria] The brawl is lost. The challengers walk off, laughing.
+   973.0 multiplayer.player.left(🪓 [Outlaw] Brute)
+   973.0 multiplayer.player.left(🕸 [Witch] Morrigan)

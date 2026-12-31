@@ -1,0 +1,42 @@
+    22.2 chat.type.advancement.task(Db008, chat.square_brackets(advancements.story.enter_the_end.title()))
+    22.5 multiplayer.player.joined(Db009)
+    22.8 chat.type.advancement.task(Db009, chat.square_brackets(advancements.story.enter_the_nether.title()))
+    23.8 chat.type.advancement.challenge(Db008, chat.square_brackets(advancements.nether.netherite_armor.title()))
+    24.4 multiplayer.player.joined(Duskshot)
+    24.6 multiplayer.player.joined(Kiana)
+    24.9 ✦ Welcome to Valoria, Db008.
+    25.0 Call @god anywhere for blessings, dawn, clear skies, or guidance.
+    25.1 Look at any NPC or tag @name to speak, trade, or take errands.
+    25.3 chat.type.advancement.task(Db009, chat.square_brackets(advancements.nether.find_bastion.title()))
+    25.4 Hang a Bell at home to ward off outlaw spawns, or type !afk when away.
+    25.5 chat.type.advancement.challenge(Db009, chat.square_brackets(advancements.nether.netherite_armor.title()))
+    25.6 Unsure where to begin? Type !next. For all words of power, type !guide.
+    25.9 multiplayer.player.joined(Db010)
+    25.9 multiplayer.player.joined(Db011)
+    26.0 chat.type.advancement.task(Db010, chat.square_brackets(advancements.story.enter_the_nether.title()))
+    26.1 chat.type.advancement.task(Db011, chat.square_brackets(advancements.story.enter_the_end.title()))
+    27.3 multiplayer.player.joined(Valkyr)
+    27.5 multiplayer.player.joined(Ignis)
+    27.7 chat.type.advancement.challenge(Db010, chat.square_brackets(advancements.nether.netherite_armor.title()))
+    28.0 chat.type.advancement.challenge(Db011, chat.square_brackets(advancements.nether.netherite_armor.title()))
+    28.7 multiplayer.player.joined(Malakor)
+    29.7 multiplayer.player.joined(Malrec)
+    32.0 [🌌 Valkyr the Voidwalker → @Db008] Another wanderer chases purple sky... show Valkyr whether thy courage outlasts the Void!
+    43.2 [Valoria] ⚔ Valkyr the Voidwalker drew steel against Db008.
+    43.5 [✦ Valkyr → @Db008] My blade reaches further than you think!
+    43.5 [bar] ✦ Valkyr charges the blade. Dodge the arc!
+    43.6 [🌌 Valkyr the Voidwalker → @Db008] The abyss claims its rhythm!
+    47.3 [🌌 Valkyr the Voidwalker → @Db008] The Void bends around my blade! Watch your back, traveler!
+    57.4 [✦ Valkyr → @Db008] Fall toward me!
+    57.4 [bar] ✦ Valkyr opens a rift. Run from its heart!
+    73.9 [✦ Valkyr → @Db008] Now you will see what I can do!
+    73.9 [bar] ✦ Valkyr never misses this shot. Shield up!
+    75.3 [bar] ✦ Valkyr lets go. SHIELD UP!
+    75.8 multiplayer.player.joined(Vexia)
+    80.5 [🌌 Valkyr the Voidwalker → @Db008] The Void folds distance into nothing.
+    81.6 [✦ Valkyr → @Db008] Now you will see what I can do!
+    81.6 [bar] ✦ Valkyr never misses this shot. Shield up!
+    83.0 [bar] ✦ Valkyr lets go. SHIELD UP!
+    89.3 multiplayer.player.left(🌌 [Boss] Valkyr)
+    90.6 multiplayer.player.left(❄ [Outlaw] Bjorn)
+    92.7 multiplayer.player.left(🌋 [Boss] Ignis)

@@ -1,0 +1,264 @@
+[
+ {
+  "id": "unlocked",
+  "ok": null,
+  "detail": "ok",
+  "t": 0.1
+ },
+ {
+  "id": "floor",
+  "ok": true,
+  "detail": "Test failed",
+  "t": 0.5
+ },
+ {
+  "id": "mspt",
+  "ok": null,
+  "detail": {
+   "max": 10.7,
+   "all": [
+    10.7,
+    2.2,
+    2.2,
+    1.7,
+    2.4,
+    1.8,
+    1.5,
+    1.7,
+    1.6,
+    1.7,
+    1.9,
+    1.6,
+    1.1,
+    1.6,
+    1.8,
+    1.3,
+    1.8,
+    1.6,
+    1.7,
+    1.5,
+    1.5,
+    1.9,
+    1.6,
+    1.4,
+    1.5,
+    1.7,
+    1.4
+   ]
+  },
+  "t": 1622.2
+ },
+ {
+  "id": "server ticks per second",
+  "ok": true,
+  "detail": {
+   "target": 20,
+   "min": 20.0,
+   "all": [
+    20.5,
+    20.0,
+    20.0,
+    20.0,
+    20.0,
+    20.0,
+    20.0,
+    20.0,
+    20.0,
+    20.0,
+    20.0,
+    20.0,
+    20.0,
+    20.0,
+    20.0,
+    20.0,
+    20.0,
+    20.0,
+    20.0,
+    20.0,
+    20.0,
+    20.0,
+    20.0,
+    20.0,
+    20.0,
+    20.0,
+    20.0
+   ]
+  },
+  "t": 1622.2
+ },
+ {
+  "id": "ticks until an answer",
+  "ok": null,
+  "detail": {
+   "0.5": 0.02,
+   "0.9": 0.05,
+   "0.99": 0.82
+  },
+  "t": 1622.2
+ },
+ {
+  "id": "fights",
+  "ok": true,
+  "detail": 14,
+  "t": 1622.2
+ },
+ {
+  "id": "ends",
+  "ok": null,
+  "detail": {
+   "npc_wins": 11,
+   "player_wins": 3
+  },
+  "t": 1622.2
+ },
+ {
+  "id": "trial3 diamond 0.6",
+  "ok": null,
+  "detail": {
+   "n": 14,
+   "win": 0.21,
+   "secs": 96.5
+  },
+  "t": 1622.2
+ },
+ {
+  "id": "client:TJ301",
+  "ok": null,
+  "detail": {
+   "why": "OSError(9, 'Bad file descriptor')",
+   "unread": [],
+   "deaths": 1
+  },
+  "t": 1622.2
+ },
+ {
+  "id": "client:TJ302",
+  "ok": null,
+  "detail": {
+   "why": "OSError(9, 'Bad file descriptor')",
+   "unread": [],
+   "deaths": 1
+  },
+  "t": 1622.2
+ },
+ {
+  "id": "client:TJ303",
+  "ok": null,
+  "detail": {
+   "why": "OSError(9, 'Bad file descriptor')",
+   "unread": [],
+   "deaths": 1
+  },
+  "t": 1622.2
+ },
+ {
+  "id": "client:TJ304",
+  "ok": null,
+  "detail": {
+   "why": "OSError(9, 'Bad file descriptor')",
+   "unread": [],
+   "deaths": 1
+  },
+  "t": 1622.2
+ },
+ {
+  "id": "client:TJ305",
+  "ok": null,
+  "detail": {
+   "why": "OSError(9, 'Bad file descriptor')",
+   "unread": [],
+   "deaths": 1
+  },
+  "t": 1622.2
+ },
+ {
+  "id": "client:TJ306",
+  "ok": null,
+  "detail": {
+   "why": "OSError(9, 'Bad file descriptor')",
+   "unread": [],
+   "deaths": 1
+  },
+  "t": 1622.2
+ },
+ {
+  "id": "client:TJ307",
+  "ok": null,
+  "detail": {
+   "why": "OSError(9, 'Bad file descriptor')",
+   "unread": [],
+   "deaths": 0
+  },
+  "t": 1622.2
+ },
+ {
+  "id": "client:TJ308",
+  "ok": null,
+  "detail": {
+   "why": "OSError(9, 'Bad file descriptor')",
+   "unread": [],
+   "deaths": 1
+  },
+  "t": 1622.2
+ },
+ {
+  "id": "client:TJ309",
+  "ok": null,
+  "detail": {
+   "why": "OSError(9, 'Bad file descriptor')",
+   "unread": [],
+   "deaths": 1
+  },
+  "t": 1622.2
+ },
+ {
+  "id": "client:TJ310",
+  "ok": null,
+  "detail": {
+   "why": "OSError(9, 'Bad file descriptor')",
+   "unread": [],
+   "deaths": 0
+  },
+  "t": 1622.2
+ },
+ {
+  "id": "client:TJ311",
+  "ok": null,
+  "detail": {
+   "why": "OSError(9, 'Bad file descriptor')",
+   "unread": [],
+   "deaths": 1
+  },
+  "t": 1622.2
+ },
+ {
+  "id": "client:TJ312",
+  "ok": null,
+  "detail": {
+   "why": "OSError(9, 'Bad file descriptor')",
+   "unread": [],
+   "deaths": 1
+  },
+  "t": 1622.2
+ },
+ {
+  "id": "client:TJ313",
+  "ok": null,
+  "detail": {
+   "why": "OSError(9, 'Bad file descriptor')",
+   "unread": [],
+   "deaths": 0
+  },
+  "t": 1622.2
+ },
+ {
+  "id": "client:TJ314",
+  "ok": null,
+  "detail": {
+   "why": "OSError(9, 'Bad file descriptor')",
+   "unread": [],
+   "deaths": 1
+  },
+  "t": 1622.2
+ }
+]

@@ -1,0 +1,75 @@
+   253.8 chat.type.advancement.task(TI303, chat.square_brackets(advancements.story.shiny_gear.title()))
+   254.1 ✦ Welcome to Valoria, TI303.
+   254.1 Call @god anywhere for blessings, dawn, clear skies, or guidance.
+   254.1 Look at any NPC or tag @name to speak, trade, or take errands.
+   254.1 Hang a Bell at home to ward off outlaw spawns, or type !afk when away.
+   254.1 Unsure where to begin? Type !next. For all words of power, type !guide.
+   254.9 [Valoria] Trial III: Vanguard, then Duskshot and Acolyte.
+Prize: Ward Armor Trim, Ominous Trial Key, 2x Diamond.
+   255.1 multiplayer.player.joined(🛡 [Raider] Vanguard)
+   258.8 [🛡 Valoria Vanguard → @TI303] Lance leveled — none break the Vanguard's wall today!
+   262.0 [✦ Vanguard → @TI303] Now you will see what I can do!
+   262.0 [bar] ✦ Vanguard gathers light. Step off the line!
+   265.6 [🛡 Valoria Vanguard → @TI303] A worthy strike, TI303!
+   269.4 [✦ Vanguard → @TI303] Cavalry, forward!
+   269.4 [bar] ✦ Vanguard whistles for a horse. Shield up!
+   272.6 [bar] ✦ Vanguard charges! SHIELD UP!
+   274.5 [bar] ✦ Vanguard lowers their Spear to charge!
+   275.6 death.attack.player(🛡 [Raider] Vanguard, TI303)
+   275.6 multiplayer.player.left(🛡 [Raider] Vanguard)
+   275.7 [bar] Valoria Vanguard will remember how you fight.
+   275.7 [🛡 Valoria Vanguard → @TI303] Hold the formation without me... fight true!
+   275.7 [Valoria] Wave 1 of 2 is down. Next: Duskshot and Acolyte.
+   275.7 [Valoria] Valoria Vanguard falls. Orin Ironforge will pay for this deed.
+   275.7 [Valoria] Spoils from Valoria Vanguard: diamond helmet (47% dur), shield (39% dur), 3x emerald.
+   277.0 multiplayer.player.joined(🏹 [Raider] Duskshot)
+   278.1 multiplayer.player.joined(✚ [Raider] Acolyte)
+   281.1 [bar] ✦ Acolyte uncorks a bubbling vial!
+   282.0 [🏹 Duskshot Marksman → @TI303] Quiver full, wind steady — challenger spotted!
+   282.0 [✚ Acolyte of Dawn → @TI303] Phials drawn, prayers spoken — let the trial begin!
+   283.9 [✦ Duskshot → @TI303] Left, right, everywhere!
+   283.9 [bar] ✦ Duskshot loads a wide volley. Between the bolts!
+   285.8 [✚ Acolyte of Dawn → @TI303] Run in circles; the brew reaches far.
+   288.0 [bar] ✦ Duskshot kneels to reload!
+   290.6 [✦ Acolyte → @TI303] A little something I brewed!
+   290.6 [bar] ✦ Acolyte juggles foul flasks. Get out of there!
+   298.3 [bar] ✦ Duskshot kneels to reload!
+   298.5 [🏹 Duskshot Marksman → @TI303] Stay in the open, let the wind guide my shot.
+   302.4 [✦ Duskshot → @TI303] Every arrow I have!
+   302.4 [bar] ✦ Duskshot darkens the sky. Get out or shield!
+   309.9 [✦ Acolyte → @TI303] Light them up!
+   309.9 [bar] ✦ Acolyte points at the clouds. Leave the sparks!
+   310.4 [bar] ✦ Duskshot kneels to reload!
+   310.7 [✚ Acolyte of Dawn → @TI303] That cracked my focus! Good blow.
+   318.1 [✦ Duskshot → @TI303] Left, right, everywhere!
+   318.1 [bar] ✦ Duskshot loads a wide volley. Between the bolts!
+   320.5 [bar] ✦ Duskshot kneels to reload!
+   322.2 [✦ Duskshot → @TI303] Too slow! Over here!
+   322.2 [bar] ✦ Duskshot shoots on the run. Cut the way off!
+   328.4 [✦ Acolyte → @TI303] Catch!
+   328.4 [bar] ✦ Acolyte will throw the axe. Dodge, don't block!
+   328.5 [🏹 Duskshot Marksman → @TI303] Right on the mark, TI303!
+   332.3 death.attack.fall(✚ [Raider] Acolyte)
+   332.3 multiplayer.player.left(✚ [Raider] Acolyte)
+   332.4 [bar] Acolyte of Dawn will remember how you fight.
+   332.4 [✚ Acolyte of Dawn → @TI303] Grace fades from my hands... fight on...
+   332.4 [bar] ⚔ Wave 2 of 2: 1 of 2 down, 19 minutes left.
+   332.4 [Valoria] Acolyte of Dawn fell to the wilds, leaving scraps. Most blows and the last must be your own.
+   332.4 [Valoria] Spoils from Acolyte of Dawn: only battered scraps.
+   334.7 [bar] ✦ Duskshot kneels to reload!
+   340.2 [✦ Duskshot → @TI303] Try to dodge a wall!
+   340.2 [bar] ✦ Duskshot loads a wide volley. Between the bolts!
+   348.6 [bar] ✦ Duskshot kneels to reload!
+   351.2 [🏹 Duskshot Marksman → @TI303] My hands shake, my aim does not.
+   357.4 [✦ Duskshot → @TI303] We fight in the shade!
+   357.4 [bar] ✦ Duskshot darkens the sky. Get out or shield!
+   363.8 [✦ Duskshot → @TI303] Too slow! Over here!
+   363.8 [bar] ✦ Duskshot shoots on the run. Cut the way off!
+   370.2 death.attack.arrow(TI303, 🏹 [Raider] Duskshot)
+   370.5 text.graves.created_at(-692, 63, 45, Overworld, ∞)
+   370.5 [🏹 Duskshot Marksman, Bane of TI303 → @TI303] Fall before me, TI303! I claim 'Bane of TI303' — return when thy blade is sharper!
+   370.5 [Valoria] Duskshot Marksman grows stronger from your fall, yet still dreads falling blows.
+   370.5 [Valoria] TI303 fell.
+Trial III waits at wave 2 of 2 (Duskshot and Acolyte) for 10 minutes.
+Say 'start trial' to go on.
+   370.5 multiplayer.player.left(🏹 [Raider] Duskshot)

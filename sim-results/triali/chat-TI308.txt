@@ -1,0 +1,63 @@
+   900.5 chat.type.advancement.task(TI308, chat.square_brackets(advancements.story.shiny_gear.title()))
+   900.8 ✦ Welcome to Valoria, TI308.
+   900.8 Call @god anywhere for blessings, dawn, clear skies, or guidance.
+   900.8 Look at any NPC or tag @name to speak, trade, or take errands.
+   900.8 Hang a Bell at home to ward off outlaw spawns, or type !afk when away.
+   900.8 Unsure where to begin? Type !next. For all words of power, type !guide.
+   901.6 [Valoria] Trial III: Vanguard, then Duskshot and Acolyte.
+Prize: Ward Armor Trim, Ominous Trial Key, 2x Diamond.
+   901.8 multiplayer.player.joined(🛡 [Raider] Vanguard)
+   902.2 player.afk.enter(Watcher)
+   903.5 [🛡 Valoria Vanguard → @TI308] Close ranks, squad! Let this warrior earn every inch!
+   908.8 [✦ Vanguard → @TI308] Look up! It rains iron!
+   908.8 [bar] ✦ Vanguard hurls a spear up high. Leave the ring!
+   912.1 [🛡 Valoria Vanguard → @TI308] Pressing forward! Guard up, TI308!
+   912.6 chat.type.advancement.task(TI308, chat.square_brackets(advancements.adventure.shoot_arrow.title()))
+   913.1 [bar] ✦ Vanguard lowers their Spear to charge!
+   927.5 [✦ Vanguard → @TI308] Now you will see what I can do!
+   927.5 [bar] ✦ Vanguard shoots at the sky. Leave the ring!
+   932.1 [🛡 Valoria Vanguard → @TI308] I yield no ground while I breathe!
+   938.7 [✦ Vanguard → @TI308] Cavalry, forward!
+   938.7 [bar] ✦ Vanguard whistles for a horse. Shield up!
+   941.2 [bar] ✦ Vanguard charges! SHIELD UP!
+   942.1 death.attack.arrow(🛡 [Raider] Vanguard, TI308)
+   942.1 multiplayer.player.left(🛡 [Raider] Vanguard)
+   942.2 [bar] Valoria Vanguard will remember how you fight.
+   942.2 [🛡 Valoria Vanguard → @TI308] Hold the formation without me... fight true!
+   942.2 [Valoria] Wave 1 of 2 is down. Next: Duskshot and Acolyte.
+   942.2 [Valoria] Valoria Vanguard falls. Orin Ironforge will pay for this deed.
+   942.2 [Valoria] Spoils from Valoria Vanguard: 4x emerald.
+   942.7 multiplayer.player.joined(🏹 [Raider] Duskshot)
+   943.7 multiplayer.player.joined(✚ [Raider] Acolyte)
+   945.8 [✚ Acolyte of Dawn → @TI308] Sip away — my satchel still brims.
+   947.1 [bar] ✦ Acolyte uncorks a bubbling vial!
+   947.7 [🏹 Duskshot Marksman → @TI308] High ground secured — dance if you can dodge Duskshot!
+   947.7 [✚ Acolyte of Dawn → @TI308] Phials drawn, prayers spoken — let the trial begin!
+   949.6 [✦ Duskshot → @TI308] We fight in the shade!
+   949.6 [bar] ✦ Duskshot darkens the sky. Get out or shield!
+   950.5 [bar] ✦ Duskshot kneels to reload!
+   951.0 [✦ Acolyte → @TI308] Dawn, lift them up again!
+   951.0 [bar] ✦ Acolyte prays for the others. Strike now!
+   955.1 death.attack.arrow(✚ [Raider] Acolyte, TI308)
+   955.1 multiplayer.player.left(✚ [Raider] Acolyte)
+   955.2 [bar] Acolyte of Dawn will remember how you fight.
+   955.2 [✚ Acolyte of Dawn → @TI308] My vials shatter... may the light endure...
+   955.2 [bar] ⚔ Wave 2 of 2: 1 of 2 down, 20 minutes left.
+   955.2 [Valoria] Acolyte of Dawn falls. Orin Ironforge will pay for this deed.
+   955.2 [Valoria] Spoils from Acolyte of Dawn: 1x golden apple.
+   958.0 [🏹 Duskshot Marksman → @TI308] Sharp swing! You got close.
+   960.8 [bar] ✦ Duskshot kneels to reload!
+   966.0 [✦ Duskshot → @TI308] Cut the wind, cut the foe!
+   966.0 [bar] ✦ Duskshot charges the blade. Dodge the arc!
+   972.7 [bar] ✦ Duskshot kneels to reload!
+   978.0 [🏹 Duskshot Marksman → @TI308] Keep weaving, TI308 — my quiver waits.
+   982.8 [✦ Duskshot → @TI308] Left, right, everywhere!
+   982.8 [bar] ✦ Duskshot loads a wide volley. Between the bolts!
+   987.6 [bar] ✦ Duskshot kneels to reload!
+   987.9 death.attack.fall.player(🏹 [Raider] Duskshot, TI308)
+   987.9 multiplayer.player.left(🏹 [Raider] Duskshot)
+   988.0 [bar] Duskshot Marksman will remember how you fight.
+   988.0 [🏹 Duskshot Marksman → @TI308] Bowstring snapped... well shot...
+   988.0 chat.type.advancement.task(TI308, chat.square_brackets(advancements.story.mine_diamond.title()))
+   988.0 [Valoria] ✦ TI308 conquered the Ascension Trial and won Ward Armor Trim, Ominous Trial Key, 2x Diamond.
+   988.0 [Valoria] Spoils from Duskshot Marksman: 6x arrow.

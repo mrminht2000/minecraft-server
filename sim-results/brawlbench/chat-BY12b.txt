@@ -1,0 +1,52 @@
+  1031.5 multiplayer.player.joined(⚔ [Outlaw] Riven)
+  1032.5 multiplayer.player.joined(🕸 [Witch] Morrigan)
+  1032.8 chat.type.advancement.task(BY12a, chat.square_brackets(advancements.story.shiny_gear.title()))
+  1032.8 chat.type.advancement.task(BY12b, chat.square_brackets(advancements.story.shiny_gear.title()))
+  1033.1 ✦ Welcome to Valoria, BY12b.
+  1033.1 Call @god anywhere for blessings, dawn, clear skies, or guidance.
+  1033.1 Look at any NPC or tag @name to speak, trade, or take errands.
+  1033.1 Hang a Bell at home to ward off outlaw spawns, or type !afk when away.
+  1033.1 Unsure where to begin? Type !next. For all words of power, type !guide.
+  1034.3 [Valoria] BY12a calls a brawl! Say 'join' within 45 seconds.
+As many foes come as you are. The caller says 'go' to begin early, or 'cancel'.
+  1036.3 [Valoria] BY12b joins the brawl. 2 signed up so far.
+  1038.6 multiplayer.player.joined(🔱 [Outlaw] Corvus)
+  1039.6 multiplayer.player.joined(🧪 [Outlaw] Sylas)
+  1040.1 chat.type.advancement.task(BX13b, chat.square_brackets(advancements.adventure.shoot_arrow.title()))
+  1040.5 [Valoria] The brawl begins: 2 of you against 2!
+Against you: Corvus and Sylas.
+Each of you wins 8x Emerald, 1x Golden Apple.
+  1041.3 [bar] ✦ Sylas uncorks a bubbling vial!
+  1042.0 [🔱 Corvus the Stormreaver → @BY12a] Salt in the air and steel in hand — give the Stormreaver room!
+  1042.0 [🔱 Corvus the Stormreaver → @BY12b] Hear thunder on the wind? Corvus strikes before the squall hits!
+  1042.0 [🧪 Sylas the Bog Alchemist → @BY12a] Hehehe... fresh test subject wading into my mire! Wade back out or sample my finest venom!
+  1042.0 [🧪 Sylas the Bog Alchemist → @BY12b] Oh, marvelous! A lively specimen for tonight's green brew — care to stay?
+  1047.0 [✦ Corvus → @BY12a] Hear that? The storm is on my side!
+  1048.5 [🔱 Corvus the Stormreaver → @BY12a] Backpedaling forever, BY12a? Meet my edge.
+  1051.2 [bar] ✦ Corvus kindles a Fire Charge!
+  1053.1 [✦ Sylas → @BY12a] A little something I brewed!
+  1054.8 [✦ Corvus → @BY12b] Light them up!
+  1054.8 [bar] ✦ Corvus points at the clouds. Leave the sparks!
+  1058.5 [bar] ✦ Corvus kindles a Fire Charge!
+  1061.4 [🧪 Sylas the Bog Alchemist → @BY12a] Whoa — a heavy hand on you, BY12a!
+  1063.6 [✦ Sylas → @BY12a] Now you will see what I can do!
+  1063.7 [bar] ✦ Corvus marked you for the lightning. Move!
+  1066.5 [bar] ✦ Corvus kindles a Fire Charge!
+  1067.5 death.attack.player(🌊 [Outlaw] Thalassa, BZ11b)
+  1067.5 multiplayer.player.left(🌊 [Outlaw] Thalassa)
+  1070.9 [🔱 Corvus the Stormreaver → @BY12b] A worthy strike, BY12b!
+  1071.8 [✦ Corvus → @BY12b] A little something I brewed!
+  1071.8 [bar] ✦ Corvus juggles foul flasks. Get out of there!
+  1072.8 death.attack.player(🧪 [Outlaw] Sylas, BY12a)
+  1072.8 multiplayer.player.left(🧪 [Outlaw] Sylas)
+  1072.9 [bar] ⚔ Brawl: 1 of 2 foes down, 15 minutes left.
+  1077.1 [bar] ✦ Corvus kindles a Fire Charge!
+  1081.5 [bar] ✦ Corvus kindles a Fire Charge!
+  1085.5 [bar] ✦ Corvus kindles a Fire Charge!
+  1086.6 death.attack.player(🔱 [Outlaw] Corvus, BY12b)
+  1086.6 multiplayer.player.left(🔱 [Outlaw] Corvus)
+  1086.6 [bar] Corvus the Stormreaver will remember how you fight.
+  1086.6 [🔱 Corvus the Stormreaver → @BY12b] Dragged back... beneath the dark waves...
+  1086.6 [Valoria] Your share of the brawl: 8x Emerald, 1x Golden Apple.
+  1086.6 [Valoria] ✦ BY12a and 1 more won a brawl against 2 foes!
+  1086.6 [Valoria] Spoils from Corvus the Stormreaver: diamond chestplate (37% dur), 5x prismarine crystals, 3x emerald.

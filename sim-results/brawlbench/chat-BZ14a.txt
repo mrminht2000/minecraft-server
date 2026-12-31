@@ -1,0 +1,61 @@
+  1270.7 multiplayer.player.joined(BZ14b)
+  1270.9 ✦ Welcome to Valoria, BZ14a.
+  1270.9 Call @god anywhere for blessings, dawn, clear skies, or guidance.
+  1270.9 Look at any NPC or tag @name to speak, trade, or take errands.
+  1270.9 Hang a Bell at home to ward off outlaw spawns, or type !afk when away.
+  1270.9 Unsure where to begin? Type !next. For all words of power, type !guide.
+  1272.2 chat.type.advancement.task(BZ14a, chat.square_brackets(advancements.story.shiny_gear.title()))
+  1272.2 chat.type.advancement.task(BZ14b, chat.square_brackets(advancements.story.shiny_gear.title()))
+  1273.8 [Valoria] BZ14a calls a brawl! Say 'join' within 45 seconds.
+As many foes come as you are. The caller says 'go' to begin early, or 'cancel'.
+  1275.9 [Valoria] BZ14b joins the brawl. 2 signed up so far.
+  1278.0 multiplayer.player.joined(🔥 [Outlaw] Malakor)
+  1279.1 multiplayer.player.joined(🏹 [Raider] Duskshot)
+  1279.6 [🔥 Malakor the Ashblade → @BZ14a] Soft skin, shiny pack! Toss Malakor 4 gold ingots or fight in the ash!
+  1279.6 [🔥 Malakor the Ashblade → @BZ14b] Flesh of the Overworld! You walk upon Malakor's scorched wastes — offer 4 gold ingots in tribute, or burn upon my axe!
+  1280.0 [Valoria] The brawl begins: 2 of you against 2!
+Against you: Malakor and Duskshot.
+Each of you wins 8x Emerald, 1x Golden Apple.
+  1282.6 [🏹 Duskshot Marksman → @BZ14a] Eyes on the target! Keep moving or catch my arrows!
+  1282.6 [🏹 Duskshot Marksman → @BZ14b] High ground secured — dance if you can dodge Duskshot!
+  1285.5 [✦ Malakor → @BZ14a] I bring the Nether to your doorstep!
+  1285.5 [bar] ✦ Malakor pulls lava from above. Leave the flames!
+  1287.2 [✦ Duskshot → @BZ14b] Too slow! Over here!
+  1288.0 [🔥 Malakor the Ashblade → @BZ14a] Pressing forward! Guard up, BZ14a!
+  1291.6 [bar] ✦ Malakor heats his blade: step away!
+  1293.0 death.attack.player(🌿 [Outlaw] Kiana, BX15b)
+  1293.0 multiplayer.player.left(🌿 [Outlaw] Kiana)
+  1293.1 multiplayer.player.left(BX15a)
+  1293.1 multiplayer.player.left(BX15b)
+  1293.5 [🏹 Duskshot Marksman → @BZ14b] Right on the mark, BZ14b!
+  1303.2 [✦ Malakor → @BZ14a] The Nether throws stones!
+  1303.2 [bar] ✦ Malakor pulls a star down. Leave the ring!
+  1307.3 multiplayer.player.joined(BX16a)
+  1308.4 [🔥 Malakor the Ashblade → @BZ14a] A worthy strike, BZ14a!
+  1309.0 multiplayer.player.joined(BX16b)
+  1309.6 [bar] ✦ Malakor heats his blade: step away!
+  1310.5 chat.type.advancement.task(BX16a, chat.square_brackets(advancements.story.shiny_gear.title()))
+  1310.5 chat.type.advancement.task(BX16b, chat.square_brackets(advancements.story.shiny_gear.title()))
+  1313.4 death.attack.player(🧪 [Outlaw] Sylas, BY14b)
+  1313.4 multiplayer.player.left(🧪 [Outlaw] Sylas)
+  1316.3 multiplayer.player.joined(🔨 [Raider] Talon)
+  1317.4 multiplayer.player.joined(🧪 [Outlaw] Sylas)
+  1318.4 [✦ Malakor → @BZ14a] Catch!
+  1318.4 [bar] ✦ Malakor will throw the axe. Dodge, don't block!
+  1331.8 [🔥 Malakor the Ashblade → @BZ14a] My shield holds unbroken as you run.
+  1337.0 [✦ Malakor → @BZ14a] Now you will see what I can do!
+  1337.0 [bar] ✦ Malakor calls lightning on you. Keep moving!
+  1339.4 chat.type.advancement.task(BZ14a, chat.square_brackets(advancements.adventure.shoot_arrow.title()))
+  1341.0 [✦ Malakor → @BZ14a] Now you will see what I can do!
+  1341.0 [bar] ✦ Malakor calls lightning on you. Keep moving!
+  1342.7 [🔥 Malakor the Ashblade → @BZ14a] Blood and brimstone! Malakor's ashblade thirsts!
+  1347.6 [✦ Malakor → @BZ14a] Drink fire!
+  1347.6 [bar] ✦ Malakor pulls lava from above. Leave the flames!
+  1352.6 death.attack.player(BZ14a, 🔥 [Outlaw] Malakor)
+  1352.9 text.graves.created_at(-1842, 62, -17, Overworld, ∞)
+  1352.9 [🔥 Malakor the Ashblade, Bane of BZ14a → @BZ14a] Fall before me, BZ14a! I claim 'Bane of BZ14a' — return when thy blade is sharper!
+  1352.9 [Valoria] Malakor the Ashblade grows stronger from your fall, yet still dreads water and rain.
+  1352.9 [Valoria] BZ14a is down. Still standing: 1.
+  1355.9 death.attack.player(🔨 [Raider] Talon, BX16a)
+  1355.9 multiplayer.player.left(🔨 [Raider] Talon)
+  1361.7 death.attack.arrow(BZ14b, 🏹 [Raider] Duskshot)

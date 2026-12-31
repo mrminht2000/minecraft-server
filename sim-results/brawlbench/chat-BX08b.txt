@@ -1,0 +1,72 @@
+   596.9 chat.type.advancement.task(BX08a, chat.square_brackets(advancements.story.shiny_gear.title()))
+   596.9 chat.type.advancement.task(BX08b, chat.square_brackets(advancements.story.shiny_gear.title()))
+   597.3 ✦ Welcome to Valoria, BX08b.
+   597.3 Call @god anywhere for blessings, dawn, clear skies, or guidance.
+   597.3 Look at any NPC or tag @name to speak, trade, or take errands.
+   597.3 Hang a Bell at home to ward off outlaw spawns, or type !afk when away.
+   597.3 Unsure where to begin? Type !next. For all words of power, type !guide.
+   598.1 multiplayer.player.joined(BY07a)
+   598.5 [Valoria] BX08a calls a brawl! Say 'join' within 45 seconds.
+As many foes come as you are. The caller says 'go' to begin early, or 'cancel'.
+   599.8 multiplayer.player.joined(BY07b)
+   600.6 [Valoria] BX08b joins the brawl. 2 signed up so far.
+   601.4 chat.type.advancement.challenge(BY07a, chat.square_brackets(advancements.nether.netherite_armor.title()))
+   601.4 chat.type.advancement.challenge(BY07b, chat.square_brackets(advancements.nether.netherite_armor.title()))
+   602.7 multiplayer.player.joined(🔥 [Outlaw] Malakor)
+   603.8 multiplayer.player.joined(🏹 [Outlaw] Vexia)
+   604.7 [Valoria] The brawl begins: 2 of you against 2!
+Against you: Malakor and Vexia.
+Each of you wins 8x Emerald, 1x Golden Apple.
+   605.8 [🔥 Malakor the Ashblade → @BX08a] Flesh of the Overworld! You walk upon Malakor's scorched wastes — offer 4 gold ingots in tribute, or burn upon my axe!
+   605.8 [🔥 Malakor the Ashblade → @BX08b] Soft skin, shiny pack! Toss Malakor 4 gold ingots or fight in the ash!
+   605.8 [🏹 Vexia Duskbow → @BX08b] Well, well — a fresh target wandered into range. Let us see if you can outrun Vexia Duskbow's arrows.
+   607.1 multiplayer.player.joined(⚔ [Outlaw] Riven)
+   608.1 multiplayer.player.joined(🕸 [Witch] Morrigan)
+   608.9 [🏹 Vexia Duskbow → @BX08a] Keep walking, darling — my string's already drawn and the wind favors my aim!
+   610.7 [✦ Vexia → @BX08b] Pretty stars, aren't they? They fall.
+   610.7 [bar] ✦ Vexia shoots at the sky. Leave the ring!
+   611.6 [bar] ✦ Vexia kneels to reload!
+   611.9 [🔥 Malakor the Ashblade → @BX08a] Blood and brimstone! Malakor's ashblade thirsts!
+   612.9 [🏹 Vexia Duskbow → @BX08b] Right on the mark, BX08b!
+   613.2 [🔥 Malakor the Ashblade → @BX08a] My plate bends, my oath stands!
+   615.8 [✦ Malakor → @BX08b] Eat brimstone!
+   615.8 [bar] ✦ Malakor pulls a star down. Leave the ring!
+   621.5 [bar] ✦ Vexia kneels to reload!
+   622.8 [✦ Malakor → @BX08b] Now you will see what I can do!
+   622.8 [bar] ✦ Malakor calls lightning on you. Keep moving!
+   623.5 death.attack.player(🔥 [Outlaw] Malakor, BX08a)
+   623.5 multiplayer.player.left(🔥 [Outlaw] Malakor)
+   623.6 [Valoria] Spoils from Malakor the Ashblade: 1x magma cream.
+   623.6 [🔥 Malakor the Ashblade → @BX08a] Argh... the cinders claim me... you carry fire in your veins, mortal...
+   623.6 [bar] ⚔ Brawl: 1 of 2 foes down, 15 minutes left.
+   626.3 [✦ Vexia → @BX08a] Dance for me, darling!
+   626.4 death.attack.player(🔨 [Raider] Talon, BZ07a)
+   626.4 multiplayer.player.left(🔨 [Raider] Talon)
+   629.2 death.attack.player(⚔ [Outlaw] Riven, BY07b)
+   629.2 multiplayer.player.left(⚔ [Outlaw] Riven)
+   633.0 [🏹 Vexia Duskbow → @BX08a] Sharp swing! You got close.
+   633.5 death.attack.player(🧪 [Outlaw] Sylas, BZ07a)
+   633.5 multiplayer.player.left(🧪 [Outlaw] Sylas)
+   633.8 multiplayer.player.left(BZ07a)
+   633.8 multiplayer.player.left(BZ07b)
+   637.1 [🏹 Vexia Duskbow → @BX08a] Too slow, darling! Shadows don't stand still for your sword!
+   640.8 [✦ Vexia → @BX08b] Too slow! Over here!
+   640.8 [bar] ✦ Vexia shoots on the run. Cut the way off!
+   642.5 chat.type.advancement.task(BX08b, chat.square_brackets(advancements.story.deflect_arrow.title()))
+   647.9 multiplayer.player.joined(BZ08a)
+   649.7 multiplayer.player.joined(BZ08b)
+   651.2 chat.type.advancement.task(BZ08a, chat.square_brackets(advancements.story.shiny_gear.title()))
+   651.2 chat.type.advancement.task(BZ08b, chat.square_brackets(advancements.story.shiny_gear.title()))
+   651.8 [✦ Vexia → @BX08b] No pause for you!
+   651.8 [bar] ✦ Vexia loads every bolt. Take cover!
+   655.6 [🏹 Vexia Duskbow → @BX08a] My hands shake, my aim does not.
+   656.2 death.attack.player(🕸 [Witch] Morrigan, BY07b)
+   656.2 multiplayer.player.left(🕸 [Witch] Morrigan)
+   656.5 multiplayer.player.left(BY07a)
+   656.5 multiplayer.player.left(BY07b)
+   656.8 death.attack.player(🏹 [Outlaw] Vexia, BX08a)
+   656.8 multiplayer.player.left(🏹 [Outlaw] Vexia)
+   656.8 [Valoria] Spoils from Vexia Duskbow: bow (46% dur; power 1, punch 1).
+   656.9 [🏹 Vexia Duskbow → @BX08a] Lucky shot, wanderer... next quiver has your name on it...
+   656.9 [Valoria] Your share of the brawl: 8x Emerald, 1x Golden Apple.
+   656.9 [Valoria] ✦ BX08a and 1 more won a brawl against 2 foes!

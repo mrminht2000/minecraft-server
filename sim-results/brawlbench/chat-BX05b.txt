@@ -1,0 +1,75 @@
+   350.8 chat.type.advancement.challenge(BY05a, chat.square_brackets(advancements.nether.netherite_armor.title()))
+   350.8 chat.type.advancement.challenge(BY05b, chat.square_brackets(advancements.nether.netherite_armor.title()))
+   351.3 chat.type.advancement.challenge(BX05a, chat.square_brackets(advancements.nether.netherite_armor.title()))
+   351.3 chat.type.advancement.challenge(BX05b, chat.square_brackets(advancements.nether.netherite_armor.title()))
+   351.6 ✦ Welcome to Valoria, BX05b.
+   351.6 Call @god anywhere for blessings, dawn, clear skies, or guidance.
+   351.6 Look at any NPC or tag @name to speak, trade, or take errands.
+   351.6 Hang a Bell at home to ward off outlaw spawns, or type !afk when away.
+   351.6 Unsure where to begin? Type !next. For all words of power, type !guide.
+   352.8 [Valoria] BX05a calls a brawl! Say 'join' within 45 seconds.
+As many foes come as you are. The caller says 'go' to begin early, or 'cancel'.
+   354.7 death.attack.player(🛡 [Raider] Vanguard, BZ04b)
+   354.7 multiplayer.player.left(🛡 [Raider] Vanguard)
+   354.8 [Valoria] BX05b joins the brawl. 2 signed up so far.
+   356.5 multiplayer.player.joined(Zahir)
+   357.6 multiplayer.player.joined(🧪 [Outlaw] Sylas)
+   358.7 multiplayer.player.joined(🌊 [Outlaw] Thalassa)
+   359.8 multiplayer.player.joined(🔱 [Outlaw] Corvus)
+   360.7 [Valoria] The brawl begins: 2 of you against 2!
+Against you: Thalassa and Corvus.
+Each of you wins 8x Emerald, 1x Golden Apple.
+   361.8 chat.type.advancement.task(BY05b, chat.square_brackets(advancements.adventure.shoot_arrow.title()))
+   362.2 [🌊 Captain Thalassa the Tidebreaker → @BX05a] Salt spray and flashing bronze! Turn about for Thalassa, or draw steel!
+   362.2 [🌊 Captain Thalassa the Tidebreaker → @BX05b] No ship sails these waters unchallenged — let's see if you swim faster than my trident!
+   362.2 [🔱 Corvus the Stormreaver → @BX05a] Hear thunder on the wind? Corvus strikes before the squall hits!
+   363.8 chat.type.advancement.task(BX05b, chat.square_brackets(advancements.adventure.shoot_arrow.title()))
+   364.9 [🌊 Captain Thalassa the Tidebreaker → @BX05b] The Void folds distance into nothing.
+   365.2 [🔱 Corvus the Stormreaver → @BX05b] Salt in the air and steel in hand — give the Stormreaver room!
+   366.1 [✦ Thalassa → @BX05b] The sea has no shore tonight. It comes to you!
+   366.1 [bar] ✦ Thalassa calls down the storm!
+   366.8 [✦ Corvus → @BX05a] Hear that? The storm is on my side!
+   371.0 death.attack.player(🕸 [Witch] Morrigan, BZ04b)
+   371.0 multiplayer.player.left(🕸 [Witch] Morrigan)
+   371.3 multiplayer.player.left(BZ04a)
+   371.3 multiplayer.player.left(BZ04b)
+   372.6 [✦ Thalassa → @BX05b] The sea has no shore tonight. It comes to you!
+   372.6 [bar] ✦ Thalassa calls down the storm!
+   374.9 [✦ Corvus → @BX05a] Hear that? The storm is on my side!
+   376.3 [🔱 Corvus the Stormreaver → @BX05a] A worthy strike, BX05a!
+   377.5 [✦ Thalassa → @BX05b] Brace, landling!
+   377.5 [bar] ✦ Thalassa raises the sea. Run to the side!
+   381.4 [✦ Corvus → @BX05a] Hear that? The storm is on my side!
+   385.4 multiplayer.player.joined(BZ05a)
+   387.1 multiplayer.player.joined(BZ05b)
+   388.5 [🌊 Captain Thalassa the Tidebreaker → @BX05b] Well struck, mortal BX05b.
+   388.7 chat.type.advancement.challenge(BZ05a, chat.square_brackets(advancements.nether.netherite_armor.title()))
+   388.7 chat.type.advancement.challenge(BZ05b, chat.square_brackets(advancements.nether.netherite_armor.title()))
+   389.2 [✦ Corvus → @BX05a] Hear that? The storm is on my side!
+   394.4 multiplayer.player.joined(⚔ [Outlaw] Riven)
+   395.4 multiplayer.player.joined(🏹 [Outlaw] Vexia)
+   396.9 [🔱 Corvus the Stormreaver → @BX05a] My plate bends, my oath stands!
+   397.4 [✦ Thalassa → @BX05b] The clouds have picked you!
+   397.4 [bar] ✦ Thalassa points at the clouds. Leave the sparks!
+   398.9 [✦ Corvus → @BX05a] Hear that? The storm is on my side!
+   401.1 chat.type.advancement.task(BZ05b, chat.square_brackets(advancements.adventure.shoot_arrow.title()))
+   403.1 [✦ Corvus → @BX05a] Here comes the tide!
+   407.9 [bar] ✦ Thalassa marked you for the lightning. Move!
+   410.6 [✦ Corvus → @BX05a] Drink up!
+   412.4 death.attack.player(🔱 [Outlaw] Corvus, BX05a)
+   412.4 multiplayer.player.left(🔱 [Outlaw] Corvus)
+   412.4 [bar] ⚔ Brawl: 1 of 2 foes down, 15 minutes left.
+   412.4 [🌊 Captain Thalassa the Tidebreaker → @BX05b] You shattered a bond of shadow, BX05b!
+   412.6 [✦ Thalassa → @BX05b] Catch me if you can!
+   412.6 [bar] ✦ Thalassa will ride the rain at you. Sidestep!
+   418.7 [✦ Thalassa → @BX05b] Strike them down!
+   418.7 [bar] ✦ Thalassa points at the clouds. Leave the sparks!
+   424.8 [✦ Thalassa → @BX05b] Rise, waves! Fall, sky!
+   424.8 [bar] ✦ Thalassa calls down the storm!
+   425.7 death.attack.player(🌊 [Outlaw] Thalassa, BX05b)
+   425.7 multiplayer.player.left(🌊 [Outlaw] Thalassa)
+   425.8 [bar] Captain Thalassa the Tidebreaker will remember how you fight.
+   425.8 [🌊 Captain Thalassa the Tidebreaker → @BX05b] You've won this squall... the sea never forgets...
+   425.8 [Valoria] Your share of the brawl: 8x Emerald, 1x Golden Apple.
+   425.8 [Valoria] ✦ BX05a and 1 more won a brawl against 2 foes!
+   425.8 [Valoria] Spoils from Captain Thalassa the Tidebreaker: shield (34% dur), 1x tide armor trim smithing template, 5x prismarine crystals.

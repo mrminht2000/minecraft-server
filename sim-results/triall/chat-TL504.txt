@@ -1,0 +1,93 @@
+   406.8 chat.type.advancement.challenge(TL504, chat.square_brackets(advancements.nether.netherite_armor.title()))
+   407.1 ✦ Welcome to Valoria, TL504.
+   407.1 Call @god anywhere for blessings, dawn, clear skies, or guidance.
+   407.1 Look at any NPC or tag @name to speak, trade, or take errands.
+   407.1 Hang a Bell at home to ward off outlaw spawns, or type !afk when away.
+   407.1 Unsure where to begin? Type !next. For all words of power, type !guide.
+   407.9 [Valoria] Trial V: Vanguard and Acolyte, then Malrec.
+Prize: Heavy Core, Silence Armor Trim, Enchanted Golden Apple, 2x Netherite Scrap, Crownbreaker of TL504.
+   408.1 multiplayer.player.joined(🛡 [Raider] Vanguard)
+   409.2 multiplayer.player.joined(✚ [Raider] Acolyte)
+   410.3 [🛡 Valoria Vanguard → @TL504] Lance leveled — none break the Vanguard's wall today!
+   410.3 [✚ Acolyte of Dawn → @TL504] Phials drawn, prayers spoken — let the trial begin!
+   411.0 [bar] ✦ Acolyte uncorks a bubbling vial!
+   415.0 [bar] ✦ Acolyte readies a healing vial. Strike now!
+   418.0 [✚ Acolyte of Dawn → @TL504] Fleeing the craft, TL504? How quaint.
+   418.4 [✦ Vanguard → @TL504] My blade reaches further than you think!
+   418.4 [bar] ✦ Vanguard charges the blade. Dodge the arc!
+   419.3 [✦ Acolyte → @TL504] Now you will see what I can do!
+   419.3 [bar] ✦ Acolyte wakes the fangs. Step off the line!
+   423.1 [bar] ✦ Acolyte readies a healing vial. Strike now!
+   426.7 death.attack.player(🛡 [Raider] Vanguard, TL504)
+   426.7 multiplayer.player.left(🛡 [Raider] Vanguard)
+   426.7 [bar] Valoria Vanguard will remember how you fight.
+   426.7 [🛡 Valoria Vanguard → @TL504] Hold the formation without me... fight true!
+   426.7 [bar] ⚔ Wave 1 of 2: 1 of 2 down, 20 minutes left.
+   426.7 [Valoria] Valoria Vanguard falls. Orin Ironforge will pay for this deed.
+   426.7 [Valoria] Spoils from Valoria Vanguard: 3x emerald.
+   431.3 [bar] ✦ Acolyte uncorks a bubbling vial!
+   433.4 death.attack.player(🌋 [Boss] Ignis, TL404)
+   433.4 multiplayer.player.left(🌋 [Boss] Ignis)
+   435.0 [bar] ✦ Acolyte uncorks a bubbling vial!
+   439.1 [✚ Acolyte of Dawn → @TL504] Whoa — a heavy hand on you, TL504!
+   439.6 [✦ Acolyte → @TL504] Now you will see what I can do!
+   439.6 [bar] ✦ Acolyte pulls a star down. Leave the ring!
+   445.9 [✦ Acolyte → @TL504] Drink up!
+   445.9 [bar] ✦ Acolyte juggles foul flasks. Get out of there!
+   446.7 death.attack.player(✚ [Raider] Acolyte, TL504)
+   446.7 multiplayer.player.left(✚ [Raider] Acolyte)
+   446.9 [bar] Acolyte of Dawn will remember how you fight.
+   446.9 [✚ Acolyte of Dawn → @TL504] Hold fast, comrades... dawn still shines...
+   446.9 [Valoria] Wave 1 of 2 is down. Eat and mend: 20 seconds.
+Next: Malrec.
+   446.9 [Valoria] Acolyte of Dawn carried little, so soon after your last win. Rest 20 minutes for more.
+   446.9 [Valoria] Spoils from Acolyte of Dawn: only battered scraps.
+   455.5 multiplayer.player.joined(🌌 [Boss] Valkyr)
+   468.6 multiplayer.player.joined(👁 [Boss] Malrec)
+   471.7 [bar] ✦ Malrec crouches for a Mace leap. Shield up!
+   472.5 [👁 Lord Malrec of the Outer Isles → @TL504] Dragon-slayer! Thou hast shattered the Beast, yet the Outer Isles kneel to Lord Malrec alone. Prove thy Netherite worthy!
+   475.0 [👁 Lord Malrec of the Outer Isles → @TL504] Shatter beneath my relentless tide!
+   476.3 [✦ Malrec → @TL504] The void has an edge. This is it!
+   476.3 [bar] ✦ Malrec gathers light. Step off the line!
+   476.6 death.attack.player(TL404, 🌌 [Boss] Valkyr)
+   476.7 multiplayer.player.left(🌌 [Boss] Valkyr)
+   479.3 multiplayer.player.left(TL404)
+   482.3 [bar] ✦ Malrec crouches for a Mace leap. Shield up!
+   485.4 multiplayer.player.joined(TL405)
+   486.7 [✦ Malrec → @TL504] Now you will see what I can do!
+   486.7 [bar] ✦ Malrec calls lightning on you. Keep moving!
+   486.9 chat.type.advancement.challenge(TL405, chat.square_brackets(advancements.nether.netherite_armor.title()))
+   488.1 multiplayer.player.joined(🌋 [Boss] Ignis)
+   492.9 [bar] ✦ Malrec crouches for a Mace leap. Shield up!
+   498.5 [👁 Lord Malrec of the Outer Isles → @TL504] Restore yourself — I desire a worthy duel.
+   501.0 [✦ Malrec → @TL504] The void breeds. Behold!
+   501.0 [bar] ✦ Malrec calls the beasts. Strike now!
+   505.3 [bar] ✦ Malrec crouches for a Mace leap. Shield up!
+   511.6 [bar] ✦ Malrec bends the ground beneath you: step away!
+   512.6 [👁 Lord Malrec of the Outer Isles → @TL504] Witness the Collapse of the Outer Isles! Gravity itself obeys Lord Malrec!
+   515.8 [bar] ✦ Malrec crouches for a Mace leap. Shield up!
+   519.7 chat.type.advancement.task(TL504, chat.square_brackets(advancements.adventure.kill_a_mob.title()))
+   520.3 [👁 Lord Malrec of the Outer Isles → @TL504] Step into the center and greet your end.
+   521.4 [✦ Malrec → @TL504] Even the sky serves me!
+   521.4 [bar] ✦ Malrec leaps for the sky. Shield up or run!
+   529.6 [bar] ✦ Malrec gathers the dark: step away!
+   533.6 death.attack.player(🌋 [Boss] Ignis, TL405)
+   533.6 multiplayer.player.left(🌋 [Boss] Ignis)
+   533.9 [✦ Malrec → @TL504] Now you will see what I can do!
+   533.9 [bar] ✦ Malrec calls lightning on you. Keep moving!
+   534.2 chat.type.advancement.task(TL405, chat.square_brackets(advancements.nether.obtain_blaze_rod.title()))
+   545.0 [✦ Malrec → @TL504] Now you will see what I can do!
+   545.0 [bar] ✦ Malrec pulls a star down. Leave the ring!
+   550.7 [bar] ✦ Malrec gathers the dark: step away!
+   553.1 [👁 Lord Malrec of the Outer Isles → @TL504] A dying star still burns the sky!
+   556.7 [✦ Malrec → @TL504] Drink up!
+   556.7 [bar] ✦ Malrec juggles foul flasks. Get out of there!
+   556.8 multiplayer.player.joined(🌌 [Boss] Valkyr)
+   559.1 death.attack.player(TL504, 👁 [Boss] Malrec)
+   559.5 text.graves.created_at(-721, 62, -2, Overworld, ∞)
+   559.5 [👁 Lord Malrec of the Outer Isles, Bane of TL504 → @TL504] Fall before me, TL504! I claim 'Bane of TL504' — return when thy blade is sharper!
+   559.5 [Valoria] Lord Malrec of the Outer Isles grows stronger from your fall, yet still dreads water and rain.
+   559.5 [Valoria] TL504 fell.
+Trial V waits at wave 2 of 2 (Malrec) for 10 minutes.
+Say 'start trial' to go on.
+   559.5 multiplayer.player.left(👁 [Boss] Malrec)

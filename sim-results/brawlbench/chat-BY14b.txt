@@ -1,0 +1,117 @@
+  1241.7 chat.type.advancement.task(BY14a, chat.square_brackets(advancements.story.shiny_gear.title()))
+  1241.7 chat.type.advancement.task(BY14b, chat.square_brackets(advancements.story.shiny_gear.title()))
+  1242.1 ✦ Welcome to Valoria, BY14b.
+  1242.1 Call @god anywhere for blessings, dawn, clear skies, or guidance.
+  1242.1 Look at any NPC or tag @name to speak, trade, or take errands.
+  1242.1 Hang a Bell at home to ward off outlaw spawns, or type !afk when away.
+  1242.1 Unsure where to begin? Type !next. For all words of power, type !guide.
+  1243.3 [Valoria] BY14a calls a brawl! Say 'join' within 45 seconds.
+As many foes come as you are. The caller says 'go' to begin early, or 'cancel'.
+  1245.2 [Valoria] BY14b joins the brawl. 2 signed up so far.
+  1247.4 multiplayer.player.joined(🔨 [Raider] Talon)
+  1248.4 multiplayer.player.joined(🧪 [Outlaw] Sylas)
+  1249.3 [Valoria] The brawl begins: 2 of you against 2!
+Against you: Talon and Sylas.
+Each of you wins 8x Emerald, 1x Golden Apple.
+  1250.8 [bar] ✦ Sylas uncorks a bubbling vial!
+  1250.9 chat.type.advancement.task(BY14a, chat.square_brackets(advancements.adventure.shoot_arrow.title()))
+  1252.5 [🔨 Talon of the High Crags → @BY14a] You climbed far to be flattened. I crouch, I leap, you break. Go down while you can walk.
+  1252.5 [🔨 Talon of the High Crags → @BY14b] Small thing, you stand where I land. Move your feet, or I shall come down on them.
+  1252.5 [🧪 Sylas the Bog Alchemist → @BY14a] Don't step in the bubbles — Sylas hates muddy boots! Dry land or flasks, traveler?
+  1252.5 [🧪 Sylas the Bog Alchemist → @BY14b] Oh, marvelous! A lively specimen for tonight's green brew — care to stay?
+  1254.5 [✦ Talon → @BY14b] Look up.
+  1254.5 [bar] ✦ Talon leaps for the sky. Shield up or run!
+  1254.6 death.attack.arrow(🏹 [Outlaw] Vexia, BZ13b)
+  1254.6 multiplayer.player.left(🏹 [Outlaw] Vexia)
+  1254.8 multiplayer.player.left(BZ13b)
+  1254.8 multiplayer.player.left(BZ13a)
+  1257.5 [🧪 Sylas the Bog Alchemist → @BY14b] That cracked my focus! Good blow.
+  1257.6 [bar] ✦ Sylas uncorks a bubbling vial!
+  1261.6 [bar] ✦ Sylas uncorks a bubbling vial!
+  1265.1 death.attack.player(🛡 [Raider] Vanguard, BX15b)
+  1265.1 multiplayer.player.left(🛡 [Raider] Vanguard)
+  1265.7 [bar] ✦ Talon crouches for a Mace leap. Shield up!
+  1265.8 [bar] ✦ Sylas uncorks a bubbling vial!
+  1268.8 multiplayer.player.left(🔨 [Raider] Talon)
+  1269.0 multiplayer.player.joined(BZ14a)
+  1269.7 [bar] ✦ Sylas uncorks a bubbling vial!
+  1270.7 multiplayer.player.joined(BZ14b)
+  1272.2 chat.type.advancement.task(BZ14a, chat.square_brackets(advancements.story.shiny_gear.title()))
+  1272.2 chat.type.advancement.task(BZ14b, chat.square_brackets(advancements.story.shiny_gear.title()))
+  1275.7 [bar] ✦ Sylas uncorks a bubbling vial!
+  1278.0 [🧪 Sylas the Bog Alchemist → @BY14b] Sip away — my satchel still brims.
+  1278.0 multiplayer.player.joined(🔥 [Outlaw] Malakor)
+  1279.1 multiplayer.player.joined(🏹 [Raider] Duskshot)
+  1283.6 [bar] ✦ Sylas uncorks a bubbling vial!
+  1287.5 [✦ Sylas → @BY14b] Smell that? Fresh from the bog.
+  1287.5 [bar] ✦ Sylas spills a plague. Leave the green ground!
+  1293.0 death.attack.player(🌿 [Outlaw] Kiana, BX15b)
+  1293.0 multiplayer.player.left(🌿 [Outlaw] Kiana)
+  1293.1 multiplayer.player.left(BX15a)
+  1293.1 multiplayer.player.left(BX15b)
+  1294.0 [bar] ✦ Sylas uncorks a bubbling vial!
+  1297.9 [✦ Sylas → @BY14b] Now you will see what I can do!
+  1297.9 [bar] ✦ Sylas pulls a star down. Leave the ring!
+  1301.5 [🧪 Sylas the Bog Alchemist → @BY14b] My pulse fades... yet the hex burns!
+  1302.0 [bar] ✦ Sylas uncorks a bubbling vial!
+  1305.9 [✦ Sylas → @BY14b] Drink up!
+  1305.9 [bar] ✦ Sylas juggles foul flasks. Get out of there!
+  1307.3 multiplayer.player.joined(BX16a)
+  1309.0 multiplayer.player.joined(BX16b)
+  1310.1 [bar] ✦ Sylas uncorks a bubbling vial!
+  1310.5 chat.type.advancement.task(BX16a, chat.square_brackets(advancements.story.shiny_gear.title()))
+  1310.5 chat.type.advancement.task(BX16b, chat.square_brackets(advancements.story.shiny_gear.title()))
+  1313.4 death.attack.player(🧪 [Outlaw] Sylas, BY14b)
+  1313.4 multiplayer.player.left(🧪 [Outlaw] Sylas)
+  1313.5 [bar] Sylas the Bog Alchemist will remember how you fight.
+  1313.5 [🧪 Sylas the Bog Alchemist → @BY14b] Cough... potent hit... I'll brew something sharper next time...
+  1313.5 [bar] ⚔ Brawl: 1 of 2 foes down, 14 minutes left.
+  1313.5 [Valoria] Sylas the Bog Alchemist falls. Orin Ironforge will pay for this deed.
+  1313.6 [Valoria] Spoils from Sylas the Bog Alchemist: iron sword (42% dur; sharpness 2), 4x glowstone dust, 4x emerald.
+  1316.3 multiplayer.player.joined(🔨 [Raider] Talon)
+  1317.4 multiplayer.player.joined(🧪 [Outlaw] Sylas)
+  1339.4 chat.type.advancement.task(BZ14a, chat.square_brackets(advancements.adventure.shoot_arrow.title()))
+  1345.8 [Valoria] The challengers withdrew. Nobody won this brawl.
+  1352.6 death.attack.player(BZ14a, 🔥 [Outlaw] Malakor)
+  1355.9 death.attack.player(🔨 [Raider] Talon, BX16a)
+  1355.9 multiplayer.player.left(🔨 [Raider] Talon)
+  1361.7 death.attack.arrow(BZ14b, 🏹 [Raider] Duskshot)
+  1361.8 multiplayer.player.left(BZ14b)
+  1361.9 multiplayer.player.left(🔥 [Outlaw] Malakor)
+  1361.9 multiplayer.player.left(BZ14a)
+  1361.9 multiplayer.player.left(🏹 [Raider] Duskshot)
+  1368.8 death.attack.player(🧪 [Outlaw] Sylas, BX16b)
+  1368.8 multiplayer.player.left(🧪 [Outlaw] Sylas)
+  1369.0 multiplayer.player.left(BX16a)
+  1369.0 multiplayer.player.left(BX16b)
+  1376.0 multiplayer.player.joined(BZ15a)
+  1377.7 multiplayer.player.joined(BZ15b)
+  1379.3 chat.type.advancement.challenge(BZ15a, chat.square_brackets(advancements.nether.netherite_armor.title()))
+  1379.3 chat.type.advancement.challenge(BZ15b, chat.square_brackets(advancements.nether.netherite_armor.title()))
+  1383.1 multiplayer.player.joined(BX17a)
+  1384.8 multiplayer.player.left(🌿 [Ranger] Rowan)
+  1384.9 multiplayer.player.joined(BX17b)
+  1385.0 multiplayer.player.joined(❄ [Outlaw] Bjorn)
+  1386.1 multiplayer.player.joined(🕸 [Witch] Morrigan)
+  1386.4 chat.type.advancement.challenge(BX17a, chat.square_brackets(advancements.nether.netherite_armor.title()))
+  1386.4 chat.type.advancement.challenge(BX17b, chat.square_brackets(advancements.nether.netherite_armor.title()))
+  1392.1 multiplayer.player.joined(⚔ [Outlaw] Riven)
+  1393.2 multiplayer.player.joined(🏹 [Raider] Duskshot)
+  1409.1 chat.type.advancement.task(BX17b, chat.square_brackets(advancements.adventure.shoot_arrow.title()))
+  1434.2 death.attack.player(🕸 [Witch] Morrigan, BZ15a)
+  1434.2 multiplayer.player.left(🕸 [Witch] Morrigan)
+  1441.4 death.attack.player(⚔ [Outlaw] Riven, BX17a)
+  1441.4 multiplayer.player.left(⚔ [Outlaw] Riven)
+  1447.4 death.attack.player(❄ [Outlaw] Bjorn, BZ15b)
+  1447.4 multiplayer.player.left(❄ [Outlaw] Bjorn)
+  1447.6 multiplayer.player.left(BZ15a)
+  1447.6 multiplayer.player.left(BZ15b)
+  1468.8 chat.type.advancement.task(BX17b, chat.square_brackets(advancements.story.deflect_arrow.title()))
+  1487.4 chat.type.advancement.task(BX17a, chat.square_brackets(advancements.story.deflect_arrow.title()))
+  1497.8 death.attack.player(🏹 [Raider] Duskshot, BX17a)
+  1497.8 multiplayer.player.left(🏹 [Raider] Duskshot)
+  1498.0 multiplayer.player.left(BX17a)
+  1498.1 multiplayer.player.left(BX17b)
+  1499.3 multiplayer.player.joined(Lyra)
+  1500.3 multiplayer.player.joined(Freya)
+  1501.3 multiplayer.player.joined(🌿 [Ranger] Rowan)

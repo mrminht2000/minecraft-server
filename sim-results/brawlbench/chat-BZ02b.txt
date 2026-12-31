@@ -1,0 +1,93 @@
+   127.2 chat.type.advancement.task(BY02a, chat.square_brackets(advancements.story.shiny_gear.title()))
+   127.2 chat.type.advancement.task(BY02b, chat.square_brackets(advancements.story.shiny_gear.title()))
+   127.9 chat.type.advancement.task(BZ02a, chat.square_brackets(advancements.story.shiny_gear.title()))
+   127.9 chat.type.advancement.task(BZ02b, chat.square_brackets(advancements.story.shiny_gear.title()))
+   128.2 ✦ Welcome to Valoria, BZ02b.
+   128.2 Call @god anywhere for blessings, dawn, clear skies, or guidance.
+   128.2 Look at any NPC or tag @name to speak, trade, or take errands.
+   128.2 Hang a Bell at home to ward off outlaw spawns, or type !afk when away.
+   128.2 Unsure where to begin? Type !next. For all words of power, type !guide.
+   129.4 [Valoria] BZ02a calls a brawl! Say 'join' within 45 seconds.
+As many foes come as you are. The caller says 'go' to begin early, or 'cancel'.
+   130.3 multiplayer.player.joined(Bjorn)
+   131.4 multiplayer.player.joined(🏹 [Outlaw] Vexia)
+   131.4 [Valoria] BZ02b joins the brawl. 2 signed up so far.
+   133.0 multiplayer.player.joined(Riven)
+   134.1 multiplayer.player.joined(Duskshot)
+   135.2 multiplayer.player.joined(Vanguard)
+   136.3 multiplayer.player.joined(🕸 [Witch] Morrigan)
+   137.2 [Valoria] The brawl begins: 2 of you against 2!
+Against you: Vanguard and Morrigan.
+Each of you wins 8x Emerald, 1x Golden Apple.
+   138.5 [🛡 Valoria Vanguard → @BZ02a] Shields up! Hold the line and test this challenger's steel!
+   138.5 chat.type.advancement.task(BX02a, chat.square_brackets(advancements.adventure.shoot_arrow.title()))
+   138.5 [🛡 Valoria Vanguard → @BZ02b] Close ranks, squad! Let this warrior earn every inch!
+   138.5 [🕸 Morrigan the Hexblade → @BZ02a] Silken snares and violet smoke — yield the road or face the Witch-Knight!
+   138.7 chat.type.advancement.task(BZ02a, chat.square_brackets(advancements.adventure.shoot_arrow.title()))
+   139.4 chat.type.advancement.task(BY02a, chat.square_brackets(advancements.adventure.shoot_arrow.title()))
+   141.5 [🕸 Morrigan the Hexblade → @BZ02b] Keep spacing — potions splash just the same.
+   141.5 [🕸 Morrigan the Hexblade → @BZ02b] Care to wander alone past midnight? Morrigan's hexes love bold company!
+   142.1 [✦ Vanguard → @BZ02b] Look up! It rains iron!
+   142.1 [bar] ✦ Vanguard hurls a spear up high. Leave the ring!
+   143.8 [✦ Morrigan → @BZ02b] Come, my pretty ones. Supper!
+   143.8 [bar] ✦ Morrigan calls the beasts. Strike now!
+   150.3 [✦ Vanguard → @BZ02b] My blade reaches further than you think!
+   150.3 [bar] ✦ Vanguard charges the blade. Dodge the arc!
+   155.0 [🛡 Valoria Vanguard → @BZ02b] Pressing forward! Guard up, BZ02b!
+   156.8 [✦ Vanguard → @BZ02b] Cavalry, forward!
+   156.8 [bar] ✦ Vanguard whistles for a horse. Shield up!
+   159.8 [✦ Morrigan → @BZ02a] Drink up!
+   160.0 death.attack.player(🛡 [Raider] Vanguard, BZ02b)
+   160.0 multiplayer.player.left(🛡 [Raider] Vanguard)
+   160.1 [bar] Valoria Vanguard will remember how you fight.
+   160.1 [🛡 Valoria Vanguard → @BZ02b] Well struck... the banner still stands...
+   160.2 [bar] ⚔ Brawl: 1 of 2 foes down, 15 minutes left.
+   160.2 [Valoria] Valoria Vanguard falls. Orin Ironforge will pay for this deed.
+   160.2 [Valoria] Spoils from Valoria Vanguard: shield (54% dur), 2x emerald.
+   163.8 [bar] ✦ Morrigan uncorks a bubbling vial!
+   167.0 death.attack.arrow(🏹 [Outlaw] Vexia, BX02a)
+   167.0 multiplayer.player.left(🏹 [Outlaw] Vexia)
+   167.1 [🕸 Morrigan the Hexblade → @BZ02a] Feel the sting of brewed shadow!
+   168.3 death.attack.player(❄ [Outlaw] Bjorn, BX02b)
+   168.3 multiplayer.player.left(❄ [Outlaw] Bjorn)
+   168.5 multiplayer.player.left(BX02a)
+   168.6 multiplayer.player.left(BX02b)
+   176.8 death.attack.arrow(🏹 [Raider] Duskshot, BY02a)
+   176.8 multiplayer.player.left(🏹 [Raider] Duskshot)
+   177.0 [✦ Morrigan → @BZ02b] Come, my pretty ones. Supper!
+   177.0 [bar] ✦ Morrigan calls the beasts. Strike now!
+   177.4 death.attack.player(⚔ [Outlaw] Riven, BY02b)
+   177.4 multiplayer.player.left(⚔ [Outlaw] Riven)
+   177.6 multiplayer.player.left(BY02a)
+   177.6 multiplayer.player.left(BY02b)
+   182.7 multiplayer.player.joined(BX03a)
+   183.8 multiplayer.player.joined(Rowan)
+   184.4 [✦ Morrigan → @BZ02b] Now you will see what I can do!
+   184.4 [bar] ✦ Morrigan never misses this shot. Shield up!
+   184.5 multiplayer.player.joined(BX03b)
+   185.6 [bar] ✦ Morrigan lets go. SHIELD UP!
+   186.1 chat.type.advancement.challenge(BX03a, chat.square_brackets(advancements.nether.netherite_armor.title()))
+   186.1 chat.type.advancement.challenge(BX03b, chat.square_brackets(advancements.nether.netherite_armor.title()))
+   191.6 [✦ Morrigan → @BZ02a] Come, my pretty ones. Supper!
+   191.8 multiplayer.player.joined(BY03a)
+   191.9 multiplayer.player.joined(🛡 [Raider] Vanguard)
+   193.0 multiplayer.player.joined(🏹 [Outlaw] Vexia)
+   193.5 multiplayer.player.joined(BY03b)
+   195.1 chat.type.advancement.challenge(BY03a, chat.square_brackets(advancements.nether.netherite_armor.title()))
+   195.1 chat.type.advancement.challenge(BY03b, chat.square_brackets(advancements.nether.netherite_armor.title()))
+   198.3 [🕸 Morrigan the Hexblade → @BZ02b] My pulse fades... yet the hex burns!
+   200.9 multiplayer.player.joined(❄ [Outlaw] Bjorn)
+   202.0 multiplayer.player.joined(🧪 [Outlaw] Sylas)
+   203.8 chat.type.advancement.task(BX03a, chat.square_brackets(advancements.story.deflect_arrow.title()))
+   203.8 chat.type.advancement.task(BX03b, chat.square_brackets(advancements.story.deflect_arrow.title()))
+   207.5 [✦ Morrigan → @BZ02b] Drink up!
+   207.5 [bar] ✦ Morrigan juggles foul flasks. Get out of there!
+   212.3 death.attack.player(BZ02b, 🕸 [Witch] Morrigan)
+   212.6 text.graves.created_at(-1847, 63, -30, Overworld, ∞)
+   212.9 [🕸 Morrigan the Hexblade, Bane of BZ02b → @BZ02b] Fall before me, BZ02b! I claim 'Bane of BZ02b' — return when thy blade is sharper!
+   213.0 [Valoria] Morrigan the Hexblade grows stronger from your fall, yet still dreads fire.
+   213.0 [Valoria] BZ02b is down. Still standing: 1.
+   213.3 death.attack.arrow(🕸 [Witch] Morrigan, BZ02a)
+   213.3 multiplayer.player.left(🕸 [Witch] Morrigan)
+   213.3 [Valoria] Spoils from Morrigan the Hexblade: 6x glowstone dust.
+   213.5 [Valoria] Your share of the brawl: 8x Emerald, 1x Golden Apple.

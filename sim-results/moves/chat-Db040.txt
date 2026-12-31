@@ -1,0 +1,58 @@
+   344.7 multiplayer.player.left(Db033)
+   346.1 chat.type.advancement.challenge(Db040, chat.square_brackets(advancements.nether.netherite_armor.title()))
+   346.4 multiplayer.player.joined(🏹 [Raider] Duskshot)
+   346.5 ✦ Welcome to Valoria, Db040.
+   346.5 Call @god anywhere for blessings, dawn, clear skies, or guidance.
+   346.5 Look at any NPC or tag @name to speak, trade, or take errands.
+   346.5 Hang a Bell at home to ward off outlaw spawns, or type !afk when away.
+   346.5 Unsure where to begin? Type !next. For all words of power, type !guide.
+   347.9 chat.type.advancement.task(Db039, chat.square_brackets(advancements.story.deflect_arrow.title()))
+   350.8 [🏹 Duskshot Marksman → @Db040] Quiver full, wind steady — challenger spotted!
+   352.5 [bar] ✦ Duskshot kneels to reload!
+   352.8 multiplayer.player.left(🔨 [Raider] Talon)
+   353.3 [✦ Duskshot → @Db040] Target set. No wind.
+   353.3 [bar] ✦ Duskshot never misses this shot. Shield up!
+   355.7 chat.type.advancement.task(Db040, chat.square_brackets(advancements.story.deflect_arrow.title()))
+   356.6 multiplayer.player.joined(Db041)
+   356.6 multiplayer.player.left(Db034)
+   357.9 [bar] ✦ Duskshot kneels to reload!
+   358.1 chat.type.advancement.challenge(Db041, chat.square_brackets(advancements.nether.netherite_armor.title()))
+   358.1 [🏹 Duskshot Marksman → @Db040] Lower that shield and smile for the fletch.
+   358.3 multiplayer.player.joined(🔨 [Raider] Talon)
+   360.1 [✦ Duskshot → @Db040] Left, right, everywhere!
+   360.1 [bar] ✦ Duskshot loads a wide volley. Between the bolts!
+   364.5 multiplayer.player.left(⚔ [Outlaw] Riven)
+   367.0 [bar] ✦ Duskshot kneels to reload!
+   368.1 multiplayer.player.left(Db036)
+   370.7 chat.type.advancement.task(Db037, chat.square_brackets(advancements.story.deflect_arrow.title()))
+   372.9 [bar] ✦ Duskshot kneels to reload!
+   372.9 [✦ Duskshot → @Db040] Every arrow I have!
+   372.9 [bar] ✦ Duskshot darkens the sky. Get out or shield!
+   379.0 [bar] ✦ Duskshot kneels to reload!
+   379.6 chat.type.advancement.task(Db038, chat.square_brackets(advancements.story.deflect_arrow.title()))
+   379.7 multiplayer.player.left(🌊 [Outlaw] Thalassa)
+   384.0 multiplayer.player.left(Db035)
+   384.5 [bar] ✦ Duskshot kneels to reload!
+   384.9 multiplayer.player.left(🏹 [Outlaw] Vexia)
+   385.4 [✦ Duskshot → @Db040] Left, right, everywhere!
+   385.4 [bar] ✦ Duskshot loads a wide volley. Between the bolts!
+   386.6 [🏹 Duskshot Marksman → @Db040] Trying to out-range a ranger? Cute.
+   388.5 multiplayer.player.left(Db039)
+   390.4 [bar] ✦ Duskshot kneels to reload!
+   390.7 [✦ Duskshot → @Db040] Left, right, everywhere!
+   390.7 [bar] ✦ Duskshot loads a wide volley. Between the bolts!
+   394.7 multiplayer.player.left(🔨 [Raider] Talon)
+   397.7 [bar] ✦ Duskshot kneels to reload!
+   398.3 multiplayer.player.left(Db041)
+   403.0 [bar] ✦ Duskshot kneels to reload!
+   403.5 [✦ Duskshot → @Db040] Every arrow I have!
+   403.5 [bar] ✦ Duskshot darkens the sky. Get out or shield!
+   409.2 [bar] ✦ Duskshot kneels to reload!
+   410.4 multiplayer.player.left(♛ [Boss] Kaelen)
+   413.4 [✦ Duskshot → @Db040] Target set. No wind.
+   413.4 [bar] ✦ Duskshot never misses this shot. Shield up!
+   414.0 multiplayer.player.left(Db038)
+   414.6 [bar] ✦ Duskshot lets go. SHIELD UP!
+   416.2 [bar] ✦ Duskshot kneels to reload!
+   418.2 [🏹 Duskshot Marksman → @Db040] Your wooden door blocks the sky nicely.
+   420.5 multiplayer.player.left(🏹 [Raider] Duskshot)

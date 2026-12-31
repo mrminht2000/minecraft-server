@@ -1,0 +1,76 @@
+  1115.8 chat.type.advancement.challenge(TK508, chat.square_brackets(advancements.nether.netherite_armor.title()))
+  1116.2 ✦ Welcome to Valoria, TK508.
+  1116.2 Call @god anywhere for blessings, dawn, clear skies, or guidance.
+  1116.2 Look at any NPC or tag @name to speak, trade, or take errands.
+  1116.2 Hang a Bell at home to ward off outlaw spawns, or type !afk when away.
+  1116.2 Unsure where to begin? Type !next. For all words of power, type !guide.
+  1116.8 [Valoria] Trial V: Vanguard, then Acolyte, then Malrec.
+Prize: Heavy Core, Silence Armor Trim, Enchanted Golden Apple, 2x Netherite Scrap, Crownbreaker of TK508.
+  1117.0 multiplayer.player.joined(🛡 [Raider] Vanguard)
+  1119.1 [bar] ✦ Vanguard lowers their Spear to charge!
+  1119.2 [🛡 Valoria Vanguard → @TK508] Close ranks, squad! Let this warrior earn every inch!
+  1124.5 [✦ Vanguard → @TK508] Cavalry, forward!
+  1124.5 [bar] ✦ Vanguard whistles for a horse. Shield up!
+  1126.9 [🛡 Valoria Vanguard → @TK508] I yield no ground while I breathe!
+  1130.6 [✦ Vanguard → @TK508] Now you will see what I can do!
+  1130.6 [bar] ✦ Vanguard gathers light. Step off the line!
+  1135.9 death.attack.player(🛡 [Raider] Vanguard, TK508)
+  1135.9 multiplayer.player.left(🛡 [Raider] Vanguard)
+  1135.9 [bar] Valoria Vanguard will remember how you fight.
+  1135.9 [🛡 Valoria Vanguard → @TK508] Well struck... the banner still stands...
+  1135.9 [Valoria] Foe 1 of 3 is down. Eat and mend: 20 seconds.
+Next: Acolyte.
+  1135.9 [Valoria] Valoria Vanguard falls. Orin Ironforge will pay for this deed.
+  1135.9 [Valoria] Spoils from Valoria Vanguard: 3x emerald.
+  1158.4 multiplayer.player.joined(✚ [Raider] Acolyte)
+  1160.6 [bar] ✦ Acolyte uncorks a bubbling vial!
+  1162.3 [✚ Acolyte of Dawn → @TK508] Stand beneath the light, squad — the Acolyte watches over you!
+  1163.5 [✚ Acolyte of Dawn → @TK508] No breather for you, TK508!
+  1164.5 [bar] ✦ Acolyte uncorks a bubbling vial!
+  1168.4 [✦ Acolyte → @TK508] Strike them down!
+  1168.4 [bar] ✦ Acolyte points at the clouds. Leave the sparks!
+  1172.3 [bar] ✦ Acolyte uncorks a bubbling vial!
+  1176.0 [bar] ✦ Acolyte uncorks a bubbling vial!
+  1180.0 [✦ Acolyte → @TK508] Now you will see what I can do!
+  1180.0 [bar] ✦ Acolyte wakes the fangs. Step off the line!
+  1183.6 [✚ Acolyte of Dawn → @TK508] One last vial before the dark takes me.
+  1187.5 death.attack.player(✚ [Raider] Acolyte, TK508)
+  1187.5 multiplayer.player.left(✚ [Raider] Acolyte)
+  1187.5 [bar] Acolyte of Dawn will remember how you fight.
+  1187.5 [✚ Acolyte of Dawn → @TK508] Grace fades from my hands... fight on...
+  1187.5 [Valoria] Foe 2 of 3 is down. Eat and mend: 20 seconds.
+Next: Malrec.
+  1187.5 [Valoria] Acolyte of Dawn falls. Orin Ironforge will pay for this deed.
+  1187.5 [Valoria] Spoils from Acolyte of Dawn: 1x golden apple.
+  1210.5 multiplayer.player.joined(👁 [Boss] Malrec)
+  1213.7 [bar] ✦ Malrec crouches for a Mace leap. Shield up!
+  1214.5 [👁 Lord Malrec of the Outer Isles → @TK508] Thy footsteps stir old echoes across the pale stone. Draw steel and face the Void Sovereign!
+  1218.3 [✦ Malrec → @TK508] The void has an edge. This is it!
+  1218.3 [bar] ✦ Malrec gathers light. Step off the line!
+  1222.7 [👁 Lord Malrec of the Outer Isles → @TK508] So steel can bite the Void after all!
+  1224.3 [bar] ✦ Malrec crouches for a Mace leap. Shield up!
+  1228.5 [✦ Malrec → @TK508] The void has an edge. This is it!
+  1228.5 [bar] ✦ Malrec gathers light. Step off the line!
+  1234.9 [bar] ✦ Malrec crouches for a Mace leap. Shield up!
+  1243.0 [👁 Lord Malrec of the Outer Isles → @TK508] Shatter beneath my relentless tide!
+  1243.8 [✦ Malrec → @TK508] Drink up!
+  1243.8 [bar] ✦ Malrec juggles foul flasks. Get out of there!
+  1247.7 [bar] ✦ Malrec crouches for a Mace leap. Shield up!
+  1253.5 [bar] ✦ Malrec bends the ground beneath you: step away!
+  1254.6 [👁 Lord Malrec of the Outer Isles → @TK508] Witness the Collapse of the Outer Isles! Gravity itself obeys Lord Malrec!
+  1257.6 chat.type.advancement.task(TK508, chat.square_brackets(advancements.adventure.kill_a_mob.title()))
+  1263.3 [✦ Malrec → @TK508] Kneel, or be pulled to your knees!
+  1263.3 [bar] ✦ Malrec opens a rift. Run from its heart!
+  1264.2 [👁 Lord Malrec of the Outer Isles → @TK508] Consume your gold; delay the reckoning.
+  1268.5 [bar] ✦ Malrec gathers the dark: step away!
+  1273.5 [✦ Malrec → @TK508] Drink up!
+  1273.5 [bar] ✦ Malrec juggles foul flasks. Get out of there!
+  1283.5 [bar] ✦ Malrec gathers the dark: step away!
+  1286.9 death.attack.player(TK508, 👁 [Boss] Malrec)
+  1287.2 text.graves.created_at(-731, 62, 21, Overworld, ∞)
+  1287.2 [👁 Lord Malrec of the Outer Isles, Bane of TK508 → @TK508] Fall before me, TK508! I claim 'Bane of TK508' — return when thy blade is sharper!
+  1287.2 [Valoria] Lord Malrec of the Outer Isles grows stronger from your fall, yet still dreads water and rain.
+  1287.2 [Valoria] TK508 fell.
+Trial V waits at foe 3 of 3 (Malrec) for 10 minutes.
+Say 'start trial' to go on.
+  1287.2 multiplayer.player.left(👁 [Boss] Malrec)

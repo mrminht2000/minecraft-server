@@ -1,0 +1,87 @@
+   349.7 multiplayer.player.joined(BX05b)
+   350.8 chat.type.advancement.challenge(BY05a, chat.square_brackets(advancements.nether.netherite_armor.title()))
+   350.8 chat.type.advancement.challenge(BY05b, chat.square_brackets(advancements.nether.netherite_armor.title()))
+   351.2 ✦ Welcome to Valoria, BY05b.
+   351.2 Call @god anywhere for blessings, dawn, clear skies, or guidance.
+   351.2 Look at any NPC or tag @name to speak, trade, or take errands.
+   351.2 Hang a Bell at home to ward off outlaw spawns, or type !afk when away.
+   351.2 Unsure where to begin? Type !next. For all words of power, type !guide.
+   351.3 chat.type.advancement.challenge(BX05a, chat.square_brackets(advancements.nether.netherite_armor.title()))
+   351.3 chat.type.advancement.challenge(BX05b, chat.square_brackets(advancements.nether.netherite_armor.title()))
+   352.4 [Valoria] BY05a calls a brawl! Say 'join' within 45 seconds.
+As many foes come as you are. The caller says 'go' to begin early, or 'cancel'.
+   354.3 [Valoria] BY05b joins the brawl. 2 signed up so far.
+   354.7 death.attack.player(🛡 [Raider] Vanguard, BZ04b)
+   354.7 multiplayer.player.left(🛡 [Raider] Vanguard)
+   356.5 multiplayer.player.joined(Zahir)
+   357.6 multiplayer.player.joined(🧪 [Outlaw] Sylas)
+   358.5 [Valoria] The brawl begins: 2 of you against 2!
+Against you: Zahir and Sylas.
+Each of you wins 8x Emerald, 1x Golden Apple.
+   358.7 multiplayer.player.joined(🌊 [Outlaw] Thalassa)
+   359.1 [🏜 Zahir the Mirage Blade → @BY05a] Out of the heat haze rides Zahir! Ride around him, or face my camel-mounted lance!
+   359.1 [🏜 Zahir the Mirage Blade → @BY05b] Every caravan across these dunes answers to the Mirage Blade — will you turn, or duel?
+   359.2 [🧪 Sylas the Bog Alchemist → @BY05b] Don't step in the bubbles — Sylas hates muddy boots! Dry land or flasks, traveler?
+   359.8 multiplayer.player.joined(🔱 [Outlaw] Corvus)
+   361.8 chat.type.advancement.task(BY05b, chat.square_brackets(advancements.adventure.shoot_arrow.title()))
+   362.2 [🧪 Sylas the Bog Alchemist → @BY05a] Hehehe... fresh test subject wading into my mire! Wade back out or sample my finest venom!
+   363.8 [✦ Zahir → @BY05a] The dunes ride with me!
+   363.8 chat.type.advancement.task(BX05b, chat.square_brackets(advancements.adventure.shoot_arrow.title()))
+   370.6 [🧪 Sylas the Bog Alchemist → @BY05a] Run in circles; the brew reaches far.
+   371.0 death.attack.player(🕸 [Witch] Morrigan, BZ04b)
+   371.0 multiplayer.player.left(🕸 [Witch] Morrigan)
+   371.2 multiplayer.player.left(BZ04a)
+   371.2 multiplayer.player.left(BZ04b)
+   382.7 [bar] ✦ Zahir kindles a Fire Charge!
+   383.9 [🏜 Zahir the Mirage Blade → @BY05b] Pressing forward! Guard up, BY05b!
+   385.4 multiplayer.player.joined(BZ05a)
+   386.7 [✦ Zahir → @BY05b] Now you will see what I can do!
+   386.7 [bar] ✦ Zahir shoots at the sky. Leave the ring!
+   387.1 multiplayer.player.joined(BZ05b)
+   388.7 chat.type.advancement.challenge(BZ05a, chat.square_brackets(advancements.nether.netherite_armor.title()))
+   388.7 chat.type.advancement.challenge(BZ05b, chat.square_brackets(advancements.nether.netherite_armor.title()))
+   391.9 [bar] ✦ Zahir kindles a Fire Charge!
+   394.4 multiplayer.player.joined(⚔ [Outlaw] Riven)
+   395.4 multiplayer.player.joined(🏹 [Outlaw] Vexia)
+   396.0 [bar] ✦ Zahir lowers their Spear to charge!
+   398.4 [🧪 Sylas the Bog Alchemist → @BY05a] Whoa — a heavy hand on you, BY05a!
+   400.8 [bar] ✦ Zahir kindles a Fire Charge!
+   401.1 chat.type.advancement.task(BZ05b, chat.square_brackets(advancements.adventure.shoot_arrow.title()))
+   404.8 [✦ Zahir → @BY05b] The desert walks with me!
+   404.8 [bar] ✦ Zahir raises a sandstorm. Out of its way!
+   412.4 death.attack.player(🔱 [Outlaw] Corvus, BX05a)
+   412.4 multiplayer.player.left(🔱 [Outlaw] Corvus)
+   412.9 [🏜 Zahir the Mirage Blade → @BY05b] My plate bends, my oath stands!
+   417.6 [✦ Zahir → @BY05b] One goes up. Many come down.
+   417.6 [bar] ✦ Zahir hurls a spear up high. Leave the ring!
+   421.5 [bar] ✦ Zahir kindles a Fire Charge!
+   425.5 [bar] ✦ Zahir lowers their Spear to charge!
+   425.7 death.attack.player(🌊 [Outlaw] Thalassa, BX05b)
+   425.7 multiplayer.player.left(🌊 [Outlaw] Thalassa)
+   425.9 multiplayer.player.left(BX05b)
+   426.0 multiplayer.player.left(BX05a)
+   429.5 [✦ Zahir → @BY05b] Now you will see what I can do!
+   429.5 [bar] ✦ Zahir shoots at the sky. Leave the ring!
+   435.2 death.attack.player(🏜 [Outlaw] Zahir, BY05b)
+   435.2 multiplayer.player.left(🏜 [Outlaw] Zahir)
+   435.3 [bar] Zahir the Mirage Blade will remember how you fight.
+   435.3 [🏜 Zahir the Mirage Blade → @BY05b] Wind erases my tracks... you strike sharp as midday glass...
+   435.3 [bar] ⚔ Brawl: 1 of 2 foes down, 14 minutes left.
+   435.3 [Valoria] Zahir the Mirage Blade falls. Orin Ironforge will pay for this deed.
+   435.3 [Valoria] Spoils from Zahir the Mirage Blade: shield (22% dur), 6x gold ingot.
+   440.1 multiplayer.player.joined(BX06a)
+   441.8 multiplayer.player.joined(BX06b)
+   443.3 chat.type.advancement.task(BX06a, chat.square_brackets(advancements.story.shiny_gear.title()))
+   443.4 chat.type.advancement.task(BX06b, chat.square_brackets(advancements.story.shiny_gear.title()))
+   448.7 [✦ Sylas → @BY05a] Now you will see what I can do!
+   449.1 multiplayer.player.joined(🔥 [Outlaw] Malakor)
+   450.2 multiplayer.player.joined(🌿 [Outlaw] Kiana)
+   455.6 [🧪 Sylas the Bog Alchemist → @BY05a] One last vial before the dark takes me.
+   456.8 death.attack.player(⚔ [Outlaw] Riven, BZ05a)
+   456.8 multiplayer.player.left(⚔ [Outlaw] Riven)
+   457.4 chat.type.advancement.task(BX06a, chat.square_brackets(advancements.adventure.shoot_arrow.title()))
+   459.8 death.attack.player(🧪 [Outlaw] Sylas, BY05a)
+   459.8 multiplayer.player.left(🧪 [Outlaw] Sylas)
+   460.0 [Valoria] Spoils from Sylas the Bog Alchemist: netherite chestplate (28% dur), 2x slime ball.
+   460.0 [Valoria] Your share of the brawl: 8x Emerald, 1x Golden Apple.
+   460.0 [Valoria] ✦ BY05a and 1 more won a brawl against 2 foes!

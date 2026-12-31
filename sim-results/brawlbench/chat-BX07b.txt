@@ -1,0 +1,74 @@
+   516.1 chat.type.advancement.task(BY06b, chat.square_brackets(advancements.story.deflect_arrow.title()))
+   516.5 multiplayer.player.joined(BZ06b)
+   517.6 chat.type.advancement.challenge(BX07a, chat.square_brackets(advancements.nether.netherite_armor.title()))
+   517.6 chat.type.advancement.challenge(BX07b, chat.square_brackets(advancements.nether.netherite_armor.title()))
+   518.0 ✦ Welcome to Valoria, BX07b.
+   518.0 Call @god anywhere for blessings, dawn, clear skies, or guidance.
+   518.0 Look at any NPC or tag @name to speak, trade, or take errands.
+   518.0 Hang a Bell at home to ward off outlaw spawns, or type !afk when away.
+   518.0 Unsure where to begin? Type !next. For all words of power, type !guide.
+   518.1 chat.type.advancement.task(BZ06a, chat.square_brackets(advancements.story.shiny_gear.title()))
+   518.1 chat.type.advancement.task(BZ06b, chat.square_brackets(advancements.story.shiny_gear.title()))
+   519.2 [Valoria] BX07a calls a brawl! Say 'join' within 45 seconds.
+As many foes come as you are. The caller says 'go' to begin early, or 'cancel'.
+   520.7 death.attack.player(🌊 [Outlaw] Thalassa, BY06b)
+   520.7 multiplayer.player.left(🌊 [Outlaw] Thalassa)
+   521.2 [Valoria] BX07b joins the brawl. 2 signed up so far.
+   523.3 multiplayer.player.joined(❄ [Outlaw] Bjorn)
+   524.4 multiplayer.player.joined(🕸 [Witch] Morrigan)
+   524.6 [❄ Bjorn the Frostborn → @BX07a] Snow crunches under Rimehoof! Raise your steel and show a northern Jarl your worth!
+   524.6 [❄ Bjorn the Frostborn → @BX07b] Hah! A warm-blooded traveler dares the frozen north! Test your shield against Bjorn's frost-axe!
+   525.3 [Valoria] The brawl begins: 2 of you against 2!
+Against you: Bjorn and Morrigan.
+Each of you wins 8x Emerald, 1x Golden Apple.
+   525.4 multiplayer.player.joined(⚔ [Outlaw] Riven)
+   526.1 [bar] ✦ Morrigan uncorks a bubbling vial!
+   526.5 multiplayer.player.joined(🌿 [Outlaw] Kiana)
+   527.6 [🕸 Morrigan the Hexblade → @BX07a] Silken snares and violet smoke — yield the road or face the Witch-Knight!
+   527.6 [🕸 Morrigan the Hexblade → @BX07b] The night mist belongs to Morrigan, traveler! Step off this shadowed road — or taste my cobwebs and curses!
+   530.6 chat.type.advancement.task(BZ06a, chat.square_brackets(advancements.adventure.shoot_arrow.title()))
+   530.7 [✦ Bjorn → @BX07a] The mountain buries its guests!
+   531.7 [✦ Morrigan → @BX07a] Come, my pretty ones. Supper!
+   533.3 [🕸 Morrigan the Hexblade → @BX07a] Run in circles; the brew reaches far.
+   544.6 chat.type.advancement.task(BY06a, chat.square_brackets(advancements.story.deflect_arrow.title()))
+   548.8 [❄ Bjorn the Frostborn → @BX07a] By iron, that blow rang true!
+   548.9 [bar] ✦ Morrigan uncorks a bubbling vial!
+   550.0 [✦ Bjorn → @BX07a] Ha! Dance under the thunder!
+   550.3 chat.type.advancement.task(BX07b, chat.square_brackets(advancements.story.shiny_gear.title()))
+   552.8 [✦ Morrigan → @BX07b] Drink up!
+   552.8 [bar] ✦ Morrigan juggles foul flasks. Get out of there!
+   553.7 [🕸 Morrigan the Hexblade → @BX07b] That cracked my focus! Good blow.
+   557.0 death.attack.arrow(⚔ [Outlaw] Riven, BZ06a)
+   557.0 multiplayer.player.left(⚔ [Outlaw] Riven)
+   557.0 [✦ Bjorn → @BX07a] Hide behind that shield. Go on!
+   559.6 [✦ Morrigan → @BX07b] Now you will see what I can do!
+   559.6 [bar] ✦ Morrigan never misses this shot. Shield up!
+   560.8 [bar] ✦ Morrigan lets go. SHIELD UP!
+   563.3 death.attack.player(🌿 [Outlaw] Kiana, BZ06b)
+   563.3 multiplayer.player.left(🌿 [Outlaw] Kiana)
+   563.4 multiplayer.player.left(BZ06a)
+   563.4 multiplayer.player.left(BZ06b)
+   564.3 [bar] ✦ Morrigan uncorks a bubbling vial!
+   567.9 [✦ Morrigan → @BX07b] Drink up!
+   567.9 [bar] ✦ Morrigan juggles foul flasks. Get out of there!
+   568.9 [❄ Bjorn the Frostborn → @BX07a] Feel the weight of true steel!
+   571.1 [✦ Bjorn → @BX07a] Ha! Dance under the thunder!
+   571.5 [bar] ✦ Morrigan uncorks a bubbling vial!
+   573.7 [🕸 Morrigan the Hexblade → @BX07b] One last vial before the dark takes me.
+   574.0 death.attack.arrow(BY06b, 🏹 [Raider] Duskshot)
+   575.2 [✦ Morrigan → @BX07b] Drink up!
+   575.2 [bar] ✦ Morrigan juggles foul flasks. Get out of there!
+   577.2 [✦ Bjorn → @BX07a] Ha! Dance under the thunder!
+   577.6 multiplayer.player.joined(BZ07a)
+   579.0 death.attack.player(🕸 [Witch] Morrigan, BX07b)
+   579.0 multiplayer.player.left(🕸 [Witch] Morrigan)
+   579.1 [bar] Morrigan the Hexblade will remember how you fight.
+   579.2 [🕸 Morrigan the Hexblade → @BX07b] Agh... the moon wanes... the Syndicate will remember thy face...
+   579.2 [bar] ⚔ Brawl: 1 of 2 foes down, 15 minutes left.
+   579.2 [Valoria] Morrigan the Hexblade falls. Orin Ironforge will pay for this deed.
+   579.2 [Valoria] Spoils from Morrigan the Hexblade: netherite leggings (52% dur), 6x glowstone dust, 4x emerald.
+   579.3 death.attack.player(❄ [Outlaw] Bjorn, BX07a)
+   579.3 multiplayer.player.joined(BZ07b)
+   579.4 multiplayer.player.left(❄ [Outlaw] Bjorn)
+   579.5 [Valoria] Your share of the brawl: 8x Emerald, 1x Golden Apple.
+   579.5 [Valoria] ✦ BX07a and 1 more won a brawl against 2 foes!

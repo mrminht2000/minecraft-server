@@ -1,0 +1,76 @@
+     6.2 multiplayer.player.joined(BZ01b)
+     6.2 multiplayer.player.joined(BX01b)
+     6.6 multiplayer.player.joined(BY01b)
+     7.5 ✦ Welcome to Valoria, BY01a.
+     7.5 Call @god anywhere for blessings, dawn, clear skies, or guidance.
+     7.5 Look at any NPC or tag @name to speak, trade, or take errands.
+     7.5 Hang a Bell at home to ward off outlaw spawns, or type !afk when away.
+     7.5 Unsure where to begin? Type !next. For all words of power, type !guide.
+     7.9 chat.type.advancement.challenge(BX01a, chat.square_brackets(advancements.nether.netherite_armor.title()))
+     7.9 chat.type.advancement.challenge(BZ01a, chat.square_brackets(advancements.nether.netherite_armor.title()))
+     8.0 chat.type.advancement.challenge(BZ01b, chat.square_brackets(advancements.nether.netherite_armor.title()))
+     8.0 chat.type.advancement.challenge(BX01b, chat.square_brackets(advancements.nether.netherite_armor.title()))
+     8.2 chat.type.advancement.challenge(BY01a, chat.square_brackets(advancements.nether.netherite_armor.title()))
+     8.2 chat.type.advancement.challenge(BY01b, chat.square_brackets(advancements.nether.netherite_armor.title()))
+     9.9 [Valoria] BY01a calls a brawl! Say 'join' within 45 seconds.
+As many foes come as you are. The caller says 'go' to begin early, or 'cancel'.
+    12.1 [Valoria] BY01b joins the brawl. 2 signed up so far.
+    14.3 multiplayer.player.joined(Talon)
+    15.5 multiplayer.player.joined(Sylas)
+    16.9 multiplayer.player.joined(Thalassa)
+    18.2 multiplayer.player.joined(Morrigan)
+    19.6 multiplayer.player.joined(Malakor)
+    20.8 multiplayer.player.joined(Vexia)
+    21.0 [🔥 Malakor the Ashblade → @BY01a] Hear that crackling heat? Four gold ingots keeps your hide cool in Malakor's domain!
+    21.0 [🔥 Malakor the Ashblade → @BY01b] Soft skin, shiny pack! Toss Malakor 4 gold ingots or fight in the ash!
+    21.8 [Valoria] The brawl begins: 2 of you against 2!
+Against you: Malakor and Vexia.
+Each of you wins 8x Emerald, 1x Golden Apple.
+    22.5 chat.type.advancement.task(BX01a, chat.square_brackets(advancements.story.deflect_arrow.title()))
+    23.6 chat.type.advancement.task(BX01b, chat.square_brackets(advancements.adventure.shoot_arrow.title()))
+    24.1 [bar] ✦ Malakor heats his blade: step away!
+    24.1 [🏹 Vexia Duskbow → @BY01b] Keep walking, darling — my string's already drawn and the wind favors my aim!
+    24.2 [🔥 Malakor the Ashblade → @BY01a] By iron, that blow rang true!
+    26.5 chat.type.advancement.task(BZ01b, chat.square_brackets(advancements.adventure.shoot_arrow.title()))
+    27.1 [🏹 Vexia Duskbow → @BY01a] Well, well — a fresh target wandered into range. Let us see if you can outrun Vexia Duskbow's arrows.
+    27.8 [✦ Malakor → @BY01a] Eat brimstone!
+    27.8 [bar] ✦ Malakor pulls a star down. Leave the ring!
+    30.2 [bar] ✦ Vexia kneels to reload!
+    33.2 [🔥 Malakor the Ashblade → @BY01a] Blood and brimstone! Malakor's ashblade thirsts!
+    34.4 [✦ Vexia → @BY01a] Too slow! Over here!
+    34.4 [bar] ✦ Vexia shoots on the run. Cut the way off!
+    40.6 [🏹 Vexia Duskbow → @BY01a] Every draw finds its home!
+    40.6 [✦ Malakor → @BY01a] Catch!
+    40.6 [bar] ✦ Malakor will throw the axe. Dodge, don't block!
+    48.2 [bar] ✦ Malakor heats his blade: step away!
+    53.2 [🔥 Malakor the Ashblade → @BY01a] Feel the weight of true steel!
+    60.5 [✦ Malakor → @BY01a] The Nether throws stones!
+    60.5 [bar] ✦ Malakor pulls a star down. Leave the ring!
+    65.2 chat.type.advancement.task(BY01b, chat.square_brackets(advancements.adventure.shoot_arrow.title()))
+    66.0 death.attack.player(🌊 [Outlaw] Thalassa, BX01a)
+    66.1 multiplayer.player.left(🌊 [Outlaw] Thalassa)
+    69.0 death.attack.player(🔥 [Outlaw] Malakor, BY01a)
+    69.0 multiplayer.player.left(🔥 [Outlaw] Malakor)
+    69.1 [bar] Malakor the Ashblade will remember how you fight.
+    69.1 [🔥 Malakor the Ashblade → @BY01a] Bah! Ash eats my heels... enjoy the spoils while you breathe...
+    69.1 [bar] ⚔ Brawl: 1 of 2 foes down, 15 minutes left.
+    69.1 [Valoria] Malakor the Ashblade falls. Orin Ironforge will pay for this deed.
+    69.1 [Valoria] Spoils from Malakor the Ashblade: only battered scraps.
+    78.6 death.attack.player(🔨 [Raider] Talon, BZ01b)
+    78.6 multiplayer.player.left(🔨 [Raider] Talon)
+    80.1 [✦ Vexia → @BY01b] No pause for you!
+    86.0 [🏹 Vexia Duskbow → @BY01b] Stings! I won't let you close again.
+    87.5 [✦ Vexia → @BY01b] No pause for you!
+    94.0 [✦ Vexia → @BY01b] Dance for me, darling!
+   103.7 [✦ Vexia → @BY01b] No pause for you!
+   106.0 [🏹 Vexia Duskbow → @BY01a] One eye open... one last steady draw!
+   106.5 death.attack.player(🕸 [Witch] Morrigan, BX01a)
+   106.5 multiplayer.player.left(🕸 [Witch] Morrigan)
+   106.8 multiplayer.player.left(BX01a)
+   106.8 multiplayer.player.left(BX01b)
+   109.5 death.attack.player(🏹 [Outlaw] Vexia, BY01b)
+   109.5 multiplayer.player.left(🏹 [Outlaw] Vexia)
+   109.6 [Valoria] Spoils from Vexia Duskbow: 4x emerald.
+   109.6 [🏹 Vexia Duskbow → @BY01b] Impossible... how did you close the distance so fast...?
+   109.7 [Valoria] Your share of the brawl: 8x Emerald, 1x Golden Apple.
+   109.7 [Valoria] ✦ BY01a and 1 more won a brawl against 2 foes!

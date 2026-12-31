@@ -1,0 +1,74 @@
+   942.1 chat.type.advancement.task(TJ309, chat.square_brackets(advancements.story.shiny_gear.title()))
+   942.5 ✦ Welcome to Valoria, TJ309.
+   942.5 Call @god anywhere for blessings, dawn, clear skies, or guidance.
+   942.5 Look at any NPC or tag @name to speak, trade, or take errands.
+   942.5 Hang a Bell at home to ward off outlaw spawns, or type !afk when away.
+   942.5 Unsure where to begin? Type !next. For all words of power, type !guide.
+   943.1 [Valoria] Trial III: Vanguard, then Duskshot and Acolyte.
+Prize: Ward Armor Trim, Ominous Trial Key, 2x Diamond.
+   943.3 multiplayer.player.joined(🛡 [Raider] Vanguard)
+   944.2 [bar] ✦ Vanguard lowers their Spear to charge!
+   945.4 [🛡 Valoria Vanguard → @TJ309] Lance leveled — none break the Vanguard's wall today!
+   950.7 [✦ Vanguard → @TJ309] Now you will see what I can do!
+   950.7 [bar] ✦ Vanguard gathers light. Step off the line!
+   953.8 [🛡 Valoria Vanguard → @TJ309] A worthy strike, TJ309!
+   956.8 [✦ Vanguard → @TJ309] Now you will see what I can do!
+   956.8 [bar] ✦ Vanguard shoots at the sky. Leave the ring!
+   959.7 death.attack.player(🛡 [Raider] Vanguard, TJ309)
+   959.7 multiplayer.player.left(🛡 [Raider] Vanguard)
+   959.8 [bar] Valoria Vanguard will remember how you fight.
+   959.8 [🛡 Valoria Vanguard → @TJ309] Well struck... the banner still stands...
+   959.8 [Valoria] Wave 1 of 2 is down. Next: Duskshot and Acolyte.
+   959.8 [Valoria] Valoria Vanguard falls. Orin Ironforge will pay for this deed.
+   959.8 [Valoria] Spoils from Valoria Vanguard: only battered scraps.
+   960.6 multiplayer.player.joined(🏹 [Raider] Duskshot)
+   961.7 multiplayer.player.joined(✚ [Raider] Acolyte)
+   963.9 [bar] ✦ Acolyte uncorks a bubbling vial!
+   965.6 [🏹 Duskshot Marksman → @TJ309] High ground secured — dance if you can dodge Duskshot!
+   965.6 [✚ Acolyte of Dawn → @TJ309] By dawn's grace, my brethren shall not fall today!
+   967.8 [bar] ✦ Acolyte uncorks a bubbling vial!
+   968.3 [bar] ✦ Duskshot kneels to reload!
+   968.7 [✦ Duskshot → @TJ309] Target set. No wind.
+   968.7 [bar] ✦ Duskshot never misses this shot. Shield up!
+   968.8 [✚ Acolyte of Dawn → @TJ309] Fleeing the craft, TJ309? How quaint.
+   969.9 [bar] ✦ Duskshot lets go. SHIELD UP!
+   971.8 [✦ Acolyte → @TJ309] Now you will see what I can do!
+   971.8 [bar] ✦ Acolyte pulls a star down. Leave the ring!
+   976.6 [✦ Acolyte → @TJ309] Strike them down!
+   976.6 [bar] ✦ Acolyte points at the clouds. Leave the sparks!
+   978.2 [bar] ✦ Duskshot kneels to reload!
+   980.7 [✦ Acolyte → @TJ309] Catch!
+   980.7 [bar] ✦ Acolyte will throw the axe. Dodge, don't block!
+   981.5 [🏹 Duskshot Marksman → @TJ309] Stay in the open, let the wind guide my shot.
+   984.6 [bar] ✦ Acolyte uncorks a bubbling vial!
+   987.2 [✦ Duskshot → @TJ309] Chase me, then!
+   987.2 [bar] ✦ Duskshot shoots on the run. Cut the way off!
+   988.5 [bar] ✦ Acolyte uncorks a bubbling vial!
+   992.6 [bar] ✦ Acolyte uncorks a bubbling vial!
+   994.3 [bar] ✦ Duskshot kneels to reload!
+   997.1 [✦ Acolyte → @TJ309] Drink up!
+   997.1 [bar] ✦ Acolyte juggles foul flasks. Get out of there!
+   998.0 [✚ Acolyte of Dawn → @TJ309] That cracked my focus! Good blow.
+  1001.0 [✦ Duskshot → @TJ309] We fight in the shade!
+  1001.0 [bar] ✦ Duskshot darkens the sky. Get out or shield!
+  1007.8 [bar] ✦ Duskshot kneels to reload!
+  1009.1 [✦ Acolyte → @TJ309] Now you will see what I can do!
+  1009.1 [bar] ✦ Acolyte pulls a star down. Leave the ring!
+  1017.7 [bar] ✦ Duskshot kneels to reload!
+  1017.8 [✦ Duskshot → @TJ309] Shield, or grave. Choose.
+  1017.8 [bar] ✦ Duskshot never misses this shot. Shield up!
+  1019.0 [bar] ✦ Duskshot lets go. SHIELD UP!
+  1022.8 [🏹 Duskshot Marksman → @TJ309] Right on the mark, TJ309!
+  1027.0 [bar] ✦ Duskshot kneels to reload!
+  1028.6 [✦ Acolyte → @TJ309] Hide behind that shield. Go on!
+  1028.6 [bar] ✦ Acolyte will throw the axe. Dodge, don't block!
+  1034.8 death.attack.arrow(TJ309, 🏹 [Raider] Duskshot)
+  1035.1 text.graves.created_at(-721, 62, -44, Overworld, ∞)
+  1035.1 [✚ Acolyte of Dawn → @TJ309] One last vial before the dark takes me.
+  1035.1 [🏹 Duskshot Marksman, Bane of TJ309 → @TJ309] Fall before me, TJ309! I claim 'Bane of TJ309' — return when thy blade is sharper!
+  1035.1 [Valoria] Duskshot Marksman grows stronger from your fall, yet still dreads open daylight.
+  1035.1 [Valoria] TJ309 fell.
+Trial III waits at wave 2 of 2 (Duskshot and Acolyte) for 10 minutes.
+Say 'start trial' to go on.
+  1035.1 multiplayer.player.left(🏹 [Raider] Duskshot)
+  1035.1 multiplayer.player.left(✚ [Raider] Acolyte)

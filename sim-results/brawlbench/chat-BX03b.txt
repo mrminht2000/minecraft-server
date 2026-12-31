@@ -1,0 +1,70 @@
+   186.1 chat.type.advancement.challenge(BX03a, chat.square_brackets(advancements.nether.netherite_armor.title()))
+   186.1 chat.type.advancement.challenge(BX03b, chat.square_brackets(advancements.nether.netherite_armor.title()))
+   186.5 ✦ Welcome to Valoria, BX03b.
+   186.5 Call @god anywhere for blessings, dawn, clear skies, or guidance.
+   186.5 Look at any NPC or tag @name to speak, trade, or take errands.
+   186.5 Hang a Bell at home to ward off outlaw spawns, or type !afk when away.
+   186.5 Unsure where to begin? Type !next. For all words of power, type !guide.
+   187.7 [Valoria] BX03a calls a brawl! Say 'join' within 45 seconds.
+As many foes come as you are. The caller says 'go' to begin early, or 'cancel'.
+   189.6 [Valoria] BX03b joins the brawl. 2 signed up so far.
+   191.8 multiplayer.player.joined(BY03a)
+   191.9 multiplayer.player.joined(🛡 [Raider] Vanguard)
+   193.0 multiplayer.player.joined(🏹 [Outlaw] Vexia)
+   193.5 multiplayer.player.joined(BY03b)
+   193.7 [🛡 Valoria Vanguard → @BX03a] Shields up! Hold the line and test this challenger's steel!
+   193.7 [🛡 Valoria Vanguard → @BX03b] Lance leveled — none break the Vanguard's wall today!
+   193.9 [Valoria] The brawl begins: 2 of you against 2!
+Against you: Vanguard and Vexia.
+Each of you wins 8x Emerald, 1x Golden Apple.
+   195.1 chat.type.advancement.challenge(BY03a, chat.square_brackets(advancements.nether.netherite_armor.title()))
+   195.1 chat.type.advancement.challenge(BY03b, chat.square_brackets(advancements.nether.netherite_armor.title()))
+   196.7 [🏹 Vexia Duskbow → @BX03a] Oh, how polite of you to stand in the open. Care to dance with Vexia's arrows?
+   196.7 [🏹 Vexia Duskbow → @BX03b] Well, well — a fresh target wandered into range. Let us see if you can outrun Vexia Duskbow's arrows.
+   199.1 [✦ Vanguard → @BX03a] Cavalry, forward!
+   200.7 [✦ Vexia → @BX03a] Too slow! Over here!
+   200.9 multiplayer.player.joined(❄ [Outlaw] Bjorn)
+   202.0 multiplayer.player.joined(🧪 [Outlaw] Sylas)
+   202.4 [🛡 Valoria Vanguard → @BX03b] A worthy strike, BX03b!
+   203.8 chat.type.advancement.task(BX03a, chat.square_brackets(advancements.story.deflect_arrow.title()))
+   203.8 chat.type.advancement.task(BX03b, chat.square_brackets(advancements.story.deflect_arrow.title()))
+   206.9 [✦ Vanguard → @BX03b] Cavalry, forward!
+   206.9 [bar] ✦ Vanguard whistles for a horse. Shield up!
+   208.7 [🏹 Vexia Duskbow → @BX03a] Keep weaving, BX03a — my quiver waits.
+   212.3 death.attack.player(BZ02b, 🕸 [Witch] Morrigan)
+   213.3 death.attack.arrow(🕸 [Witch] Morrigan, BZ02a)
+   213.3 multiplayer.player.left(🕸 [Witch] Morrigan)
+   213.6 [✦ Vanguard → @BX03a] Cavalry, forward!
+   213.7 multiplayer.player.left(BZ02a)
+   213.8 multiplayer.player.left(BZ02b)
+   215.1 death.attack.player(🛡 [Raider] Vanguard, BX03a)
+   215.2 multiplayer.player.left(🛡 [Raider] Vanguard)
+   215.3 [Valoria] Spoils from Valoria Vanguard: 3x emerald.
+   215.3 [🛡 Valoria Vanguard → @BX03a] Hold the formation without me... fight true!
+   215.3 [bar] ⚔ Brawl: 1 of 2 foes down, 15 minutes left.
+   217.8 [bar] ✦ Vexia weaves a shadow snare: step away!
+   221.6 [✦ Vexia → @BX03b] Dance for me, darling!
+   221.6 [bar] ✦ Vexia shoots at the sky. Leave the ring!
+   227.9 multiplayer.player.joined(BZ03a)
+   229.1 [✦ Vexia → @BX03a] Hold still. Or don't. No matter.
+   229.7 multiplayer.player.joined(BZ03b)
+   230.5 [🏹 Vexia Duskbow → @BX03a] Sharp swing! You got close.
+   231.2 chat.type.advancement.challenge(BZ03a, chat.square_brackets(advancements.nether.netherite_armor.title()))
+   231.2 chat.type.advancement.challenge(BZ03b, chat.square_brackets(advancements.nether.netherite_armor.title()))
+   236.4 [✦ Vexia → @BX03b] Dance for me, darling!
+   236.4 [bar] ✦ Vexia shoots at the sky. Leave the ring!
+   237.1 multiplayer.player.joined(Corvus)
+   238.2 multiplayer.player.joined(🏹 [Raider] Duskshot)
+   238.3 death.attack.player(❄ [Outlaw] Bjorn, BY03a)
+   238.3 multiplayer.player.left(❄ [Outlaw] Bjorn)
+   242.7 [✦ Vexia → @BX03b] No pause for you!
+   242.7 [bar] ✦ Vexia loads every bolt. Take cover!
+   247.9 [bar] ✦ Vexia weaves a shadow snare: step away!
+   250.1 [bar] ✦ Vexia kneels to reload!
+   250.6 [🏹 Vexia Duskbow → @BX03b] One eye open... one last steady draw!
+   251.2 death.attack.player(🏹 [Outlaw] Vexia, BX03a)
+   251.2 multiplayer.player.left(🏹 [Outlaw] Vexia)
+   251.3 [Valoria] Spoils from Vexia Duskbow: only battered scraps.
+   251.3 [🏹 Vexia Duskbow → @BX03a] Impossible... how did you close the distance so fast...?
+   251.4 [Valoria] Your share of the brawl: 8x Emerald, 1x Golden Apple.
+   251.4 [Valoria] ✦ BX03a and 1 more won a brawl against 2 foes!

@@ -1,0 +1,73 @@
+     6.6 multiplayer.player.joined(BY01b)
+     7.9 chat.type.advancement.challenge(BX01a, chat.square_brackets(advancements.nether.netherite_armor.title()))
+     7.9 chat.type.advancement.challenge(BZ01a, chat.square_brackets(advancements.nether.netherite_armor.title()))
+     8.0 chat.type.advancement.challenge(BZ01b, chat.square_brackets(advancements.nether.netherite_armor.title()))
+     8.0 chat.type.advancement.challenge(BX01b, chat.square_brackets(advancements.nether.netherite_armor.title()))
+     8.2 chat.type.advancement.challenge(BY01a, chat.square_brackets(advancements.nether.netherite_armor.title()))
+     8.2 ✦ Welcome to Valoria, BX01b.
+     8.2 Call @god anywhere for blessings, dawn, clear skies, or guidance.
+     8.2 Look at any NPC or tag @name to speak, trade, or take errands.
+     8.2 Hang a Bell at home to ward off outlaw spawns, or type !afk when away.
+     8.2 Unsure where to begin? Type !next. For all words of power, type !guide.
+     8.2 chat.type.advancement.challenge(BY01b, chat.square_brackets(advancements.nether.netherite_armor.title()))
+     9.8 [Valoria] BX01a calls a brawl! Say 'join' within 45 seconds.
+As many foes come as you are. The caller says 'go' to begin early, or 'cancel'.
+    11.8 [Valoria] BX01b joins the brawl. 2 signed up so far.
+    14.3 multiplayer.player.joined(Talon)
+    15.5 multiplayer.player.joined(Sylas)
+    16.9 multiplayer.player.joined(Thalassa)
+    18.2 multiplayer.player.joined(Morrigan)
+    19.3 [Valoria] The brawl begins: 2 of you against 2!
+Against you: Thalassa and Morrigan.
+Each of you wins 8x Emerald, 1x Golden Apple.
+    19.6 multiplayer.player.joined(Malakor)
+    20.8 multiplayer.player.joined(Vexia)
+    21.0 [🌊 Captain Thalassa the Tidebreaker → @BX01a] No ship sails these waters unchallenged — let's see if you swim faster than my trident!
+    21.0 [🌊 Captain Thalassa the Tidebreaker → @BX01b] Salt spray and flashing bronze! Turn about for Thalassa, or draw steel!
+    21.0 [🕸 Morrigan the Hexblade → @BX01a] Care to wander alone past midnight? Morrigan's hexes love bold company!
+    21.0 [🕸 Morrigan the Hexblade → @BX01b] The night mist belongs to Morrigan, traveler! Step off this shadowed road — or taste my cobwebs and curses!
+    22.5 chat.type.advancement.task(BX01a, chat.square_brackets(advancements.story.deflect_arrow.title()))
+    23.6 chat.type.advancement.task(BX01b, chat.square_brackets(advancements.adventure.shoot_arrow.title()))
+    23.8 [🌊 Captain Thalassa the Tidebreaker → @BX01a] Well struck, mortal BX01a.
+    23.9 [✦ Thalassa → @BX01a] The sea has no shore tonight. It comes to you!
+    25.5 [✦ Morrigan → @BX01a] Come, my pretty ones. Supper!
+    26.5 chat.type.advancement.task(BZ01b, chat.square_brackets(advancements.adventure.shoot_arrow.title()))
+    31.3 [✦ Thalassa → @BX01a] The sea has no shore tonight. It comes to you!
+    33.3 [bar] ✦ Morrigan uncorks a bubbling vial!
+    37.2 [bar] ✦ Morrigan uncorks a bubbling vial!
+    40.4 [✦ Thalassa → @BX01a] The sea has no shore tonight. It comes to you!
+    41.1 [bar] ✦ Morrigan uncorks a bubbling vial!
+    44.6 [✦ Thalassa → @BX01a] The sea has no shore tonight. It comes to you!
+    45.0 [bar] ✦ Morrigan uncorks a bubbling vial!
+    46.2 [🌊 Captain Thalassa the Tidebreaker → @BX01a] Dimming now, yet far from silent.
+    48.8 [✦ Thalassa → @BX01a] Brace, landling!
+    48.9 [✦ Morrigan → @BX01b] Now you will see what I can do!
+    48.9 [bar] ✦ Morrigan never misses this shot. Shield up!
+    50.1 [bar] ✦ Morrigan lets go. SHIELD UP!
+    53.7 [bar] ✦ Morrigan uncorks a bubbling vial!
+    57.6 [bar] ✦ Morrigan uncorks a bubbling vial!
+    61.5 [bar] ✦ Morrigan uncorks a bubbling vial!
+    62.6 [✦ Thalassa → @BX01a] The clouds have picked you!
+    65.2 chat.type.advancement.task(BY01b, chat.square_brackets(advancements.adventure.shoot_arrow.title()))
+    65.4 [✦ Morrigan → @BX01b] Come, my pretty ones. Supper!
+    65.4 [bar] ✦ Morrigan calls the beasts. Strike now!
+    66.0 death.attack.player(🌊 [Outlaw] Thalassa, BX01a)
+    66.1 multiplayer.player.left(🌊 [Outlaw] Thalassa)
+    66.2 [Valoria] Spoils from Captain Thalassa the Tidebreaker: shield (30% dur), 1x nautilus shell.
+    66.2 [🌊 Captain Thalassa the Tidebreaker → @BX01a] You've won this squall... the sea never forgets...
+    66.2 [bar] ⚔ Brawl: 1 of 2 foes down, 15 minutes left.
+    66.8 [🕸 Morrigan the Hexblade → @BX01b] A soul falls, and my hex grows bitter!
+    69.0 death.attack.player(🔥 [Outlaw] Malakor, BY01a)
+    69.0 multiplayer.player.left(🔥 [Outlaw] Malakor)
+    78.6 death.attack.player(🔨 [Raider] Talon, BZ01b)
+    78.6 multiplayer.player.left(🔨 [Raider] Talon)
+    88.4 [✦ Morrigan → @BX01a] Something below has your scent.
+    95.3 [✦ Morrigan → @BX01a] Drink up!
+    96.6 [🕸 Morrigan the Hexblade → @BX01a] One last vial before the dark takes me.
+   102.4 [✦ Morrigan → @BX01a] Now you will see what I can do!
+   106.5 death.attack.player(🕸 [Witch] Morrigan, BX01a)
+   106.5 multiplayer.player.left(🕸 [Witch] Morrigan)
+   106.6 [Valoria] Spoils from Morrigan the Hexblade: only battered scraps.
+   106.6 [🕸 Morrigan the Hexblade → @BX01a] Clever pest... my curses sleep only till the next dusk...
+   106.6 [Valoria] Your share of the brawl: 8x Emerald, 1x Golden Apple.
+   106.6 [Valoria] ✦ BX01a and 1 more won a brawl against 2 foes!

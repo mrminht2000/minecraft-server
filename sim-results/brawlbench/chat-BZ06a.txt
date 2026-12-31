@@ -1,0 +1,61 @@
+   516.0 multiplayer.player.joined(BX07b)
+   516.1 chat.type.advancement.task(BY06b, chat.square_brackets(advancements.story.deflect_arrow.title()))
+   516.5 multiplayer.player.joined(BZ06b)
+   516.7 ✦ Welcome to Valoria, BZ06a.
+   516.7 Call @god anywhere for blessings, dawn, clear skies, or guidance.
+   516.7 Look at any NPC or tag @name to speak, trade, or take errands.
+   516.7 Hang a Bell at home to ward off outlaw spawns, or type !afk when away.
+   516.7 Unsure where to begin? Type !next. For all words of power, type !guide.
+   517.6 chat.type.advancement.challenge(BX07a, chat.square_brackets(advancements.nether.netherite_armor.title()))
+   517.6 chat.type.advancement.challenge(BX07b, chat.square_brackets(advancements.nether.netherite_armor.title()))
+   518.1 chat.type.advancement.task(BZ06a, chat.square_brackets(advancements.story.shiny_gear.title()))
+   518.1 chat.type.advancement.task(BZ06b, chat.square_brackets(advancements.story.shiny_gear.title()))
+   519.6 [Valoria] BZ06a calls a brawl! Say 'join' within 45 seconds.
+As many foes come as you are. The caller says 'go' to begin early, or 'cancel'.
+   520.7 death.attack.player(🌊 [Outlaw] Thalassa, BY06b)
+   520.7 multiplayer.player.left(🌊 [Outlaw] Thalassa)
+   521.6 [Valoria] BZ06b joins the brawl. 2 signed up so far.
+   523.3 multiplayer.player.joined(❄ [Outlaw] Bjorn)
+   524.4 multiplayer.player.joined(🕸 [Witch] Morrigan)
+   525.4 multiplayer.player.joined(⚔ [Outlaw] Riven)
+   526.5 multiplayer.player.joined(🌿 [Outlaw] Kiana)
+   527.4 [Valoria] The brawl begins: 2 of you against 2!
+Against you: Riven and Kiana.
+Each of you wins 8x Emerald, 1x Golden Apple.
+   527.6 [⚔ Riven Nightstalker → @BZ06b] Another fool walking into my ambush. Ready your sword or bleed on the trail.
+   530.6 chat.type.advancement.task(BZ06a, chat.square_brackets(advancements.adventure.shoot_arrow.title()))
+   530.6 [⚔ Riven Nightstalker → @BZ06a] Riven claims this ridge. Turn back alive, or settle it in steel.
+   530.6 [🌿 Kiana the Canopy Stalker → @BZ06a] Shhh... you stepped beneath my canopy! Slip away quietly, or feel venom-tipped bolts!
+   530.6 [🌿 Kiana the Canopy Stalker → @BZ06b] Too loud for the undergrowth, traveler — turn back or outrun Kiana's crossbow!
+   532.7 [⚔ Riven Nightstalker → @BZ06b] A worthy strike, BZ06b!
+   533.3 [✦ Riven → @BZ06b] Now you will see what I can do!
+   533.7 [bar] ✦ Kiana kneels to reload!
+   535.0 [✦ Kiana → @BZ06a] Too slow! Over here!
+   535.0 [bar] ✦ Kiana shoots on the run. Cut the way off!
+   536.6 [⚔ Riven Nightstalker → @BZ06b] Enough warm-up! Feel the true edge of dusk!
+   541.1 [✦ Riven → @BZ06b] My blade reaches further than you think!
+   541.6 [🌿 Kiana the Canopy Stalker → @BZ06a] Sharp swing! You got close.
+   544.6 chat.type.advancement.task(BY06a, chat.square_brackets(advancements.story.deflect_arrow.title()))
+   550.3 chat.type.advancement.task(BX07b, chat.square_brackets(advancements.story.shiny_gear.title()))
+   551.8 [✦ Riven → @BZ06b] Now you will see what I can do!
+   552.1 [bar] ✦ Kiana kneels to reload!
+   553.5 [⚔ Riven Nightstalker → @BZ06b] I yield no ground while I breathe!
+   554.2 [✦ Kiana → @BZ06a] This one has your name.
+   554.2 [bar] ✦ Kiana never misses this shot. Shield up!
+   555.4 [bar] ✦ Kiana lets go. SHIELD UP!
+   557.0 death.attack.arrow(⚔ [Outlaw] Riven, BZ06a)
+   557.0 multiplayer.player.left(⚔ [Outlaw] Riven)
+   557.1 [bar] Riven Nightstalker will remember how you fight.
+   557.1 [⚔ Riven Nightstalker → @BZ06a] Tch... a sharper blade than I expected... Orin will pay well for my head...
+   557.1 [bar] ⚔ Brawl: 1 of 2 foes down, 15 minutes left.
+   557.1 [Valoria] Riven Nightstalker falls. Orin Ironforge will pay for this deed.
+   557.1 [Valoria] Spoils from Riven Nightstalker: diamond sword (19% dur).
+   561.6 [🌿 Kiana the Canopy Stalker → @BZ06a] One eye open... one last steady draw!
+   561.8 [✦ Kiana → @BZ06a] Run, prey. The sky is mine.
+   561.8 [bar] ✦ Kiana shoots at the sky. Leave the ring!
+   563.3 death.attack.player(🌿 [Outlaw] Kiana, BZ06b)
+   563.3 multiplayer.player.left(🌿 [Outlaw] Kiana)
+   563.3 [Valoria] Spoils from Kiana the Canopy Stalker: only battered scraps.
+   563.3 [🌿 Kiana the Canopy Stalker → @BZ06b] Quick eyes, prey... the jungle remembers your scent...
+   563.3 [Valoria] Your share of the brawl: 8x Emerald, 1x Golden Apple.
+   563.3 [Valoria] ✦ BZ06a and 1 more won a brawl against 2 foes!
