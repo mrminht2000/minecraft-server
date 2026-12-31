@@ -178,7 +178,7 @@ class CastMixin:
 
     async def _begin_duel(self: Any, active: ActiveRoamingNpc, player: str) -> None:
         p = sanitize_player(player)
-        if active.spar_player or self._spar_of(player) or self._trial_of(player):
+        if active.spar_player or self._spar_of(player) or self._trial_of(player) or self._brawl_of(player):
             return
         mates = self._mates_of(active)
         started = await self.rcon.command("humanai spar start " + " ".join([active.mc_name, p, *(m.mc_name for m in mates)]))
