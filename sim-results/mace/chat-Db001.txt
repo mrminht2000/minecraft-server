@@ -1,0 +1,32 @@
+     8.6 ✦ Welcome to Valoria, Db001.
+     8.6 Call @god anywhere for blessings, dawn, clear skies, or guidance.
+     8.7 Look at any NPC or tag @name to speak, trade, or take errands.
+     8.7 Hang a Bell at home to ward off outlaw spawns, or type !afk when away.
+     8.8 Unsure where to begin? Type !next. For all words of power, type !guide.
+     8.8 chat.type.advancement.challenge(Db001, chat.square_brackets(advancements.nether.netherite_armor.title()))
+     8.9 [Valoria] Valoria enters Era IV: Ascendant Endgame (Mythic Trials). Stronger foes stir beyond the walls.
+     9.2 multiplayer.player.joined(Db007)
+     9.7 multiplayer.player.joined(Talon)
+     9.8 chat.type.advancement.task(Db007, chat.square_brackets(advancements.story.enter_the_end.title()))
+     9.9 multiplayer.player.joined(Db004)
+    10.0 chat.type.advancement.task(Db004, chat.square_brackets(advancements.story.enter_the_nether.title()))
+    11.4 chat.type.advancement.challenge(Db007, chat.square_brackets(advancements.nether.netherite_armor.title()))
+    11.5 chat.type.advancement.challenge(Db004, chat.square_brackets(advancements.nether.netherite_armor.title()))
+    12.6 multiplayer.player.joined(Malrec)
+    12.8 multiplayer.player.joined(Ignis)
+    12.9 [🔨 Talon of the High Crags → @Db001] Small thing, you stand where I land. Move your feet, or I shall come down on them.
+    13.0 [bar] ✦ Talon crouches for a Mace leap. Shield up!
+    37.9 [✦ Talon → @Db001] Look up.
+    37.9 [bar] ✦ Talon leaps for the sky. Shield up or run!
+    41.7 [Valoria] ⚔ Talon of the High Crags drew steel against Db001.
+    47.0 [✦ Talon → @Db001] Hide behind that shield. Go on!
+    47.0 [bar] ✦ Talon will throw the axe. Dodge, don't block!
+    50.7 [🔨 Talon of the High Crags → @Db001] Pressing forward! Guard up, Db001!
+    51.1 [bar] ✦ Talon crouches for a Mace leap. Shield up!
+    57.5 [✦ Talon → @Db001] Look up.
+    57.5 [bar] ✦ Talon leaps for the sky. Shield up or run!
+    67.0 [✦ Talon → @Db001] Hide behind that shield. Go on!
+    67.0 [bar] ✦ Talon will throw the axe. Dodge, don't block!
+    71.2 [bar] ✦ Talon crouches for a Mace leap. Shield up!
+    78.1 [✦ Talon → @Db001] Look up.
+    78.1 [bar] ✦ Talon leaps for the sky. Shield up or run!

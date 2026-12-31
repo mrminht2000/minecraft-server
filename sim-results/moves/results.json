@@ -1,0 +1,2697 @@
+[
+ {
+  "id": "floor",
+  "ok": true,
+  "detail": "Test failed",
+  "t": 0.5
+ },
+ {
+  "id": "acolyte stands",
+  "ok": true,
+  "detail": {
+   "npc": "acolyte",
+   "runs": false,
+   "seen": {
+    "BLESS": 1,
+    "HEX": 1,
+    "BOLT": 1
+   },
+   "hits": {
+    "HEX": 1,
+    "BOLT": 1
+   },
+   "heard": [
+    "[✚ Acolyte of Dawn → @Db016] No breather for you, Db016!",
+    "[✦ Acolyte → @Db016] Dawn, lift them up again!",
+    "[✦ Acolyte → @Db016] Drink up!",
+    "[✦ Acolyte → @Db016] The clouds have picked you!"
+   ],
+   "problems": [],
+   "screen": {
+    "set_equipment": 40
+   },
+   "highest": 1.3,
+   "bars": [
+    "[bar] ✦ Acolyte juggles foul flasks. Get out of there!",
+    "[bar] ✦ Acolyte points at the clouds. Leave the sparks!",
+    "[bar] ✦ Acolyte prays for the others. Strike now!"
+   ],
+   "errors": [],
+   "back": 3,
+   "ghosts": 0,
+   "sky": []
+  },
+  "t": 354.9
+ },
+ {
+  "id": "acolyte runs",
+  "ok": true,
+  "detail": {
+   "npc": "acolyte",
+   "runs": true,
+   "seen": {
+    "BLESS": 1,
+    "HEX": 1,
+    "BOLT": 1
+   },
+   "hits": {},
+   "heard": [
+    "[✚ Acolyte of Dawn → @Db032] No breather for you, Db032!",
+    "[✦ Acolyte → @Db032] Dawn, lift them up again!",
+    "[✦ Acolyte → @Db032] Drink up!",
+    "[✦ Acolyte → @Db032] The clouds have picked you!"
+   ],
+   "problems": [],
+   "screen": {
+    "set_equipment": 29
+   },
+   "highest": 1.3,
+   "bars": [
+    "[bar] ✦ Acolyte juggles foul flasks. Get out of there!",
+    "[bar] ✦ Acolyte points at the clouds. Leave the sparks!",
+    "[bar] ✦ Acolyte prays for the others. Strike now!"
+   ],
+   "errors": [],
+   "back": 3,
+   "ghosts": 0,
+   "sky": []
+  },
+  "t": 354.9
+ },
+ {
+  "id": "bjorn stands",
+  "ok": true,
+  "detail": {
+   "npc": "bjorn",
+   "runs": false,
+   "seen": {
+    "AXE_THROW": 1,
+    "SNOW": 1,
+    "THUNDER": 1
+   },
+   "hits": {
+    "AXE_THROW": 1,
+    "SNOW": 6,
+    "THUNDER": 4
+   },
+   "heard": [
+    "[✦ Bjorn → @Db001] The mountain buries its guests!",
+    "[✦ Bjorn → @Db001] Catch!",
+    "[✦ Bjorn → @Db001] Ha! Dig yourself out of this!",
+    "[✦ Bjorn → @Db001] Sky-father, throw me a hammer!"
+   ],
+   "problems": [],
+   "screen": {
+    "set_equipment": 67
+   },
+   "highest": 1.3,
+   "bars": [
+    "[bar] ✦ Bjorn calls an avalanche. Run from the ring!",
+    "[bar] ✦ Bjorn calls lightning on you. Keep moving!",
+    "[bar] ✦ Bjorn will throw the axe. Dodge, don't block!"
+   ],
+   "errors": [],
+   "back": 1,
+   "ghosts": 42,
+   "sky": []
+  },
+  "t": 354.9
+ },
+ {
+  "id": "bjorn runs",
+  "ok": true,
+  "detail": {
+   "npc": "bjorn",
+   "runs": true,
+   "seen": {
+    "AXE_THROW": 1,
+    "SNOW": 1,
+    "THUNDER": 1
+   },
+   "hits": {
+    "AXE_THROW": 1
+   },
+   "heard": [
+    "[✦ Bjorn → @Db023] Catch!",
+    "[✦ Bjorn → @Db023] Ha! Dig yourself out of this!",
+    "[✦ Bjorn → @Db023] Sky-father, throw me a hammer!"
+   ],
+   "problems": [],
+   "screen": {
+    "set_equipment": 56
+   },
+   "highest": 1.2,
+   "bars": [
+    "[bar] ✦ Bjorn calls an avalanche. Run from the ring!",
+    "[bar] ✦ Bjorn calls lightning on you. Keep moving!",
+    "[bar] ✦ Bjorn will throw the axe. Dodge, don't block!"
+   ],
+   "errors": [],
+   "back": 2,
+   "ghosts": 42,
+   "sky": []
+  },
+  "t": 354.9
+ },
+ {
+  "id": "corvus stands",
+  "ok": true,
+  "detail": {
+   "npc": "corvus",
+   "runs": false,
+   "seen": {
+    "STORM": 1,
+    "BOLT": 1,
+    "RIPTIDE": 1
+   },
+   "hits": {
+    "BOLT": 2
+   },
+   "heard": [
+    "[✦ Corvus → @Db017] Hear that? The storm is on my side!",
+    "[✦ Corvus → @Db017] Light them up!",
+    "[✦ Corvus → @Db017] Out of my way, or through you!"
+   ],
+   "problems": [],
+   "screen": {
+    "set_equipment": 53
+   },
+   "highest": 1.3,
+   "bars": [
+    "[bar] ✦ Corvus calls down the storm!",
+    "[bar] ✦ Corvus kindles a Fire Charge!",
+    "[bar] ✦ Corvus marked you for the lightning. Move!",
+    "[bar] ✦ Corvus points at the clouds. Leave the sparks!",
+    "[bar] ✦ Corvus will ride the rain at you. Sidestep!"
+   ],
+   "errors": [],
+   "back": 2,
+   "ghosts": 0,
+   "sky": [
+    [
+     1,
+     0.0
+    ],
+    [
+     7,
+     1.0
+    ],
+    [
+     8,
+     1.0
+    ]
+   ],
+   "sky_end": [
+    [
+     2,
+     0.0
+    ],
+    [
+     7,
+     0.0
+    ],
+    [
+     8,
+     0.0
+    ]
+   ]
+  },
+  "t": 354.9
+ },
+ {
+  "id": "corvus runs",
+  "ok": false,
+  "detail": {
+   "npc": "corvus",
+   "runs": true,
+   "seen": {
+    "STORM": 1,
+    "BOLT": 1,
+    "RIPTIDE": 1
+   },
+   "hits": {},
+   "heard": [
+    "[✦ Corvus → @Db033] Hear that? The storm is on my side!",
+    "[✦ Corvus → @Db033] Hear that? The storm is on my side!",
+    "[✦ Corvus → @Db033] Light them up!",
+    "[✦ Corvus → @Db033] Out of my way, or through you!"
+   ],
+   "problems": [
+    "helpers left"
+   ],
+   "screen": {
+    "set_equipment": 61
+   },
+   "highest": 1.3,
+   "bars": [
+    "[bar] ✦ Corvus calls down the storm!",
+    "[bar] ✦ Corvus kindles a Fire Charge!",
+    "[bar] ✦ Corvus points at the clouds. Leave the sparks!",
+    "[bar] ✦ Corvus will ride the rain at you. Sidestep!"
+   ],
+   "errors": [],
+   "back": 2,
+   "ghosts": 0,
+   "sky": [
+    [
+     1,
+     0.0
+    ],
+    [
+     7,
+     1.0
+    ],
+    [
+     8,
+     1.0
+    ]
+   ],
+   "sky_end": [
+    [
+     2,
+     0.0
+    ],
+    [
+     7,
+     0.0
+    ],
+    [
+     8,
+     0.0
+    ]
+   ]
+  },
+  "t": 354.9
+ },
+ {
+  "id": "duskshot stands",
+  "ok": true,
+  "detail": {
+   "npc": "duskshot",
+   "runs": false,
+   "seen": {
+    "ARROW_RAIN": 1,
+    "DEADEYE": 1,
+    "FAN": 1
+   },
+   "hits": {
+    "DEADEYE": 1
+   },
+   "heard": [
+    "[✦ Duskshot → @Db006] We fight in the shade!",
+    "[🏹 Duskshot Marksman → @Db006] Right on the mark, Db006!",
+    "[✦ Duskshot → @Db006] Shield, or grave. Choose.",
+    "[🏹 Duskshot Marksman → @Db006] Two can dance at bow's length!",
+    "[✦ Duskshot → @Db006] Left, right, everywhere!"
+   ],
+   "problems": [],
+   "screen": {
+    "set_equipment": 72
+   },
+   "highest": 0,
+   "bars": [
+    "[bar] ✦ Duskshot darkens the sky. Get out or shield!",
+    "[bar] ✦ Duskshot kneels to reload!",
+    "[bar] ✦ Duskshot lets go. SHIELD UP!",
+    "[bar] ✦ Duskshot loads a wide volley. Between the bolts!",
+    "[bar] ✦ Duskshot never misses this shot. Shield up!"
+   ],
+   "errors": [],
+   "back": 0,
+   "ghosts": 0,
+   "sky": []
+  },
+  "t": 354.9
+ },
+ {
+  "id": "duskshot runs",
+  "ok": true,
+  "detail": {
+   "npc": "duskshot",
+   "runs": true,
+   "seen": {
+    "ARROW_RAIN": 1,
+    "DEADEYE": 1,
+    "FAN": 1
+   },
+   "hits": {
+    "DEADEYE": 1
+   },
+   "heard": [
+    "[✦ Duskshot → @Db028] We fight in the shade!",
+    "[🏹 Duskshot Marksman → @Db028] Trying to out-range a ranger? Cute.",
+    "[✦ Duskshot → @Db028] Shield, or grave. Choose.",
+    "[✦ Duskshot → @Db028] Shield, or grave. Choose.",
+    "[🏹 Duskshot Marksman → @Db028] Every draw finds its home!",
+    "[✦ Duskshot → @Db028] Shield, or grave. Choose."
+   ],
+   "problems": [],
+   "screen": {
+    "set_equipment": 87
+   },
+   "highest": 0,
+   "bars": [
+    "[bar] ✦ Duskshot darkens the sky. Get out or shield!",
+    "[bar] ✦ Duskshot kneels to reload!",
+    "[bar] ✦ Duskshot lets go. SHIELD UP!",
+    "[bar] ✦ Duskshot loads a wide volley. Between the bolts!",
+    "[bar] ✦ Duskshot never misses this shot. Shield up!"
+   ],
+   "errors": [],
+   "back": 1,
+   "ghosts": 0,
+   "sky": []
+  },
+  "t": 354.9
+ },
+ {
+  "id": "ignis stands",
+  "ok": false,
+  "detail": {
+   "npc": "ignis",
+   "runs": false,
+   "seen": {
+    "METEOR": 2,
+    "LAVA": 2,
+    "SKYFALL": 1,
+    "EXCALIBUR": 1
+   },
+   "hits": {
+    "METEOR": 2,
+    "MACE_SMASH": 3,
+    "SKYFALL_DIRECT": 1,
+    "EXCALIBUR": 1
+   },
+   "heard": [
+    "[🌋 Ignis the Cinder Lord → @Db008] The magma parts at my step. Stand firm against Ignis's wrath, or begone from my fiery court! Mine embers are faint this hour... yet they still scorch.",
+    "[✦ Ignis → @Db008] A star dies for you tonight!",
+    "[✦ Ignis → @Db008] Look up, ash-to-be!",
+    "[✦ Ignis → @Db008] The sky itself will burn for me!",
+    "[🌋 Ignis the Cinder Lord → @Db008] The Throne of Embers awakens! Rise, Cinder Sentinels — reduce this intruder to ash!",
+    "[✦ Ignis → @Db008] The throne comes down on you!"
+   ],
+   "problems": [
+    "helpers left"
+   ],
+   "screen": {
+    "boss_event": 7,
+    "set_title_text": 1,
+    "set_equipment": 124
+   },
+   "highest": 12.4,
+   "bars": [
+    "[bar] ✦ Ignis breathes ash: step away!",
+    "[bar] ✦ Ignis calls the fire!",
+    "[bar] ✦ Ignis crouches for a Mace leap. Shield up!",
+    "[bar] ✦ Ignis gathers light. Step off the line!",
+    "[bar] ✦ Ignis kindles a Fire Charge!",
+    "[bar] ✦ Ignis leaps for the sky. Shield up or run!",
+    "[bar] ✦ Ignis pulls a star down. Leave the ring!",
+    "[bar] ✦ Ignis pulls lava from above. Leave the flames!"
+   ],
+   "errors": [],
+   "back": 0,
+   "ghosts": 302,
+   "sky": []
+  },
+  "t": 354.9
+ },
+ {
+  "id": "ignis runs",
+  "ok": false,
+  "detail": {
+   "npc": "ignis",
+   "runs": true,
+   "seen": {
+    "METEOR": 3,
+    "LAVA": 4,
+    "SKYFALL": 2,
+    "EXCALIBUR": 1
+   },
+   "hits": {
+    "MACE_SMASH": 6,
+    "SKYFALL_DIRECT": 2
+   },
+   "heard": [
+    "[✦ Ignis → @Db019] A star dies for you tonight!",
+    "[✦ Ignis → @Db019] Look up, ash-to-be!",
+    "[🌋 Ignis the Cinder Lord → @Db019] Kneel beneath the champion's rhythm!",
+    "[✦ Ignis → @Db019] The sky itself will burn for me!",
+    "[✦ Ignis → @Db019] The throne comes down on you!",
+    "[🌋 Ignis the Cinder Lord → @Db019] The Throne of Embers awakens! Rise, Cinder Sentinels — reduce this intruder to ash!"
+   ],
+   "problems": [
+    "helpers left"
+   ],
+   "screen": {
+    "boss_event": 14,
+    "set_title_text": 1,
+    "set_equipment": 152
+   },
+   "highest": 12.2,
+   "bars": [
+    "[bar] ✦ Ignis breathes ash: step away!",
+    "[bar] ✦ Ignis calls the fire!",
+    "[bar] ✦ Ignis crouches for a Mace leap. Shield up!",
+    "[bar] ✦ Ignis gathers light. Step off the line!",
+    "[bar] ✦ Ignis kindles a Fire Charge!",
+    "[bar] ✦ Ignis leaps for the sky. Shield up or run!",
+    "[bar] ✦ Ignis pulls a star down. Leave the ring!",
+    "[bar] ✦ Ignis pulls lava from above. Leave the flames!"
+   ],
+   "errors": [],
+   "back": 7,
+   "ghosts": 630,
+   "sky": []
+  },
+  "t": 354.9
+ },
+ {
+  "id": "kaelen stands",
+  "ok": false,
+  "detail": {
+   "npc": "kaelen",
+   "runs": false,
+   "seen": {
+    "SWORD_WAVE": 3,
+    "FANGS": 2,
+    "CAVALRY": 1,
+    "EXCALIBUR": 1
+   },
+   "hits": {
+    "SWORD_WAVE": 3,
+    "FANGS": 2,
+    "CAVALRY": 1,
+    "EXCALIBUR": 1
+   },
+   "heard": [
+    "[♛ Sir Kaelen the Fallen → @Db002] My steed smells courage on thee. Raise thy shield and test an oathbreaker's blade! Tonight mine oath burns bright. Guard thyself well.",
+    "[✦ Kaelen → @Db002] My blade reaches further than you think!",
+    "[♛ Sir Kaelen the Fallen → @Db002] Thou hast earned the full fury of my broken oath! Rise, Oathbound Wraith — test this warrior's mettle!",
+    "[♛ Sir Kaelen the Fallen → @Db002] Arrows bounce off cursed steel; step into honor.",
+    "[✦ Kaelen → @Db002] Rise and bite, old promises!",
+    "[✦ Kaelen → @Db002] My blade reaches further than you think!"
+   ],
+   "problems": [
+    "helpers left"
+   ],
+   "screen": {
+    "boss_event": 12,
+    "set_title_text": 1,
+    "set_equipment": 210
+   },
+   "highest": 1.3,
+   "bars": [
+    "[bar] ✦ Kaelen calls a wraith!",
+    "[bar] ✦ Kaelen charges the blade. Dodge the arc!",
+    "[bar] ✦ Kaelen charges! SHIELD UP!",
+    "[bar] ✦ Kaelen gathers light. Step off the line!",
+    "[bar] ✦ Kaelen lowers their Spear to charge!",
+    "[bar] ✦ Kaelen wakes the fangs. Step off the line!",
+    "[bar] ✦ Kaelen whistles for a horse. Shield up!"
+   ],
+   "errors": [],
+   "back": 3,
+   "ghosts": 0,
+   "sky": []
+  },
+  "t": 354.9
+ },
+ {
+  "id": "kaelen runs",
+  "ok": false,
+  "detail": {
+   "npc": "kaelen",
+   "runs": true,
+   "seen": {
+    "SWORD_WAVE": 2,
+    "EXCALIBUR": 2,
+    "CAVALRY": 1,
+    "FANGS": 1
+   },
+   "hits": {
+    "EXCALIBUR": 1,
+    "CAVALRY": 1,
+    "SWORD_WAVE": 1
+   },
+   "heard": [
+    "[✦ Kaelen → @Db024] My blade reaches further than you think!",
+    "[♛ Sir Kaelen the Fallen → @Db024] Too slow to parry, Db024!",
+    "[♛ Sir Kaelen the Fallen → @Db024] Thou hast earned the full fury of my broken oath! Rise, Oathbound Wraith — test this warrior's mettle!",
+    "[✦ Kaelen → @Db024] Kneel before the blade I betrayed!",
+    "[✦ Kaelen → @Db024] Light of my broken oath, cut one last time!",
+    "[✦ Kaelen → @Db024] My lance remembers glory!"
+   ],
+   "problems": [
+    "helpers left"
+   ],
+   "screen": {
+    "boss_event": 13,
+    "set_title_text": 1,
+    "set_equipment": 171
+   },
+   "highest": 1.3,
+   "bars": [
+    "[bar] ✦ Kaelen calls a wraith!",
+    "[bar] ✦ Kaelen charges the blade. Dodge the arc!",
+    "[bar] ✦ Kaelen charges! SHIELD UP!",
+    "[bar] ✦ Kaelen gathers light. Step off the line!",
+    "[bar] ✦ Kaelen lowers their Spear to charge!",
+    "[bar] ✦ Kaelen wakes the fangs. Step off the line!",
+    "[bar] ✦ Kaelen whistles for a horse. Shield up!"
+   ],
+   "errors": [],
+   "back": 3,
+   "ghosts": 0,
+   "sky": []
+  },
+  "t": 354.9
+ },
+ {
+  "id": "kiana stands",
+  "ok": true,
+  "detail": {
+   "npc": "kiana",
+   "runs": false,
+   "seen": {
+    "RUN_GUN": 2,
+    "DEADEYE": 2,
+    "VOLLEY": 1
+   },
+   "hits": {
+    "DEADEYE": 2
+   },
+   "heard": [
+    "[✦ Kiana → @Db005] Too slow! Over here!",
+    "[✦ Kiana → @Db005] This one has your name.",
+    "[✦ Kiana → @Db005] I have your heartbeat. Breathe out.",
+    "[🌿 Kiana the Canopy Stalker → @Db005] Keep weaving, Db005 — my quiver waits.",
+    "[✦ Kiana → @Db005] I have your heartbeat. Breathe out.",
+    "[✦ Kiana → @Db005] I have your heartbeat. Breathe out."
+   ],
+   "problems": [],
+   "screen": {
+    "set_equipment": 82
+   },
+   "highest": 1.3,
+   "bars": [
+    "[bar] ✦ Kiana kneels to reload!",
+    "[bar] ✦ Kiana lets go. SHIELD UP!",
+    "[bar] ✦ Kiana never misses this shot. Shield up!",
+    "[bar] ✦ Kiana shoots at the sky. Leave the ring!",
+    "[bar] ✦ Kiana shoots on the run. Cut the way off!"
+   ],
+   "errors": [],
+   "back": 2,
+   "ghosts": 0,
+   "sky": []
+  },
+  "t": 354.9
+ },
+ {
+  "id": "kiana runs",
+  "ok": false,
+  "detail": {
+   "npc": "kiana",
+   "runs": true,
+   "seen": {
+    "RUN_GUN": 1,
+    "VOLLEY": 1,
+    "DEADEYE": 1
+   },
+   "hits": {
+    "DEADEYE": 1
+   },
+   "heard": [
+    "[✦ Kiana → @Db027] Too slow! Over here!",
+    "[✦ Kiana → @Db027] Run, prey. The sky is mine.",
+    "[✦ Kiana → @Db027] I have your heartbeat. Breathe out."
+   ],
+   "problems": [
+    "helpers left"
+   ],
+   "screen": {
+    "set_equipment": 66
+   },
+   "highest": 1.2,
+   "bars": [
+    "[bar] ✦ Kiana kneels to reload!",
+    "[bar] ✦ Kiana lets go. SHIELD UP!",
+    "[bar] ✦ Kiana never misses this shot. Shield up!",
+    "[bar] ✦ Kiana shoots at the sky. Leave the ring!",
+    "[bar] ✦ Kiana shoots on the run. Cut the way off!"
+   ],
+   "errors": [],
+   "back": 1,
+   "ghosts": 0,
+   "sky": []
+  },
+  "t": 354.9
+ },
+ {
+  "id": "malakor stands",
+  "ok": true,
+  "detail": {
+   "npc": "malakor",
+   "runs": false,
+   "seen": {
+    "AXE_THROW": 1,
+    "LAVA": 1,
+    "METEOR": 1
+   },
+   "hits": {
+    "AXE_THROW": 1,
+    "LAVA": 1,
+    "METEOR": 1
+   },
+   "heard": [
+    "[🔥 Malakor the Ashblade → @Db010] Hear that crackling heat? Four gold ingots keeps your hide cool in Malakor's domain! Fresh from the forge! The ash sings in me!",
+    "[✦ Malakor → @Db010] Catch!",
+    "[🔥 Malakor the Ashblade → @Db010] Blood and brimstone! Malakor's ashblade thirsts!",
+    "[✦ Malakor → @Db010] Drink fire!",
+    "[🔥 Malakor the Ashblade → @Db010] Hold your ground and cross steel like a warrior!",
+    "[✦ Malakor → @Db010] Drink fire!"
+   ],
+   "problems": [],
+   "screen": {
+    "set_equipment": 103
+   },
+   "highest": 1.3,
+   "bars": [
+    "[bar] ✦ Malakor heats his blade: step away!",
+    "[bar] ✦ Malakor pulls a star down. Leave the ring!",
+    "[bar] ✦ Malakor pulls lava from above. Leave the flames!",
+    "[bar] ✦ Malakor will throw the axe. Dodge, don't block!"
+   ],
+   "errors": [],
+   "back": 2,
+   "ghosts": 175,
+   "sky": []
+  },
+  "t": 354.9
+ },
+ {
+  "id": "malakor runs",
+  "ok": true,
+  "detail": {
+   "npc": "malakor",
+   "runs": true,
+   "seen": {
+    "AXE_THROW": 1,
+    "LAVA": 1,
+    "METEOR": 1
+   },
+   "hits": {
+    "AXE_THROW": 1
+   },
+   "heard": [
+    "[✦ Malakor → @Db015] Catch!",
+    "[🔥 Malakor the Ashblade → @Db015] Blood and brimstone! Malakor's ashblade thirsts!",
+    "[✦ Malakor → @Db015] Drink fire!",
+    "[✦ Malakor → @Db015] Eat brimstone!"
+   ],
+   "problems": [],
+   "screen": {
+    "set_equipment": 72
+   },
+   "highest": 1.3,
+   "bars": [
+    "[bar] ✦ Malakor heats his blade: step away!",
+    "[bar] ✦ Malakor pulls a star down. Leave the ring!",
+    "[bar] ✦ Malakor pulls lava from above. Leave the flames!",
+    "[bar] ✦ Malakor will throw the axe. Dodge, don't block!"
+   ],
+   "errors": [],
+   "back": 2,
+   "ghosts": 175,
+   "sky": []
+  },
+  "t": 354.9
+ },
+ {
+  "id": "malrec stands",
+  "ok": false,
+  "detail": {
+   "npc": "malrec",
+   "runs": false,
+   "seen": {
+    "RIFT": 4,
+    "BEASTS": 2,
+    "EXCALIBUR": 1,
+    "SKYFALL": 1
+   },
+   "hits": {
+    "MACE_SMASH": 7,
+    "RIFT": 1,
+    "EXCALIBUR": 1,
+    "SKYFALL_DIRECT": 1
+   },
+   "heard": [
+    "[👁 Lord Malrec of the Outer Isles → @Db011] Behold the quiet throne of the End — step forward, Ascendant, and let Malrec measure thy strength! Even a sovereign tires of eternity, mortal.",
+    "[✦ Malrec → @Db011] Kneel, or be pulled to your knees!",
+    "[✦ Malrec → @Db011] The void breeds. Behold!",
+    "[👁 Lord Malrec of the Outer Isles → @Db011] Witness the Collapse of the Outer Isles! Gravity itself obeys Lord Malrec!",
+    "[✦ Malrec → @Db011] Kneel, or be pulled to your knees!",
+    "[✦ Malrec → @Db011] The islands fell this way too."
+   ],
+   "problems": [
+    "helpers left"
+   ],
+   "screen": {
+    "boss_event": 1,
+    "set_title_text": 1,
+    "set_equipment": 124
+   },
+   "highest": 5.1,
+   "bars": [
+    "[bar] ✦ Malrec bends the ground beneath you: step away!",
+    "[bar] ✦ Malrec calls the beasts. Strike now!",
+    "[bar] ✦ Malrec crouches for a Mace leap. Shield up!",
+    "[bar] ✦ Malrec gathers light. Step off the line!",
+    "[bar] ✦ Malrec gathers the dark: step away!",
+    "[bar] ✦ Malrec leaps for the sky. Shield up or run!",
+    "[bar] ✦ Malrec opens a rift. Run from its heart!"
+   ],
+   "errors": [],
+   "back": 5,
+   "ghosts": 0,
+   "sky": []
+  },
+  "t": 354.9
+ },
+ {
+  "id": "malrec runs",
+  "ok": false,
+  "detail": {
+   "npc": "malrec",
+   "runs": true,
+   "seen": {
+    "RIFT": 2,
+    "BEASTS": 1,
+    "SKYFALL": 2,
+    "EXCALIBUR": 1
+   },
+   "hits": {
+    "MACE_SMASH": 6,
+    "SKYFALL_DIRECT": 2
+   },
+   "heard": [
+    "[👁 Lord Malrec of the Outer Isles → @Db022] Thy footsteps stir old echoes across the pale stone. Draw steel and face the Void Sovereign! Never hath the Void lain so near my hand.",
+    "[✦ Malrec → @Db022] Kneel, or be pulled to your knees!",
+    "[✦ Malrec → @Db022] The void breeds. Behold!",
+    "[✦ Malrec → @Db022] The void breeds. Behold!",
+    "[✦ Malrec → @Db022] Even the sky serves me!",
+    "[👁 Lord Malrec of the Outer Isles → @Db022] Witness the Collapse of the Outer Isles! Gravity itself obeys Lord Malrec!"
+   ],
+   "problems": [
+    "helpers left"
+   ],
+   "screen": {
+    "boss_event": 2,
+    "set_title_text": 1,
+    "set_equipment": 92
+   },
+   "highest": 12.2,
+   "bars": [
+    "[bar] ✦ Malrec bends the ground beneath you: step away!",
+    "[bar] ✦ Malrec calls the beasts. Strike now!",
+    "[bar] ✦ Malrec crouches for a Mace leap. Shield up!",
+    "[bar] ✦ Malrec gathers light. Step off the line!",
+    "[bar] ✦ Malrec gathers the dark: step away!",
+    "[bar] ✦ Malrec leaps for the sky. Shield up or run!",
+    "[bar] ✦ Malrec opens a rift. Run from its heart!"
+   ],
+   "errors": [],
+   "back": 6,
+   "ghosts": 0,
+   "sky": []
+  },
+  "t": 354.9
+ },
+ {
+  "id": "morrigan stands",
+  "ok": true,
+  "detail": {
+   "npc": "morrigan",
+   "runs": false,
+   "seen": {
+    "HEX": 1,
+    "FANGS": 1,
+    "BEASTS": 1
+   },
+   "hits": {},
+   "heard": [
+    "[✦ Morrigan → @Db003] A little something I brewed!",
+    "[✦ Morrigan → @Db003] Something below has your scent.",
+    "[✦ Morrigan → @Db003] Come, my pretty ones. Supper!",
+    "[🕸 Morrigan the Hexblade → @Db003] Keep spacing — potions splash just the same."
+   ],
+   "problems": [],
+   "screen": {
+    "set_equipment": 56
+   },
+   "highest": 1.3,
+   "bars": [
+    "[bar] ✦ Morrigan calls the beasts. Strike now!",
+    "[bar] ✦ Morrigan juggles foul flasks. Get out of there!",
+    "[bar] ✦ Morrigan uncorks a bubbling vial!",
+    "[bar] ✦ Morrigan wakes the fangs. Step off the line!"
+   ],
+   "errors": [],
+   "back": 1,
+   "ghosts": 0,
+   "sky": []
+  },
+  "t": 354.9
+ },
+ {
+  "id": "morrigan runs",
+  "ok": true,
+  "detail": {
+   "npc": "morrigan",
+   "runs": true,
+   "seen": {
+    "HEX": 3,
+    "BEASTS": 1,
+    "FANGS": 1
+   },
+   "hits": {
+    "HEX": 2
+   },
+   "heard": [
+    "[✦ Morrigan → @Db025] A little something I brewed!",
+    "[✦ Morrigan → @Db025] The wood sends its children.",
+    "[🕸 Morrigan the Hexblade → @Db025] Run in circles; the brew reaches far.",
+    "[✦ Morrigan → @Db025] A little something I brewed!",
+    "[✦ Morrigan → @Db025] Drink up!",
+    "[🕸 Morrigan the Hexblade → @Db025] Feel the sting of brewed shadow!"
+   ],
+   "problems": [],
+   "screen": {
+    "set_equipment": 86
+   },
+   "highest": 1.3,
+   "bars": [
+    "[bar] ✦ Morrigan calls the beasts. Strike now!",
+    "[bar] ✦ Morrigan juggles foul flasks. Get out of there!",
+    "[bar] ✦ Morrigan uncorks a bubbling vial!",
+    "[bar] ✦ Morrigan wakes the fangs. Step off the line!"
+   ],
+   "errors": [],
+   "back": 3,
+   "ghosts": 0,
+   "sky": []
+  },
+  "t": 354.9
+ },
+ {
+  "id": "riven stands",
+  "ok": true,
+  "detail": {
+   "npc": "riven",
+   "runs": false,
+   "seen": {
+    "SWORD_WAVE": 3
+   },
+   "hits": {
+    "SWORD_WAVE": 2
+   },
+   "heard": [
+    "[✦ Riven → @Db021] My blade reaches further than you think!",
+    "[✦ Riven → @Db021] Cut the wind, cut the foe!",
+    "[✦ Riven → @Db021] My blade reaches further than you think!"
+   ],
+   "problems": [],
+   "screen": {
+    "set_equipment": 50
+   },
+   "highest": 1.2,
+   "bars": [
+    "[bar] ✦ Riven charges the blade. Dodge the arc!"
+   ],
+   "errors": [],
+   "back": 3,
+   "ghosts": 0,
+   "sky": []
+  },
+  "t": 354.9
+ },
+ {
+  "id": "riven runs",
+  "ok": true,
+  "detail": {
+   "npc": "riven",
+   "runs": true,
+   "seen": {
+    "SWORD_WAVE": 3
+   },
+   "hits": {
+    "SWORD_WAVE": 4
+   },
+   "heard": [
+    "[✦ Riven → @Db036] My blade reaches further than you think!",
+    "[⚔ Riven Nightstalker → @Db036] Feel the weight of true steel!",
+    "[⚔ Riven Nightstalker → @Db036] Enough warm-up! Feel the true edge of dusk!",
+    "[⚔ Riven Nightstalker → @Db036] A duel is fought face to face, not backwards.",
+    "[✦ Riven → @Db036] Cut the wind, cut the foe!",
+    "[✦ Riven → @Db036] My blade reaches further than you think!"
+   ],
+   "problems": [],
+   "screen": {
+    "set_equipment": 50
+   },
+   "highest": 1.2,
+   "bars": [
+    "[bar] ✦ Riven charges the blade. Dodge the arc!"
+   ],
+   "errors": [],
+   "back": 2,
+   "ghosts": 0,
+   "sky": []
+  },
+  "t": 354.9
+ },
+ {
+  "id": "sylas stands",
+  "ok": true,
+  "detail": {
+   "npc": "sylas",
+   "runs": false,
+   "seen": {
+    "PLAGUE": 1,
+    "HEX": 1,
+    "BEASTS": 1
+   },
+   "hits": {
+    "PLAGUE": 6
+   },
+   "heard": [
+    "[✦ Sylas → @Db014] Smell that? Fresh from the bog.",
+    "[✦ Sylas → @Db014] Drink up!",
+    "[✦ Sylas → @Db014] Meet my little helpers!"
+   ],
+   "problems": [],
+   "screen": {
+    "set_equipment": 59
+   },
+   "highest": 1.2,
+   "bars": [
+    "[bar] ✦ Sylas calls the beasts. Strike now!",
+    "[bar] ✦ Sylas juggles foul flasks. Get out of there!",
+    "[bar] ✦ Sylas spills a plague. Leave the green ground!",
+    "[bar] ✦ Sylas uncorks a bubbling vial!"
+   ],
+   "errors": [],
+   "back": 0,
+   "ghosts": 0,
+   "sky": []
+  },
+  "t": 354.9
+ },
+ {
+  "id": "sylas runs",
+  "ok": true,
+  "detail": {
+   "npc": "sylas",
+   "runs": true,
+   "seen": {
+    "PLAGUE": 1,
+    "HEX": 1,
+    "BEASTS": 1
+   },
+   "hits": {},
+   "heard": [
+    "[✦ Sylas → @Db031] Smell that? Fresh from the bog.",
+    "[✦ Sylas → @Db031] Smell that? Fresh from the bog.",
+    "[✦ Sylas → @Db031] Drink up!",
+    "[🧪 Sylas the Bog Alchemist → @Db031] Feel the sting of brewed shadow!",
+    "[✦ Sylas → @Db031] Meet my little helpers!"
+   ],
+   "problems": [],
+   "screen": {
+    "set_equipment": 76
+   },
+   "highest": 1.3,
+   "bars": [
+    "[bar] ✦ Sylas calls the beasts. Strike now!",
+    "[bar] ✦ Sylas juggles foul flasks. Get out of there!",
+    "[bar] ✦ Sylas spills a plague. Leave the green ground!",
+    "[bar] ✦ Sylas uncorks a bubbling vial!"
+   ],
+   "errors": [],
+   "back": 2,
+   "ghosts": 0,
+   "sky": []
+  },
+  "t": 354.9
+ },
+ {
+  "id": "talon stands",
+  "ok": false,
+  "detail": {
+   "npc": "talon",
+   "runs": false,
+   "seen": {
+    "SKYFALL": 1,
+    "AXE_THROW": 1
+   },
+   "hits": {
+    "MACE_SMASH": 1,
+    "SKYFALL_DIRECT": 1,
+    "AXE_THROW": 1
+   },
+   "heard": [
+    "[✦ Talon → @Db020] Look up.",
+    "[✦ Talon → @Db020] Hide behind that shield. Go on!"
+   ],
+   "problems": [
+    "helpers left"
+   ],
+   "screen": {
+    "set_equipment": 83
+   },
+   "highest": 12.5,
+   "bars": [
+    "[bar] ✦ Talon crouches for a Mace leap. Shield up!",
+    "[bar] ✦ Talon leaps for the sky. Shield up or run!",
+    "[bar] ✦ Talon will throw the axe. Dodge, don't block!"
+   ],
+   "errors": [],
+   "back": 1,
+   "ghosts": 0,
+   "sky": []
+  },
+  "t": 354.9
+ },
+ {
+  "id": "talon runs",
+  "ok": true,
+  "detail": {
+   "npc": "talon",
+   "runs": true,
+   "seen": {
+    "SKYFALL": 3,
+    "AXE_THROW": 1
+   },
+   "hits": {
+    "MACE_SMASH": 6,
+    "SKYFALL_DIRECT": 3,
+    "AXE_THROW": 1
+   },
+   "heard": [
+    "[✦ Talon → @Db035] Look up.",
+    "[✦ Talon → @Db035] I leap. You break.",
+    "[✦ Talon → @Db035] Look up.",
+    "[✦ Talon → @Db035] Hide behind that shield. Go on!"
+   ],
+   "problems": [],
+   "screen": {
+    "set_equipment": 75
+   },
+   "highest": 12.6,
+   "bars": [
+    "[bar] ✦ Talon crouches for a Mace leap. Shield up!",
+    "[bar] ✦ Talon leaps for the sky. Shield up or run!",
+    "[bar] ✦ Talon will throw the axe. Dodge, don't block!"
+   ],
+   "errors": [],
+   "back": 3,
+   "ghosts": 0,
+   "sky": []
+  },
+  "t": 354.9
+ },
+ {
+  "id": "thalassa stands",
+  "ok": true,
+  "detail": {
+   "npc": "thalassa",
+   "runs": false,
+   "seen": {
+    "STORM": 2,
+    "RUN_GUN": 1,
+    "BOLT": 2,
+    "TIDE_WAVE": 1,
+    "RIPTIDE": 1
+   },
+   "hits": {
+    "BOLT": 5
+   },
+   "heard": [
+    "[✦ Thalassa → @Db018] The sea has no shore tonight. It comes to you!",
+    "[✦ Thalassa → @Db018] Chase me, then!",
+    "[✦ Thalassa → @Db018] The clouds have picked you!",
+    "[✦ Thalassa → @Db018] Strike them down!",
+    "[✦ Thalassa → @Db018] The sea takes what it wants!",
+    "[✦ Thalassa → @Db018] Rise, waves! Fall, sky!"
+   ],
+   "problems": [],
+   "screen": {
+    "set_equipment": 79
+   },
+   "highest": 1.3,
+   "bars": [
+    "[bar] ✦ Thalassa calls down the storm!",
+    "[bar] ✦ Thalassa marked you for the lightning. Move!",
+    "[bar] ✦ Thalassa points at the clouds. Leave the sparks!",
+    "[bar] ✦ Thalassa raises the sea. Run to the side!",
+    "[bar] ✦ Thalassa shoots on the run. Cut the way off!",
+    "[bar] ✦ Thalassa will ride the rain at you. Sidestep!"
+   ],
+   "errors": [],
+   "back": 5,
+   "ghosts": 0,
+   "sky": [
+    [
+     1,
+     0.0
+    ],
+    [
+     7,
+     1.0
+    ],
+    [
+     8,
+     1.0
+    ],
+    [
+     2,
+     0.0
+    ],
+    [
+     7,
+     0.0
+    ],
+    [
+     8,
+     0.0
+    ],
+    [
+     1,
+     0.0
+    ],
+    [
+     7,
+     1.0
+    ]
+   ],
+   "sky_end": [
+    [
+     2,
+     0.0
+    ],
+    [
+     7,
+     0.0
+    ],
+    [
+     8,
+     0.0
+    ]
+   ]
+  },
+  "t": 354.9
+ },
+ {
+  "id": "thalassa runs",
+  "ok": true,
+  "detail": {
+   "npc": "thalassa",
+   "runs": true,
+   "seen": {
+    "STORM": 1,
+    "RUN_GUN": 1,
+    "RIPTIDE": 1,
+    "BOLT": 1,
+    "TIDE_WAVE": 1
+   },
+   "hits": {
+    "BOLT": 3
+   },
+   "heard": [
+    "[✦ Thalassa → @Db034] The sea has no shore tonight. It comes to you!",
+    "[✦ Thalassa → @Db034] The sea has no shore tonight. It comes to you!",
+    "[✦ Thalassa → @Db034] Chase me, then!",
+    "[✦ Thalassa → @Db034] Out of my way, or through you!",
+    "[🌊 Captain Thalassa the Tidebreaker → @Db034] Wave upon wave, Db034!",
+    "[✦ Thalassa → @Db034] Strike them down!"
+   ],
+   "problems": [],
+   "screen": {
+    "set_equipment": 62
+   },
+   "highest": 1.3,
+   "bars": [
+    "[bar] ✦ Thalassa calls down the storm!",
+    "[bar] ✦ Thalassa marked you for the lightning. Move!",
+    "[bar] ✦ Thalassa points at the clouds. Leave the sparks!",
+    "[bar] ✦ Thalassa raises the sea. Run to the side!",
+    "[bar] ✦ Thalassa shoots on the run. Cut the way off!",
+    "[bar] ✦ Thalassa will ride the rain at you. Sidestep!"
+   ],
+   "errors": [],
+   "back": 3,
+   "ghosts": 0,
+   "sky": [
+    [
+     1,
+     0.0
+    ],
+    [
+     7,
+     1.0
+    ],
+    [
+     8,
+     1.0
+    ],
+    [
+     2,
+     0.0
+    ],
+    [
+     7,
+     0.0
+    ],
+    [
+     8,
+     0.0
+    ]
+   ],
+   "sky_end": [
+    [
+     2,
+     0.0
+    ],
+    [
+     7,
+     0.0
+    ],
+    [
+     8,
+     0.0
+    ]
+   ]
+  },
+  "t": 354.9
+ },
+ {
+  "id": "valkyr stands",
+  "ok": true,
+  "detail": {
+   "npc": "valkyr",
+   "runs": false,
+   "seen": {
+    "SWORD_WAVE": 2,
+    "DEADEYE": 1,
+    "RIFT": 1
+   },
+   "hits": {
+    "SWORD_WAVE": 2,
+    "DEADEYE": 1,
+    "RIFT": 1
+   },
+   "heard": [
+    "[🌌 Valkyr the Voidwalker → @Db009] A mortal drifts among the pale islands... The Void claims all interlopers, traveler — test your wings against Valkyr!",
+    "[✦ Valkyr → @Db009] My blade reaches further than you think!",
+    "[✦ Valkyr → @Db009] Now you will see what I can do!",
+    "[🌌 Valkyr the Voidwalker → @Db009] The Void bends around my blade! Watch your back, traveler!",
+    "[✦ Valkyr → @Db009] My blade reaches further than you think!",
+    "[✦ Valkyr → @Db009] Fall toward me!"
+   ],
+   "problems": [],
+   "screen": {
+    "boss_event": 6,
+    "set_title_text": 1,
+    "set_equipment": 69
+   },
+   "highest": 1.3,
+   "bars": [
+    "[bar] ✦ Valkyr charges the blade. Dodge the arc!",
+    "[bar] ✦ Valkyr lets go. SHIELD UP!",
+    "[bar] ✦ Valkyr never misses this shot. Shield up!",
+    "[bar] ✦ Valkyr opens a rift. Run from its heart!"
+   ],
+   "errors": [],
+   "back": 3,
+   "ghosts": 0,
+   "sky": []
+  },
+  "t": 354.9
+ },
+ {
+  "id": "valkyr runs",
+  "ok": true,
+  "detail": {
+   "npc": "valkyr",
+   "runs": true,
+   "seen": {
+    "DEADEYE": 4,
+    "RIFT": 2,
+    "SWORD_WAVE": 1
+   },
+   "hits": {
+    "DEADEYE": 4,
+    "RIFT": 1
+   },
+   "heard": [
+    "[✦ Valkyr → @Db013] Now you will see what I can do!",
+    "[✦ Valkyr → @Db013] Fall toward me!",
+    "[🌌 Valkyr the Voidwalker → @Db013] The Void bends around my blade! Watch your back, traveler!",
+    "[🌌 Valkyr the Voidwalker → @Db013] Drift away, Db013 — tides still pull.",
+    "[✦ Valkyr → @Db013] Now you will see what I can do!",
+    "[✦ Valkyr → @Db013] Now you will see what I can do!"
+   ],
+   "problems": [],
+   "screen": {
+    "boss_event": 13,
+    "set_title_text": 1,
+    "set_equipment": 129
+   },
+   "highest": 1.3,
+   "bars": [
+    "[bar] ✦ Valkyr charges the blade. Dodge the arc!",
+    "[bar] ✦ Valkyr lets go. SHIELD UP!",
+    "[bar] ✦ Valkyr never misses this shot. Shield up!",
+    "[bar] ✦ Valkyr opens a rift. Run from its heart!"
+   ],
+   "errors": [],
+   "back": 7,
+   "ghosts": 0,
+   "sky": []
+  },
+  "t": 354.9
+ },
+ {
+  "id": "vanguard stands",
+  "ok": true,
+  "detail": {
+   "npc": "vanguard",
+   "runs": false,
+   "seen": {
+    "SPEAR_DIVE": 1,
+    "CAVALRY": 2,
+    "SPEAR_RAIN": 2,
+    "SWORD_WAVE": 1
+   },
+   "hits": {
+    "SPEAR_DIVE": 1,
+    "CAVALRY": 2,
+    "SPEAR_RAIN": 5,
+    "SWORD_WAVE": 1
+   },
+   "heard": [
+    "[🛡 Valoria Vanguard → @Db012] Pressing forward! Guard up, Db012!",
+    "[✦ Vanguard → @Db012] Hold the line? I break lines!",
+    "[✦ Vanguard → @Db012] Look up! It rains iron!",
+    "[✦ Vanguard → @Db012] Hold the line? I break lines!",
+    "[✦ Vanguard → @Db012] Look up! It rains iron!",
+    "[✦ Vanguard → @Db012] Cut the wind, cut the foe!"
+   ],
+   "problems": [],
+   "screen": {
+    "set_equipment": 86
+   },
+   "highest": 1.3,
+   "bars": [
+    "[bar] ✦ Vanguard charges the blade. Dodge the arc!",
+    "[bar] ✦ Vanguard charges! SHIELD UP!",
+    "[bar] ✦ Vanguard hurls a spear up high. Leave the ring!",
+    "[bar] ✦ Vanguard whistles for a horse. Shield up!"
+   ],
+   "errors": [],
+   "back": 0,
+   "ghosts": 0,
+   "sky": []
+  },
+  "t": 354.9
+ },
+ {
+  "id": "vanguard runs",
+  "ok": false,
+  "detail": {
+   "npc": "vanguard",
+   "runs": true,
+   "seen": {
+    "SPEAR_RAIN": 7,
+    "SWORD_WAVE": 2,
+    "CAVALRY": 3
+   },
+   "hits": {
+    "CAVALRY": 3,
+    "SWORD_WAVE": 1
+   },
+   "heard": [
+    "[🛡 Valoria Vanguard → @Db030] Hold your ground and cross steel like a warrior!",
+    "[✦ Vanguard → @Db030] Look up! It rains iron!",
+    "[✦ Vanguard → @Db030] One goes up. Many come down.",
+    "[🛡 Valoria Vanguard → @Db030] Pressing forward! Guard up, Db030!",
+    "[✦ Vanguard → @Db030] Look up! It rains iron!",
+    "[✦ Vanguard → @Db030] One goes up. Many come down."
+   ],
+   "problems": [],
+   "screen": {
+    "set_equipment": 154
+   },
+   "highest": 1.3,
+   "bars": [
+    "[bar] ✦ Vanguard charges the blade. Dodge the arc!",
+    "[bar] ✦ Vanguard charges! SHIELD UP!",
+    "[bar] ✦ Vanguard hurls a spear up high. Leave the ring!",
+    "[bar] ✦ Vanguard lowers their Spear to charge!",
+    "[bar] ✦ Vanguard whistles for a horse. Shield up!"
+   ],
+   "errors": [],
+   "back": 5,
+   "ghosts": 0,
+   "sky": []
+  },
+  "t": 354.9
+ },
+ {
+  "id": "vexia stands",
+  "ok": true,
+  "detail": {
+   "npc": "vexia",
+   "runs": false,
+   "seen": {
+    "VOLLEY": 1,
+    "DEADEYE": 1,
+    "RAPID": 1
+   },
+   "hits": {
+    "DEADEYE": 1
+   },
+   "heard": [
+    "[✦ Vexia → @Db004] Pretty stars, aren't they? They fall.",
+    "[✦ Vexia → @Db004] Hold still. Or don't. No matter.",
+    "[✦ Vexia → @Db004] Count them, if you can!"
+   ],
+   "problems": [],
+   "screen": {
+    "set_equipment": 46
+   },
+   "highest": 0,
+   "bars": [
+    "[bar] ✦ Vexia kneels to reload!",
+    "[bar] ✦ Vexia lets go. SHIELD UP!",
+    "[bar] ✦ Vexia loads every bolt. Take cover!",
+    "[bar] ✦ Vexia never misses this shot. Shield up!",
+    "[bar] ✦ Vexia shoots at the sky. Leave the ring!"
+   ],
+   "errors": [],
+   "back": 0,
+   "ghosts": 0,
+   "sky": []
+  },
+  "t": 354.9
+ },
+ {
+  "id": "vexia runs",
+  "ok": true,
+  "detail": {
+   "npc": "vexia",
+   "runs": true,
+   "seen": {
+    "VOLLEY": 1,
+    "DEADEYE": 1,
+    "RAPID": 1
+   },
+   "hits": {
+    "DEADEYE": 1
+   },
+   "heard": [
+    "[✦ Vexia → @Db026] Pretty stars, aren't they? They fall.",
+    "[✦ Vexia → @Db026] Hold still. Or don't. No matter.",
+    "[✦ Vexia → @Db026] Count them, if you can!"
+   ],
+   "problems": [],
+   "screen": {
+    "set_equipment": 52
+   },
+   "highest": 0,
+   "bars": [
+    "[bar] ✦ Vexia kneels to reload!",
+    "[bar] ✦ Vexia lets go. SHIELD UP!",
+    "[bar] ✦ Vexia loads every bolt. Take cover!",
+    "[bar] ✦ Vexia never misses this shot. Shield up!",
+    "[bar] ✦ Vexia shoots at the sky. Leave the ring!"
+   ],
+   "errors": [],
+   "back": 1,
+   "ghosts": 0,
+   "sky": []
+  },
+  "t": 354.9
+ },
+ {
+  "id": "zahir stands",
+  "ok": false,
+  "detail": {
+   "npc": "zahir",
+   "runs": false,
+   "seen": {
+    "SANDSTORM": 6,
+    "SPEAR_RAIN": 1,
+    "CAVALRY": 5
+   },
+   "hits": {
+    "SPEAR_RAIN": 2,
+    "CAVALRY": 5,
+    "SANDSTORM": 4
+   },
+   "heard": [
+    "[🏜 Zahir the Mirage Blade → @Db007] Every caravan across these dunes answers to the Mirage Blade — will you turn, or duel?",
+    "[✦ Zahir → @Db007] The desert walks with me!",
+    "[✦ Zahir → @Db007] Breathe sand, stranger!",
+    "[🏜 Zahir the Mirage Blade → @Db007] Pressing forward! Guard up, Db007!",
+    "[✦ Zahir → @Db007] Look up! It rains iron!",
+    "[✦ Zahir → @Db007] Eat my dust, stranger!"
+   ],
+   "problems": [],
+   "screen": {
+    "set_equipment": 165
+   },
+   "highest": 1.3,
+   "bars": [
+    "[bar] ✦ Zahir charges! SHIELD UP!",
+    "[bar] ✦ Zahir hurls a spear up high. Leave the ring!",
+    "[bar] ✦ Zahir kindles a Fire Charge!",
+    "[bar] ✦ Zahir lowers their Spear to charge!",
+    "[bar] ✦ Zahir raises a sandstorm. Out of its way!",
+    "[bar] ✦ Zahir whistles for a horse. Shield up!"
+   ],
+   "errors": [],
+   "back": 2,
+   "ghosts": 0,
+   "sky": []
+  },
+  "t": 354.9
+ },
+ {
+  "id": "zahir runs",
+  "ok": false,
+  "detail": {
+   "npc": "zahir",
+   "runs": true,
+   "seen": {
+    "SANDSTORM": 6,
+    "CAVALRY": 4,
+    "SPEAR_RAIN": 2
+   },
+   "hits": {
+    "CAVALRY": 4,
+    "SANDSTORM": 1
+   },
+   "heard": [
+    "[✦ Zahir → @Db029] The desert walks with me!",
+    "[✦ Zahir → @Db029] Eat my dust, stranger!",
+    "[✦ Zahir → @Db029] Look up! It rains iron!",
+    "[✦ Zahir → @Db029] Eat my dust, stranger!",
+    "[✦ Zahir → @Db029] The desert walks with me!",
+    "[✦ Zahir → @Db029] Eat my dust, stranger!"
+   ],
+   "problems": [],
+   "screen": {
+    "set_equipment": 179
+   },
+   "highest": 1.3,
+   "bars": [
+    "[bar] ✦ Zahir charges! SHIELD UP!",
+    "[bar] ✦ Zahir hurls a spear up high. Leave the ring!",
+    "[bar] ✦ Zahir kindles a Fire Charge!",
+    "[bar] ✦ Zahir lowers their Spear to charge!",
+    "[bar] ✦ Zahir raises a sandstorm. Out of its way!",
+    "[bar] ✦ Zahir whistles for a horse. Shield up!"
+   ],
+   "errors": [],
+   "back": 3,
+   "ghosts": 0,
+   "sky": []
+  },
+  "t": 354.9
+ },
+ {
+  "id": "shouted",
+  "ok": true,
+  "detail": [],
+  "t": 354.9
+ },
+ {
+  "id": "ignis METEOR hurts who stands still",
+  "ok": null,
+  "detail": [
+   {
+    "METEOR": 2,
+    "MACE_SMASH": 3,
+    "SKYFALL_DIRECT": 1,
+    "EXCALIBUR": 1
+   }
+  ],
+  "t": 354.9
+ },
+ {
+  "id": "ignis EXCALIBUR hurts who stands still",
+  "ok": null,
+  "detail": [
+   {
+    "METEOR": 2,
+    "MACE_SMASH": 3,
+    "SKYFALL_DIRECT": 1,
+    "EXCALIBUR": 1
+   }
+  ],
+  "t": 355.0
+ },
+ {
+  "id": "ignis LAVA hurts who stands still",
+  "ok": null,
+  "detail": [
+   {
+    "METEOR": 2,
+    "MACE_SMASH": 3,
+    "SKYFALL_DIRECT": 1,
+    "EXCALIBUR": 1
+   }
+  ],
+  "t": 355.0
+ },
+ {
+  "id": "ignis SKYFALL hurts who stands still",
+  "ok": null,
+  "detail": [
+   {
+    "METEOR": 2,
+    "MACE_SMASH": 3,
+    "SKYFALL_DIRECT": 1,
+    "EXCALIBUR": 1
+   }
+  ],
+  "t": 355.0
+ },
+ {
+  "id": "malakor AXE_THROW hurts who stands still",
+  "ok": null,
+  "detail": [
+   {
+    "AXE_THROW": 1,
+    "LAVA": 1,
+    "METEOR": 1
+   }
+  ],
+  "t": 355.0
+ },
+ {
+  "id": "malakor LAVA hurts who stands still",
+  "ok": null,
+  "detail": [
+   {
+    "AXE_THROW": 1,
+    "LAVA": 1,
+    "METEOR": 1
+   }
+  ],
+  "t": 355.0
+ },
+ {
+  "id": "malakor METEOR hurts who stands still",
+  "ok": null,
+  "detail": [
+   {
+    "AXE_THROW": 1,
+    "LAVA": 1,
+    "METEOR": 1
+   }
+  ],
+  "t": 355.0
+ },
+ {
+  "id": "bjorn AXE_THROW hurts who stands still",
+  "ok": null,
+  "detail": [
+   {
+    "AXE_THROW": 1,
+    "SNOW": 6,
+    "THUNDER": 4
+   }
+  ],
+  "t": 355.0
+ },
+ {
+  "id": "bjorn SNOW hurts who stands still",
+  "ok": null,
+  "detail": [
+   {
+    "AXE_THROW": 1,
+    "SNOW": 6,
+    "THUNDER": 4
+   }
+  ],
+  "t": 355.0
+ },
+ {
+  "id": "bjorn THUNDER hurts who stands still",
+  "ok": null,
+  "detail": [
+   {
+    "AXE_THROW": 1,
+    "SNOW": 6,
+    "THUNDER": 4
+   }
+  ],
+  "t": 355.0
+ },
+ {
+  "id": "kaelen SWORD_WAVE hurts who stands still",
+  "ok": null,
+  "detail": [
+   {
+    "SWORD_WAVE": 3,
+    "FANGS": 2,
+    "CAVALRY": 1,
+    "EXCALIBUR": 1
+   }
+  ],
+  "t": 355.0
+ },
+ {
+  "id": "kaelen FANGS hurts who stands still",
+  "ok": null,
+  "detail": [
+   {
+    "SWORD_WAVE": 3,
+    "FANGS": 2,
+    "CAVALRY": 1,
+    "EXCALIBUR": 1
+   }
+  ],
+  "t": 355.0
+ },
+ {
+  "id": "kaelen EXCALIBUR hurts who stands still",
+  "ok": null,
+  "detail": [
+   {
+    "SWORD_WAVE": 3,
+    "FANGS": 2,
+    "CAVALRY": 1,
+    "EXCALIBUR": 1
+   }
+  ],
+  "t": 355.0
+ },
+ {
+  "id": "kaelen CAVALRY hurts who stands still",
+  "ok": null,
+  "detail": [
+   {
+    "SWORD_WAVE": 3,
+    "FANGS": 2,
+    "CAVALRY": 1,
+    "EXCALIBUR": 1
+   }
+  ],
+  "t": 355.0
+ },
+ {
+  "id": "morrigan HEX hurts who stands still",
+  "ok": null,
+  "detail": [
+   {}
+  ],
+  "t": 355.0
+ },
+ {
+  "id": "morrigan FANGS hurts who stands still",
+  "ok": null,
+  "detail": [
+   {}
+  ],
+  "t": 355.0
+ },
+ {
+  "id": "valkyr SWORD_WAVE hurts who stands still",
+  "ok": null,
+  "detail": [
+   {
+    "SWORD_WAVE": 2,
+    "DEADEYE": 1,
+    "RIFT": 1
+   }
+  ],
+  "t": 355.0
+ },
+ {
+  "id": "valkyr RIFT hurts who stands still",
+  "ok": null,
+  "detail": [
+   {
+    "SWORD_WAVE": 2,
+    "DEADEYE": 1,
+    "RIFT": 1
+   }
+  ],
+  "t": 355.0
+ },
+ {
+  "id": "valkyr DEADEYE hurts who stands still",
+  "ok": null,
+  "detail": [
+   {
+    "SWORD_WAVE": 2,
+    "DEADEYE": 1,
+    "RIFT": 1
+   }
+  ],
+  "t": 355.0
+ },
+ {
+  "id": "malrec RIFT hurts who stands still",
+  "ok": null,
+  "detail": [
+   {
+    "MACE_SMASH": 7,
+    "RIFT": 1,
+    "EXCALIBUR": 1,
+    "SKYFALL_DIRECT": 1
+   }
+  ],
+  "t": 355.0
+ },
+ {
+  "id": "malrec EXCALIBUR hurts who stands still",
+  "ok": null,
+  "detail": [
+   {
+    "MACE_SMASH": 7,
+    "RIFT": 1,
+    "EXCALIBUR": 1,
+    "SKYFALL_DIRECT": 1
+   }
+  ],
+  "t": 355.0
+ },
+ {
+  "id": "malrec SKYFALL hurts who stands still",
+  "ok": null,
+  "detail": [
+   {
+    "MACE_SMASH": 7,
+    "RIFT": 1,
+    "EXCALIBUR": 1,
+    "SKYFALL_DIRECT": 1
+   }
+  ],
+  "t": 355.0
+ },
+ {
+  "id": "vexia DEADEYE hurts who stands still",
+  "ok": null,
+  "detail": [
+   {
+    "DEADEYE": 1
+   }
+  ],
+  "t": 355.0
+ },
+ {
+  "id": "kiana DEADEYE hurts who stands still",
+  "ok": null,
+  "detail": [
+   {
+    "DEADEYE": 2
+   }
+  ],
+  "t": 355.0
+ },
+ {
+  "id": "duskshot DEADEYE hurts who stands still",
+  "ok": null,
+  "detail": [
+   {
+    "DEADEYE": 1
+   }
+  ],
+  "t": 355.0
+ },
+ {
+  "id": "zahir SPEAR_DIVE hurts who stands still",
+  "ok": null,
+  "detail": [
+   {
+    "SPEAR_RAIN": 2,
+    "CAVALRY": 5,
+    "SANDSTORM": 4
+   }
+  ],
+  "t": 355.0
+ },
+ {
+  "id": "zahir SANDSTORM hurts who stands still",
+  "ok": null,
+  "detail": [
+   {
+    "SPEAR_RAIN": 2,
+    "CAVALRY": 5,
+    "SANDSTORM": 4
+   }
+  ],
+  "t": 355.0
+ },
+ {
+  "id": "zahir SPEAR_RAIN hurts who stands still",
+  "ok": null,
+  "detail": [
+   {
+    "SPEAR_RAIN": 2,
+    "CAVALRY": 5,
+    "SANDSTORM": 4
+   }
+  ],
+  "t": 355.0
+ },
+ {
+  "id": "zahir CAVALRY hurts who stands still",
+  "ok": null,
+  "detail": [
+   {
+    "SPEAR_RAIN": 2,
+    "CAVALRY": 5,
+    "SANDSTORM": 4
+   }
+  ],
+  "t": 355.0
+ },
+ {
+  "id": "vanguard SPEAR_DIVE hurts who stands still",
+  "ok": null,
+  "detail": [
+   {
+    "SPEAR_DIVE": 1,
+    "CAVALRY": 2,
+    "SPEAR_RAIN": 5,
+    "SWORD_WAVE": 1
+   }
+  ],
+  "t": 355.0
+ },
+ {
+  "id": "vanguard SWORD_WAVE hurts who stands still",
+  "ok": null,
+  "detail": [
+   {
+    "SPEAR_DIVE": 1,
+    "CAVALRY": 2,
+    "SPEAR_RAIN": 5,
+    "SWORD_WAVE": 1
+   }
+  ],
+  "t": 355.0
+ },
+ {
+  "id": "vanguard SPEAR_RAIN hurts who stands still",
+  "ok": null,
+  "detail": [
+   {
+    "SPEAR_DIVE": 1,
+    "CAVALRY": 2,
+    "SPEAR_RAIN": 5,
+    "SWORD_WAVE": 1
+   }
+  ],
+  "t": 355.0
+ },
+ {
+  "id": "vanguard CAVALRY hurts who stands still",
+  "ok": null,
+  "detail": [
+   {
+    "SPEAR_DIVE": 1,
+    "CAVALRY": 2,
+    "SPEAR_RAIN": 5,
+    "SWORD_WAVE": 1
+   }
+  ],
+  "t": 355.0
+ },
+ {
+  "id": "sylas PLAGUE hurts who stands still",
+  "ok": null,
+  "detail": [
+   {
+    "PLAGUE": 6
+   }
+  ],
+  "t": 355.0
+ },
+ {
+  "id": "sylas HEX hurts who stands still",
+  "ok": null,
+  "detail": [
+   {
+    "PLAGUE": 6
+   }
+  ],
+  "t": 355.0
+ },
+ {
+  "id": "acolyte HEX hurts who stands still",
+  "ok": null,
+  "detail": [
+   {
+    "HEX": 1,
+    "BOLT": 1
+   }
+  ],
+  "t": 355.0
+ },
+ {
+  "id": "acolyte BOLT hurts who stands still",
+  "ok": null,
+  "detail": [
+   {
+    "HEX": 1,
+    "BOLT": 1
+   }
+  ],
+  "t": 355.0
+ },
+ {
+  "id": "corvus RIPTIDE hurts who stands still",
+  "ok": null,
+  "detail": [
+   {
+    "BOLT": 2
+   }
+  ],
+  "t": 355.0
+ },
+ {
+  "id": "corvus BOLT hurts who stands still",
+  "ok": null,
+  "detail": [
+   {
+    "BOLT": 2
+   }
+  ],
+  "t": 355.0
+ },
+ {
+  "id": "thalassa TIDE_WAVE hurts who stands still",
+  "ok": null,
+  "detail": [
+   {
+    "BOLT": 5
+   }
+  ],
+  "t": 355.0
+ },
+ {
+  "id": "thalassa RIPTIDE hurts who stands still",
+  "ok": null,
+  "detail": [
+   {
+    "BOLT": 5
+   }
+  ],
+  "t": 355.0
+ },
+ {
+  "id": "thalassa BOLT hurts who stands still",
+  "ok": null,
+  "detail": [
+   {
+    "BOLT": 5
+   }
+  ],
+  "t": 355.0
+ },
+ {
+  "id": "talon SKYFALL hurts who stands still",
+  "ok": null,
+  "detail": [
+   {
+    "MACE_SMASH": 1,
+    "SKYFALL_DIRECT": 1,
+    "AXE_THROW": 1
+   }
+  ],
+  "t": 355.0
+ },
+ {
+  "id": "talon AXE_THROW hurts who stands still",
+  "ok": null,
+  "detail": [
+   {
+    "MACE_SMASH": 1,
+    "SKYFALL_DIRECT": 1,
+    "AXE_THROW": 1
+   }
+  ],
+  "t": 355.0
+ },
+ {
+  "id": "riven SWORD_WAVE hurts who stands still",
+  "ok": null,
+  "detail": [
+   {
+    "SWORD_WAVE": 2
+   }
+  ],
+  "t": 355.0
+ },
+ {
+  "id": "who runs is hit less",
+  "ok": false,
+  "detail": {
+   "stands": "64/68",
+   "runs": "47/81"
+  },
+  "t": 355.0
+ },
+ {
+  "id": "storm shown and gone",
+  "ok": true,
+  "detail": [
+   [
+    [
+     [
+      1,
+      0.0
+     ],
+     [
+      7,
+      1.0
+     ],
+     [
+      8,
+      1.0
+     ]
+    ],
+    [
+     [
+      2,
+      0.0
+     ],
+     [
+      7,
+      0.0
+     ],
+     [
+      8,
+      0.0
+     ]
+    ]
+   ],
+   [
+    [
+     [
+      1,
+      0.0
+     ],
+     [
+      7,
+      1.0
+     ],
+     [
+      8,
+      1.0
+     ],
+     [
+      2,
+      0.0
+     ],
+     [
+      7,
+      0.0
+     ],
+     [
+      8,
+      0.0
+     ],
+     [
+      1,
+      0.0
+     ],
+     [
+      7,
+      1.0
+     ]
+    ],
+    [
+     [
+      2,
+      0.0
+     ],
+     [
+      7,
+      0.0
+     ],
+     [
+      8,
+      0.0
+     ]
+    ]
+   ],
+   [
+    [
+     [
+      1,
+      0.0
+     ],
+     [
+      7,
+      1.0
+     ],
+     [
+      8,
+      1.0
+     ]
+    ],
+    [
+     [
+      2,
+      0.0
+     ],
+     [
+      7,
+      0.0
+     ],
+     [
+      8,
+      0.0
+     ]
+    ]
+   ],
+   [
+    [
+     [
+      1,
+      0.0
+     ],
+     [
+      7,
+      1.0
+     ],
+     [
+      8,
+      1.0
+     ],
+     [
+      2,
+      0.0
+     ],
+     [
+      7,
+      0.0
+     ],
+     [
+      8,
+      0.0
+     ]
+    ],
+    [
+     [
+      2,
+      0.0
+     ],
+     [
+      7,
+      0.0
+     ],
+     [
+      8,
+      0.0
+     ]
+    ]
+   ]
+  ],
+  "t": 355.0
+ },
+ {
+  "id": "mspt",
+  "ok": null,
+  "detail": 2.9,
+  "t": 355.0
+ },
+ {
+  "id": "client:Db001",
+  "ok": null,
+  "detail": {
+   "why": "OSError(9, 'Bad file descriptor')",
+   "unread": [],
+   "deaths": 0
+  },
+  "t": 355.0
+ },
+ {
+  "id": "client:Db002",
+  "ok": null,
+  "detail": {
+   "why": "OSError(9, 'Bad file descriptor')",
+   "unread": [],
+   "deaths": 0
+  },
+  "t": 355.0
+ },
+ {
+  "id": "client:Db003",
+  "ok": null,
+  "detail": {
+   "why": "OSError(9, 'Bad file descriptor')",
+   "unread": [],
+   "deaths": 0
+  },
+  "t": 355.0
+ },
+ {
+  "id": "client:Db004",
+  "ok": null,
+  "detail": {
+   "why": "OSError(9, 'Bad file descriptor')",
+   "unread": [],
+   "deaths": 0
+  },
+  "t": 355.0
+ },
+ {
+  "id": "client:Db005",
+  "ok": null,
+  "detail": {
+   "why": "OSError(9, 'Bad file descriptor')",
+   "unread": [],
+   "deaths": 0
+  },
+  "t": 355.0
+ },
+ {
+  "id": "client:Db006",
+  "ok": null,
+  "detail": {
+   "why": "OSError(9, 'Bad file descriptor')",
+   "unread": [],
+   "deaths": 0
+  },
+  "t": 355.0
+ },
+ {
+  "id": "client:Db007",
+  "ok": null,
+  "detail": {
+   "why": "OSError(9, 'Bad file descriptor')",
+   "unread": [],
+   "deaths": 0
+  },
+  "t": 355.0
+ },
+ {
+  "id": "client:Db008",
+  "ok": null,
+  "detail": {
+   "why": "OSError(9, 'Bad file descriptor')",
+   "unread": [],
+   "deaths": 0
+  },
+  "t": 355.0
+ },
+ {
+  "id": "client:Db009",
+  "ok": null,
+  "detail": {
+   "why": "OSError(9, 'Bad file descriptor')",
+   "unread": [],
+   "deaths": 0
+  },
+  "t": 355.0
+ },
+ {
+  "id": "client:Db010",
+  "ok": null,
+  "detail": {
+   "why": "OSError(9, 'Bad file descriptor')",
+   "unread": [],
+   "deaths": 0
+  },
+  "t": 355.0
+ },
+ {
+  "id": "client:Db011",
+  "ok": null,
+  "detail": {
+   "why": "OSError(9, 'Bad file descriptor')",
+   "unread": [],
+   "deaths": 0
+  },
+  "t": 355.0
+ },
+ {
+  "id": "client:Db012",
+  "ok": null,
+  "detail": {
+   "why": "OSError(9, 'Bad file descriptor')",
+   "unread": [],
+   "deaths": 0
+  },
+  "t": 355.0
+ },
+ {
+  "id": "client:Db013",
+  "ok": null,
+  "detail": {
+   "why": "OSError(9, 'Bad file descriptor')",
+   "unread": [],
+   "deaths": 0
+  },
+  "t": 355.0
+ },
+ {
+  "id": "client:Db014",
+  "ok": null,
+  "detail": {
+   "why": "OSError(9, 'Bad file descriptor')",
+   "unread": [],
+   "deaths": 0
+  },
+  "t": 355.1
+ },
+ {
+  "id": "client:Db015",
+  "ok": null,
+  "detail": {
+   "why": "OSError(9, 'Bad file descriptor')",
+   "unread": [],
+   "deaths": 0
+  },
+  "t": 355.1
+ },
+ {
+  "id": "client:Db016",
+  "ok": null,
+  "detail": {
+   "why": "OSError(9, 'Bad file descriptor')",
+   "unread": [],
+   "deaths": 0
+  },
+  "t": 355.1
+ },
+ {
+  "id": "client:Db017",
+  "ok": null,
+  "detail": {
+   "why": "OSError(9, 'Bad file descriptor')",
+   "unread": [],
+   "deaths": 0
+  },
+  "t": 355.1
+ },
+ {
+  "id": "client:Db018",
+  "ok": null,
+  "detail": {
+   "why": "OSError(9, 'Bad file descriptor')",
+   "unread": [],
+   "deaths": 0
+  },
+  "t": 355.1
+ },
+ {
+  "id": "client:Db019",
+  "ok": null,
+  "detail": {
+   "why": "OSError(9, 'Bad file descriptor')",
+   "unread": [],
+   "deaths": 0
+  },
+  "t": 355.1
+ },
+ {
+  "id": "client:Db020",
+  "ok": null,
+  "detail": {
+   "why": "OSError(9, 'Bad file descriptor')",
+   "unread": [],
+   "deaths": 0
+  },
+  "t": 355.1
+ },
+ {
+  "id": "client:Db021",
+  "ok": null,
+  "detail": {
+   "why": "OSError(9, 'Bad file descriptor')",
+   "unread": [],
+   "deaths": 0
+  },
+  "t": 355.1
+ },
+ {
+  "id": "client:Db022",
+  "ok": null,
+  "detail": {
+   "why": "OSError(9, 'Bad file descriptor')",
+   "unread": [],
+   "deaths": 0
+  },
+  "t": 355.1
+ },
+ {
+  "id": "client:Db023",
+  "ok": null,
+  "detail": {
+   "why": "OSError(9, 'Bad file descriptor')",
+   "unread": [],
+   "deaths": 0
+  },
+  "t": 355.1
+ },
+ {
+  "id": "client:Db024",
+  "ok": null,
+  "detail": {
+   "why": "OSError(9, 'Bad file descriptor')",
+   "unread": [],
+   "deaths": 0
+  },
+  "t": 355.1
+ },
+ {
+  "id": "client:Db025",
+  "ok": null,
+  "detail": {
+   "why": "OSError(9, 'Bad file descriptor')",
+   "unread": [],
+   "deaths": 0
+  },
+  "t": 355.1
+ },
+ {
+  "id": "client:Db026",
+  "ok": null,
+  "detail": {
+   "why": "OSError(9, 'Bad file descriptor')",
+   "unread": [],
+   "deaths": 0
+  },
+  "t": 355.1
+ },
+ {
+  "id": "client:Db027",
+  "ok": null,
+  "detail": {
+   "why": "OSError(9, 'Bad file descriptor')",
+   "unread": [],
+   "deaths": 0
+  },
+  "t": 355.1
+ },
+ {
+  "id": "client:Db028",
+  "ok": null,
+  "detail": {
+   "why": "OSError(9, 'Bad file descriptor')",
+   "unread": [],
+   "deaths": 0
+  },
+  "t": 355.1
+ },
+ {
+  "id": "client:Db029",
+  "ok": null,
+  "detail": {
+   "why": "OSError(9, 'Bad file descriptor')",
+   "unread": [],
+   "deaths": 0
+  },
+  "t": 355.1
+ },
+ {
+  "id": "client:Db030",
+  "ok": null,
+  "detail": {
+   "why": "OSError(9, 'Bad file descriptor')",
+   "unread": [],
+   "deaths": 0
+  },
+  "t": 355.1
+ },
+ {
+  "id": "client:Db031",
+  "ok": null,
+  "detail": {
+   "why": "OSError(9, 'Bad file descriptor')",
+   "unread": [],
+   "deaths": 0
+  },
+  "t": 355.1
+ },
+ {
+  "id": "client:Db032",
+  "ok": null,
+  "detail": {
+   "why": "OSError(9, 'Bad file descriptor')",
+   "unread": [],
+   "deaths": 0
+  },
+  "t": 355.1
+ },
+ {
+  "id": "client:Db033",
+  "ok": null,
+  "detail": {
+   "why": "OSError(9, 'Bad file descriptor')",
+   "unread": [],
+   "deaths": 0
+  },
+  "t": 355.1
+ },
+ {
+  "id": "client:Db034",
+  "ok": null,
+  "detail": {
+   "why": "OSError(9, 'Bad file descriptor')",
+   "unread": [],
+   "deaths": 0
+  },
+  "t": 355.1
+ },
+ {
+  "id": "client:Db035",
+  "ok": null,
+  "detail": {
+   "why": "OSError(9, 'Bad file descriptor')",
+   "unread": [],
+   "deaths": 0
+  },
+  "t": 355.1
+ },
+ {
+  "id": "client:Db036",
+  "ok": null,
+  "detail": {
+   "why": "OSError(9, 'Bad file descriptor')",
+   "unread": [],
+   "deaths": 0
+  },
+  "t": 355.1
+ }
+]

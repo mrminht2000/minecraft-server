@@ -1,0 +1,44 @@
+   179.0 chat.type.advancement.task(Db006, chat.square_brackets(advancements.story.enter_the_nether.title()))
+   179.5 multiplayer.player.joined(Db009)
+   179.5 chat.type.advancement.task(Db009, chat.square_brackets(advancements.story.enter_the_end.title()))
+   180.5 chat.type.advancement.challenge(Db006, chat.square_brackets(advancements.nether.netherite_armor.title()))
+   180.8 multiplayer.player.joined(🌋 [Boss] Ignis)
+   180.9 ✦ Welcome to Valoria, Db006.
+   180.9 Call @god anywhere for blessings, dawn, clear skies, or guidance.
+   180.9 Look at any NPC or tag @name to speak, trade, or take errands.
+   180.9 Hang a Bell at home to ward off outlaw spawns, or type !afk when away.
+   180.9 Unsure where to begin? Type !next. For all words of power, type !guide.
+   181.0 chat.type.advancement.challenge(Db009, chat.square_brackets(advancements.nether.netherite_armor.title()))
+   181.3 multiplayer.player.joined(👁 [Boss] Malrec)
+   183.3 [🌋 Ignis the Cinder Lord → @Db006] The magma parts at my step. Stand firm against Ignis's wrath, or begone from my fiery court! Mine embers are faint this hour... yet they still scorch.
+   183.6 multiplayer.player.joined(Rowan)
+   183.7 [bar] ✦ Ignis kindles a Fire Charge!
+   187.8 [bar] ✦ Ignis kindles a Fire Charge!
+   191.8 [✦ Ignis → @Db006] A star dies for you tonight!
+   191.8 [bar] ✦ Ignis pulls a star down. Leave the ring!
+   196.9 [bar] ✦ Ignis kindles a Fire Charge!
+   200.9 [✦ Ignis → @Db006] A star dies for you tonight!
+   200.9 [bar] ✦ Ignis pulls a star down. Leave the ring!
+   205.6 [Valoria] ⚔ Ignis the Cinder Lord drew steel against Db006.
+   205.9 [bar] ✦ Ignis crouches for a Mace leap. Shield up!
+   209.9 [bar] ✦ Ignis kindles a Fire Charge!
+   210.8 chat.type.advancement.task(Db006, chat.square_brackets(advancements.nether.obtain_blaze_rod.title()))
+   213.9 [✦ Ignis → @Db006] A star dies for you tonight!
+   213.9 [bar] ✦ Ignis pulls a star down. Leave the ring!
+   218.1 [bar] ✦ Ignis crouches for a Mace leap. Shield up!
+   222.1 [bar] ✦ Ignis kindles a Fire Charge!
+   226.1 [✦ Ignis → @Db006] One cut. One river of fire.
+   226.1 [bar] ✦ Ignis gathers light. Step off the line!
+   232.0 [bar] ✦ Ignis crouches for a Mace leap. Shield up!
+   236.5 [✦ Ignis → @Db006] One cut. One river of fire.
+   236.5 [bar] ✦ Ignis gathers light. Step off the line!
+   241.3 [bar] ✦ Ignis crouches for a Mace leap. Shield up!
+   243.7 [🌋 Ignis the Cinder Lord → @Db006] Too slow to parry, Db006!
+   245.3 [bar] ✦ Ignis crouches for a Mace leap. Shield up!
+   249.3 [✦ Ignis → @Db006] The sky itself will burn for me!
+   249.3 [bar] ✦ Ignis pulls lava from above. Leave the flames!
+   253.7 [bar] ✦ Ignis calls the fire!
+   254.8 [🌋 Ignis the Cinder Lord → @Db006] The Throne of Embers awakens! Rise, Cinder Sentinels — reduce this intruder to ash!
+   256.6 multiplayer.player.left(🔨 [Raider] Talon)
+   256.7 multiplayer.player.left(Db003)
+   257.7 [bar] ✦ Ignis crouches for a Mace leap. Shield up!

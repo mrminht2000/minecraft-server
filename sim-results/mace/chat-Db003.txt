@@ -1,0 +1,40 @@
+   178.5 chat.type.advancement.challenge(Db003, chat.square_brackets(advancements.nether.netherite_armor.title()))
+   179.0 multiplayer.player.joined(🔨 [Raider] Talon)
+   179.0 ✦ Welcome to Valoria, Db003.
+   179.0 Call @god anywhere for blessings, dawn, clear skies, or guidance.
+   179.0 Look at any NPC or tag @name to speak, trade, or take errands.
+   179.0 Hang a Bell at home to ward off outlaw spawns, or type !afk when away.
+   179.0 Unsure where to begin? Type !next. For all words of power, type !guide.
+   179.0 multiplayer.player.joined(Db006)
+   179.0 chat.type.advancement.task(Db006, chat.square_brackets(advancements.story.enter_the_nether.title()))
+   179.5 multiplayer.player.joined(Db009)
+   179.5 chat.type.advancement.task(Db009, chat.square_brackets(advancements.story.enter_the_end.title()))
+   180.5 chat.type.advancement.challenge(Db006, chat.square_brackets(advancements.nether.netherite_armor.title()))
+   180.8 multiplayer.player.joined(🌋 [Boss] Ignis)
+   181.0 chat.type.advancement.challenge(Db009, chat.square_brackets(advancements.nether.netherite_armor.title()))
+   181.3 multiplayer.player.joined(👁 [Boss] Malrec)
+   181.6 [bar] ✦ Talon crouches for a Mace leap. Shield up!
+   183.3 [🔨 Talon of the High Crags → @Db003] Small thing, you stand where I land. Move your feet, or I shall come down on them. My knees ache. The rock was harder last night.
+   183.6 multiplayer.player.joined(Rowan)
+   185.0 [bar] ✦ Talon crouches for a Mace leap. Shield up!
+   189.0 [✦ Talon → @Db003] Look up.
+   189.0 [bar] ✦ Talon leaps for the sky. Shield up or run!
+   199.9 [✦ Talon → @Db003] Hide behind that shield. Go on!
+   199.9 [bar] ✦ Talon will throw the axe. Dodge, don't block!
+   203.8 [bar] ✦ Talon crouches for a Mace leap. Shield up!
+   208.0 [bar] ✦ Talon crouches for a Mace leap. Shield up!
+   208.6 [Valoria] ⚔ Talon of the High Crags drew steel against Db003.
+   210.8 chat.type.advancement.task(Db006, chat.square_brackets(advancements.nether.obtain_blaze_rod.title()))
+   212.0 [✦ Talon → @Db003] Hide behind that shield. Go on!
+   212.0 [bar] ✦ Talon will throw the axe. Dodge, don't block!
+   218.6 [bar] ✦ Talon crouches for a Mace leap. Shield up!
+   221.9 [🔨 Talon of the High Crags → @Db003] Feel the weight of true steel!
+   222.6 [✦ Talon → @Db003] Look up.
+   222.6 [bar] ✦ Talon leaps for the sky. Shield up or run!
+   232.6 [✦ Talon → @Db003] Hide behind that shield. Go on!
+   232.6 [bar] ✦ Talon will throw the axe. Dodge, don't block!
+   236.5 [bar] ✦ Talon crouches for a Mace leap. Shield up!
+   245.2 [✦ Talon → @Db003] Look up.
+   245.2 [bar] ✦ Talon leaps for the sky. Shield up or run!
+   255.4 [✦ Talon → @Db003] Hide behind that shield. Go on!
+   255.4 [bar] ✦ Talon will throw the axe. Dodge, don't block!

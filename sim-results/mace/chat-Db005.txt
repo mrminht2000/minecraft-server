@@ -1,0 +1,41 @@
+    95.2 chat.type.advancement.task(Db008, chat.square_brackets(advancements.story.enter_the_end.title()))
+    95.2 chat.type.advancement.task(Db005, chat.square_brackets(advancements.story.enter_the_nether.title()))
+    96.7 chat.type.advancement.challenge(Db008, chat.square_brackets(advancements.nether.netherite_armor.title()))
+    96.7 chat.type.advancement.challenge(Db005, chat.square_brackets(advancements.nether.netherite_armor.title()))
+    97.0 multiplayer.player.joined(👁 [Boss] Malrec)
+    97.1 multiplayer.player.joined(🌋 [Boss] Ignis)
+    97.1 ✦ Welcome to Valoria, Db005.
+    97.1 Call @god anywhere for blessings, dawn, clear skies, or guidance.
+    97.1 Look at any NPC or tag @name to speak, trade, or take errands.
+    97.1 Hang a Bell at home to ward off outlaw spawns, or type !afk when away.
+    97.1 Unsure where to begin? Type !next. For all words of power, type !guide.
+    99.1 [🌋 Ignis the Cinder Lord → @Db005] Bow before the furnace wind, mortal — or draw thy blade and prove thyself forged of truer iron! Mine embers are faint this hour... yet they still scorch.
+    99.8 [bar] ✦ Ignis kindles a Fire Charge!
+   103.2 [bar] ✦ Ignis kindles a Fire Charge!
+   107.6 [✦ Ignis → @Db005] A star dies for you tonight!
+   107.6 [bar] ✦ Ignis pulls a star down. Leave the ring!
+   111.2 [Valoria] ⚔ Ignis the Cinder Lord drew steel against Db005.
+   112.1 [bar] ✦ Ignis kindles a Fire Charge!
+   115.0 [🌋 Ignis the Cinder Lord → @Db005] Kneel beneath the champion's rhythm!
+   117.2 [bar] ✦ Ignis calls the fire!
+   118.3 [🌋 Ignis the Cinder Lord → @Db005] The Throne of Embers awakens! Rise, Cinder Sentinels — reduce this intruder to ash!
+   121.2 [✦ Ignis → @Db005] One cut. One river of fire.
+   121.2 [bar] ✦ Ignis gathers light. Step off the line!
+   126.2 [bar] ✦ Ignis kindles a Fire Charge!
+   131.4 [bar] ✦ Ignis crouches for a Mace leap. Shield up!
+   135.4 [✦ Ignis → @Db005] The sky itself will burn for me!
+   135.4 [bar] ✦ Ignis pulls lava from above. Leave the flames!
+   139.4 [bar] ✦ Ignis kindles a Fire Charge!
+   143.4 [bar] ✦ Ignis crouches for a Mace leap. Shield up!
+   147.4 [✦ Ignis → @Db005] The throne comes down on you!
+   147.4 [bar] ✦ Ignis leaps for the sky. Shield up or run!
+   152.0 [bar] ✦ Ignis kindles a Fire Charge!
+   156.3 [bar] ✦ Ignis breathes ash: step away!
+   160.3 [✦ Ignis → @Db005] A star dies for you tonight!
+   160.3 [bar] ✦ Ignis pulls a star down. Leave the ring!
+   164.7 [bar] ✦ Ignis crouches for a Mace leap. Shield up!
+   168.7 [bar] ✦ Ignis kindles a Fire Charge!
+   172.6 multiplayer.player.left(🔨 [Raider] Talon)
+   172.7 multiplayer.player.left(Db002)
+   172.7 [✦ Ignis → @Db005] One cut. One river of fire.
+   172.7 [bar] ✦ Ignis gathers light. Step off the line!

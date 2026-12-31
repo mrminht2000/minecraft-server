@@ -1,0 +1,92 @@
+     6.3 multiplayer.player.joined(Kaelen)
+     6.5 chat.type.advancement.challenge(Db004, chat.square_brackets(advancements.nether.netherite_armor.title()))
+     6.5 multiplayer.player.joined(Db006)
+     7.2 chat.type.advancement.challenge(Db005, chat.square_brackets(advancements.nether.netherite_armor.title()))
+     7.2 multiplayer.player.joined(Db007)
+     9.7 ✦ Welcome to Valoria, Db005.
+     9.7 Call @god anywhere for blessings, dawn, clear skies, or guidance.
+     9.7 Look at any NPC or tag @name to speak, trade, or take errands.
+     9.7 chat.type.advancement.challenge(Db006, chat.square_brackets(advancements.nether.netherite_armor.title()))
+     9.7 Hang a Bell at home to ward off outlaw spawns, or type !afk when away.
+    10.7 Unsure where to begin? Type !next. For all words of power, type !guide.
+    12.3 chat.type.advancement.challenge(Db007, chat.square_brackets(advancements.nether.netherite_armor.title()))
+    12.8 multiplayer.player.joined(Kiana)
+    12.9 multiplayer.player.joined(Duskshot)
+    13.3 multiplayer.player.joined(Zahir)
+    15.3 multiplayer.player.joined(Db008)
+    15.7 chat.type.advancement.task(Db008, chat.square_brackets(advancements.story.enter_the_nether.title()))
+    16.3 multiplayer.player.joined(Db009)
+    16.5 chat.type.advancement.task(Db009, chat.square_brackets(advancements.story.enter_the_end.title()))
+    16.5 multiplayer.player.joined(Db010)
+    16.6 chat.type.advancement.task(Db010, chat.square_brackets(advancements.story.enter_the_nether.title()))
+    17.3 chat.type.advancement.challenge(Db008, chat.square_brackets(advancements.nether.netherite_armor.title()))
+    18.4 chat.type.advancement.task(Db010, chat.square_brackets(advancements.nether.find_bastion.title()))
+    18.5 chat.type.advancement.challenge(Db010, chat.square_brackets(advancements.nether.netherite_armor.title()))
+    18.5 chat.type.advancement.challenge(Db009, chat.square_brackets(advancements.nether.netherite_armor.title()))
+    18.5 [🌿 Kiana the Canopy Stalker → @Db005] Shhh... you stepped beneath my canopy! Slip away quietly, or feel venom-tipped bolts!
+    18.6 multiplayer.player.joined(Db011)
+    18.8 chat.type.advancement.task(Db011, chat.square_brackets(advancements.story.enter_the_end.title()))
+    18.9 multiplayer.player.joined(Ignis)
+    19.5 multiplayer.player.joined(Malakor)
+    19.5 multiplayer.player.joined(Valkyr)
+    20.4 chat.type.advancement.challenge(Db011, chat.square_brackets(advancements.nether.netherite_armor.title()))
+    20.8 multiplayer.player.joined(Malrec)
+    25.7 [bar] ✦ Kiana kneels to reload!
+    29.9 [✦ Kiana → @Db005] Too slow! Over here!
+    29.9 [bar] ✦ Kiana shoots on the run. Cut the way off!
+    41.0 [bar] ✦ Kiana kneels to reload!
+    42.7 [✦ Kiana → @Db005] This one has your name.
+    42.7 [bar] ✦ Kiana never misses this shot. Shield up!
+    44.5 [bar] ✦ Kiana lets go. SHIELD UP!
+    49.9 [bar] ✦ Kiana kneels to reload!
+    50.7 [Valoria] ⚔ Kiana the Canopy Stalker drew steel against Db005.
+    55.7 [bar] ✦ Kiana kneels to reload!
+    59.0 [✦ Kiana → @Db005] I have your heartbeat. Breathe out.
+    59.0 [bar] ✦ Kiana never misses this shot. Shield up!
+    60.1 [bar] ✦ Kiana lets go. SHIELD UP!
+    61.4 [🌿 Kiana the Canopy Stalker → @Db005] Keep weaving, Db005 — my quiver waits.
+    66.3 multiplayer.player.joined(Morrigan)
+    66.4 [bar] ✦ Kiana kneels to reload!
+    67.2 multiplayer.player.joined(Vexia)
+    68.4 multiplayer.player.left(❄ [Outlaw] Bjorn)
+    69.1 [✦ Kiana → @Db005] I have your heartbeat. Breathe out.
+    69.1 [bar] ✦ Kiana never misses this shot. Shield up!
+    69.9 [bar] ✦ Kiana lets go. SHIELD UP!
+    72.3 multiplayer.player.left(Db001)
+    72.4 multiplayer.player.joined(Db012)
+    73.9 [bar] ✦ Kiana kneels to reload!
+    74.0 chat.type.advancement.challenge(Db012, chat.square_brackets(advancements.nether.netherite_armor.title()))
+    74.8 multiplayer.player.joined(Vanguard)
+    78.1 [✦ Kiana → @Db005] I have your heartbeat. Breathe out.
+    78.1 [bar] ✦ Kiana never misses this shot. Shield up!
+    78.4 multiplayer.player.left(🌌 [Boss] Valkyr)
+    78.7 multiplayer.player.left(🏹 [Raider] Duskshot)
+    79.3 [bar] ✦ Kiana lets go. SHIELD UP!
+    81.3 [bar] ✦ Kiana kneels to reload!
+    82.2 multiplayer.player.joined(Db013)
+    82.4 multiplayer.player.left(Db009)
+    82.5 chat.type.advancement.task(Db013, chat.square_brackets(advancements.story.enter_the_end.title()))
+    82.6 multiplayer.player.left(Db006)
+    82.7 multiplayer.player.joined(Db014)
+    83.9 multiplayer.player.left(🔥 [Outlaw] Malakor)
+    84.1 chat.type.advancement.challenge(Db013, chat.square_brackets(advancements.nether.netherite_armor.title()))
+    84.2 chat.type.advancement.challenge(Db014, chat.square_brackets(advancements.nether.netherite_armor.title()))
+    84.9 multiplayer.player.joined(🌌 [Boss] Valkyr)
+    85.0 multiplayer.player.joined(Sylas)
+    85.4 [🌿 Kiana the Canopy Stalker → @Db005] Stone slits only stall the arrow.
+    87.5 [bar] ✦ Kiana kneels to reload!
+    87.6 multiplayer.player.left(Db010)
+    87.7 multiplayer.player.joined(Db015)
+    87.7 chat.type.advancement.task(Db015, chat.square_brackets(advancements.story.enter_the_nether.title()))
+    88.6 [✦ Kiana → @Db005] Chase me, then!
+    88.6 [bar] ✦ Kiana shoots on the run. Cut the way off!
+    88.6 chat.type.advancement.task(Db015, chat.square_brackets(advancements.nether.find_bastion.title()))
+    89.3 chat.type.advancement.challenge(Db015, chat.square_brackets(advancements.nether.netherite_armor.title()))
+    89.8 multiplayer.player.joined(🔥 [Outlaw] Malakor)
+    97.8 [bar] ✦ Kiana kneels to reload!
+   100.5 [✦ Kiana → @Db005] The canopy rains thorns!
+   100.5 [bar] ✦ Kiana shoots at the sky. Leave the ring!
+   103.8 [bar] ✦ Kiana kneels to reload!
+   106.5 multiplayer.player.left(🌿 [Outlaw] Kiana)
+   106.9 multiplayer.player.left(🏹 [Outlaw] Vexia)
+   108.9 multiplayer.player.left(🕸 [Witch] Morrigan)

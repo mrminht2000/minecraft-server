@@ -1,0 +1,60 @@
+   160.0 multiplayer.player.left(Db016)
+   160.0 multiplayer.player.joined(♛ [Boss] Kaelen)
+   160.6 multiplayer.player.joined(Db026)
+   160.7 multiplayer.player.left(Db007)
+   161.4 chat.type.advancement.challenge(Db025, chat.square_brackets(advancements.nether.netherite_armor.title()))
+   161.7 multiplayer.player.joined(🕸 [Witch] Morrigan)
+   161.8 ✦ Welcome to Valoria, Db025.
+   161.8 Call @god anywhere for blessings, dawn, clear skies, or guidance.
+   161.8 Look at any NPC or tag @name to speak, trade, or take errands.
+   161.8 Hang a Bell at home to ward off outlaw spawns, or type !afk when away.
+   161.8 Unsure where to begin? Type !next. For all words of power, type !guide.
+   162.1 chat.type.advancement.challenge(Db026, chat.square_brackets(advancements.nether.netherite_armor.title()))
+   162.3 multiplayer.player.joined(🏹 [Outlaw] Vexia)
+   166.1 [🕸 Morrigan the Hexblade → @Db025] The night mist belongs to Morrigan, traveler! Step off this shadowed road — or taste my cobwebs and curses!
+   169.0 [bar] ✦ Morrigan uncorks a bubbling vial!
+   175.0 [✦ Morrigan → @Db025] A little something I brewed!
+   175.0 [bar] ✦ Morrigan juggles foul flasks. Get out of there!
+   178.2 [Valoria] ⚔ Morrigan the Hexblade drew steel against Db025.
+   179.0 [bar] ✦ Morrigan uncorks a bubbling vial!
+   183.0 multiplayer.player.left(🔨 [Raider] Talon)
+   184.4 multiplayer.player.joined(Rowan)
+   184.9 [✦ Morrigan → @Db025] The wood sends its children.
+   184.9 [bar] ✦ Morrigan calls the beasts. Strike now!
+   186.7 multiplayer.player.joined(Db027)
+   186.8 multiplayer.player.left(Db020)
+   187.6 [🕸 Morrigan the Hexblade → @Db025] Run in circles; the brew reaches far.
+   188.2 chat.type.advancement.challenge(Db027, chat.square_brackets(advancements.nether.netherite_armor.title()))
+   188.4 multiplayer.player.joined(🌿 [Outlaw] Kiana)
+   189.5 multiplayer.player.left(⚔ [Outlaw] Riven)
+   193.2 multiplayer.player.joined(Db028)
+   193.2 multiplayer.player.left(Db021)
+   194.7 chat.type.advancement.challenge(Db028, chat.square_brackets(advancements.nether.netherite_armor.title()))
+   194.8 multiplayer.player.left(🌊 [Outlaw] Thalassa)
+   194.9 multiplayer.player.joined(🏹 [Raider] Duskshot)
+   195.4 multiplayer.player.joined(👁 [Boss] Malrec)
+   195.7 [✦ Morrigan → @Db025] A little something I brewed!
+   195.7 [bar] ✦ Morrigan juggles foul flasks. Get out of there!
+   198.5 multiplayer.player.joined(Db029)
+   198.5 multiplayer.player.left(Db018)
+   200.0 chat.type.advancement.challenge(Db029, chat.square_brackets(advancements.nether.netherite_armor.title()))
+   200.2 multiplayer.player.joined(🏜 [Outlaw] Zahir)
+   203.5 multiplayer.player.left(❄ [Outlaw] Bjorn)
+   206.4 multiplayer.player.left(🏹 [Outlaw] Vexia)
+   207.1 multiplayer.player.left(Db023)
+   207.2 multiplayer.player.joined(Db030)
+   207.5 [✦ Morrigan → @Db025] Drink up!
+   207.5 [bar] ✦ Morrigan juggles foul flasks. Get out of there!
+   208.5 [🕸 Morrigan the Hexblade → @Db025] Feel the sting of brewed shadow!
+   208.7 chat.type.advancement.challenge(Db030, chat.square_brackets(advancements.nether.netherite_armor.title()))
+   208.9 multiplayer.player.joined(🛡 [Raider] Vanguard)
+   210.1 multiplayer.player.joined(Db031)
+   210.2 multiplayer.player.left(Db026)
+   211.7 chat.type.advancement.challenge(Db031, chat.square_brackets(advancements.nether.netherite_armor.title()))
+   211.8 multiplayer.player.joined(🧪 [Outlaw] Sylas)
+   212.3 multiplayer.player.left(🌌 [Boss] Valkyr)
+   215.9 multiplayer.player.left(Db013)
+   220.2 [✦ Morrigan → @Db025] The roots are hungry, little one.
+   220.2 [bar] ✦ Morrigan wakes the fangs. Step off the line!
+   226.2 multiplayer.player.left(🕸 [Witch] Morrigan)
+   228.5 multiplayer.player.left(🌿 [Outlaw] Kiana)

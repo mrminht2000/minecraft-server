@@ -1,0 +1,43 @@
+   179.5 chat.type.advancement.task(Db009, chat.square_brackets(advancements.story.enter_the_end.title()))
+   180.5 chat.type.advancement.challenge(Db006, chat.square_brackets(advancements.nether.netherite_armor.title()))
+   180.8 multiplayer.player.joined(🌋 [Boss] Ignis)
+   181.0 chat.type.advancement.challenge(Db009, chat.square_brackets(advancements.nether.netherite_armor.title()))
+   181.3 multiplayer.player.joined(👁 [Boss] Malrec)
+   181.4 ✦ Welcome to Valoria, Db009.
+   181.4 Call @god anywhere for blessings, dawn, clear skies, or guidance.
+   181.4 Look at any NPC or tag @name to speak, trade, or take errands.
+   181.4 Hang a Bell at home to ward off outlaw spawns, or type !afk when away.
+   181.4 Unsure where to begin? Type !next. For all words of power, type !guide.
+   183.6 multiplayer.player.joined(Rowan)
+   186.1 [bar] ✦ Malrec crouches for a Mace leap. Shield up!
+   187.5 [👁 Lord Malrec of the Outer Isles → @Db009] Behold the quiet throne of the End — step forward, Ascendant, and let Malrec measure thy strength! Never hath the Void lain so near my hand.
+   190.1 [✦ Malrec → @Db009] Kneel, or be pulled to your knees!
+   190.1 [bar] ✦ Malrec opens a rift. Run from its heart!
+   196.7 [bar] ✦ Malrec crouches for a Mace leap. Shield up!
+   200.7 [✦ Malrec → @Db009] I part the dark, and you with it!
+   200.7 [bar] ✦ Malrec gathers light. Step off the line!
+   205.3 [bar] ✦ Malrec crouches for a Mace leap. Shield up!
+   209.7 [✦ Malrec → @Db009] I part the dark, and you with it!
+   209.7 [bar] ✦ Malrec gathers light. Step off the line!
+   210.8 chat.type.advancement.task(Db006, chat.square_brackets(advancements.nether.obtain_blaze_rod.title()))
+   214.6 [Valoria] ⚔ Lord Malrec of the Outer Isles drew steel against Db009.
+   214.7 [bar] ✦ Malrec crouches for a Mace leap. Shield up!
+   218.7 [✦ Malrec → @Db009] I part the dark, and you with it!
+   218.7 [bar] ✦ Malrec gathers light. Step off the line!
+   223.3 [bar] ✦ Malrec crouches for a Mace leap. Shield up!
+   227.3 [✦ Malrec → @Db009] I part the dark, and you with it!
+   227.3 [bar] ✦ Malrec gathers light. Step off the line!
+   231.9 [bar] ✦ Malrec crouches for a Mace leap. Shield up!
+   235.9 [bar] ✦ Malrec crouches for a Mace leap. Shield up!
+   239.9 [✦ Malrec → @Db009] Crawl out of the dark, my own!
+   239.9 [bar] ✦ Malrec calls the beasts. Strike now!
+   244.2 [bar] ✦ Malrec crouches for a Mace leap. Shield up!
+   248.7 [✦ Malrec → @Db009] Crawl out of the dark, my own!
+   248.7 [bar] ✦ Malrec calls the beasts. Strike now!
+   253.7 [bar] ✦ Malrec bends the ground beneath you: step away!
+   254.8 [👁 Lord Malrec of the Outer Isles → @Db009] Witness the Collapse of the Outer Isles! Gravity itself obeys Lord Malrec!
+   256.6 multiplayer.player.left(🔨 [Raider] Talon)
+   256.7 multiplayer.player.left(Db003)
+   257.7 [bar] ✦ Malrec crouches for a Mace leap. Shield up!
+   259.0 multiplayer.player.left(🌋 [Boss] Ignis)
+   259.0 multiplayer.player.left(Db006)

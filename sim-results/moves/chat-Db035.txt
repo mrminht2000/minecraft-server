@@ -1,0 +1,40 @@
+   267.8 multiplayer.player.left(Db031)
+   269.2 chat.type.advancement.challenge(Db035, chat.square_brackets(advancements.nether.netherite_armor.title()))
+   269.4 multiplayer.player.joined(🔨 [Raider] Talon)
+   269.5 ✦ Welcome to Valoria, Db035.
+   269.5 Call @god anywhere for blessings, dawn, clear skies, or guidance.
+   269.5 Look at any NPC or tag @name to speak, trade, or take errands.
+   269.5 Hang a Bell at home to ward off outlaw spawns, or type !afk when away.
+   269.5 Unsure where to begin? Type !next. For all words of power, type !guide.
+   271.2 multiplayer.player.left(✚ [Raider] Acolyte)
+   271.9 multiplayer.player.left(🏹 [Raider] Duskshot)
+   272.9 [🔨 Talon of the High Crags → @Db035] Small thing, you stand where I land. Move your feet, or I shall come down on them. The wind is with me. Look up, little one.
+   274.9 multiplayer.player.joined(Db036)
+   275.0 multiplayer.player.left(Db032)
+   275.6 multiplayer.player.left(Db028)
+   276.4 chat.type.advancement.challenge(Db036, chat.square_brackets(advancements.nether.netherite_armor.title()))
+   276.6 multiplayer.player.joined(⚔ [Outlaw] Riven)
+   276.8 [bar] ✦ Talon crouches for a Mace leap. Shield up!
+   277.6 multiplayer.player.left(🔱 [Outlaw] Corvus)
+   280.7 [bar] ✦ Talon crouches for a Mace leap. Shield up!
+   281.2 multiplayer.player.left(Db033)
+   283.7 multiplayer.player.left(👁 [Boss] Malrec)
+   284.7 [✦ Talon → @Db035] Look up.
+   284.7 [bar] ✦ Talon leaps for the sky. Shield up or run!
+   287.4 multiplayer.player.left(Db022)
+   312.8 [✦ Talon → @Db035] I leap. You break.
+   312.8 [bar] ✦ Talon leaps for the sky. Shield up or run!
+   318.1 [Valoria] ⚔ Talon of the High Crags drew steel against Db035.
+   325.5 [bar] ✦ Talon crouches for a Mace leap. Shield up!
+   329.5 [✦ Talon → @Db035] Look up.
+   329.5 [bar] ✦ Talon leaps for the sky. Shield up or run!
+   331.4 multiplayer.player.left(🌊 [Outlaw] Thalassa)
+   332.7 multiplayer.player.left(⚔ [Outlaw] Riven)
+   335.3 multiplayer.player.left(Db034)
+   336.3 multiplayer.player.left(Db036)
+   338.9 [✦ Talon → @Db035] Hide behind that shield. Go on!
+   338.9 [bar] ✦ Talon will throw the axe. Dodge, don't block!
+   342.6 multiplayer.player.left(🏜 [Outlaw] Zahir)
+   342.8 [bar] ✦ Talon crouches for a Mace leap. Shield up!
+   345.1 multiplayer.player.left(🔨 [Raider] Talon)
+   346.3 multiplayer.player.left(Db029)

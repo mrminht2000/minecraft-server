@@ -1,0 +1,54 @@
+    83.9 multiplayer.player.left(🔥 [Outlaw] Malakor)
+    84.1 chat.type.advancement.challenge(Db013, chat.square_brackets(advancements.nether.netherite_armor.title()))
+    84.2 chat.type.advancement.challenge(Db014, chat.square_brackets(advancements.nether.netherite_armor.title()))
+    84.6 ✦ Welcome to Valoria, Db014.
+    84.7 Call @god anywhere for blessings, dawn, clear skies, or guidance.
+    84.7 Look at any NPC or tag @name to speak, trade, or take errands.
+    84.7 Hang a Bell at home to ward off outlaw spawns, or type !afk when away.
+    84.7 Unsure where to begin? Type !next. For all words of power, type !guide.
+    84.9 multiplayer.player.joined(🌌 [Boss] Valkyr)
+    85.0 multiplayer.player.joined(Sylas)
+    87.6 multiplayer.player.left(Db010)
+    87.7 multiplayer.player.joined(Db015)
+    87.7 chat.type.advancement.task(Db015, chat.square_brackets(advancements.story.enter_the_nether.title()))
+    88.6 chat.type.advancement.task(Db015, chat.square_brackets(advancements.nether.find_bastion.title()))
+    89.3 chat.type.advancement.challenge(Db015, chat.square_brackets(advancements.nether.netherite_armor.title()))
+    89.4 [🧪 Sylas the Bog Alchemist → @Db014] Hehehe... fresh test subject wading into my mire! Wade back out or sample my finest venom!
+    89.8 multiplayer.player.joined(🔥 [Outlaw] Malakor)
+    92.4 [bar] ✦ Sylas uncorks a bubbling vial!
+    98.4 [✦ Sylas → @Db014] Smell that? Fresh from the bog.
+    98.4 [bar] ✦ Sylas spills a plague. Leave the green ground!
+   105.3 [Valoria] ⚔ Sylas the Bog Alchemist drew steel against Db014.
+   106.5 multiplayer.player.left(🌿 [Outlaw] Kiana)
+   106.8 [bar] ✦ Sylas uncorks a bubbling vial!
+   106.9 multiplayer.player.left(🏹 [Outlaw] Vexia)
+   108.9 multiplayer.player.left(🕸 [Witch] Morrigan)
+   110.2 multiplayer.player.joined(Db016)
+   110.3 multiplayer.player.left(Db005)
+   110.6 multiplayer.player.joined(Db017)
+   110.7 [✦ Sylas → @Db014] Drink up!
+   110.7 [bar] ✦ Sylas juggles foul flasks. Get out of there!
+   110.8 multiplayer.player.left(Db004)
+   110.9 multiplayer.player.left(🌋 [Boss] Ignis)
+   111.7 chat.type.advancement.challenge(Db016, chat.square_brackets(advancements.nether.netherite_armor.title()))
+   112.0 multiplayer.player.joined(Acolyte)
+   112.2 chat.type.advancement.challenge(Db017, chat.square_brackets(advancements.nether.netherite_armor.title()))
+   112.4 multiplayer.player.joined(Corvus)
+   112.6 multiplayer.player.joined(Db018)
+   112.7 multiplayer.player.left(Db003)
+   114.2 chat.type.advancement.challenge(Db018, chat.square_brackets(advancements.nether.netherite_armor.title()))
+   114.5 multiplayer.player.joined(Thalassa)
+   114.7 multiplayer.player.joined(Db019)
+   114.7 chat.type.advancement.task(Db019, chat.square_brackets(advancements.story.enter_the_nether.title()))
+   114.8 multiplayer.player.left(Db008)
+   116.3 chat.type.advancement.challenge(Db019, chat.square_brackets(advancements.nether.netherite_armor.title()))
+   116.5 multiplayer.player.joined(🌋 [Boss] Ignis)
+   118.6 [bar] ✦ Sylas uncorks a bubbling vial!
+   122.5 [✦ Sylas → @Db014] Meet my little helpers!
+   122.5 [bar] ✦ Sylas calls the beasts. Strike now!
+   127.0 [bar] ✦ Sylas uncorks a bubbling vial!
+   127.4 multiplayer.player.left(♛ [Boss] Kaelen)
+   129.1 multiplayer.player.left(🧪 [Outlaw] Sylas)
+   129.8 multiplayer.player.left(👁 [Boss] Malrec)
+   131.2 multiplayer.player.joined(Db020)
+   131.2 multiplayer.player.left(Db002)

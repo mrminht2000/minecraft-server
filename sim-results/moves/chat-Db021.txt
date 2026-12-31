@@ -1,0 +1,49 @@
+   133.0 multiplayer.player.joined(Talon)
+   133.5 multiplayer.player.joined(Db022)
+   133.5 chat.type.advancement.task(Db022, chat.square_brackets(advancements.story.enter_the_end.title()))
+   133.5 multiplayer.player.left(Db011)
+   134.3 multiplayer.player.left(🔥 [Outlaw] Malakor)
+   134.4 chat.type.advancement.challenge(Db021, chat.square_brackets(advancements.nether.netherite_armor.title()))
+   134.6 multiplayer.player.joined(Riven)
+   134.7 ✦ Welcome to Valoria, Db021.
+   134.7 Call @god anywhere for blessings, dawn, clear skies, or guidance.
+   134.7 Look at any NPC or tag @name to speak, trade, or take errands.
+   134.7 Hang a Bell at home to ward off outlaw spawns, or type !afk when away.
+   134.7 Unsure where to begin? Type !next. For all words of power, type !guide.
+   135.0 chat.type.advancement.challenge(Db022, chat.square_brackets(advancements.nether.netherite_armor.title()))
+   137.9 multiplayer.player.left(Db015)
+   138.9 [⚔ Riven Nightstalker → @Db021] Who dares trespass on Riven Nightstalker's hunting ground? Draw your steel — I have no mercy for strays.
+   147.9 [✦ Riven → @Db021] My blade reaches further than you think!
+   147.9 [bar] ✦ Riven charges the blade. Dodge the arc!
+   148.0 [Valoria] ⚔ Riven Nightstalker drew steel against Db021.
+   152.8 multiplayer.player.left(🛡 [Raider] Vanguard)
+   154.5 multiplayer.player.left(🔱 [Outlaw] Corvus)
+   156.2 multiplayer.player.left(✚ [Raider] Acolyte)
+   156.5 multiplayer.player.joined(Db023)
+   156.5 multiplayer.player.left(Db012)
+   156.9 multiplayer.player.left(🏜 [Outlaw] Zahir)
+   158.0 chat.type.advancement.challenge(Db023, chat.square_brackets(advancements.nether.netherite_armor.title()))
+   158.2 multiplayer.player.joined(❄ [Outlaw] Bjorn)
+   158.3 multiplayer.player.joined(Db024)
+   158.4 multiplayer.player.left(Db017)
+   159.9 chat.type.advancement.challenge(Db024, chat.square_brackets(advancements.nether.netherite_armor.title()))
+   159.9 multiplayer.player.joined(Db025)
+   160.0 multiplayer.player.left(Db016)
+   160.0 multiplayer.player.joined(♛ [Boss] Kaelen)
+   160.6 multiplayer.player.joined(Db026)
+   160.7 multiplayer.player.left(Db007)
+   161.4 chat.type.advancement.challenge(Db025, chat.square_brackets(advancements.nether.netherite_armor.title()))
+   161.7 multiplayer.player.joined(🕸 [Witch] Morrigan)
+   162.1 chat.type.advancement.challenge(Db026, chat.square_brackets(advancements.nether.netherite_armor.title()))
+   162.3 multiplayer.player.joined(🏹 [Outlaw] Vexia)
+   172.1 [✦ Riven → @Db021] Cut the wind, cut the foe!
+   172.1 [bar] ✦ Riven charges the blade. Dodge the arc!
+   183.0 multiplayer.player.left(🔨 [Raider] Talon)
+   183.4 [✦ Riven → @Db021] My blade reaches further than you think!
+   183.4 [bar] ✦ Riven charges the blade. Dodge the arc!
+   184.4 multiplayer.player.joined(Rowan)
+   186.7 multiplayer.player.joined(Db027)
+   186.8 multiplayer.player.left(Db020)
+   188.2 chat.type.advancement.challenge(Db027, chat.square_brackets(advancements.nether.netherite_armor.title()))
+   188.4 multiplayer.player.joined(🌿 [Outlaw] Kiana)
+   189.5 multiplayer.player.left(⚔ [Outlaw] Riven)

@@ -1,0 +1,44 @@
+   261.3 multiplayer.player.left(Db024)
+   262.7 chat.type.advancement.challenge(Db034, chat.square_brackets(advancements.nether.netherite_armor.title()))
+   262.9 multiplayer.player.joined(🌊 [Outlaw] Thalassa)
+   263.1 ✦ Welcome to Valoria, Db034.
+   263.1 Call @god anywhere for blessings, dawn, clear skies, or guidance.
+   263.1 Look at any NPC or tag @name to speak, trade, or take errands.
+   263.1 Hang a Bell at home to ward off outlaw spawns, or type !afk when away.
+   263.1 Unsure where to begin? Type !next. For all words of power, type !guide.
+   263.9 multiplayer.player.left(🧪 [Outlaw] Sylas)
+   266.9 [🌊 Captain Thalassa the Tidebreaker → @Db034] Salt spray and flashing bronze! Turn about for Thalassa, or draw steel! Spring tide and a following wind. Fine day to win!
+   267.7 multiplayer.player.joined(Db035)
+   267.8 multiplayer.player.left(Db031)
+   269.2 chat.type.advancement.challenge(Db035, chat.square_brackets(advancements.nether.netherite_armor.title()))
+   269.4 multiplayer.player.joined(🔨 [Raider] Talon)
+   271.2 multiplayer.player.left(✚ [Raider] Acolyte)
+   271.9 multiplayer.player.left(🏹 [Raider] Duskshot)
+   274.9 multiplayer.player.joined(Db036)
+   275.0 multiplayer.player.left(Db032)
+   275.6 multiplayer.player.left(Db028)
+   276.3 [✦ Thalassa → @Db034] The sea has no shore tonight. It comes to you!
+   276.3 [bar] ✦ Thalassa calls down the storm!
+   276.4 chat.type.advancement.challenge(Db036, chat.square_brackets(advancements.nether.netherite_armor.title()))
+   276.6 multiplayer.player.joined(⚔ [Outlaw] Riven)
+   277.6 multiplayer.player.left(🔱 [Outlaw] Corvus)
+   281.2 multiplayer.player.left(Db033)
+   283.7 multiplayer.player.left(👁 [Boss] Malrec)
+   285.1 [✦ Thalassa → @Db034] The sea has no shore tonight. It comes to you!
+   285.1 [bar] ✦ Thalassa calls down the storm!
+   287.4 multiplayer.player.left(Db022)
+   289.9 [✦ Thalassa → @Db034] Chase me, then!
+   289.9 [bar] ✦ Thalassa shoots on the run. Cut the way off!
+   297.3 [bar] ✦ Thalassa marked you for the lightning. Move!
+   300.0 [Valoria] ⚔ Captain Thalassa the Tidebreaker drew steel against Db034.
+   300.9 [✦ Thalassa → @Db034] Out of my way, or through you!
+   300.9 [bar] ✦ Thalassa will ride the rain at you. Sidestep!
+   306.7 [🌊 Captain Thalassa the Tidebreaker → @Db034] Wave upon wave, Db034!
+   310.2 [bar] ✦ Thalassa marked you for the lightning. Move!
+   312.8 [✦ Thalassa → @Db034] Strike them down!
+   312.8 [bar] ✦ Thalassa points at the clouds. Leave the sparks!
+   321.3 [bar] ✦ Thalassa marked you for the lightning. Move!
+   325.3 [✦ Thalassa → @Db034] The sea takes what it wants!
+   325.3 [bar] ✦ Thalassa raises the sea. Run to the side!
+   331.4 multiplayer.player.left(🌊 [Outlaw] Thalassa)
+   332.7 multiplayer.player.left(⚔ [Outlaw] Riven)
