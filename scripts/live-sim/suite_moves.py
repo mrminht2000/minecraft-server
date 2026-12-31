@@ -9,11 +9,21 @@ from duel import END, NETHER, Lane, call_npc, enter, prepare, rcon
 from fighter import Eyes, LogTail, dress
 
 # who, his moves, the client's block for it (None: no block is shown)
-CAST = (("ignis", ("LAVA", "SKYFALL")), ("malakor", ("LAVA",)), ("bjorn", ("SNOW",)), ("kaelen", ("FANGS",)), ("morrigan", ("FANGS",)),
-        ("valkyr", ("RIFT",)), ("malrec", ("RIFT", "SKYFALL")), ("vexia", ("VOLLEY",)), ("kiana", ("VOLLEY",)), ("zahir", ("SANDSTORM",)),
-        ("sylas", ("PLAGUE",)), ("corvus", ("STORM", "RIPTIDE", "BOLT")), ("thalassa", ("STORM", "RIPTIDE", "BOLT")), ("talon", ("SKYFALL",)))
+CAST = (("ignis", ("METEOR", "EXCALIBUR", "LAVA", "SKYFALL")), ("malakor", ("AXE_THROW", "LAVA", "METEOR")), ("bjorn", ("AXE_THROW", "SNOW", "THUNDER")),
+        ("kaelen", ("SWORD_WAVE", "FANGS", "EXCALIBUR", "CAVALRY")), ("morrigan", ("HEX", "FANGS", "BEASTS")),
+        ("valkyr", ("SWORD_WAVE", "RIFT", "DEADEYE")), ("malrec", ("RIFT", "EXCALIBUR", "BEASTS", "SKYFALL")),
+        ("vexia", ("VOLLEY", "DEADEYE", "RAPID")), ("kiana", ("RUN_GUN", "VOLLEY", "DEADEYE")), ("duskshot", ("ARROW_RAIN", "DEADEYE", "FAN")),
+        ("zahir", ("SPEAR_DIVE", "SANDSTORM", "SPEAR_RAIN", "CAVALRY")), ("vanguard", ("SPEAR_DIVE", "SWORD_WAVE", "SPEAR_RAIN", "CAVALRY")),
+        ("sylas", ("PLAGUE", "HEX", "BEASTS")), ("acolyte", ("BLESS", "HEX", "BOLT")), ("corvus", ("STORM", "RIPTIDE", "BOLT")),
+        ("thalassa", ("STORM", "TIDE_WAVE", "RUN_GUN", "RIPTIDE", "BOLT")), ("talon", ("SKYFALL", "AXE_THROW")), ("riven", ("SWORD_WAVE",)))
+BOSSES = {"kaelen", "ignis", "valkyr", "malrec"}
 KINDS = {"spell_storm": "STORM", "spell_bolt": "BOLT", "riptide": "RIPTIDE", "skyfall": "SKYFALL", "spell_lava": "LAVA", "spell_snow": "SNOW",
-         "spell_fangs": "FANGS", "spell_rift": "RIFT", "spell_volley": "VOLLEY", "spell_sand": "SANDSTORM", "spell_plague": "PLAGUE"}
+         "spell_fangs": "FANGS", "spell_rift": "RIFT", "spell_volley": "VOLLEY", "spell_sand": "SANDSTORM", "spell_plague": "PLAGUE",
+         "excalibur": "EXCALIBUR", "sword_wave": "SWORD_WAVE", "axe_throw": "AXE_THROW", "spell_thunder": "THUNDER", "spear_dive": "SPEAR_DIVE",
+         "spear_rain": "SPEAR_RAIN", "cavalry": "CAVALRY", "arrow_rain": "ARROW_RAIN", "deadeye": "DEADEYE", "rapid_fire": "RAPID", "fan_volley": "FAN",
+         "run_gun": "RUN_GUN", "spell_wave": "TIDE_WAVE", "spell_meteor": "METEOR", "spell_beasts": "BEASTS", "spell_hex": "HEX", "spell_bless": "BLESS"}
+# arrows report no name of their own, helpers bite by themselves, a blessing hurts nobody
+SILENT = {"STORM", "VOLLEY", "ARROW_RAIN", "RAPID", "FAN", "RUN_GUN", "BEASTS", "BLESS"}
 
 
 class Stand:
@@ -69,7 +79,7 @@ def scene(sim, rc, eyes, log, lane, name, npc, moves, runs):
     p.sky.clear()
     top = eyes.hp.get(bot, 30)
     floor, far_from = [], 0
-    while time.time() - t0 < 75:
+    while time.time() - t0 < 130:
         time.sleep(0.4)
         hp = eyes.hp.get(bot, 0)
         if hp > top * 0.5:
@@ -90,8 +100,10 @@ def scene(sim, rc, eyes, log, lane, name, npc, moves, runs):
         out["seen"][m] = out["seen"].get(m, 0) + 1
     for ln in log.since(t0, f"PVP_SKILL {bot} ", f"target={name}"):
         m = ln.split(f"PVP_SKILL {bot} ", 1)[1].split()[0]
-        if m in KINDS.values() or m == "MACE_SMASH":
+        if m in KINDS.values() or m in ("MACE_SMASH", "SKYFALL_DIRECT"):
             out["hits"][m] = out["hits"].get(m, 0) + 1
+    out["worn"] = rc(f"data get entity {bot} equipment")
+    out["screen"] = {k: v for k, v in p.shown.items() if v}
     out["highest"] = max(floor, default=0)
     out["heard"] = [m for m in p.heard_since(t0) if f" {bot} " in m and "@" + name in m][:6]
     out["bars"] = sorted({m for m in p.heard_since(t0) if m.startswith("[bar]") and bot in m})[:8]
@@ -128,6 +140,16 @@ def play(sim, rc, eyes, log, lane, name, npc, moves, runs, save):
         found = rc(f"{here}run fill ~-30 ~-1 ~-30 ~30 ~6 ~30 minecraft:air replace minecraft:fire")
         if re.search(r"[1-9]\d* block", found):
             out["problems"].append("fire: " + found)
+        worn = out.pop("worn", "")
+        if "asset_id" in worn or "chestplate" in worn and "equippable" not in worn:
+            out["problems"].append("armour covers the skin: " + worn[:200])
+        if "boots" in worn and "trim" not in worn:
+            out["problems"].append("boots without a trim")
+        if npc in BOSSES and not (out["screen"].get("set_title_text") and out["screen"].get("boss_event")):
+            out["problems"].append(f"no name or bar of the boss on the screen: {out['screen']}")
+        horses = rc(f"{here}if entity @e[type=horse,tag=mc1_tempmount,distance=..60]")
+        if "Count" in horses:
+            out["problems"].append("the called horse stays: " + horses)
         chest = rc(f"data get entity {bot} equipment.chest")
         if "elytra" in chest:
             out["problems"].append("still wears the Elytra")
@@ -135,6 +157,8 @@ def play(sim, rc, eyes, log, lane, name, npc, moves, runs, save):
         rc(f"humanai detach {bot}")
         rc(f"player {bot} kill")
         time.sleep(3.5)
+        if "Count" in rc(f"{here}if entity @e[tag=mc1_minion,distance=..60]"):
+            out["problems"].append("helpers left")
         for kind in ("evoker_fangs", "arrow", "lightning_bolt"):
             if "Count" in rc(f"{here}if entity @e[type={kind},distance=..60,tag=mc1_move]"):
                 out["problems"].append(kind + " left")
@@ -188,7 +212,7 @@ def run(sim):
         th.start()
         time.sleep(0.8)
     for th in threads:
-        th.join(600)
+        th.join(1100)
     hits = {False: 0, True: 0}
     done = {False: 0, True: 0}
     for row in sorted(rows, key=lambda r: (r.get("npc", ""), r.get("runs", False))):
@@ -198,14 +222,14 @@ def run(sim):
         if {"LAVA", "SNOW"} & set(moves):
             ok = ok and row.get("ghosts", 0) > 10
         sim.check(f"{row.get('npc')} {'runs' if row.get('runs') else 'stands'}", ok, row)
-        n = sum(v for k, v in row.get("seen", {}).items() if k != "STORM")
+        n = sum(v for k, v in row.get("seen", {}).items() if k not in SILENT)
         done[row["runs"]] += n
         hits[row["runs"]] += min(n, sum(row.get("hits", {}).values()))
     sim.check("shouted", all(r.get("heard") for r in rows), [r.get("npc") for r in rows if not r.get("heard")])
     for npc, moves in CAST:
         got = [r for r in rows if r.get("npc") == npc and not r.get("runs")]
         for m in moves:
-            if m != "STORM":
+            if m not in SILENT:
                 sim.check(f"{npc} {m} hurts who stands still", None, [r.get("hits") for r in got])
     sim.check("who runs is hit less", done[True] > 5 and hits[True] / max(1, done[True]) <= 0.45 * hits[False] / max(1, done[False]) + 0.12,
               {"stands": f"{hits[False]}/{done[False]}", "runs": f"{hits[True]}/{done[True]}"})
