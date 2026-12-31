@@ -82,6 +82,8 @@ class NpcDecision:
     memory_tags: list[str] | None = None
     pin_memory: bool = False
     stock: bool = False  # the scripted standing line, said when nothing in the message was understood
+    final: bool = False  # a scripted answer that no line from lore.yaml replaces
+    offer: tuple[str, dict[str, Any]] | None = None  # God named the terms of this power: a yes orders it
 
 
 class _KeyAccount:

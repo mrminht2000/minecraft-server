@@ -46,6 +46,8 @@ from .combat_harness import (
 from .config import Settings
 from .pvp_tricks import gear_share as trick_gear_share, judge as judge_trick, known as known_tricks
 from .fallback_engine import (
+    DEAL_WORDS,
+    also_wants,
     calls_god_over,
     FallbackContext,
     asks_missing,
@@ -53,8 +55,11 @@ from .fallback_engine import (
     has_it_all,
     fallback_decide,
     may_pay_toll,
+    orders_cleansing,
+    orders_ware,
     parse_bridge_material,
     unless_ordered,
+    wanted_elsewhere,
     wants_outline,
     who_sells,
 )
@@ -90,6 +95,7 @@ from .messages import MessageCatalog
 from .next_steps import NextStepsMixin, asks_for_advice
 from .quest_ledger import (
     QuestGuideBook,
+    asks_for_quest,
     compass_dir_and_dist,
     detect_quest_chat_intent,
     extract_quest_npc_hint,
@@ -97,6 +103,7 @@ from .quest_ledger import (
     format_time_left,
     is_abandon_confirm,
     is_abandon_deny,
+    is_quest_turn_in,
     names_quest,
 )
 from .worker_chat import (
@@ -106,6 +113,7 @@ from .worker_chat import (
     asks_companion_status,
     corrected,
     ends_companion_contract,
+    hiring_topics,
     is_asking,
     is_consent,
     is_declining,
@@ -298,6 +306,9 @@ CONVERSATION_STYLE_RULE = (
     "- Players may write in Vietnamese: understand it, but ALWAYS answer in English."
 )
 
+_WANTS_TRIAL = re.compile(r"\b(?:accept(?:ed)?|want|need|try)\b|muốn|muon|chấp nhận|chap nhan", re.IGNORECASE)
+_EAGER = re.compile(r"\b(?:ready|bring it on|let'?s (?:go|do it|fight))\b|sẵn sàng|san sang|\bchiến\b", re.IGNORECASE)
+
 MERCHANT_MOVE_RULE = (
     "\n- MOVEMENT TOOL: If the player asks you to come closer, walk over, or follow them nearby (e.g. 'come here', 'lại đây', 'step closer'), "
     "call `{\"tool\": \"come_here\", \"args\": {}}` so you physically walk over to them!"
@@ -461,6 +472,8 @@ class WorldDirector(
             "bell_radius": BELL_SPAWN_RADIUS, "letter": LETTER_FEE, "levels": len(COMPANION_LEVEL_XP),
             "cave": self.worker_catalog.get_price("dorin", "caving_emeralds", 6), "ores": self._ore_rates(),
             "fighter_ranks": self._companion_price_text(), "standing": "the reputation given below",
+            "stay": self.settings.special_stay_sec // 60,
+            "merchants": ", ".join(nid.capitalize() for nid, c in self.role_cfgs.items() if c.get("dimension", "minecraft:overworld") == "minecraft:overworld"),
             "odette_cuts": ", then ".join(dict.fromkeys(str(t["fee_pct"]) for t in self.worker_catalog.get_odette_tiers())),
         }, also=self.worker_catalog.characters)
         if off := what_is_off(self):
@@ -3001,7 +3014,7 @@ class WorldDirector(
         # ---------------------------------------------------------------------
         # "@aldric who is Aetherion?" is for Aldric
         tag = re.match(r"@(\w+)", lower)
-        if any(trig in lower for trig in self.god_cfg["summon_triggers"]) and not (tag and tag[1] in {**self.role_cfgs, **self.roaming_cfgs}):
+        if self._calls_god(lower) and not (tag and tag[1] in {**self.role_cfgs, **self.roaming_cfgs}):
             self.chat_rate_limit[player.lower()] = now
             self._update_chat_session(player, "god", "god_aetherion", message, now)
             await self._talk_to_god(player, message, received_at=received_at)
@@ -3107,6 +3120,13 @@ class WorldDirector(
                 await self._handle_worker_chat(player, message, npc_id)
             elif kind == "role":
                 await self._talk_to_role_npc(player, npc_id, message, received_at=received_at)
+
+    def _calls_god(self, lower: str) -> bool:
+        """A tag counts anywhere, his bare name only as an address: "do you think Aetherion is strong?" is for a friend."""
+        return any(
+            t in lower if t[0] in "@!" else re.search(rf"^(?:(?:hey|oh|o|dear|hello|hi|seraph)[\s,]+)*{re.escape(t)}(?!\w)|[\s,]{re.escape(t)}\W*$", lower)
+            for t in self.god_cfg["summon_triggers"]
+        )
 
     def _speaks_to_a_player(self, player: str, message: str) -> bool:
         """ "Steve ơi đi đào không", "Steve, wait", "brb nha Steve": meant for him, whatever NPC stands in sight."""
@@ -3852,6 +3872,10 @@ class WorldDirector(
         live_world["god_physical"] = is_physical
         mem_block = await self._build_human_memory_block("god_aetherion", player, message)
         guild_facts, lore_line = await self._known_line("god_aetherion", player, message)
+        offer = self._pending_hire_offers.get(player.lower(), {})  # "how much is recall?" - "yes"
+        if offer.get("npc_id") == "god_aetherion":
+            self._pending_hire_offers.pop(player.lower(), None)
+        agreed = is_consent(message) and offer.get("npc_id") == "god_aetherion" and time.time() <= offer["expires_at"]
 
         user_ctx = (
             f"Player: {player} (Valoria Rep: {rep} - {self.memory.reputation_rank(rep)} | "
@@ -3869,31 +3893,42 @@ class WorldDirector(
             )
         else:
             bubble_task = None
+        scripted = lambda: fallback_decide(
+            FallbackContext(
+                history=history,
+                npc_id="god_aetherion",
+                player=player,
+                message=message,
+                reputation=rep,
+                recent_events=events,
+                live_world=live_world,
+                lore_line=lore_line,
+                heard=self.lore.heard("god_aetherion", player),
+                unclear=self.lore.unclear("god_aetherion", player),
+            ),
+            self.god_cfg["fallback_speech"],
+        )
         try:
-            decision = await self.brain.decide(
+            decision = NpcDecision(
+                f"As thou wilt, {player}.", "solemn", offer["tool"], dict(offer["args"]), 0, "", provider="fallback",
+            ) if agreed else await self.brain.decide(
                 system_prompt=self.lore.prompt_block("god_aetherion") + self.god_cfg["system_prompt"] + CONVERSATION_STYLE_RULE,
                 history=history,
                 user_context=user_ctx,
                 fallback_speech=self.god_cfg["fallback_speech"],
-                fallback_fn=lambda: fallback_decide(
-                    FallbackContext(
-                        history=history,
-                        npc_id="god_aetherion",
-                        player=player,
-                        message=message,
-                        reputation=rep,
-                        recent_events=events,
-                        live_world=live_world,
-                        lore_line=lore_line,
-                    ),
-                    self.god_cfg["fallback_speech"],
-                ),
+                fallback_fn=scripted,
             )
         finally:
             if bubble_task is not None:
                 bubble_task.cancel()
 
-        decision = unless_ordered(decision, player, message, paid_only=True)
+        if not agreed:
+            wanted = decision.tool
+            decision = unless_ordered(decision, player, message, paid_only=True)
+            if decision.tool != wanted or (wanted == "dismiss" and is_doubtful(message)):  # "how do I leave the End?", "don't go"
+                decision = self._as_he_meant(decision, scripted())
+        if decision.offer:
+            self._offer_on_yes(player, "god_aetherion", *decision.offer)
         quest_reply = await self._god_quest_reply(player, message)
         if quest_reply is not None:
             decision.tool, decision.args, decision.speech = "none", {}, quest_reply
@@ -3918,6 +3953,8 @@ class WorldDirector(
             clean_note = self._humanize_system_note(result.note)
             if not result.executed:
                 # Ensure spoken dialogue matches actual failed outcome (never claim a blessing succeeded!)
+                if result.note == "Action not permitted.":
+                    clean_note = f"That lies beyond my office, {player}."
                 speech = clean_note or f"Patience, {player} — the celestial weave cannot grant that just yet."
             else:
                 if result.speech_override:
@@ -6302,46 +6339,49 @@ class WorldDirector(
                 "- Pass {\"companion_id\":\"sera|finn|elara|garrick\",\"tier\":\"recruit|veteran|elite\"} in hire_companion.\n"
             )
         override_rule = self._build_low_rep_tool_override(npc_id) if is_traitor else ""
+        scripted = lambda: NpcDecision(
+            self._msg("next_intro", player=player), "friendly", "none", {}, 0, ""
+        ) if advice is not None else fallback_decide(
+            FallbackContext(
+                history=history,
+                npc_id=npc_id,
+                player=player,
+                message=message,
+                reputation=rep,
+                syndicate_rep=syn_rep,
+                unclaimed_bounties=unclaimed_bounties,
+                vip_unlocked=(False if is_traitor else vip_unlocked),
+                recent_events=events,
+                death_leaderboard=death_board,
+                familiarity=rel["familiarity"],
+                mood=rel["mood"],
+                trust_score=rel.get("trust_score", 0),
+                active_quest_summary=(active_quests[0]["summary"] if active_quests else ""),
+                known_facts=rel.get("known_facts", []),
+                mythic_offer_id=("" if is_traitor else (mythic_offer["id"] if mythic_offer else "")),
+                mythic_offer_label=("" if is_traitor else (mythic_offer["label"] if mythic_offer else "")),
+                special_deal_id=("" if is_traitor else (special_deal["trade_id"] if special_deal else "")),
+                special_deal_label=("" if is_traitor else (special_deal["label"] if special_deal else "")),
+                guide_line=guide_line,
+                lore_line="" if is_trial_order(message) else lore_line,
+                heard=self.lore.heard(npc_id, player),
+                unclear=self.lore.unclear(npc_id, player),
+                low_rep_lines={
+                    k: cfg[k]
+                    for k in ("low_rep_scorned", "low_rep_hated")
+                    if isinstance(cfg.get(k), list)
+                },
+                line_picker=lambda key, opts: self._pick_variant(npc_id, key, opts),
+            ),
+            cfg["fallback_speech"],
+        )
         try:
             decision = await self.brain.decide(
                 system_prompt=self.lore.prompt_block(npc_id) + cfg["system_prompt"] + wares_rule + move_rule + override_rule + CONVERSATION_STYLE_RULE,
                 history=history,
                 user_context=user_ctx,
                 fallback_speech=cfg["fallback_speech"],
-                fallback_fn=lambda: NpcDecision(
-                    self._msg("next_intro", player=player), "friendly", "none", {}, 0, ""
-                ) if advice is not None else fallback_decide(
-                    FallbackContext(
-                        history=history,
-                        npc_id=npc_id,
-                        player=player,
-                        message=message,
-                        reputation=rep,
-                        syndicate_rep=syn_rep,
-                        unclaimed_bounties=unclaimed_bounties,
-                        vip_unlocked=(False if is_traitor else vip_unlocked),
-                        recent_events=events,
-                        death_leaderboard=death_board,
-                        familiarity=rel["familiarity"],
-                        mood=rel["mood"],
-                        trust_score=rel.get("trust_score", 0),
-                        active_quest_summary=(active_quests[0]["summary"] if active_quests else ""),
-                        known_facts=rel.get("known_facts", []),
-                        mythic_offer_id=("" if is_traitor else (mythic_offer["id"] if mythic_offer else "")),
-                        mythic_offer_label=("" if is_traitor else (mythic_offer["label"] if mythic_offer else "")),
-                        special_deal_id=("" if is_traitor else (special_deal["trade_id"] if special_deal else "")),
-                        special_deal_label=("" if is_traitor else (special_deal["label"] if special_deal else "")),
-                        guide_line=guide_line,
-                        lore_line="" if is_trial_order(message) else lore_line,
-                        low_rep_lines={
-                            k: cfg[k]
-                            for k in ("low_rep_scorned", "low_rep_hated")
-                            if isinstance(cfg.get(k), list)
-                        },
-                        line_picker=lambda key, opts: self._pick_variant(npc_id, key, opts),
-                    ),
-                    cfg["fallback_speech"],
-                ),
+                fallback_fn=scripted,
             )
         finally:
             bubble_task.cancel()
@@ -6381,6 +6421,11 @@ class WorldDirector(
             decision.memory_note = ""
             decision.memory_tags = []
 
+        if not is_traitor and not is_consent(message) and tool_name not in {
+            "none", "come_here", "quest_info", "abandon_quest", "claim_bounty", "unlock_vip_discount",
+        }:
+            decision = self._as_he_meant(decision, scripted())
+            tool_name = decision.tool
         # Nobody is hired because a language model said so: it takes a clear yes or an explicit order.
         offer = self._pending_hire_offers.get(player.lower(), {})
         told = is_consent(message) and offer.get("tool") == "execute_trade" and offer["npc_id"] == npc_id
@@ -6391,14 +6436,21 @@ class WorldDirector(
             decision.speech = offer_speech or decision.speech
 
         # Only an order buys, pays or starts a fight. A question is answered with the price, a yes to that is an order.
-        agreed = tool_name != decision.tool and is_consent(message)
+        agreed = (
+            is_consent(message) and offer.get("npc_id") == npc_id and tool_name == offer.get("tool") and time.time() <= offer["expires_at"]
+        )
         trial_tool = "start_trial" if npc_id == "valen" else "start_ascension_trial"
-        idle_talk = decision.provider == "fallback" and not is_trial_order(message) and not agreed
+        idle_talk = not is_trial_order(message) and not agreed
+        if not agreed and not is_traitor:
+            tool_name, decision.speech = self._unasked_errand(player, npc_id, message, tool_name, decision.speech)
+        wanted_ware = str(decision.args.get("trade_id", "")).strip().lower() if isinstance(decision.args, dict) else ""
+        by_words = not agreed and tool_name == "execute_trade" and not self._orders_ware(npc_id, message, wanted_ware, vip_unlocked, special_deal)
         price, list_price = await self._price_now(player, npc_id, decision.args) if tool_name == "execute_trade" else (0, 0)
         if tool_name in {"execute_trade", "cleanse_curse"} and not is_traitor and is_declining(message):
             tool_name, decision.speech = "none", self._msg("trade_declined", player=player)
         elif tool_name in {"execute_trade", "cleanse_curse"} and not is_traitor and (
             is_asking(message) or who_sells(message) or price > max(list_price, told_price)  # "ai bán sắt" buys nothing yet
+            or by_words or (tool_name == "cleanse_curse" and not agreed and not orders_cleansing(message))
         ):
             args = decision.args if isinstance(decision.args, dict) else {}
             if tool_name == "cleanse_curse":
@@ -6413,19 +6465,20 @@ class WorldDirector(
             tool_name, decision.reputation_delta = "none", min(0, decision.reputation_delta)
         elif npc_id in {"valen", "orin"} and (
             (tool_name == trial_tool and (is_asking(message) or is_declining(message) or idle_talk))
-            or (npc_id == "valen" and tool_name == "none" and idle_talk and not is_traitor
-                and mentions(message, "trial", "trials", "challenge", "challenges", "thử thách"))
+            or (npc_id == "valen" and tool_name == "none" and idle_talk and not is_traitor and decision.provider == "fallback"
+                and not (decision.speech == lore_line != self.lore.rule("valen", "trial"))
+                and (mentions(message, "trial", "trials", "challenge", "challenges", "fight", "thử thách") or _EAGER.search(message)))
         ):
             args = decision.args if isinstance(decision.args, dict) else {}
             if is_declining(message):
                 decision.speech = self._msg("trial_declined", player=player)
             else:
                 decision.speech = self._msg("trial_explained")
-                if not is_traitor:
+                if not is_traitor and (is_asking(message) or _WANTS_TRIAL.search(message) or _EAGER.search(message)):  # "the trial was fun" asks for none
                     self._offer_on_yes(player, npc_id, trial_tool, {**args, "words": message})
             tool_name, decision.reputation_delta = "none", min(0, decision.reputation_delta)
 
-        wants_come = (not is_traitor) and (
+        wants_come = (not is_traitor) and not is_declining(message) and (
             tool_name == "come_here"
             or any(k in low_msg for k in ("come here", "come over", "step closer", "walk over", "lại đây", "lai day", "qua đây", "qua day", "đến đây", "den day"))
         )
@@ -6441,6 +6494,12 @@ class WorldDirector(
             if not ok:
                 decision.speech = f"Easy there, {player} — {note}"
                 trade_note = ""
+            elif not agreed and (second := also_wants(npc_id, message, tid, vip_unlocked)):  # "buy a saddle and a name tag"
+                quotable, quote = await self._execute_natural_trade(player, npc_id, second, quote_only=True)
+                if quotable:
+                    second_price = (await self._price_now(player, npc_id, {"trade_id": second}))[0]
+                    self._offer_on_yes(player, npc_id, "execute_trade", {"trade_id": second, "price": second_price})
+                    decision.speech = f"{self._msg('trade_sealed', player=player)} {self._msg('trade_next', offer=quote)}"
         elif tool_name == "hire_companion" and npc_id == "thorne" and not is_traitor:
             raw_comp = self._companion_choice(decision.args, low_msg)
             raw_tier = str(decision.args.get("tier", "")).strip().lower() if self.settings.companion_v2 else "veteran"
@@ -6481,6 +6540,8 @@ class WorldDirector(
         elif tool_name == "cleanse_curse" and npc_id == "eldrin" and not is_traitor:
             ok, note = await self._cleanse_curse(player)
             trade_note = f" ({note})" if note else ""
+            if ok and agreed:
+                decision.speech = self._msg("cleanse_done", player=player)
             if not ok:
                 decision.speech = f"Steady now, {player} — {note}"
                 trade_note = ""
@@ -6609,6 +6670,38 @@ class WorldDirector(
             await self.rcon.system_notice(player, self._msg("vip_unlocked", npc=cfg["display_name"]), "gold")
         elif npc_id == "orin" and tool_name == "claim_bounty" and not is_traitor:
             await self._handle_bounty_claim(player)
+
+    @staticmethod
+    def _as_he_meant(decision: NpcDecision, scripted: NpcDecision) -> NpcDecision:
+        """The language model wants to charge, hire or fight, and the script knows an answer that does nothing of the kind:
+        a greeting stays a greeting. Where the script is lost as well, the model's guess becomes a question to the player."""
+        if decision.provider == "fallback" or scripted.stock or scripted.tool != "none" or scripted.offer or not scripted.speech:
+            return decision
+        return scripted
+
+    def _orders_ware(self, npc_id: str, message: str, trade_id: str, vip_unlocked: bool, deal: dict[str, Any] | None) -> bool:
+        """The player ordered this very ware, whatever the language model made of his words."""
+        cfg = self.role_cfgs[npc_id]
+        if deal and deal["trade_id"] == trade_id and mentions(message, *DEAL_WORDS):
+            return True
+        ware = next((t for kind in ("trades", "vip_trades", "mythic_trades") for t in cfg.get(kind) or [] if t["id"] == trade_id), None)
+        return bool(ware) and orders_ware(npc_id, message, trade_id, int(ware["sell_count"]), vip_unlocked)
+
+    def _unasked_errand(self, player: str, npc_id: str, message: str, tool: str, speech: str) -> tuple[str, str]:
+        """A task is taken, handed in or paid out only when the player says so. Else he is asked: "nice work" is no job."""
+        if tool == "offer_quest" and not asks_for_quest(message):
+            if is_asking(message) or is_declining(message):
+                return "none", self.lore.rule(npc_id, message) or self.lore.rule(npc_id, "tasks")
+            self._offer_on_yes(player, npc_id, tool, {})
+            return "none", self._msg("quest_offer", player=player)
+        if tool == "complete_quest" and not is_quest_turn_in(message):
+            if is_asking(message) or is_declining(message):
+                return "quest_info", speech
+            self._offer_on_yes(player, npc_id, tool, {})
+            return "none", self._msg("quest_hand_in")
+        if tool == "claim_bounty" and is_declining(message):
+            return "none", self._msg("trade_declined", player=player)
+        return tool, speech
 
     async def _compute_builder_fee(self, player: str, ops: int, tier: str) -> tuple[int, int]:
         """Emerald labor fee by block count and skill tier, less for friends of Master Cedric and of Bram himself."""
@@ -7900,7 +7993,8 @@ class WorldDirector(
             return True
         if cid and await self._pay_chest_talk(player, act.owner_player if act else player, cid, message):
             return True
-        if asks_companion_status(message):
+        elsewhere = mentions(message, "giá", "price", "cost", "costs") and ({*hiring_topics(message)} - {"companion"} or wanted_elsewhere(cid, message))
+        if asks_companion_status(message) and not elsewhere:  # "what does a saddle cost?" is not about her pay
             await self.rcon.system_notice(player, await self._companion_status(player, act, meta or {}), "aqua")
             return True
         return bool(meta) and await self._handle_waiting_companion_chat(player, message.lower())
@@ -8438,10 +8532,16 @@ class WorldDirector(
                 req_adv = str(m_cfg.get("requires_advancement", "")).strip()
                 if req_adv and "UNWORTHY YET" in mythic_note:
                     return False, f"This relic is not for you yet — {self._advancement_hint(req_adv)}."
+                item = re.sub(r"^\[\w+\] ", "", m_cfg["label"])
+                for mark, key in (("NOT in stock", "mythic_not_today"), ("SOLD OUT", "mythic_sold"), ("LOCKED", "mythic_rank")):
+                    if mark in mythic_note:
+                        return False, self._msg(key, item=item)
                 return False, mythic_note or "that legendary relic is unavailable today or requires Champion of Valoria rank (Rep >= 40)."
             trades.append(mythic_offer)
 
         chosen = next((t for t in trades if t["id"] == trade_id), None)
+        if not chosen and any(t["id"] == trade_id for t in cfg.get("vip_trades") or []):
+            return False, self._msg("secret_stock", req=15 if npc_id == "vesper" else 10, faction="the Shadow Syndicate" if npc_id == "vesper" else "the Guild")
         if not chosen:
             return False, "I do not carry that ware."
 

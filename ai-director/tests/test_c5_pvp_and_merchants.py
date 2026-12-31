@@ -264,7 +264,7 @@ class TestMerchantManners(unittest.IsolatedAsyncioTestCase):
         for npc_id, text, price in (
             ("barnaby", "how much to buy a saddle?", "Saddle: 6 Emeralds"),
             ("barnaby", "mua yên bao nhiêu emerald", "Saddle: 6 Emeralds"),
-            ("cedric", "I want to ask what a bell does", "Sanctuary Bell: 10 Emeralds"),
+            ("cedric", "I want to ask what a bell does", "within 64 blocks"),
             ("cedric", "chuông giá bao nhiêu", "Sanctuary Bell: 10 Emeralds"),
             ("eldrin", "what is a curse?", "8 Emeralds"),
         ):

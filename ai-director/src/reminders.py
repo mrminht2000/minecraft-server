@@ -122,6 +122,8 @@ def parse_note(message: str) -> NoteWish | None:
         elif at := _BACK.search(note):
             back, note = 1, f"{note[:at.start()]} {note[at.end():]}"
         note = re.sub(r"^(?:to|that|about|of|là|la|rằng|rang)\s+", "", note.strip(), flags=re.IGNORECASE)
+        if not (minutes or back) and re.match(r"(?:how|what|where|who|which|why|bao nhieu|gia)\b", _clean(note)):
+            return None  # "remind me what a saddle costs": a question
         return NoteWish("keep", _tidy(note), minutes, bool(back) or not minutes, True) if _tidy(note) else None
     if (m := _KEEP.match(text)) and "?" not in text and not _NO_NOTE.match(_clean(m["note"])) and _tidy(m["note"]):
         return NoteWish("keep", _tidy(re.sub(r"^(?:to|that)\s+", "", m["note"], flags=re.IGNORECASE)))
@@ -162,6 +164,8 @@ class ReminderMixin:
         low = message.lower()
         pos = await self.get_player_pos(player)
         tags = re.findall(r"@(\w+)", low)
+        if not tags and self._calls_god(low):
+            return "god", "god_aetherion"
         if not tags:
             if not pos or low.startswith("!") or self._speaks_to_a_player(player, message):
                 return "", ""
@@ -188,7 +192,10 @@ class ReminderMixin:
 
     async def _note_talk(self: WorldDirector, player: str, message: str) -> bool:
         """Anything about remembering, said to an NPC. True when it was answered."""
-        wish = parse_note(message)
+        names = "|".join(("god", *(n.split("_")[-1] for n in self.lore.npcs)))
+        said = strip_tags(message)
+        called = re.match(rf"(?:(?:hey|oh|o|dear|hello|hi|seraph)[\s,]+)*({names})\b[\s,:]+", said, re.IGNORECASE)  # "Barnaby, remember ..."
+        wish = parse_note(said[called.end():] if called else message)
         if wish is None:
             return False
         p = sanitize_player(player)
@@ -199,6 +206,8 @@ class ReminderMixin:
         except Exception as exc:  # noqa: BLE001
             log.info("Nobody found for a note of %s: %s", p, exc)
             return False
+        if called and self._note_keeper(called[1].lower()) not in {self._note_keeper(npc_id).split("_")[-1], "god"}:
+            return False  # said to somebody else
         act = self.active_roaming.get(npc_id)
         if not npc_id or (act and act.stance == "hostile") or (kind == "role" and is_guild_traitor(await self.memory.get_reputation(p))):
             return False

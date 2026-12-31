@@ -52,7 +52,7 @@ _KEEP_RE = re.compile(
 )
 
 _ABANDON_RES: tuple[re.Pattern[str], ...] = (
-    re.compile(rf"\b(?:abandon|drop(?! off)|cancel|quit|skip|give up)\b(?: [\w']+){{0,3}}? {_EN_QUEST}\b"),
+    re.compile(rf"\b(?:abandon|drop(?! off)|cancel|quit|skip|give up|never mind|nevermind|forget)\b(?: [\w']+){{0,3}}? {_EN_QUEST}\b"),
     re.compile(
         rf"\b(?:don't|dont|do not|no longer) want (?!another|any|an?\b|more|new|to (?:fail|lose|miss))(?:[\w']+ ){{0,4}}?{_EN_QUEST}\b"
     ),
@@ -79,7 +79,7 @@ _WHERE_PATTERNS: tuple[re.Pattern[str], ...] = (
 )
 
 _LIST_PATTERNS: tuple[re.Pattern[str], ...] = (
-    re.compile(rf"\bwhat\s+(?:are|is)\s+my\s+(?:active\s+|current\s+)?{_EN_QUEST}\b"),
+    re.compile(rf"\bwhat\s+(?:are|is|was|were)\s+(?:my|the)\s+(?:active\s+|current\s+)?{_EN_QUEST}\b"),
     re.compile(rf"\b(?:what|which)\s+(?:active\s+|current\s+)?{_EN_QUEST}\s+(?:do|am|have)\s+i\b"),
     re.compile(rf"\bdo\s+i\s+have\s+(?:any\s+|an?\s+)?(?:active\s+)?{_EN_QUEST}\b"),
     re.compile(r"\b(show|list|view|check|see)\s+(me\s+)?(my\s+)?(active\s+|current\s+)?(quests?|tasks?|ledger)\b"),
@@ -98,13 +98,38 @@ _BARE_LIST_PATTERNS: tuple[re.Pattern[str], ...] = (
     re.compile(r"\b(thuong\s+gi|phan\s+thuong)\b"),
 )
 
+# While he holds a task, "it" is that task.
+_ABOUT_MY_TASK: tuple[tuple[str, re.Pattern[str]], ...] = (
+    ("quest_info_guide", re.compile(r"\b(?:how|where) (?:do|can|should) i (?:do|get|find|make|finish) (?:it|that|them|this|those)\b|^lam (?:sao|the nao|kieu gi)$|\b(?:kiem|tim|lay) (?:no|cai do|may cai do) o dau\b")),
+    ("quest_info_list", re.compile(r"\bis there (?:a|any) reward\b|\bhow much (?:will|do|would) you pay\b|\bhow (?:long|much time) do i have\b|\bwhat do i get for (?:it|that|this)\b|\b(?:duoc|tra) bao nhieu(?: tien| emerald)?$")),
+)
+
+_ASKS_FOR_QUEST = re.compile(
+    rf"\b(?:give|get|have|got|want|need|take|offer|find|looking for|any|another|new|more|accept|start)\b(?: [\w']+){{0,4}}? (?:{_EN_QUEST}|missions?|work|jobs?|chores?)\b"
+    rf"|\b(?:{_EN_QUEST}|missions?|work|jobs?|chores?)(?: (?:here|today|please|available))* for me\b"
+    rf"|^(?:an? |the |more |new )?(?:{_EN_QUEST}|missions?|work|jobs?)(?: please| today)?$"
+    r"|\b(?:cho|xin|nhan|co|muon|can|tim|giao|kiem|them)\b(?: \w+){0,4}? (?:nhiem vu|viec(?: gi| lam)?|cong viec)\b|^nhiem vu(?: (?:gi|moi|nao|di|hom nay))*(?: khong)?$|^(?:viec|nhiem vu) gi\b"
+)
+_NO_QUEST_WISH = re.compile(
+    r"\bhow (?:do|does|did|to)\b|\b(?:what|which) (?:is|are|s) (?:your|a|an|the|my)\b|\b(?:good|great|nice|fine|hard|well) (?:job|work|task)\b|\bi (?:have|had|got) (?:a |my |to |some )?(?:job|work|task|quest|errand)\b"
+    r"|\b(?:tell|know|talk)(?: \w+){0,3} about\b|\b(?:don't|dont|do not|no|not|never|already|without)\b(?! (?:you )?have)|\b(?:my|your|this|that|the) (?:quest|task|errand|work|job)\b"
+    r"|\b(?:khong|dung|chua) (?:muon|can|nhan|co viec)\b|\bco viec (?:phai|roi|ban)\b|\b(?:toi|minh|em) (?:dang |phai )?co viec\b"
+)
+
+
+def asks_for_quest(raw_message: str) -> bool:
+    """ "do you have a task?", "cho tôi nhiệm vụ"; not "what is your job?", "nice work" or "how do quests work?"."""
+    plain = _clean_plain(re.sub(r"@\w+", " ", raw_message or ""))
+    return bool(_ASKS_FOR_QUEST.search(plain)) and not _NO_QUEST_WISH.search(plain)
+
+
 _TURN_IN_RE = re.compile(
-    r"\b(?:here (?:is|are)|here's|brought|finished|completed|all done|done with"
+    r"^(?:i'm |i am |it's |it is )?done$|\b(?:here (?:is|are)|here you (?:are|go)|here's|cua (?:ban|co|ong|chi|anh) day|brought|finished|completed|all done|done with"
     rf"|{_EN_QUEST} (?:is )?(?:done|complete)|(?:turn|hand)(?:ing)? (?:it |them |this )?in"
     r"|xong|hoan thanh|(?:mang|dem) (?:toi|den|du)|(?:nop|tra|giao) (?:nhiem vu|viec|do|hang)|day la|du roi)\b"
 )
 _NOT_TURN_IN_RE = re.compile(
-    r"\b(?:how|where|what|which|lam sao|the nao|o dau|cach|bao gio|khi nao)\b(?!(?:'s| is) (?:the |my )?reward)"
+    r"^ai\b|\b(?:how|where|what|which|lam sao|the nao|o dau|cach|bao gio|khi nao)\b(?!(?:'s| is) (?:the |my )?reward)"
     r"|\b(?:not|haven't|hasn't|didn't|can't|cannot|before i|chua|khong|sap)\b"
 )
 
@@ -202,7 +227,7 @@ def extract_quest_npc_hint(raw_message: str) -> str | None:
 
 def is_quest_turn_in(raw_message: str) -> bool:
     """True only for an explicit 'I finished / here is your item' statement, never for a question."""
-    plain = _clean_plain(raw_message)
+    plain = _clean_plain(re.sub(r"^\s*@\w+", "", raw_message or ""))
     return bool(_TURN_IN_RE.search(plain)) and not _NOT_TURN_IN_RE.search(plain)
 
 
@@ -242,6 +267,8 @@ def detect_quest_chat_intent(raw_message: str, *, has_active: bool = True) -> tu
         return "quest_info_list", npc_hint
     if (about_quest or has_active) and any(pat.search(plain) for pat in _BARE_LIST_PATTERNS):
         return "quest_info_list", npc_hint
+    if has_active and (about := next((intent for intent, pat in _ABOUT_MY_TASK if pat.search(plain)), None)):
+        return about, npc_hint
 
     return None, None
 

@@ -55,6 +55,8 @@ _TACTIC_WORDS: tuple[tuple[str, re.Pattern[str]], ...] = tuple((k, re.compile(p)
 ))
 _TACTIC_NOUN = re.compile(
     r"\b(?:tactics?|strategy|battle plan|combat (?:mode|style|stance)|fighting (?:mode|style|stance)|how (?:do|will|would) you fight|chien thuat|che do (?:chien dau|danh)|cach (?:danh|chien dau))\b")
+# "hire someone strong", "how much are they?", "thuê giá bao nhiêu": asked of Thorne without a name or a craft
+_WHOLE_ROSTER = re.compile(r"\b(?:hire|recruit|thue)\b(?! (?:an? )?(?:healer|archer|tank|guard|lancer|knight|bodyguard|nguoi hoi mau))|^how much (?:are|do) they\b")
 _ABOUT_OTHERS = re.compile(r"^(?:the|those|these|that|they|he|she|it|this|bon|dam|no|chung no)\b")
 _ALWAYS = re.compile(r"\b(?:always|every time|each time|automatic(?:ally)?|auto|from now on|without asking|don t ask|luon|mai mai|tu dong|tu gia han|khoi hoi|khong can hoi|moi lan)\b|\bby yourself\b")
 _ABOUT_WORDS = ("tell me about", "about", "info", "information", "describe", "details", "introduce", "profile", "kể về", "nói về", "thông tin", "giới thiệu", "mô tả", "chi tiết")
@@ -364,7 +366,7 @@ class FighterDeskMixin:
             if npc_id != "thorne":
                 return self._wmsg("guide_where", merchant="Thorne", where=self._merchant_whereabouts(player, "thorne")), lines
             return self._msg("fighter_intro_one" if len(named) == 1 else "fighter_intro_some"), lines
-        if npc_id == "thorne" and asks_roster(message) and not set(hiring_topics(message)) - {"companion"}:
+        if npc_id == "thorne" and (asks_roster(message) or _WHOLE_ROSTER.search(_clean(text))) and not set(hiring_topics(message)) - {"companion"}:
             return self._msg("fighter_intro_all"), await self._fighter_roster(player)
         return "", []
 

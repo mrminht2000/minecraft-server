@@ -298,7 +298,7 @@ class TestTable(CrewCase):
             self.assertIn(lore._say(lore.npcs[npc]["job"])[:40], job.replace('\\"', '"'), npc)
             if "moves" in lore.npcs[npc]:
                 self.assertIn(lore.moves(npc)[:60], (await self.say(f"@{npc} what are your moves?"))[0], npc)
-                self.assertLessEqual(max(len(f"{line} {lore.moves(npc)}") for v in lore.voices.values() for line in (*v["moves"], *v["hearsay"])), 270)
+                self.assertLessEqual(max(len(f"{line} {lore.moves(npc)}") for v in lore.voices.values() for line in (*v["moves"], *v["knows"], *v["rumor"])), 270)
             other = "vexia" if npc != "vexia" else "riven"
             self.assertIn(lore.about(other)[:30], (await self.say(f"@{npc} what do you know about {other.capitalize()}?"))[0], npc)
 

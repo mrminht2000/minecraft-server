@@ -10,6 +10,7 @@ from typing import Any, Callable
 
 import yaml
 
+from .personality import spoken_of_himself
 from .worker_chat import _clean, is_question, mentions, strip_tags
 
 _YOU_VI = r"(?:ban|co|chi|anh|ong|ngai|bac|cu|thay|nguoi|may|than|ngươi|ba|chu|em)"
@@ -24,36 +25,41 @@ _ABOUT_ME: tuple[tuple[str, re.Pattern[str]], ...] = tuple((k, re.compile(p)) fo
     ("struck", r"\bif (?:you die|you (?:get|are) (?:killed|slain|hurt)|i (?:hit|kill|beat|strike|attack|slay) you)\b|\bwhen you die\b|\bwhat do you drop\b|\byou drop\b"
                r"|\b(?:reward|get) (?:for|if) (?:winning|beating you|i (?:win|beat you))\b"
                rf"|\b{_YOU_VI} nga xuong\b|\bdanh (?:thang|bai) {_YOU_VI}\b|\bgiet (?:duoc )?{_YOU_VI}\b|\b{_YOU_VI} (?:ma )?(?:chet|gap quai|bi giet)\b"),
-    ("wares", r"\b(?:ban|co) (?:nhung |cai )?(?:gi|mon gi|do gi)(?: ban)?(?: (?:vay|the|khong|day))?$|\bwhat (?:do|are) you (?:sell|selling|have|trade)\b|\bwares\b|\bfor sale\b"),
+    # "How much?" alone: what he sells, unless something was named before
+    ("price", r"^(?:(?:so|and|then|ok) )?how much(?: (?:is|are) (?:it|that|they|those))?(?: then)?$|^(?:gia )?bao nhieu(?: tien)?(?: vay)?$|^(?:gia|prices?)(?: sao)?$|^is (?:it|this|that|everything) (?:for )?free$|^co mien phi(?: khong)?$"),
+    ("wares", r"^(?:i (?:want|would like|d like) to )?(?:buy|sell|trade|mua|ban)$|\bbuy (?:something|stuff)\b|\bmua (?:do|hang|gi)\b|^recommend (?:me )?something$|\bbest (?:thing|ware|item)\b|\bgia ca\b|\bcheapest\b|\bre nhat\b|\bmua duoc (?:nhung )?gi\b|\bwhat can i (?:buy|get)\b|\bprice list\b|\bbang gia\b|\byour prices\b|\bin stock\b|"
+              r"(?<!khong )\b(?:ban|co) (?:nhung |cai )?(?:gi|mon gi|do gi)(?: ban)?(?: (?:vay|the|khong|day))?$|\bwhat (?:do|are) you (?:sell|selling|have|trade)\b|\bwares\b|\bfor sale\b"),
     ("job", r"\bwhy (?:do|are|did) you (?:attack|block|rob|stop|hunt|follow|hate)\w*\b|\bsao (?:\w+ )?(?:chan duong|danh|tan cong|cuop)\b|"
             r"\bwho (?:are|r) (?:you|u)\b|\bwhat (?:are|r) (?:you|u)$|\byour name\b|\bare you the (?:strongest|best|boss|leader)\b|\babout yourself\b|\bintroduce yourself\b|\bwhat (?:do|can|could) you (?:do|build|offer)\b"
+            r"|^(?:help|giup(?: toi)?(?: voi)?|tro giup)$|\bhelp me$|\bare you (?:an? |the )?(?:robot|bot|ai|npc|human|real|player|god|witch|wizard|mage|merchant|trader|criminal|knight|ghost|demon|evil|alive|dead)\b|\bdo you exist\b"
             r"|\bhow (?:do|can|should) i use you\b|\bhow can you help\b|\bhow (?:does|do) (?:it|this|that|you) work\b|\bwhat (?:is|s) your (?:job|work|trade)\b"
-            rf"|\b{_YOU_VI} (?:la|ten) (?:ai|gi)\b|\bla ai (?:the|vay|day)\b|\b{_YOU_VI} la (?:boss|phu thuy|tho|linh)\b|\bten (?:la )?gi$"
+            rf"|\b{_YOU_VI} (?:la|ten) (?:ai|gi)\b|\bla ai (?:the|vay|day)\b|\b{_YOU_VI} la (?:boss|phu thuy|tho|linh)\b|\bten (?:la )?gi(?: vay| the| nhi)?$"
             rf"|\b{_YOU_VI} (?:(?:co the|biet|dang|xay|nau|giup) )*(?:lam|giup|xay|nau|ban) (?:duoc |cho toi |cai )*(?:(?:nhung )?(?:gi|viec gi)|nghe gi)\b"
             r"|\bgiup (?:duoc )?gi\b|\blam (?:duoc )?(?:nhung )?gi(?: (?:vay|the|cho toi))?$|\blam nghe gi\b|\bgioi thieu\b|\bdung (?:\w+ )?(?:the nao|nhu the nao|lam sao)\b"),
     ("past", r"\byour (?:past|story|childhood)\b|\bhow did you (?:become|get here|end up|start)\b|\bwhere (?:are|do) you (?:from|come from)\b|\bbefore this\b|\bwhere (?:did you (?:learn|grow)|do you live|is your home)\b|\bsinh ra o\b"
              r"|\bhow long have you\b|\bwhy did you become\b|\bwho (?:made|created|trained|taught|raised) you\b|\bhow old are you\b|\bhave you (?:ever|seen|been)\b|\bwhat happened to you\b"
              rf"|\bqua khu\b|\btu dau (?:toi|den)\b|\blau chua\b|\bbao nhieu tuoi\b|\bsong bao lau\b|\bxay ra voi {_YOU_VI}\b|\btung (?:\w+ )+chua\b|\b{_YOU_VI} que o\b"),
-    ("family", r"\b(?:married|wife|husband|girlfriend|boyfriend|(?:any|your) (?:friends?|family|kids|children|brothers?|sisters?))\b|\b(?:nguoi yeu|vo con|co vo|co chong|gia dinh|ban be)\b"),
+    ("family", r"\b(?:married|wife|husband|girlfriend|boyfriend|(?:any|your) (?:friends?|family|kids|children|brothers?|sisters?))\b|\bmarry me\b|\b(?:nguoi yeu|vo con|co vo|co chong|gia dinh|ban be)\b"),
     ("comfort", r"\bi (?:am|m|feel) (?:so |very |really )?(?:sad|bored|lonely|tired|down|scared)\b|\bmy (?:dog|cat|horse|wolf|pet|friend) (?:just )?died\b|\bmet qua$|^met (?:qua|ghe)\b|\b(?:toi|minh|tui|em|ta) (?:dang )?(?:buon|chan|met|so|co don)\b|\bchan (?:qua|ghe|the)\b|\bbuon qua\b"),
     ("joke", r"\bjokes?\b|\bfunny\b|\bmake me laugh\b|\btell (?:me )?a story\b|\bchuyen (?:cuoi|vui|hai)\b|\bke chuyen\b"),
     ("thanks", r"\bthanks?\b|\bthank (?:you|u)\b|^(?:ty|thx|tks|tysm)\b|\bcam on\b|\bcam ta\b"),
+    ("sorry", r"\b(?:sorry|i apologi[sz]e|my apologies|forgive me|xin loi|tha loi|tha thu)\b"),
     ("feeling", r"\bhow (?:are|r) (?:you|u)\b|\bhow (?:was|is|s) (?:your|the) (?:day|night)\b|\bhow (?:is|s) (?:business|life|it going)\b|\bare you (?:ok|okay|happy|sad|tired|lonely|bored|angry|well)\b|\bdo you (?:ever )?(?:sleep|rest|get tired)\b"
-                rf"|\b{_YOU_VI} (?:\w+ ){{0,2}}(?:thay the nao|co (?:khoe|met|vui|buon|co don|chan)|khoe khong|on khong)\b|\bkhoe khong\b|\bmet (?:khong|chua)\b|\bbuon ngu\b"),
-    ("food", r"\b(?:hungry|eat|food|drink|beer|ale|dinner|breakfast|lunch|cook)\b|\b(?:doi|an (?:gi|com|chua|banh|khong)|uong|bia|ruou|nau mon)\b"),
+                rf"|\b{_YOU_VI} (?:\w+ ){{0,2}}(?:thay the nao|co (?:khoe|met|vui|buon|co don|chan)|khoe khong|on khong)\b|\bkhoe khong\b|^hom nay (?:the nao|ra sao|sao)(?: roi)?$|\bmet (?:khong|chua)\b|\bbuon ngu\b"),
+    ("food", r"\b(?:hungry|eat|food|drink|beer|ale|dinner|breakfast|lunch|cook)\b|\b(?:do an|nau an)\b|\b(?:doi|an (?:gi|com|chua|banh|khong)|uong|bia|ruou|nau mon)\b"),
     ("weather", r"\b(?:weather|rain|raining|rainy|sunny|snow|snowing|storm|cold today|hot today)\b|\btroi (?:\w+ )*(?:mua|nang|dep|nong|lanh|toi)\b|\bmua (?:roi|to|qua|hoai)\b|\bthoi tiet\b|\btroi (?:\w+ )*(?:the nao|ra sao|sao)\b|\b(?:nong|lanh) (?:qua|ghe|nhi|the)\b|\b(?:moon|starry|sunset|sunrise|trang (?:\w+ )*(?:dep|sang|tron))\b"),
-    ("insult", r"\b(?:stupid|useless|idiot|ugly|dumb|trash|noob|loser|coward|hate you|worthless|you suck|you smell|crazy|madman|thief|liar)\b|\b(?:ngu|do ngu|do dien|khung|vo dung|luoi|xau (?:qua|the|vai|hoac)|do te|dang ghet|hen nhat)\b"),
-    ("praise", r"\b(?:amazing|awesome|beautiful|handsome|good job|well done|great work|great job|nice (?!to|if|morning|day|evening|weather)\w+|respect you|impressive|i like you|love you|you are (?:great|cool|strong|the best))\b"
+    ("insult", r"\b(?:curse|damn) you\b|\byour? (?:\w+ )?(?:\w+ )?(?:is |are )?(?:a )?(?:cheater|terrible|awful|disgusting|scammer|liar|thief|the worst)\b|\b(?:scammer|stupid|useless|idiot|ugly|dumb|trash|noob|loser|coward|hate you|worthless|you suck|you smell|crazy|madman|thief|liar)\b|(?<!buon )(?<!di )\bngu\b(?! (?:ngon|day|di)\b)|\b(?:do ngu|do dien|khung|vo dung|luoi|xau (?:qua|the|vai|hoac)|do te|dang ghet|hen nhat)\b"),
+    ("praise", r"\b(?:amazing|awesome|beautiful|handsome|good job|well done|great work|great job|nice (?!to|if|morning|day|evening|weather)\w+|respect you|impressive|(?:so|very|are) kind|i like you|love you|you are (?:great|cool|strong|the best))\b"
                r"|\b(?:gioi (?:qua|that|the|ghe)|hay lam|gon qua|thom qua|dep (?:qua|the)|xinh|dep trai|dep gai|tuyet voi|lam tot lam|lam tot qua|qua gioi|ngau qua)\b|\b(?:nhanh|gioi|kheo|dep|hay) (?:qua|ghe|that|vay)\b|\byou (?:are|re) (?:so |really |very )?(?:cute|pretty|nice|kind|funny|smart|brave)\b"),
     ("opinion", rf"\b(?:do you (?:like|love|enjoy|fear|prefer)|are you afraid|your favou?rite|what do you (?:like|think|love|fear))\b|\b{_YOU_VI} (?:co )?(?:thich|so|giau)\b"),
     ("bye", r"\b(?:bye|goodbye|farewell|see (?:you|ya|u)|good night|gotta go|go away|get lost)\b|\btam biet\b|\bhen gap lai\b|\bdi day\b|\bngu ngon\b"),
-    ("greet", r"^(?:(?:oh|hey|well) )?(?:hi|hello|hey|yo|hail|ahoy|greetings|howdy|sup|good (?:morning|evening|day|afternoon)|well met)\b|^(?:xin |kinh )?chao\b|^(?:alo|e)\b$|^(?:good )?morning\b"),
+    ("greet", r"^(?:(?:oh|hey|well) )?(?:hi|hello|hey|yo|hail|ahoy|greetings|howdy|sup|good (?:morning|evening|day|afternoon)|well met)\b|^(?:xin |kinh )?chao\b|^(?:alo|e)\b$|^are you (?:there|listening)$|\bcan you (?:see|hear) me\b|\bnghe (?:toi |con |minh )?khong$|^(?:con|em|toi|minh|chau) chao\b|^(?:\w+ ){1,3}oi(?: cho (?:\w+ )?hoi)?$|^(?:good )?morning\b"),
     # Nothing that wants an answer, or a yes to no question at all: he hears it and waits
-    ("ack", r"^(?:(?:ok(?:ay)?|oke|okie|yes|yeah|yep|no|nope|nah|sure|right|alright|all right|fine|cool|good|great|nice|wow|oh|ah|hm+|haha\w*|hehe\w*|hihi\w*|lol|lmao|kk|i see|got it|(?:maybe |not )?(?:later|today|now)|maybe|perhaps|lat nua|de sau|"
+    ("heard", r"^(?:(?:ok(?:ay)?|oke|okie|yes|yeah|yep|no|nope|nah|sure|right|alright|all right|fine|cool|good|great|nice|wow|oh|ah|hm+|haha\w*|hehe\w*|hihi\w*|lol|lmao|kk|i see|got it|(?:maybe |not )?(?:later|today|now)|maybe|perhaps|lat nua|de sau|"
             r"never ?mind|forget it|be careful|take care|careful|u|uh|um|vang|da|khong|thoi|khoi|duoc|dong y|the a|vay a|a|o|the|vay|roi|hay|tot|hieu roi|biet roi|can than|cu the|luon|di|nhe|nha|then|it)(?: |$))+$"),
 ))
-# "the villagers are so dumb", "the roof is ugly": not said about him
-_OF_OTHERS = re.compile(r"^(?:(?:the|my|his|her|their|our|those|these|that|this|all) )?(?!you\b)\w+ (?:is|are|was|were|looks?) (?!you\b)")
+# "the villagers are so dumb", "the roof is ugly": not said about him. A hired fighter has friends who mind.
+_OF_OTHERS = re.compile(r"^(?:(?:the|my|his|her|their|our|those|these|that|this|all) )?(?!(?:you|sera|finn|elara|garrick)\b)\w+ (?:is|are|was|were|looks?) (?!you\b)")
 _TELLS = re.compile(r"\b(?:tell (?:me|us)|explain|describe|teach me|show me how|ke (?:ve|cho)|noi (?:ve|cho|ro|them)|giai thich|chi (?:toi|minh|em|ta) cach|huong dan)\b")
 # "what are your moves?", "how do I beat you?", "điểm yếu của ông là gì": how his strong moves are survived
 _ASKS_MOVES = re.compile(
@@ -85,6 +91,9 @@ class Lore:
         self._passage: dict[str, str] = data["passage"]
         self._struck: dict[str, str] = data["struck"]
         self.remarks: dict[str, dict[str, list[str]]] = data["remarks"]
+        self.wares: dict[str, str] = data.get("wares") or {}
+        self._subjects: dict[str, list[str]] = {t: e["triggers"] for t, e in (data.get("subjects") or {}).items()}
+        self._topics: dict[str, dict[str, dict[str, Any]]] = data.get("topics") or {}
         self._cfgs = cfgs
         self._facts = facts
 
@@ -98,47 +107,66 @@ class Lore:
             text = " ".join(s for s in re.split(r"(?<=[.!?]) ", text) if not self._gone.search(s))
         return text.format_map({**self._facts, **more})
 
+    def kind(self, npc_id: str) -> str:
+        cfg = self._cfgs.get(npc_id, {})
+        if npc_id == "god_aetherion":
+            return "god"
+        if npc_id == "bram" or not cfg:
+            return "worker"
+        if "trades" in cfg:  # before the title: Captain Thorne hires out companions and is none
+            return "merchant"
+        if "Companion" in str(cfg.get("title", "")):
+            return "fighter"
+        return "outlaw" if cfg.get("is_bandit", True) else "friend"
+
     def struck(self, npc_id: str) -> str:
         """What happens when this NPC is beaten."""
-        own, cfg = self.npcs[npc_id].get("struck"), self._cfgs.get(npc_id, {})
+        own, cfg, kind = self.npcs[npc_id].get("struck"), self._cfgs.get(npc_id, {}), self.kind(npc_id)
         if own:
             return own
-        if npc_id == "bram" or not cfg:
-            kind = "worker"
-        elif "Companion" in str(cfg.get("title", "")):
-            kind = "fighter"
-        elif "trades" in cfg:
-            kind = "merchant"
-        else:
-            kind = "outlaw" if cfg.get("is_bandit", True) else "friend"
         gear = [str(g["item"]).split(":")[-1].split("[")[0].replace("_", " ") for g in cfg.get("gear_drops") or []]
         return self._say(self._struck[kind], gear=", ".join(gear[:4]) or "what I wear", bounty=3 * int(cfg.get("tier") or 1))
 
+    def own_subject(self, npc_id: str, message: str, **live: Any) -> str:
+        """His own answer about his trade or himself, "" when the question is about something else."""
+        text, me = strip_tags(message), self.npcs[npc_id]
+        asks = is_question_like(text) or bool(_TELLS.search(_clean(text))) or mentions(text, "about")
+        for topic, words in self._subjects.items():
+            if topic in me and (topic in _TOLD_ANYWAY or asks) and mentions(text, *words):
+                return self._say(me[topic], **live)
+        return next((self._say(t["fact"], **live) for t in self._topics.get(npc_id, {}).values() if mentions(text, *t["triggers"])), "")
+
     def rule(self, npc_id: str, message: str, **live: Any) -> str:
         """The fact this question is about, in the NPC's own words where it has some; "" when it is about no rule."""
-        text = strip_tags(message)
         me = self.npcs.get(npc_id)
         if me is None:
             return ""
-        asks = is_question_like(text) or bool(_TELLS.search(_clean(text)))
-        for topic, words in _OWN_TOPICS.items():
-            if topic in me and (topic in _TOLD_ANYWAY or asks) and mentions(text, *words):
-                return self._say(me[topic], **live)
+        if own := self.own_subject(npc_id, message, **live):
+            return own
         # Trial chambers are a place in the world, no Ascension Trial
-        told = re.sub(r"(?i)\btrial chambers?\b|\bphòng thử thách\b", " ", text)
+        text = re.sub(r"(?i)\btrial chambers?\b|\bphòng thử thách\b", " ", strip_tags(message))
+        kinds = {self.kind(npc_id)}
+        if npc_id == "thorne" or "fighter" in kinds or mentions(text, *(n for n in self.npcs if self.kind(n) == "fighter"), "fighter", "fighters", "companion", "companions", "mercenary"):
+            kinds.add("fighters")
         for topic, entry in self.realm.items():
-            if mentions(told, *entry["triggers"]):
+            if kinds & set(entry.get("of") or kinds) and mentions(text, *entry["triggers"]):
                 return self._say(me.get(topic) or entry["fact"], **live)
         return ""
 
     def talk(self, npc_id: str, player: str, message: str, pick: Callable[[str, str, list[str]], str]) -> str:
         """An answer to a question about the NPC itself, or to small talk; "" for anything else."""
         me = self.npcs.get(npc_id)
-        topic = chat_topic(message)
         if me is None:
             return ""
         if "moves" in me and asks_moves(message):
             return f"{self._voice(npc_id, player, 'moves', pick)} {me['moves']}"
+        plain = _clean(strip_tags(message))
+        name = npc_id.split("_")[-1]
+        topic = chat_topic(message) or ("greet" if plain in {"", name, f"{name} oi"} else "")
+        if not topic and name in plain.split() and (is_question_like(message) or "about" in plain.split() or "ke ve" in plain):
+            topic = "job"  # "what do you know about Barnaby?", said to Barnaby
+        if not topic and asks_moves(message) and re.search(r"\byour?\b", plain) and self.kind(npc_id) in {"merchant", "god"}:
+            topic = "struck"  # "how do I beat you?", to one who has no fight of his own
         if not topic:
             return ""
         if topic == "struck":
@@ -149,29 +177,31 @@ class Lore:
                 return ""
             toll = f"{cfg['toll_count']} {str(cfg['toll_item']).split(':')[-1].replace('_', ' ')}s" if cfg.get("toll_item") else ""
             return self._say(self._passage["toll" if toll else "free"], toll=toll)
-        if topic == "wares":
+        if topic in {"wares", "price"}:
             trades = self._cfgs.get(npc_id, {}).get("trades") or []
             if trades:
                 return f"I sell: {', '.join(str(t['label']) for t in trades)}."
-            topic = "job"
-        if topic in {"job", "past", "how"}:
+            if " " not in plain:  # "sell", to a hired worker: the start of an order, for his own desk
+                return ""
+            topic = topic if topic in me else "job"
+        if topic in me or topic == "how":
             return self._say(me.get(topic) or me["job"])
         return self._voice(npc_id, player, topic, pick)
 
     def _voice(self, npc_id: str, player: str, topic: str, pick: Callable[[str, str, list[str]], str]) -> str:
         return pick(npc_id, f"talk_{topic}", self.voices[self.npcs[npc_id]["voice"]][topic]).replace("{player}", player)
 
-    def heard(self, npc_id: str, player: str, message: str, pick: Callable[[str, str, list[str]], str]) -> str:
-        """ "My friend built a house", "I'll dig it myself": it asks for nothing, so he only takes note."""
-        return self._voice(npc_id, player, "ack", pick) if npc_id in self.npcs and tells_something(message) else ""
+    def heard(self, npc_id: str, player: str) -> list[str]:
+        """What he says to a remark that asks for nothing."""
+        return [s.replace("{player}", player) for s in self.voices[self.npcs[npc_id]["voice"]]["heard"]]
 
     def unclear(self, npc_id: str, player: str) -> list[str]:
         """What he says when he has not understood."""
         return [s.replace("{player}", player) for s in self.voices[self.npcs[npc_id]["voice"]]["unclear"]]
 
-    def hearsay(self, npc_id: str, player: str, pick: Callable[[str, str, list[str]], str]) -> str:
-        """How he begins when he passes on what he knows about somebody."""
-        return self._voice(npc_id, player, "hearsay", pick)
+    def hearsay(self, npc_id: str, other: str, player: str, pick: Callable[[str, str, list[str]], str]) -> str:
+        """How he begins when he tells about another one: known on his own side, a rumour about the other."""
+        return self._voice(npc_id, player, "knows" if (self.kind(npc_id) == "outlaw") == (self.kind(other) == "outlaw") else "rumor", pick)
 
     def greeting(self, npc_id: str, player: str, pick: Callable[[str, str, list[str]], str]) -> str:
         return self._voice(npc_id, player, "greet", pick)
@@ -189,6 +219,7 @@ class Lore:
         if me is None:
             return ""
         own = [self._say(v) for k, v in me.items() if k not in {"voice", "does", "job", "past", "struck"}]
+        own += [self._say(t["fact"]) for t in self._topics.get(npc_id, {}).values()]
         # The part all NPCs share comes first, so the model server can reuse its cached start of the prompt.
         return "\n".join([
             "KNOWLEDGE (true; use only what answers the player, in your own voice, and never invent numbers beyond it):",
@@ -203,54 +234,6 @@ class Lore:
 
 # Answered also when it is a wish and no question: "follow me", "fix my roof"
 _TOLD_ANYWAY = frozenset({"follow", "heal", "hire", "buys", "crops", "repair"})
-# Questions only some NPCs have an answer to (their own key in lore.yaml)
-_OWN_TOPICS: dict[str, tuple[str, ...]] = {
-    # What a hireling can be asked in detail; the narrow ones first
-    "duration": ("how long",),
-    "treasure": ("treasure", "kho báu"),
-    "hint": ("hint", "accurate", "exact", "exactly where", "chính xác"),
-    "moving": ("moving villagers", "move villagers", "move villager", "moving a villager", "chuyển villager", "chuyển dân làng", "dời dân làng"),
-    "buys": ("buy me", "you buy", "buy for me", "mua giúp", "mua cho", "mua hộ"),
-    "share": ("lower fee", "less fee", "fee so high", "lower cut", "too much", "giảm phí", "ăn chặn"),
-    "money": ("my money", "my emeralds", "the emeralds", "the money", "tiền của tôi", "tiền đâu", "tiền bán"),
-    "saving": ("save a blueprint", "save a design", "save my", "save the", "save a", "save this", "lưu bản vẽ", "lưu mẫu", "lưu công trình"),
-    "payment": ("pay you", "do i pay", "can i pay", "your wage", "your pay", "trả công", "trả tiền"),
-    "bridges": ("bridge from", "bridges from", "bridges of", "bridges out of", "kinds of bridge", "bridge materials", "cầu bằng"),
-    "designs": ("can you build", "could you build", "what can you build", "what designs", "xây được"),
-    "feeding": ("feed", "feeding", "pen", "breed", "thú ăn", "cho ăn", "nuôi thú", "chuồng"),
-    "bonemeal": ("bone meal", "bonemeal", "bột xương"),
-    "cave_hit": ("hit a cave", "into a cave", "find a cave", "gặp hang"),
-    "caving": ("caving", "cave trip", "đi hang", "xuống hang"),
-    "fortune": ("fortune", "gia tài"),
-    "speed": ("how fast", "how quick", "faster", "nhanh hơn", "nhanh cỡ nào", "nhanh không", "tốc độ"),
-    "size": ("how wide", "how big", "how high", "how tall", "how long can", "what size", "rộng bao nhiêu", "rộng cỡ nào", "cao bao nhiêu", "kích thước"),
-    "limits": ("how big", "how large", "how many chests", "how many fields", "how wide", "maximum", "limit", "tối đa", "bao nhiêu rương", "mấy rương", "mấy ruộng", "bao nhiêu ruộng", "rộng bao nhiêu"),
-    "far": ("far away", "other base", "another base", "far chest", "carry stuff", "nhà khác", "căn cứ khác", "ở xa"),
-    "full": ("full", "đầy"),
-    "range": ("how far can you shoot", "range", "bắn xa", "bắn giỏi"),
-    "arrows": ("arrow", "arrows", "mũi tên", "hết tên"),
-    "horse": ("horse", "destrier", "steed", "mount", "ngựa"),
-    "hunt": ("hunt", "săn"),
-    "hire": ("hire you", "thuê bạn", "thuê anh", "thuê ông", "work for me", "join me", "đi làm cho"),
-    "outlaws": ("outlaw", "outlaws", "bandit", "bandits", "brigands", "strongest", "cướp"),
-    "repair": ("fix", "repair", "mend", "sửa"),
-    "price": ("how much", "price", "cost", "giá", "bao nhiêu tiền", "tốn"),
-    "heal": ("heal", "healing", "i'm hurt", "i am hurt", "im hurt", "i'm dying", "i need a potion", "give me a potion", "hearts left", "low health", "low hp", "sắp chết", "hồi máu", "chữa", "cứu", "bị thương"),
-    "crops": ("can you grow", "do you grow", "plant", "sow", "trồng", "what crops", "which crops", "what can you grow", "what do you grow", "cây gì", "trồng gì", "trồng được"),
-    "ores": ("ore", "ores", "quặng"),
-    "seed": ("seed", "seeds", "no seeds", "hạt giống"),
-    "lava": ("lava", "dung nham"),
-    "output": ("where do you put", "where does the", "where is the harvest", "where are my", "nông sản đâu", "đồ đào được", "để ở đâu", "bỏ ở đâu", "cất ở đâu"),
-    "torch": ("torch", "torches", "đuốc"),
-    "depth": ("diamond", "diamonds", "kim cương", "how deep", "which level", "what level", "best level", "độ sâu", "sâu bao nhiêu", "tầng nào"),
-    "places": ("what places", "which places", "where can you", "những nơi nào", "những chỗ nào", "những đâu"),
-    "sellable": ("what can you sell", "what do you sell", "which goods", "bán được gì", "bán được những gì", "bán những gì", "bán gì"),
-    "brew": ("brew", "pha thuốc", "potion", "nấu thuốc"),
-    "curse": ("curse", "cursed", "nguyền"),
-    "vip": ("vip", "secret", "hàng hiếm", "hàng cấm", "bí mật"),
-    "materials": ("materials", "vật liệu", "nguyên liệu"),
-    "follow": ("follow", "come here", "come with me", "come over", "come along", "đi theo", "theo tôi", "theo ta", "lại đây", "qua đây", "đi với tôi"),
-}
 
 
 def asks_weather(message: str) -> bool:
@@ -297,7 +280,9 @@ def chat_topic(message: str) -> str:
     plain = _clean(text)
     low = text.lower()
     for topic, pattern in _ABOUT_ME:
-        if pattern.search(plain) and not any(w in low for w in _REAL_WORD.get(topic, ())) and not (topic == "insult" and _OF_OTHERS.search(plain)):
+        if topic == "insult" and (spoken_of_himself(text) or _OF_OTHERS.search(plain)):
+            continue
+        if pattern.search(plain) and not any(w in low for w in _REAL_WORD.get(topic, ())):
             return topic
     return ""
 

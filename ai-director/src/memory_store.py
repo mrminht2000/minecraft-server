@@ -37,6 +37,7 @@ NEMESIS_WEAKNESS_LABELS: dict[str, str] = {
 }
 
 
+@functools.lru_cache(maxsize=8192)  # the same few hundred trigger words, for every line of chat
 def normalize_fts_text(text: str) -> str:
     """Normalize Vietnamese & English text (NFD accent strip + đ->d) for bilingual FTS5 recall."""
     if not text:
