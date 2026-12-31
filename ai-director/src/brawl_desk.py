@@ -29,7 +29,7 @@ JOIN_REACH = 48.0
 LEFT_GRACE_SEC = 10.0
 MAX_FOES = 8  # more than walk around otherwise, as long as the server has time to spare
 CALM_MSPT = 30.0
-BRAWL_SHARE = 1.25  # strength of each foe; 1.0 = by the formula it alone holds its player to the target of its group. At 0.9, without a boss, two people won 43 of 46
+BRAWL_SHARE = 1.1  # strength of each foe; 1.0 = by the formula it alone holds its player to the target of its group. At 0.9 without a boss two people won 43 of 46, at 1.25 with one 6 of 25
 ID = "brawl_"  # squad and trial ids: the mod gives these foes no extra health for company (SquadPolicy.BRAWL), the sides are even already
 _STATE = "brawls"
 
