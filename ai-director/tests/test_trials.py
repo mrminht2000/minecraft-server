@@ -53,6 +53,7 @@ class TestTrials(unittest.IsolatedAsyncioTestCase):
                 time.time(), time.time(), 0, 70, 0, squad_id=squad_id, trial_id=trial_id,
                 combat_state={"max_health": 40.0}, fight_target=player,
                 built_for=self.kit[0], built_look=self.kit[1],
+                equipment={s: f"minecraft:{('leather', 'chainmail', 'iron', 'diamond', 'netherite')[self.kit[1]]}_{p}" for s, p in (("chest", "chestplate"), ("legs", "leggings"), ("feet", "boots"))},
             )
             self.d.active_roaming[cfg["id"]] = act
             return act
@@ -213,7 +214,7 @@ class TestTrials(unittest.IsolatedAsyncioTestCase):
             self.rcon.log.clear()
             await self.d.start_ascension_trial("P01", 1)
             self.assertEqual(self.foes(), {"kaelen"})
-            self.assertTrue(self.said("No prize, no spoils this time: the reward rests for"))
+            self.assertTrue(self.said("No prize, no spoils this time: the reward rests for 24h 0m") or self.said("the reward rests for 23h 59m"))
             self.assertFalse(self.said("Spire Armor Trim"))
             await self.kill("Kaelen")
             self.assertFalse(self.d.active_trials)
@@ -274,7 +275,7 @@ class TestTrials(unittest.IsolatedAsyncioTestCase):
         await self.unlock(3)
         self.kit = (100.0, 2)
         await self.d.start_ascension_trial("P01", 4, message="in waves")
-        self.assertTrue(self.said("The finest prizes need diamond armour and combat power 280."))
+        self.assertTrue(self.said("Netherite and the Heavy Core need foes in netherite: they dress like you."))
         self.assertFalse(self.said("Netherite Upgrade Template"), "nothing is promised that he will not get")
         await self.kill("Ignis")
         self.kit = (329.0, 4)

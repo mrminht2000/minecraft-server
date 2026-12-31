@@ -120,7 +120,22 @@ def one(sim, p) -> None:
     sim.check("one-wraith-gone", bool(sim.wait(lambda: not sim.count("@e[tag=mc1_minion]"), 8)))
     sim.check("one-ground-whole", "Successfully" not in (h := holes(sim, 0, 0)), h)
     got = says(sim, p, "!trial 1", "rests for")
-    sim.check("one-day-pause", "rests for" in got, got)
+    sim.check("one-again-unpaid", "No prize, no spoils" in got, got)
+    if comes(sim, "Kaelen"):
+        time.sleep(4)
+        for old in ("clear SimAnna minecraft:golden_apple", "clear SimAnna minecraft:spire_armor_trim_smithing_template",
+                    "kill @e[type=item]", "kill @e[type=experience_orb]"):       # what the first win left
+            sim.rcon(old)
+        time.sleep(1)
+
+        def owns() -> dict:
+            return {"bag": re.findall(r'id: "minecraft:(\w+)"', sim.rcon("data get entity SimAnna Inventory")), "on the ground": sim.count("@e[type=item]"),
+                    "orbs": sim.count("@e[type=experience_orb]"), "xp": sim.rcon("experience query SimAnna points") + sim.rcon("experience query SimAnna levels")}
+        t, before = time.time(), owns()
+        kill(sim, "Kaelen", "SimAnna")
+        sim.check("one-again-won", bool(sim.wait(lambda: heard(p, t, "beat Trial I again"), 20)), p.heard_since(t)[-5:])
+        time.sleep(2)
+        sim.check("one-again-nothing", owns() == before, [before, owns()])
 
 
 def two(sim, p) -> None:
@@ -241,10 +256,11 @@ def five(sim, p) -> None:
     time.sleep(0.8)
     end = time.time() + 20
     while time.time() < end and health("Vanguard") == before:
-        hit(sim, "Vanguard", "SimBen", 4)
+        sim.rcon("effect give Vanguard minecraft:instant_health 1 3 true")   # he must not fall meanwhile
+        hit(sim, "Vanguard", "SimBen", 6)
         time.sleep(0.6)
     after = health("Vanguard")
-    sim.check("five-friend-counts-watcher-not", abs(after - before * 1.4) < 1, [before, after])
+    sim.check("five-friend-counts-watcher-not", abs(after - before * 2) < 1, [before, after])
     kill(sim, "Vanguard", "SimBen")
     kill(sim, "Acolyte", "SimAnna")
     sim.check("five-boss", comes(sim, "Malrec", 40))

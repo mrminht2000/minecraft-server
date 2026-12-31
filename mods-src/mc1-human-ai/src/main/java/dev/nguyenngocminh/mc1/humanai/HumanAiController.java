@@ -206,7 +206,7 @@ public final class HumanAiController {
         }
         NpcWaterHelper.setSwimUp(bot, pack, state.waterTracker, swimUp);
 
-        // Human-like Water MLG / Fire Extinguish (auto-cleaned after 1.1s, never ruins builds!)
+        // Human-like Water MLG / Fire Extinguish. The water is only shown: real water ran up to 113 blocks wide and took torches and crops along
         if ((state.policy.useWaterMlg || state.isCompanion)
                 && state.waterCooldownTicks == 0
                 && !bot.level().dimension().equals(net.minecraft.world.level.Level.NETHER)
@@ -214,7 +214,9 @@ public final class HumanAiController {
             int waterSlot = findHotbarItem(bot, Items.WATER_BUCKET);
             if (waterSlot >= 0) {
                 BlockPos feet = bot.blockPosition();
-                if (manager.placeTempBlock(bot.level(), feet, Blocks.WATER.defaultBlockState(), 22)) {
+                if (!TrialArena.holds(bot.level(), feet)) {
+                    manager.getSignatures().ghost(bot.level(), feet, Blocks.WATER.defaultBlockState(), 22);
+                    bot.level().playSound(null, feet, net.minecraft.sounds.SoundEvents.BUCKET_EMPTY, net.minecraft.sounds.SoundSource.PLAYERS, 1.0f, 1.0f);
                     bot.clearFire();
                     bot.resetFallDistance();
                     state.waterCooldownTicks = 120;

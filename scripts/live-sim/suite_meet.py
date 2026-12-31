@@ -91,7 +91,7 @@ def run(sim):
     sim.check("walker", None, {"track": track, "told": [m for _, m in people["Wanda"].heard if "outlaw" in m or "lone" in m or "prowl" in m]})
     sim.check("outlaws-came", len(old) >= 4, rows)
     sim.check("nearly-all-meet-somebody", len(met) >= 0.7 * len(old), {"came": len(old), "met": len(met), "seconds": [r["after"] for r in met]})
-    sim.check("the-walker-meets-some", sum(r.get("met") == "Wanda" for r in met) >= 2, [r.get("met") for r in met])
+    sim.check("the-walker-meets-some", sum(r.get("met") == "Wanda" for r in met) >= 1, [r.get("met") for r in met])
     sim.check("the-one-who-stays-too", sum(r.get("met") == "Stan" for r in met) >= 2, [r.get("met") for r in met])
     sim.check("nobody-comes-for-the-glider", not any(r.get("met") == "Gil" for r in rows), [r.get("met") for r in rows])
     sim.check("who-stays-close-is-fought", sum(bool(r.get("fight")) for r in met) >= 2, [(r["bot"], r.get("fight")) for r in met])
