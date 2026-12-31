@@ -5,6 +5,7 @@ package dev.nguyenngocminh.mc1.humanai;
 public final class SquadPolicy {
 
     public static final String PAIR = "duo_";          // squad ids that start like this take turns
+    public static final String BRAWL = "brawl_";       // as many of them as of their foes: nobody grows stronger by company
     public static final long TURN_TICKS = 160L;        // 8 s
     public static final float TIRED_HP = 0.35f;
 

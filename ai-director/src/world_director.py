@@ -123,6 +123,7 @@ from .cast_desk import LEAVING_SEC, PRACTICE_PAIR, RACE_LOST_SEC, CastMixin
 from .mercy_desk import MercyMixin
 from .pvp_ranks import PORTION, RankMixin
 from .trial_desk import TrialDeskMixin, trial_tier, trial_way
+from .brawl_desk import BrawlMixin
 from .spar_desk import SparMixin, yields_spar
 from .worker_config import WorkerConfigCatalog
 from .together_desk import TogetherMixin
@@ -388,7 +389,7 @@ ROAD_CHALLENGES = (
 
 
 class WorldDirector(
-    SpawnToggleMixin, TogetherMixin, WorkerDeskMixin, CaveDeskMixin, VillagerDeskMixin, CatalogDeskMixin, FighterDeskMixin, ArrivalDeskMixin, HomeVisitMixin, NextStepsMixin, SparMixin, GuildDeskMixin, RankMixin, MercyMixin, TrialDeskMixin,
+    SpawnToggleMixin, TogetherMixin, WorkerDeskMixin, CaveDeskMixin, VillagerDeskMixin, CatalogDeskMixin, FighterDeskMixin, ArrivalDeskMixin, HomeVisitMixin, NextStepsMixin, SparMixin, GuildDeskMixin, RankMixin, MercyMixin, TrialDeskMixin, BrawlMixin,
     CastMixin,
 ):
     def __init__(
@@ -510,6 +511,7 @@ class WorldDirector(
         self._init_cast()
         self._init_guild_desk()
         self._init_trial_desk()
+        self._init_brawl_desk()
         self.post_death_grace_until: dict[str, float] = {}  # player_lower -> unix_ts (15m PvP spawn grace)
         self.afk_death_locks: dict[str, tuple[float, float, float]] = {}  # player_lower -> (x,y,z) frozen until active & moved > 10m
         self.chat_rate_limit: dict[str, float] = {}
@@ -1242,6 +1244,7 @@ class WorldDirector(
         await self._load_guild_desk()
         await self._load_ranks()
         await self._load_trial_desk()
+        await self._load_brawl_desk()
         self._wrecks = dict(await self.memory.get_kv("wrecks") or {})
         await self._load_open_questions()
         self._spawn_needs_startup = False
@@ -2777,7 +2780,7 @@ class WorldDirector(
             return
 
         if await self._answer_ransom(player, message) or await self._answer_dare(player, message) or (
-            await self._answer_trial_way(player, message) or await self._answer_offer(player, message)
+            await self._answer_trial_way(player, message) or await self._brawl_talk(player, message) or await self._answer_offer(player, message)
         ):
             return
 
@@ -4575,11 +4578,11 @@ class WorldDirector(
             return True
         return False
 
-    async def _make_room_for(self, needed_ids: set[str]) -> bool:
+    async def _make_room_for(self, needed_ids: set[str], cap: int = 0) -> bool:
         """Enforce AI_ROAMING_HARD_CAP: evict oldest non-combat roaming NPCs first; False if still short."""
         current_non_comp = [a for a in self.active_roaming.values() if not a.is_companion]
         extra_needed = sum(1 for nid in needed_ids if nid not in self.active_roaming)
-        deficit = (len(current_non_comp) + extra_needed) - self.settings.roaming_hard_cap
+        deficit = (len(current_non_comp) + extra_needed) - (cap or self.settings.roaming_hard_cap)
         if deficit > 0:
             evictable = sorted(
                 (
@@ -5092,6 +5095,8 @@ class WorldDirector(
         # Check Endgame Ascension Trial progress!
         if active.trial_id and active.trial_id in self.active_trials:
             return await self._settle_trial_foe(self.active_trials[active.trial_id], active.npc_id, beaten=beaten, left=left)
+        if active.trial_id in self.active_brawls:
+            return await self._settle_brawl_foe(self.active_brawls[active.trial_id], active.npc_id, left=left)
         return None
 
     async def _settle_encounter_without_kill(self, active: ActiveRoamingNpc, *, left: bool = False) -> None:
@@ -8791,6 +8796,7 @@ class WorldDirector(
 
         # 1B. Auto-close stale or orphaned Ascension Trials & enforce Bram contract expirations
         await self._cleanup_stale_trials(now)
+        await self._tick_brawls(now)
         await self._tick_companion_contracts(now)
         await self._tick_builder_contracts(now)
         await self._tick_owed_items()
@@ -9405,7 +9411,7 @@ class WorldDirector(
             for nid in over.ambusher_ids if over.kind == "merchant_ambush" else ():
                 if nid in self.active_roaming:
                     await self.rcon.command(f"humanai raid {self.active_roaming[nid].mc_name} none")
-        if self.active_world_event or self.active_trials:
+        if self.active_world_event or self.active_trials or self.active_brawls:
             return
         if (now - self.first_player_seen_at) < 600.0:
             return

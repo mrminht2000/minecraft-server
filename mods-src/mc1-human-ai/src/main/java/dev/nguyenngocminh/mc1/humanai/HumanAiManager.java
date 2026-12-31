@@ -4113,6 +4113,7 @@ public final class HumanAiManager {
     private void faceOneMore(HumanAiState st, ServerPlayer bot, String who, ServerPlayer hears, double health, double damage) {
         AttributeInstance most = bot.getAttribute(Attributes.MAX_HEALTH), blow = bot.getAttribute(Attributes.ATTACK_DAMAGE);
         if (!bot.isAlive() || most == null || blow == null) return;
+        if (st.policy.squadId != null && st.policy.squadId.startsWith(SquadPolicy.BRAWL)) return; // the sides are even already
         if (st.soloHealth <= 0.0) {
             st.soloHealth = most.getBaseValue();
             if (hears != null) SignatureMoves.shout(bot, hears, "You bring company? Then I hold nothing back!");
