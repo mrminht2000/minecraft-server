@@ -79,6 +79,7 @@ public final class TomasFarmManager {
         final Set<Integer> plantedFields = new HashSet<>();
         Item sowSeed = null;
         boolean seedMissed = false;
+        boolean permitMissed = false;
         final Set<BlockPos> unreachable = new HashSet<>();
         BlockPos workTarget = null;
         double workTargetBestDist = 0.0;
@@ -389,7 +390,7 @@ public final class TomasFarmManager {
             if (c.paused) return false;
         }
         ServerLevel lvl = WorkerContractManager.resolveLevelPublic(server, c.dimId);
-        if (lvl == null) return false;
+        if (lvl == null || !wm.mayUseChests(lvl, c)) return false;
         TomasState st = states.computeIfAbsent(c.id, k -> new TomasState());
         ServerPlayer bot = manager.findOnlinePlayer(server, c.workerId);
         if (bot != null && bot.level() != lvl) return false;
@@ -450,7 +451,8 @@ public final class TomasFarmManager {
 
         int actions = 0;
         for (BlockPos hp : takeInReach(st.hoeQueue, bot, WORK_ACTIONS_PER_TICK)) {
-            if (lvl.isLoaded(hp) && lvl.getBlockState(hp).is(Blocks.DIRT) && lvl.getBlockState(hp.above()).isAir()) {
+            if (lvl.isLoaded(hp) && lvl.getBlockState(hp).is(Blocks.DIRT) && lvl.getBlockState(hp.above()).isAir()
+                    && EditGuard.mayEdit(lvl, hp, c.ownerName)) {
                 lvl.setBlockAndUpdate(hp, Blocks.FARMLAND.defaultBlockState());
                 SaveGuard.markBlock(lvl, hp);
             }
@@ -465,6 +467,10 @@ public final class TomasFarmManager {
         while (done < ripe.size() && actions < WORK_ACTIONS_PER_TICK) {
             BlockPos mp = ripe.get(done);
             BlockPos cutAt = lvl.isLoaded(mp) ? topOfPlant(lvl, mp) : mp;
+            if (lvl.isLoaded(mp) && !EditGuard.mayEdit(lvl, cutAt, c.ownerName)) {
+                done++;
+                continue;
+            }
             if (lvl.isLoaded(mp) && !harvestOneBlock(server, lvl, wm, c, bot, cutAt)) break; // unpaid
             actions++;
             if (cutAt.equals(mp)) done++;
@@ -616,6 +622,7 @@ public final class TomasFarmManager {
             bareField = true;
             if (st.sowSeed != null) st.replantQueue.addAll(e.getValue());
         }
+        leaveForbiddenGround(lvl, wm, c, st);
         boolean seedMissing = bareField && st.sowSeed == null && seedSources(c).stream().allMatch(lvl::isLoaded);
         if (seedMissing && !st.seedMissed) wm.reportReason(c, "no_seed", null);
         st.seedMissed = seedMissing;
@@ -624,7 +631,22 @@ public final class TomasFarmManager {
                 st.matureCount, st.plantedCount, !st.matureQueue.isEmpty(), upkeep, st.workBelowThreshold, bot != null
         );
         st.workBelowThreshold = false;
-        setHasWork(wm, c, needed || (bareField && st.sowSeed != null) || !c.escrow.isEmpty() || feedAnimals(server, lvl, wm, c, st, true));
+        setHasWork(wm, c, needed || (bareField && !st.replantQueue.isEmpty()) || !c.escrow.isEmpty() || feedAnimals(server, lvl, wm, c, st, true));
+    }
+
+    /** What the owner may not touch himself is no work. He hears of it once. */
+    private static void leaveForbiddenGround(ServerLevel lvl, WorkerContractManager wm, WorkerContractManager.WorkerContract c, TomasState st) {
+        BlockPos[] first = {null};
+        for (List<BlockPos> queue : List.of(st.matureQueue, st.replantQueue, st.hoeQueue, st.bonemealQueue)) {
+            queue.removeIf(p -> {
+                if (!lvl.isLoaded(p) || EditGuard.mayEdit(lvl, p, c.ownerName)) return false;
+                if (first[0] == null) first[0] = p;
+                return true;
+            });
+        }
+        if (first[0] == null || st.permitMissed) return;
+        st.permitMissed = true;
+        wm.reportReason(c, "no_permit", first[0]);
     }
 
     private void tickScanSlice(ServerLevel lvl, WorkerContractManager.WorkerContract c, TomasState st) {
@@ -950,7 +972,7 @@ public final class TomasFarmManager {
         if (c.escrow.isEmpty()) return true;
         putSeedsApart(lvl, c);
         List<BlockPos> chests = c.harvestChests();
-        String left = WorkerContractManager.putAway(lvl, chests, c.escrow);
+        String left = WorkerContractManager.putAway(lvl, chests, c.escrow, c.ownerName);
         if ("wait".equals(left)) return false;
         if ("missing".equals(left)) {
             wm.stopWithReason(c, "produce_missing", chests.isEmpty() ? null : chests.get(0));
@@ -982,7 +1004,7 @@ public final class TomasFarmManager {
             (H2TomasPolicy.goesWithSeeds(BuiltInRegistries.ITEM.getKey(is.getItem()).toString()) ? seeds : c.escrow).add(is);
         }
         try {
-            WorkerContractManager.putAway(lvl, chests, seeds);
+            WorkerContractManager.putAway(lvl, chests, seeds, c.ownerName);
         } finally {
             for (ItemStack is : seeds.drainAll()) c.escrow.add(is);
         }
@@ -1000,7 +1022,8 @@ public final class TomasFarmManager {
     }
 
     private void tryReplantEmptyFarmland(ServerLevel lvl, WorkerContractManager.WorkerContract c, TomasState st, BlockPos pos) {
-        if (!lvl.isLoaded(pos) || !lvl.getBlockState(pos).isAir() || !lvl.getBlockState(pos.below()).is(Blocks.FARMLAND)) {
+        if (!lvl.isLoaded(pos) || !lvl.getBlockState(pos).isAir() || !lvl.getBlockState(pos.below()).is(Blocks.FARMLAND)
+                || !EditGuard.mayEdit(lvl, pos, c.ownerName)) {
             return;
         }
         List<BlockPos> sources = seedSources(c);
@@ -1039,7 +1062,7 @@ public final class TomasFarmManager {
         String id = BuiltInRegistries.BLOCK.getKey(bs.getBlock()).toString().toLowerCase(Locale.ROOT);
         if (!H2TomasPolicy.isBonemealEligibleCrop(id)) return;
         if (!(bs.getBlock() instanceof BonemealableBlock bb)) return;
-        if (!bb.isValidBonemealTarget(lvl, pos, bs, BonemealSource.INTERACTION)) return;
+        if (!bb.isValidBonemealTarget(lvl, pos, bs, BonemealSource.INTERACTION) || !EditGuard.mayEdit(lvl, pos, c.ownerName)) return;
         if (!takeFromAny(lvl, c.chests("supply"), Items.BONE_MEAL)) {
             st.bonemealQueue.clear(); // none left: do not walk the whole field for nothing
             return;

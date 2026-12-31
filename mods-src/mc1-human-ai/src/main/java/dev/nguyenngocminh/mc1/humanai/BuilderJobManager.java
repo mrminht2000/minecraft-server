@@ -379,6 +379,11 @@ public final class BuilderJobManager {
         return job != null && !job.paused;
     }
 
+    String ownerOfJob(String botName) {
+        ActiveJob job = activeJobs.get(botName.toLowerCase(Locale.ROOT));
+        return job == null ? null : job.ownerName;
+    }
+
     public boolean isManagedBuilder(String botName) {
         return botName != null && activeJobs.containsKey(botName.toLowerCase(Locale.ROOT));
     }
@@ -906,12 +911,14 @@ public final class BuilderJobManager {
             BlueprintPlan plan = loadOrGenerateBlueprintOps(owner.level(), bpAnchor, blueprintName, rot);
             if (plan.ops().isEmpty()) return "ERR unknown_blueprint";
             if (H6BramPolicy.isTooManyOps(false, plan.ops().size())) return "ERR too_many_ops";
-            int camps = clearCamps(owner.level(), plan.ops());
+            int camps = clearCamps(owner.level(), plan.ops(), oKey);
             List<BlockOp> ops = withoutFinished(owner.level(), plan.ops());
             if (ops.isEmpty()) return "ERR nothing_to_do";
             if (ops.stream().anyMatch(op -> owner.level().isOutsideBuildHeight(op.pos))) return "ERR out_of_world";
             String ownedBy = findOtherOwnerInOps(owner.level(), ops, oKey);
             if (ownedBy != null) return "ERR owned_by " + ownedBy;
+            String refused = refusedAt(owner, ops);
+            if (refused != null) return refused;
             cachedEstimates.put(oKey, new CachedEstimate(
                     "BLUEPRINT", blueprintName == null ? "" : blueprintName, rotationName == null ? "north" : rotationName,
                     ownerDim, bpAnchor, sel != null ? sel.pos1 : null, sel != null ? sel.pos2 : null, sel != null ? sel.dest : null,
@@ -939,7 +946,7 @@ public final class BuilderJobManager {
         if (H6BramPolicy.isRegionTooLarge(m.equals("move"), dx, dy, dz)) {
             return "ERR too_large";
         }
-        int camps = managerRef == null ? 0 : managerRef.clearCamps(owner.level(), sel.pos1.atY(floorY), sel.pos2.atY(topY));
+        int camps = managerRef == null ? 0 : managerRef.clearCamps(owner.level(), sel.pos1.atY(floorY), sel.pos2.atY(topY), oKey);
         if (m.equals("move") && hasAnyBlockEntityInBox(owner.level(), sel.pos1, sel.pos2)) {
             return "ERR block_entity";
         }
@@ -958,6 +965,8 @@ public final class BuilderJobManager {
         }
         if (ops.isEmpty()) return "ERR nothing_to_do";
         if (H6BramPolicy.isTooManyOps(m.equals("move"), ops.size())) return "ERR too_many_ops";
+        String refused = refusedAt(owner, ops);
+        if (refused != null) return refused;
         BlockPos estAnchor = m.equals("move")
                 ? (sel.dest != null ? sel.dest : owner.blockPosition().offset(2, 0, 2))
                 : sel.pos1;
@@ -975,6 +984,16 @@ public final class BuilderJobManager {
                 + (built > 0 ? " built=" + built : "") + (sods > 0 ? " sods=" + sods : "") + (camps > 0 ? " camps=" + camps : "") + OUTLINE_FIELD
                 + (needsFill ? " " + missingMaterials(owner.level(), owner, oKey, estAnchor, ops, new HashMap<>(), true) : "") + " mats=none"
                 + (skippedOres > 0 ? " skipped_ores=" + skippedOres : "");
+    }
+
+    /** The first block of the work that the owner may not change himself, as an error, or null. */
+    private static String refusedAt(ServerPlayer owner, List<BlockOp> ops) {
+        for (BlockOp op : ops) {
+            if (!stands(owner.level(), op) && !EditGuard.mayEdit(owner.level(), op.pos, owner.getScoreboardName())) {
+                return "ERR no_permit " + op.pos.getX() + " " + op.pos.getY() + " " + op.pos.getZ();
+            }
+        }
+        return null;
     }
 
     // ------------------------------------------------------------------ preview: missing materials and outline
@@ -1031,14 +1050,14 @@ public final class BuilderJobManager {
     }
 
     /** Camps and stalls of NPCs are temporary: they go before the ground is measured, and nobody pays for them. */
-    private int clearCamps(ServerLevel level, List<BlockOp> ops) {
+    private int clearCamps(ServerLevel level, List<BlockOp> ops, String ownerLower) {
         if (managerRef == null || ops.isEmpty()) return 0;
         BlockPos min = ops.get(0).pos, max = min;
         for (BlockOp op : ops) {
             min = BlockPos.min(min, op.pos);
             max = BlockPos.max(max, op.pos);
         }
-        return managerRef.clearCamps(level, min, max);
+        return managerRef.clearCamps(level, min, max, ownerLower);
     }
 
     /** The owner points out a camp or stall near him that shall go. */
@@ -1046,7 +1065,7 @@ public final class BuilderJobManager {
         ServerPlayer owner = findPlayer(server, ownerName);
         if (owner == null || managerRef == null) return "ERR player_offline";
         BlockPos at = owner.blockPosition();
-        return "CAMPS " + managerRef.clearCamps(owner.level(), at.offset(-16, -8, -16), at.offset(16, 8, 16));
+        return "CAMPS " + managerRef.clearCamps(owner.level(), at.offset(-16, -8, -16), at.offset(16, 8, 16), ownerName);
     }
 
     /** True when Bram has a block to set or break this close, so that no NPC puts up a camp there. */
@@ -1110,6 +1129,7 @@ public final class BuilderJobManager {
         ServerLevel level = owner.level();
         if (WorkerContractManager.openChest(level, pos) == null) return "ERR no_chest_in_sight";
         String key = owner.getScoreboardName().toLowerCase(Locale.ROOT);
+        if (!EditGuard.mayUse(level, pos, owner.getScoreboardName())) return "ERR no_permit";
         String other = findOtherOwnerAt(level, pos, key);
         if (other == null && managerRef != null) other = managerRef.getWorkerManager().otherOwnerOf(level, pos, key);
         if (other != null) return "ERR claimed_by:" + other;
@@ -1161,7 +1181,7 @@ public final class BuilderJobManager {
     /** The named chests that are there and near enough to this work. */
     private List<BlockPos> namedSupplies(ServerLevel level, BlockPos anchor, String ownerLower) {
         return supplyChestsOf(ownerLower, level.dimension().identifier().toString()).stream()
-                .filter(p -> isInReach(p, anchor) && WorkerContractManager.openChest(level, p) != null).toList();
+                .filter(p -> isInReach(p, anchor) && WorkerContractManager.openChest(level, p) != null && EditGuard.mayUse(level, p, ownerLower)).toList();
     }
 
     /** Every container the builder takes from: the named chest, then all within 12 blocks of the start. */
@@ -1176,6 +1196,7 @@ public final class BuilderJobManager {
             if (!(level.getBlockEntity(p) instanceof Container cont)) continue;
             if (BUILD_OWNERSHIP_ENABLED && findOtherOwnerAt(level, p, ownerLower) != null) continue;
             if (cont instanceof RandomizableContainerBlockEntity r && r.getLootTable() != null) continue; // looking would roll the loot
+            if (!EditGuard.mayUse(level, p, ownerLower)) continue;
             stores.put(p.immutable(), cont);
         }
         return new ArrayList<>(stores.values());
@@ -1209,6 +1230,9 @@ public final class BuilderJobManager {
         ServerLevel level = owner.level();
         if (sel == null || sel.pos1 == null || sel.pos2 == null) return bridgeError("no_selection");
         if (!level.dimension().identifier().toString().equals(sel.dimId)) return bridgeError("wrong_dimension");
+        for (BlockPos bank : List.of(sel.pos1, sel.pos2)) {
+            if (!EditGuard.mayEdit(level, bank, owner.getScoreboardName())) return bridgeError("no_permit " + bank.getX() + " " + bank.getY() + " " + bank.getZ());
+        }
         boolean quoted = sel.bridgeStart != null && tickCounter - sel.bridgeStartTick <= H6BramPolicy.QUOTE_TICKS
                 && (sel.bridgeStart.equals(sel.pos1) || sel.bridgeStart.equals(sel.pos2));
         boolean fromFirst = quoted ? sel.bridgeStart.equals(sel.pos1)
@@ -1421,6 +1445,8 @@ public final class BuilderJobManager {
                 return "ERR blocked_target " + op.pos.getX() + " " + op.pos.getY() + " " + op.pos.getZ();
             }
         }
+        String refused = refusedAt(owner, planned);
+        if (refused != null) return refused;
 
         ActiveJob job = new ActiveJob(
                 bot.getScoreboardName(), owner.getScoreboardName(), m, label,
@@ -1902,7 +1928,7 @@ public final class BuilderJobManager {
             }
             cleanupScaffolding(level, job, null);
             for (BlockPos p : job.laid) {
-                if (level.isLoaded(p) && level.getBlockState(p).is(Blocks.GRASS_BLOCK)) level.setBlock(p, Blocks.DIRT.defaultBlockState(), 3);
+                if (level.isLoaded(p) && level.getBlockState(p).is(Blocks.GRASS_BLOCK) && EditGuard.mayEdit(level, p, job.ownerName)) level.setBlock(p, Blocks.DIRT.defaultBlockState(), 3);
             }
             pack.stopAll();
             if (bot.getAbilities().invulnerable) {
@@ -2045,6 +2071,11 @@ public final class BuilderJobManager {
                 }
                 return;
             }
+        }
+        if (!EditGuard.mayEdit(level, next.pos, job.ownerName)) {
+            pauseAt(server, job, "no_permit", next.pos, "get leave to build there");
+            logWorkerInterrupted(job, "no_permit");
+            return;
         }
         if (!next.targetState.isAir() && isProtectedTarget(level, next.pos)) {
             job.paused = true;
@@ -2201,7 +2232,8 @@ public final class BuilderJobManager {
                 job.laid.add(next.pos);
             }
             BlockPos under = next.pos.below();
-            if ("BLUEPRINT".equals(job.mode) && level.getBlockState(under).is(Blocks.GRASS_BLOCK) && placing.isCollisionShapeFullBlock(level, next.pos)) {
+            if ("BLUEPRINT".equals(job.mode) && level.getBlockState(under).is(Blocks.GRASS_BLOCK) && placing.isCollisionShapeFullBlock(level, next.pos)
+                    && EditGuard.mayEdit(level, under, job.ownerName)) {
                 level.setBlock(under, Blocks.DIRT.defaultBlockState(), 3); // no grass lives under a building
             }
             // Rails join the ones already standing
@@ -2526,6 +2558,7 @@ public final class BuilderJobManager {
             BlockPos at = p.immutable();
             if (halves.contains(at) || WorkerContractManager.openChest(level, at) == null) continue;
             if (BUILD_OWNERSHIP_ENABLED && findOtherOwnerAt(level, at, ownerLower) != null) continue;
+            if (!EditGuard.mayUse(level, at, ownerLower)) continue;
             halves.addAll(WorkerContractManager.chestHalves(level, at));
             out.add(at);
         }
@@ -2542,7 +2575,7 @@ public final class BuilderJobManager {
             List<Container> chests = new ArrayList<>();
             for (BlockPos p : job.storeChests) {
                 Container chest = WorkerContractManager.openChest(level, p);
-                if (chest != null) chests.add(chest);
+                if (chest != null && EditGuard.mayUse(level, p, job.ownerName)) chests.add(chest);
             }
             int freeSlots = 0;
             for (Container c : chests) {
@@ -2619,6 +2652,7 @@ public final class BuilderJobManager {
         if (overhead != null && !dealWithBlocker(level, bot, job, overhead, true)) return false;
         BlockPos above = scafBase.above();
         if (!level.getBlockState(above).isAir() || !level.getBlockState(above.above()).isAir()) return false;
+        if (!EditGuard.mayEdit(level, above, job.ownerName) || (baseNow.isAir() && !EditGuard.mayEdit(level, scafBase, job.ownerName))) return false;
         if (baseNow.isAir()) putScaffold(level, job, scafBase);
         putScaffold(level, job, above);
         stepOnto(bot, level, new Vec3(scafBase.getX() + 0.5, above.getY() + 0.05, scafBase.getZ() + 0.5));
@@ -2667,7 +2701,8 @@ public final class BuilderJobManager {
                     if (column < 0) continue;
                     Vec3 way = Vec3.atBottomCenterOf(feet).subtract(bot.position());
                     double score = (inGround ? H6BramPolicy.digStandScore(way.x, way.y, way.z) : way.length()) + column;
-                    if (score < bestScore && playerIn(level, bot, new AABB(feet).expandTowards(0, 1, 0).deflate(0.05)) == null) {
+                    if (score < bestScore && playerIn(level, bot, new AABB(feet).expandTowards(0, 1, 0).deflate(0.05)) == null
+                            && java.util.stream.IntStream.rangeClosed(1, column).allMatch(n -> EditGuard.mayEdit(level, feet.below(n), job.ownerName))) {
                         best = feet;
                         bestColumn = column;
                         bestScore = score;
@@ -2953,7 +2988,8 @@ public final class BuilderJobManager {
         }
         // Fast path: check last known supply chest first before scanning 12-block radius!
         if (job.lastSupplyChestPos != null && job.lastSupplyChestPos.distSqr(job.anchor) <= 225.0) {
-            if (!BUILD_OWNERSHIP_ENABLED || findOtherOwnerAt(level, job.lastSupplyChestPos, ownerLower) == null) {
+            if ((!BUILD_OWNERSHIP_ENABLED || findOtherOwnerAt(level, job.lastSupplyChestPos, ownerLower) == null)
+                    && EditGuard.mayUse(level, job.lastSupplyChestPos, ownerLower)) {
                 BlockEntity cachedBe = level.getBlockEntity(job.lastSupplyChestPos);
                 if (cachedBe instanceof Container cont) {
                     for (int i = 0; i < cont.getContainerSize(); i++) {
@@ -2977,7 +3013,7 @@ public final class BuilderJobManager {
                 continue;
             }
             BlockEntity be = level.getBlockEntity(p);
-            if (be instanceof Container cont) {
+            if (be instanceof Container cont && EditGuard.mayUse(level, p, ownerLower)) {
                 for (int i = 0; i < cont.getContainerSize(); i++) {
                     ItemStack st = cont.getItem(i);
                     if (!st.isEmpty() && st.is(item)) {
@@ -3085,7 +3121,8 @@ public final class BuilderJobManager {
     private void refundEscrowToChest(MinecraftServer server, ServerLevel level, ActiveJob job) {
         if (job.escrow.isEmpty()) return;
         ServerPlayer owner = findPlayer(server, job.ownerName);
-        BlockPos basePos = (owner != null && owner.level() == level) ? owner.blockPosition().offset(1, 0, 0) : job.sourceCenter;
+        BlockPos basePos = (owner != null && owner.level() == level && EditGuard.mayEdit(level, owner.blockPosition().offset(1, 0, 0), job.ownerName))
+                ? owner.blockPosition().offset(1, 0, 0) : job.sourceCenter;
 
         // Refund exact vanilla drops as if broken by an unenchanted Iron Pickaxe (respects double slabs, candles, snow layers, stone->cobblestone).
         ItemStack ironPick = new ItemStack(Items.IRON_PICKAXE);
@@ -3134,7 +3171,7 @@ public final class BuilderJobManager {
         List<BlockPos> refundChests = new ArrayList<>();
         int chestCount = (stacks.size() + 26) / 27;
         for (int i = 0; i < chestCount; i++) {
-            BlockPos pos = findFreeChestSpot(level, basePos.offset(i * 4, 0, 0));
+            BlockPos pos = findFreeChestSpot(level, basePos.offset(i * 4, 0, 0), job.ownerName);
             if (pos == null) throw new IllegalStateException("no empty space for builder refund chests");
             refundChests.add(pos);
         }
@@ -3170,13 +3207,13 @@ public final class BuilderJobManager {
         }
     }
 
-    private static BlockPos findFreeChestSpot(ServerLevel level, BlockPos near) {
+    private static BlockPos findFreeChestSpot(ServerLevel level, BlockPos near, String ownerName) {
         for (int dy = 0; dy <= 3; dy++) {
             for (int dx = 0; dx <= 3; dx++) {
                 for (int dz = 0; dz <= 3; dz++) {
                     BlockPos p = near.offset(dx, dy, dz);
                     if (!level.isOutsideBuildHeight(p) && level.getWorldBorder().isWithinBounds(p)
-                            && level.getBlockState(p).isAir() && level.getBlockEntity(p) == null) {
+                            && level.getBlockState(p).isAir() && level.getBlockEntity(p) == null && EditGuard.mayEdit(level, p, ownerName)) {
                         return p;
                     }
                 }

@@ -118,6 +118,7 @@ public final class ChestPanelPolicy {
         String code = error.replaceFirst("^ERR ", "");
         if (code.startsWith("claimed_by")) return "That chest belongs to someone else.";
         return switch (code) {
+            case "no_permit" -> "You may not open that chest yourself.";
             case "too_far" -> "That is too far from the work site: " + H0WorkerPolicy.CHEST_REACH_BLOCKS + " blocks at most. Mira can carry goods farther.";
             case "same_as_pay" -> "That is a pay chest. Its Emeralds would be sorted away.";
             case "same_as_drop" -> "Mira empties that chest, and the wages with it.";

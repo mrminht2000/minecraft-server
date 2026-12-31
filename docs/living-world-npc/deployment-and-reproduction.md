@@ -67,6 +67,7 @@ AI_COMPANION_V2=false
 BRAM_CONTRACT_V2=false
 MC1_BRAM_OP_FREE=true
 MC1_PLAY_TOGETHER=true
+MC1_NPC_CLAIM_GUARD=true
 MC1_SIGNATURE_MOVES=true
 MC1_NPC_EFFECTS=true
 # Mira categories YAML: ai-director/personas/mira_categories.yaml (synced via `humanai mira synccats`)

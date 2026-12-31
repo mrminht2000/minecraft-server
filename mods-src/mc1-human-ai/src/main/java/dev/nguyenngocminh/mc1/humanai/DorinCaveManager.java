@@ -359,7 +359,7 @@ public final class DorinCaveManager {
         }
         if (!c.caveOreOwed) return true;
         ServerLevel lvl = WorkerContractManager.resolveLevelPublic(server, c.dimId);
-        WorkerContractManager.putAway(lvl, c.chests("output"), c.escrow);
+        WorkerContractManager.putAway(lvl, c.chests("output"), c.escrow, c.ownerName);
         ServerPlayer owner = reachableOwner(manager, server, c);
         int given = owner == null ? 0 : handOver(c, owner, false, true);
         if (given > 0) event(c, "gave", String.valueOf(given));
@@ -470,7 +470,9 @@ public final class DorinCaveManager {
     private void lookAfterStores(MinecraftServer server, WorkerContractManager.WorkerContract c, Trip t, ServerPlayer owner, ServerPlayer bot) {
         if (torchCount(c) == 0) {
             ServerLevel home = WorkerContractManager.resolveLevelPublic(server, c.dimId);
-            for (int i = 0; i < 16 && DorinMinerManager.takeOne(home, c.chests("supply"), st -> st.is(Items.TORCH)); i++) {
+            List<BlockPos> supply = c.chests("supply");
+            supply.removeIf(p -> !home.isLoaded(p) || !EditGuard.mayUse(home, p, c.ownerName));
+            for (int i = 0; i < 16 && DorinMinerManager.takeOne(home, supply, st -> st.is(Items.TORCH)); i++) {
                 c.escrow.add(new ItemStack(Items.TORCH));
             }
         }

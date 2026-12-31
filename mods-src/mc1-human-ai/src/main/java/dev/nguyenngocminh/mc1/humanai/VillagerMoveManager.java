@@ -557,7 +557,7 @@ public final class VillagerMoveManager {
     private void finish(MinecraftServer server, WorkerContractManager.WorkerContract c, Work w, boolean tell) {
         works.remove(c.id);
         ServerLevel level = WorkerContractManager.resolveLevelPublic(server, c.dimId);
-        if (w.refund > 0 && level != null) WorkerContractManager.putAway(level, c.chests("pay"), c.escrow);
+        if (w.refund > 0 && level != null) WorkerContractManager.putAway(level, c.chests("pay"), c.escrow, c.ownerName);
         manager.getWorkerManager().markDirty();
         if (tell) {
             HumanAiManager.LOGGER.info("[MC1-HUMAN-AI] ODETTE_MOVE {} {} moved={} failed={} refund={}", c.workerId, c.ownerName, w.moved, w.failed, w.refund);

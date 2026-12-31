@@ -644,6 +644,23 @@ class TestControlAndUpkeep(WorkerCase):
         await self.d._deliver_worker_join_notices("P01")
         self.assertEqual(self.server.said(), "", "he knows that he told him to rest")
 
+    async def test_what_the_owner_may_not_touch_himself_is_told_in_short_lines(self) -> None:
+        for wtype, line, want, goes_on in (
+            ("dorin", "DORIN_STOP_REASON dorin P01 obstacle:no_permit @-12345,64,-12345", "you may not dig there yourself near -12345, 64, -12345", False),
+            ("tomas", "WORKER_STOP_REASON tomas P01 no_permit @-12345,64,-12345", "you may not touch that yourself", True),
+            ("mira", "WORKER_STOP_REASON mira P01 chest_no_permit @-12345,64,-12345", "you may not open that chest yourself", False),
+        ):
+            await self.hire(wtype)
+            self.server.log.clear()
+            await self.event(line)
+            said = self.server.said()
+            self.assertIn(want, said)
+            self.assertEqual("continue" not in said, goes_on, said)
+        for key in ("builder_paused_no_permit", "builder_no_permit"):
+            self.assertLessEqual(len(self.d.messages.format(key, at="-12345 64 -12345")), 90)
+        for key in ("obstacle:no_permit", "no_permit", "chest_no_permit"):
+            self.assertLessEqual(len(self.d._why_text(key, "-12345,64,-12345")) + len("I am waiting: ."), 90)
+
     async def test_mira_labels_goods_and_repeats_only_known_groups(self) -> None:
         await self.hire("mira")
         c = self.server.contracts["mira-p01"]

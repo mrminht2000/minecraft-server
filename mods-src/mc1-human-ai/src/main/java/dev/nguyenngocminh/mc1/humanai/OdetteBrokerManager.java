@@ -642,7 +642,7 @@ public final class OdetteBrokerManager {
                 continue;
             }
             ServerLevel lvl = WorkerContractManager.resolveLevelPublic(server, c.dimId);
-            if (lvl == null) continue;
+            if (lvl == null || !wm.mayUseChests(lvl, c)) continue;
             OdetteProfile prof = getOrCreateProfile(c.ownerName, c.ownerUuid);
             rollDailyBucketIfNeeded(prof, lvl.getGameTime());
             if (st.lastDayBucket != prof.dailyDayBucket) {
@@ -958,7 +958,7 @@ public final class OdetteBrokerManager {
             compactEmeraldsIfTight(cont);
             markChest(lvl, chestHalves(lvl, box));
         }
-        String left = WorkerContractManager.putAway(lvl, boxes, c.escrow);
+        String left = WorkerContractManager.putAway(lvl, boxes, c.escrow, c.ownerName);
         if ("wait".equals(left)) return false;
         if ("missing".equals(left)) {
             if (!c.paused) {

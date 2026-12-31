@@ -2569,6 +2569,7 @@ class WorldDirector(
                 "name_taken": "That blueprint name is already taken.",
                 "not_author": "Only the blueprint's author can delete it.",
                 "not_found": "Blueprint not found.",
+                "no_permit": "You may not build there yourself.",
                 "owned_by": "That area belongs to another player's Sanctuary Bell.",
                 "no_job": "There is no paused project to resume.",
             }
@@ -7008,6 +7009,8 @@ class WorldDirector(
             code = est[4:].split()[0].lower() if est.startswith("ERR ") else ""
             if mode == "bridge" and f"builder_bridge_{code}" in self.messages.messages:
                 return self._msg(f"builder_bridge_{code}"), "", []
+            if code == "no_permit":
+                return self._msg("builder_no_permit", at=" ".join(est.split()[2:5])), "", []
             return *self._builder_estimate_error_speech(p, mode, what, est), []
         ops = int(fields["ops"])
         # An operator hears the price and pays nothing, unless that is switched off in the mod

@@ -383,6 +383,7 @@ public final class ChestDesk {
     }
 
     private String take(ServerPlayer player, Crew crew, Pick pick, BlockPos chest) {
+        if (!EditGuard.mayUse(player.level(), chest, player.getScoreboardName())) return "ERR no_permit";
         MinecraftServer server = player.level().getServer();
         if (isFighter(crew)) return workers().setFighterPay(server, crew.ownerLower, dimOf(player), chest);
         BuilderJobManager builder = manager.getBuilderManager();

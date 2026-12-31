@@ -623,11 +623,11 @@ public final class WorkerContractManager {
     }
 
     /** Like {@link #openChest}, but loads the chest first: a pay chest may stand anywhere. */
-    private static Container openFarChest(ServerLevel lvl, BlockPos pos) {
+    private static Container openFarChest(ServerLevel lvl, BlockPos pos, String ownerName) {
         if (lvl == null || pos == null) return null;
         lvl.getChunkAt(pos);
         for (BlockPos half : chestHalves(lvl, pos)) lvl.getChunkAt(half);
-        return openChest(lvl, pos);
+        return EditGuard.mayUse(lvl, pos, ownerName) ? openChest(lvl, pos) : null;
     }
 
     private static boolean isChestLoaded(ServerLevel lvl, BlockPos pos) {
@@ -650,6 +650,21 @@ public final class WorkerContractManager {
         }
     }
 
+    /** False, and the contract is stopped, when its employer may not open one of its chests himself any more. */
+    boolean mayUseChests(ServerLevel lvl, WorkerContract c) {
+        for (BlockPos p : c.allChests()) {
+            if (!isChestLoaded(lvl, p) || EditGuard.mayUse(lvl, p, c.ownerName)) continue;
+            if (!c.paused) stopWithReason(c, "chest_no_permit", p);
+            return false;
+        }
+        return true;
+    }
+
+    /** For whom this worker is out now, or null. */
+    synchronized String employerOf(String workerId) {
+        return contracts.values().stream().filter(c -> c.workerId.equals(workerId) && needsWorker(c)).map(c -> c.ownerName).findFirst().orElse(null);
+    }
+
     /** Why this chest cannot be used. Goods reach a chest near the site only; wages and what Mira carries know no distance. */
     private String chestProblem(ServerLevel lvl, WorkerContract c, BlockPos pos, boolean anywhere) {
         if (lvl == null || !lvl.isLoaded(pos)) return "ERR unloaded";
@@ -661,6 +676,7 @@ public final class WorkerContractManager {
         }
         Block b = lvl.getBlockState(pos).getBlock();
         if (b != Blocks.CHEST && b != Blocks.TRAPPED_CHEST && b != Blocks.BARREL) return "ERR not_container";
+        if (!EditGuard.mayUse(lvl, pos, c.ownerName)) return "ERR no_permit";
         if (BuilderJobManager.isBuildOwnershipEnabled() && manager != null) {
             String other = manager.getBuilderManager().findOtherOwnerAt(lvl, pos, c.ownerLower);
             if (other != null) return "ERR claimed_by:" + other;
@@ -729,6 +745,7 @@ public final class WorkerContractManager {
         BlockPos seen = blockInSight(sp);
         if (seen == null) return "ERR no_chest_in_sight";
         BlockPos chest = MiraStorageManager.chestBehind(sp.level(), seen); // or the sign on it
+        if (!EditGuard.mayUse(sp.level(), chest, sp.getScoreboardName())) return "ERR no_permit";
         String res = setChest(server, id, role, chest);
         if (!res.startsWith("ERR")) showChest(sp, c, chest); // he who shows it may not be the employer
         return "ERR not_container".equals(res) ? "ERR no_chest_in_sight" : res;
@@ -1111,6 +1128,7 @@ public final class WorkerContractManager {
         }
         if (!H0WorkerPolicy.canIssuePayChestKit(payChestKitsToday.getOrDefault(c.ownerLower, 0))) return "ERR kit_limit_3_per_day";
         if (!isFreeSpot(lvl, pos) || tunnelMouth(c).contains(pos) || tunnelMouth(c).contains(pos.above())) return "ERR no_space";
+        if (!EditGuard.mayEdit(lvl, pos, sp.getScoreboardName()) || !EditGuard.mayEdit(lvl, pos.above(), sp.getScoreboardName())) return "ERR no_permit";
         BlockState before = lvl.getBlockState(pos);
         Direction facing = sp.getDirection().getOpposite();
         lvl.setBlockAndUpdate(pos, Blocks.CHEST.defaultBlockState().setValue(ChestBlock.FACING, facing));
@@ -1318,7 +1336,7 @@ public final class WorkerContractManager {
         if (lvl == null || c.payChestPos == null) return c.creditBalance;
         String key = c.dimId + coords(c.payChestPos);
         if (!isChestLoaded(lvl, c.payChestPos) && seenFunds.containsKey(key)) return c.creditBalance + seenFunds.get(key);
-        Container cont = openFarChest(lvl, c.payChestPos);
+        Container cont = openFarChest(lvl, c.payChestPos, c.ownerName);
         int inChest = 0;
         for (int i = 0; cont != null && i < cont.getContainerSize(); i++) {
             ItemStack is = cont.getItem(i);
@@ -1502,7 +1520,7 @@ public final class WorkerContractManager {
             c.dirty = true;
             this.dirty = true;
             try {
-                depositIntoChests(lvl, c.chests("pay"), money);
+                depositIntoChests(lvl, c.chests("pay"), money, c.ownerName);
             } finally {
                 for (ItemStack left : money.drainAll()) c.escrow.add(left);
             }
@@ -1511,7 +1529,7 @@ public final class WorkerContractManager {
         Set<BlockPos> chests = c.allChests();
         c.odetteStockChests.forEach(chests::remove); // what she holds is to be kept, not sold
         chests.addAll(c.chests("pay"));
-        depositIntoChests(lvl, chests, c.escrow);
+        depositIntoChests(lvl, chests, c.escrow, c.ownerName);
         ServerPlayer owner = (manager == null) ? null : manager.findOnlinePlayer(server, c.ownerName);
         if (owner != null && owner.isAlive() && !owner.isCreative() && !owner.isSpectator()) {
             List<ItemStack> left = c.escrow.drainAll();
@@ -1536,18 +1554,18 @@ public final class WorkerContractManager {
      * Puts the goods into the first of these chests that has room, then the next. "" when all is put away, "wait" when one
      * of them is not loaded, "missing" when none is there, "full" otherwise.
      */
-    static String putAway(ServerLevel lvl, Collection<BlockPos> chests, ItemEscrow goods) {
-        depositIntoChests(lvl, chests, goods);
+    static String putAway(ServerLevel lvl, Collection<BlockPos> chests, ItemEscrow goods, String ownerName) {
+        depositIntoChests(lvl, chests, goods, ownerName);
         if (goods.isEmpty()) return "";
         if (chests.stream().anyMatch(p -> !isChestLoaded(lvl, p))) return "wait";
         return chests.stream().allMatch(p -> openChest(lvl, p) == null) ? "missing" : "full";
     }
 
-    private static void depositIntoChests(ServerLevel lvl, Collection<BlockPos> chests, ItemEscrow items) {
+    private static void depositIntoChests(ServerLevel lvl, Collection<BlockPos> chests, ItemEscrow items, String ownerName) {
         for (BlockPos pos : chests) {
             if (items.isEmpty()) break;
             Container cont = openChest(lvl, pos);
-            if (cont == null) continue;
+            if (cont == null || !EditGuard.mayUse(lvl, pos, ownerName)) continue;
             markChest(lvl, pos);
             depositEscrow(items, cont);
         }
@@ -1718,7 +1736,7 @@ public final class WorkerContractManager {
     synchronized String fighterFunds(MinecraftServer server, String ownerName) {
         FighterPay pay = fighterPay.get(ownerName.toLowerCase(Locale.ROOT));
         if (pay == null) return "ERR no_paychest";
-        Container cont = openFarChest(resolveLevel(server, pay.dimId()), pay.pos());
+        Container cont = openFarChest(resolveLevel(server, pay.dimId()), pay.pos(), ownerName);
         if (cont == null) return "ERR paychest_gone";
         int[] has = emeraldsIn(cont);
         return "FIGHTERPAY pos=" + coords(pay.pos()) + " dim=" + pay.dimId() + " emeralds=" + (has[0] + has[1] * 9);
@@ -1731,7 +1749,7 @@ public final class WorkerContractManager {
         if (pay == null) return "ERR no_paychest";
         if (!key.isEmpty() && key.equals(pay.lastKey())) return pay.lastReply();
         ServerLevel lvl = resolveLevel(server, pay.dimId());
-        Container cont = openFarChest(lvl, pay.pos());
+        Container cont = openFarChest(lvl, pay.pos(), ownerName);
         if (cont == null) return "ERR paychest_gone";
         int[] has = emeraldsIn(cont);
         int[] take = H5CompanionPolicy.takeFromChest(has[0], has[1], fee);
@@ -1780,7 +1798,7 @@ public final class WorkerContractManager {
         }
         ServerLevel lvl = resolveLevel(server, c.dimId);
         if (lvl == null) return false;
-        Container cont = openFarChest(lvl, c.payChestPos);
+        Container cont = openFarChest(lvl, c.payChestPos, c.ownerName);
         if (cont == null) {
             markUnpaid(c);
             return false;
@@ -1849,7 +1867,7 @@ public final class WorkerContractManager {
         if (server == null || c.payChestPos == null) return "ERR no_paychest";
         ServerLevel lvl = resolveLevel(server, c.dimId);
         if (lvl == null) return "ERR unloaded";
-        Container cont = openFarChest(lvl, c.payChestPos);
+        Container cont = openFarChest(lvl, c.payChestPos, c.ownerName);
         if (cont == null) return "ERR no_paychest";
         int looseCount = 0;
         int blockCount = 0;

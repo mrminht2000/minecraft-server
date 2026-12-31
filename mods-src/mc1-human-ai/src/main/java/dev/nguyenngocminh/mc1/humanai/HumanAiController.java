@@ -3910,7 +3910,7 @@ public final class HumanAiController {
             }
             // D6: never break blocks inside a Sanctuary Bell zone. The Bell scan is the expensive part, so it comes last.
             if (HpCombatPolicy.isBoxedIn(blockedSides, state.stuckTicks, state.combatPlacedBlocks.contains(pick))
-                    && !TrialArena.holds(level, pick) && !manager.isNearSanctuaryBell(level, pick, 24)) {
+                    && !TrialArena.holds(level, pick) && !manager.isNearSanctuaryBell(level, pick, 24) && EditGuard.mayEdit(level, pick, null)) {
                 return pick;
             }
         }

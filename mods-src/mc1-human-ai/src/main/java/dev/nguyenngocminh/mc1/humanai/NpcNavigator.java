@@ -593,18 +593,19 @@ public final class NpcNavigator {
         boolean opened = false;
         for (double dist : new double[]{0.9, 1.4}) {
             for (double dy : new double[]{0.2, 1.1}) {
-                opened |= openPassage(level, BlockPos.containing(bot.getX() + fx * dist, bot.getY() + dy, bot.getZ() + fz * dist), serverTick);
+                opened |= openPassage(level, bot, BlockPos.containing(bot.getX() + fx * dist, bot.getY() + dy, bot.getZ() + fz * dist), serverTick);
             }
         }
         return opened;
     }
 
-    private boolean openPassage(ServerLevel level, BlockPos pos, long serverTick) {
+    private boolean openPassage(ServerLevel level, ServerPlayer bot, BlockPos pos, long serverTick) {
         if (!level.isLoaded(pos)) return false;
         BlockState bs = level.getBlockState(pos);
         if (!isOpenablePassage(bs) || !bs.hasProperty(BlockStateProperties.OPEN) || bs.getValue(BlockStateProperties.OPEN)) {
             return false;
         }
+        if (!EditGuard.mayUse(level, pos, HumanAiMod.MANAGER.employerOf(bot))) return false;
         level.setBlock(pos, bs.setValue(BlockStateProperties.OPEN, true), 10);
         doorCloses.recordOpened(level.dimension().identifier().toString(), pos.getX(), pos.getY(), pos.getZ(), serverTick);
         return true;
@@ -632,8 +633,8 @@ public final class NpcNavigator {
         boolean careful = wp == null || isHazardBeside(level, wp) || wp.getY() <= bot.getY() - 1.9
                 || (index + 1 < path.size() && path.get(index + 1).getY() <= bot.getY() - 1.9); // no plan yet: no sprint into the unknown
         if (wp != null && away < 1.6 && Math.abs(wp.getY() - bot.getY()) < 2.5) {
-            openPassage(level, wp, serverTick);
-            if (lower && away < 0.6 && openPassage(level, bot.blockPosition().below(), serverTick)) { // the trapdoor it stands on
+            openPassage(level, bot, wp, serverTick);
+            if (lower && away < 0.6 && openPassage(level, bot, bot.blockPosition().below(), serverTick)) { // the trapdoor it stands on
                 return false;
             }
         }
