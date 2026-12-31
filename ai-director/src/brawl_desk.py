@@ -29,7 +29,7 @@ JOIN_REACH = 48.0
 LEFT_GRACE_SEC = 10.0
 MAX_FOES = 8  # more than walk around otherwise, as long as the server has time to spare
 CALM_MSPT = 30.0
-BRAWL_SHARE = 0.9  # strength of each foe; 1.0 = by the formula it alone holds its player to the target of its group. To be measured
+BRAWL_SHARE = 1.25  # strength of each foe; 1.0 = by the formula it alone holds its player to the target of its group. At 0.9, without a boss, two people won 43 of 46
 ID = "brawl_"  # squad and trial ids: the mod gives these foes no extra health for company (SquadPolicy.BRAWL), the sides are even already
 _STATE = "brawls"
 
@@ -104,7 +104,7 @@ def weapon_of(cfg: dict[str, Any]) -> str:
 def pick_team(size: int, free: set[str], cfgs: dict[str, dict[str, Any]], rng: random.Random | None = None) -> list[str]:
     """As many foes as wanted, or as many as are free: by role, and with different weapons as long as there are some."""
     rng = rng or random.Random()
-    roles = {1: (rng.choice(("front", "ranged", "caster")),), 2: ("front", rng.choice(("ranged", "caster")))}.get(size, _TEAM[:size])
+    roles = {1: (rng.choice(("front", "ranged", "caster")),), 2: ("boss", rng.choice(("front", "ranged", "caster")))}.get(size, _TEAM[:size])
     out: list[str] = []
     known = {n for ids in ROLES.values() for n in ids}
     for role in roles:
