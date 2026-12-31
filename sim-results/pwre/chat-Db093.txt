@@ -1,0 +1,99 @@
+   479.0 death.attack.inWall(Db083)
+   479.1 death.attack.inWall(Db088)
+   479.2 chat.type.advancement.challenge(Db093, chat.square_brackets(advancements.nether.netherite_armor.title()))
+   479.5 ✦ Welcome to Valoria, Db093.
+   479.6 Call @god anywhere for blessings, dawn, clear skies, or guidance.
+   479.6 Look at any NPC or tag @name to speak, trade, or take errands.
+   479.6 Hang a Bell at home to ward off outlaw spawns, or type !afk when away.
+   479.6 Unsure where to begin? Type !next. For all words of power, type !guide.
+   479.8 multiplayer.player.joined(🧪 [Outlaw] Sylas)
+   481.3 multiplayer.player.left(🌊 [Outlaw] Thalassa)
+   481.3 multiplayer.player.left(Db078)
+   483.4 [🧪 Sylas the Bog Alchemist → @Db093] Oh, marvelous! A lively specimen for tonight's green brew — care to stay? I tested the wrong mushroom. The trees are waving.
+   485.2 [Valoria] ⚔ Sylas the Bog Alchemist drew steel against Db093.
+   485.3 [bar] ✦ Sylas uncorks a bubbling vial!
+   486.6 multiplayer.player.joined(Db094)
+   488.0 death.attack.inWall(❄ [Outlaw] Bjorn)
+   488.0 multiplayer.player.left(❄ [Outlaw] Bjorn)
+   488.1 chat.type.advancement.task(Db094, chat.square_brackets(advancements.story.obtain_armor.title()))
+   488.5 multiplayer.player.joined(🌊 [Outlaw] Thalassa)
+   488.7 death.attack.player(Db087, 👁 [Boss] Malrec)
+   489.0 multiplayer.player.left(🔥 [Outlaw] Malakor)
+   489.1 multiplayer.player.left(Db084)
+   490.9 multiplayer.player.left(🏹 [Outlaw] Vexia)
+   490.9 multiplayer.player.left(Db073)
+   490.9 [🧪 Sylas the Bog Alchemist → @Db093] That cracked my focus! Good blow.
+   491.4 multiplayer.player.joined(Db095)
+   491.4 multiplayer.player.left(Db089)
+   492.1 multiplayer.player.joined(Db096)
+   492.3 multiplayer.player.left(Db085)
+   492.5 [bar] ✦ Sylas uncorks a bubbling vial!
+   492.9 chat.type.advancement.task(Db095, chat.square_brackets(advancements.story.obtain_armor.title()))
+   493.2 multiplayer.player.joined(❄ [Outlaw] Bjorn)
+   493.7 chat.type.advancement.challenge(Db096, chat.square_brackets(advancements.nether.netherite_armor.title()))
+   494.3 multiplayer.player.joined(Db097)
+   494.4 chat.type.advancement.task(Db097, chat.square_brackets(advancements.story.enter_the_nether.title()))
+   496.0 chat.type.advancement.task(Db097, chat.square_brackets(advancements.story.obtain_armor.title()))
+   496.2 multiplayer.player.joined(Db098)
+   496.4 [bar] ✦ Sylas uncorks a bubbling vial!
+   496.5 multiplayer.player.joined(🔥 [Outlaw] Malakor)
+   497.8 chat.type.advancement.task(Db098, chat.square_brackets(advancements.story.shiny_gear.title()))
+   498.6 multiplayer.player.joined(🏹 [Outlaw] Vexia)
+   500.3 [✦ Sylas → @Db093] Smell that? Fresh from the bog.
+   500.3 [bar] ✦ Sylas spills a plague. Leave the green ground!
+   504.7 multiplayer.player.left(Db083)
+   504.7 multiplayer.player.left(🗡 [Rogue] Garrett)
+   504.8 multiplayer.player.left(Db088)
+   504.8 multiplayer.player.left(🏜 [Outlaw] Zahir)
+   506.1 death.attack.inWall(Db094)
+   507.6 death.attack.inWall(Db079)
+   507.6 [✦ Sylas → @Db093] Smell that? Fresh from the bog.
+   507.6 [bar] ✦ Sylas spills a plague. Leave the green ground!
+   509.7 death.attack.inWall(❄ [Outlaw] Bjorn)
+   509.7 multiplayer.player.left(❄ [Outlaw] Bjorn)
+   510.0 multiplayer.player.joined(Db099)
+   510.1 multiplayer.player.joined(Db100)
+   510.4 death.attack.player(Db097, 🔥 [Outlaw] Malakor)
+   510.9 death.attack.inWall(Db095)
+   511.5 chat.type.advancement.task(Db099, chat.square_brackets(advancements.story.obtain_armor.title()))
+   511.7 chat.type.advancement.task(Db100, chat.square_brackets(advancements.story.shiny_gear.title()))
+   511.9 multiplayer.player.joined(🗡 [Rogue] Garrett)
+   512.0 multiplayer.player.joined(🏜 [Outlaw] Zahir)
+   512.9 multiplayer.player.left(Db095)
+   513.2 multiplayer.player.joined(Db101)
+   513.6 death.attack.player(Db090, 🌋 [Boss] Ignis)
+   514.5 multiplayer.player.left(Db087)
+   514.5 multiplayer.player.left(👁 [Boss] Malrec)
+   514.8 [bar] ✦ Sylas uncorks a bubbling vial!
+   515.0 chat.type.advancement.challenge(Db101, chat.square_brackets(advancements.nether.netherite_armor.title()))
+   515.4 multiplayer.player.joined(❄ [Outlaw] Bjorn)
+   518.7 [✦ Sylas → @Db093] Drink up!
+   518.7 [bar] ✦ Sylas juggles foul flasks. Get out of there!
+   519.0 death.attack.inWall(Db091)
+   519.8 multiplayer.player.joined(Db102)
+   519.9 chat.type.advancement.task(Db102, chat.square_brackets(advancements.story.enter_the_end.title()))
+   520.7 multiplayer.player.left(⚔ [Outlaw] Riven)
+   520.8 [🧪 Sylas the Bog Alchemist → @Db093] My pulse fades... yet the hex burns!
+   521.4 chat.type.advancement.task(Db102, chat.square_brackets(advancements.story.shiny_gear.title()))
+   521.9 multiplayer.player.joined(👁 [Boss] Malrec)
+   522.3 multiplayer.player.left(Db075)
+   522.5 multiplayer.player.left(♛ [Boss] Kaelen)
+   522.6 multiplayer.player.joined(Db103)
+   522.6 death.attack.player(Db092, 🌌 [Boss] Valkyr)
+   524.1 chat.type.advancement.task(Db103, chat.square_brackets(advancements.story.obtain_armor.title()))
+   524.1 [bar] ✦ Sylas uncorks a bubbling vial!
+   524.3 multiplayer.player.left(Db082)
+   524.4 multiplayer.player.joined(⚔ [Outlaw] Riven)
+   524.5 multiplayer.player.joined(Db104)
+   526.0 chat.type.advancement.task(Db104, chat.square_brackets(advancements.story.shiny_gear.title()))
+   526.5 multiplayer.player.joined(♛ [Boss] Kaelen)
+   528.1 [✦ Sylas → @Db093] Drink up!
+   528.1 [bar] ✦ Sylas juggles foul flasks. Get out of there!
+   529.9 death.attack.player(🧪 [Outlaw] Sylas, Db093)
+   529.9 multiplayer.player.left(🧪 [Outlaw] Sylas)
+   529.9 [bar] Sylas the Bog Alchemist will remember how you fight.
+   530.1 [🧪 Sylas the Bog Alchemist → @Db093] Cough... potent hit... I'll brew something sharper next time...
+   530.1 [Valoria] Sylas the Bog Alchemist falls. Orin Ironforge will pay for this deed.
+   530.1 [Valoria] Spoils from Sylas the Bog Alchemist: 4x glowstone dust, 1x fermented spider eye.
+   531.8 multiplayer.player.left(Db094)
+   531.8 multiplayer.player.left(🌊 [Outlaw] Thalassa)

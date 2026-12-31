@@ -1,0 +1,61 @@
+   879.6 chat.type.advancement.task(Db179, chat.square_brackets(advancements.story.enter_the_end.title()))
+   880.2 chat.type.advancement.challenge(Db178, chat.square_brackets(advancements.nether.netherite_armor.title()))
+   880.5 multiplayer.player.joined(🏹 [Outlaw] Vexia)
+   881.1 chat.type.advancement.task(Db179, chat.square_brackets(advancements.story.shiny_gear.title()))
+   881.4 ✦ Welcome to Valoria, Db179.
+   881.4 Call @god anywhere for blessings, dawn, clear skies, or guidance.
+   881.4 Look at any NPC or tag @name to speak, trade, or take errands.
+   881.4 Hang a Bell at home to ward off outlaw spawns, or type !afk when away.
+   881.4 Unsure where to begin? Type !next. For all words of power, type !guide.
+   881.4 multiplayer.player.joined(👁 [Boss] Malrec)
+   882.7 death.attack.player(🧪 [Outlaw] Sylas, Db162)
+   882.7 multiplayer.player.left(🧪 [Outlaw] Sylas)
+   885.9 multiplayer.player.left(Db162)
+   886.4 [👁 Lord Malrec of the Outer Isles → @Db179] Behold the quiet throne of the End — step forward, Ascendant, and let Malrec measure thy strength! Never hath the Void lain so near my hand.
+   886.9 [Valoria] ⚔ Lord Malrec of the Outer Isles drew steel against Db179.
+   886.9 [bar] ✦ Malrec crouches for a Mace leap. Shield up!
+   890.1 multiplayer.player.left(🌿 [Outlaw] Kiana)
+   890.1 multiplayer.player.left(Db156)
+   892.3 [👁 Lord Malrec of the Outer Isles → @Db179] Restore yourself — I desire a worthy duel.
+   892.8 [✦ Malrec → @Db179] Kneel, or be pulled to your knees!
+   892.8 [bar] ✦ Malrec opens a rift. Run from its heart!
+   897.2 multiplayer.player.left(🗡 [Rogue] Garrett)
+   897.2 multiplayer.player.left(Db157)
+   897.6 [bar] ✦ Malrec crouches for a Mace leap. Shield up!
+   897.9 death.attack.inWall(Db168)
+   900.8 multiplayer.player.left(🔥 [Outlaw] Malakor)
+   900.9 multiplayer.player.left(Db174)
+   901.2 multiplayer.player.left(🔱 [Outlaw] Corvus)
+   901.2 multiplayer.player.left(Db166)
+   901.7 death.attack.player(❄ [Outlaw] Bjorn, Db175)
+   901.7 multiplayer.player.left(❄ [Outlaw] Bjorn)
+   904.9 multiplayer.player.left(Db175)
+   907.5 [bar] ✦ Malrec crouches for a Mace leap. Shield up!
+   907.9 death.attack.player(🕸 [Witch] Morrigan, Db170)
+   907.9 multiplayer.player.left(🕸 [Witch] Morrigan)
+   911.1 multiplayer.player.left(Db170)
+   912.3 [✦ Malrec → @Db179] I part the dark, and you with it!
+   912.3 [bar] ✦ Malrec gathers light. Step off the line!
+   912.9 death.attack.inWall(Db172)
+   914.0 [👁 Lord Malrec of the Outer Isles → @Db179] Impressive... you truly wounded a Sovereign.
+   917.9 death.attack.player(🌋 [Boss] Ignis, Db177)
+   917.9 multiplayer.player.left(🌋 [Boss] Ignis)
+   918.1 [bar] ✦ Malrec crouches for a Mace leap. Shield up!
+   921.6 multiplayer.player.left(Db177)
+   922.7 [bar] ✦ Malrec bends the ground beneath you: step away!
+   923.5 multiplayer.player.left(⚔ [Outlaw] Riven)
+   923.5 multiplayer.player.left(Db168)
+   923.7 [👁 Lord Malrec of the Outer Isles → @Db179] Witness the Collapse of the Outer Isles! Gravity itself obeys Lord Malrec!
+   924.6 death.attack.player(Db176, 🌌 [Boss] Valkyr)
+   926.7 [bar] ✦ Malrec crouches for a Mace leap. Shield up!
+   928.8 death.attack.mace_smash(Db179, 👁 [Boss] Malrec)
+   928.8 [👁 Lord Malrec of the Outer Isles → @Db179] You hardly raised a shield, Db179. Lift it between your blows, and you will last longer.
+   928.8 [👁 Lord Malrec of the Outer Isles, Bane of Db179 → @Db179] Fall before me, Db179! I claim 'Bane of Db179' — return when thy blade is sharper!
+   928.8 [Valoria] Lord Malrec of the Outer Isles grows stronger from your fall, yet still dreads fire.
+   928.8 [Valoria] Lord Malrec of the Outer Isles holds the field for two minutes.
+Come back, alone or with friends: strike first, and the fight is on again.
+   929.1 text.graves.created_at(3027, 80, 9, The End, ∞)
+   938.4 multiplayer.player.left(🏜 [Outlaw] Zahir)
+   938.5 multiplayer.player.left(Db172)
+   950.3 multiplayer.player.left(🌌 [Boss] Valkyr)
+   950.3 multiplayer.player.left(Db176)

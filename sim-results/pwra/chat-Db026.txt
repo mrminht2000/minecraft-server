@@ -1,0 +1,123 @@
+   147.8 chat.type.advancement.task(Db026, chat.square_brackets(advancements.story.enter_the_end.title()))
+   149.1 chat.type.advancement.task(Db025, chat.square_brackets(advancements.story.shiny_gear.title()))
+   149.5 chat.type.advancement.challenge(Db026, chat.square_brackets(advancements.nether.netherite_armor.title()))
+   149.7 ✦ Welcome to Valoria, Db026.
+   149.7 Call @god anywhere for blessings, dawn, clear skies, or guidance.
+   149.7 Look at any NPC or tag @name to speak, trade, or take errands.
+   149.7 Hang a Bell at home to ward off outlaw spawns, or type !afk when away.
+   149.7 Unsure where to begin? Type !next. For all words of power, type !guide.
+   150.0 multiplayer.player.joined(🌊 [Outlaw] Thalassa)
+   150.2 multiplayer.player.joined(👁 [Boss] Malrec)
+   151.6 multiplayer.player.joined(Db027)
+   151.7 chat.type.advancement.task(Db027, chat.square_brackets(advancements.story.enter_the_nether.title()))
+   153.2 chat.type.advancement.challenge(Db027, chat.square_brackets(advancements.nether.netherite_armor.title()))
+   153.3 multiplayer.player.left(Db012)
+   153.3 multiplayer.player.left(🌌 [Boss] Valkyr)
+   153.9 multiplayer.player.joined(🌋 [Boss] Ignis)
+   154.2 [👁 Lord Malrec of the Outer Isles → @Db026] Behold the quiet throne of the End — step forward, Ascendant, and let Malrec measure thy strength! Never hath the Void lain so near my hand.
+   155.1 death.attack.inWall(Db003)
+   155.2 [bar] ✦ Malrec crouches for a Mace leap. Shield up!
+   155.3 [Valoria] ⚔ Lord Malrec of the Outer Isles drew steel against Db026.
+   158.8 multiplayer.player.joined(Db028)
+   158.9 chat.type.advancement.task(Db028, chat.square_brackets(advancements.story.enter_the_end.title()))
+   159.8 multiplayer.player.left(Db017)
+   159.8 multiplayer.player.left(🔥 [Outlaw] Malakor)
+   160.4 chat.type.advancement.task(Db028, chat.square_brackets(advancements.story.shiny_gear.title()))
+   161.0 multiplayer.player.joined(🌌 [Boss] Valkyr)
+   161.1 [✦ Malrec → @Db026] Kneel, or be pulled to your knees!
+   161.1 [bar] ✦ Malrec opens a rift. Run from its heart!
+   163.6 [👁 Lord Malrec of the Outer Isles → @Db026] Impressive... you truly wounded a Sovereign.
+   164.0 multiplayer.player.left(Db007)
+   164.0 multiplayer.player.left(🌿 [Outlaw] Kiana)
+   165.3 multiplayer.player.joined(Db029)
+   165.4 chat.type.advancement.task(Db029, chat.square_brackets(advancements.story.enter_the_nether.title()))
+   165.9 [bar] ✦ Malrec crouches for a Mace leap. Shield up!
+   166.5 chat.type.advancement.task(Db029, chat.square_brackets(advancements.nether.find_bastion.title()))
+   166.9 chat.type.advancement.task(Db029, chat.square_brackets(advancements.story.shiny_gear.title()))
+   167.5 multiplayer.player.joined(🔥 [Outlaw] Malakor)
+   169.4 multiplayer.player.joined(Db030)
+   170.9 multiplayer.player.left(Db016)
+   171.2 multiplayer.player.left(Db018)
+   171.2 chat.type.advancement.challenge(Db030, chat.square_brackets(advancements.nether.netherite_armor.title()))
+   171.4 multiplayer.player.left(🏜 [Outlaw] Zahir)
+   171.4 multiplayer.player.joined(Db031)
+   171.6 multiplayer.player.joined(🌿 [Outlaw] Kiana)
+   172.5 [bar] ✦ Malrec gathers the dark: step away!
+   173.1 chat.type.advancement.task(Db031, chat.square_brackets(advancements.story.shiny_gear.title()))
+   174.0 multiplayer.player.joined(Corvus)
+   176.8 multiplayer.player.joined(Db032)
+   177.8 [✦ Malrec → @Db026] I part the dark, and you with it!
+   177.8 [bar] ✦ Malrec gathers light. Step off the line!
+   178.5 chat.type.advancement.challenge(Db032, chat.square_brackets(advancements.nether.netherite_armor.title()))
+   179.2 multiplayer.player.joined(🏜 [Outlaw] Zahir)
+   180.7 multiplayer.player.left(⚔ [Outlaw] Riven)
+   180.7 multiplayer.player.left(Db003)
+   183.6 [bar] ✦ Malrec crouches for a Mace leap. Shield up!
+   184.6 death.attack.inWall(Db023)
+   186.4 multiplayer.player.joined(Db033)
+   187.3 [✦ Malrec → @Db026] I part the dark, and you with it!
+   187.3 [bar] ✦ Malrec gathers light. Step off the line!
+   188.0 chat.type.advancement.task(Db033, chat.square_brackets(advancements.story.shiny_gear.title()))
+   188.6 multiplayer.player.joined(⚔ [Outlaw] Riven)
+   191.3 multiplayer.player.left(Db021)
+   191.7 multiplayer.player.left(Db022)
+   191.8 multiplayer.player.joined(Db034)
+   192.1 multiplayer.player.joined(Db035)
+   193.4 [👁 Lord Malrec of the Outer Isles → @Db026] Your timid arrows fade against the Void.
+   193.4 chat.type.advancement.challenge(Db034, chat.square_brackets(advancements.nether.netherite_armor.title()))
+   193.8 chat.type.advancement.challenge(Db035, chat.square_brackets(advancements.nether.netherite_armor.title()))
+   194.9 multiplayer.player.joined(Kaelen)
+   195.2 multiplayer.player.joined(Vexia)
+   197.6 death.attack.inWall(Db031)
+   198.5 [bar] ✦ Malrec crouches for a Mace leap. Shield up!
+   201.0 death.attack.player(Db028, 🌌 [Boss] Valkyr)
+   202.9 [bar] ✦ Malrec bends the ground beneath you: step away!
+   203.6 [👁 Lord Malrec of the Outer Isles → @Db026] Witness the Collapse of the Outer Isles! Gravity itself obeys Lord Malrec!
+   204.7 chat.type.advancement.task(Db019, chat.square_brackets(advancements.story.mine_stone.title()))
+   205.9 [✦ Malrec → @Db026] Crawl out of the dark, my own!
+   205.9 [bar] ✦ Malrec calls the beasts. Strike now!
+   207.0 death.attack.player(Db026, 👁 [Boss] Malrec)
+   207.3 text.graves.created_at(3250, 80, 2, The End, ∞)
+   207.3 [👁 Lord Malrec of the Outer Isles → @Db026] You hardly raised a shield, Db026. Lift it between your blows, and you will last longer.
+   207.3 [👁 Lord Malrec of the Outer Isles, Bane of Db026 → @Db026] Fall before me, Db026! I claim 'Bane of Db026' — return when thy blade is sharper!
+   207.3 [Valoria] Lord Malrec of the Outer Isles grows stronger from your fall, yet still dreads arrows.
+   207.3 [Valoria] Lord Malrec of the Outer Isles holds the field for two minutes.
+Come back, alone or with friends: strike first, and the fight is on again.
+   208.6 death.attack.inWall(Db025)
+   209.9 [🗡 Garrett the Cutpurse → @Db026] Well look who wandered off the king's road — 3 iron ingots keeps my blade sheathed! Slept well, ate better. My knife fair hums today!
+   209.9 [🗡 Garrett the Cutpurse → @Db025] Hold it right there, traveler! These woods belong to Garrett — hand over 3 iron ingots for safe passage, or taste cold stone! Slept well, ate better. My knife fair hums today!
+   210.3 multiplayer.player.left(🗡 [Rogue] Garrett)
+   210.4 multiplayer.player.left(Db023)
+   212.9 death.attack.player(🔥 [Outlaw] Malakor, Db029)
+   213.0 multiplayer.player.left(🔥 [Outlaw] Malakor)
+   215.8 multiplayer.player.joined(Db036)
+   216.2 multiplayer.player.left(Db029)
+   216.5 death.attack.player(🌋 [Boss] Ignis, Db027)
+   216.6 multiplayer.player.left(🌋 [Boss] Ignis)
+   216.6 multiplayer.player.joined(Db037)
+   216.7 chat.type.advancement.task(Db037, chat.square_brackets(advancements.story.enter_the_nether.title()))
+   217.2 chat.type.advancement.task(Db037, chat.square_brackets(advancements.nether.find_bastion.title()))
+   217.4 chat.type.advancement.challenge(Db036, chat.square_brackets(advancements.nether.netherite_armor.title()))
+   218.1 multiplayer.player.joined(🗡 [Rogue] Garrett)
+   218.3 chat.type.advancement.task(Db037, chat.square_brackets(advancements.story.obtain_armor.title()))
+   219.1 multiplayer.player.joined(🔥 [Outlaw] Malakor)
+   219.9 multiplayer.player.left(Db027)
+   220.2 multiplayer.player.joined(Db038)
+   220.2 chat.type.advancement.task(Db038, chat.square_brackets(advancements.story.enter_the_nether.title()))
+   221.8 chat.type.advancement.task(Db038, chat.square_brackets(advancements.story.shiny_gear.title()))
+   222.6 multiplayer.player.joined(🌋 [Boss] Ignis)
+   222.7 death.attack.player(Db024, ❄ [Outlaw] Bjorn)
+   223.2 multiplayer.player.left(🔱 [Outlaw] Corvus)
+   223.3 multiplayer.player.left(Db031)
+   224.4 [🗡 Garrett the Cutpurse → @Db028] Well look who wandered off the king's road — 3 iron ingots keeps my blade sheathed! Slept well, ate better. My knife fair hums today!
+   224.5 [🗡 Garrett the Cutpurse → @Db036] Hold it right there, traveler! These woods belong to Garrett — hand over 3 iron ingots for safe passage, or taste cold stone! Slept well, ate better. My knife fair hums today!
+   226.7 multiplayer.player.left(🌌 [Boss] Valkyr)
+   226.8 multiplayer.player.left(Db028)
+   228.1 death.attack.inWall(Db033)
+   228.3 multiplayer.player.joined(Rowan)
+   228.7 multiplayer.player.joined(Db039)
+   229.0 death.attack.player(Db019, 🧪 [Outlaw] Sylas)
+   230.3 chat.type.advancement.task(Db039, chat.square_brackets(advancements.story.obtain_armor.title()))
+   230.7 multiplayer.player.joined(🔱 [Outlaw] Corvus)
+   232.1 multiplayer.player.joined(Db040)
+   232.3 chat.type.advancement.task(Db040, chat.square_brackets(advancements.story.enter_the_end.title()))

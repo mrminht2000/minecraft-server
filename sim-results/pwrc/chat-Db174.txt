@@ -1,0 +1,70 @@
+   853.7 death.attack.inWall(Db157)
+   854.6 chat.type.advancement.task(Db174, chat.square_brackets(advancements.story.shiny_gear.title()))
+   854.7 [Valoria] ⚔ Garrett the Cutpurse made camp to the Southeast, 46 blocks outside your walls.
+   854.8 multiplayer.player.joined(🗡 [Rogue] Garrett)
+   854.9 multiplayer.player.left(Db166)
+   854.9 ✦ Welcome to Valoria, Db174.
+   855.0 Call @god anywhere for blessings, dawn, clear skies, or guidance.
+   855.0 Look at any NPC or tag @name to speak, trade, or take errands.
+   855.0 Hang a Bell at home to ward off outlaw spawns, or type !afk when away.
+   855.0 Unsure where to begin? Type !next. For all words of power, type !guide.
+   855.4 multiplayer.player.joined(Db175)
+   857.1 chat.type.advancement.task(Db175, chat.square_brackets(advancements.story.shiny_gear.title()))
+   857.5 multiplayer.player.joined(Db176)
+   857.6 chat.type.advancement.task(Db176, chat.square_brackets(advancements.story.enter_the_nether.title()))
+   857.6 multiplayer.player.joined(🔱 [Outlaw] Corvus)
+   858.5 chat.type.advancement.task(Db176, chat.square_brackets(advancements.nether.find_bastion.title()))
+   859.1 chat.type.advancement.task(Db176, chat.square_brackets(advancements.story.shiny_gear.title()))
+   859.3 [🗡 Garrett the Cutpurse → @Db174] Hold it right there, traveler! These woods belong to Garrett — hand over 3 iron ingots for safe passage, or taste cold stone!
+   859.5 multiplayer.player.joined(🌋 [Boss] Ignis)
+   861.4 [Valoria] ⚔ Garrett the Cutpurse drew steel against Db174.
+   864.9 death.attack.player(🔥 [Outlaw] Malakor, Db168)
+   864.9 multiplayer.player.left(🔥 [Outlaw] Malakor)
+   865.9 [🗡 Garrett the Cutpurse → @Db174] Whoa! Save those heavy swings for richer bandits, Db174!
+   867.3 death.attack.inWall(Db164)
+   868.1 multiplayer.player.left(Db168)
+   868.3 multiplayer.player.joined(Db177)
+   868.3 chat.type.advancement.task(Db177, chat.square_brackets(advancements.story.enter_the_nether.title()))
+   868.7 death.attack.inWall(Db155)
+   869.8 chat.type.advancement.task(Db177, chat.square_brackets(advancements.story.shiny_gear.title()))
+   870.1 multiplayer.player.joined(🔥 [Outlaw] Malakor)
+   871.9 [🗡 Garrett the Cutpurse → @Db174] Smoke bomb! Try hitting what you can't see!
+   876.9 multiplayer.player.left(🌊 [Outlaw] Thalassa)
+   877.0 multiplayer.player.left(Db149)
+   879.0 multiplayer.player.left(🌌 [Boss] Valkyr)
+   879.1 multiplayer.player.left(Db135)
+   879.3 multiplayer.player.left(🏜 [Outlaw] Zahir)
+   879.4 multiplayer.player.left(Db157)
+   882.2 chat.type.advancement.task(Db170, chat.square_brackets(advancements.story.deflect_arrow.title()))
+   882.4 multiplayer.player.joined(Db178)
+   884.0 chat.type.advancement.task(Db178, chat.square_brackets(advancements.story.obtain_armor.title()))
+   884.2 death.attack.inWall(♛ [Boss] Kaelen)
+   884.2 multiplayer.player.left(♛ [Boss] Kaelen)
+   884.5 multiplayer.player.joined(🌊 [Outlaw] Thalassa)
+   884.5 multiplayer.player.joined(Db179)
+   884.5 multiplayer.player.joined(Db180)
+   884.6 chat.type.advancement.task(Db179, chat.square_brackets(advancements.story.enter_the_end.title()))
+   886.1 chat.type.advancement.task(Db179, chat.square_brackets(advancements.story.shiny_gear.title()))
+   886.1 chat.type.advancement.task(Db180, chat.square_brackets(advancements.story.shiny_gear.title()))
+   886.5 multiplayer.player.joined(🌌 [Boss] Valkyr)
+   886.6 multiplayer.player.joined(🏜 [Outlaw] Zahir)
+   887.6 multiplayer.player.left(Db173)
+   887.9 [🗡 Garrett the Cutpurse → @Db174] Left, right, cutpurse delight!
+   889.4 death.attack.player(🏹 [Outlaw] Vexia, Db170)
+   889.5 multiplayer.player.left(🏹 [Outlaw] Vexia)
+   891.8 death.attack.mob(Db163, Void Spawn)
+   892.7 multiplayer.player.left(Db170)
+   893.0 multiplayer.player.left(Db164)
+   893.1 multiplayer.player.left(🧪 [Outlaw] Sylas)
+   894.4 multiplayer.player.left(🕸 [Witch] Morrigan)
+   894.5 multiplayer.player.left(Db155)
+   900.8 death.attack.player(🗡 [Rogue] Garrett, Db174)
+   900.8 multiplayer.player.left(🗡 [Rogue] Garrett)
+   900.9 [bar] Garrett the Cutpurse will remember how you fight.
+   900.9 [🗡 Garrett the Cutpurse → @Db174] Ack... alright, you fight dirtier than me... curse you...
+   900.9 [Valoria] Garrett the Cutpurse falls. Orin Ironforge will pay for this deed.
+   900.9 [Valoria] Spoils from Garrett the Cutpurse: diamond sword (18% dur), leather boots (46% dur; feather_falling 1), 1x iron ingot.
+   902.5 death.attack.player(🌋 [Boss] Ignis, Db176)
+   902.5 multiplayer.player.left(🌋 [Boss] Ignis)
+   902.8 death.attack.player(🔱 [Outlaw] Corvus, Db175)
+   902.8 multiplayer.player.left(🔱 [Outlaw] Corvus)

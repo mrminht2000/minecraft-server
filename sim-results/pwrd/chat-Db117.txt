@@ -1,0 +1,126 @@
+   644.0 chat.type.advancement.task(Db117, chat.square_brackets(advancements.story.enter_the_end.title()))
+   645.5 chat.type.advancement.task(Db117, chat.square_brackets(advancements.story.shiny_gear.title()))
+   645.8 ✦ Welcome to Valoria, Db117.
+   645.8 Call @god anywhere for blessings, dawn, clear skies, or guidance.
+   645.8 Look at any NPC or tag @name to speak, trade, or take errands.
+   645.8 Hang a Bell at home to ward off outlaw spawns, or type !afk when away.
+   645.8 Unsure where to begin? Type !next. For all words of power, type !guide.
+   645.8 death.attack.inWall(Db107)
+   646.0 multiplayer.player.joined(👁 [Boss] Malrec)
+   648.6 multiplayer.player.joined(Db118)
+   648.9 [👁 Lord Malrec of the Outer Isles → @Db117] Dragon-slayer! Thou hast shattered the Beast, yet the Outer Isles kneel to Lord Malrec alone. Prove thy Netherite worthy!
+   650.3 chat.type.advancement.task(Db118, chat.square_brackets(advancements.story.obtain_armor.title()))
+   650.8 multiplayer.player.joined(❄ [Outlaw] Bjorn)
+   658.6 multiplayer.player.left(🏹 [Outlaw] Vexia)
+   658.6 multiplayer.player.left(Db104)
+   661.6 multiplayer.player.left(🕸 [Witch] Morrigan)
+   661.6 multiplayer.player.left(Db091)
+   661.9 multiplayer.player.left(🔥 [Outlaw] Malakor)
+   661.9 multiplayer.player.left(Db113)
+   663.6 death.attack.inWall(Db108)
+   663.9 multiplayer.player.joined(Db119)
+   664.6 death.attack.player(♛ [Boss] Kaelen, Db090)
+   664.6 multiplayer.player.left(♛ [Boss] Kaelen)
+   665.6 chat.type.advancement.challenge(Db119, chat.square_brackets(advancements.nether.netherite_armor.title()))
+   665.8 multiplayer.player.joined(🏹 [Outlaw] Vexia)
+   666.9 multiplayer.player.joined(Db120)
+   667.1 death.attack.inWall(Db114)
+   667.3 multiplayer.player.joined(Db121)
+   667.4 chat.type.advancement.task(Db121, chat.square_brackets(advancements.story.enter_the_nether.title()))
+   667.8 multiplayer.player.left(Db090)
+   668.2 multiplayer.player.joined(Db122)
+   668.4 chat.type.advancement.task(Db121, chat.square_brackets(advancements.nether.find_bastion.title()))
+   668.6 chat.type.advancement.task(Db120, chat.square_brackets(advancements.story.shiny_gear.title()))
+   668.9 multiplayer.player.joined(🕸 [Witch] Morrigan)
+   669.0 chat.type.advancement.task(Db121, chat.square_brackets(advancements.story.shiny_gear.title()))
+   669.5 multiplayer.player.joined(🔥 [Outlaw] Malakor)
+   669.8 chat.type.advancement.challenge(Db122, chat.square_brackets(advancements.nether.netherite_armor.title()))
+   671.4 multiplayer.player.left(🏜 [Outlaw] Zahir)
+   671.4 multiplayer.player.left(Db107)
+   673.7 [Valoria] ⚔ Lord Malrec of the Outer Isles drew steel against Db117.
+   673.7 [bar] ✦ Malrec crouches for a Mace leap. Shield up!
+   675.3 death.attack.inWall(Db102)
+   675.3 multiplayer.player.left(🌿 [Outlaw] Kiana)
+   676.8 multiplayer.player.joined(Db123)
+   677.1 [👁 Lord Malrec of the Outer Isles → @Db117] Restore yourself — I desire a worthy duel.
+   677.1 death.attack.player(❄ [Outlaw] Bjorn, Db118)
+   677.1 multiplayer.player.left(❄ [Outlaw] Bjorn)
+   677.1 multiplayer.player.left(Db102)
+   677.2 multiplayer.player.joined(Db124)
+   678.4 chat.type.advancement.task(Db123, chat.square_brackets(advancements.story.obtain_armor.title()))
+   678.8 multiplayer.player.joined(🏜 [Outlaw] Zahir)
+   678.8 chat.type.advancement.task(Db124, chat.square_brackets(advancements.story.shiny_gear.title()))
+   679.5 multiplayer.player.joined(🌿 [Outlaw] Kiana)
+   679.8 [✦ Malrec → @Db117] Kneel, or be pulled to your knees!
+   679.8 [bar] ✦ Malrec opens a rift. Run from its heart!
+   680.2 multiplayer.player.left(Db118)
+   680.5 death.attack.player(Db115, 🌌 [Boss] Valkyr)
+   680.6 multiplayer.player.joined(Db125)
+   682.2 chat.type.advancement.challenge(Db125, chat.square_brackets(advancements.nether.netherite_armor.title()))
+   682.5 multiplayer.player.joined(❄ [Outlaw] Bjorn)
+   684.3 [bar] ✦ Malrec crouches for a Mace leap. Shield up!
+   689.2 multiplayer.player.left(🧪 [Outlaw] Sylas)
+   689.3 multiplayer.player.left(Db108)
+   689.4 [bar] ✦ Malrec gathers the dark: step away!
+   692.4 multiplayer.player.left(🌊 [Outlaw] Thalassa)
+   692.7 multiplayer.player.left(🗡 [Rogue] Garrett)
+   692.8 multiplayer.player.left(Db114)
+   694.4 multiplayer.player.joined(Db126)
+   694.9 [bar] ✦ Malrec crouches for a Mace leap. Shield up!
+   696.0 chat.type.advancement.task(Db126, chat.square_brackets(advancements.story.shiny_gear.title()))
+   696.6 multiplayer.player.joined(🧪 [Outlaw] Sylas)
+   698.1 multiplayer.player.joined(Db127)
+   698.1 multiplayer.player.left(Db112)
+   698.4 multiplayer.player.joined(Db128)
+   698.9 [✦ Malrec → @Db117] I part the dark, and you with it!
+   698.9 [bar] ✦ Malrec gathers light. Step off the line!
+   699.6 chat.type.advancement.task(Db127, chat.square_brackets(advancements.story.obtain_armor.title()))
+   699.9 multiplayer.player.joined(🗡 [Rogue] Garrett)
+   700.1 chat.type.advancement.task(Db128, chat.square_brackets(advancements.story.shiny_gear.title()))
+   700.5 multiplayer.player.joined(🌊 [Outlaw] Thalassa)
+   700.8 [👁 Lord Malrec of the Outer Isles → @Db117] Shatter beneath my relentless tide!
+   704.9 multiplayer.player.left(⚔ [Outlaw] Riven)
+   705.0 [bar] ✦ Malrec gathers the dark: step away!
+   706.2 multiplayer.player.left(Db115)
+   706.2 multiplayer.player.left(🌌 [Boss] Valkyr)
+   706.4 multiplayer.player.left(Db111)
+   706.5 death.attack.player(Db117, 👁 [Boss] Malrec)
+   706.8 text.graves.created_at(2987, 81, -4, The End, ∞)
+   706.9 [👁 Lord Malrec of the Outer Isles → @Db117] You hardly raised a shield, Db117. Lift it between your blows, and you will last longer.
+   706.9 multiplayer.player.joined(Db129)
+   706.9 [👁 Lord Malrec of the Outer Isles, Bane of Db117 → @Db117] Fall before me, Db117! I claim 'Bane of Db117' — return when thy blade is sharper!
+   706.9 [Valoria] Lord Malrec of the Outer Isles grows stronger from your fall, yet still dreads falling blows.
+   706.9 [Valoria] Lord Malrec of the Outer Isles holds the field for two minutes.
+Come back, alone or with friends: strike first, and the fight is on again.
+   707.9 death.attack.inWall(Db110)
+   708.3 chat.type.advancement.task(Db129, chat.square_brackets(advancements.story.obtain_armor.title()))
+   709.0 multiplayer.player.joined(⚔ [Outlaw] Riven)
+   709.6 death.attack.player(🌋 [Boss] Ignis, Db116)
+   709.6 multiplayer.player.left(🌋 [Boss] Ignis)
+   711.5 death.attack.player(🔥 [Outlaw] Malakor, Db121)
+   711.5 multiplayer.player.left(🔥 [Outlaw] Malakor)
+   711.6 multiplayer.player.joined(Db130)
+   711.7 chat.type.advancement.task(Db130, chat.square_brackets(advancements.story.enter_the_end.title()))
+   711.9 death.attack.inWall(Db123)
+   712.1 chat.type.advancement.task(Db121, chat.square_brackets(advancements.nether.obtain_blaze_rod.title()))
+   712.7 multiplayer.player.left(Db116)
+   712.8 [🔱 Corvus the Stormreaver → @Db117] Climb down from your tower and fight!
+   713.0 multiplayer.player.joined(Db131)
+   713.0 chat.type.advancement.task(Db131, chat.square_brackets(advancements.story.enter_the_nether.title()))
+   713.2 chat.type.advancement.task(Db130, chat.square_brackets(advancements.story.shiny_gear.title()))
+   713.3 death.attack.onFire(Db121)
+   713.5 multiplayer.player.joined(🌌 [Boss] Valkyr)
+   714.6 chat.type.advancement.task(Db131, chat.square_brackets(advancements.story.shiny_gear.title()))
+   714.7 [🔱 Corvus the Stormreaver → @Db121] Salt in the air and steel in hand — give the Stormreaver room! There's a gale in my bones today!
+   714.7 multiplayer.player.left(Db121)
+   714.9 multiplayer.player.joined(🌋 [Boss] Ignis)
+   715.1 multiplayer.player.joined(Db132)
+   715.1 chat.type.advancement.task(Db132, chat.square_brackets(advancements.story.enter_the_nether.title()))
+   716.1 chat.type.advancement.task(Db132, chat.square_brackets(advancements.nether.find_bastion.title()))
+   716.6 chat.type.advancement.task(Db132, chat.square_brackets(advancements.story.obtain_armor.title()))
+   717.0 multiplayer.player.joined(🔥 [Outlaw] Malakor)
+   717.6 death.attack.inWall(Db127)
+   730.0 multiplayer.player.left(Db122)
+   730.2 multiplayer.player.joined(Db133)
+   731.5 death.attack.inWall(Db120)
+   732.0 chat.type.advancement.task(Db133, chat.square_brackets(advancements.story.shiny_gear.title()))

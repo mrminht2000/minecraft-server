@@ -1,0 +1,32 @@
+[
+ {
+  "id": "floor",
+  "ok": false,
+  "detail": "Test passed",
+  "t": 20.2
+ },
+ {
+  "id": "control: a vanilla fireball lights the planks",
+  "ok": false,
+  "detail": "",
+  "t": 28.6
+ },
+ {
+  "id": "corvus: fire charges light nothing",
+  "ok": false,
+  "detail": {
+   "charges": 0,
+   "fires": 0
+  },
+  "t": 107.9
+ },
+ {
+  "id": "zahir: fire charges light nothing",
+  "ok": false,
+  "detail": {
+   "charges": 0,
+   "fires": 0
+  },
+  "t": 190.8
+ }
+]

@@ -1,0 +1,36 @@
+   491.4 multiplayer.player.left(Db089)
+   492.1 multiplayer.player.joined(Db096)
+   492.3 multiplayer.player.left(Db085)
+   492.9 chat.type.advancement.task(Db095, chat.square_brackets(advancements.story.obtain_armor.title()))
+   493.2 multiplayer.player.joined(❄ [Outlaw] Bjorn)
+   493.2 ✦ Welcome to Valoria, Db095.
+   493.2 Call @god anywhere for blessings, dawn, clear skies, or guidance.
+   493.2 Look at any NPC or tag @name to speak, trade, or take errands.
+   493.2 Hang a Bell at home to ward off outlaw spawns, or type !afk when away.
+   493.2 Unsure where to begin? Type !next. For all words of power, type !guide.
+   493.7 chat.type.advancement.challenge(Db096, chat.square_brackets(advancements.nether.netherite_armor.title()))
+   494.3 multiplayer.player.joined(Db097)
+   494.4 chat.type.advancement.task(Db097, chat.square_brackets(advancements.story.enter_the_nether.title()))
+   496.0 chat.type.advancement.task(Db097, chat.square_brackets(advancements.story.obtain_armor.title()))
+   496.2 multiplayer.player.joined(Db098)
+   496.5 multiplayer.player.joined(🔥 [Outlaw] Malakor)
+   497.8 chat.type.advancement.task(Db098, chat.square_brackets(advancements.story.shiny_gear.title()))
+   498.6 multiplayer.player.joined(🏹 [Outlaw] Vexia)
+   500.8 [❄ Bjorn the Frostborn → @Db095] Snow crunches under Rimehoof! Raise your steel and show a northern Jarl your worth!
+   504.7 multiplayer.player.left(Db083)
+   504.7 multiplayer.player.left(🗡 [Rogue] Garrett)
+   504.8 multiplayer.player.left(Db088)
+   504.8 multiplayer.player.left(🏜 [Outlaw] Zahir)
+   506.1 death.attack.inWall(Db094)
+   507.6 death.attack.inWall(Db079)
+   509.7 death.attack.inWall(❄ [Outlaw] Bjorn)
+   509.7 multiplayer.player.left(❄ [Outlaw] Bjorn)
+   510.0 multiplayer.player.joined(Db099)
+   510.1 multiplayer.player.joined(Db100)
+   510.4 death.attack.player(Db097, 🔥 [Outlaw] Malakor)
+   510.9 death.attack.inWall(Db095)
+   511.2 text.graves.created_at(257, 59, 1, Overworld, ∞)
+   511.5 chat.type.advancement.task(Db099, chat.square_brackets(advancements.story.obtain_armor.title()))
+   511.7 chat.type.advancement.task(Db100, chat.square_brackets(advancements.story.shiny_gear.title()))
+   511.9 multiplayer.player.joined(🗡 [Rogue] Garrett)
+   512.0 multiplayer.player.joined(🏜 [Outlaw] Zahir)

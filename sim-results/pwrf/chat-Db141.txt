@@ -1,0 +1,33 @@
+   688.1 chat.type.advancement.task(Db141, chat.square_brackets(advancements.story.enter_the_nether.title()))
+   689.1 chat.type.advancement.task(Db141, chat.square_brackets(advancements.nether.find_bastion.title()))
+   689.6 chat.type.advancement.task(Db141, chat.square_brackets(advancements.story.obtain_armor.title()))
+   689.9 multiplayer.player.joined(🔥 [Outlaw] Malakor)
+   690.0 ✦ Welcome to Valoria, Db141.
+   690.0 Call @god anywhere for blessings, dawn, clear skies, or guidance.
+   690.0 Look at any NPC or tag @name to speak, trade, or take errands.
+   690.0 Hang a Bell at home to ward off outlaw spawns, or type !afk when away.
+   690.0 Unsure where to begin? Type !next. For all words of power, type !guide.
+   690.6 death.attack.mace_smash(Db130, 👁 [Boss] Malrec)
+   693.2 multiplayer.player.left(⚔ [Outlaw] Riven)
+   693.6 [🔥 Malakor the Ashblade → @Db141] Soft skin, shiny pack! Toss Malakor 4 gold ingots or fight in the ash! Bah... the fires burn low in me today.
+   694.8 multiplayer.player.left(Db123)
+   694.9 [Valoria] ⚔ Malakor the Ashblade drew steel against Db141.
+   695.0 multiplayer.player.joined(Db142)
+   696.5 chat.type.advancement.task(Db142, chat.square_brackets(advancements.story.obtain_armor.title()))
+   696.6 [bar] ✦ Malakor heats his blade: step away!
+   696.9 multiplayer.player.joined(⚔ [Outlaw] Riven)
+   699.5 death.attack.player(Db136, ❄ [Outlaw] Bjorn)
+   699.6 [🔥 Malakor the Ashblade → @Db141] Blood and brimstone! Malakor's ashblade thirsts!
+   699.7 [🔥 Malakor the Ashblade → @Db141] I yield no ground while I breathe!
+   700.8 [✦ Malakor → @Db141] Catch!
+   700.8 [bar] ✦ Malakor will throw the axe. Dodge, don't block!
+   702.8 death.attack.player(🔥 [Outlaw] Malakor, Db141)
+   702.8 multiplayer.player.left(🔥 [Outlaw] Malakor)
+   702.9 [bar] Malakor the Ashblade will remember how you fight.
+   702.9 [🔥 Malakor the Ashblade → @Db141] Argh... the cinders claim me... you carry fire in your veins, mortal...
+   702.9 [Valoria] Malakor the Ashblade falls. Orin Ironforge will pay for this deed.
+   702.9 [Valoria] Spoils from Malakor the Ashblade: iron leggings (36% dur), iron axe (50% dur).
+   703.6 death.attack.inWall(♛ [Boss] Kaelen)
+   703.6 multiplayer.player.left(♛ [Boss] Kaelen)
+   705.4 multiplayer.player.left(🏜 [Outlaw] Zahir)
+   705.4 multiplayer.player.left(Db115)

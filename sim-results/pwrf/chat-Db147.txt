@@ -1,0 +1,38 @@
+   720.9 multiplayer.player.left(Db135)
+   721.6 multiplayer.player.joined(Db148)
+   721.6 chat.type.advancement.task(Db148, chat.square_brackets(advancements.story.enter_the_end.title()))
+   722.4 chat.type.advancement.task(Db147, chat.square_brackets(advancements.story.obtain_armor.title()))
+   722.7 multiplayer.player.joined(🔱 [Outlaw] Corvus)
+   722.7 ✦ Welcome to Valoria, Db147.
+   722.7 Call @god anywhere for blessings, dawn, clear skies, or guidance.
+   722.7 Look at any NPC or tag @name to speak, trade, or take errands.
+   722.7 Hang a Bell at home to ward off outlaw spawns, or type !afk when away.
+   722.7 Unsure where to begin? Type !next. For all words of power, type !guide.
+   723.1 chat.type.advancement.challenge(Db148, chat.square_brackets(advancements.nether.netherite_armor.title()))
+   723.4 multiplayer.player.joined(👁 [Boss] Malrec)
+   725.2 multiplayer.player.left(❄ [Outlaw] Bjorn)
+   725.2 multiplayer.player.left(Db136)
+   727.0 [🔱 Corvus the Stormreaver → @Db147] Hear thunder on the wind? Corvus strikes before the squall hits! Salt in every joint... curse this damp.
+   727.1 [bar] ✦ Corvus kindles a Fire Charge!
+   727.1 [Valoria] ⚔ Corvus the Stormreaver drew steel against Db147.
+   729.9 death.attack.inWall(Db145)
+   730.5 multiplayer.player.joined(Db149)
+   732.0 chat.type.advancement.task(Db149, chat.square_brackets(advancements.story.shiny_gear.title()))
+   732.5 multiplayer.player.joined(❄ [Outlaw] Bjorn)
+   732.6 multiplayer.player.left(Db138)
+   732.6 multiplayer.player.left(🧪 [Outlaw] Sylas)
+   732.7 [🔱 Corvus the Stormreaver → @Db147] I yield no ground while I breathe!
+   733.1 multiplayer.player.left(🌊 [Outlaw] Thalassa)
+   733.1 [✦ Corvus → @Db147] Hear that? The storm is on my side!
+   733.1 [bar] ✦ Corvus calls down the storm!
+   734.9 multiplayer.player.left(Db127)
+   735.4 multiplayer.player.joined(Db150)
+   735.9 death.attack.player(🔱 [Outlaw] Corvus, Db147)
+   735.9 multiplayer.player.left(🔱 [Outlaw] Corvus)
+   736.0 [bar] Corvus the Stormreaver will remember how you fight.
+   736.0 [🔱 Corvus the Stormreaver → @Db147] Dragged back... beneath the dark waves...
+   736.0 [Valoria] Corvus the Stormreaver falls. Orin Ironforge will pay for this deed.
+   736.0 [Valoria] Spoils from Corvus the Stormreaver: 3x prismarine crystals.
+   736.9 chat.type.advancement.task(Db150, chat.square_brackets(advancements.story.shiny_gear.title()))
+   737.1 multiplayer.player.joined(🌊 [Outlaw] Thalassa)
+   737.9 multiplayer.player.joined(Db151)

@@ -1,0 +1,783 @@
+2026-12-31 12:00:35,126 [INFO] mc1.llm: 9Router-Style Dual-Combo Router initialized | chat_combo=[OFFLINE] | reasoning_combo=[OFFLINE]
+2026-12-31 12:00:35,495 [INFO] mc1.main: MC1 Living World AI Director started | model=qwen4-35b-npc | roaming_max=2 | personas=41
+2026-12-31 12:00:35,507 [INFO] mc1.rcon: Connected & authenticated to RCON mc:25575
+2026-12-31 12:00:35,548 [INFO] mc1.director: Synced Offline v3 UUID ops (596 entries): Watcher, Db001, Db002, Db003, Db004, Db005, Db006, Db007, Db008, Db009, Db010, Db011, Db012, Db013, Db014, Db015, Db016, Db017, Db018, Db019, Db020, Db021, Db022, Db023, Db024, Db025, Db026, Db027, Db028, Db029, Db030, Db031, Db032, Db033, Db034, Db035, Db036, Db037, Db038, Db039, Db040, Db041, Db042, Db043, Db044, Db045, Db046, Db047, Db048, Db049, Db050, Db051, Db052, Db053, Db054, Db055, Db056, Db057, Db058, Db059, Db060, Db061, Db062, Db063, Db064, Db065, Db066, Db067, Db068, Db069, Db070, Db071, Db072, Db073, Db074, Db075, Db076, Db077, Db078, Db079, Db080, Db081, Db082, Db083, Db084, Db085, Db086, Db087, Db088, Db089, Db090, Db091, Db092, Db093, Db094, Db095, Db096, Db097, Db098, Db099, Db100, Db101, Db102, Db103, Db104, Db105, Db106, Db107, Db108, Db109, Db110, Db111, Db112, Db113, Db114, Db115, Db116, Db117, Db118, Db119, Db120, Db121, Db122, Db123, Db124, Db125, Db126, Db127, Db128, Db129, Db130, Db131, Db132, Db133, Db134, Db135, Db136, Db137, Db138, Db139, Db140, Db141, Db142, Db143, Db144, Db145, Db146, Db147, Db148, Db149, Db150, Db151, Db152, Db153, Db154, Db155, Db156, Db157, Db158, Db159, Db160, Db161, Db162, Db163, Db164, Db165, Db166, Db167, Db168, Db169, Db170, Db171, Db172, Db173, Db174, Db175, Db176, Db177, Db178, Db179, Db180, Db181, Db182, Db183, Db184, Db185, Db186, Db187, Db188, Db189, Db190, Db191, Db192, Db193, Db194, Db195, Db196, Db197, Db198, Db199, Db200, Db201, Db202, Db203, Db204, Db205, Db206, Db207, Db208, Db209, Db210, Db211, Db212, Db213, Db214, Db215, Db216, Db217, Db218, Db219, Db220, Db221, Db222, Db223, Db224, Db225, Db226, Db227, Db228, Db229, Db230, Db231, Db232, Db233, Db234, Db235, Db236, Db237, Db238, Db239, Db240, Db241, Db242, Db243, Db244, Db245, Db246, Db247, Db248, Db249, Db250, Db251, Db252, Db253, Db254, Db255, Db256, Db257, Db258, Db259, Db260, Db261, Db262, Db263, Db264, Db265, Db266, Db267, Db268, Db269, Db270, Db271, Db272, Db273, Db274, Db275, Db276, Db277, Db278, Db279, Db280, Db281, Db282, Db283, Db284, Db285, Db286, Db287, Db288, Db289, Db290, Db291, Db292, Db293, Db294, Db295, Db296, Db297, Db298, Db299, Db300, Db301, Db302, Db303, Db304, Db305, Db306, Db307, Db308, Db309, Db310, Db311, Db312, Db313, Db314, Db315, Db316, Db317, Db318, Db319, Db320, Db321, Db322, Db323, Db324, Db325, Db326, Db327, Db328, Db329, Db330, Db331, Db332, Db333, Db334, Db335, Db336, Db337, Db338, Db339, Db340, Db341, Db342, Db343, Db344, Db345, Db346, Db347, Db348, Db349, Db350, Db351, Db352, Db353, Db354, Db355, Db356, Db357, Db358, Db359, Db360, Db361, Db362, Db363, Db364, Db365, Db366, Db367, Db368, Db369, Db370, Db371, Db372, Db373, Db374, Db375, Db376, Db377, Db378, Db379, Db380, Db381, Db382, Db383, Db384, Db385, Db386, Db387, Db388, Db389, Db390, Db391, Db392, Db393, Db394, Db395, Db396, Db397, Db398, Db399, T101, T102, T103, T104, T105, T106, T107, T108, T109, T110, T111, T112, T113, T114, T115, T116, T117, T118, T119, T120, T121, T122, T123, T124, T125, T126, T127, T128, T129, T130, T131, T132, T133, T134, T135, T136, T137, T138, T139, T140, T141, T142, T143, T144, T145, T146, T147, T148, T149, T150, T151, T152, T153, T154, T155, T156, T157, T158, T159, T160, T161, T162, T163, T164, T165, T166, T167, T168, T169, T170, T171, T172, T173, T174, T175, T176, T177, T178, T179, T180, T181, T182, T183, T184, T185, T186, T187, T188, T189, T190, T191, T192, T193, T194, T195, T196, T197, T198, T201, T202, T203, T204, T205, T206, T207, T208, T209, T210, T211, T212, T213, T214, T215, T216, T217, T218, T219, T220, T221, T222, T223, T224, T225, T226, T227, T228, T229, T230, T231, T232, T233, T234, T235, T236, T237, T238, T239, T240, T241, T242, T243, T244, T245, T246, T247, T248, T249, T250, T251, T252, T253, T254, T255, T256, T257, T258, T259, T260, T261, T262, T263, T264, T265, T266, T267, T268, T269, T270, T271, T272, T273, T274, T275, T276, T277, T278, T279, T280, T281, T282, T283, T284, T285, T286, T287, T288, T289, T290, T291, T292, T293, T294, T295, T296, T297, T298
+2026-12-31 12:00:35,734 [INFO] mc1.director: Startup cleanup completed (no orphaned NPC entities or Fake Players).
+2026-12-31 12:00:35,734 [INFO] mc1.logwatch: Starting real-time log watcher on /mc-data/logs/latest.log
+2026-12-31 12:00:35,735 [INFO] mc1.director: Starting World Director + Tactical Combat loop (tick=3.0s)
+2026-12-31 12:00:49,233 [INFO] mc1.main: Shutdown signal received; stopping AI Director gracefully...
+2026-12-31 12:00:50,779 [INFO] mc1.main: MC1 AI Director stopped cleanly.
+2026-12-31 12:00:52,190 [INFO] mc1.llm: 9Router-Style Dual-Combo Router initialized | chat_combo=[OFFLINE] | reasoning_combo=[OFFLINE]
+2026-12-31 12:00:52,526 [INFO] mc1.main: MC1 Living World AI Director started | model=qwen4-35b-npc | roaming_max=2 | personas=41
+2026-12-31 12:00:52,538 [INFO] mc1.rcon: Connected & authenticated to RCON mc:25575
+2026-12-31 12:00:52,572 [INFO] mc1.director: Synced Offline v3 UUID ops (596 entries): Watcher, Db001, Db002, Db003, Db004, Db005, Db006, Db007, Db008, Db009, Db010, Db011, Db012, Db013, Db014, Db015, Db016, Db017, Db018, Db019, Db020, Db021, Db022, Db023, Db024, Db025, Db026, Db027, Db028, Db029, Db030, Db031, Db032, Db033, Db034, Db035, Db036, Db037, Db038, Db039, Db040, Db041, Db042, Db043, Db044, Db045, Db046, Db047, Db048, Db049, Db050, Db051, Db052, Db053, Db054, Db055, Db056, Db057, Db058, Db059, Db060, Db061, Db062, Db063, Db064, Db065, Db066, Db067, Db068, Db069, Db070, Db071, Db072, Db073, Db074, Db075, Db076, Db077, Db078, Db079, Db080, Db081, Db082, Db083, Db084, Db085, Db086, Db087, Db088, Db089, Db090, Db091, Db092, Db093, Db094, Db095, Db096, Db097, Db098, Db099, Db100, Db101, Db102, Db103, Db104, Db105, Db106, Db107, Db108, Db109, Db110, Db111, Db112, Db113, Db114, Db115, Db116, Db117, Db118, Db119, Db120, Db121, Db122, Db123, Db124, Db125, Db126, Db127, Db128, Db129, Db130, Db131, Db132, Db133, Db134, Db135, Db136, Db137, Db138, Db139, Db140, Db141, Db142, Db143, Db144, Db145, Db146, Db147, Db148, Db149, Db150, Db151, Db152, Db153, Db154, Db155, Db156, Db157, Db158, Db159, Db160, Db161, Db162, Db163, Db164, Db165, Db166, Db167, Db168, Db169, Db170, Db171, Db172, Db173, Db174, Db175, Db176, Db177, Db178, Db179, Db180, Db181, Db182, Db183, Db184, Db185, Db186, Db187, Db188, Db189, Db190, Db191, Db192, Db193, Db194, Db195, Db196, Db197, Db198, Db199, Db200, Db201, Db202, Db203, Db204, Db205, Db206, Db207, Db208, Db209, Db210, Db211, Db212, Db213, Db214, Db215, Db216, Db217, Db218, Db219, Db220, Db221, Db222, Db223, Db224, Db225, Db226, Db227, Db228, Db229, Db230, Db231, Db232, Db233, Db234, Db235, Db236, Db237, Db238, Db239, Db240, Db241, Db242, Db243, Db244, Db245, Db246, Db247, Db248, Db249, Db250, Db251, Db252, Db253, Db254, Db255, Db256, Db257, Db258, Db259, Db260, Db261, Db262, Db263, Db264, Db265, Db266, Db267, Db268, Db269, Db270, Db271, Db272, Db273, Db274, Db275, Db276, Db277, Db278, Db279, Db280, Db281, Db282, Db283, Db284, Db285, Db286, Db287, Db288, Db289, Db290, Db291, Db292, Db293, Db294, Db295, Db296, Db297, Db298, Db299, Db300, Db301, Db302, Db303, Db304, Db305, Db306, Db307, Db308, Db309, Db310, Db311, Db312, Db313, Db314, Db315, Db316, Db317, Db318, Db319, Db320, Db321, Db322, Db323, Db324, Db325, Db326, Db327, Db328, Db329, Db330, Db331, Db332, Db333, Db334, Db335, Db336, Db337, Db338, Db339, Db340, Db341, Db342, Db343, Db344, Db345, Db346, Db347, Db348, Db349, Db350, Db351, Db352, Db353, Db354, Db355, Db356, Db357, Db358, Db359, Db360, Db361, Db362, Db363, Db364, Db365, Db366, Db367, Db368, Db369, Db370, Db371, Db372, Db373, Db374, Db375, Db376, Db377, Db378, Db379, Db380, Db381, Db382, Db383, Db384, Db385, Db386, Db387, Db388, Db389, Db390, Db391, Db392, Db393, Db394, Db395, Db396, Db397, Db398, Db399, T101, T102, T103, T104, T105, T106, T107, T108, T109, T110, T111, T112, T113, T114, T115, T116, T117, T118, T119, T120, T121, T122, T123, T124, T125, T126, T127, T128, T129, T130, T131, T132, T133, T134, T135, T136, T137, T138, T139, T140, T141, T142, T143, T144, T145, T146, T147, T148, T149, T150, T151, T152, T153, T154, T155, T156, T157, T158, T159, T160, T161, T162, T163, T164, T165, T166, T167, T168, T169, T170, T171, T172, T173, T174, T175, T176, T177, T178, T179, T180, T181, T182, T183, T184, T185, T186, T187, T188, T189, T190, T191, T192, T193, T194, T195, T196, T197, T198, T201, T202, T203, T204, T205, T206, T207, T208, T209, T210, T211, T212, T213, T214, T215, T216, T217, T218, T219, T220, T221, T222, T223, T224, T225, T226, T227, T228, T229, T230, T231, T232, T233, T234, T235, T236, T237, T238, T239, T240, T241, T242, T243, T244, T245, T246, T247, T248, T249, T250, T251, T252, T253, T254, T255, T256, T257, T258, T259, T260, T261, T262, T263, T264, T265, T266, T267, T268, T269, T270, T271, T272, T273, T274, T275, T276, T277, T278, T279, T280, T281, T282, T283, T284, T285, T286, T287, T288, T289, T290, T291, T292, T293, T294, T295, T296, T297, T298
+2026-12-31 12:00:52,652 [INFO] mc1.director: Startup cleanup completed (no orphaned NPC entities or Fake Players).
+2026-12-31 12:00:52,652 [INFO] mc1.logwatch: Starting real-time log watcher on /mc-data/logs/latest.log
+2026-12-31 12:00:52,652 [INFO] mc1.director: Starting World Director + Tactical Combat loop (tick=3.0s)
+2026-12-31 12:01:34,685 [INFO] mc1.director: Synced players_sleeping_percentage=100% (real Overworld players=1)
+2026-12-31 12:01:39,384 [INFO] mc1.director: Skipped spawning roaming NPC 'corvus' (no clean open ground near Db002)
+2026-12-31 12:01:44,653 [INFO] mc1.director: Synced players_sleeping_percentage=90% (real Overworld players=10)
+2026-12-31 12:01:51,055 [WARNING] mc1.workers: No odette news for Db004: no usable reply to 'humanai worker status odette-db004'
+2026-12-31 12:01:55,478 [WARNING] mc1.workers: No odette news for Db003: ERR not_foundNo items were found on player Db007
+2026-12-31 12:01:55,563 [INFO] mc1.director: Spawned adaptive NPC 'Garrett the Cutpurse' (FakePlayer=Garrett, style=rogue, minecraft:overworld, gearTier=3, power=95, form=+0.016, tune=-0.067, player=Db001, adapt=Lv.0, nemesis=0, squad=none) at 32, 68, 46
+2026-12-31 12:01:56,766 [WARNING] mc1.workers: No mira news for Db006: no usable reply to 'humanai worker status mira-db006'
+2026-12-31 12:01:56,787 [INFO] mc1.director: Fair-spawn selected 'garrett' in biome=minecraft:old_growth_pine_taiga (nemesis=False)
+2026-12-31 12:01:56,790 [WARNING] mc1.workers: No odette news for Db006: ERR not_foundReplaced 1 slot(s) on Db007 with [Diamond Sword]
+2026-12-31 12:01:56,811 [WARNING] mc1.workers: No mira news for Db007: no usable reply to 'humanai worker status mira-db007'
+2026-12-31 12:01:56,920 [INFO] mc1.director: Synced players_sleeping_percentage=92% (real Overworld players=12)
+2026-12-31 12:01:57,876 [WARNING] mc1.workers: No mira news for Db008: no usable reply to 'humanai worker status mira-db008'
+2026-12-31 12:01:58,168 [WARNING] mc1.workers: No tomas news for Db008: ERR not_found🗡 [Rogue] Garrett has the following entity data: [{Slot: 0b, id: "minecraft:iron_sword", count: 1}, {Slot: 2b, id: "minecraft:golden_apple", count: 1}]
+2026-12-31 12:01:58,174 [WARNING] mc1.workers: No odette news for Db008: ERR not_foundReplaced 1 slot(s) on Db011 with [Diamond Chestplate]
+2026-12-31 12:02:07,969 [WARNING] mc1.workers: No mira news for Db013: ERR not_foundReplaced 1 slot(s) on Db014 with [Diamond Chestplate]
+2026-12-31 12:02:08,096 [WARNING] mc1.workers: No tomas news for Db013: no usable reply to 'humanai worker status tomas-db013'
+2026-12-31 12:02:10,740 [INFO] mc1.director: Synced players_sleeping_percentage=85% (real Overworld players=12)
+2026-12-31 12:02:12,817 [INFO] mc1.director: Skipped spawning roaming NPC 'sylas' (no clean open ground near Db006)
+2026-12-31 12:02:12,843 [INFO] mc1.director: Skipped spawning roaming NPC 'kaelen' (no clean open ground near Db004)
+2026-12-31 12:02:12,846 [INFO] mc1.director: Skipped spawning roaming NPC 'morrigan' (no clean open ground near Db009)
+2026-12-31 12:02:13,394 [INFO] mc1.director: Skipped spawning roaming NPC 'vexia' (no clean open ground near Db011)
+2026-12-31 12:02:14,991 [INFO] mc1.director: Synced players_sleeping_percentage=70% (real Overworld players=12)
+2026-12-31 12:02:15,561 [INFO] mc1.director: Spawned adaptive NPC 'Riven Nightstalker' (FakePlayer=Riven, style=swordsman, minecraft:overworld, gearTier=5, power=290, form=+0.005, tune=+0.020, player=Db003, adapt=Lv.0, nemesis=0, squad=none) at 460, 63, -34
+2026-12-31 12:02:15,656 [INFO] mc1.director: Fair-spawn selected 'riven' in biome=minecraft:forest (nemesis=False)
+2026-12-31 12:02:15,948 [INFO] mc1.director: Spawned adaptive NPC 'Bjorn the Frostborn' (FakePlayer=Bjorn, style=knight, minecraft:overworld, gearTier=4, power=218, form=-0.075, tune=+0.006, player=Db008, adapt=Lv.0, nemesis=0, squad=none) at 1786, 63, 58
+2026-12-31 12:02:16,130 [INFO] mc1.director: Fair-spawn selected 'bjorn' in biome=minecraft:taiga (nemesis=False)
+2026-12-31 12:02:16,286 [INFO] mc1.director: Spawned adaptive NPC 'Valkyr the Voidwalker' (FakePlayer=Valkyr, style=voidwalker, minecraft:the_end, gearTier=5, power=367, form=-0.039, tune=+0.048, player=Db012, adapt=Lv.0, nemesis=0, squad=none) at 2992, 80, 34
+2026-12-31 12:02:16,303 [INFO] mc1.director: Fair-spawn selected 'valkyr' in biome=minecraft:the_end (nemesis=False)
+2026-12-31 12:02:16,864 [INFO] mc1.director: Spawned adaptive NPC 'Captain Thalassa the Tidebreaker' (FakePlayer=Thalassa, style=knight, minecraft:overworld, gearTier=5, power=251, form=-0.043, tune=-0.018, player=Db010, adapt=Lv.0, nemesis=0, squad=none) at 2309, 63, -8
+2026-12-31 12:02:16,926 [INFO] mc1.director: Fair-spawn selected 'thalassa' in biome=minecraft:taiga (nemesis=False)
+2026-12-31 12:02:17,186 [INFO] mc1.director: Spawned adaptive NPC 'Kiana the Canopy Stalker' (FakePlayer=Kiana, style=archer, minecraft:overworld, gearTier=4, power=266, form=+0.063, tune=+0.007, player=Db007, adapt=Lv.0, nemesis=0, squad=none) at 1580, 71, 54
+2026-12-31 12:02:17,229 [INFO] mc1.director: Fair-spawn selected 'kiana' in biome=minecraft:river (nemesis=False)
+2026-12-31 12:02:17,392 [INFO] mc1.director: Spawned adaptive NPC 'Malakor the Ashblade' (FakePlayer=Malakor, style=reaver, minecraft:the_nether, gearTier=2, power=58, form=+0.005, tune=-0.260, player=Db013, adapt=Lv.0, nemesis=0, squad=none) at 36, 90, -8
+2026-12-31 12:02:17,404 [INFO] mc1.director: Fair-spawn selected 'malakor' in biome=minecraft:the_nether (nemesis=False)
+2026-12-31 12:02:18,212 [INFO] mc1.director: Escalated human-AI roaming NPC valkyr to HOSTILE combat against Db012
+2026-12-31 12:02:18,779 [INFO] mc1.director: Spawned adaptive NPC 'Ignis the Cinder Lord' (FakePlayer=Ignis, style=knight, minecraft:the_nether, gearTier=4, power=299, form=+0.073, tune=-0.009, player=Db014, adapt=Lv.0, nemesis=0, squad=none) at 284, 90, -4
+2026-12-31 12:02:18,787 [INFO] mc1.director: Fair-spawn selected 'ignis' in biome=minecraft:the_nether (nemesis=False)
+2026-12-31 12:02:18,886 [INFO] mc1.director: Escalated human-AI roaming NPC kiana to HOSTILE combat against Db007
+2026-12-31 12:02:19,348 [INFO] mc1.director: Spawned adaptive NPC 'Lord Malrec of the Outer Isles' (FakePlayer=Malrec, style=knight, minecraft:the_end, gearTier=4, power=307, form=+0.002, tune=+0.013, player=Db015, adapt=Lv.0, nemesis=0, squad=none) at 3264, 80, -20
+2026-12-31 12:02:19,354 [INFO] mc1.director: Fair-spawn selected 'malrec' in biome=minecraft:the_end (nemesis=False)
+2026-12-31 12:02:21,379 [INFO] mc1.director: Escalated human-AI roaming NPC malakor to HOSTILE combat against Db013
+2026-12-31 12:02:22,050 [INFO] mc1.director: Escalated human-AI roaming NPC malrec to HOSTILE combat against Db015
+2026-12-31 12:02:22,860 [INFO] mc1.director: Escalated human-AI roaming NPC garrett to HOSTILE combat against Db001
+2026-12-31 12:02:23,489 [INFO] mc1.director: Escalated human-AI roaming NPC ignis to HOSTILE combat against Db014
+2026-12-31 12:02:33,210 [INFO] mc1.director: Escalated human-AI roaming NPC riven to HOSTILE combat against Db003
+2026-12-31 12:02:37,909 [INFO] mc1.harness: Combat Harness updated malakor vs Db013: won=False fitness=63.8 adapt=Lv.1 policy={'gapple_hp': 0.45, 'crit_chance': 0.43, 'strafe_flip': 22, 'axe_shield_break': True, 'use_ender_pearl': False, 'anti_pillar_bow': False, 'use_cobweb_trap': False, 'use_water_mlg': False, 'use_wind_charge': False, 'use_crossbow_burst': False, 'bait_and_retreat': False, 'flank_aggression': 0.25}
+2026-12-31 12:02:40,312 [INFO] mc1.director: Skipped spawning roaming NPC 'corvus' (no clean open ground near Db016)
+2026-12-31 12:02:43,539 [INFO] mc1.director: Synced players_sleeping_percentage=68% (real Overworld players=11)
+2026-12-31 12:02:43,588 [WARNING] mc1.workers: No mira news for Db018: no usable reply to 'humanai worker status mira-db018'
+2026-12-31 12:02:45,613 [INFO] mc1.director: Spawned adaptive NPC 'Malakor the Ashblade' (FakePlayer=Malakor, style=reaver, minecraft:the_nether, gearTier=3, power=89, form=-0.004, tune=-0.163, player=Db017, adapt=Lv.0, nemesis=0, squad=none) at 40, 90, -12
+2026-12-31 12:02:45,666 [INFO] mc1.harness: Combat Harness updated malrec vs Db015: won=True fitness=235.5 adapt=Lv.0 policy={'gapple_hp': 0.45, 'crit_chance': 0.38, 'strafe_flip': 24, 'axe_shield_break': True, 'use_ender_pearl': False, 'anti_pillar_bow': False, 'use_cobweb_trap': False, 'use_water_mlg': True, 'use_wind_charge': False, 'use_crossbow_burst': False, 'bait_and_retreat': False, 'flank_aggression': 0.25}
+2026-12-31 12:02:45,704 [INFO] mc1.director: Fair-spawn selected 'malakor' in biome=minecraft:the_nether (nemesis=False)
+2026-12-31 12:02:46,817 [INFO] mc1.director: Spawned adaptive NPC 'Zahir the Mirage Blade' (FakePlayer=Zahir, style=lancer, minecraft:overworld, gearTier=5, power=322, form=+0.009, tune=-0.015, player=Db018, adapt=Lv.0, nemesis=0, squad=none) at 1084, 65, 42
+2026-12-31 12:02:46,824 [INFO] mc1.director: Fair-spawn selected 'zahir' in biome=minecraft:plains (nemesis=False)
+2026-12-31 12:02:49,452 [INFO] mc1.harness: Combat Harness updated ignis vs Db014: won=True fitness=306.9 adapt=Lv.0 policy={'gapple_hp': 0.45, 'crit_chance': 0.38, 'strafe_flip': 24, 'axe_shield_break': True, 'use_ender_pearl': False, 'anti_pillar_bow': False, 'use_cobweb_trap': False, 'use_water_mlg': True, 'use_wind_charge': False, 'use_crossbow_burst': False, 'bait_and_retreat': False, 'flank_aggression': 0.25}
+2026-12-31 12:02:50,658 [INFO] mc1.director: Synced players_sleeping_percentage=70% (real Overworld players=14)
+2026-12-31 12:02:50,944 [INFO] mc1.director: Escalated human-AI roaming NPC malakor to HOSTILE combat against Db017
+2026-12-31 12:02:55,254 [INFO] mc1.director: Spawned adaptive NPC 'Sylas the Bog Alchemist' (FakePlayer=Sylas, style=hexblade, minecraft:overworld, gearTier=5, power=346, form=-0.073, tune=-0.039, player=Db019, adapt=Lv.0, nemesis=0, squad=none) at 1276, 64, 58
+2026-12-31 12:02:55,259 [INFO] mc1.director: Fair-spawn selected 'sylas' in biome=minecraft:sunflower_plains (nemesis=False)
+2026-12-31 12:02:56,720 [INFO] mc1.harness: Combat Harness updated valkyr vs Db012: won=True fitness=586.3 adapt=Lv.0 policy={'gapple_hp': 0.45, 'crit_chance': 0.42, 'strafe_flip': 18, 'axe_shield_break': False, 'use_ender_pearl': True, 'anti_pillar_bow': True, 'use_cobweb_trap': False, 'use_water_mlg': True, 'use_wind_charge': False, 'use_crossbow_burst': False, 'bait_and_retreat': True, 'flank_aggression': 0.45}
+2026-12-31 12:02:57,108 [INFO] mc1.director: Synced players_sleeping_percentage=68% (real Overworld players=13)
+2026-12-31 12:03:00,466 [INFO] mc1.director: Skipped spawning roaming NPC 'kaelen' (no clean open ground near Db021)
+2026-12-31 12:03:00,498 [INFO] mc1.director: Synced players_sleeping_percentage=70% (real Overworld players=14)
+2026-12-31 12:03:00,504 [INFO] mc1.director: Roaming NPC garrett despawned or vanished (no loot).
+2026-12-31 12:03:01,641 [INFO] mc1.director: Skipped spawning roaming NPC 'vexia' (no clean open ground near Db022)
+2026-12-31 12:03:02,270 [INFO] mc1.director: Spawned adaptive NPC 'Morrigan the Hexblade' (FakePlayer=Morrigan, style=hexblade, minecraft:overworld, gearTier=5, power=355, form=-0.028, tune=+0.007, player=Db020, adapt=Lv.0, nemesis=0, squad=none) at 2052, 63, 46
+2026-12-31 12:03:02,328 [INFO] mc1.director: Fair-spawn selected 'morrigan' in biome=minecraft:taiga (nemesis=False)
+2026-12-31 12:03:03,214 [INFO] mc1.harness: Combat Harness updated malakor vs Db017: won=True fitness=155.7 adapt=Lv.0 policy={'gapple_hp': 0.45, 'crit_chance': 0.38, 'strafe_flip': 24, 'axe_shield_break': True, 'use_ender_pearl': False, 'anti_pillar_bow': False, 'use_cobweb_trap': False, 'use_water_mlg': False, 'use_wind_charge': False, 'use_crossbow_burst': False, 'bait_and_retreat': False, 'flank_aggression': 0.25}
+2026-12-31 12:03:04,146 [INFO] mc1.director: Synced players_sleeping_percentage=72% (real Overworld players=16)
+2026-12-31 12:03:04,263 [INFO] mc1.arrival: 'bjorn' and Db008 missed each other (1 in a row, far=True): again soon
+2026-12-31 12:03:06,503 [INFO] mc1.director: Spawned adaptive NPC 'Garrett the Cutpurse' (FakePlayer=Garrett, style=rogue, minecraft:overworld, gearTier=5, power=223, form=+0.047, tune=-0.018, player=Db023, adapt=Lv.0, nemesis=0, squad=none) at 38, 71, -42
+2026-12-31 12:03:06,504 [INFO] mc1.director: Fair-spawn selected 'garrett' in biome=minecraft:old_growth_pine_taiga (nemesis=False)
+2026-12-31 12:03:07,310 [INFO] mc1.harness: Combat Harness updated kiana vs Db007: won=True fitness=298.7 adapt=Lv.0 policy={'gapple_hp': 0.45, 'crit_chance': 0.18, 'strafe_flip': 24, 'axe_shield_break': False, 'use_ender_pearl': False, 'anti_pillar_bow': True, 'use_cobweb_trap': False, 'use_water_mlg': False, 'use_wind_charge': False, 'use_crossbow_burst': True, 'bait_and_retreat': False, 'flank_aggression': 0.7}
+2026-12-31 12:03:11,220 [INFO] mc1.director: Spawned adaptive NPC 'Bjorn the Frostborn' (FakePlayer=Bjorn, style=knight, minecraft:overworld, gearTier=5, power=344, form=-0.031, tune=+0.005, player=Db024, adapt=Lv.0, nemesis=0, squad=none) at 1798, 63, 48
+2026-12-31 12:03:11,224 [INFO] mc1.director: Fair-spawn selected 'bjorn' in biome=minecraft:taiga (nemesis=False)
+2026-12-31 12:03:11,316 [WARNING] mc1.workers: No tomas news for Db010: no usable reply to 'humanai worker status tomas-db010'
+2026-12-31 12:03:12,724 [INFO] mc1.director: Synced players_sleeping_percentage=70% (real Overworld players=14)
+2026-12-31 12:03:15,954 [INFO] mc1.director: Synced players_sleeping_percentage=68% (real Overworld players=13)
+2026-12-31 12:03:15,957 [INFO] mc1.director: Roaming NPC thalassa despawned or vanished (no loot).
+2026-12-31 12:03:15,958 [INFO] mc1.director: Roaming NPC malrec despawned or vanished (no loot).
+2026-12-31 12:03:19,290 [INFO] mc1.director: Synced players_sleeping_percentage=70% (real Overworld players=14)
+2026-12-31 12:03:19,362 [INFO] mc1.director: Roaming NPC ignis despawned or vanished (no loot).
+2026-12-31 12:03:20,365 [INFO] mc1.director: Spawned adaptive NPC 'Captain Thalassa the Tidebreaker' (FakePlayer=Thalassa, style=knight, minecraft:overworld, gearTier=5, power=260, form=-0.012, tune=+0.001, player=Db025, adapt=Lv.0, nemesis=0, squad=none) at 2296, 63, -28
+2026-12-31 12:03:20,435 [INFO] mc1.director: Fair-spawn selected 'thalassa' in biome=minecraft:taiga (nemesis=False)
+2026-12-31 12:03:20,723 [INFO] mc1.director: Spawned adaptive NPC 'Lord Malrec of the Outer Isles' (FakePlayer=Malrec, style=knight, minecraft:the_end, gearTier=5, power=459, form=+0.039, tune=+0.005, player=Db026, adapt=Lv.0, nemesis=0, squad=none) at 3284, 80, 30
+2026-12-31 12:03:20,725 [INFO] mc1.director: Fair-spawn selected 'malrec' in biome=minecraft:the_end (nemesis=False)
+2026-12-31 12:03:23,166 [INFO] mc1.director: Synced players_sleeping_percentage=68% (real Overworld players=13)
+2026-12-31 12:03:24,330 [INFO] mc1.director: Escalated human-AI roaming NPC malrec to HOSTILE combat against Db026
+2026-12-31 12:03:24,409 [INFO] mc1.director: Spawned adaptive NPC 'Ignis the Cinder Lord' (FakePlayer=Ignis, style=knight, minecraft:the_nether, gearTier=5, power=430, form=-0.019, tune=+0.061, player=Db027, adapt=Lv.0, nemesis=0, squad=none) at 292, 90, -0
+2026-12-31 12:03:24,429 [INFO] mc1.director: Fair-spawn selected 'ignis' in biome=minecraft:the_nether (nemesis=False)
+2026-12-31 12:03:27,090 [INFO] mc1.director: Roaming NPC valkyr despawned or vanished (no loot).
+2026-12-31 12:03:27,264 [INFO] mc1.director: Escalated human-AI roaming NPC morrigan to HOSTILE combat against Db020
+2026-12-31 12:03:28,702 [INFO] mc1.director: Escalated human-AI roaming NPC ignis to HOSTILE combat against Db027
+2026-12-31 12:03:30,899 [INFO] mc1.director: Synced players_sleeping_percentage=66% (real Overworld players=12)
+2026-12-31 12:03:31,086 [INFO] mc1.director: Escalated human-AI roaming NPC sylas to HOSTILE combat against Db019
+2026-12-31 12:03:31,355 [INFO] mc1.director: Spawned adaptive NPC 'Valkyr the Voidwalker' (FakePlayer=Valkyr, style=voidwalker, minecraft:the_end, gearTier=4, power=272, form=+0.027, tune=-0.000, player=Db028, adapt=Lv.0, nemesis=0, squad=none) at 2968, 80, 12
+2026-12-31 12:03:31,368 [INFO] mc1.director: Fair-spawn selected 'valkyr' in biome=minecraft:the_end (nemesis=False)
+2026-12-31 12:03:33,072 [WARNING] mc1.workers: No mira news for Db007: no usable reply to 'humanai worker status mira-db007'
+2026-12-31 12:03:34,739 [INFO] mc1.director: Synced players_sleeping_percentage=64% (real Overworld players=11)
+2026-12-31 12:03:34,801 [INFO] mc1.director: Roaming NPC malakor despawned or vanished (no loot).
+2026-12-31 12:03:34,971 [INFO] mc1.director: Escalated human-AI roaming NPC garrett to HOSTILE combat against Db023
+2026-12-31 12:03:37,443 [INFO] mc1.director: Spawned adaptive NPC 'Malakor the Ashblade' (FakePlayer=Malakor, style=reaver, minecraft:the_nether, gearTier=4, power=204, form=-0.023, tune=-0.048, player=Db029, adapt=Lv.0, nemesis=0, squad=none) at -18, 90, -34
+2026-12-31 12:03:37,444 [INFO] mc1.director: Fair-spawn selected 'malakor' in biome=minecraft:the_nether (nemesis=False)
+2026-12-31 12:03:37,636 [INFO] mc1.director: Escalated human-AI roaming NPC valkyr to HOSTILE combat against Db028
+2026-12-31 12:03:38,203 [INFO] mc1.director: Roaming NPC kiana despawned or vanished (no loot).
+2026-12-31 12:03:41,460 [INFO] mc1.director: Escalated human-AI roaming NPC bjorn to HOSTILE combat against Db024
+2026-12-31 12:03:41,772 [INFO] mc1.director: Spawned adaptive NPC 'Kiana the Canopy Stalker' (FakePlayer=Kiana, style=archer, minecraft:overworld, gearTier=5, power=375, form=+0.037, tune=+0.093, player=Db030, adapt=Lv.0, nemesis=0, squad=none) at 1532, 70, 44
+2026-12-31 12:03:41,855 [INFO] mc1.director: Fair-spawn selected 'kiana' in biome=minecraft:river (nemesis=False)
+2026-12-31 12:03:43,730 [INFO] mc1.director: Escalated human-AI roaming NPC malakor to HOSTILE combat against Db029
+2026-12-31 12:03:44,162 [INFO] mc1.director: Spawned adaptive NPC 'Corvus the Stormreaver' (FakePlayer=Corvus, style=knight, minecraft:overworld, gearTier=4, power=260, form=-0.046, tune=+0.010, player=Db031, adapt=Lv.0, nemesis=0, squad=none) at 326, 99, -6
+2026-12-31 12:03:44,169 [INFO] mc1.director: Fair-spawn selected 'corvus' in biome=minecraft:taiga (nemesis=False)
+2026-12-31 12:03:45,233 [INFO] mc1.director: Roaming NPC zahir despawned or vanished (no loot).
+2026-12-31 12:03:45,780 [INFO] mc1.director: Escalated human-AI roaming NPC kiana to HOSTILE combat against Db030
+2026-12-31 12:03:46,014 [WARNING] mc1.workers: No mira news for Db032: ERR not_foundAttribute Attack Damage for entity 🔱 [Outlaw] Corvus has no modifier sim:attack_damage
+2026-12-31 12:03:46,033 [WARNING] mc1.workers: No dorin news for Db032: no usable reply to 'humanai worker status dorin-db032'
+2026-12-31 12:03:46,037 [WARNING] mc1.workers: No mira news for Db032: ERR not_found🔱 [Outlaw] Corvus has the following entity data: [{Slot: 0b, id: "minecraft:netherite_sword", count: 1, components: {"minecraft:enchantments": {"minecraft:sharpness": 5}}}, {Slot: 1b, id: "minecraft:trident", count: 1, components: {"minecraft:enchantments": {"minecraft:impaling": 3, "minecraft:sharpness": 5, "minecraft:loyalty": 2}}}, {Slot: 2b, id: "minecraft:golden_apple", count: 2}, {Slot: 3b, id: "minecraft:netherite_axe", count: 1, components: {"minecraft:enchantments": {"minecraft:sharpness": 2}}}, {Slot: 7b, id: "minecraft:fire_charge", count: 3}]
+2026-12-31 12:03:48,965 [INFO] mc1.director: Synced players_sleeping_percentage=66% (real Overworld players=12)
+2026-12-31 12:03:49,053 [INFO] mc1.director: Escalated human-AI roaming NPC thalassa to HOSTILE combat against Db025
+2026-12-31 12:03:49,553 [INFO] mc1.director: Spawned adaptive NPC 'Zahir the Mirage Blade' (FakePlayer=Zahir, style=lancer, minecraft:overworld, gearTier=5, power=392, form=-0.076, tune=+0.062, player=Db032, adapt=Lv.0, nemesis=0, squad=none) at 1030, 73, 56
+2026-12-31 12:03:49,566 [INFO] mc1.director: Fair-spawn selected 'zahir' in biome=minecraft:plains (nemesis=False)
+2026-12-31 12:03:52,470 [INFO] mc1.director: Synced players_sleeping_percentage=64% (real Overworld players=11)
+2026-12-31 12:03:55,705 [INFO] mc1.director: Synced players_sleeping_percentage=66% (real Overworld players=12)
+2026-12-31 12:03:55,710 [INFO] mc1.director: Roaming NPC riven despawned or vanished (no loot).
+2026-12-31 12:03:58,962 [INFO] mc1.director: Spawned adaptive NPC 'Riven Nightstalker' (FakePlayer=Riven, style=swordsman, minecraft:overworld, gearTier=5, power=225, form=+0.056, tune=-0.013, player=Db033, adapt=Lv.0, nemesis=0, squad=none) at 542, 119, 58
+2026-12-31 12:03:59,051 [INFO] mc1.director: Fair-spawn selected 'riven' in biome=minecraft:forest (nemesis=False)
+2026-12-31 12:04:04,251 [INFO] mc1.director: Synced players_sleeping_percentage=52% (real Overworld players=12)
+2026-12-31 12:04:05,803 [INFO] mc1.director: Spawned adaptive NPC 'Sir Kaelen the Fallen' (FakePlayer=Kaelen, style=knight, minecraft:overworld, gearTier=5, power=530, form=+0.043, tune=+0.027, player=Db034, adapt=Lv.0, nemesis=0, squad=none) at 794, 62, 36
+2026-12-31 12:04:05,890 [INFO] mc1.director: Fair-spawn selected 'kaelen' in biome=minecraft:forest (nemesis=False)
+2026-12-31 12:04:05,902 [INFO] mc1.director: Spawned adaptive NPC 'Vexia Duskbow' (FakePlayer=Vexia, style=archer, minecraft:overworld, gearTier=5, power=434, form=+0.074, tune=+0.100, player=Db035, adapt=Lv.0, nemesis=0, squad=none) at 2540, 63, 32
+2026-12-31 12:04:05,903 [INFO] mc1.director: Fair-spawn selected 'vexia' in biome=minecraft:cold_ocean (nemesis=False)
+2026-12-31 12:04:09,892 [INFO] mc1.director: Escalated human-AI roaming NPC kaelen to HOSTILE combat against Db034
+2026-12-31 12:04:10,143 [INFO] mc1.director: Escalated human-AI roaming NPC vexia to HOSTILE combat against Db035
+2026-12-31 12:04:10,146 [INFO] mc1.harness: Combat Harness updated valkyr vs Db028: won=True fitness=570.8 adapt=Lv.0 policy={'gapple_hp': 0.45, 'crit_chance': 0.42, 'strafe_flip': 18, 'axe_shield_break': False, 'use_ender_pearl': True, 'anti_pillar_bow': True, 'use_cobweb_trap': False, 'use_water_mlg': True, 'use_wind_charge': False, 'use_crossbow_burst': False, 'bait_and_retreat': True, 'flank_aggression': 0.45}
+2026-12-31 12:04:11,902 [INFO] mc1.director: Synced players_sleeping_percentage=54% (real Overworld players=13)
+2026-12-31 12:04:15,752 [INFO] mc1.director: Escalated human-AI roaming NPC riven to HOSTILE combat against Db033
+2026-12-31 12:04:16,146 [INFO] mc1.harness: Combat Harness updated malrec vs Db026: won=True fitness=767.0 adapt=Lv.0 policy={'gapple_hp': 0.45, 'crit_chance': 0.38, 'strafe_flip': 24, 'axe_shield_break': True, 'use_ender_pearl': False, 'anti_pillar_bow': False, 'use_cobweb_trap': False, 'use_water_mlg': True, 'use_wind_charge': False, 'use_crossbow_burst': False, 'bait_and_retreat': False, 'flank_aggression': 0.25}
+2026-12-31 12:04:18,922 [INFO] mc1.director: Synced players_sleeping_percentage=56% (real Overworld players=14)
+2026-12-31 12:04:22,042 [INFO] mc1.harness: Combat Harness updated malakor vs Db029: won=False fitness=655.4 adapt=Lv.1 policy={'gapple_hp': 0.45, 'crit_chance': 0.43, 'strafe_flip': 22, 'axe_shield_break': True, 'use_ender_pearl': False, 'anti_pillar_bow': False, 'use_cobweb_trap': False, 'use_water_mlg': False, 'use_wind_charge': False, 'use_crossbow_burst': False, 'bait_and_retreat': False, 'flank_aggression': 0.25}
+2026-12-31 12:04:22,663 [INFO] mc1.director: Escalated human-AI roaming NPC zahir to HOSTILE combat against Db032
+2026-12-31 12:04:25,706 [INFO] mc1.harness: Combat Harness updated ignis vs Db027: won=False fitness=1390.4 adapt=Lv.1 policy={'gapple_hp': 0.45, 'crit_chance': 0.43, 'strafe_flip': 22, 'axe_shield_break': True, 'use_ender_pearl': False, 'anti_pillar_bow': False, 'use_cobweb_trap': False, 'use_water_mlg': True, 'use_wind_charge': False, 'use_crossbow_burst': False, 'bait_and_retreat': False, 'flank_aggression': 0.25}
+2026-12-31 12:04:26,091 [INFO] mc1.director: Synced players_sleeping_percentage=58% (real Overworld players=14)
+2026-12-31 12:04:26,267 [INFO] mc1.director: Roaming NPC garrett despawned or vanished (no loot).
+2026-12-31 12:04:28,697 [INFO] mc1.director: Spawned adaptive NPC 'Garrett the Cutpurse' (FakePlayer=Garrett, style=rogue, minecraft:overworld, gearTier=5, power=301, form=+0.044, tune=+0.029, player=Db036, adapt=Lv.0, nemesis=0, squad=none) at -32, 69, 36
+2026-12-31 12:04:28,699 [INFO] mc1.director: Fair-spawn selected 'garrett' in biome=minecraft:old_growth_pine_taiga (nemesis=False)
+2026-12-31 12:04:29,307 [INFO] mc1.director: Spawned adaptive NPC 'Malakor the Ashblade' (FakePlayer=Malakor, style=reaver, minecraft:the_nether, gearTier=3, power=92, form=+0.027, tune=-0.147, player=Db037, adapt=Lv.0, nemesis=0, squad=none) at 24, 90, 20
+2026-12-31 12:04:29,308 [INFO] mc1.director: Fair-spawn selected 'malakor' in biome=minecraft:the_nether (nemesis=False)
+2026-12-31 12:04:29,485 [INFO] mc1.director: Synced players_sleeping_percentage=56% (real Overworld players=14)
+2026-12-31 12:04:31,897 [INFO] mc1.harness: Combat Harness updated bjorn vs Db024: won=True fitness=547.0 adapt=Lv.0 policy={'gapple_hp': 0.45, 'crit_chance': 0.38, 'strafe_flip': 24, 'axe_shield_break': True, 'use_ender_pearl': False, 'anti_pillar_bow': False, 'use_cobweb_trap': False, 'use_water_mlg': True, 'use_wind_charge': False, 'use_crossbow_burst': False, 'bait_and_retreat': False, 'flank_aggression': 0.25}
+2026-12-31 12:04:31,901 [INFO] mc1.director: Trick NO_LINE by Db024 against bjorn: whole fight=False, wins this week=0.
+2026-12-31 12:04:33,518 [INFO] mc1.director: Spawned adaptive NPC 'Ignis the Cinder Lord' (FakePlayer=Ignis, style=knight, minecraft:the_nether, gearTier=5, power=275, form=-0.014, tune=-0.021, player=Db038, adapt=Lv.0, nemesis=0, squad=none) at 280, 90, -16
+2026-12-31 12:04:33,525 [INFO] mc1.director: Fair-spawn selected 'ignis' in biome=minecraft:the_nether (nemesis=False)
+2026-12-31 12:04:35,670 [INFO] mc1.director: Escalated human-AI roaming NPC malakor to HOSTILE combat against Db037
+2026-12-31 12:04:36,624 [INFO] mc1.director: Escalated human-AI roaming NPC ignis to HOSTILE combat against Db038
+2026-12-31 12:04:36,915 [INFO] mc1.director: Synced players_sleeping_percentage=54% (real Overworld players=12)
+2026-12-31 12:04:36,920 [INFO] mc1.director: Roaming NPC corvus despawned or vanished (no loot).
+2026-12-31 12:04:38,139 [INFO] mc1.harness: Combat Harness updated sylas vs Db019: won=True fitness=615.1 adapt=Lv.0 policy={'gapple_hp': 0.45, 'crit_chance': 0.34, 'strafe_flip': 24, 'axe_shield_break': False, 'use_ender_pearl': False, 'anti_pillar_bow': False, 'use_cobweb_trap': True, 'use_water_mlg': False, 'use_wind_charge': False, 'use_crossbow_burst': False, 'bait_and_retreat': True, 'flank_aggression': 0.7}
+2026-12-31 12:04:38,722 [INFO] mc1.director: Spawned adaptive NPC 'Rowan the Ranger' (FakePlayer=Rowan, style=archer, minecraft:overworld, gearTier=1, power=0, form=+0.000, tune=+0.000, player=Watcher, adapt=Lv.0, nemesis=0, squad=none) at -3034, 89, -2966
+2026-12-31 12:04:38,723 [INFO] mc1.director: Fair-spawn selected 'rowan' in biome=minecraft:sparse_jungle (nemesis=False)
+2026-12-31 12:04:40,901 [INFO] mc1.director: Spawned adaptive NPC 'Corvus the Stormreaver' (FakePlayer=Corvus, style=knight, minecraft:overworld, gearTier=3, power=130, form=+0.057, tune=-0.016, player=Db039, adapt=Lv.0, nemesis=0, squad=none) at 300, 70, -44
+2026-12-31 12:04:40,902 [INFO] mc1.director: Fair-spawn selected 'corvus' in biome=minecraft:taiga (nemesis=False)
+2026-12-31 12:04:41,309 [WARNING] mc1.workers: No dorin news for Db040: no usable reply to 'humanai worker status dorin-db040'
+2026-12-31 12:04:41,880 [INFO] mc1.director: Synced players_sleeping_percentage=50% (real Overworld players=12)
+2026-12-31 12:04:41,894 [INFO] mc1.director: Roaming NPC valkyr despawned or vanished (no loot).
+2026-12-31 12:04:43,725 [INFO] mc1.director: Trick NO_LINE by Db020 against morrigan: whole fight=True, wins this week=0.
+2026-12-31 12:04:43,742 [INFO] mc1.director: Roaming NPC Morrigan withdrew neutrally (stalemate_60s) from Db020.
+2026-12-31 12:04:44,309 [INFO] mc1.director: Spawned adaptive NPC 'Valkyr the Voidwalker' (FakePlayer=Valkyr, style=voidwalker, minecraft:the_end, gearTier=4, power=260, form=-0.016, tune=+0.012, player=Db040, adapt=Lv.0, nemesis=0, squad=none) at 2988, 80, -24
+2026-12-31 12:04:44,310 [INFO] mc1.director: Fair-spawn selected 'valkyr' in biome=minecraft:the_end (nemesis=False)
+2026-12-31 12:04:45,142 [INFO] mc1.director: Synced players_sleeping_percentage=52% (real Overworld players=11)
+2026-12-31 12:04:45,144 [INFO] mc1.director: Roaming NPC malrec despawned or vanished (no loot).
+2026-12-31 12:04:48,249 [INFO] mc1.director: Synced players_sleeping_percentage=50% (real Overworld players=11)
+2026-12-31 12:04:48,326 [INFO] mc1.director: Roaming NPC thalassa despawned or vanished (no loot).
+2026-12-31 12:04:49,327 [INFO] mc1.director: Spawned adaptive NPC 'Morrigan the Hexblade' (FakePlayer=Morrigan, style=hexblade, minecraft:overworld, gearTier=5, power=382, form=+0.046, tune=+0.052, player=Db041, adapt=Lv.0, nemesis=0, squad=none) at 2042, 66, -28
+2026-12-31 12:04:49,328 [INFO] mc1.director: Fair-spawn selected 'morrigan' in biome=minecraft:taiga (nemesis=False)
+2026-12-31 12:04:49,700 [INFO] mc1.director: Escalated human-AI roaming NPC valkyr to HOSTILE combat against Db040
+2026-12-31 12:04:50,462 [INFO] mc1.harness: Combat Harness updated malakor vs Db037: won=False fitness=172.8 adapt=Lv.1 policy={'gapple_hp': 0.45, 'crit_chance': 0.43, 'strafe_flip': 22, 'axe_shield_break': True, 'use_ender_pearl': False, 'anti_pillar_bow': False, 'use_cobweb_trap': False, 'use_water_mlg': False, 'use_wind_charge': False, 'use_crossbow_burst': False, 'bait_and_retreat': False, 'flank_aggression': 0.25}
+2026-12-31 12:04:51,310 [INFO] mc1.director: Spawned adaptive NPC 'Lord Malrec of the Outer Isles' (FakePlayer=Malrec, style=knight, minecraft:the_end, gearTier=5, power=426, form=-0.037, tune=+0.019, player=Db042, adapt=Lv.0, nemesis=0, squad=none) at 3272, 80, 40
+2026-12-31 12:04:51,318 [INFO] mc1.director: Fair-spawn selected 'malrec' in biome=minecraft:the_end (nemesis=False)
+2026-12-31 12:04:51,879 [INFO] mc1.director: Spawned adaptive NPC 'Captain Thalassa the Tidebreaker' (FakePlayer=Thalassa, style=knight, minecraft:overworld, gearTier=5, power=259, form=-0.013, tune=+0.000, player=Db043, adapt=Lv.0, nemesis=0, squad=none) at 2290, 64, 34
+2026-12-31 12:04:51,922 [INFO] mc1.director: Fair-spawn selected 'thalassa' in biome=minecraft:taiga (nemesis=False)
+2026-12-31 12:04:55,133 [INFO] mc1.director: Escalated human-AI roaming NPC malrec to HOSTILE combat against Db042
+2026-12-31 12:04:56,794 [INFO] mc1.director: Trick TOO_FAR by Db038 against ignis: whole fight=False, wins this week=0.
+2026-12-31 12:04:56,834 [INFO] mc1.director: Roaming NPC Ignis withdrew neutrally (got_away) from Db038.
+2026-12-31 12:04:57,540 [INFO] mc1.director: Spawned adaptive NPC 'Malakor the Ashblade' (FakePlayer=Malakor, style=reaver, minecraft:the_nether, gearTier=4, power=195, form=-0.065, tune=-0.045, player=Db044, adapt=Lv.0, nemesis=0, squad=none) at -18, 90, -20
+2026-12-31 12:04:57,541 [INFO] mc1.director: Fair-spawn selected 'malakor' in biome=minecraft:the_nether (nemesis=False)
+2026-12-31 12:04:57,714 [INFO] mc1.harness: Combat Harness updated vexia vs Db035: won=False fitness=867.1 adapt=Lv.1 policy={'gapple_hp': 0.45, 'crit_chance': 0.23, 'strafe_flip': 22, 'axe_shield_break': False, 'use_ender_pearl': False, 'anti_pillar_bow': True, 'use_cobweb_trap': False, 'use_water_mlg': False, 'use_wind_charge': False, 'use_crossbow_burst': True, 'bait_and_retreat': False, 'flank_aggression': 0.7}
+2026-12-31 12:04:58,625 [INFO] mc1.director: Synced players_sleeping_percentage=52% (real Overworld players=11)
+2026-12-31 12:04:58,842 [INFO] mc1.director: Escalated human-AI roaming NPC garrett to HOSTILE combat against Db036
+2026-12-31 12:04:58,842 [WARNING] mc1.director: World Director tick error: dictionary changed size during iteration
+2026-12-31 12:05:01,275 [WARNING] mc1.workers: No mira news for Db046: ERR not_foundTeleported Db046 to 2600.500000, 62.000000, 0.500000
+2026-12-31 12:05:01,667 [INFO] mc1.director: Escalated human-AI roaming NPC malakor to HOSTILE combat against Db044
+2026-12-31 12:05:01,967 [INFO] mc1.director: Roaming NPC bjorn despawned or vanished (no loot).
+2026-12-31 12:05:02,571 [INFO] mc1.director: Spawned adaptive NPC 'Ignis the Cinder Lord' (FakePlayer=Ignis, style=knight, minecraft:the_nether, gearTier=5, power=460, form=+0.047, tune=+0.059, player=Db045, adapt=Lv.0, nemesis=0, squad=none) at 304, 90, 0
+2026-12-31 12:05:02,641 [INFO] mc1.director: Fair-spawn selected 'ignis' in biome=minecraft:the_nether (nemesis=False)
+2026-12-31 12:05:02,953 [WARNING] mc1.workers: No dorin news for Db033: no usable reply to 'humanai worker status dorin-db033'
+2026-12-31 12:05:03,921 [INFO] mc1.harness: Combat Harness updated kaelen vs Db034: won=True fitness=1099.9 adapt=Lv.0 policy={'gapple_hp': 0.45, 'crit_chance': 0.38, 'strafe_flip': 24, 'axe_shield_break': True, 'use_ender_pearl': False, 'anti_pillar_bow': False, 'use_cobweb_trap': False, 'use_water_mlg': True, 'use_wind_charge': False, 'use_crossbow_burst': False, 'bait_and_retreat': False, 'flank_aggression': 0.25}
+2026-12-31 12:05:06,423 [INFO] mc1.director: Spawned adaptive NPC 'Bjorn the Frostborn' (FakePlayer=Bjorn, style=knight, minecraft:overworld, gearTier=5, power=366, form=+0.029, tune=+0.041, player=Db047, adapt=Lv.0, nemesis=0, squad=none) at 1774, 72, -22
+2026-12-31 12:05:06,424 [INFO] mc1.director: Fair-spawn selected 'bjorn' in biome=minecraft:taiga (nemesis=False)
+2026-12-31 12:05:06,426 [INFO] mc1.director: Escalated human-AI roaming NPC ignis to HOSTILE combat against Db045
+2026-12-31 12:05:09,283 [INFO] mc1.director: Synced players_sleeping_percentage=57% (real Overworld players=12)
+2026-12-31 12:05:09,284 [INFO] mc1.director: Roaming NPC sylas despawned or vanished (no loot).
+2026-12-31 12:05:09,288 [INFO] mc1.director: Roaming NPC riven despawned or vanished (no loot).
+2026-12-31 12:05:11,646 [INFO] mc1.director: Spawned adaptive NPC 'Riven Nightstalker' (FakePlayer=Riven, style=swordsman, minecraft:overworld, gearTier=4, power=210, form=+0.052, tune=+0.004, player=Db048, adapt=Lv.0, nemesis=0, squad=none) at 544, 63, -58
+2026-12-31 12:05:11,648 [INFO] mc1.director: Fair-spawn selected 'riven' in biome=minecraft:forest (nemesis=False)
+2026-12-31 12:05:12,482 [INFO] mc1.director: Synced players_sleeping_percentage=52% (real Overworld players=12)
+2026-12-31 12:05:13,048 [INFO] mc1.director: Spawned adaptive NPC 'Sylas the Bog Alchemist' (FakePlayer=Sylas, style=hexblade, minecraft:overworld, gearTier=2, power=87, form=+0.051, tune=-0.214, player=Db049, adapt=Lv.0, nemesis=0, squad=none) at 1250, 63, 48
+2026-12-31 12:05:13,049 [INFO] mc1.director: Fair-spawn selected 'sylas' in biome=minecraft:sunflower_plains (nemesis=False)
+2026-12-31 12:05:16,182 [INFO] mc1.director: Escalated human-AI roaming NPC morrigan to HOSTILE combat against Db041
+2026-12-31 12:05:23,223 [INFO] mc1.director: Escalated human-AI roaming NPC thalassa to HOSTILE combat against Db043
+2026-12-31 12:05:25,848 [INFO] mc1.harness: Combat Harness updated malakor vs Db044: won=False fitness=343.3 adapt=Lv.1 policy={'gapple_hp': 0.45, 'crit_chance': 0.43, 'strafe_flip': 22, 'axe_shield_break': True, 'use_ender_pearl': False, 'anti_pillar_bow': False, 'use_cobweb_trap': False, 'use_water_mlg': False, 'use_wind_charge': False, 'use_crossbow_burst': False, 'bait_and_retreat': False, 'flank_aggression': 0.25}
+2026-12-31 12:05:29,504 [WARNING] mc1.workers: No mira news for Db050: no usable reply to 'humanai worker status mira-db050'
+2026-12-31 12:05:30,957 [INFO] mc1.director: Escalated human-AI roaming NPC riven to HOSTILE combat against Db048
+2026-12-31 12:05:30,958 [WARNING] mc1.director: World Director tick error: dictionary changed size during iteration
+2026-12-31 12:05:32,615 [INFO] mc1.harness: Combat Harness updated valkyr vs Db040: won=True fitness=932.6 adapt=Lv.0 policy={'gapple_hp': 0.45, 'crit_chance': 0.42, 'strafe_flip': 18, 'axe_shield_break': False, 'use_ender_pearl': True, 'anti_pillar_bow': True, 'use_cobweb_trap': False, 'use_water_mlg': True, 'use_wind_charge': False, 'use_crossbow_burst': False, 'bait_and_retreat': True, 'flank_aggression': 0.45}
+2026-12-31 12:05:33,007 [INFO] mc1.director: Spawned adaptive NPC 'Malakor the Ashblade' (FakePlayer=Malakor, style=reaver, minecraft:the_nether, gearTier=3, power=84, form=-0.056, tune=-0.189, player=Db050, adapt=Lv.0, nemesis=0, squad=none) at -12, 90, 24
+2026-12-31 12:05:33,009 [INFO] mc1.director: Fair-spawn selected 'malakor' in biome=minecraft:the_nether (nemesis=False)
+2026-12-31 12:05:34,004 [INFO] mc1.director: Synced players_sleeping_percentage=55% (real Overworld players=11)
+2026-12-31 12:05:34,011 [INFO] mc1.director: Roaming NPC kaelen despawned or vanished (no loot).
+2026-12-31 12:05:34,267 [INFO] mc1.harness: Combat Harness updated kiana vs Db030: won=False fitness=1480.3 adapt=Lv.1 policy={'gapple_hp': 0.45, 'crit_chance': 0.23, 'strafe_flip': 22, 'axe_shield_break': False, 'use_ender_pearl': False, 'anti_pillar_bow': True, 'use_cobweb_trap': False, 'use_water_mlg': False, 'use_wind_charge': False, 'use_crossbow_burst': True, 'bait_and_retreat': False, 'flank_aggression': 0.7}
+2026-12-31 12:05:37,356 [INFO] mc1.director: Escalated human-AI roaming NPC malakor to HOSTILE combat against Db050
+2026-12-31 12:05:37,482 [INFO] mc1.director: Synced players_sleeping_percentage=57% (real Overworld players=11)
+2026-12-31 12:05:37,489 [INFO] mc1.director: Roaming NPC corvus despawned or vanished (no loot).
+2026-12-31 12:05:37,500 [INFO] mc1.director: Escalated human-AI roaming NPC bjorn to HOSTILE combat against Db047
+2026-12-31 12:05:38,727 [INFO] mc1.director: Spawned adaptive NPC 'Sir Kaelen the Fallen' (FakePlayer=Kaelen, style=knight, minecraft:overworld, gearTier=5, power=482, form=-0.052, tune=-0.047, player=Db051, adapt=Lv.0, nemesis=0, squad=none) at 736, 90, 26
+2026-12-31 12:05:38,767 [INFO] mc1.director: Fair-spawn selected 'kaelen' in biome=minecraft:forest (nemesis=False)
+2026-12-31 12:05:39,957 [INFO] mc1.director: Spawned adaptive NPC 'Corvus the Stormreaver' (FakePlayer=Corvus, style=knight, minecraft:overworld, gearTier=5, power=308, form=+0.059, tune=-0.007, player=Db052, adapt=Lv.0, nemesis=0, squad=none) at 228, 68, -42
+2026-12-31 12:05:39,986 [INFO] mc1.director: Fair-spawn selected 'corvus' in biome=minecraft:taiga (nemesis=False)
+2026-12-31 12:05:40,614 [INFO] mc1.director: Synced players_sleeping_percentage=54% (real Overworld players=12)
+2026-12-31 12:05:40,617 [INFO] mc1.director: Roaming NPC zahir despawned or vanished (no loot).
+2026-12-31 12:05:42,047 [INFO] mc1.director: Spawned adaptive NPC 'Kiana the Canopy Stalker' (FakePlayer=Kiana, style=archer, minecraft:overworld, gearTier=4, power=248, form=-0.010, tune=+0.008, player=Db053, adapt=Lv.0, nemesis=0, squad=none) at 1642, 69, 12
+2026-12-31 12:05:42,074 [INFO] mc1.director: Fair-spawn selected 'kiana' in biome=minecraft:river (nemesis=False)
+2026-12-31 12:05:42,904 [WARNING] mc1.workers: No mira news for Db054: ERR not_foundTeleported Db054 to 1040.500000, 62.000000, 0.500000
+2026-12-31 12:05:43,305 [INFO] mc1.director: Escalated human-AI roaming NPC kaelen to HOSTILE combat against Db051
+2026-12-31 12:05:44,229 [INFO] mc1.harness: Combat Harness updated malrec vs Db042: won=True fitness=1069.7 adapt=Lv.0 policy={'gapple_hp': 0.45, 'crit_chance': 0.38, 'strafe_flip': 24, 'axe_shield_break': True, 'use_ender_pearl': False, 'anti_pillar_bow': False, 'use_cobweb_trap': False, 'use_water_mlg': True, 'use_wind_charge': False, 'use_crossbow_burst': False, 'bait_and_retreat': False, 'flank_aggression': 0.25}
+2026-12-31 12:05:45,064 [INFO] mc1.director: Synced players_sleeping_percentage=58% (real Overworld players=14)
+2026-12-31 12:05:45,085 [INFO] mc1.director: Escalated human-AI roaming NPC sylas to HOSTILE combat against Db049
+2026-12-31 12:05:45,815 [INFO] mc1.director: Escalated human-AI roaming NPC kiana to HOSTILE combat against Db053
+2026-12-31 12:05:46,313 [INFO] mc1.director: Spawned adaptive NPC 'Zahir the Mirage Blade' (FakePlayer=Zahir, style=lancer, minecraft:overworld, gearTier=4, power=308, form=+0.021, tune=+0.008, player=Db054, adapt=Lv.0, nemesis=0, squad=none) at 1036, 72, 54
+2026-12-31 12:05:46,321 [INFO] mc1.director: Fair-spawn selected 'zahir' in biome=minecraft:plains (nemesis=False)
+2026-12-31 12:05:48,241 [INFO] mc1.director: Synced players_sleeping_percentage=56% (real Overworld players=14)
+2026-12-31 12:05:54,135 [INFO] mc1.harness: Combat Harness updated malakor vs Db050: won=False fitness=138.5 adapt=Lv.1 policy={'gapple_hp': 0.45, 'crit_chance': 0.43, 'strafe_flip': 22, 'axe_shield_break': True, 'use_ender_pearl': False, 'anti_pillar_bow': False, 'use_cobweb_trap': False, 'use_water_mlg': False, 'use_wind_charge': False, 'use_crossbow_burst': False, 'bait_and_retreat': False, 'flank_aggression': 0.25}
+2026-12-31 12:05:54,774 [INFO] mc1.director: METRICS {"reply_ms_p50":null,"reply_ms_p95":null,"llm_ms_p50":null,"llm_ms_p95":null,"fallback_rate":null,"rcon_cmds_per_min":1374.68,"rcon_ms_p95":73.71,"players":16,"npcs":14,"mspt":35.93,"bark_llm":0,"bark_static":61,"bark_llm_dropped":37}
+2026-12-31 12:06:00,804 [INFO] mc1.director: Spawned adaptive NPC 'Malakor the Ashblade' (FakePlayer=Malakor, style=reaver, minecraft:the_nether, gearTier=5, power=224, form=-0.000, tune=-0.001, player=Db055, adapt=Lv.0, nemesis=0, squad=none) at -20, 90, 36
+2026-12-31 12:06:00,846 [INFO] mc1.director: Fair-spawn selected 'malakor' in biome=minecraft:the_nether (nemesis=False)
+2026-12-31 12:06:01,219 [INFO] mc1.director: Synced players_sleeping_percentage=54% (real Overworld players=13)
+2026-12-31 12:06:03,171 [INFO] mc1.harness: Combat Harness updated sylas vs Db049: won=True fitness=176.0 adapt=Lv.0 policy={'gapple_hp': 0.45, 'crit_chance': 0.34, 'strafe_flip': 24, 'axe_shield_break': False, 'use_ender_pearl': False, 'anti_pillar_bow': False, 'use_cobweb_trap': True, 'use_water_mlg': False, 'use_wind_charge': False, 'use_crossbow_burst': False, 'bait_and_retreat': True, 'flank_aggression': 0.7}
+2026-12-31 12:06:04,441 [INFO] mc1.director: Roaming NPC valkyr despawned or vanished (no loot).
+2026-12-31 12:06:04,610 [INFO] mc1.director: Escalated human-AI roaming NPC malakor to HOSTILE combat against Db055
+2026-12-31 12:06:05,904 [INFO] mc1.director: Skipped spawning roaming NPC 'vexia' (no clean open ground near Db056)
+2026-12-31 12:06:07,368 [INFO] mc1.director: Spawned adaptive NPC 'Valkyr the Voidwalker' (FakePlayer=Valkyr, style=voidwalker, minecraft:the_end, gearTier=4, power=272, form=+0.026, tune=-0.001, player=Db057, adapt=Lv.0, nemesis=0, squad=none) at 2984, 80, 34
+2026-12-31 12:06:07,370 [INFO] mc1.director: Fair-spawn selected 'valkyr' in biome=minecraft:the_end (nemesis=False)
+2026-12-31 12:06:07,934 [INFO] mc1.director: Escalated human-AI roaming NPC corvus to HOSTILE combat against Db052
+2026-12-31 12:06:11,169 [INFO] mc1.director: Synced players_sleeping_percentage=52% (real Overworld players=11)
+2026-12-31 12:06:11,173 [INFO] mc1.director: Roaming NPC thalassa despawned or vanished (no loot).
+2026-12-31 12:06:11,631 [WARNING] mc1.workers: No tomas news for Db058: no usable reply to 'humanai worker status tomas-db058'
+2026-12-31 12:06:14,356 [INFO] mc1.director: Roaming NPC malrec despawned or vanished (no loot).
+2026-12-31 12:06:14,526 [INFO] mc1.director: Spawned adaptive NPC 'Captain Thalassa the Tidebreaker' (FakePlayer=Thalassa, style=knight, minecraft:overworld, gearTier=4, power=247, form=+0.005, tune=-0.028, player=Db058, adapt=Lv.0, nemesis=0, squad=none) at 2308, 63, -6
+2026-12-31 12:06:14,571 [INFO] mc1.director: Fair-spawn selected 'thalassa' in biome=minecraft:taiga (nemesis=False)
+2026-12-31 12:06:17,418 [INFO] mc1.director: Escalated human-AI roaming NPC zahir to HOSTILE combat against Db054
+2026-12-31 12:06:18,309 [INFO] mc1.director: Spawned adaptive NPC 'Lord Malrec of the Outer Isles' (FakePlayer=Malrec, style=knight, minecraft:the_end, gearTier=4, power=321, form=+0.049, tune=+0.002, player=Db059, adapt=Lv.0, nemesis=0, squad=none) at 3258, 80, 40
+2026-12-31 12:06:18,345 [INFO] mc1.director: Fair-spawn selected 'malrec' in biome=minecraft:the_end (nemesis=False)
+2026-12-31 12:06:22,450 [INFO] mc1.director: Escalated human-AI roaming NPC malrec to HOSTILE combat against Db059
+2026-12-31 12:06:23,707 [INFO] mc1.director: Escalated human-AI roaming NPC valkyr to HOSTILE combat against Db057
+2026-12-31 12:06:24,109 [INFO] mc1.harness: Combat Harness updated bjorn vs Db047: won=False fitness=897.1 adapt=Lv.1 policy={'gapple_hp': 0.45, 'crit_chance': 0.43, 'strafe_flip': 22, 'axe_shield_break': True, 'use_ender_pearl': False, 'anti_pillar_bow': False, 'use_cobweb_trap': False, 'use_water_mlg': True, 'use_wind_charge': False, 'use_crossbow_burst': False, 'bait_and_retreat': False, 'flank_aggression': 0.25}
+2026-12-31 12:06:24,110 [INFO] mc1.director: Trick NO_LINE by Db047 against bjorn: whole fight=False, wins this week=0.
+2026-12-31 12:06:26,901 [INFO] mc1.director: Synced players_sleeping_percentage=50% (real Overworld players=11)
+2026-12-31 12:06:29,442 [INFO] mc1.director: Skipped spawning roaming NPC 'bjorn' (no clean open ground near Db060)
+2026-12-31 12:06:30,263 [INFO] mc1.director: Synced players_sleeping_percentage=47% (real Overworld players=10)
+2026-12-31 12:06:33,316 [INFO] mc1.director: Synced players_sleeping_percentage=50% (real Overworld players=11)
+2026-12-31 12:06:33,322 [INFO] mc1.director: Roaming NPC riven despawned or vanished (no loot).
+2026-12-31 12:06:33,322 [INFO] mc1.director: Roaming NPC sylas despawned or vanished (no loot).
+2026-12-31 12:06:35,763 [INFO] mc1.director: Spawned adaptive NPC 'Riven Nightstalker' (FakePlayer=Riven, style=swordsman, minecraft:overworld, gearTier=2, power=61, form=-0.038, tune=-0.286, player=Db061, adapt=Lv.0, nemesis=0, squad=none) at 452, 63, 12
+2026-12-31 12:06:35,764 [INFO] mc1.director: Fair-spawn selected 'riven' in biome=minecraft:forest (nemesis=False)
+2026-12-31 12:06:37,812 [INFO] mc1.director: Spawned adaptive NPC 'Sylas the Bog Alchemist' (FakePlayer=Sylas, style=hexblade, minecraft:overworld, gearTier=4, power=264, form=+0.020, tune=-0.002, player=Db062, adapt=Lv.0, nemesis=0, squad=none) at 1242, 79, -24
+2026-12-31 12:06:37,817 [INFO] mc1.director: Fair-spawn selected 'sylas' in biome=minecraft:sunflower_plains (nemesis=False)
+2026-12-31 12:06:40,961 [INFO] mc1.director: Synced players_sleeping_percentage=52% (real Overworld players=12)
+2026-12-31 12:06:40,961 [INFO] mc1.director: Roaming NPC garrett despawned or vanished (no loot).
+2026-12-31 12:06:42,299 [INFO] mc1.director: Spawned adaptive NPC 'Brute' (FakePlayer=Brute, style=bruiser, minecraft:overworld, gearTier=3, power=107, form=+0.050, tune=-0.206, player=Db063, adapt=Lv.0, nemesis=0, squad=duo_1798693600) at -46, 70, -40
+2026-12-31 12:06:42,395 [INFO] mc1.harness: Combat Harness updated malakor vs Db055: won=False fitness=504.8 adapt=Lv.1 policy={'gapple_hp': 0.45, 'crit_chance': 0.43, 'strafe_flip': 22, 'axe_shield_break': True, 'use_ender_pearl': False, 'anti_pillar_bow': False, 'use_cobweb_trap': False, 'use_water_mlg': False, 'use_wind_charge': False, 'use_crossbow_burst': False, 'bait_and_retreat': False, 'flank_aggression': 0.25}
+2026-12-31 12:06:43,157 [INFO] mc1.director: Roaming NPC Morrigan withdrew neutrally (stalemate_60s) from Db041.
+2026-12-31 12:06:43,910 [INFO] mc1.director: Spawned adaptive NPC 'Doc' (FakePlayer=Doc, style=cleric, minecraft:overworld, gearTier=3, power=110, form=+0.075, tune=-0.152, player=Db063, adapt=Lv.0, nemesis=0, squad=duo_1798693600) at -52, 67, -42
+2026-12-31 12:06:43,913 [INFO] mc1.director: Fair-spawn selected 'brute' in biome=minecraft:old_growth_pine_taiga (nemesis=False)
+2026-12-31 12:06:44,171 [INFO] mc1.director: Escalated human-AI roaming NPC thalassa to HOSTILE combat against Db058
+2026-12-31 12:06:45,478 [WARNING] mc1.workers: No dorin news for Db064: no usable reply to 'humanai worker status dorin-db064'
+2026-12-31 12:06:46,988 [INFO] mc1.harness: Combat Harness updated kaelen vs Db051: won=False fitness=1061.4 adapt=Lv.1 policy={'gapple_hp': 0.45, 'crit_chance': 0.43, 'strafe_flip': 22, 'axe_shield_break': True, 'use_ender_pearl': False, 'anti_pillar_bow': False, 'use_cobweb_trap': False, 'use_water_mlg': True, 'use_wind_charge': False, 'use_crossbow_burst': False, 'bait_and_retreat': False, 'flank_aggression': 0.25}
+2026-12-31 12:06:48,879 [INFO] mc1.director: Spawned adaptive NPC 'Morrigan the Hexblade' (FakePlayer=Morrigan, style=hexblade, minecraft:overworld, gearTier=4, power=244, form=-0.034, tune=-0.002, player=Db064, adapt=Lv.0, nemesis=0, squad=none) at 2052, 63, 46
+2026-12-31 12:06:48,937 [INFO] mc1.director: Fair-spawn selected 'morrigan' in biome=minecraft:taiga (nemesis=False)
+2026-12-31 12:06:49,825 [INFO] mc1.director: Spawned adaptive NPC 'Malakor the Ashblade' (FakePlayer=Malakor, style=reaver, minecraft:the_nether, gearTier=5, power=314, form=+0.002, tune=-0.030, player=Db065, adapt=Lv.0, nemesis=0, squad=none) at 10, 90, 38
+2026-12-31 12:06:49,882 [INFO] mc1.director: Fair-spawn selected 'malakor' in biome=minecraft:the_nether (nemesis=False)
+2026-12-31 12:06:50,258 [WARNING] mc1.workers: No tomas news for Db051: ERR not_foundNo entity was found
+2026-12-31 12:06:51,419 [INFO] mc1.director: Synced players_sleeping_percentage=50% (real Overworld players=11)
+2026-12-31 12:06:51,463 [INFO] mc1.director: Escalated human-AI roaming NPC riven to HOSTILE combat against Db061
+2026-12-31 12:06:51,807 [INFO] mc1.harness: Combat Harness updated malrec vs Db059: won=True fitness=467.7 adapt=Lv.0 policy={'gapple_hp': 0.45, 'crit_chance': 0.38, 'strafe_flip': 24, 'axe_shield_break': True, 'use_ender_pearl': False, 'anti_pillar_bow': False, 'use_cobweb_trap': False, 'use_water_mlg': True, 'use_wind_charge': False, 'use_crossbow_burst': False, 'bait_and_retreat': False, 'flank_aggression': 0.25}
+2026-12-31 12:06:54,162 [INFO] mc1.director: Spawned adaptive NPC 'Sir Kaelen the Fallen' (FakePlayer=Kaelen, style=knight, minecraft:overworld, gearTier=4, power=327, form=+0.002, tune=-0.014, player=Db066, adapt=Lv.0, nemesis=0, squad=none) at 804, 61, 50
+2026-12-31 12:06:54,164 [INFO] mc1.director: Fair-spawn selected 'kaelen' in biome=minecraft:forest (nemesis=False)
+2026-12-31 12:06:54,883 [INFO] mc1.director: Escalated human-AI roaming NPC malakor to HOSTILE combat against Db065
+2026-12-31 12:06:55,346 [INFO] mc1.director: Synced players_sleeping_percentage=54% (real Overworld players=13)
+2026-12-31 12:06:57,994 [INFO] mc1.director: Escalated human-AI roaming NPC kaelen to HOSTILE combat against Db066
+2026-12-31 12:07:04,176 [INFO] mc1.harness: Combat Harness updated kiana vs Db053: won=True fitness=740.7 adapt=Lv.0 policy={'gapple_hp': 0.45, 'crit_chance': 0.18, 'strafe_flip': 24, 'axe_shield_break': False, 'use_ender_pearl': False, 'anti_pillar_bow': True, 'use_cobweb_trap': False, 'use_water_mlg': False, 'use_wind_charge': False, 'use_crossbow_burst': True, 'bait_and_retreat': False, 'flank_aggression': 0.7}
+2026-12-31 12:07:05,779 [INFO] mc1.director: Synced players_sleeping_percentage=52% (real Overworld players=12)
+2026-12-31 12:07:08,225 [INFO] mc1.director: Skipped spawning roaming NPC 'vexia' (no clean open ground near Db067)
+2026-12-31 12:07:09,030 [INFO] mc1.director: Synced players_sleeping_percentage=54% (real Overworld players=13)
+2026-12-31 12:07:09,034 [INFO] mc1.director: Roaming NPC corvus despawned or vanished (no loot).
+2026-12-31 12:07:09,046 [INFO] mc1.director: Escalated human-AI roaming NPC sylas to HOSTILE combat against Db062
+2026-12-31 12:07:11,102 [INFO] mc1.director: Spawned adaptive NPC 'Corvus the Stormreaver' (FakePlayer=Corvus, style=knight, minecraft:overworld, gearTier=4, power=280, form=+0.028, tune=+0.016, player=Db068, adapt=Lv.0, nemesis=0, squad=none) at 316, 100, 24
+2026-12-31 12:07:11,103 [INFO] mc1.director: Fair-spawn selected 'corvus' in biome=minecraft:taiga (nemesis=False)
+2026-12-31 12:07:12,366 [INFO] mc1.director: Synced players_sleeping_percentage=52% (real Overworld players=12)
+2026-12-31 12:07:12,369 [INFO] mc1.director: Roaming NPC zahir despawned or vanished (no loot).
+2026-12-31 12:07:12,413 [INFO] mc1.director: Escalated human-AI roaming NPC morrigan to HOSTILE combat against Db064
+2026-12-31 12:07:15,507 [INFO] mc1.director: Synced players_sleeping_percentage=54% (real Overworld players=13)
+2026-12-31 12:07:17,877 [INFO] mc1.director: Spawned adaptive NPC 'Zahir the Mirage Blade' (FakePlayer=Zahir, style=lancer, minecraft:overworld, gearTier=5, power=316, form=-0.012, tune=-0.004, player=Db069, adapt=Lv.0, nemesis=0, squad=none) at 1092, 72, -44
+2026-12-31 12:07:17,903 [INFO] mc1.director: Fair-spawn selected 'zahir' in biome=minecraft:plains (nemesis=False)
+2026-12-31 12:07:18,604 [INFO] mc1.director: Synced players_sleeping_percentage=50% (real Overworld players=11)
+2026-12-31 12:07:18,700 [INFO] mc1.director: Escalated human-AI roaming NPC brute to HOSTILE combat against Db060
+2026-12-31 12:07:21,916 [INFO] mc1.director: Roaming NPC malrec despawned or vanished (no loot).
+2026-12-31 12:07:21,917 [INFO] mc1.director: Roaming NPC riven despawned or vanished (no loot).
+2026-12-31 12:07:25,156 [INFO] mc1.director: Roaming NPC thalassa despawned or vanished (no loot).
+2026-12-31 12:07:25,617 [INFO] mc1.director: Spawned adaptive NPC 'Riven Nightstalker' (FakePlayer=Riven, style=swordsman, minecraft:overworld, gearTier=3, power=100, form=+0.073, tune=-0.080, player=Db070, adapt=Lv.0, nemesis=0, squad=none) at 468, 63, 12
+2026-12-31 12:07:25,619 [INFO] mc1.director: Fair-spawn selected 'riven' in biome=minecraft:forest (nemesis=False)
+2026-12-31 12:07:25,871 [INFO] mc1.director: Spawned adaptive NPC 'Lord Malrec of the Outer Isles' (FakePlayer=Malrec, style=knight, minecraft:the_end, gearTier=4, power=316, form=+0.033, tune=-0.007, player=Db071, adapt=Lv.0, nemesis=0, squad=none) at 3220, 80, -2
+2026-12-31 12:07:25,873 [INFO] mc1.director: Fair-spawn selected 'malrec' in biome=minecraft:the_end (nemesis=False)
+2026-12-31 12:07:27,521 [WARNING] mc1.workers: No mira news for Db072: no usable reply to 'humanai worker status mira-db072'
+2026-12-31 12:07:28,514 [INFO] mc1.director: Synced players_sleeping_percentage=54% (real Overworld players=12)
+2026-12-31 12:07:29,499 [INFO] mc1.harness: Combat Harness updated valkyr vs Db057: won=False fitness=749.4 adapt=Lv.1 policy={'gapple_hp': 0.45, 'crit_chance': 0.42, 'strafe_flip': 18, 'axe_shield_break': True, 'use_ender_pearl': True, 'anti_pillar_bow': True, 'use_cobweb_trap': False, 'use_water_mlg': True, 'use_wind_charge': False, 'use_crossbow_burst': False, 'bait_and_retreat': True, 'flank_aggression': 0.45}
+2026-12-31 12:07:30,355 [INFO] mc1.director: Spawned adaptive NPC 'Captain Thalassa the Tidebreaker' (FakePlayer=Thalassa, style=knight, minecraft:overworld, gearTier=5, power=334, form=-0.078, tune=-0.065, player=Db072, adapt=Lv.0, nemesis=0, squad=none) at 2392, 66, -12
+2026-12-31 12:07:30,356 [INFO] mc1.director: Fair-spawn selected 'thalassa' in biome=minecraft:taiga (nemesis=False)
+2026-12-31 12:07:31,608 [INFO] mc1.director: Skipped spawning roaming NPC 'bjorn' (no clean open ground near Db073)
+2026-12-31 12:07:31,609 [INFO] mc1.director: Synced players_sleeping_percentage=52% (real Overworld players=11)
+2026-12-31 12:07:34,658 [INFO] mc1.director: Roaming NPC kiana despawned or vanished (no loot).
+2026-12-31 12:07:35,853 [INFO] mc1.director: Spawned adaptive NPC 'Valkyr the Voidwalker' (FakePlayer=Valkyr, style=voidwalker, minecraft:the_end, gearTier=5, power=377, form=-0.014, tune=+0.019, player=Db074, adapt=Lv.0, nemesis=0, squad=none) at 2984, 80, 24
+2026-12-31 12:07:35,854 [INFO] mc1.director: Fair-spawn selected 'valkyr' in biome=minecraft:the_end (nemesis=False)
+2026-12-31 12:07:36,314 [INFO] mc1.director: Escalated human-AI roaming NPC malrec to HOSTILE combat against Db071
+2026-12-31 12:07:37,717 [INFO] mc1.director: Escalated human-AI roaming NPC corvus to HOSTILE combat against Db068
+2026-12-31 12:07:37,742 [INFO] mc1.director: Spawned adaptive NPC 'Kiana the Canopy Stalker' (FakePlayer=Kiana, style=archer, minecraft:overworld, gearTier=4, power=259, form=+0.034, tune=+0.004, player=Db075, adapt=Lv.0, nemesis=0, squad=none) at 1510, 63, -2
+2026-12-31 12:07:37,744 [INFO] mc1.director: Fair-spawn selected 'kiana' in biome=minecraft:river (nemesis=False)
+2026-12-31 12:07:38,426 [INFO] mc1.harness: Combat Harness updated malakor vs Db065: won=False fitness=941.5 adapt=Lv.1 policy={'gapple_hp': 0.45, 'crit_chance': 0.38, 'strafe_flip': 24, 'axe_shield_break': True, 'use_ender_pearl': False, 'anti_pillar_bow': False, 'use_cobweb_trap': False, 'use_water_mlg': True, 'use_wind_charge': False, 'use_crossbow_burst': False, 'bait_and_retreat': False, 'flank_aggression': 0.25}
+2026-12-31 12:07:40,422 [INFO] mc1.director: Escalated human-AI roaming NPC valkyr to HOSTILE combat against Db074
+2026-12-31 12:07:42,034 [INFO] mc1.director: Escalated human-AI roaming NPC kiana to HOSTILE combat against Db075
+2026-12-31 12:07:43,813 [INFO] mc1.director: Synced players_sleeping_percentage=50% (real Overworld players=12)
+2026-12-31 12:07:44,383 [INFO] mc1.director: Escalated human-AI roaming NPC riven to HOSTILE combat against Db070
+2026-12-31 12:07:44,387 [INFO] mc1.director: Spawned adaptive NPC 'Garrett the Cutpurse' (FakePlayer=Garrett, style=rogue, minecraft:overworld, gearTier=2, power=65, form=+0.028, tune=-0.256, player=Db076, adapt=Lv.0, nemesis=0, squad=none) at -14, 70, 62
+2026-12-31 12:07:44,456 [INFO] mc1.director: Fair-spawn selected 'garrett' in biome=minecraft:old_growth_pine_taiga (nemesis=False)
+2026-12-31 12:07:45,366 [INFO] mc1.director: Spawned adaptive NPC 'Malakor the Ashblade' (FakePlayer=Malakor, style=reaver, minecraft:the_nether, gearTier=2, power=56, form=-0.026, tune=-0.273, player=Db077, adapt=Lv.0, nemesis=0, squad=none) at 4, 90, -40
+2026-12-31 12:07:45,367 [INFO] mc1.director: Fair-spawn selected 'malakor' in biome=minecraft:the_nether (nemesis=False)
+2026-12-31 12:07:48,610 [INFO] mc1.harness: Combat Harness updated kaelen vs Db066: won=True fitness=372.1 adapt=Lv.0 policy={'gapple_hp': 0.45, 'crit_chance': 0.38, 'strafe_flip': 24, 'axe_shield_break': True, 'use_ender_pearl': False, 'anti_pillar_bow': False, 'use_cobweb_trap': False, 'use_water_mlg': True, 'use_wind_charge': False, 'use_crossbow_burst': False, 'bait_and_retreat': False, 'flank_aggression': 0.25}
+2026-12-31 12:07:49,653 [INFO] mc1.director: Escalated human-AI roaming NPC malakor to HOSTILE combat against Db077
+2026-12-31 12:07:50,831 [INFO] mc1.director: Escalated human-AI roaming NPC zahir to HOSTILE combat against Db069
+2026-12-31 12:07:56,930 [INFO] mc1.harness: Combat Harness updated malakor vs Db077: won=True fitness=109.7 adapt=Lv.0 policy={'gapple_hp': 0.45, 'crit_chance': 0.38, 'strafe_flip': 24, 'axe_shield_break': True, 'use_ender_pearl': False, 'anti_pillar_bow': False, 'use_cobweb_trap': False, 'use_water_mlg': False, 'use_wind_charge': False, 'use_crossbow_burst': False, 'bait_and_retreat': False, 'flank_aggression': 0.25}
+2026-12-31 12:08:00,046 [INFO] mc1.director: Synced players_sleeping_percentage=52% (real Overworld players=13)
+2026-12-31 12:08:00,102 [INFO] mc1.director: Escalated human-AI roaming NPC thalassa to HOSTILE combat against Db072
+2026-12-31 12:08:00,763 [INFO] mc1.harness: Combat Harness updated brute vs Db076: won=True fitness=123.0 adapt=Lv.0 policy={'gapple_hp': 0.45, 'crit_chance': 0.34, 'strafe_flip': 24, 'axe_shield_break': True, 'use_ender_pearl': False, 'anti_pillar_bow': False, 'use_cobweb_trap': False, 'use_water_mlg': False, 'use_wind_charge': False, 'use_crossbow_burst': False, 'bait_and_retreat': False, 'flank_aggression': 0.25}
+2026-12-31 12:08:09,950 [INFO] mc1.director: Skipped spawning roaming NPC 'vexia' (no clean open ground near Db078)
+2026-12-31 12:08:15,307 [INFO] mc1.director: Roaming NPC morrigan despawned or vanished (no loot).
+2026-12-31 12:08:18,359 [INFO] mc1.director: Roaming NPC kaelen despawned or vanished (no loot).
+2026-12-31 12:08:18,657 [INFO] mc1.director: Spawned adaptive NPC 'Morrigan the Hexblade' (FakePlayer=Morrigan, style=hexblade, minecraft:overworld, gearTier=4, power=244, form=-0.033, tune=-0.002, player=Db079, adapt=Lv.0, nemesis=0, squad=none) at 2034, 66, 30
+2026-12-31 12:08:18,658 [INFO] mc1.director: Fair-spawn selected 'morrigan' in biome=minecraft:taiga (nemesis=False)
+2026-12-31 12:08:22,411 [INFO] mc1.director: Spawned adaptive NPC 'Sir Kaelen the Fallen' (FakePlayer=Kaelen, style=knight, minecraft:overworld, gearTier=4, power=312, form=-0.044, tune=-0.040, player=Db080, adapt=Lv.0, nemesis=0, squad=none) at 812, 68, -54
+2026-12-31 12:08:22,461 [INFO] mc1.director: Fair-spawn selected 'kaelen' in biome=minecraft:forest (nemesis=False)
+2026-12-31 12:08:24,658 [INFO] mc1.director: Synced players_sleeping_percentage=50% (real Overworld players=11)
+2026-12-31 12:08:27,703 [INFO] mc1.director: Synced players_sleeping_percentage=52% (real Overworld players=11)
+2026-12-31 12:08:27,709 [INFO] mc1.director: Escalated human-AI roaming NPC doc to HOSTILE combat against Db073
+2026-12-31 12:08:27,709 [INFO] mc1.director: Roaming NPC riven despawned or vanished (no loot).
+2026-12-31 12:08:27,716 [INFO] mc1.director: Roaming NPC malakor despawned or vanished (no loot).
+2026-12-31 12:08:28,627 [INFO] mc1.harness: Combat Harness updated malrec vs Db071: won=True fitness=591.4 adapt=Lv.0 policy={'gapple_hp': 0.45, 'crit_chance': 0.38, 'strafe_flip': 24, 'axe_shield_break': True, 'use_ender_pearl': False, 'anti_pillar_bow': False, 'use_cobweb_trap': False, 'use_water_mlg': True, 'use_wind_charge': False, 'use_crossbow_burst': False, 'bait_and_retreat': False, 'flank_aggression': 0.25}
+2026-12-31 12:08:29,256 [INFO] mc1.director: Escalated human-AI roaming NPC kaelen to HOSTILE combat against Db080
+2026-12-31 12:08:30,215 [INFO] mc1.director: Spawned adaptive NPC 'Riven Nightstalker' (FakePlayer=Riven, style=swordsman, minecraft:overworld, gearTier=4, power=203, form=+0.016, tune=+0.008, player=Db081, adapt=Lv.0, nemesis=0, squad=none) at 586, 133, 34
+2026-12-31 12:08:30,216 [INFO] mc1.director: Fair-spawn selected 'riven' in biome=minecraft:forest (nemesis=False)
+2026-12-31 12:08:30,702 [INFO] mc1.director: Spawned adaptive NPC 'Malakor the Ashblade' (FakePlayer=Malakor, style=reaver, minecraft:the_nether, gearTier=5, power=290, form=-0.075, tune=+0.036, player=Db082, adapt=Lv.0, nemesis=0, squad=none) at 32, 90, -32
+2026-12-31 12:08:30,704 [INFO] mc1.director: Fair-spawn selected 'malakor' in biome=minecraft:the_nether (nemesis=False)
+2026-12-31 12:08:30,721 [INFO] mc1.director: Roaming NPC ignis despawned or vanished (no loot).
+2026-12-31 12:08:30,766 [INFO] mc1.director: Roaming NPC garrett despawned or vanished (no loot).
+2026-12-31 12:08:31,976 [WARNING] mc1.workers: No tomas news for Db085: ERR not_foundNo entity was found
+2026-12-31 12:08:33,900 [INFO] mc1.director: Synced players_sleeping_percentage=54% (real Overworld players=13)
+2026-12-31 12:08:33,981 [INFO] mc1.director: Skipped spawning roaming NPC 'bjorn' (no clean open ground near Db084)
+2026-12-31 12:08:35,468 [INFO] mc1.director: Spawned adaptive NPC 'Garrett the Cutpurse' (FakePlayer=Garrett, style=rogue, minecraft:overworld, gearTier=2, power=59, form=-0.078, tune=-0.305, player=Db085, adapt=Lv.0, nemesis=0, squad=none) at 30, 71, -64
+2026-12-31 12:08:35,504 [INFO] mc1.director: Fair-spawn selected 'garrett' in biome=minecraft:old_growth_pine_taiga (nemesis=False)
+2026-12-31 12:08:35,676 [INFO] mc1.director: Spawned adaptive NPC 'Ignis the Cinder Lord' (FakePlayer=Ignis, style=knight, minecraft:the_nether, gearTier=4, power=269, form=-0.033, tune=-0.012, player=Db083, adapt=Lv.0, nemesis=0, squad=none) at 274, 90, -36
+2026-12-31 12:08:35,687 [INFO] mc1.director: Fair-spawn selected 'ignis' in biome=minecraft:the_nether (nemesis=False)
+2026-12-31 12:08:37,648 [INFO] mc1.director: Synced players_sleeping_percentage=52% (real Overworld players=12)
+2026-12-31 12:08:38,779 [INFO] mc1.director: Escalated human-AI roaming NPC ignis to HOSTILE combat against Db083
+2026-12-31 12:08:40,988 [INFO] mc1.director: Roaming NPC corvus despawned or vanished (no loot).
+2026-12-31 12:08:44,122 [INFO] mc1.harness: Combat Harness updated kiana vs Db075: won=True fitness=679.4 adapt=Lv.0 policy={'gapple_hp': 0.45, 'crit_chance': 0.18, 'strafe_flip': 24, 'axe_shield_break': False, 'use_ender_pearl': False, 'anti_pillar_bow': True, 'use_cobweb_trap': False, 'use_water_mlg': False, 'use_wind_charge': False, 'use_crossbow_burst': True, 'bait_and_retreat': False, 'flank_aggression': 0.7}
+2026-12-31 12:08:44,179 [INFO] mc1.director: Roaming NPC zahir despawned or vanished (no loot).
+2026-12-31 12:08:44,222 [INFO] mc1.director: Escalated human-AI roaming NPC morrigan to HOSTILE combat against Db079
+2026-12-31 12:08:44,250 [INFO] mc1.director: Escalated human-AI roaming NPC malakor to HOSTILE combat against Db082
+2026-12-31 12:08:44,758 [INFO] mc1.director: Spawned adaptive NPC 'Corvus the Stormreaver' (FakePlayer=Corvus, style=knight, minecraft:overworld, gearTier=5, power=390, form=-0.024, tune=+0.039, player=Db086, adapt=Lv.0, nemesis=0, squad=none) at 314, 93, 62
+2026-12-31 12:08:44,761 [INFO] mc1.director: Fair-spawn selected 'corvus' in biome=minecraft:taiga (nemesis=False)
+2026-12-31 12:08:45,703 [INFO] mc1.harness: Combat Harness updated valkyr vs Db074: won=True fitness=1841.9 adapt=Lv.0 policy={'gapple_hp': 0.45, 'crit_chance': 0.42, 'strafe_flip': 18, 'axe_shield_break': False, 'use_ender_pearl': True, 'anti_pillar_bow': True, 'use_cobweb_trap': False, 'use_water_mlg': True, 'use_wind_charge': False, 'use_crossbow_burst': False, 'bait_and_retreat': True, 'flank_aggression': 0.45}
+2026-12-31 12:08:47,713 [INFO] mc1.director: Synced players_sleeping_percentage=56% (real Overworld players=14)
+2026-12-31 12:08:47,951 [INFO] mc1.director: Escalated human-AI roaming NPC riven to HOSTILE combat against Db081
+2026-12-31 12:08:49,349 [INFO] mc1.director: Spawned adaptive NPC 'Zahir the Mirage Blade' (FakePlayer=Zahir, style=lancer, minecraft:overworld, gearTier=3, power=139, form=-0.065, tune=+0.044, player=Db087, adapt=Lv.0, nemesis=0, squad=none) at 1002, 71, 72
+2026-12-31 12:08:49,383 [INFO] mc1.director: Fair-spawn selected 'zahir' in biome=minecraft:plains (nemesis=False)
+2026-12-31 12:08:54,412 [INFO] mc1.director: Synced players_sleeping_percentage=54% (real Overworld players=13)
+2026-12-31 12:08:57,509 [INFO] mc1.director: Roaming NPC malrec despawned or vanished (no loot).
+2026-12-31 12:09:02,653 [INFO] mc1.director: Spawned adaptive NPC 'Lord Malrec of the Outer Isles' (FakePlayer=Malrec, style=knight, minecraft:the_end, gearTier=5, power=441, form=-0.001, tune=+0.060, player=Db088, adapt=Lv.0, nemesis=0, squad=none) at 3296, 80, 16
+2026-12-31 12:09:02,655 [INFO] mc1.director: Fair-spawn selected 'malrec' in biome=minecraft:the_end (nemesis=False)
+2026-12-31 12:09:06,849 [INFO] mc1.director: Escalated human-AI roaming NPC malrec to HOSTILE combat against Db088
+2026-12-31 12:09:08,397 [INFO] mc1.harness: Combat Harness updated ignis vs Db083: won=False fitness=496.2 adapt=Lv.1 policy={'gapple_hp': 0.52, 'crit_chance': 0.38, 'strafe_flip': 24, 'axe_shield_break': True, 'use_ender_pearl': False, 'anti_pillar_bow': False, 'use_cobweb_trap': False, 'use_water_mlg': True, 'use_wind_charge': False, 'use_crossbow_burst': False, 'bait_and_retreat': False, 'flank_aggression': 0.25}
+2026-12-31 12:09:08,397 [INFO] mc1.director: Trick TOO_FAR by Db083 against ignis: whole fight=False, wins this week=0.
+2026-12-31 12:09:08,564 [INFO] mc1.harness: Combat Harness updated kaelen vs Db080: won=True fitness=658.2 adapt=Lv.0 policy={'gapple_hp': 0.45, 'crit_chance': 0.38, 'strafe_flip': 24, 'axe_shield_break': True, 'use_ender_pearl': False, 'anti_pillar_bow': False, 'use_cobweb_trap': False, 'use_water_mlg': True, 'use_wind_charge': False, 'use_crossbow_burst': False, 'bait_and_retreat': False, 'flank_aggression': 0.25}
+2026-12-31 12:09:09,967 [INFO] mc1.director: Synced players_sleeping_percentage=52% (real Overworld players=12)
+2026-12-31 12:09:11,369 [INFO] mc1.director: Skipped spawning roaming NPC 'vexia' (no clean open ground near Db089)
+2026-12-31 12:09:13,111 [INFO] mc1.director: Synced players_sleeping_percentage=50% (real Overworld players=11)
+2026-12-31 12:09:13,116 [INFO] mc1.director: Roaming NPC kiana despawned or vanished (no loot).
+2026-12-31 12:09:13,150 [INFO] mc1.director: Escalated human-AI roaming NPC corvus to HOSTILE combat against Db086
+2026-12-31 12:09:14,798 [INFO] mc1.director: Spawned adaptive NPC 'Ignis the Cinder Lord' (FakePlayer=Ignis, style=knight, minecraft:the_nether, gearTier=5, power=470, form=+0.070, tune=+0.086, player=Db090, adapt=Lv.0, nemesis=0, squad=none) at 232, 90, -4
+2026-12-31 12:09:14,799 [INFO] mc1.director: Fair-spawn selected 'ignis' in biome=minecraft:the_nether (nemesis=False)
+2026-12-31 12:09:16,172 [INFO] mc1.director: Synced players_sleeping_percentage=52% (real Overworld players=12)
+2026-12-31 12:09:16,202 [INFO] mc1.director: Roaming NPC valkyr despawned or vanished (no loot).
+2026-12-31 12:09:17,814 [INFO] mc1.director: Spawned adaptive NPC 'Kiana the Canopy Stalker' (FakePlayer=Kiana, style=archer, minecraft:overworld, gearTier=5, power=358, form=-0.009, tune=+0.051, player=Db091, adapt=Lv.0, nemesis=0, squad=none) at 1492, 65, 20
+2026-12-31 12:09:17,815 [INFO] mc1.director: Fair-spawn selected 'kiana' in biome=minecraft:river (nemesis=False)
+2026-12-31 12:09:18,343 [INFO] mc1.director: Escalated human-AI roaming NPC ignis to HOSTILE combat against Db090
+2026-12-31 12:09:19,311 [INFO] mc1.director: Spawned adaptive NPC 'Valkyr the Voidwalker' (FakePlayer=Valkyr, style=voidwalker, minecraft:the_end, gearTier=4, power=262, form=-0.010, tune=-0.008, player=Db092, adapt=Lv.0, nemesis=0, squad=none) at 2974, 80, -12
+2026-12-31 12:09:19,312 [INFO] mc1.director: Fair-spawn selected 'valkyr' in biome=minecraft:the_end (nemesis=False)
+2026-12-31 12:09:19,313 [INFO] mc1.director: Synced players_sleeping_percentage=50% (real Overworld players=11)
+2026-12-31 12:09:20,002 [INFO] mc1.harness: Combat Harness updated malakor vs Db082: won=False fitness=486.4 adapt=Lv.1 policy={'gapple_hp': 0.45, 'crit_chance': 0.43, 'strafe_flip': 22, 'axe_shield_break': True, 'use_ender_pearl': False, 'anti_pillar_bow': False, 'use_cobweb_trap': False, 'use_water_mlg': False, 'use_wind_charge': False, 'use_crossbow_burst': False, 'bait_and_retreat': False, 'flank_aggression': 0.25}
+2026-12-31 12:09:22,396 [INFO] mc1.director: Synced players_sleeping_percentage=52% (real Overworld players=12)
+2026-12-31 12:09:22,408 [INFO] mc1.director: Roaming NPC garrett despawned or vanished (no loot).
+2026-12-31 12:09:22,414 [INFO] mc1.director: Escalated human-AI roaming NPC zahir to HOSTILE combat against Db087
+2026-12-31 12:09:22,458 [INFO] mc1.director: Escalated human-AI roaming NPC kiana to HOSTILE combat against Db091
+2026-12-31 12:09:24,017 [INFO] mc1.director: Escalated human-AI roaming NPC valkyr to HOSTILE combat against Db092
+2026-12-31 12:09:24,945 [INFO] mc1.director: Spawned adaptive NPC 'Garrett the Cutpurse' (FakePlayer=Garrett, style=rogue, minecraft:overworld, gearTier=5, power=300, form=+0.043, tune=+0.028, player=Db093, adapt=Lv.0, nemesis=0, squad=none) at -52, 63, 26
+2026-12-31 12:09:24,946 [INFO] mc1.director: Fair-spawn selected 'garrett' in biome=minecraft:old_growth_pine_taiga (nemesis=False)
+2026-12-31 12:09:26,225 [INFO] mc1.director: Spawned adaptive NPC 'Malakor the Ashblade' (FakePlayer=Malakor, style=reaver, minecraft:the_nether, gearTier=4, power=192, form=-0.079, tune=-0.054, player=Db094, adapt=Lv.0, nemesis=0, squad=none) at -24, 90, -10
+2026-12-31 12:09:26,267 [INFO] mc1.director: Fair-spawn selected 'malakor' in biome=minecraft:the_nether (nemesis=False)
+2026-12-31 12:09:28,616 [INFO] mc1.director: Synced players_sleeping_percentage=50% (real Overworld players=11)
+2026-12-31 12:09:31,920 [INFO] mc1.director: Escalated human-AI roaming NPC malakor to HOSTILE combat against Db094
+2026-12-31 12:09:32,105 [INFO] mc1.director: Roaming NPC thalassa despawned or vanished (no loot).
+2026-12-31 12:09:34,723 [INFO] mc1.director: Spawned adaptive NPC 'Captain Thalassa the Tidebreaker' (FakePlayer=Thalassa, style=knight, minecraft:overworld, gearTier=2, power=73, form=-0.001, tune=-0.326, player=Db095, adapt=Lv.0, nemesis=0, squad=none) at 2286, 64, -26
+2026-12-31 12:09:34,751 [INFO] mc1.director: Fair-spawn selected 'thalassa' in biome=minecraft:taiga (nemesis=False)
+2026-12-31 12:09:36,714 [INFO] mc1.director: Spawned adaptive NPC 'Bjorn the Frostborn' (FakePlayer=Bjorn, style=knight, minecraft:overworld, gearTier=5, power=240, form=-0.053, tune=-0.011, player=Db096, adapt=Lv.0, nemesis=0, squad=none) at 1762, 74, -4
+2026-12-31 12:09:36,715 [INFO] mc1.director: Fair-spawn selected 'bjorn' in biome=minecraft:taiga (nemesis=False)
+2026-12-31 12:09:38,206 [INFO] mc1.director: Roaming NPC kaelen despawned or vanished (no loot).
+2026-12-31 12:09:41,304 [INFO] mc1.director: Synced players_sleeping_percentage=52% (real Overworld players=12)
+2026-12-31 12:09:42,122 [INFO] mc1.director: Spawned adaptive NPC 'Sir Kaelen the Fallen' (FakePlayer=Kaelen, style=knight, minecraft:overworld, gearTier=4, power=309, form=-0.052, tune=-0.010, player=Db097, adapt=Lv.0, nemesis=0, squad=none) at 804, 61, 40
+2026-12-31 12:09:42,124 [INFO] mc1.director: Fair-spawn selected 'kaelen' in biome=minecraft:forest (nemesis=False)
+2026-12-31 12:09:46,416 [INFO] mc1.director: Escalated human-AI roaming NPC kaelen to HOSTILE combat against Db097
+2026-12-31 12:09:47,516 [INFO] mc1.director: Synced players_sleeping_percentage=48% (real Overworld players=12)
+2026-12-31 12:09:53,752 [INFO] mc1.director: Synced players_sleeping_percentage=47% (real Overworld players=9)
+2026-12-31 12:09:56,795 [INFO] mc1.director: Synced players_sleeping_percentage=52% (real Overworld players=11)
+2026-12-31 12:09:56,799 [INFO] mc1.director: Roaming NPC morrigan despawned or vanished (no loot).
+2026-12-31 12:09:56,799 [INFO] mc1.director: Roaming NPC riven despawned or vanished (no loot).
+2026-12-31 12:09:56,800 [INFO] mc1.director: Roaming NPC zahir despawned or vanished (no loot).
+2026-12-31 12:09:56,809 [INFO] mc1.director: Escalated human-AI roaming NPC garrett to HOSTILE combat against Db093
+2026-12-31 12:09:59,005 [INFO] mc1.director: Spawned adaptive NPC 'Morrigan the Hexblade' (FakePlayer=Morrigan, style=hexblade, minecraft:overworld, gearTier=5, power=392, form=+0.076, tune=+0.069, player=Db098, adapt=Lv.0, nemesis=0, squad=none) at 2122, 63, -6
+2026-12-31 12:09:59,006 [INFO] mc1.director: Fair-spawn selected 'morrigan' in biome=minecraft:taiga (nemesis=False)
+2026-12-31 12:09:59,367 [INFO] mc1.director: Spawned adaptive NPC 'Zahir the Mirage Blade' (FakePlayer=Zahir, style=lancer, minecraft:overworld, gearTier=5, power=309, form=-0.034, tune=-0.000, player=Db099, adapt=Lv.0, nemesis=0, squad=none) at 1096, 72, -22
+2026-12-31 12:09:59,368 [INFO] mc1.director: Fair-spawn selected 'zahir' in biome=minecraft:plains (nemesis=False)
+2026-12-31 12:09:59,817 [INFO] mc1.director: Synced players_sleeping_percentage=50% (real Overworld players=12)
+2026-12-31 12:10:01,420 [INFO] mc1.director: Spawned adaptive NPC 'Riven Nightstalker' (FakePlayer=Riven, style=swordsman, minecraft:overworld, gearTier=5, power=283, form=-0.020, tune=-0.008, player=Db100, adapt=Lv.0, nemesis=0, squad=none) at 570, 127, 34
+2026-12-31 12:10:01,422 [INFO] mc1.director: Fair-spawn selected 'riven' in biome=minecraft:forest (nemesis=False)
+2026-12-31 12:10:02,953 [INFO] mc1.director: Synced players_sleeping_percentage=47% (real Overworld players=11)
+2026-12-31 12:10:05,132 [INFO] mc1.harness: Combat Harness updated malrec vs Db088: won=True fitness=1239.7 adapt=Lv.0 policy={'gapple_hp': 0.45, 'crit_chance': 0.38, 'strafe_flip': 24, 'axe_shield_break': True, 'use_ender_pearl': False, 'anti_pillar_bow': False, 'use_cobweb_trap': False, 'use_water_mlg': True, 'use_wind_charge': False, 'use_crossbow_burst': False, 'bait_and_retreat': False, 'flank_aggression': 0.25}
+2026-12-31 12:10:06,010 [INFO] mc1.director: Synced players_sleeping_percentage=50% (real Overworld players=12)
+2026-12-31 12:10:06,011 [INFO] mc1.director: Roaming NPC sylas despawned or vanished (no loot).
+2026-12-31 12:10:07,298 [INFO] mc1.director: Roaming NPC Brute withdrew neutrally (victory) from Db076.
+2026-12-31 12:10:09,072 [INFO] mc1.director: Synced players_sleeping_percentage=52% (real Overworld players=13)
+2026-12-31 12:10:09,342 [INFO] mc1.director: Escalated human-AI roaming NPC bjorn to HOSTILE combat against Db096
+2026-12-31 12:10:09,413 [INFO] mc1.harness: Combat Harness updated malakor vs Db094: won=False fitness=513.4 adapt=Lv.1 policy={'gapple_hp': 0.45, 'crit_chance': 0.43, 'strafe_flip': 22, 'axe_shield_break': True, 'use_ender_pearl': False, 'anti_pillar_bow': False, 'use_cobweb_trap': False, 'use_water_mlg': False, 'use_wind_charge': False, 'use_crossbow_burst': False, 'bait_and_retreat': False, 'flank_aggression': 0.25}
+2026-12-31 12:10:09,605 [INFO] mc1.director: Spawned adaptive NPC 'Sylas the Bog Alchemist' (FakePlayer=Sylas, style=hexblade, minecraft:overworld, gearTier=2, power=78, form=-0.056, tune=-0.263, player=Db101, adapt=Lv.0, nemesis=0, squad=none) at 1290, 69, -74
+2026-12-31 12:10:09,630 [INFO] mc1.director: Fair-spawn selected 'sylas' in biome=minecraft:sunflower_plains (nemesis=False)
+2026-12-31 12:10:13,846 [INFO] mc1.director: Skipped spawning roaming NPC 'vexia' (no clean open ground near Db102)
+2026-12-31 12:10:15,848 [INFO] mc1.director: Spawned adaptive NPC 'Malakor the Ashblade' (FakePlayer=Malakor, style=reaver, minecraft:the_nether, gearTier=5, power=329, form=+0.049, tune=-0.016, player=Db103, adapt=Lv.0, nemesis=0, squad=none) at -28, 90, 14
+2026-12-31 12:10:15,849 [INFO] mc1.director: Fair-spawn selected 'malakor' in biome=minecraft:the_nether (nemesis=False)
+2026-12-31 12:10:16,072 [INFO] mc1.harness: Combat Harness updated kaelen vs Db097: won=True fitness=881.5 adapt=Lv.0 policy={'gapple_hp': 0.45, 'crit_chance': 0.38, 'strafe_flip': 24, 'axe_shield_break': True, 'use_ender_pearl': False, 'anti_pillar_bow': False, 'use_cobweb_trap': False, 'use_water_mlg': True, 'use_wind_charge': False, 'use_crossbow_burst': False, 'bait_and_retreat': False, 'flank_aggression': 0.25}
+2026-12-31 12:10:20,342 [INFO] mc1.director: Escalated human-AI roaming NPC malakor to HOSTILE combat against Db103
+2026-12-31 12:10:21,770 [INFO] mc1.director: Roaming NPC thalassa despawned or vanished (no loot).
+2026-12-31 12:10:21,806 [INFO] mc1.director: Escalated human-AI roaming NPC riven to HOSTILE combat against Db100
+2026-12-31 12:10:24,838 [INFO] mc1.director: Escalated human-AI roaming NPC morrigan to HOSTILE combat against Db098
+2026-12-31 12:10:25,425 [INFO] mc1.director: Spawned adaptive NPC 'Captain Thalassa the Tidebreaker' (FakePlayer=Thalassa, style=knight, minecraft:overworld, gearTier=3, power=113, form=+0.026, tune=-0.127, player=Db104, adapt=Lv.0, nemesis=0, squad=none) at 2254, 63, 2
+2026-12-31 12:10:25,443 [INFO] mc1.director: Fair-spawn selected 'thalassa' in biome=minecraft:taiga (nemesis=False)
+2026-12-31 12:10:30,911 [INFO] mc1.director: Synced players_sleeping_percentage=50% (real Overworld players=12)
+2026-12-31 12:10:33,996 [INFO] mc1.director: Roaming NPC malrec despawned or vanished (no loot).
+2026-12-31 12:10:34,013 [INFO] mc1.director: Escalated human-AI roaming NPC zahir to HOSTILE combat against Db099
+2026-12-31 12:10:36,351 [INFO] mc1.harness: Combat Harness updated bjorn vs Db096: won=True fitness=296.5 adapt=Lv.0 policy={'gapple_hp': 0.45, 'crit_chance': 0.38, 'strafe_flip': 24, 'axe_shield_break': True, 'use_ender_pearl': False, 'anti_pillar_bow': False, 'use_cobweb_trap': False, 'use_water_mlg': True, 'use_wind_charge': False, 'use_crossbow_burst': False, 'bait_and_retreat': False, 'flank_aggression': 0.25}
+2026-12-31 12:10:36,351 [INFO] mc1.director: Trick NO_LINE by Db096 against bjorn: whole fight=False, wins this week=0.
+2026-12-31 12:10:38,864 [INFO] mc1.director: Spawned adaptive NPC 'Lord Malrec of the Outer Isles' (FakePlayer=Malrec, style=knight, minecraft:the_end, gearTier=4, power=303, form=-0.012, tune=-0.029, player=Db105, adapt=Lv.0, nemesis=0, squad=none) at 3244, 80, -18
+2026-12-31 12:10:38,870 [INFO] mc1.director: Fair-spawn selected 'malrec' in biome=minecraft:the_end (nemesis=False)
+2026-12-31 12:10:40,205 [INFO] mc1.director: Escalated human-AI roaming NPC sylas to HOSTILE combat against Db101
+2026-12-31 12:10:43,235 [INFO] mc1.director: Escalated human-AI roaming NPC malrec to HOSTILE combat against Db105
+2026-12-31 12:10:46,253 [INFO] mc1.director: Roaming NPC kaelen despawned or vanished (no loot).
+2026-12-31 12:10:47,918 [INFO] mc1.director: Roaming NPC Corvus withdrew neutrally (stalemate_60s) from Db086.
+2026-12-31 12:10:49,264 [INFO] mc1.director: Synced players_sleeping_percentage=52% (real Overworld players=12)
+2026-12-31 12:10:49,795 [INFO] mc1.director: Spawned adaptive NPC 'Sir Kaelen the Fallen' (FakePlayer=Kaelen, style=knight, minecraft:overworld, gearTier=4, power=351, form=+0.076, tune=-0.004, player=Db106, adapt=Lv.0, nemesis=0, squad=none) at 806, 74, 72
+2026-12-31 12:10:49,796 [INFO] mc1.director: Fair-spawn selected 'kaelen' in biome=minecraft:forest (nemesis=False)
+2026-12-31 12:10:52,314 [INFO] mc1.director: Synced players_sleeping_percentage=50% (real Overworld players=12)
+2026-12-31 12:10:52,675 [INFO] mc1.director: Spawned adaptive NPC 'Corvus the Stormreaver' (FakePlayer=Corvus, style=knight, minecraft:overworld, gearTier=3, power=117, form=-0.045, tune=-0.072, player=Db107, adapt=Lv.0, nemesis=0, squad=none) at 188, 63, 26
+2026-12-31 12:10:52,693 [INFO] mc1.director: Fair-spawn selected 'corvus' in biome=minecraft:taiga (nemesis=False)
+2026-12-31 12:10:53,672 [INFO] mc1.director: Escalated human-AI roaming NPC kaelen to HOSTILE combat against Db106
+2026-12-31 12:10:55,393 [INFO] mc1.director: METRICS {"reply_ms_p50":null,"reply_ms_p95":null,"llm_ms_p50":null,"llm_ms_p95":null,"fallback_rate":null,"rcon_cmds_per_min":1847.45,"rcon_ms_p95":10.76,"players":16,"npcs":16,"mspt":23.04,"bark_llm":0,"bark_static":135,"bark_llm_dropped":82}
+2026-12-31 12:10:55,711 [INFO] mc1.director: Escalated human-AI roaming NPC thalassa to HOSTILE combat against Db104
+2026-12-31 12:11:02,168 [WARNING] mc1.director: World Director tick error: dictionary changed size during iteration
+2026-12-31 12:11:04,881 [INFO] mc1.harness: Combat Harness updated valkyr vs Db092: won=True fitness=832.0 adapt=Lv.0 policy={'gapple_hp': 0.45, 'crit_chance': 0.42, 'strafe_flip': 18, 'axe_shield_break': False, 'use_ender_pearl': True, 'anti_pillar_bow': True, 'use_cobweb_trap': False, 'use_water_mlg': True, 'use_wind_charge': False, 'use_crossbow_burst': False, 'bait_and_retreat': True, 'flank_aggression': 0.45}
+2026-12-31 12:11:06,724 [INFO] mc1.harness: Combat Harness updated kiana vs Db091: won=True fitness=1506.3 adapt=Lv.0 policy={'gapple_hp': 0.45, 'crit_chance': 0.18, 'strafe_flip': 24, 'axe_shield_break': False, 'use_ender_pearl': False, 'anti_pillar_bow': True, 'use_cobweb_trap': False, 'use_water_mlg': False, 'use_wind_charge': False, 'use_crossbow_burst': True, 'bait_and_retreat': False, 'flank_aggression': 0.7}
+2026-12-31 12:11:08,211 [INFO] mc1.director: Synced players_sleeping_percentage=54% (real Overworld players=13)
+2026-12-31 12:11:08,215 [INFO] mc1.director: Roaming NPC bjorn despawned or vanished (no loot).
+2026-12-31 12:11:10,372 [INFO] mc1.director: Spawned adaptive NPC 'Bjorn the Frostborn' (FakePlayer=Bjorn, style=knight, minecraft:overworld, gearTier=3, power=109, form=+0.080, tune=-0.069, player=Db108, adapt=Lv.0, nemesis=0, squad=none) at 1844, 63, -34
+2026-12-31 12:11:10,427 [INFO] mc1.director: Fair-spawn selected 'bjorn' in biome=minecraft:taiga (nemesis=False)
+2026-12-31 12:11:11,270 [INFO] mc1.director: Synced players_sleeping_percentage=52% (real Overworld players=13)
+2026-12-31 12:11:15,210 [INFO] mc1.harness: Combat Harness updated malrec vs Db105: won=True fitness=597.3 adapt=Lv.0 policy={'gapple_hp': 0.45, 'crit_chance': 0.38, 'strafe_flip': 24, 'axe_shield_break': True, 'use_ender_pearl': False, 'anti_pillar_bow': False, 'use_cobweb_trap': False, 'use_water_mlg': True, 'use_wind_charge': False, 'use_crossbow_burst': False, 'bait_and_retreat': False, 'flank_aggression': 0.25}
+2026-12-31 12:11:15,773 [INFO] mc1.director: Skipped spawning roaming NPC 'vexia' (no clean open ground near Db109)
+2026-12-31 12:11:17,615 [INFO] mc1.director: Synced players_sleeping_percentage=53% (real Overworld players=14)
+2026-12-31 12:11:17,717 [INFO] mc1.director: Escalated human-AI roaming NPC corvus to HOSTILE combat against Db107
+2026-12-31 12:11:19,735 [INFO] mc1.harness: Combat Harness updated ignis vs Db090: won=True fitness=1611.2 adapt=Lv.0 policy={'gapple_hp': 0.45, 'crit_chance': 0.38, 'strafe_flip': 24, 'axe_shield_break': True, 'use_ender_pearl': False, 'anti_pillar_bow': False, 'use_cobweb_trap': False, 'use_water_mlg': True, 'use_wind_charge': False, 'use_crossbow_burst': False, 'bait_and_retreat': False, 'flank_aggression': 0.25}
+2026-12-31 12:11:20,742 [INFO] mc1.director: Synced players_sleeping_percentage=55% (real Overworld players=15)
+2026-12-31 12:11:23,764 [INFO] mc1.director: Synced players_sleeping_percentage=56% (real Overworld players=13)
+2026-12-31 12:11:26,804 [INFO] mc1.director: Roaming NPC zahir despawned or vanished (no loot).
+2026-12-31 12:11:26,808 [INFO] mc1.director: Roaming NPC thalassa despawned or vanished (no loot).
+2026-12-31 12:11:28,449 [INFO] mc1.harness: Combat Harness updated kaelen vs Db106: won=True fitness=711.7 adapt=Lv.0 policy={'gapple_hp': 0.45, 'crit_chance': 0.38, 'strafe_flip': 24, 'axe_shield_break': True, 'use_ender_pearl': False, 'anti_pillar_bow': False, 'use_cobweb_trap': False, 'use_water_mlg': True, 'use_wind_charge': False, 'use_crossbow_burst': False, 'bait_and_retreat': False, 'flank_aggression': 0.25}
+2026-12-31 12:11:29,816 [INFO] mc1.director: Synced players_sleeping_percentage=60% (real Overworld players=15)
+2026-12-31 12:11:30,759 [INFO] mc1.director: Trick NO_LINE by Db100 against riven: whole fight=True, wins this week=0.
+2026-12-31 12:11:30,860 [INFO] mc1.director: Roaming NPC Riven withdrew neutrally (stalemate_60s) from Db100.
+2026-12-31 12:11:31,133 [INFO] mc1.director: Spawned adaptive NPC 'Captain Thalassa the Tidebreaker' (FakePlayer=Thalassa, style=knight, minecraft:overworld, gearTier=4, power=234, form=-0.046, tune=-0.058, player=Db110, adapt=Lv.0, nemesis=0, squad=none) at 2360, 68, 50
+2026-12-31 12:11:31,157 [INFO] mc1.director: Fair-spawn selected 'thalassa' in biome=minecraft:taiga (nemesis=False)
+2026-12-31 12:11:31,172 [INFO] mc1.director: Spawned adaptive NPC 'Zahir the Mirage Blade' (FakePlayer=Zahir, style=lancer, minecraft:overworld, gearTier=2, power=111, form=+0.075, tune=-0.078, player=Db111, adapt=Lv.0, nemesis=0, squad=none) at 994, 73, -20
+2026-12-31 12:11:31,174 [INFO] mc1.director: Fair-spawn selected 'zahir' in biome=minecraft:plains (nemesis=False)
+2026-12-31 12:11:32,069 [INFO] mc1.director: Trick NO_LINE by Db098 against morrigan: whole fight=True, wins this week=0.
+2026-12-31 12:11:32,072 [INFO] mc1.director: Roaming NPC Morrigan withdrew neutrally (stalemate_60s) from Db098.
+2026-12-31 12:11:32,700 [INFO] mc1.director: Roaming NPC Garrett withdrew neutrally (stalemate_60s) from Db093.
+2026-12-31 12:11:32,965 [INFO] mc1.director: Synced players_sleeping_percentage=61% (real Overworld players=13)
+2026-12-31 12:11:33,158 [WARNING] mc1.workers: No mira news for Db100: ERR not_foundAdded tag 'sim' to Db112
+2026-12-31 12:11:34,781 [WARNING] mc1.workers: No odette news for Db098: no usable reply to 'humanai worker status odette-db098'
+2026-12-31 12:11:34,784 [WARNING] mc1.workers: No dorin news for Db098: ERR not_foundTeleported Db114 to 0.500000, 62.000000, 0.500000
+2026-12-31 12:11:35,493 [INFO] mc1.harness: Combat Harness updated malakor vs Db103: won=False fitness=1391.9 adapt=Lv.1 policy={'gapple_hp': 0.45, 'crit_chance': 0.38, 'strafe_flip': 24, 'axe_shield_break': True, 'use_ender_pearl': False, 'anti_pillar_bow': False, 'use_cobweb_trap': False, 'use_water_mlg': True, 'use_wind_charge': False, 'use_crossbow_burst': False, 'bait_and_retreat': False, 'flank_aggression': 0.25}
+2026-12-31 12:11:36,060 [INFO] mc1.director: Synced players_sleeping_percentage=59% (real Overworld players=13)
+2026-12-31 12:11:36,366 [INFO] mc1.director: Spawned adaptive NPC 'Riven Nightstalker' (FakePlayer=Riven, style=swordsman, minecraft:overworld, gearTier=5, power=197, form=-0.073, tune=+0.004, player=Db112, adapt=Lv.0, nemesis=0, squad=none) at 574, 71, -24
+2026-12-31 12:11:36,367 [INFO] mc1.director: Roaming NPC kiana despawned or vanished (no loot).
+2026-12-31 12:11:36,371 [INFO] mc1.director: Fair-spawn selected 'riven' in biome=minecraft:forest (nemesis=False)
+2026-12-31 12:11:36,372 [INFO] mc1.director: Roaming NPC valkyr despawned or vanished (no loot).
+2026-12-31 12:11:37,566 [INFO] mc1.director: Spawned adaptive NPC 'Morrigan the Hexblade' (FakePlayer=Morrigan, style=hexblade, minecraft:overworld, gearTier=4, power=272, form=+0.075, tune=+0.005, player=Db113, adapt=Lv.0, nemesis=0, squad=none) at 2126, 64, -48
+2026-12-31 12:11:37,567 [INFO] mc1.director: Fair-spawn selected 'morrigan' in biome=minecraft:taiga (nemesis=False)
+2026-12-31 12:11:37,859 [INFO] mc1.director: Spawned adaptive NPC 'Garrett the Cutpurse' (FakePlayer=Garrett, style=rogue, minecraft:overworld, gearTier=5, power=211, form=-0.010, tune=-0.008, player=Db114, adapt=Lv.0, nemesis=0, squad=none) at -46, 70, 36
+2026-12-31 12:11:37,861 [INFO] mc1.director: Fair-spawn selected 'garrett' in biome=minecraft:old_growth_pine_taiga (nemesis=False)
+2026-12-31 12:11:38,668 [INFO] mc1.director: Spawned adaptive NPC 'Valkyr the Voidwalker' (FakePlayer=Valkyr, style=voidwalker, minecraft:the_end, gearTier=5, power=374, form=-0.021, tune=+0.059, player=Db115, adapt=Lv.0, nemesis=0, squad=none) at 3024, 80, -16
+2026-12-31 12:11:38,669 [INFO] mc1.director: Fair-spawn selected 'valkyr' in biome=minecraft:the_end (nemesis=False)
+2026-12-31 12:11:39,766 [INFO] mc1.director: Synced players_sleeping_percentage=53% (real Overworld players=14)
+2026-12-31 12:11:40,441 [INFO] mc1.director: Spawned adaptive NPC 'Kiana the Canopy Stalker' (FakePlayer=Kiana, style=archer, minecraft:overworld, gearTier=5, power=359, form=-0.008, tune=+0.097, player=Db116, adapt=Lv.0, nemesis=0, squad=none) at 1508, 69, 24
+2026-12-31 12:11:40,444 [INFO] mc1.director: Fair-spawn selected 'kiana' in biome=minecraft:river (nemesis=False)
+2026-12-31 12:11:41,811 [INFO] mc1.director: Spawned adaptive NPC 'Malakor the Ashblade' (FakePlayer=Malakor, style=reaver, minecraft:the_nether, gearTier=3, power=90, form=+0.005, tune=-0.158, player=Db117, adapt=Lv.0, nemesis=0, squad=none) at -6, 90, 26
+2026-12-31 12:11:41,812 [INFO] mc1.director: Fair-spawn selected 'malakor' in biome=minecraft:the_nether (nemesis=False)
+2026-12-31 12:11:42,936 [INFO] mc1.director: Synced players_sleeping_percentage=52% (real Overworld players=13)
+2026-12-31 12:11:42,970 [INFO] mc1.director: Escalated human-AI roaming NPC bjorn to HOSTILE combat against Db108
+2026-12-31 12:11:43,192 [INFO] mc1.director: Escalated human-AI roaming NPC valkyr to HOSTILE combat against Db115
+2026-12-31 12:11:44,700 [INFO] mc1.director: Escalated human-AI roaming NPC kiana to HOSTILE combat against Db116
+2026-12-31 12:11:45,768 [INFO] mc1.director: Roaming NPC Doc withdrew neutrally (stalemate_3m) from Db107.
+2026-12-31 12:11:46,072 [INFO] mc1.director: Roaming NPC malrec despawned or vanished (no loot).
+2026-12-31 12:11:48,970 [INFO] mc1.director: Spawned adaptive NPC 'Lord Malrec of the Outer Isles' (FakePlayer=Malrec, style=knight, minecraft:the_end, gearTier=5, power=462, form=+0.046, tune=+0.008, player=Db118, adapt=Lv.0, nemesis=0, squad=none) at 3268, 80, 24
+2026-12-31 12:11:48,971 [INFO] mc1.director: Fair-spawn selected 'malrec' in biome=minecraft:the_end (nemesis=False)
+2026-12-31 12:11:49,111 [INFO] mc1.director: Roaming NPC ignis despawned or vanished (no loot).
+2026-12-31 12:11:51,772 [INFO] mc1.director: Escalated human-AI roaming NPC malakor to HOSTILE combat against Db117
+2026-12-31 12:11:53,496 [INFO] mc1.director: Spawned adaptive NPC 'Ignis the Cinder Lord' (FakePlayer=Ignis, style=knight, minecraft:the_nether, gearTier=4, power=261, form=-0.064, tune=+0.006, player=Db119, adapt=Lv.0, nemesis=0, squad=none) at 274, 90, -40
+2026-12-31 12:11:53,497 [INFO] mc1.director: Fair-spawn selected 'ignis' in biome=minecraft:the_nether (nemesis=False)
+2026-12-31 12:11:55,397 [INFO] mc1.director: Roaming NPC corvus despawned or vanished (no loot).
+2026-12-31 12:11:55,402 [INFO] mc1.director: Escalated human-AI roaming NPC riven to HOSTILE combat against Db112
+2026-12-31 12:11:57,670 [INFO] mc1.director: Escalated human-AI roaming NPC ignis to HOSTILE combat against Db119
+2026-12-31 12:11:58,154 [INFO] mc1.director: Spawned adaptive NPC 'Corvus the Stormreaver' (FakePlayer=Corvus, style=knight, minecraft:overworld, gearTier=4, power=280, form=+0.027, tune=-0.002, player=Db120, adapt=Lv.0, nemesis=0, squad=none) at 280, 90, 74
+2026-12-31 12:11:58,155 [INFO] mc1.director: Fair-spawn selected 'corvus' in biome=minecraft:taiga (nemesis=False)
+2026-12-31 12:11:58,413 [INFO] mc1.director: Roaming NPC kaelen despawned or vanished (no loot).
+2026-12-31 12:11:58,419 [INFO] mc1.director: Escalated human-AI roaming NPC thalassa to HOSTILE combat against Db110
+2026-12-31 12:12:01,487 [INFO] mc1.director: Synced players_sleeping_percentage=54% (real Overworld players=12)
+2026-12-31 12:12:01,507 [INFO] mc1.director: Escalated human-AI roaming NPC morrigan to HOSTILE combat against Db113
+2026-12-31 12:12:02,662 [INFO] mc1.director: Spawned adaptive NPC 'Sir Kaelen the Fallen' (FakePlayer=Kaelen, style=knight, minecraft:overworld, gearTier=4, power=322, form=-0.014, tune=-0.024, player=Db121, adapt=Lv.0, nemesis=0, squad=none) at 738, 83, 50
+2026-12-31 12:12:02,663 [INFO] mc1.director: Fair-spawn selected 'kaelen' in biome=minecraft:forest (nemesis=False)
+2026-12-31 12:12:04,517 [INFO] mc1.director: Synced players_sleeping_percentage=52% (real Overworld players=12)
+2026-12-31 12:12:07,360 [INFO] mc1.director: Escalated human-AI roaming NPC kaelen to HOSTILE combat against Db121
+2026-12-31 12:12:10,623 [INFO] mc1.director: Escalated human-AI roaming NPC garrett to HOSTILE combat against Db114
+2026-12-31 12:12:13,392 [INFO] mc1.harness: Combat Harness updated bjorn vs Db108: won=True fitness=80.5 adapt=Lv.0 policy={'gapple_hp': 0.45, 'crit_chance': 0.38, 'strafe_flip': 24, 'axe_shield_break': True, 'use_ender_pearl': False, 'anti_pillar_bow': False, 'use_cobweb_trap': False, 'use_water_mlg': True, 'use_wind_charge': False, 'use_crossbow_burst': False, 'bait_and_retreat': False, 'flank_aggression': 0.25}
+2026-12-31 12:12:13,392 [INFO] mc1.director: Trick NO_LINE by Db108 against bjorn: whole fight=False, wins this week=0.
+2026-12-31 12:12:14,173 [INFO] mc1.harness: Combat Harness updated malakor vs Db117: won=False fitness=194.4 adapt=Lv.1 policy={'gapple_hp': 0.45, 'crit_chance': 0.43, 'strafe_flip': 22, 'axe_shield_break': True, 'use_ender_pearl': False, 'anti_pillar_bow': False, 'use_cobweb_trap': False, 'use_water_mlg': False, 'use_wind_charge': False, 'use_crossbow_burst': False, 'bait_and_retreat': False, 'flank_aggression': 0.25}
+2026-12-31 12:12:15,711 [WARNING] mc1.workers: No mira news for Db122: ERR not_foundAdded tag 'sim' to Db122
+2026-12-31 12:12:15,713 [WARNING] mc1.workers: No odette news for Db122: no usable reply to 'humanai worker status odette-db122'
+2026-12-31 12:12:16,720 [INFO] mc1.director: Roaming NPC zahir despawned or vanished (no loot).
+2026-12-31 12:12:18,322 [INFO] mc1.director: Skipped spawning roaming NPC 'vexia' (no clean open ground near Db122)
+2026-12-31 12:12:19,804 [INFO] mc1.director: Synced players_sleeping_percentage=54% (real Overworld players=12)
+2026-12-31 12:12:19,813 [INFO] mc1.director: Escalated human-AI roaming NPC malrec to HOSTILE combat against Db118
+2026-12-31 12:12:20,514 [INFO] mc1.director: Spawned adaptive NPC 'Malakor the Ashblade' (FakePlayer=Malakor, style=reaver, minecraft:the_nether, gearTier=5, power=227, form=+0.015, tune=+0.016, player=Db123, adapt=Lv.0, nemesis=0, squad=none) at -20, 90, 34
+2026-12-31 12:12:20,515 [INFO] mc1.director: Fair-spawn selected 'malakor' in biome=minecraft:the_nether (nemesis=False)
+2026-12-31 12:12:21,664 [INFO] mc1.director: Spawned adaptive NPC 'Zahir the Mirage Blade' (FakePlayer=Zahir, style=lancer, minecraft:overworld, gearTier=5, power=324, form=+0.016, tune=-0.011, player=Db124, adapt=Lv.0, nemesis=0, squad=none) at 1004, 72, 48
+2026-12-31 12:12:21,666 [INFO] mc1.director: Fair-spawn selected 'zahir' in biome=minecraft:plains (nemesis=False)
+2026-12-31 12:12:22,819 [INFO] mc1.director: Synced players_sleeping_percentage=52% (real Overworld players=12)
+2026-12-31 12:12:22,842 [INFO] mc1.director: Escalated human-AI roaming NPC corvus to HOSTILE combat against Db120
+2026-12-31 12:12:24,651 [INFO] mc1.director: Escalated human-AI roaming NPC malakor to HOSTILE combat against Db123
+2026-12-31 12:12:35,956 [INFO] mc1.harness: Combat Harness updated ignis vs Db119: won=True fitness=757.0 adapt=Lv.0 policy={'gapple_hp': 0.45, 'crit_chance': 0.38, 'strafe_flip': 24, 'axe_shield_break': True, 'use_ender_pearl': False, 'anti_pillar_bow': False, 'use_cobweb_trap': False, 'use_water_mlg': True, 'use_wind_charge': False, 'use_crossbow_burst': False, 'bait_and_retreat': False, 'flank_aggression': 0.25}
+2026-12-31 12:12:37,969 [INFO] mc1.director: Synced players_sleeping_percentage=54% (real Overworld players=13)
+2026-12-31 12:12:44,015 [INFO] mc1.director: Roaming NPC bjorn despawned or vanished (no loot).
+2026-12-31 12:12:44,269 [INFO] mc1.harness: Combat Harness updated kaelen vs Db121: won=True fitness=783.8 adapt=Lv.0 policy={'gapple_hp': 0.45, 'crit_chance': 0.38, 'strafe_flip': 24, 'axe_shield_break': True, 'use_ender_pearl': False, 'anti_pillar_bow': False, 'use_cobweb_trap': False, 'use_water_mlg': True, 'use_wind_charge': False, 'use_crossbow_burst': False, 'bait_and_retreat': False, 'flank_aggression': 0.25}
+2026-12-31 12:12:44,279 [INFO] mc1.director: Trick NO_LINE by Db121 against kaelen: whole fight=False, wins this week=0.
+2026-12-31 12:12:46,974 [INFO] mc1.director: Spawned adaptive NPC 'Bjorn the Frostborn' (FakePlayer=Bjorn, style=knight, minecraft:overworld, gearTier=5, power=357, form=+0.004, tune=+0.056, player=Db125, adapt=Lv.0, nemesis=0, squad=none) at 1788, 65, 34
+2026-12-31 12:12:47,015 [INFO] mc1.director: Fair-spawn selected 'bjorn' in biome=minecraft:taiga (nemesis=False)
+2026-12-31 12:12:56,210 [INFO] mc1.director: Escalated human-AI roaming NPC zahir to HOSTILE combat against Db124
+2026-12-31 12:12:59,097 [INFO] mc1.harness: Combat Harness updated malakor vs Db123: won=False fitness=479.9 adapt=Lv.1 policy={'gapple_hp': 0.45, 'crit_chance': 0.43, 'strafe_flip': 22, 'axe_shield_break': True, 'use_ender_pearl': False, 'anti_pillar_bow': False, 'use_cobweb_trap': False, 'use_water_mlg': False, 'use_wind_charge': False, 'use_crossbow_burst': False, 'bait_and_retreat': False, 'flank_aggression': 0.25}
+2026-12-31 12:12:59,215 [INFO] mc1.director: Synced players_sleeping_percentage=57% (real Overworld players=12)
+2026-12-31 12:12:59,218 [INFO] mc1.director: Roaming NPC thalassa despawned or vanished (no loot).
+2026-12-31 12:13:01,420 [INFO] mc1.director: Spawned adaptive NPC 'Captain Thalassa the Tidebreaker' (FakePlayer=Thalassa, style=knight, minecraft:overworld, gearTier=4, power=235, form=-0.041, tune=-0.050, player=Db126, adapt=Lv.0, nemesis=0, squad=none) at 2320, 77, -52
+2026-12-31 12:13:01,442 [INFO] mc1.director: Fair-spawn selected 'thalassa' in biome=minecraft:taiga (nemesis=False)
+2026-12-31 12:13:02,247 [INFO] mc1.director: Synced players_sleeping_percentage=52% (real Overworld players=10)
+2026-12-31 12:13:02,280 [INFO] mc1.director: Roaming NPC morrigan despawned or vanished (no loot).
+2026-12-31 12:13:02,894 [INFO] mc1.harness: Combat Harness updated garrett vs Db121: won=True fitness=97.6 adapt=Lv.0 policy={'gapple_hp': 0.45, 'crit_chance': 0.34, 'strafe_flip': 18, 'axe_shield_break': False, 'use_ender_pearl': False, 'anti_pillar_bow': False, 'use_cobweb_trap': False, 'use_water_mlg': False, 'use_wind_charge': False, 'use_crossbow_burst': False, 'bait_and_retreat': True, 'flank_aggression': 0.7}
+2026-12-31 12:13:05,259 [INFO] mc1.director: Spawned adaptive NPC 'Malakor the Ashblade' (FakePlayer=Malakor, style=reaver, minecraft:the_nether, gearTier=2, power=54, form=-0.067, tune=-0.292, player=Db127, adapt=Lv.0, nemesis=0, squad=none) at -18, 90, 22
+2026-12-31 12:13:05,261 [INFO] mc1.director: Fair-spawn selected 'malakor' in biome=minecraft:the_nether (nemesis=False)
+2026-12-31 12:13:05,348 [INFO] mc1.director: Synced players_sleeping_percentage=57% (real Overworld players=12)
+2026-12-31 12:13:05,350 [INFO] mc1.director: Roaming NPC riven despawned or vanished (no loot).
+2026-12-31 12:13:05,356 [INFO] mc1.director: Roaming NPC ignis despawned or vanished (no loot).
+2026-12-31 12:13:06,211 [INFO] mc1.harness: Combat Harness updated valkyr vs Db115: won=False fitness=1566.5 adapt=Lv.1 policy={'gapple_hp': 0.45, 'crit_chance': 0.47, 'strafe_flip': 16, 'axe_shield_break': False, 'use_ender_pearl': True, 'anti_pillar_bow': True, 'use_cobweb_trap': False, 'use_water_mlg': True, 'use_wind_charge': False, 'use_crossbow_burst': False, 'bait_and_retreat': True, 'flank_aggression': 0.45}
+2026-12-31 12:13:07,164 [INFO] mc1.director: Spawned adaptive NPC 'Morrigan the Hexblade' (FakePlayer=Morrigan, style=hexblade, minecraft:overworld, gearTier=5, power=350, form=-0.040, tune=+0.013, player=Db128, adapt=Lv.0, nemesis=0, squad=none) at 2026, 72, -42
+2026-12-31 12:13:07,166 [INFO] mc1.director: Fair-spawn selected 'morrigan' in biome=minecraft:taiga (nemesis=False)
+2026-12-31 12:13:07,411 [INFO] mc1.director: Spawned adaptive NPC 'Riven Nightstalker' (FakePlayer=Riven, style=swordsman, minecraft:overworld, gearTier=4, power=208, form=+0.044, tune=-0.014, player=Db129, adapt=Lv.0, nemesis=0, squad=none) at 574, 72, -16
+2026-12-31 12:13:07,413 [INFO] mc1.director: Fair-spawn selected 'riven' in biome=minecraft:forest (nemesis=False)
+2026-12-31 12:13:08,364 [INFO] mc1.director: Synced players_sleeping_percentage=52% (real Overworld players=11)
+2026-12-31 12:13:09,699 [INFO] mc1.director: Natural visit: spawned human-skinned Master Cedric (FakePlayer=Cedric, minecraft:overworld) at 1270, 82, 0 near Db101
+2026-12-31 12:13:09,849 [INFO] mc1.director: Escalated human-AI roaming NPC malakor to HOSTILE combat against Db127
+2026-12-31 12:13:10,440 [INFO] mc1.director: Spawned adaptive NPC 'Ignis the Cinder Lord' (FakePlayer=Ignis, style=knight, minecraft:the_nether, gearTier=5, power=469, form=+0.070, tune=+0.072, player=Db130, adapt=Lv.0, nemesis=0, squad=none) at 294, 90, -16
+2026-12-31 12:13:10,443 [INFO] mc1.director: Fair-spawn selected 'ignis' in biome=minecraft:the_nether (nemesis=False)
+2026-12-31 12:13:10,851 [INFO] mc1.director: Natural visit: spawned human-skinned Freya the Harvestkeeper (FakePlayer=Freya, minecraft:overworld) at 1276, 70, 24 near Db101
+2026-12-31 12:13:10,853 [INFO] mc1.director: Started World Event 'grand_caravan' (['cedric', 'freya']) near Db101
+2026-12-31 12:13:12,809 [INFO] mc1.director: Spawned adaptive NPC 'Valkyr the Voidwalker' (FakePlayer=Valkyr, style=voidwalker, minecraft:the_end, gearTier=5, power=367, form=-0.039, tune=+0.048, player=Db131, adapt=Lv.0, nemesis=0, squad=none) at 3024, 80, 16
+2026-12-31 12:13:12,815 [INFO] mc1.director: Fair-spawn selected 'valkyr' in biome=minecraft:the_end (nemesis=False)
+2026-12-31 12:13:13,956 [INFO] mc1.director: Synced players_sleeping_percentage=47% (real Overworld players=11)
+2026-12-31 12:13:14,014 [INFO] mc1.director: Roaming NPC garrett despawned or vanished (no loot).
+2026-12-31 12:13:14,520 [INFO] mc1.director: Spawned adaptive NPC 'Lady Rosalind Vane' (FakePlayer=Rosalind, style=swordsman, minecraft:overworld, gearTier=4, power=200, form=-0.010, tune=-0.006, player=Db132, adapt=Lv.0, nemesis=0, squad=none) at -70, 66, 0
+2026-12-31 12:13:14,521 [INFO] mc1.director: Fair-spawn selected 'rosalind' in biome=minecraft:old_growth_pine_taiga (nemesis=False)
+2026-12-31 12:13:14,626 [INFO] mc1.director: Escalated human-AI roaming NPC ignis to HOSTILE combat against Db130
+2026-12-31 12:13:16,762 [INFO] mc1.harness: Combat Harness updated malakor vs Db127: won=True fitness=106.4 adapt=Lv.0 policy={'gapple_hp': 0.45, 'crit_chance': 0.38, 'strafe_flip': 24, 'axe_shield_break': True, 'use_ender_pearl': False, 'anti_pillar_bow': False, 'use_cobweb_trap': False, 'use_water_mlg': False, 'use_wind_charge': False, 'use_crossbow_burst': False, 'bait_and_retreat': False, 'flank_aggression': 0.25}
+2026-12-31 12:13:17,538 [INFO] mc1.director: Synced players_sleeping_percentage=48% (real Overworld players=12)
+2026-12-31 12:13:17,558 [INFO] mc1.director: Roaming NPC kaelen despawned or vanished (no loot).
+2026-12-31 12:13:17,565 [INFO] mc1.director: Escalated human-AI roaming NPC bjorn to HOSTILE combat against Db125
+2026-12-31 12:13:17,711 [INFO] mc1.director: Escalated human-AI roaming NPC valkyr to HOSTILE combat against Db131
+2026-12-31 12:13:18,596 [INFO] mc1.director: Spawned adaptive NPC 'Pip the Runaway Squire' (FakePlayer=Pip, style=squire, minecraft:overworld, gearTier=4, power=368, form=-0.031, tune=+0.009, player=Db133, adapt=Lv.0, nemesis=0, squad=none) at 726, 88, 14
+2026-12-31 12:13:18,602 [INFO] mc1.director: Fair-spawn selected 'pip' in biome=minecraft:forest (nemesis=False)
+2026-12-31 12:13:21,422 [INFO] mc1.director: Spawned adaptive NPC 'Vexia Duskbow' (FakePlayer=Vexia, style=archer, minecraft:overworld, gearTier=4, power=292, form=-0.004, tune=-0.003, player=Db134, adapt=Lv.0, nemesis=0, squad=none) at 2536, 63, 38
+2026-12-31 12:13:21,453 [INFO] mc1.director: Fair-spawn selected 'vexia' in biome=minecraft:cold_ocean (nemesis=False)
+2026-12-31 12:13:23,485 [INFO] mc1.harness: Combat Harness updated malrec vs Db118: won=False fitness=607.1 adapt=Lv.1 policy={'gapple_hp': 0.52, 'crit_chance': 0.38, 'strafe_flip': 24, 'axe_shield_break': True, 'use_ender_pearl': True, 'anti_pillar_bow': True, 'use_cobweb_trap': False, 'use_water_mlg': True, 'use_wind_charge': False, 'use_crossbow_burst': False, 'bait_and_retreat': False, 'flank_aggression': 0.25}
+2026-12-31 12:13:23,485 [INFO] mc1.director: Trick TOO_FAR by Db118 against malrec: whole fight=False, wins this week=0.
+2026-12-31 12:13:25,473 [INFO] mc1.director: Escalated human-AI roaming NPC vexia to HOSTILE combat against Db134
+2026-12-31 12:13:29,705 [INFO] mc1.director: Spawned adaptive NPC 'Lord Malrec of the Outer Isles' (FakePlayer=Malrec, style=knight, minecraft:the_end, gearTier=5, power=475, form=+0.076, tune=-0.027, player=Db135, adapt=Lv.0, nemesis=0, squad=none) at 3290, 80, 22
+2026-12-31 12:13:29,707 [INFO] mc1.director: Fair-spawn selected 'malrec' in biome=minecraft:the_end (nemesis=False)
+2026-12-31 12:13:30,216 [INFO] mc1.director: Escalated human-AI roaming NPC riven to HOSTILE combat against Db129
+2026-12-31 12:13:33,248 [INFO] mc1.director: Synced players_sleeping_percentage=50% (real Overworld players=12)
+2026-12-31 12:13:33,251 [INFO] mc1.director: Roaming NPC corvus despawned or vanished (no loot).
+2026-12-31 12:13:33,256 [INFO] mc1.director: Escalated human-AI roaming NPC thalassa to HOSTILE combat against Db126
+2026-12-31 12:13:34,012 [INFO] mc1.director: Escalated human-AI roaming NPC malrec to HOSTILE combat against Db135
+2026-12-31 12:13:35,611 [INFO] mc1.director: Spawned adaptive NPC 'Corvus the Stormreaver' (FakePlayer=Corvus, style=knight, minecraft:overworld, gearTier=4, power=255, form=-0.064, tune=+0.004, player=Db136, adapt=Lv.0, nemesis=0, squad=none) at 306, 99, 22
+2026-12-31 12:13:35,616 [INFO] mc1.director: Fair-spawn selected 'corvus' in biome=minecraft:taiga (nemesis=False)
+2026-12-31 12:13:36,268 [INFO] mc1.director: Synced players_sleeping_percentage=48% (real Overworld players=12)
+2026-12-31 12:13:36,269 [INFO] mc1.director: Roaming NPC sylas despawned or vanished (no loot).
+2026-12-31 12:13:36,307 [INFO] mc1.director: Escalated human-AI roaming NPC morrigan to HOSTILE combat against Db128
+2026-12-31 12:13:39,317 [INFO] mc1.director: Synced players_sleeping_percentage=50% (real Overworld players=13)
+2026-12-31 12:13:41,564 [INFO] mc1.director: Spawned adaptive NPC 'Sylas the Bog Alchemist' (FakePlayer=Sylas, style=hexblade, minecraft:overworld, gearTier=5, power=293, form=+0.062, tune=+0.003, player=Db137, adapt=Lv.0, nemesis=0, squad=none) at 1344, 66, 64
+2026-12-31 12:13:41,567 [INFO] mc1.director: Fair-spawn selected 'sylas' in biome=minecraft:sunflower_plains (nemesis=False)
+2026-12-31 12:13:42,396 [INFO] mc1.director: Synced players_sleeping_percentage=48% (real Overworld players=13)
+2026-12-31 12:13:45,369 [INFO] mc1.harness: Combat Harness updated kiana vs Db116: won=False fitness=1189.7 adapt=Lv.1 policy={'gapple_hp': 0.45, 'crit_chance': 0.18, 'strafe_flip': 24, 'axe_shield_break': True, 'use_ender_pearl': False, 'anti_pillar_bow': True, 'use_cobweb_trap': False, 'use_water_mlg': False, 'use_wind_charge': False, 'use_crossbow_burst': True, 'bait_and_retreat': False, 'flank_aggression': 0.7}
+2026-12-31 12:13:48,659 [INFO] mc1.director: Synced players_sleeping_percentage=45% (real Overworld players=11)
+2026-12-31 12:13:48,663 [INFO] mc1.director: Roaming NPC malakor despawned or vanished (no loot).
+2026-12-31 12:13:50,388 [INFO] mc1.director: Spawned adaptive NPC 'Malakor the Ashblade' (FakePlayer=Malakor, style=reaver, minecraft:the_nether, gearTier=4, power=206, form=-0.012, tune=-0.050, player=Db138, adapt=Lv.0, nemesis=0, squad=none) at 34, 90, -14
+2026-12-31 12:13:50,389 [INFO] mc1.director: Fair-spawn selected 'malakor' in biome=minecraft:the_nether (nemesis=False)
+2026-12-31 12:13:51,916 [INFO] mc1.director: Spawned adaptive NPC 'Kiana the Canopy Stalker' (FakePlayer=Kiana, style=archer, minecraft:overworld, gearTier=5, power=352, form=-0.027, tune=+0.041, player=Db139, adapt=Lv.0, nemesis=0, squad=none) at 1516, 68, 34
+2026-12-31 12:13:51,920 [INFO] mc1.director: Fair-spawn selected 'kiana' in biome=minecraft:river (nemesis=False)
+2026-12-31 12:13:54,822 [INFO] mc1.director: Roaming NPC zahir despawned or vanished (no loot).
+2026-12-31 12:13:55,210 [INFO] mc1.director: Escalated human-AI roaming NPC malakor to HOSTILE combat against Db138
+2026-12-31 12:13:56,446 [INFO] mc1.director: Escalated human-AI roaming NPC kiana to HOSTILE combat against Db139
+2026-12-31 12:13:57,876 [INFO] mc1.director: Synced players_sleeping_percentage=46% (real Overworld players=12)
+2026-12-31 12:13:57,916 [INFO] mc1.director: Escalated human-AI roaming NPC pip to HOSTILE combat against Db133
+2026-12-31 12:13:58,647 [INFO] mc1.director: Spawned adaptive NPC 'Zahir the Mirage Blade' (FakePlayer=Zahir, style=lancer, minecraft:overworld, gearTier=2, power=101, form=-0.023, tune=-0.127, player=Db140, adapt=Lv.0, nemesis=0, squad=none) at 1090, 65, 50
+2026-12-31 12:13:58,649 [INFO] mc1.director: Fair-spawn selected 'zahir' in biome=minecraft:plains (nemesis=False)
+2026-12-31 12:14:01,152 [INFO] mc1.director: Escalated human-AI roaming NPC corvus to HOSTILE combat against Db136
+2026-12-31 12:14:01,741 [INFO] mc1.harness: Combat Harness updated vexia vs Db134: won=False fitness=431.6 adapt=Lv.1 policy={'gapple_hp': 0.45, 'crit_chance': 0.23, 'strafe_flip': 22, 'axe_shield_break': False, 'use_ender_pearl': False, 'anti_pillar_bow': True, 'use_cobweb_trap': False, 'use_water_mlg': False, 'use_wind_charge': False, 'use_crossbow_burst': True, 'bait_and_retreat': False, 'flank_aggression': 0.7}
+2026-12-31 12:14:04,168 [INFO] mc1.director: Synced players_sleeping_percentage=48% (real Overworld players=12)
+2026-12-31 12:14:07,216 [INFO] mc1.director: Synced players_sleeping_percentage=46% (real Overworld players=12)
+2026-12-31 12:14:08,209 [INFO] mc1.director: Spawned adaptive NPC 'Vexia Duskbow' (FakePlayer=Vexia, style=archer, minecraft:overworld, gearTier=5, power=432, form=+0.021, tune=+0.098, player=Db141, adapt=Lv.0, nemesis=0, squad=none) at 2540, 63, 34
+2026-12-31 12:14:08,238 [INFO] mc1.director: Fair-spawn selected 'vexia' in biome=minecraft:cold_ocean (nemesis=False)
+2026-12-31 12:14:12,095 [INFO] mc1.director: Escalated human-AI roaming NPC vexia to HOSTILE combat against Db141
+2026-12-31 12:14:13,619 [INFO] mc1.director: Escalated human-AI roaming NPC sylas to HOSTILE combat against Db137
+2026-12-31 12:14:16,495 [INFO] mc1.director: Spawned adaptive NPC 'Garrett the Cutpurse' (FakePlayer=Garrett, style=rogue, minecraft:overworld, gearTier=5, power=274, form=-0.050, tune=+0.016, player=Db142, adapt=Lv.0, nemesis=0, squad=none) at -20, 66, 62
+2026-12-31 12:14:16,505 [INFO] mc1.director: Fair-spawn selected 'garrett' in biome=minecraft:old_growth_pine_taiga (nemesis=False)
+2026-12-31 12:14:16,660 [INFO] mc1.director: Synced players_sleeping_percentage=44% (real Overworld players=12)
+2026-12-31 12:14:19,718 [INFO] mc1.director: Synced players_sleeping_percentage=42% (real Overworld players=12)
+2026-12-31 12:14:20,152 [INFO] mc1.director: Spawned adaptive NPC 'Sir Kaelen the Fallen' (FakePlayer=Kaelen, style=knight, minecraft:overworld, gearTier=5, power=478, form=-0.059, tune=-0.032, player=Db143, adapt=Lv.0, nemesis=0, squad=none) at 838, 67, 40
+2026-12-31 12:14:20,153 [INFO] mc1.director: Fair-spawn selected 'kaelen' in biome=minecraft:forest (nemesis=False)
+2026-12-31 12:14:24,505 [INFO] mc1.director: Escalated human-AI roaming NPC kaelen to HOSTILE combat against Db143
+2026-12-31 12:14:28,727 [INFO] mc1.harness: Combat Harness updated malakor vs Db138: won=False fitness=452.2 adapt=Lv.1 policy={'gapple_hp': 0.45, 'crit_chance': 0.43, 'strafe_flip': 22, 'axe_shield_break': True, 'use_ender_pearl': False, 'anti_pillar_bow': False, 'use_cobweb_trap': False, 'use_water_mlg': False, 'use_wind_charge': False, 'use_crossbow_burst': False, 'bait_and_retreat': False, 'flank_aggression': 0.25}
+2026-12-31 12:14:32,019 [INFO] mc1.director: Synced players_sleeping_percentage=41% (real Overworld players=10)
+2026-12-31 12:14:32,022 [INFO] mc1.director: Roaming NPC thalassa despawned or vanished (no loot).
+2026-12-31 12:14:32,457 [INFO] mc1.harness: Combat Harness updated malrec vs Db135: won=True fitness=1224.6 adapt=Lv.0 policy={'gapple_hp': 0.45, 'crit_chance': 0.38, 'strafe_flip': 24, 'axe_shield_break': True, 'use_ender_pearl': False, 'anti_pillar_bow': False, 'use_cobweb_trap': False, 'use_water_mlg': True, 'use_wind_charge': False, 'use_crossbow_burst': False, 'bait_and_retreat': False, 'flank_aggression': 0.25}
+2026-12-31 12:14:34,044 [WARNING] mc1.workers: No tomas news for Db145: no usable reply to 'humanai worker status tomas-db145'
+2026-12-31 12:14:35,056 [INFO] mc1.director: Synced players_sleeping_percentage=48% (real Overworld players=13)
+2026-12-31 12:14:35,060 [INFO] mc1.director: Roaming NPC riven despawned or vanished (no loot).
+2026-12-31 12:14:35,372 [INFO] mc1.director: Spawned adaptive NPC 'Malakor the Ashblade' (FakePlayer=Malakor, style=reaver, minecraft:the_nether, gearTier=5, power=241, form=+0.077, tune=+0.011, player=Db144, adapt=Lv.0, nemesis=0, squad=none) at -30, 90, -32
+2026-12-31 12:14:35,403 [INFO] mc1.director: Fair-spawn selected 'malakor' in biome=minecraft:the_nether (nemesis=False)
+2026-12-31 12:14:36,609 [INFO] mc1.director: Spawned adaptive NPC 'Captain Thalassa the Tidebreaker' (FakePlayer=Thalassa, style=knight, minecraft:overworld, gearTier=5, power=355, form=-0.018, tune=-0.029, player=Db145, adapt=Lv.0, nemesis=0, squad=none) at 2400, 64, -14
+2026-12-31 12:14:36,610 [INFO] mc1.director: Fair-spawn selected 'thalassa' in biome=minecraft:taiga (nemesis=False)
+2026-12-31 12:14:37,055 [INFO] mc1.director: Roaming NPC Valkyr withdrew neutrally (got_away) from Db131.
+2026-12-31 12:14:38,032 [INFO] mc1.director: Spawned adaptive NPC 'Riven Nightstalker' (FakePlayer=Riven, style=swordsman, minecraft:overworld, gearTier=5, power=229, form=+0.078, tune=-0.001, player=Db146, adapt=Lv.0, nemesis=0, squad=none) at 522, 64, -76
+2026-12-31 12:14:38,045 [INFO] mc1.director: Fair-spawn selected 'riven' in biome=minecraft:forest (nemesis=False)
+2026-12-31 12:14:38,143 [INFO] mc1.director: Synced players_sleeping_percentage=44% (real Overworld players=13)
+2026-12-31 12:14:39,512 [WARNING] mc1.director: World Director tick error: dictionary changed size during iteration
+2026-12-31 12:14:39,863 [INFO] mc1.director: Escalated human-AI roaming NPC malakor to HOSTILE combat against Db144
+2026-12-31 12:14:42,319 [INFO] mc1.director: Spawned adaptive NPC 'Valkyr the Voidwalker' (FakePlayer=Valkyr, style=voidwalker, minecraft:the_end, gearTier=5, power=398, form=+0.042, tune=+0.099, player=Db147, adapt=Lv.0, nemesis=0, squad=none) at 2988, 80, -44
+2026-12-31 12:14:42,321 [INFO] mc1.director: Fair-spawn selected 'valkyr' in biome=minecraft:the_end (nemesis=False)
+2026-12-31 12:14:43,187 [INFO] mc1.director: Trick NO_LINE by Db128 against morrigan: whole fight=True, wins this week=0.
+2026-12-31 12:14:43,286 [INFO] mc1.director: Roaming NPC Morrigan withdrew neutrally (stalemate_60s) from Db128.
+2026-12-31 12:14:45,799 [INFO] mc1.director: Synced players_sleeping_percentage=48% (real Overworld players=13)
+2026-12-31 12:14:45,804 [INFO] mc1.director: Roaming NPC zahir despawned or vanished (no loot).
+2026-12-31 12:14:45,808 [INFO] mc1.director: Escalated human-AI roaming NPC garrett to HOSTILE combat against Db142
+2026-12-31 12:14:47,243 [INFO] mc1.director: Escalated human-AI roaming NPC valkyr to HOSTILE combat against Db147
+2026-12-31 12:14:47,967 [INFO] mc1.director: Spawned adaptive NPC 'Zahir the Mirage Blade' (FakePlayer=Zahir, style=lancer, minecraft:overworld, gearTier=5, power=417, form=-0.016, tune=-0.013, player=Db148, adapt=Lv.0, nemesis=0, squad=none) at 1094, 68, 36
+2026-12-31 12:14:47,969 [INFO] mc1.director: Fair-spawn selected 'zahir' in biome=minecraft:plains (nemesis=False)
+2026-12-31 12:14:48,172 [INFO] mc1.director: Spawned adaptive NPC 'Morrigan the Hexblade' (FakePlayer=Morrigan, style=hexblade, minecraft:overworld, gearTier=5, power=385, form=+0.054, tune=+0.071, player=Db149, adapt=Lv.0, nemesis=0, squad=none) at 2058, 67, -26
+2026-12-31 12:14:48,174 [INFO] mc1.director: Fair-spawn selected 'morrigan' in biome=minecraft:taiga (nemesis=False)
+2026-12-31 12:14:48,821 [INFO] mc1.director: Synced players_sleeping_percentage=44% (real Overworld players=13)
+2026-12-31 12:14:53,871 [INFO] mc1.director: Trick NO_LINE by Db125 against bjorn: whole fight=False, wins this week=0.
+2026-12-31 12:14:53,911 [INFO] mc1.director: Roaming NPC Bjorn withdrew neutrally (stalemate_60s) from Db125.
+2026-12-31 12:14:54,823 [INFO] mc1.harness: Combat Harness updated vexia vs Db141: won=False fitness=868.7 adapt=Lv.1 policy={'gapple_hp': 0.45, 'crit_chance': 0.18, 'strafe_flip': 24, 'axe_shield_break': True, 'use_ender_pearl': False, 'anti_pillar_bow': True, 'use_cobweb_trap': False, 'use_water_mlg': False, 'use_wind_charge': False, 'use_crossbow_burst': True, 'bait_and_retreat': False, 'flank_aggression': 0.7}
+2026-12-31 12:14:55,020 [INFO] mc1.director: Synced players_sleeping_percentage=48% (real Overworld players=13)
+2026-12-31 12:14:58,172 [INFO] mc1.director: Synced players_sleeping_percentage=42% (real Overworld players=11)
+2026-12-31 12:14:58,415 [INFO] mc1.director: Escalated human-AI roaming NPC riven to HOSTILE combat against Db146
+2026-12-31 12:14:59,014 [INFO] mc1.director: Spawned adaptive NPC 'Bjorn the Frostborn' (FakePlayer=Bjorn, style=knight, minecraft:overworld, gearTier=2, power=64, form=-0.030, tune=-0.324, player=Db150, adapt=Lv.0, nemesis=0, squad=none) at 1840, 63, -50
+2026-12-31 12:14:59,015 [INFO] mc1.director: Fair-spawn selected 'bjorn' in biome=minecraft:taiga (nemesis=False)
+2026-12-31 12:15:00,369 [INFO] mc1.director: Skipped spawning roaming NPC 'vexia' (no clean open ground near Db151)
+2026-12-31 12:15:01,511 [INFO] mc1.director: Synced players_sleeping_percentage=44% (real Overworld players=11)
+2026-12-31 12:15:01,604 [INFO] mc1.director: Roaming NPC malrec despawned or vanished (no loot).
+2026-12-31 12:15:02,851 [INFO] mc1.harness: Combat Harness updated malakor vs Db144: won=False fitness=473.6 adapt=Lv.1 policy={'gapple_hp': 0.45, 'crit_chance': 0.43, 'strafe_flip': 22, 'axe_shield_break': True, 'use_ender_pearl': False, 'anti_pillar_bow': False, 'use_cobweb_trap': False, 'use_water_mlg': False, 'use_wind_charge': False, 'use_crossbow_burst': False, 'bait_and_retreat': False, 'flank_aggression': 0.25}
+2026-12-31 12:15:04,765 [INFO] mc1.director: Synced players_sleeping_percentage=46% (real Overworld players=12)
+2026-12-31 12:15:04,768 [INFO] mc1.director: Roaming NPC corvus despawned or vanished (no loot).
+2026-12-31 12:15:06,154 [INFO] mc1.director: Spawned adaptive NPC 'Lord Malrec of the Outer Isles' (FakePlayer=Malrec, style=knight, minecraft:the_end, gearTier=5, power=474, form=+0.074, tune=-0.028, player=Db152, adapt=Lv.0, nemesis=0, squad=none) at 3238, 80, 12
+2026-12-31 12:15:06,156 [INFO] mc1.director: Fair-spawn selected 'malrec' in biome=minecraft:the_end (nemesis=False)
+2026-12-31 12:15:06,971 [INFO] mc1.director: Spawned adaptive NPC 'Corvus the Stormreaver' (FakePlayer=Corvus, style=knight, minecraft:overworld, gearTier=2, power=88, form=+0.067, tune=-0.189, player=Db153, adapt=Lv.0, nemesis=0, squad=none) at 196, 64, 34
+2026-12-31 12:15:06,974 [INFO] mc1.director: Fair-spawn selected 'corvus' in biome=minecraft:taiga (nemesis=False)
+2026-12-31 12:15:07,822 [INFO] mc1.director: Synced players_sleeping_percentage=44% (real Overworld players=12)
+2026-12-31 12:15:07,871 [INFO] mc1.director: Escalated human-AI roaming NPC thalassa to HOSTILE combat against Db145
+2026-12-31 12:15:09,716 [INFO] mc1.director: Spawned adaptive NPC 'Malakor the Ashblade' (FakePlayer=Malakor, style=reaver, minecraft:the_nether, gearTier=5, power=311, form=-0.009, tune=-0.049, player=Db154, adapt=Lv.0, nemesis=0, squad=none) at 6, 90, 28
+2026-12-31 12:15:09,718 [INFO] mc1.director: Fair-spawn selected 'malakor' in biome=minecraft:the_nether (nemesis=False)
+2026-12-31 12:15:10,572 [INFO] mc1.director: Escalated human-AI roaming NPC malrec to HOSTILE combat against Db152
+2026-12-31 12:15:13,589 [INFO] mc1.director: Escalated human-AI roaming NPC malakor to HOSTILE combat against Db154
+2026-12-31 12:15:13,968 [INFO] mc1.director: Escalated human-AI roaming NPC morrigan to HOSTILE combat against Db149
+2026-12-31 12:15:21,426 [INFO] mc1.harness: Combat Harness updated kaelen vs Db143: won=True fitness=1135.7 adapt=Lv.0 policy={'gapple_hp': 0.45, 'crit_chance': 0.38, 'strafe_flip': 24, 'axe_shield_break': True, 'use_ender_pearl': False, 'anti_pillar_bow': False, 'use_cobweb_trap': False, 'use_water_mlg': True, 'use_wind_charge': False, 'use_crossbow_burst': False, 'bait_and_retreat': False, 'flank_aggression': 0.25}
+2026-12-31 12:15:21,427 [INFO] mc1.director: Trick NO_LINE by Db143 against kaelen: whole fight=False, wins this week=0.
+2026-12-31 12:15:23,212 [INFO] mc1.director: Escalated human-AI roaming NPC zahir to HOSTILE combat against Db148
+2026-12-31 12:15:44,510 [INFO] mc1.director: Roaming NPC bjorn despawned or vanished (no loot).
+2026-12-31 12:15:47,520 [INFO] mc1.director: Synced players_sleeping_percentage=43% (real Overworld players=10)
+2026-12-31 12:15:50,254 [INFO] mc1.harness: Combat Harness updated valkyr vs Db147: won=False fitness=1506.4 adapt=Lv.1 policy={'gapple_hp': 0.45, 'crit_chance': 0.42, 'strafe_flip': 18, 'axe_shield_break': True, 'use_ender_pearl': True, 'anti_pillar_bow': True, 'use_cobweb_trap': False, 'use_water_mlg': True, 'use_wind_charge': False, 'use_crossbow_burst': False, 'bait_and_retreat': True, 'flank_aggression': 0.45}
+2026-12-31 12:15:50,254 [INFO] mc1.director: Trick TOO_FAR by Db147 against valkyr: whole fight=False, wins this week=0.
+2026-12-31 12:15:50,551 [INFO] mc1.director: Synced players_sleeping_percentage=42% (real Overworld players=9)
+2026-12-31 12:15:50,555 [INFO] mc1.director: Roaming NPC kaelen despawned or vanished (no loot).
+2026-12-31 12:15:53,711 [INFO] mc1.director: Roaming NPC corvus despawned or vanished (no loot).
+2026-12-31 12:15:55,796 [INFO] mc1.harness: Combat Harness updated malakor vs Db154: won=False fitness=999.2 adapt=Lv.1 policy={'gapple_hp': 0.45, 'crit_chance': 0.43, 'strafe_flip': 22, 'axe_shield_break': True, 'use_ender_pearl': False, 'anti_pillar_bow': False, 'use_cobweb_trap': False, 'use_water_mlg': False, 'use_wind_charge': False, 'use_crossbow_burst': False, 'bait_and_retreat': False, 'flank_aggression': 0.25}
+2026-12-31 12:15:56,720 [INFO] mc1.director: METRICS {"reply_ms_p50":null,"reply_ms_p95":null,"llm_ms_p50":null,"llm_ms_p95":null,"fallback_rate":null,"rcon_cmds_per_min":1483.98,"rcon_ms_p95":12.93,"players":12,"npcs":14,"mspt":18.11,"bark_llm":0,"bark_static":211,"bark_llm_dropped":126}
+2026-12-31 12:16:02,769 [INFO] mc1.director: Synced players_sleeping_percentage=38% (real Overworld players=7)
+2026-12-31 12:16:02,791 [INFO] mc1.director: Roaming NPC riven despawned or vanished (no loot).
+2026-12-31 12:16:17,355 [INFO] mc1.harness: Combat Harness updated kiana vs Db139: won=True fitness=1442.1 adapt=Lv.0 policy={'gapple_hp': 0.45, 'crit_chance': 0.18, 'strafe_flip': 24, 'axe_shield_break': False, 'use_ender_pearl': False, 'anti_pillar_bow': True, 'use_cobweb_trap': False, 'use_water_mlg': False, 'use_wind_charge': False, 'use_crossbow_burst': True, 'bait_and_retreat': False, 'flank_aggression': 0.7}
+2026-12-31 12:16:19,338 [INFO] mc1.harness: Combat Harness updated malrec vs Db152: won=True fitness=1204.4 adapt=Lv.0 policy={'gapple_hp': 0.45, 'crit_chance': 0.38, 'strafe_flip': 24, 'axe_shield_break': True, 'use_ender_pearl': False, 'anti_pillar_bow': False, 'use_cobweb_trap': False, 'use_water_mlg': True, 'use_wind_charge': False, 'use_crossbow_burst': False, 'bait_and_retreat': False, 'flank_aggression': 0.25}
+2026-12-31 12:16:20,943 [INFO] mc1.director: Synced players_sleeping_percentage=42% (real Overworld players=8)
+2026-12-31 12:16:21,312 [INFO] mc1.director: Trick NO_LINE by Db149 against morrigan: whole fight=True, wins this week=0.
+2026-12-31 12:16:21,317 [INFO] mc1.director: Roaming NPC Morrigan withdrew neutrally (stalemate_60s) from Db149.
+2026-12-31 12:16:23,950 [INFO] mc1.director: Synced players_sleeping_percentage=41% (real Overworld players=7)
+2026-12-31 12:16:25,852 [INFO] mc1.director: AFK-Death Guard triggered for Db142 (killer=Garrett withdrew cleanly; Nemesis/Elo skipped).
+2026-12-31 12:16:26,964 [INFO] mc1.director: Synced players_sleeping_percentage=43% (real Overworld players=7)
+2026-12-31 12:16:29,969 [INFO] mc1.director: Synced players_sleeping_percentage=40% (real Overworld players=6)
+2026-12-31 12:16:30,820 [INFO] mc1.director: Roaming NPC Ignis withdrew neutrally (stalemate_3m) from Db130.
+2026-12-31 12:16:40,309 [INFO] mc1.director: Roaming NPC Thalassa withdrew neutrally (stalemate_60s) from Db145.
+2026-12-31 12:16:42,059 [INFO] mc1.director: Synced players_sleeping_percentage=42% (real Overworld players=6)
+2026-12-31 12:16:45,064 [INFO] mc1.director: Synced players_sleeping_percentage=30% (real Overworld players=3)
+2026-12-31 12:16:48,071 [INFO] mc1.director: Roaming NPC kiana despawned or vanished (no loot).
+2026-12-31 12:16:48,079 [INFO] mc1.director: Roaming NPC malrec despawned or vanished (no loot).
+2026-12-31 12:17:06,103 [INFO] mc1.director: Synced players_sleeping_percentage=25% (real Overworld players=2)
+2026-12-31 12:17:09,106 [INFO] mc1.director: Roaming NPC sylas despawned or vanished (no loot).
+2026-12-31 12:17:18,114 [INFO] mc1.director: Synced players_sleeping_percentage=16% (real Overworld players=1)
+2026-12-31 12:17:21,117 [INFO] mc1.director: Roaming NPC zahir despawned or vanished (no loot).
+2026-12-31 12:17:27,397 [INFO] mc1.director: Roaming NPC Pip withdrew neutrally (victory) from Db143.

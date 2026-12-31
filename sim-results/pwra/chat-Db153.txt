@@ -1,0 +1,25 @@
+   855.9 chat.type.advancement.challenge(Db152, chat.square_brackets(advancements.nether.netherite_armor.title()))
+   856.1 multiplayer.player.joined(👁 [Boss] Malrec)
+   856.7 chat.type.advancement.task(Db153, chat.square_brackets(advancements.story.obtain_armor.title()))
+   856.9 multiplayer.player.left(Db144)
+   857.0 ✦ Welcome to Valoria, Db153.
+   857.0 Call @god anywhere for blessings, dawn, clear skies, or guidance.
+   857.0 Look at any NPC or tag @name to speak, trade, or take errands.
+   857.0 Hang a Bell at home to ward off outlaw spawns, or type !afk when away.
+   857.0 Unsure where to begin? Type !next. For all words of power, type !guide.
+   857.0 multiplayer.player.joined(🔱 [Outlaw] Corvus)
+   857.3 multiplayer.player.joined(Db154)
+   857.4 chat.type.advancement.task(Db154, chat.square_brackets(advancements.story.enter_the_nether.title()))
+   858.2 chat.type.advancement.task(Db154, chat.square_brackets(advancements.nether.find_bastion.title()))
+   858.9 chat.type.advancement.challenge(Db154, chat.square_brackets(advancements.nether.netherite_armor.title()))
+   859.3 multiplayer.player.joined(🔥 [Outlaw] Malakor)
+   861.9 [🔱 Corvus the Stormreaver → @Db153] The tide claims this road, landlubber — turn back or taste my storm-forged Trident! There's a gale in my bones today!
+   866.2 death.attack.inWall(Db150)
+   872.4 death.attack.player(Db143, ♛ [Boss] Kaelen)
+   874.7 death.attack.inWall(Db153)
+   875.0 text.graves.created_at(259, 59, 3, Overworld, ∞)
+   884.8 death.attack.inWall(Db146)
+   891.8 multiplayer.player.left(❄ [Outlaw] Bjorn)
+   891.8 multiplayer.player.left(Db150)
+   898.0 multiplayer.player.left(♛ [Boss] Kaelen)
+   898.1 multiplayer.player.left(Db143)

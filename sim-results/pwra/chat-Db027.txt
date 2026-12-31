@@ -1,0 +1,93 @@
+   151.7 chat.type.advancement.task(Db027, chat.square_brackets(advancements.story.enter_the_nether.title()))
+   153.2 chat.type.advancement.challenge(Db027, chat.square_brackets(advancements.nether.netherite_armor.title()))
+   153.3 multiplayer.player.left(Db012)
+   153.3 multiplayer.player.left(🌌 [Boss] Valkyr)
+   153.6 ✦ Welcome to Valoria, Db027.
+   153.6 Call @god anywhere for blessings, dawn, clear skies, or guidance.
+   153.7 Look at any NPC or tag @name to speak, trade, or take errands.
+   153.7 Hang a Bell at home to ward off outlaw spawns, or type !afk when away.
+   153.7 Unsure where to begin? Type !next. For all words of power, type !guide.
+   153.9 multiplayer.player.joined(🌋 [Boss] Ignis)
+   155.1 death.attack.inWall(Db003)
+   158.7 [🌋 Ignis the Cinder Lord → @Db027] The magma parts at my step. Stand firm against Ignis's wrath, or begone from my fiery court!
+   158.8 multiplayer.player.joined(Db028)
+   158.9 chat.type.advancement.task(Db028, chat.square_brackets(advancements.story.enter_the_end.title()))
+   159.7 [Valoria] ⚔ Ignis the Cinder Lord drew steel against Db027.
+   159.8 multiplayer.player.left(Db017)
+   159.8 multiplayer.player.left(🔥 [Outlaw] Malakor)
+   160.4 chat.type.advancement.task(Db028, chat.square_brackets(advancements.story.shiny_gear.title()))
+   161.0 multiplayer.player.joined(🌌 [Boss] Valkyr)
+   162.3 [bar] ✦ Ignis breathes ash: step away!
+   164.0 multiplayer.player.left(Db007)
+   164.0 multiplayer.player.left(🌿 [Outlaw] Kiana)
+   164.7 [🌋 Ignis the Cinder Lord → @Db027] A mighty blow, Db027!
+   165.3 multiplayer.player.joined(Db029)
+   165.4 chat.type.advancement.task(Db029, chat.square_brackets(advancements.story.enter_the_nether.title()))
+   166.5 chat.type.advancement.task(Db029, chat.square_brackets(advancements.nether.find_bastion.title()))
+   166.9 [✦ Ignis → @Db027] A star dies for you tonight!
+   166.9 [bar] ✦ Ignis pulls a star down. Leave the ring!
+   166.9 chat.type.advancement.task(Db029, chat.square_brackets(advancements.story.shiny_gear.title()))
+   167.5 multiplayer.player.joined(🔥 [Outlaw] Malakor)
+   169.4 multiplayer.player.joined(Db030)
+   170.9 multiplayer.player.left(Db016)
+   171.2 multiplayer.player.left(Db018)
+   171.2 chat.type.advancement.challenge(Db030, chat.square_brackets(advancements.nether.netherite_armor.title()))
+   171.4 multiplayer.player.left(🏜 [Outlaw] Zahir)
+   171.4 multiplayer.player.joined(Db031)
+   171.6 multiplayer.player.joined(🌿 [Outlaw] Kiana)
+   173.0 chat.type.advancement.task(Db031, chat.square_brackets(advancements.story.shiny_gear.title()))
+   174.0 [✦ Ignis → @Db027] A star dies for you tonight!
+   174.0 [bar] ✦ Ignis pulls a star down. Leave the ring!
+   174.0 multiplayer.player.joined(Corvus)
+   176.8 multiplayer.player.joined(Db032)
+   178.5 chat.type.advancement.challenge(Db032, chat.square_brackets(advancements.nether.netherite_armor.title()))
+   179.2 multiplayer.player.joined(🏜 [Outlaw] Zahir)
+   180.0 [bar] ✦ Ignis calls the fire!
+   180.7 multiplayer.player.left(⚔ [Outlaw] Riven)
+   180.7 multiplayer.player.left(Db003)
+   184.6 death.attack.inWall(Db023)
+   186.4 multiplayer.player.joined(Db033)
+   186.8 [bar] ✦ Ignis calls the fire!
+   188.0 chat.type.advancement.task(Db033, chat.square_brackets(advancements.story.shiny_gear.title()))
+   188.6 multiplayer.player.joined(⚔ [Outlaw] Riven)
+   191.3 multiplayer.player.left(Db021)
+   191.7 multiplayer.player.left(Db022)
+   191.8 multiplayer.player.joined(Db034)
+   192.1 multiplayer.player.joined(Db035)
+   192.6 [🌋 Ignis the Cinder Lord → @Db027] Kneel beneath the champion's rhythm!
+   193.4 chat.type.advancement.challenge(Db034, chat.square_brackets(advancements.nether.netherite_armor.title()))
+   193.8 chat.type.advancement.challenge(Db035, chat.square_brackets(advancements.nether.netherite_armor.title()))
+   194.9 multiplayer.player.joined(Kaelen)
+   195.2 multiplayer.player.joined(Vexia)
+   195.3 [bar] ✦ Ignis calls the fire!
+   196.6 [🌋 Ignis the Cinder Lord → @Db027] The Throne of Embers awakens! Rise, Cinder Sentinels — reduce this intruder to ash!
+   197.6 death.attack.inWall(Db031)
+   199.5 [✦ Ignis → @Db027] One cut. One river of fire.
+   199.5 [bar] ✦ Ignis gathers light. Step off the line!
+   201.0 death.attack.player(Db028, 🌌 [Boss] Valkyr)
+   204.7 chat.type.advancement.task(Db019, chat.square_brackets(advancements.story.mine_stone.title()))
+   207.0 death.attack.player(Db026, 👁 [Boss] Malrec)
+   208.6 death.attack.inWall(Db025)
+   209.9 [bar] ✦ Ignis breathes ash: step away!
+   210.3 multiplayer.player.left(🗡 [Rogue] Garrett)
+   210.4 multiplayer.player.left(Db023)
+   211.3 [🌋 Ignis the Cinder Lord → @Db027] Even bleeding, my wrath burns bright!
+   212.9 death.attack.player(🔥 [Outlaw] Malakor, Db029)
+   213.0 multiplayer.player.left(🔥 [Outlaw] Malakor)
+   214.3 [✦ Ignis → @Db027] The sky itself will burn for me!
+   214.3 [bar] ✦ Ignis pulls lava from above. Leave the flames!
+   215.8 multiplayer.player.joined(Db036)
+   216.2 multiplayer.player.left(Db029)
+   216.5 death.attack.player(🌋 [Boss] Ignis, Db027)
+   216.6 multiplayer.player.left(🌋 [Boss] Ignis)
+   216.6 multiplayer.player.joined(Db037)
+   216.7 [bar] Ignis the Cinder Lord will remember how you fight.
+   216.7 chat.type.advancement.task(Db037, chat.square_brackets(advancements.story.enter_the_nether.title()))
+   216.8 [🌋 Ignis the Cinder Lord → @Db027] Rest, ember heart... this challenger hath earned the heat...
+   216.9 [Valoria] Ignis the Cinder Lord falls. Orin Ironforge will pay for this deed.
+   216.9 [Valoria] Spoils from Ignis the Cinder Lord: shield (49% dur), 5x gold ingot, 1x blaze rod.
+   217.2 chat.type.advancement.task(Db037, chat.square_brackets(advancements.nether.find_bastion.title()))
+   217.4 chat.type.advancement.challenge(Db036, chat.square_brackets(advancements.nether.netherite_armor.title()))
+   218.1 multiplayer.player.joined(🗡 [Rogue] Garrett)
+   218.3 chat.type.advancement.task(Db037, chat.square_brackets(advancements.story.obtain_armor.title()))
+   219.1 multiplayer.player.joined(🔥 [Outlaw] Malakor)

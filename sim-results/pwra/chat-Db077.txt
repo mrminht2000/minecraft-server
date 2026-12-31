@@ -1,0 +1,53 @@
+   412.9 multiplayer.player.left(Db065)
+   413.0 chat.type.advancement.task(Db077, chat.square_brackets(advancements.story.enter_the_nether.title()))
+   413.8 chat.type.advancement.task(Db077, chat.square_brackets(advancements.nether.find_bastion.title()))
+   414.1 chat.type.advancement.task(Db076, chat.square_brackets(advancements.story.obtain_armor.title()))
+   414.3 multiplayer.player.joined(🗡 [Rogue] Garrett)
+   414.6 chat.type.advancement.task(Db077, chat.square_brackets(advancements.story.obtain_armor.title()))
+   414.8 ✦ Welcome to Valoria, Db077.
+   414.9 Call @god anywhere for blessings, dawn, clear skies, or guidance.
+   414.9 Look at any NPC or tag @name to speak, trade, or take errands.
+   414.9 Hang a Bell at home to ward off outlaw spawns, or type !afk when away.
+   414.9 Unsure where to begin? Type !next. For all words of power, type !guide.
+   415.3 multiplayer.player.joined(🔥 [Outlaw] Malakor)
+   415.7 death.attack.inWall(Db064)
+   418.1 death.attack.inWall(Db073)
+   418.5 [🔥 Malakor the Ashblade → @Db077] Soft skin, shiny pack! Toss Malakor 4 gold ingots or fight in the ash!
+   419.5 death.attack.mob(Db066, Oathbound Wraith)
+   420.6 [Valoria] ⚔ Malakor the Ashblade drew steel against Db077.
+   424.9 [🔥 Malakor the Ashblade → @Db077] Blood and brimstone! Malakor's ashblade thirsts!
+   426.6 [✦ Malakor → @Db077] Catch!
+   426.6 [bar] ✦ Malakor will throw the axe. Dodge, don't block!
+   427.5 death.attack.inWall(Db070)
+   427.9 death.attack.player(Db077, 🔥 [Outlaw] Malakor)
+   427.9 [🔥 Malakor the Ashblade → @Db077] Mend your breath. I await your blade.
+   428.2 text.graves.created_at(-1, 90, -10, The Nether, ∞)
+   428.2 [🔥 Malakor the Ashblade, Bane of Db077 → @Db077] Fall before me, Db077! I claim 'Bane of Db077' — return when thy blade is sharper!
+   428.2 [Valoria] Malakor the Ashblade grows stronger from your fall, yet still dreads arrows.
+   428.2 [Valoria] Malakor the Ashblade holds the field for two minutes.
+Come back, alone or with friends: strike first, and the fight is on again.
+   431.0 [🪓 Brute → @Db077] You go away, or Brute lifts the axe. Everybody sees when Brute lifts the axe. Nobody leaves. Brute ate two pigs. Brute feels great!
+   431.0 [⚗ Doc → @Db077] Kindly leave. My colleague gets excited, and I am the one who has to sew. Steady hands and a full bag. Regrettable, for you.
+   431.7 death.attack.inWall(Db076)
+   431.7 [🪓 Brute, Bane of Db076 → @Db076] Fall before me, Db076! I claim 'Bane of Db076' — return when thy blade is sharper!
+   438.5 multiplayer.player.joined(Db078)
+   438.6 multiplayer.player.left(Db067)
+   440.1 chat.type.advancement.task(Db078, chat.square_brackets(advancements.story.shiny_gear.title()))
+   441.4 multiplayer.player.left(🕸 [Witch] Morrigan)
+   441.5 multiplayer.player.left(Db064)
+   441.8 death.attack.inWall(Db068)
+   443.2 [🪓 Brute → @Db068] Brute swings, Doc mends. That is the plan. Brute likes the plan! Brute ate two pigs. Brute feels great!
+   443.2 [⚗ Doc → @Db068] A word of professional advice, walk on. He swings, I mend, and you do not enjoy it. Steady hands and a full bag. Regrettable, for you.
+   445.1 multiplayer.player.left(♛ [Boss] Kaelen)
+   445.2 multiplayer.player.left(Db066)
+   445.8 death.attack.inWall(Db069)
+   446.2 [🪓 Brute → @Db069] Doc! DOC! Look, a small one! Can Brute hit it? Doc says count to ten first. Brute only counts to three. Brute ate two pigs. Brute feels great!
+   446.3 [⚗ Doc → @Db069] Do forgive Brute. He means every bit of it. The road is that way. Steady hands and a full bag. Regrettable, for you.
+   446.7 multiplayer.player.joined(Db079)
+   448.3 chat.type.advancement.task(Db079, chat.square_brackets(advancements.story.shiny_gear.title()))
+   448.7 multiplayer.player.joined(🕸 [Witch] Morrigan)
+   450.4 multiplayer.player.joined(Db080)
+   451.9 chat.type.advancement.task(Db080, chat.square_brackets(advancements.story.shiny_gear.title()))
+   452.2 multiplayer.player.joined(♛ [Boss] Kaelen)
+   453.0 multiplayer.player.left(⚔ [Outlaw] Riven)
+   453.1 multiplayer.player.left(Db070)

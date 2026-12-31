@@ -1,0 +1,64 @@
+   357.9 chat.type.advancement.challenge(Db069, chat.square_brackets(advancements.nether.netherite_armor.title()))
+   358.2 multiplayer.player.joined(🌊 [Outlaw] Thalassa)
+   358.3 chat.type.advancement.task(Db070, chat.square_brackets(advancements.story.shiny_gear.title()))
+   358.7 ✦ Welcome to Valoria, Db070.
+   358.7 Call @god anywhere for blessings, dawn, clear skies, or guidance.
+   358.7 Look at any NPC or tag @name to speak, trade, or take errands.
+   358.7 Hang a Bell at home to ward off outlaw spawns, or type !afk when away.
+   358.7 Unsure where to begin? Type !next. For all words of power, type !guide.
+   358.9 multiplayer.player.joined(❄ [Outlaw] Bjorn)
+   362.0 death.attack.player(🧪 [Outlaw] Sylas, Db066)
+   362.0 multiplayer.player.left(🧪 [Outlaw] Sylas)
+   362.3 [❄ Bjorn the Frostborn → @Db070] Snow crunches under Rimehoof! Raise your steel and show a northern Jarl your worth! Hah! I wrestled a bear this morning and won!
+   362.6 multiplayer.player.left(♛ [Boss] Kaelen)
+   362.7 multiplayer.player.left(Db042)
+   363.9 [Valoria] ⚔ Bjorn the Frostborn drew steel against Db070.
+   365.2 multiplayer.player.left(Db066)
+   365.3 death.attack.player(🔥 [Outlaw] Malakor, Db063)
+   365.3 multiplayer.player.left(🔥 [Outlaw] Malakor)
+   365.6 multiplayer.player.joined(Db071)
+   367.1 chat.type.advancement.task(Db071, chat.square_brackets(advancements.story.shiny_gear.title()))
+   367.5 multiplayer.player.joined(🧪 [Outlaw] Sylas)
+   367.6 death.attack.inWall(Db061)
+   368.0 multiplayer.player.joined(Db072)
+   368.4 multiplayer.player.left(Db063)
+   368.9 multiplayer.player.joined(Db073)
+   368.9 chat.type.advancement.task(Db073, chat.square_brackets(advancements.story.enter_the_nether.title()))
+   369.0 death.attack.player(Db064, 🌋 [Boss] Ignis)
+   369.6 chat.type.advancement.task(Db072, chat.square_brackets(advancements.story.shiny_gear.title()))
+   369.6 [❄ Bjorn the Frostborn → @Db070] By iron, that blow rang true!
+   369.8 chat.type.advancement.task(Db073, chat.square_brackets(advancements.nether.find_bastion.title()))
+   369.8 [✦ Bjorn → @Db070] Catch!
+   369.8 [bar] ✦ Bjorn will throw the axe. Dodge, don't block!
+   369.9 multiplayer.player.joined(♛ [Boss] Kaelen)
+   370.4 chat.type.advancement.task(Db073, chat.square_brackets(advancements.story.obtain_armor.title()))
+   370.9 multiplayer.player.joined(🔥 [Outlaw] Malakor)
+   373.7 multiplayer.player.joined(Db074)
+   373.7 multiplayer.player.left(Db062)
+   374.9 multiplayer.player.left(🪓 [Outlaw] Brute)
+   374.9 multiplayer.player.left(⚗ [Outlaw] Doc)
+   375.3 chat.type.advancement.task(Db074, chat.square_brackets(advancements.story.shiny_gear.title()))
+   376.6 [✦ Bjorn → @Db070] Catch!
+   376.6 [bar] ✦ Bjorn will throw the axe. Dodge, don't block!
+   376.9 multiplayer.player.left(🗡 [Rogue] Garrett)
+   376.9 multiplayer.player.left(Db048)
+   382.2 multiplayer.player.joined(Db075)
+   382.3 multiplayer.player.left(🕸 [Witch] Morrigan)
+   383.9 chat.type.advancement.task(Db075, chat.square_brackets(advancements.story.obtain_armor.title()))
+   384.0 multiplayer.player.left(Db056)
+   385.0 multiplayer.player.joined(🗡 [Rogue] Garrett)
+   385.1 multiplayer.player.joined(Db076)
+   386.7 chat.type.advancement.challenge(Db076, chat.square_brackets(advancements.nether.netherite_armor.title()))
+   387.1 multiplayer.player.joined(🕸 [Witch] Morrigan)
+   388.2 death.attack.inWall(Db055)
+   389.0 death.attack.player(👁 [Boss] Malrec, Db065)
+   389.1 multiplayer.player.left(👁 [Boss] Malrec)
+   389.2 death.attack.outOfWorld(🌌 [Boss] Valkyr)
+   389.2 multiplayer.player.left(🌌 [Boss] Valkyr)
+   389.3 death.attack.player(❄ [Outlaw] Bjorn, Db070)
+   389.4 multiplayer.player.left(❄ [Outlaw] Bjorn)
+   389.4 [bar] Bjorn the Frostborn will remember how you fight.
+   389.4 [❄ Bjorn the Frostborn → @Db070] Hah... strong arm, traveler! Save a mug for Bjorn by the fire!
+   389.4 [Valoria] Bjorn the Frostborn falls. Orin Ironforge will pay for this deed.
+   389.4 [Valoria] Spoils from Bjorn the Frostborn: 15x packed ice, 4x emerald.
+   392.2 multiplayer.player.left(Db065)

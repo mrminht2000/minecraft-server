@@ -1,0 +1,72 @@
+    73.4 chat.type.advancement.task(Db014, chat.square_brackets(advancements.story.enter_the_end.title()))
+    73.6 multiplayer.player.joined(Bjorn)
+    73.6 multiplayer.player.joined(Db015)
+    73.7 chat.type.advancement.task(Db015, chat.square_brackets(advancements.story.enter_the_nether.title()))
+    73.9 multiplayer.player.joined(Kaelen)
+    75.7 chat.type.advancement.task(Db012, chat.square_brackets(advancements.story.obtain_armor.title()))
+    76.7 chat.type.advancement.task(Db015, chat.square_brackets(advancements.story.shiny_gear.title()))
+    76.8 chat.type.advancement.task(Db014, chat.square_brackets(advancements.story.shiny_gear.title()))
+    77.6 chat.type.advancement.task(Db013, chat.square_brackets(advancements.story.shiny_gear.title()))
+    78.0 chat.type.advancement.task(Db015, chat.square_brackets(advancements.nether.find_bastion.title()))
+    80.6 multiplayer.player.joined(Kiana)
+    82.9 multiplayer.player.joined(Garrett)
+    84.3 multiplayer.player.joined(Corvus)
+    85.9 ✦ Welcome to Valoria, Db014.
+    85.9 Call @god anywhere for blessings, dawn, clear skies, or guidance.
+    86.0 Look at any NPC or tag @name to speak, trade, or take errands.
+    86.0 Hang a Bell at home to ward off outlaw spawns, or type !afk when away.
+    86.0 Unsure where to begin? Type !next. For all words of power, type !guide.
+    87.9 multiplayer.player.joined(Malakor)
+    88.1 multiplayer.player.joined(Malrec)
+    88.3 multiplayer.player.joined(Valkyr)
+    88.5 multiplayer.player.joined(Ignis)
+    91.3 [🌌 Valkyr the Voidwalker → @Db014] Starless silence breaks beneath thy boots. Draw blade before I blink behind thy shadow! The stars are dim... my shadow drags behind me.
+    98.0 death.attack.inWall(Db009)
+   102.8 [Valoria] ⚔ Valkyr the Voidwalker drew steel against Db014.
+   107.0 [🌌 Valkyr the Voidwalker → @Db014] Wave upon wave, Db014!
+   108.6 death.attack.inWall(Db008)
+   109.1 death.attack.player(Db012, 🔥 [Outlaw] Malakor)
+   111.6 [✦ Valkyr → @Db014] My blade reaches further than you think!
+   111.6 [bar] ✦ Valkyr charges the blade. Dodge the arc!
+   118.7 death.attack.inWall(Db003)
+   119.1 death.attack.inWall(Db005)
+   120.2 death.attack.player(Db004, 🗡 [Rogue] Garrett)
+   120.3 death.attack.inWall(Db006)
+   124.4 death.attack.player(Db014, 🌌 [Boss] Valkyr)
+   124.7 text.graves.created_at(3041, 80, 15, The End, ∞)
+   124.7 [🌌 Valkyr the Voidwalker → @Db014] You hardly raised a shield, Db014. Lift it between your blows, and you will last longer.
+   124.7 [🌌 Valkyr the Voidwalker, Bane of Db014 → @Db014] Fall before me, Db014! I claim 'Bane of Db014' — return when thy blade is sharper!
+   124.7 [Valoria] Valkyr the Voidwalker grows stronger from your fall, yet still dreads fire.
+   124.7 [Valoria] Valkyr the Voidwalker holds the field for two minutes.
+Come back, alone or with friends: strike first, and the fight is on again.
+   125.6 death.attack.mace_smash(Db013, 👁 [Boss] Malrec)
+   126.4 death.attack.player(Db007, 🔱 [Outlaw] Corvus)
+   128.3 multiplayer.player.left(Db008)
+   128.7 multiplayer.player.left(Db011)
+   129.0 multiplayer.player.joined(Db016)
+   129.2 multiplayer.player.joined(Db018)
+   129.4 multiplayer.player.joined(Db019)
+   129.5 multiplayer.player.left(Db009)
+   129.7 multiplayer.player.joined(Db017)
+   129.9 multiplayer.player.left(Db006)
+   130.7 chat.type.advancement.task(Db016, chat.square_brackets(advancements.story.shiny_gear.title()))
+   130.9 chat.type.advancement.task(Db018, chat.square_brackets(advancements.story.shiny_gear.title()))
+   131.0 chat.type.advancement.task(Db019, chat.square_brackets(advancements.story.shiny_gear.title()))
+   131.5 chat.type.advancement.task(Db017, chat.square_brackets(advancements.story.shiny_gear.title()))
+   134.3 death.attack.player(Db015, 🌋 [Boss] Ignis)
+   135.1 multiplayer.player.left(Db012)
+   135.2 multiplayer.player.joined(Sylas)
+   135.4 multiplayer.player.left(🔥 [Outlaw] Malakor)
+   137.4 death.attack.inWall(Db010)
+   139.2 [🕸 Morrigan the Hexblade → @Db010] The night mist belongs to Morrigan, traveler! Step off this shadowed road — or taste my cobwebs and curses! The moon is full in my veins tonight!
+   140.8 multiplayer.player.joined(Db020)
+   140.9 chat.type.advancement.task(Db020, chat.square_brackets(advancements.story.enter_the_nether.title()))
+   142.5 chat.type.advancement.task(Db020, chat.square_brackets(advancements.story.shiny_gear.title()))
+   143.0 multiplayer.player.joined(🔥 [Outlaw] Malakor)
+   143.2 death.attack.inWall(Db002)
+   144.4 multiplayer.player.left(❄ [Outlaw] Bjorn)
+   144.7 multiplayer.player.left(Db003)
+   144.8 multiplayer.player.left(♛ [Boss] Kaelen)
+   144.9 multiplayer.player.left(Db005)
+   145.9 multiplayer.player.left(🗡 [Rogue] Garrett)
+   146.0 multiplayer.player.left(Db004)

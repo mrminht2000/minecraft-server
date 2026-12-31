@@ -1,0 +1,97 @@
+   856.7 chat.type.advancement.challenge(Db173, chat.square_brackets(advancements.nether.netherite_armor.title()))
+   856.9 multiplayer.player.joined(Db174)
+   856.9 chat.type.advancement.task(Db174, chat.square_brackets(advancements.story.enter_the_nether.title()))
+   856.9 ✦ Welcome to Valoria, Db173.
+   856.9 Call @god anywhere for blessings, dawn, clear skies, or guidance.
+   856.9 Look at any NPC or tag @name to speak, trade, or take errands.
+   856.9 Hang a Bell at home to ward off outlaw spawns, or type !afk when away.
+   857.0 Unsure where to begin? Type !next. For all words of power, type !guide.
+   857.0 multiplayer.player.joined(♛ [Boss] Kaelen)
+   857.8 chat.type.advancement.task(Db174, chat.square_brackets(advancements.nether.find_bastion.title()))
+   858.4 chat.type.advancement.task(Db174, chat.square_brackets(advancements.story.obtain_armor.title()))
+   858.7 multiplayer.player.joined(🔥 [Outlaw] Malakor)
+   861.9 death.attack.player(❄ [Outlaw] Bjorn, Db171)
+   861.9 multiplayer.player.left(❄ [Outlaw] Bjorn)
+   862.0 [♛ Sir Kaelen the Fallen → @Db173] My steed smells courage on thee. Raise thy shield and test an oathbreaker's blade!
+   864.5 death.attack.inWall(Db156)
+   865.1 multiplayer.player.left(Db171)
+   865.7 multiplayer.player.joined(Db175)
+   865.9 death.attack.player(🌌 [Boss] Valkyr, Db163)
+   865.9 multiplayer.player.left(🌌 [Boss] Valkyr)
+   867.3 chat.type.advancement.challenge(Db175, chat.square_brackets(advancements.nether.netherite_armor.title()))
+   867.6 multiplayer.player.joined(❄ [Outlaw] Bjorn)
+   869.2 multiplayer.player.left(Db163)
+   869.5 multiplayer.player.joined(Db176)
+   869.5 chat.type.advancement.task(Db176, chat.square_brackets(advancements.story.enter_the_end.title()))
+   871.0 chat.type.advancement.task(Db176, chat.square_brackets(advancements.story.shiny_gear.title()))
+   871.2 multiplayer.player.joined(🌌 [Boss] Valkyr)
+   871.6 death.attack.inWall(Db157)
+   873.4 multiplayer.player.left(🏹 [Outlaw] Vexia)
+   873.4 multiplayer.player.left(Db161)
+   874.0 death.attack.player(🌋 [Boss] Ignis, Db165)
+   874.0 multiplayer.player.left(🌋 [Boss] Ignis)
+   875.2 death.attack.player(Db174, 🔥 [Outlaw] Malakor)
+   875.6 death.attack.player(Db166, 🔱 [Outlaw] Corvus)
+   876.1 death.attack.player(👁 [Boss] Malrec, Db167)
+   876.1 multiplayer.player.left(👁 [Boss] Malrec)
+   877.2 multiplayer.player.left(Db165)
+   877.5 multiplayer.player.joined(Db177)
+   877.5 chat.type.advancement.task(Db177, chat.square_brackets(advancements.story.enter_the_nether.title()))
+   878.7 multiplayer.player.joined(Db178)
+   879.0 chat.type.advancement.task(Db177, chat.square_brackets(advancements.story.shiny_gear.title()))
+   879.3 multiplayer.player.left(Db167)
+   879.3 multiplayer.player.joined(🌋 [Boss] Ignis)
+   879.6 multiplayer.player.joined(Db179)
+   879.6 chat.type.advancement.task(Db179, chat.square_brackets(advancements.story.enter_the_end.title()))
+   880.2 chat.type.advancement.challenge(Db178, chat.square_brackets(advancements.nether.netherite_armor.title()))
+   880.5 multiplayer.player.joined(🏹 [Outlaw] Vexia)
+   881.1 chat.type.advancement.task(Db179, chat.square_brackets(advancements.story.shiny_gear.title()))
+   881.4 multiplayer.player.joined(👁 [Boss] Malrec)
+   882.7 death.attack.player(🧪 [Outlaw] Sylas, Db162)
+   882.7 multiplayer.player.left(🧪 [Outlaw] Sylas)
+   885.9 multiplayer.player.left(Db162)
+   890.1 multiplayer.player.left(🌿 [Outlaw] Kiana)
+   890.1 multiplayer.player.left(Db156)
+   895.5 [Valoria] ⚔ Sir Kaelen the Fallen drew steel against Db173.
+   897.2 multiplayer.player.left(🗡 [Rogue] Garrett)
+   897.2 multiplayer.player.left(Db157)
+   897.4 [♛ Sir Kaelen the Fallen → @Db173] Walls crumble when champions press near.
+   897.9 death.attack.inWall(Db168)
+   898.5 [bar] ✦ Kaelen calls a wraith!
+   900.8 multiplayer.player.left(🔥 [Outlaw] Malakor)
+   900.9 multiplayer.player.left(Db174)
+   901.2 multiplayer.player.left(🔱 [Outlaw] Corvus)
+   901.2 multiplayer.player.left(Db166)
+   901.7 death.attack.player(❄ [Outlaw] Bjorn, Db175)
+   901.7 multiplayer.player.left(❄ [Outlaw] Bjorn)
+   904.6 [bar] ✦ Kaelen calls a wraith!
+   904.9 multiplayer.player.left(Db175)
+   907.9 death.attack.player(🕸 [Witch] Morrigan, Db170)
+   907.9 multiplayer.player.left(🕸 [Witch] Morrigan)
+   910.6 [bar] ✦ Kaelen calls a wraith!
+   911.1 multiplayer.player.left(Db170)
+   912.9 death.attack.inWall(Db172)
+   916.7 [bar] ✦ Kaelen calls a wraith!
+   917.9 death.attack.player(🌋 [Boss] Ignis, Db177)
+   917.9 multiplayer.player.left(🌋 [Boss] Ignis)
+   921.6 multiplayer.player.left(Db177)
+   922.7 [bar] ✦ Kaelen calls a wraith!
+   923.5 multiplayer.player.left(⚔ [Outlaw] Riven)
+   923.5 multiplayer.player.left(Db168)
+   924.6 death.attack.player(Db176, 🌌 [Boss] Valkyr)
+   928.7 [bar] ✦ Kaelen calls a wraith!
+   928.8 death.attack.mace_smash(Db179, 👁 [Boss] Malrec)
+   934.7 [bar] ✦ Kaelen calls a wraith!
+   937.4 [♛ Sir Kaelen the Fallen → @Db173] Heal well, Db173. I want a fair clash.
+   938.4 multiplayer.player.left(🏜 [Outlaw] Zahir)
+   938.5 multiplayer.player.left(Db172)
+   940.7 [bar] ✦ Kaelen calls a wraith!
+   946.7 [bar] ✦ Kaelen calls a wraith!
+   950.3 multiplayer.player.left(🌌 [Boss] Valkyr)
+   950.3 multiplayer.player.left(Db176)
+   952.7 [bar] ✦ Kaelen calls a wraith!
+   954.4 multiplayer.player.left(👁 [Boss] Malrec)
+   954.5 multiplayer.player.left(Db179)
+   958.8 [bar] ✦ Kaelen calls a wraith!
+   959.6 [♛ Sir Kaelen the Fallen → @Db173] I will not dance to your tune, Db173. Call it even, and meet me in the open next time.
+   959.7 multiplayer.player.left(♛ [Boss] Kaelen)

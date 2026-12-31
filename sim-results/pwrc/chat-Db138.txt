@@ -1,0 +1,25 @@
+   680.1 multiplayer.player.left(Db128)
+   681.6 chat.type.advancement.task(Db138, chat.square_brackets(advancements.story.obtain_armor.title()))
+   681.9 multiplayer.player.joined(❄ [Outlaw] Bjorn)
+   681.9 ✦ Welcome to Valoria, Db138.
+   681.9 Call @god anywhere for blessings, dawn, clear skies, or guidance.
+   681.9 Look at any NPC or tag @name to speak, trade, or take errands.
+   681.9 Hang a Bell at home to ward off outlaw spawns, or type !afk when away.
+   681.9 Unsure where to begin? Type !next. For all words of power, type !guide.
+   687.2 death.attack.inWall(Db127)
+   687.4 [❄ Bjorn the Frostborn → @Db138] Only the bold cross these peaks — clash axes with Bjorn or turn back to the hearth!
+   688.8 multiplayer.player.left(🌋 [Boss] Ignis)
+   688.9 multiplayer.player.left(Db117)
+   694.1 multiplayer.player.joined(Db139)
+   694.9 chat.type.advancement.task(Db139, chat.square_brackets(advancements.story.enter_the_nether.title()))
+   695.2 chat.type.advancement.task(Db139, chat.square_brackets(advancements.nether.find_bastion.title()))
+   696.4 chat.type.advancement.challenge(Db139, chat.square_brackets(advancements.nether.netherite_armor.title()))
+   696.7 multiplayer.player.joined(🌋 [Boss] Ignis)
+   698.3 death.attack.inWall(❄ [Outlaw] Bjorn)
+   698.3 multiplayer.player.left(❄ [Outlaw] Bjorn)
+   698.8 death.attack.player(🗡 [Rogue] Garrett, Db137)
+   698.8 multiplayer.player.left(🗡 [Rogue] Garrett)
+   699.1 death.attack.inWall(Db138)
+   699.4 text.graves.created_at(516, 64, -2, Overworld, ∞)
+   700.5 multiplayer.player.left(⚔ [Outlaw] Riven)
+   700.5 multiplayer.player.left(Db126)

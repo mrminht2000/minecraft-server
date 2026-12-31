@@ -1,0 +1,382 @@
+PASS ranks | ok
+FAIL floor | Test failed
+sylas iron 0.6 no_spawn None hp None npc None / None
+garrett iron+ 0.6 no_spawn None hp None npc None / None
+kiana diamond 0.6 no_spawn None hp None npc None / None
+kaelen netherite 0.6 no_spawn None hp None npc None / None
+thalassa iron 0.6 player_wins 41.3 hp 6.5 npc 0 / 20.0
+riven iron+ 0.6 npc_wins 44.6 hp 0 npc 21.5 / 20.0
+malakor iron+ 0.6 npc_wins 22.0 hp 0 npc 9.4 / 20.0
+zahir diamond 0.6 npc_wins 43.5 hp 0 npc 57.7 / 20.0
+corvus diamond 0.6 npc_wins 58.4 hp 0 npc 36.2 / 36.2
+morrigan diamond 0.6 npc_wins 41.2 hp 0 npc 31.6 / 20.0
+malrec diamond 0.6 npc_wins 33.3 hp 0 npc 29.6 / 58.5
+ignis diamond 0.6 npc_wins 38.0 hp 0 npc 22.5 / 47.0
+vexia netherite 0.6 npc_wins 56.9 hp 0 npc 41.9 / 20.0
+valkyr netherite 0.6 npc_wins 50.5 hp 0 npc 20.1 / 37.6
+sylas netherite 0.6 no_spawn None hp None npc None / None
+kiana diamond 0.6 no_spawn None hp None npc None / None
+kaelen diamond 0.6 no_spawn None hp None npc None / None
+thalassa dia+nsword 0.6 player_wins 47.6 hp 8.5 npc 0 / 40.9
+ignis netherite 0.6 npc_leaves 26.9 hp 0 npc 25.4 / 52.5
+garrett dia+nsword 0.6 npc_wins 44.2 hp 0 npc 22.9 / 23.8
+corvus dia+nsword 0.6 npc_wins 16.5 hp 0 npc 36.1 / 36.1
+riven dia+nsword 0.6 npc_wins 37.0 hp 0 npc 20.6 / 24.0
+bjorn iron+ 0.6 npc_vanished 129.9 hp 0 npc 32.4 / 20.0
+malakor netherite 0.6 player_wins 60.7 hp 7.5 npc 0 / 33.5
+malrec diamond 0.6 no_spawn None hp None npc None / None
+vexia diamond 0.6 npc_wins 19.6 hp 0 npc 40.6 / 40.6
+zahir netherite 0.6 npc_wins 51.9 hp 0 npc 44.8 / 59.9
+valkyr diamond 0.6 npc_wins 30.5 hp 0 npc 21.0 / 35.8
+kaelen diamond 0.6 no_spawn None hp None npc None / None
+garrett iron+ 0.6 npc_wins 11.5 hp 0 npc 21.5 / 21.5
+bjorn dia+nsword 0.6 player_wins 26.3 hp 2.7 npc 0 / 39.9
+sylas diamond 0.6 npc_wins 36.5 hp 0 npc 34.6 / 39.8
+riven iron 0.6 npc_wins 6.8 hp 0 npc 17.6 / 17.6
+corvus iron+ 0.6 npc_wins 21.7 hp 0 npc 34.5 / 34.5
+ignis diamond 0.6 npc_wins 38.8 hp 0 npc 9.8 / 46.5
+thalassa dia+nsword 0.6 player_wins 64.0 hp 3.8 npc 0 / 41.4
+morrigan netherite 0.6 npc_wins 94.1 hp 0 npc 33.8 / 33.8
+bjorn iron+ 0.6 player_wins 15.9 hp 1.1 npc 0 / 35.0
+zahir iron+ 0.6 npc_wins 23.8 hp 0 npc 34.8 / 59.1
+riven iron 0.6 npc_wins 5.6 hp 0 npc 17.1 / 17.1
+kiana netherite 0.6 npc_wins 83.9 hp 0 npc 34.7 / 34.7
+kaelen diamond 0.6 no_spawn None hp None npc None / None
+vexia diamond 0.6 npc_wins 45.4 hp 0 npc 40.5 / 40.5
+malakor netherite 0.6 npc_wins 47.6 hp 0 npc 34.0 / 34.0
+garrett diamond 0.6 npc_wins 31.8 hp 0 npc 23.8 / 23.8
+corvus iron+ 0.6 npc_wins 22.6 hp 0 npc 34.7 / 34.7
+valkyr netherite 0.6 npc_wins 43.7 hp 0 npc 20.0 / 38.6
+sylas iron+ 0.6 npc_wins 42.4 hp 0 npc 18.6 / 37.8
+malrec netherite 0.6 npc_wins 80.8 hp 0 npc 9.0 / 56.4
+bjorn iron 0.6 npc_wins 24.6 hp 0 npc 0.9 / 27.9
+malakor dia+nsword 0.6 player_wins 37.3 hp 13.7 npc 0 / 33.2
+zahir diamond 0.6 npc_wins 28.7 hp 0 npc 25.7 / 60.7
+morrigan diamond 0.6 npc_wins 42.4 hp 0 npc 31.9 / 31.9
+ignis netherite 0.6 npc_wins 55.0 hp 0 npc 8.3 / 50.9
+kaelen diamond 0.6 no_spawn None hp None npc None / None
+thalassa netherite 0.6 player_wins 74.8 hp 15.4 npc 0 / 41.1
+garrett iron+ 0.6 no_spawn None hp None npc None / None
+corvus dia+nsword 0.6 npc_wins 29.4 hp 0 npc 36.0 / 36.0
+valkyr diamond 0.6 npc_leaves 53.2 hp 0 npc 18.5 / 35.6
+thalassa iron+ 0.6 player_wins 12.7 hp 7.3 npc 0 / 34.7
+zahir diamond 0.6 player_wins 28.7 hp 9.0 npc 0 / 59.3
+riven netherite 0.6 npc_wins 75.7 hp 0 npc 20.6 / 26.1
+vexia netherite 0.6 npc_wins 73.8 hp 0 npc 43.7 / 43.7
+sylas dia+nsword 0.6 npc_wins 52.3 hp 0 npc 38.0 / 39.5
+bjorn dia+nsword 0.6 npc_wins 36.8 hp 0 npc 17.1 / 40.3
+kaelen netherite 0.6 no_spawn None hp None npc None / None
+zahir iron 0.6 npc_wins 13.4 hp 0 npc 23.0 / 52.0
+corvus iron 0.6 npc_wins 13.1 hp 0 npc 27.7 / 27.7
+malakor netherite 0.6 npc_wins 41.1 hp 0 npc 14.5 / 32.4
+kiana netherite 0.6 npc_wins 101.0 hp 0 npc 36.3 / 36.3
+malrec netherite 0.6 npc_wins 51.9 hp 0 npc 63.2 / 63.2
+ignis diamond 0.6 npc_wins 38.8 hp 0 npc 2.6 / 48.8
+thalassa diamond 0.6 player_wins 65.4 hp 2.9 npc 0 / 40.7
+valkyr netherite 0.6 npc_wins 58.8 hp 0 npc 17.2 / 37.3
+kaelen netherite 0.6 no_spawn None hp None npc None / None
+morrigan netherite 0.6 npc_wins 100.3 hp 0 npc 32.3 / 32.3
+riven dia+nsword 0.6 npc_wins 53.8 hp 0 npc 14.0 / 24.2
+malakor dia+nsword 0.6 npc_wins 23.2 hp 0 npc 16.8 / 33.8
+bjorn dia+nsword 0.6 npc_wins 38.5 hp 0 npc 4.8 / 39.8
+zahir dia+nsword 0.6 npc_wins 52.3 hp 0 npc 18.5 / 59.9
+garrett netherite 0.6 npc_wins 106.4 hp 0 npc 25.3 / 25.3
+sylas netherite 0.6 npc_leaves 94.4 hp 0 npc 34.4 / 41.3
+thalassa iron 0.6 npc_wins 17.0 hp 0 npc 14.0 / 27.7
+malakor iron 0.6 player_wins 14.3 hp 8.9 npc 0 / 24.3
+corvus diamond 0.6 npc_wins 54.7 hp 0 npc 12.6 / 26.3
+malrec netherite 0.6 npc_wins 50.0 hp 0 npc 15.9 / 63.8
+kiana diamond 0.6 npc_wins 57.9 hp 0 npc 33.8 / 33.8
+ignis netherite 0.6 npc_wins 60.1 hp 0 npc 5.1 / 51.5
+vexia netherite 0.6 npc_wins 109.1 hp 0 npc 43.7 / 43.7
+valkyr diamond 0.6 player_wins 63.7 hp 8.5 npc 0 / 36.2
+bjorn iron 0.6 npc_wins 17.8 hp 0 npc 0.8 / 27.2
+zahir iron 0.6 npc_wins 12.6 hp 0 npc 28.1 / 52.1
+sylas iron+ 0.6 player_wins 45.9 hp 20.0 npc 0 / 37.3
+malakor diamond 0.6 player_wins 39.1 hp 3.4 npc 0 / 32.7
+corvus iron 0.6 npc_wins 13.5 hp 0 npc 28.0 / 28.0
+riven dia+nsword 0.6 npc_wins 58.6 hp 0 npc 18.6 / 23.7
+thalassa iron+ 0.6 npc_wins 40.2 hp 0 npc 0.7 / 35.4
+malakor iron 0.6 player_wins 7.5 hp 17.5 npc 0 / 24.2
+garrett dia+nsword 0.6 npc_wins 52.0 hp 0 npc 23.8 / 23.8
+valkyr netherite 0.6 player_wins 27.5 hp 16.2 npc 0 / 38.1
+ignis diamond 0.6 npc_wins 39.1 hp 0 npc 15.3 / 48.1
+malrec netherite 0.6 npc_wins 54.9 hp 0 npc 17.4 / 62.2
+bjorn dia+nsword 0.6 npc_wins 29.1 hp 0 npc 17.5 / 39.2
+vexia diamond 0.6 npc_wins 46.7 hp 0 npc 39.7 / 39.7
+morrigan netherite 0.6 npc_wins 113.3 hp 0 npc 31.9 / 31.9
+malakor iron+ 0.6 npc_wins 7.2 hp 0 npc 21.4 / 29.4
+kaelen netherite 0.6 player_wins 149.2 hp 17.8 npc 0 / 60.1
+zahir dia+nsword 0.6 npc_wins 51.4 hp 0 npc 34.8 / 59.9
+kiana netherite 0.6 npc_wins 118.6 hp 0 npc 36.4 / 36.4
+bjorn iron 0.6 player_wins 21.5 hp 7.0 npc 0 / 27.6
+sylas dia+nsword 0.6 npc_wins 63.1 hp 0 npc 30.3 / 39.7
+garrett iron+ 0.6 npc_wins 34.0 hp 0 npc 22.4 / 22.4
+thalassa diamond 0.6 npc_vanished 69.9 hp 0 npc 40.9 / 40.9
+riven netherite 0.6 npc_leaves 85.8 hp 0 npc 22.9 / 24.6
+valkyr diamond 0.6 npc_wins 40.7 hp 0 npc 17.7 / 36.5
+ignis netherite 0.6 player_wins 64.5 hp 7.7 npc 0 / 48.6
+malakor diamond 0.6 player_wins 36.4 hp 0.6 npc 0 / 32.6
+kaelen netherite 0.6 no_spawn None hp None npc None / None
+malrec diamond 0.6 npc_wins 30.6 hp 0 npc 58.3 / 58.3
+corvus netherite 0.6 npc_wins 104.5 hp 0 npc 39.6 / 39.6
+zahir iron+ 0.6 npc_wins 29.2 hp 0 npc 31.3 / 57.9
+malakor iron+ 0.6 player_wins 18.2 hp 7.7 npc 0 / 29.1
+garrett iron 0.6 npc_wins 13.7 hp 0 npc 17.3 / 17.3
+morrigan diamond 0.6 npc_wins 58.7 hp 0 npc 31.3 / 31.3
+kiana diamond 0.6 npc_wins 53.6 hp 0 npc 34.1 / 34.1
+riven iron+ 0.6 npc_wins 28.0 hp 0 npc 14.1 / 21.5
+thalassa dia+nsword 0.6 npc_vanished 68.4 hp 0 npc 42.5 / 42.5
+bjorn netherite 0.6 player_wins 82.1 hp 17.9 npc 0 / 43.0
+zahir diamond 0.6 player_wins 28.7 hp 9.0 npc 0 / 59.4
+ignis diamond 0.6 npc_wins 31.5 hp 0 npc 17.7 / 47.2
+malrec diamond 0.6 npc_wins 14.7 hp 0 npc 46.5 / 58.2
+kaelen diamond 0.6 no_spawn None hp None npc None / None
+sylas diamond 0.6 npc_wins 63.1 hp 0 npc 35.9 / 39.2
+malakor iron 0.6 npc_wins 14.4 hp 0 npc 7.4 / 24.5
+garrett iron 0.6 npc_wins 13.1 hp 0 npc 18.2 / 18.2
+valkyr diamond 0.6 npc_wins 49.9 hp 0 npc 20.0 / 36.3
+vexia netherite 0.6 npc_wins 106.2 hp 0 npc 42.4 / 42.4
+corvus dia+nsword 0.6 npc_wins 53.8 hp 0 npc 36.3 / 36.3
+malakor dia+nsword 0.6 player_wins 27.4 hp 7.7 npc 0 / 33.4
+zahir iron+ 0.6 npc_wins 28.8 hp 0 npc 30.5 / 61.3
+bjorn netherite 0.6 player_wins 65.4 hp 9.3 npc 0 / 42.3
+kaelen netherite 0.6 no_spawn None hp None npc None / None
+riven dia+nsword 0.6 npc_wins 54.1 hp 0 npc 21.9 / 23.8
+malakor dia+nsword 0.6 player_wins 25.6 hp 11.9 npc 0 / 33.7
+sylas iron+ 0.6 npc_wins 40.2 hp 0 npc 23.0 / 37.7
+valkyr diamond 0.6 player_wins 53.9 hp 16.0 npc 0 / 35.4
+malrec diamond 0.6 npc_wins 43.9 hp 0 npc 22.2 / 60.8
+zahir iron 0.6 npc_wins 13.4 hp 0 npc 25.7 / 54.7
+garrett diamond 0.6 npc_wins 54.8 hp 0 npc 23.9 / 23.9
+malakor iron+ 0.6 player_wins 17.1 hp 9.9 npc 0 / 28.2
+vexia diamond 0.6 npc_wins 57.4 hp 0 npc 39.5 / 39.5
+bjorn iron+ 0.6 npc_wins 11.9 hp 0 npc 12.4 / 35.0
+kiana netherite 0.6 npc_wins 103.8 hp 0 npc 34.7 / 34.7
+morrigan netherite 0.6 npc_wins 110.3 hp 0 npc 34.2 / 34.2
+kaelen netherite 0.6 no_spawn None hp None npc None / None
+corvus diamond 0.6 npc_wins 58.0 hp 0 npc 36.0 / 36.0
+thalassa iron+ 0.6 npc_leaves 151.0 hp 0 npc 34.6 / 34.6
+sylas dia+nsword 0.6 no_spawn None hp None npc None / None
+riven netherite 0.6 npc_leaves 89.4 hp 0 npc 22.8 / 24.5
+malrec netherite 0.6 npc_wins 58.6 hp 0 npc 28.6 / 57.4
+valkyr netherite 0.6 npc_wins 67.8 hp 0 npc 9.3 / 38.9
+ignis diamond 0.6 npc_leaves 196.4 hp 0 npc 12.7 / 48.0
+zahir netherite 0.6 npc_wins 110.3 hp 0 npc 44.6 / 60.7
+INFO mspt | {'max': 93.0, 'all': [93.0, 39.4, 36.1, 39.4, 28.8, 28.5, 29.8, 28.3, 25.2, 33.1, 22.5, 21.3, 22.5, 18.4, 8.2, 3.8]}
+FAIL server ticks per second | {'target': 20, 'min': 4.4, 'all': [4.4, 11.6, 15.5, 17.6, 19.9, 20.2, 20.0, 20.1, 19.9, 20.0, 20.0, 20.0, 20.0, 20.0, 20.0, 20.0]}
+INFO ticks until an answer | {0.5: 0.66, 0.9: 1.71, 0.99: 28.4}
+PASS fights | 163
+INFO ends | {'no_spawn': 19, 'player_wins': 29, 'npc_wins': 105, 'npc_leaves': 7, 'npc_vanished': 3}
+INFO bjorn dia+nsword 0.6 | {'n': 4, 'win': 0.25, 'secs': 36.8}
+INFO bjorn iron 0.6 | {'n': 3, 'win': 0.33, 'secs': 21.5}
+INFO bjorn iron+ 0.6 | {'n': 2, 'win': 0.5, 'secs': 15.9}
+INFO bjorn netherite 0.6 | {'n': 2, 'win': 1.0, 'secs': 82.1}
+INFO corvus dia+nsword 0.6 | {'n': 3, 'win': 0.0, 'secs': 29.4}
+INFO corvus diamond 0.6 | {'n': 3, 'win': 0.0, 'secs': 58.0}
+INFO corvus iron 0.6 | {'n': 2, 'win': 0.0, 'secs': 13.5}
+INFO corvus iron+ 0.6 | {'n': 2, 'win': 0.0, 'secs': 22.6}
+INFO corvus netherite 0.6 | {'n': 1, 'win': 0.0, 'secs': 104.5}
+INFO garrett dia+nsword 0.6 | {'n': 2, 'win': 0.0, 'secs': 52.0}
+INFO garrett diamond 0.6 | {'n': 2, 'win': 0.0, 'secs': 54.8}
+INFO garrett iron 0.6 | {'n': 2, 'win': 0.0, 'secs': 13.7}
+INFO garrett iron+ 0.6 | {'n': 2, 'win': 0.0, 'secs': 34.0}
+INFO garrett netherite 0.6 | {'n': 1, 'win': 0.0, 'secs': 106.4}
+INFO ignis diamond 0.6 | {'n': 6, 'win': 0.0, 'secs': 38.8}
+INFO ignis netherite 0.6 | {'n': 4, 'win': 0.25, 'secs': 60.1}
+INFO kaelen netherite 0.6 | {'n': 1, 'win': 1.0, 'secs': 149.2}
+INFO kiana diamond 0.6 | {'n': 2, 'win': 0.0, 'secs': 57.9}
+INFO kiana netherite 0.6 | {'n': 4, 'win': 0.0, 'secs': 103.8}
+INFO malakor dia+nsword 0.6 | {'n': 4, 'win': 0.75, 'secs': 27.4}
+INFO malakor diamond 0.6 | {'n': 2, 'win': 1.0, 'secs': 39.1}
+INFO malakor iron 0.6 | {'n': 3, 'win': 0.67, 'secs': 14.3}
+INFO malakor iron+ 0.6 | {'n': 4, 'win': 0.5, 'secs': 18.2}
+INFO malakor netherite 0.6 | {'n': 3, 'win': 0.33, 'secs': 47.6}
+INFO malrec diamond 0.6 | {'n': 4, 'win': 0.0, 'secs': 33.3}
+INFO malrec netherite 0.6 | {'n': 5, 'win': 0.0, 'secs': 54.9}
+INFO morrigan diamond 0.6 | {'n': 3, 'win': 0.0, 'secs': 42.4}
+INFO morrigan netherite 0.6 | {'n': 4, 'win': 0.0, 'secs': 110.3}
+INFO riven dia+nsword 0.6 | {'n': 4, 'win': 0.0, 'secs': 54.1}
+INFO riven iron 0.6 | {'n': 2, 'win': 0.0, 'secs': 6.8}
+INFO riven iron+ 0.6 | {'n': 2, 'win': 0.0, 'secs': 44.6}
+INFO riven netherite 0.6 | {'n': 3, 'win': 0.0, 'secs': 85.8}
+INFO sylas dia+nsword 0.6 | {'n': 2, 'win': 0.0, 'secs': 63.1}
+INFO sylas diamond 0.6 | {'n': 2, 'win': 0.0, 'secs': 63.1}
+INFO sylas iron+ 0.6 | {'n': 3, 'win': 0.33, 'secs': 42.4}
+INFO sylas netherite 0.6 | {'n': 1, 'win': 0.0, 'secs': 94.4}
+INFO thalassa dia+nsword 0.6 | {'n': 2, 'win': 1.0, 'secs': 64.0}
+INFO thalassa diamond 0.6 | {'n': 1, 'win': 1.0, 'secs': 65.4}
+INFO thalassa iron 0.6 | {'n': 2, 'win': 0.5, 'secs': 41.3}
+INFO thalassa iron+ 0.6 | {'n': 3, 'win': 0.33, 'secs': 40.2}
+INFO thalassa netherite 0.6 | {'n': 1, 'win': 1.0, 'secs': 74.8}
+INFO valkyr diamond 0.6 | {'n': 6, 'win': 0.33, 'secs': 53.2}
+INFO valkyr netherite 0.6 | {'n': 5, 'win': 0.2, 'secs': 50.5}
+INFO vexia diamond 0.6 | {'n': 4, 'win': 0.0, 'secs': 46.7}
+INFO vexia netherite 0.6 | {'n': 4, 'win': 0.0, 'secs': 106.2}
+INFO zahir dia+nsword 0.6 | {'n': 2, 'win': 0.0, 'secs': 52.3}
+INFO zahir diamond 0.6 | {'n': 4, 'win': 0.5, 'secs': 28.7}
+INFO zahir iron 0.6 | {'n': 3, 'win': 0.0, 'secs': 13.4}
+INFO zahir iron+ 0.6 | {'n': 3, 'win': 0.0, 'secs': 28.8}
+INFO zahir netherite 0.6 | {'n': 2, 'win': 0.0, 'secs': 110.3}
+INFO client:Db001 | {'why': "OSError(9, 'Bad file descriptor')", 'unread': [], 'deaths': 1}
+INFO client:Db003 | {'why': "OSError(9, 'Bad file descriptor')", 'unread': [], 'deaths': 1}
+INFO client:Db002 | {'why': "OSError(9, 'Bad file descriptor')", 'unread': [], 'deaths': 1}
+INFO client:Db005 | {'why': "OSError(9, 'Bad file descriptor')", 'unread': [], 'deaths': 1}
+INFO client:Db004 | {'why': "OSError(9, 'Bad file descriptor')", 'unread': [], 'deaths': 0}
+INFO client:Db006 | {'why': "OSError(9, 'Bad file descriptor')", 'unread': [], 'deaths': 1}
+INFO client:Db008 | {'why': "OSError(9, 'Bad file descriptor')", 'unread': [], 'deaths': 1}
+INFO client:Db007 | {'why': "OSError(9, 'Bad file descriptor')", 'unread': [], 'deaths': 0}
+INFO client:Db011 | {'why': "OSError(9, 'Bad file descriptor')", 'unread': [], 'deaths': 0}
+INFO client:Db009 | {'why': "OSError(9, 'Bad file descriptor')", 'unread': [], 'deaths': 0}
+INFO client:Db010 | {'why': "OSError(9, 'Bad file descriptor')", 'unread': [], 'deaths': 1}
+INFO client:Db012 | {'why': "OSError(9, 'Bad file descriptor')", 'unread': [], 'deaths': 1}
+INFO client:Db013 | {'why': "OSError(9, 'Bad file descriptor')", 'unread': [], 'deaths': 1}
+INFO client:Db014 | {'why': "OSError(9, 'Bad file descriptor')", 'unread': [], 'deaths': 1}
+INFO client:Db015 | {'why': "OSError(9, 'Bad file descriptor')", 'unread': [], 'deaths': 1}
+INFO client:Db016 | {'why': "OSError(9, 'Bad file descriptor')", 'unread': [], 'deaths': 1}
+INFO client:Db017 | {'why': "OSError(9, 'Bad file descriptor')", 'unread': [], 'deaths': 1}
+INFO client:Db018 | {'why': "OSError(9, 'Bad file descriptor')", 'unread': [], 'deaths': 1}
+INFO client:Db019 | {'why': "OSError(9, 'Bad file descriptor')", 'unread': [], 'deaths': 0}
+INFO client:Db020 | {'why': "OSError(9, 'Bad file descriptor')", 'unread': [], 'deaths': 0}
+INFO client:Db021 | {'why': "OSError(9, 'Bad file descriptor')", 'unread': [], 'deaths': 1}
+INFO client:Db022 | {'why': "OSError(9, 'Bad file descriptor')", 'unread': [], 'deaths': 0}
+INFO client:Db023 | {'why': "OSError(9, 'Bad file descriptor')", 'unread': [], 'deaths': 1}
+INFO client:Db024 | {'why': "OSError(9, 'Bad file descriptor')", 'unread': [], 'deaths': 1}
+INFO client:Db025 | {'why': "OSError(9, 'Bad file descriptor')", 'unread': [], 'deaths': 1}
+INFO client:Db026 | {'why': "OSError(9, 'Bad file descriptor')", 'unread': [], 'deaths': 0}
+INFO client:Db027 | {'why': "OSError(9, 'Bad file descriptor')", 'unread': [], 'deaths': 0}
+INFO client:Db028 | {'why': "OSError(9, 'Bad file descriptor')", 'unread': [], 'deaths': 1}
+INFO client:Db029 | {'why': "OSError(9, 'Bad file descriptor')", 'unread': [], 'deaths': 1}
+INFO client:Db030 | {'why': "OSError(9, 'Bad file descriptor')", 'unread': [], 'deaths': 1}
+INFO client:Db031 | {'why': "OSError(9, 'Bad file descriptor')", 'unread': [], 'deaths': 1}
+INFO client:Db032 | {'why': "OSError(9, 'Bad file descriptor')", 'unread': [], 'deaths': 0}
+INFO client:Db033 | {'why': "OSError(9, 'Bad file descriptor')", 'unread': [], 'deaths': 0}
+INFO client:Db034 | {'why': "OSError(9, 'Bad file descriptor')", 'unread': [], 'deaths': 1}
+INFO client:Db035 | {'why': "OSError(9, 'Bad file descriptor')", 'unread': [], 'deaths': 1}
+INFO client:Db036 | {'why': "OSError(9, 'Bad file descriptor')", 'unread': [], 'deaths': 1}
+INFO client:Db037 | {'why': "OSError(9, 'Bad file descriptor')", 'unread': [], 'deaths': 1}
+INFO client:Db038 | {'why': "OSError(9, 'Bad file descriptor')", 'unread': [], 'deaths': 0}
+INFO client:Db039 | {'why': "OSError(9, 'Bad file descriptor')", 'unread': [], 'deaths': 1}
+INFO client:Db040 | {'why': "OSError(9, 'Bad file descriptor')", 'unread': [], 'deaths': 1}
+INFO client:Db041 | {'why': "OSError(9, 'Bad file descriptor')", 'unread': [], 'deaths': 1}
+INFO client:Db042 | {'why': "OSError(9, 'Bad file descriptor')", 'unread': [], 'deaths': 1}
+INFO client:Db043 | {'why': "OSError(9, 'Bad file descriptor')", 'unread': [], 'deaths': 1}
+INFO client:Db044 | {'why': "OSError(9, 'Bad file descriptor')", 'unread': [], 'deaths': 0}
+INFO client:Db045 | {'why': "OSError(9, 'Bad file descriptor')", 'unread': [], 'deaths': 1}
+INFO client:Db046 | {'why': "OSError(9, 'Bad file descriptor')", 'unread': [], 'deaths': 0}
+INFO client:Db047 | {'why': "OSError(9, 'Bad file descriptor')", 'unread': [], 'deaths': 1}
+INFO client:Db048 | {'why': "OSError(9, 'Bad file descriptor')", 'unread': [], 'deaths': 1}
+INFO client:Db049 | {'why': "OSError(9, 'Bad file descriptor')", 'unread': [], 'deaths': 1}
+INFO client:Db050 | {'why': "OSError(9, 'Bad file descriptor')", 'unread': [], 'deaths': 1}
+INFO client:Db051 | {'why': "OSError(9, 'Bad file descriptor')", 'unread': [], 'deaths': 0}
+INFO client:Db052 | {'why': "OSError(9, 'Bad file descriptor')", 'unread': [], 'deaths': 1}
+INFO client:Db053 | {'why': "OSError(9, 'Bad file descriptor')", 'unread': [], 'deaths': 1}
+INFO client:Db054 | {'why': "OSError(9, 'Bad file descriptor')", 'unread': [], 'deaths': 1}
+INFO client:Db055 | {'why': "OSError(9, 'Bad file descriptor')", 'unread': [], 'deaths': 1}
+INFO client:Db056 | {'why': "OSError(9, 'Bad file descriptor')", 'unread': [], 'deaths': 1}
+INFO client:Db057 | {'why': "OSError(9, 'Bad file descriptor')", 'unread': [], 'deaths': 0}
+INFO client:Db058 | {'why': "OSError(9, 'Bad file descriptor')", 'unread': [], 'deaths': 1}
+INFO client:Db059 | {'why': "OSError(9, 'Bad file descriptor')", 'unread': [], 'deaths': 0}
+INFO client:Db060 | {'why': "OSError(9, 'Bad file descriptor')", 'unread': [], 'deaths': 1}
+INFO client:Db061 | {'why': "OSError(9, 'Bad file descriptor')", 'unread': [], 'deaths': 1}
+INFO client:Db062 | {'why': "OSError(9, 'Bad file descriptor')", 'unread': [], 'deaths': 0}
+INFO client:Db063 | {'why': "OSError(9, 'Bad file descriptor')", 'unread': [], 'deaths': 1}
+INFO client:Db064 | {'why': "OSError(9, 'Bad file descriptor')", 'unread': [], 'deaths': 1}
+INFO client:Db065 | {'why': "OSError(9, 'Bad file descriptor')", 'unread': [], 'deaths': 1}
+INFO client:Db066 | {'why': "OSError(9, 'Bad file descriptor')", 'unread': [], 'deaths': 1}
+INFO client:Db067 | {'why': "OSError(9, 'Bad file descriptor')", 'unread': [], 'deaths': 0}
+INFO client:Db068 | {'why': "OSError(9, 'Bad file descriptor')", 'unread': [], 'deaths': 1}
+INFO client:Db069 | {'why': "OSError(9, 'Bad file descriptor')", 'unread': [], 'deaths': 1}
+INFO client:Db070 | {'why': "OSError(9, 'Bad file descriptor')", 'unread': [], 'deaths': 0}
+INFO client:Db071 | {'why': "OSError(9, 'Bad file descriptor')", 'unread': [], 'deaths': 0}
+INFO client:Db072 | {'why': "OSError(9, 'Bad file descriptor')", 'unread': [], 'deaths': 1}
+INFO client:Db073 | {'why': "OSError(9, 'Bad file descriptor')", 'unread': [], 'deaths': 1}
+INFO client:Db074 | {'why': "OSError(9, 'Bad file descriptor')", 'unread': [], 'deaths': 1}
+INFO client:Db075 | {'why': "OSError(9, 'Bad file descriptor')", 'unread': [], 'deaths': 0}
+INFO client:Db076 | {'why': "OSError(9, 'Bad file descriptor')", 'unread': [], 'deaths': 1}
+INFO client:Db077 | {'why': "OSError(9, 'Bad file descriptor')", 'unread': [], 'deaths': 1}
+INFO client:Db078 | {'why': "OSError(9, 'Bad file descriptor')", 'unread': [], 'deaths': 1}
+INFO client:Db079 | {'why': "OSError(9, 'Bad file descriptor')", 'unread': [], 'deaths': 0}
+INFO client:Db080 | {'why': "OSError(9, 'Bad file descriptor')", 'unread': [], 'deaths': 1}
+INFO client:Db081 | {'why': "OSError(9, 'Bad file descriptor')", 'unread': [], 'deaths': 0}
+INFO client:Db082 | {'why': "OSError(9, 'Bad file descriptor')", 'unread': [], 'deaths': 1}
+INFO client:Db083 | {'why': "OSError(9, 'Bad file descriptor')", 'unread': [], 'deaths': 1}
+INFO client:Db084 | {'why': "OSError(9, 'Bad file descriptor')", 'unread': [], 'deaths': 1}
+INFO client:Db085 | {'why': "OSError(9, 'Bad file descriptor')", 'unread': [], 'deaths': 1}
+INFO client:Db086 | {'why': "OSError(9, 'Bad file descriptor')", 'unread': [], 'deaths': 1}
+INFO client:Db087 | {'why': "OSError(9, 'Bad file descriptor')", 'unread': [], 'deaths': 1}
+INFO client:Db088 | {'why': "OSError(9, 'Bad file descriptor')", 'unread': [], 'deaths': 1}
+INFO client:Db089 | {'why': "OSError(9, 'Bad file descriptor')", 'unread': [], 'deaths': 0}
+INFO client:Db090 | {'why': "OSError(9, 'Bad file descriptor')", 'unread': [], 'deaths': 0}
+INFO client:Db091 | {'why': "OSError(9, 'Bad file descriptor')", 'unread': [], 'deaths': 1}
+INFO client:Db092 | {'why': "OSError(9, 'Bad file descriptor')", 'unread': [], 'deaths': 1}
+INFO client:Db093 | {'why': "OSError(9, 'Bad file descriptor')", 'unread': [], 'deaths': 0}
+INFO client:Db094 | {'why': "OSError(9, 'Bad file descriptor')", 'unread': [], 'deaths': 1}
+INFO client:Db096 | {'why': "OSError(9, 'Bad file descriptor')", 'unread': [], 'deaths': 1}
+INFO client:Db095 | {'why': "OSError(9, 'Bad file descriptor')", 'unread': [], 'deaths': 1}
+INFO client:Db097 | {'why': "OSError(9, 'Bad file descriptor')", 'unread': [], 'deaths': 0}
+INFO client:Db098 | {'why': "OSError(9, 'Bad file descriptor')", 'unread': [], 'deaths': 1}
+INFO client:Db099 | {'why': "OSError(9, 'Bad file descriptor')", 'unread': [], 'deaths': 0}
+INFO client:Db100 | {'why': "OSError(9, 'Bad file descriptor')", 'unread': [], 'deaths': 1}
+INFO client:Db101 | {'why': "OSError(9, 'Bad file descriptor')", 'unread': [], 'deaths': 1}
+INFO client:Db102 | {'why': "OSError(9, 'Bad file descriptor')", 'unread': [], 'deaths': 1}
+INFO client:Db103 | {'why': "OSError(9, 'Bad file descriptor')", 'unread': [], 'deaths': 1}
+INFO client:Db104 | {'why': "OSError(9, 'Bad file descriptor')", 'unread': [], 'deaths': 1}
+INFO client:Db106 | {'why': "OSError(9, 'Bad file descriptor')", 'unread': [], 'deaths': 2}
+INFO client:Db107 | {'why': "OSError(9, 'Bad file descriptor')", 'unread': [], 'deaths': 1}
+INFO client:Db108 | {'why': "OSError(9, 'Bad file descriptor')", 'unread': [], 'deaths': 1}
+INFO client:Db109 | {'why': "OSError(9, 'Bad file descriptor')", 'unread': [], 'deaths': 0}
+INFO client:Db110 | {'why': "OSError(9, 'Bad file descriptor')", 'unread': [], 'deaths': 1}
+INFO client:Db111 | {'why': "OSError(9, 'Bad file descriptor')", 'unread': [], 'deaths': 0}
+INFO client:Db112 | {'why': "OSError(9, 'Bad file descriptor')", 'unread': [], 'deaths': 0}
+INFO client:Db113 | {'why': "OSError(9, 'Bad file descriptor')", 'unread': [], 'deaths': 1}
+INFO client:Db114 | {'why': "OSError(9, 'Bad file descriptor')", 'unread': [], 'deaths': 1}
+INFO client:Db115 | {'why': "OSError(9, 'Bad file descriptor')", 'unread': [], 'deaths': 1}
+INFO client:Db116 | {'why': "OSError(9, 'Bad file descriptor')", 'unread': [], 'deaths': 0}
+INFO client:Db117 | {'why': "OSError(9, 'Bad file descriptor')", 'unread': [], 'deaths': 1}
+INFO client:Db118 | {'why': "OSError(9, 'Bad file descriptor')", 'unread': [], 'deaths': 0}
+INFO client:Db119 | {'why': "OSError(9, 'Bad file descriptor')", 'unread': [], 'deaths': 1}
+INFO client:Db120 | {'why': "OSError(9, 'Bad file descriptor')", 'unread': [], 'deaths': 1}
+INFO client:Db121 | {'why': "OSError(9, 'Bad file descriptor')", 'unread': [], 'deaths': 1}
+INFO client:Db122 | {'why': "OSError(9, 'Bad file descriptor')", 'unread': [], 'deaths': 0}
+INFO client:Db123 | {'why': "OSError(9, 'Bad file descriptor')", 'unread': [], 'deaths': 1}
+INFO client:Db124 | {'why': "OSError(9, 'Bad file descriptor')", 'unread': [], 'deaths': 1}
+INFO client:Db125 | {'why': "OSError(9, 'Bad file descriptor')", 'unread': [], 'deaths': 0}
+INFO client:Db126 | {'why': "OSError(9, 'Bad file descriptor')", 'unread': [], 'deaths': 1}
+INFO client:Db127 | {'why': "OSError(9, 'Bad file descriptor')", 'unread': [], 'deaths': 1}
+INFO client:Db128 | {'why': "OSError(9, 'Bad file descriptor')", 'unread': [], 'deaths': 0}
+INFO client:Db129 | {'why': "OSError(9, 'Bad file descriptor')", 'unread': [], 'deaths': 1}
+INFO client:Db130 | {'why': "OSError(9, 'Bad file descriptor')", 'unread': [], 'deaths': 1}
+INFO client:Db131 | {'why': "OSError(9, 'Bad file descriptor')", 'unread': [], 'deaths': 1}
+INFO client:Db132 | {'why': "OSError(9, 'Bad file descriptor')", 'unread': [], 'deaths': 0}
+INFO client:Db133 | {'why': "OSError(9, 'Bad file descriptor')", 'unread': [], 'deaths': 0}
+INFO client:Db134 | {'why': "OSError(9, 'Bad file descriptor')", 'unread': [], 'deaths': 1}
+INFO client:Db135 | {'why': "OSError(9, 'Bad file descriptor')", 'unread': [], 'deaths': 1}
+INFO client:Db136 | {'why': "OSError(9, 'Bad file descriptor')", 'unread': [], 'deaths': 0}
+INFO client:Db137 | {'why': "OSError(9, 'Bad file descriptor')", 'unread': [], 'deaths': 1}
+INFO client:Db138 | {'why': "OSError(9, 'Bad file descriptor')", 'unread': [], 'deaths': 1}
+INFO client:Db139 | {'why': "OSError(9, 'Bad file descriptor')", 'unread': [], 'deaths': 1}
+INFO client:Db140 | {'why': "OSError(9, 'Bad file descriptor')", 'unread': [], 'deaths': 1}
+INFO client:Db141 | {'why': "OSError(9, 'Bad file descriptor')", 'unread': [], 'deaths': 1}
+INFO client:Db142 | {'why': "OSError(9, 'Bad file descriptor')", 'unread': [], 'deaths': 0}
+INFO client:Db143 | {'why': "OSError(9, 'Bad file descriptor')", 'unread': [], 'deaths': 0}
+INFO client:Db144 | {'why': "OSError(9, 'Bad file descriptor')", 'unread': [], 'deaths': 1}
+INFO client:Db145 | {'why': "OSError(9, 'Bad file descriptor')", 'unread': [], 'deaths': 0}
+INFO client:Db146 | {'why': "OSError(9, 'Bad file descriptor')", 'unread': [], 'deaths': 1}
+INFO client:Db147 | {'why': "OSError(9, 'Bad file descriptor')", 'unread': [], 'deaths': 0}
+INFO client:Db149 | {'why': "OSError(9, 'Bad file descriptor')", 'unread': [], 'deaths': 0}
+INFO client:Db150 | {'why': "OSError(9, 'Bad file descriptor')", 'unread': [], 'deaths': 1}
+INFO client:Db151 | {'why': "OSError(9, 'Bad file descriptor')", 'unread': [], 'deaths': 0}
+INFO client:Db152 | {'why': "OSError(9, 'Bad file descriptor')", 'unread': [], 'deaths': 1}
+INFO client:Db153 | {'why': "OSError(9, 'Bad file descriptor')", 'unread': [], 'deaths': 1}
+INFO client:Db154 | {'why': "OSError(9, 'Bad file descriptor')", 'unread': [], 'deaths': 0}
+INFO client:Db155 | {'why': "OSError(9, 'Bad file descriptor')", 'unread': [], 'deaths': 1}
+INFO client:Db156 | {'why': "OSError(9, 'Bad file descriptor')", 'unread': [], 'deaths': 1}
+INFO client:Db157 | {'why': "OSError(9, 'Bad file descriptor')", 'unread': [], 'deaths': 0}
+INFO client:Db158 | {'why': "OSError(9, 'Bad file descriptor')", 'unread': [], 'deaths': 0}
+INFO client:Db159 | {'why': "OSError(9, 'Bad file descriptor')", 'unread': [], 'deaths': 0}
+INFO client:Db160 | {'why': "OSError(9, 'Bad file descriptor')", 'unread': [], 'deaths': 2}
+INFO client:Db161 | {'why': "OSError(9, 'Bad file descriptor')", 'unread': [], 'deaths': 1}
+INFO client:Db162 | {'why': "OSError(9, 'Bad file descriptor')", 'unread': [], 'deaths': 1}
+INFO client:Db163 | {'why': "OSError(9, 'Bad file descriptor')", 'unread': [], 'deaths': 1}
+== pwrd: 2 pass, 2 fail

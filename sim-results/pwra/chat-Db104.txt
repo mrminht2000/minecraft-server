@@ -1,0 +1,45 @@
+   574.9 chat.type.advancement.task(Db104, chat.square_brackets(advancements.story.obtain_armor.title()))
+   575.2 ✦ Welcome to Valoria, Db104.
+   575.3 Call @god anywhere for blessings, dawn, clear skies, or guidance.
+   575.3 Look at any NPC or tag @name to speak, trade, or take errands.
+   575.3 Hang a Bell at home to ward off outlaw spawns, or type !afk when away.
+   575.3 Unsure where to begin? Type !next. For all words of power, type !guide.
+   575.5 multiplayer.player.joined(🌊 [Outlaw] Thalassa)
+   578.8 [🌊 Captain Thalassa the Tidebreaker → @Db104] Salt spray and flashing bronze! Turn about for Thalassa, or draw steel!
+   581.7 multiplayer.player.left(Db088)
+   581.7 multiplayer.player.left(👁 [Boss] Malrec)
+   587.0 multiplayer.player.joined(Db105)
+   587.1 chat.type.advancement.task(Db105, chat.square_brackets(advancements.story.enter_the_end.title()))
+   587.3 death.attack.freeze(Db096, ❄ [Outlaw] Bjorn)
+   588.6 chat.type.advancement.task(Db105, chat.square_brackets(advancements.story.shiny_gear.title()))
+   588.9 multiplayer.player.joined(👁 [Boss] Malrec)
+   592.6 multiplayer.player.left(♛ [Boss] Kaelen)
+   592.7 multiplayer.player.left(Db097)
+   598.0 multiplayer.player.joined(Db106)
+   598.8 death.attack.inWall(Db086)
+   598.9 multiplayer.player.left(🔱 [Outlaw] Corvus)
+   599.6 chat.type.advancement.task(Db106, chat.square_brackets(advancements.story.shiny_gear.title()))
+   599.8 multiplayer.player.joined(♛ [Boss] Kaelen)
+   600.8 multiplayer.player.joined(Db107)
+   600.9 multiplayer.player.left(Db086)
+   602.4 chat.type.advancement.task(Db107, chat.square_brackets(advancements.story.obtain_armor.title()))
+   602.7 multiplayer.player.joined(🔱 [Outlaw] Corvus)
+   605.2 chat.type.advancement.task(Db091, chat.square_brackets(advancements.story.deflect_arrow.title()))
+   606.7 [Valoria] ⚔ Captain Thalassa the Tidebreaker drew steel against Db104.
+   607.9 death.attack.inWall(Db104)
+   608.2 text.graves.created_at(2345, 63, 0, Overworld, ∞)
+   608.2 death.attack.inWall(Db099)
+   609.7 [🗡 Garrett the Cutpurse → @Db104] Well look who wandered off the king's road — 3 iron ingots keeps my blade sheathed! Slept well, ate better. My knife fair hums today!
+   612.0 [🗡 Garrett the Cutpurse → @Db093] I can hear you breathing in there.
+   612.9 multiplayer.player.left(Db096)
+   613.0 multiplayer.player.left(❄ [Outlaw] Bjorn)
+   615.8 death.attack.player(Db092, 🌌 [Boss] Valkyr)
+   617.6 death.attack.arrow(Db091, 🌿 [Outlaw] Kiana)
+   618.5 multiplayer.player.joined(Db108)
+   620.1 chat.type.advancement.task(Db108, chat.square_brackets(advancements.story.obtain_armor.title()))
+   620.3 multiplayer.player.joined(❄ [Outlaw] Bjorn)
+   624.2 multiplayer.player.left(Db102)
+   624.5 multiplayer.player.joined(Db109)
+   626.1 death.attack.mace_smash(Db105, 👁 [Boss] Malrec)
+   626.1 chat.type.advancement.challenge(Db109, chat.square_brackets(advancements.nether.netherite_armor.title()))
+   630.6 death.attack.mace_smash(Db090, 🌋 [Boss] Ignis)

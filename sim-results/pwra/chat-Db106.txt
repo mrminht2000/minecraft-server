@@ -1,0 +1,118 @@
+   598.8 death.attack.inWall(Db086)
+   598.9 multiplayer.player.left(🔱 [Outlaw] Corvus)
+   599.6 chat.type.advancement.task(Db106, chat.square_brackets(advancements.story.shiny_gear.title()))
+   599.8 multiplayer.player.joined(♛ [Boss] Kaelen)
+   599.9 ✦ Welcome to Valoria, Db106.
+   599.9 Call @god anywhere for blessings, dawn, clear skies, or guidance.
+   599.9 Look at any NPC or tag @name to speak, trade, or take errands.
+   599.9 Hang a Bell at home to ward off outlaw spawns, or type !afk when away.
+   599.9 Unsure where to begin? Type !next. For all words of power, type !guide.
+   600.8 multiplayer.player.joined(Db107)
+   600.9 multiplayer.player.left(Db086)
+   602.4 chat.type.advancement.task(Db107, chat.square_brackets(advancements.story.obtain_armor.title()))
+   602.7 multiplayer.player.joined(🔱 [Outlaw] Corvus)
+   603.3 [♛ Sir Kaelen the Fallen → @Db106] My steed smells courage on thee. Raise thy shield and test an oathbreaker's blade! Tonight mine oath burns bright. Guard thyself well.
+   604.6 [Valoria] ⚔ Sir Kaelen the Fallen drew steel against Db106.
+   605.2 chat.type.advancement.task(Db091, chat.square_brackets(advancements.story.deflect_arrow.title()))
+   607.9 death.attack.inWall(Db104)
+   608.2 death.attack.inWall(Db099)
+   610.6 [✦ Kaelen → @Db106] The oath I broke has teeth!
+   610.6 [bar] ✦ Kaelen wakes the fangs. Step off the line!
+   612.9 multiplayer.player.left(Db096)
+   612.9 multiplayer.player.left(❄ [Outlaw] Bjorn)
+   615.8 death.attack.player(Db092, 🌌 [Boss] Valkyr)
+   615.9 [♛ Sir Kaelen the Fallen → @Db106] A strike worthy of the old order, Db106!
+   617.6 death.attack.arrow(Db091, 🌿 [Outlaw] Kiana)
+   618.5 multiplayer.player.joined(Db108)
+   620.1 chat.type.advancement.task(Db108, chat.square_brackets(advancements.story.obtain_armor.title()))
+   620.3 multiplayer.player.joined(❄ [Outlaw] Bjorn)
+   622.3 [bar] ✦ Kaelen calls a wraith!
+   624.2 multiplayer.player.left(Db102)
+   624.5 multiplayer.player.joined(Db109)
+   626.1 death.attack.mace_smash(Db105, 👁 [Boss] Malrec)
+   626.1 chat.type.advancement.challenge(Db109, chat.square_brackets(advancements.nether.netherite_armor.title()))
+   627.7 [✦ Kaelen → @Db106] My lance remembers glory!
+   627.7 [bar] ✦ Kaelen whistles for a horse. Shield up!
+   630.6 death.attack.mace_smash(Db090, 🌋 [Boss] Ignis)
+   631.7 [bar] ✦ Kaelen calls a wraith!
+   632.9 [♛ Sir Kaelen the Fallen → @Db106] Thou hast earned the full fury of my broken oath! Rise, Oathbound Wraith — test this warrior's mettle!
+   633.5 multiplayer.player.left(🌊 [Outlaw] Thalassa)
+   633.5 multiplayer.player.left(Db104)
+   633.8 multiplayer.player.left(🏜 [Outlaw] Zahir)
+   633.8 multiplayer.player.left(Db099)
+   635.4 death.attack.inWall(Db107)
+   635.7 [✦ Kaelen → @Db106] Rise and bite, old promises!
+   635.7 [bar] ✦ Kaelen wakes the fangs. Step off the line!
+   638.2 death.attack.inWall(Db093)
+   638.9 multiplayer.player.joined(Db110)
+   639.2 multiplayer.player.joined(Db111)
+   639.4 death.attack.player(Db106, ♛ [Boss] Kaelen)
+   639.4 [♛ Sir Kaelen the Fallen → @Db106] You hardly raised a shield, Db106. Lift it between your blows, and you will last longer.
+   639.4 [♛ Sir Kaelen the Fallen, Bane of Db106 → @Db106] Fall before me, Db106! I claim 'Bane of Db106' — return when thy blade is sharper!
+   639.4 [Valoria] Sir Kaelen the Fallen grows stronger from your fall, yet still dreads water and rain.
+   639.4 [Valoria] Sir Kaelen the Fallen holds the field for two minutes.
+Come back, alone or with friends: strike first, and the fight is on again.
+   639.8 text.graves.created_at(781, 62, 19, Overworld, ∞)
+   640.5 chat.type.advancement.task(Db110, chat.square_brackets(advancements.story.shiny_gear.title()))
+   640.8 chat.type.advancement.task(Db111, chat.square_brackets(advancements.story.obtain_armor.title()))
+   640.9 multiplayer.player.joined(🌊 [Outlaw] Thalassa)
+   641.2 multiplayer.player.joined(🏜 [Outlaw] Zahir)
+   641.4 multiplayer.player.left(Db092)
+   641.5 multiplayer.player.left(🌌 [Boss] Valkyr)
+   641.8 multiplayer.player.left(⚔ [Outlaw] Riven)
+   643.0 multiplayer.player.left(🕸 [Witch] Morrigan)
+   643.1 multiplayer.player.left(🌿 [Outlaw] Kiana)
+   643.1 multiplayer.player.left(Db091)
+   643.7 [🗡 Garrett the Cutpurse → @Db093] I will not dance to your tune, Db093. Call it even, and meet me in the open next time.
+   643.7 multiplayer.player.left(🗡 [Rogue] Garrett)
+   643.9 [⚗ Doc → @Db107] Do forgive Brute. He means every bit of it. The road is that way. Steady hands and a full bag. Regrettable, for you.
+   643.9 [⚗ Doc → @Db106] Kindly leave. My colleague gets excited, and I am the one who has to sew. Steady hands and a full bag. Regrettable, for you.
+   644.0 multiplayer.player.left(Db100)
+   644.1 multiplayer.player.joined(Db112)
+   645.4 multiplayer.player.left(Db093)
+   645.4 multiplayer.player.joined(Db113)
+   645.6 multiplayer.player.left(Db098)
+   645.6 chat.type.advancement.task(Db112, chat.square_brackets(advancements.story.shiny_gear.title()))
+   645.7 multiplayer.player.joined(Db114)
+   646.0 multiplayer.player.joined(⚔ [Outlaw] Riven)
+   646.3 death.attack.player(🔥 [Outlaw] Malakor, Db103)
+   646.3 multiplayer.player.left(🔥 [Outlaw] Malakor)
+   646.7 multiplayer.player.joined(Db115)
+   646.8 chat.type.advancement.task(Db115, chat.square_brackets(advancements.story.enter_the_end.title()))
+   646.9 chat.type.advancement.task(Db113, chat.square_brackets(advancements.story.shiny_gear.title()))
+   647.1 chat.type.advancement.task(Db103, chat.square_brackets(advancements.nether.obtain_blaze_rod.title()))
+   647.2 [⚗ Doc → @Db090] Do forgive Brute. He means every bit of it. The road is that way. Steady hands and a full bag. Regrettable, for you.
+   647.3 chat.type.advancement.task(Db114, chat.square_brackets(advancements.story.shiny_gear.title()))
+   647.3 [⚗ Doc → @Db114] A word of professional advice, walk on. He swings, I mend, and you do not enjoy it. Steady hands and a full bag. Regrettable, for you.
+   647.6 multiplayer.player.joined(🕸 [Witch] Morrigan)
+   647.9 multiplayer.player.joined(🗡 [Rogue] Garrett)
+   648.4 chat.type.advancement.challenge(Db115, chat.square_brackets(advancements.nether.netherite_armor.title()))
+   648.6 multiplayer.player.joined(Db116)
+   648.7 multiplayer.player.joined(🌌 [Boss] Valkyr)
+   649.5 multiplayer.player.left(Db103)
+   649.7 [✦ Doc → @Db107] A little something I brewed!
+   649.8 multiplayer.player.joined(Db117)
+   649.9 chat.type.advancement.task(Db117, chat.square_brackets(advancements.story.enter_the_nether.title()))
+   650.1 chat.type.advancement.challenge(Db116, chat.square_brackets(advancements.nether.netherite_armor.title()))
+   650.5 multiplayer.player.joined(🌿 [Outlaw] Kiana)
+   650.8 chat.type.advancement.task(Db117, chat.square_brackets(advancements.nether.find_bastion.title()))
+   651.4 chat.type.advancement.task(Db117, chat.square_brackets(advancements.story.obtain_armor.title()))
+   651.7 multiplayer.player.left(👁 [Boss] Malrec)
+   651.8 multiplayer.player.left(Db105)
+   651.8 multiplayer.player.joined(🔥 [Outlaw] Malakor)
+   654.0 [🗡 Garrett the Cutpurse → @Db114] Hold it right there, traveler! These woods belong to Garrett — hand over 3 iron ingots for safe passage, or taste cold stone!
+   656.3 multiplayer.player.left(🌋 [Boss] Ignis)
+   656.3 multiplayer.player.left(Db090)
+   656.7 [⚗ Doc → @Db107] This clash finds no end, Db107. I take my leave for now — until we meet again.
+   656.7 multiplayer.player.left(⚗ [Outlaw] Doc)
+   657.2 multiplayer.player.joined(Db118)
+   657.3 chat.type.advancement.task(Db118, chat.square_brackets(advancements.story.enter_the_end.title()))
+   658.8 chat.type.advancement.challenge(Db118, chat.square_brackets(advancements.nether.netherite_armor.title()))
+   658.8 death.attack.inWall(Db111)
+   659.0 multiplayer.player.joined(👁 [Boss] Malrec)
+   661.0 multiplayer.player.left(🔱 [Outlaw] Corvus)
+   661.1 multiplayer.player.left(Db107)
+   661.5 multiplayer.player.joined(Db119)
+   661.6 chat.type.advancement.task(Db119, chat.square_brackets(advancements.story.enter_the_nether.title()))
+   663.2 chat.type.advancement.task(Db119, chat.square_brackets(advancements.story.shiny_gear.title()))
+   663.5 multiplayer.player.joined(🌋 [Boss] Ignis)

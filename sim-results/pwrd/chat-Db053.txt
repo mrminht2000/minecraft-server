@@ -1,0 +1,90 @@
+   303.9 chat.type.advancement.task(Db053, chat.square_brackets(advancements.story.obtain_armor.title()))
+   304.3 ✦ Welcome to Valoria, Db053.
+   304.4 Call @god anywhere for blessings, dawn, clear skies, or guidance.
+   304.4 Look at any NPC or tag @name to speak, trade, or take errands.
+   304.4 Hang a Bell at home to ward off outlaw spawns, or type !afk when away.
+   304.4 Unsure where to begin? Type !next. For all words of power, type !guide.
+   304.5 multiplayer.player.joined(❄ [Outlaw] Bjorn)
+   305.3 multiplayer.player.left(🏜 [Outlaw] Zahir)
+   305.4 multiplayer.player.left(Db042)
+   307.2 death.attack.inWall(Db049)
+   307.3 multiplayer.player.left(Db048)
+   307.3 multiplayer.player.left(⚔ [Outlaw] Riven)
+   309.9 [❄ Bjorn the Frostborn → @Db053] Only the bold cross these peaks — clash axes with Bjorn or turn back to the hearth!
+   310.3 death.attack.player(Db043, 🌌 [Boss] Valkyr)
+   310.6 [Valoria] ⚔ Bjorn the Frostborn drew steel against Db053.
+   310.8 multiplayer.player.joined(Db054)
+   311.9 multiplayer.player.left(Db031)
+   311.9 multiplayer.player.left(🌿 [Outlaw] Kiana)
+   312.4 chat.type.advancement.task(Db054, chat.square_brackets(advancements.story.shiny_gear.title()))
+   312.6 multiplayer.player.joined(Db055)
+   313.3 multiplayer.player.joined(🏜 [Outlaw] Zahir)
+   314.2 chat.type.advancement.challenge(Db055, chat.square_brackets(advancements.nether.netherite_armor.title()))
+   314.3 death.attack.player(Db047, 🧪 [Outlaw] Sylas)
+   315.1 multiplayer.player.joined(⚔ [Outlaw] Riven)
+   316.7 multiplayer.player.left(Db041)
+   316.7 multiplayer.player.left(🏹 [Outlaw] Vexia)
+   316.7 [❄ Bjorn the Frostborn → @Db053] A worthy strike, Db053!
+   317.2 multiplayer.player.joined(Db056)
+   317.9 [✦ Bjorn → @Db053] Catch!
+   317.9 [bar] ✦ Bjorn will throw the axe. Dodge, don't block!
+   318.9 chat.type.advancement.challenge(Db056, chat.square_brackets(advancements.nether.netherite_armor.title()))
+   319.9 multiplayer.player.joined(🌿 [Outlaw] Kiana)
+   320.7 multiplayer.player.left(Db039)
+   320.7 multiplayer.player.left(🔥 [Outlaw] Malakor)
+   321.4 multiplayer.player.left(Db044)
+   321.6 multiplayer.player.joined(Db057)
+   321.9 chat.type.advancement.task(Db050, chat.square_brackets(advancements.story.deflect_arrow.title()))
+   322.0 multiplayer.player.joined(Db058)
+   323.3 chat.type.advancement.task(Db057, chat.square_brackets(advancements.story.shiny_gear.title()))
+   323.7 chat.type.advancement.challenge(Db058, chat.square_brackets(advancements.nether.netherite_armor.title()))
+   325.5 multiplayer.player.joined(🏹 [Outlaw] Vexia)
+   325.9 death.attack.player(Db040, 👁 [Boss] Malrec)
+   326.0 multiplayer.player.joined(Db059)
+   326.2 chat.type.advancement.task(Db059, chat.square_brackets(advancements.story.enter_the_nether.title()))
+   326.5 multiplayer.player.left(🗡 [Rogue] Garrett)
+   326.6 multiplayer.player.left(Db045)
+   327.3 chat.type.advancement.task(Db059, chat.square_brackets(advancements.nether.find_bastion.title()))
+   327.7 chat.type.advancement.task(Db059, chat.square_brackets(advancements.story.shiny_gear.title()))
+   328.3 multiplayer.player.joined(🔥 [Outlaw] Malakor)
+   331.9 multiplayer.player.joined(Db060)
+   332.6 [✦ Bjorn → @Db053] Ha! Dig yourself out of this!
+   332.6 [bar] ✦ Bjorn calls an avalanche. Run from the ring!
+   332.9 multiplayer.player.left(🔱 [Outlaw] Corvus)
+   332.9 multiplayer.player.left(Db049)
+   333.5 chat.type.advancement.task(Db060, chat.square_brackets(advancements.story.obtain_armor.title()))
+   334.1 multiplayer.player.joined(Pip)
+   335.0 death.attack.freeze(Db053, ❄ [Outlaw] Bjorn)
+   335.3 text.graves.created_at(787, 62, 6, Overworld, ∞)
+   335.3 [❄ Bjorn the Frostborn → @Db053] You hardly raised a shield, Db053. Lift it between your blows, and you will last longer.
+   335.3 [❄ Bjorn the Frostborn, Bane of Db053 → @Db053] Fall before me, Db053! I claim 'Bane of Db053' — return when thy blade is sharper!
+   335.3 [Valoria] Bjorn the Frostborn grows stronger from your fall, yet still dreads arrows.
+   335.3 [Valoria] Bjorn the Frostborn holds the field for two minutes.
+Come back, alone or with friends: strike first, and the fight is on again.
+   336.0 multiplayer.player.left(Db043)
+   336.1 multiplayer.player.left(🌌 [Boss] Valkyr)
+   338.2 multiplayer.player.joined(Db061)
+   339.8 chat.type.advancement.task(Db061, chat.square_brackets(advancements.story.shiny_gear.title()))
+   339.9 multiplayer.player.left(🧪 [Outlaw] Sylas)
+   340.0 multiplayer.player.left(Db047)
+   340.4 multiplayer.player.joined(🔱 [Outlaw] Corvus)
+   341.4 multiplayer.player.joined(Db062)
+   341.5 chat.type.advancement.task(Db062, chat.square_brackets(advancements.story.enter_the_end.title()))
+   343.0 chat.type.advancement.task(Db062, chat.square_brackets(advancements.story.shiny_gear.title()))
+   343.6 multiplayer.player.joined(🌌 [Boss] Valkyr)
+   344.7 [🔱 Corvus the Stormreaver → @Db040] Salt in the air and steel in hand — give the Stormreaver room! Salt in every joint... curse this damp.
+   344.7 [🔱 Corvus the Stormreaver → @Db053] Hear thunder on the wind? Corvus strikes before the squall hits! Salt in every joint... curse this damp.
+   344.7 [🔱 Corvus the Stormreaver → @Db061] Salt in the air and steel in hand — give the Stormreaver room! Salt in every joint... curse this damp.
+   345.2 multiplayer.player.joined(Db063)
+   346.0 death.attack.inWall(Db054)
+   346.8 chat.type.advancement.task(Db063, chat.square_brackets(advancements.story.shiny_gear.title()))
+   347.6 multiplayer.player.joined(🧪 [Outlaw] Sylas)
+   347.9 death.attack.inWall(Db052)
+   349.4 death.attack.inWall(Db060)
+   351.5 multiplayer.player.left(👁 [Boss] Malrec)
+   351.6 multiplayer.player.left(Db040)
+   352.6 death.attack.onFire.player(Db050, 🌋 [Boss] Ignis)
+   357.0 multiplayer.player.joined(Db064)
+   357.2 chat.type.advancement.task(Db064, chat.square_brackets(advancements.story.enter_the_end.title()))
+   358.8 chat.type.advancement.challenge(Db064, chat.square_brackets(advancements.nether.netherite_armor.title()))
+   359.4 multiplayer.player.joined(👁 [Boss] Malrec)

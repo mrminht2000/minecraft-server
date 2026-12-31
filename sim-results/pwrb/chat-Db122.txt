@@ -1,0 +1,91 @@
+   646.0 chat.type.advancement.task(Db122, chat.square_brackets(advancements.story.enter_the_end.title()))
+   646.6 chat.type.advancement.task(Db120, chat.square_brackets(advancements.story.shiny_gear.title()))
+   646.8 chat.type.advancement.task(Db121, chat.square_brackets(advancements.story.obtain_armor.title()))
+   647.0 multiplayer.player.joined(🌋 [Boss] Ignis)
+   647.1 multiplayer.player.joined(⚔ [Outlaw] Riven)
+   647.6 chat.type.advancement.task(Db122, chat.square_brackets(advancements.story.shiny_gear.title()))
+   647.9 multiplayer.player.joined(🌌 [Boss] Valkyr)
+   648.0 ✦ Welcome to Valoria, Db122.
+   648.0 Call @god anywhere for blessings, dawn, clear skies, or guidance.
+   648.0 Look at any NPC or tag @name to speak, trade, or take errands.
+   648.0 Hang a Bell at home to ward off outlaw spawns, or type !afk when away.
+   648.0 Unsure where to begin? Type !next. For all words of power, type !guide.
+   651.1 death.attack.player(🔥 [Outlaw] Malakor, Db115)
+   651.1 multiplayer.player.left(🔥 [Outlaw] Malakor)
+   651.9 multiplayer.player.left(Db112)
+   651.9 [🌌 Valkyr the Voidwalker → @Db122] Starless silence breaks beneath thy boots. Draw blade before I blink behind thy shadow!
+   652.3 multiplayer.player.joined(Db123)
+   653.9 chat.type.advancement.task(Db123, chat.square_brackets(advancements.story.shiny_gear.title()))
+   654.0 [Valoria] ⚔ Valkyr the Voidwalker drew steel against Db122.
+   654.3 multiplayer.player.left(Db115)
+   654.4 multiplayer.player.joined(♛ [Boss] Kaelen)
+   654.5 multiplayer.player.joined(Db124)
+   654.7 chat.type.advancement.task(Db124, chat.square_brackets(advancements.story.enter_the_nether.title()))
+   655.6 chat.type.advancement.task(Db124, chat.square_brackets(advancements.nether.find_bastion.title()))
+   656.2 chat.type.advancement.task(Db124, chat.square_brackets(advancements.story.obtain_armor.title()))
+   656.7 multiplayer.player.left(🏜 [Outlaw] Zahir)
+   656.8 multiplayer.player.left(Db098)
+   656.8 multiplayer.player.joined(🔥 [Outlaw] Malakor)
+   659.9 [✦ Valkyr → @Db122] My blade reaches further than you think!
+   659.9 [bar] ✦ Valkyr charges the blade. Dodge the arc!
+   660.6 death.attack.inWall(Db113)
+   662.0 death.attack.inWall(Db104)
+   662.2 multiplayer.player.joined(Db125)
+   663.0 [🌌 Valkyr the Voidwalker → @Db122] Borrow more light while it lasts.
+   663.8 chat.type.advancement.task(Db125, chat.square_brackets(advancements.story.shiny_gear.title()))
+   664.3 multiplayer.player.joined(🏜 [Outlaw] Zahir)
+   665.8 death.attack.inWall(Db114)
+   669.3 death.attack.player(Db124, 🔥 [Outlaw] Malakor)
+   676.8 [✦ Valkyr → @Db122] Fall toward me!
+   676.8 [bar] ✦ Valkyr opens a rift. Run from its heart!
+   677.4 multiplayer.player.left(🧪 [Outlaw] Sylas)
+   679.3 multiplayer.player.joined(Db126)
+   679.4 multiplayer.player.left(Db101)
+   679.7 death.attack.inWall(Db121)
+   680.9 chat.type.advancement.task(Db126, chat.square_brackets(advancements.story.shiny_gear.title()))
+   681.2 multiplayer.player.joined(🧪 [Outlaw] Sylas)
+   684.5 [🌌 Valkyr the Voidwalker → @Db122] Wave upon wave, Db122!
+   684.8 death.attack.player(❄ [Outlaw] Bjorn, Db117)
+   684.9 multiplayer.player.left(❄ [Outlaw] Bjorn)
+   686.2 multiplayer.player.left(🗡 [Rogue] Garrett)
+   686.3 multiplayer.player.left(Db113)
+   686.3 [🌌 Valkyr the Voidwalker → @Db122] The Void bends around my blade! Watch your back, traveler!
+   687.6 multiplayer.player.left(🌿 [Outlaw] Kiana)
+   687.7 multiplayer.player.left(Db104)
+   688.2 multiplayer.player.left(Db117)
+   688.4 multiplayer.player.joined(Db127)
+   689.9 chat.type.advancement.task(Db127, chat.square_brackets(advancements.story.obtain_armor.title()))
+   690.3 multiplayer.player.joined(❄ [Outlaw] Bjorn)
+   691.5 multiplayer.player.left(Db114)
+   691.5 multiplayer.player.joined(Db128)
+   691.6 multiplayer.player.left(🔱 [Outlaw] Corvus)
+   692.1 [✦ Valkyr → @Db122] My blade reaches further than you think!
+   692.1 [bar] ✦ Valkyr charges the blade. Dodge the arc!
+   692.9 multiplayer.player.joined(Db129)
+   693.2 chat.type.advancement.task(Db128, chat.square_brackets(advancements.story.shiny_gear.title()))
+   693.6 multiplayer.player.joined(🗡 [Rogue] Garrett)
+   694.5 chat.type.advancement.task(Db129, chat.square_brackets(advancements.story.shiny_gear.title()))
+   695.0 multiplayer.player.joined(🌿 [Outlaw] Kiana)
+   695.1 multiplayer.player.left(Db124)
+   695.1 multiplayer.player.left(🔥 [Outlaw] Malakor)
+   697.1 multiplayer.player.joined(Db130)
+   698.4 death.attack.player(♛ [Boss] Kaelen, Db123)
+   698.4 multiplayer.player.left(♛ [Boss] Kaelen)
+   698.7 chat.type.advancement.challenge(Db130, chat.square_brackets(advancements.nether.netherite_armor.title()))
+   699.3 multiplayer.player.joined(🔱 [Outlaw] Corvus)
+   700.1 death.attack.inWall(Db118)
+   700.5 multiplayer.player.joined(Db131)
+   700.8 chat.type.advancement.task(Db131, chat.square_brackets(advancements.story.enter_the_nether.title()))
+   701.2 death.attack.inWall(Db111)
+   701.4 chat.type.advancement.task(Db131, chat.square_brackets(advancements.nether.find_bastion.title()))
+   701.4 death.attack.outOfWorld.player(🌌 [Boss] Valkyr, Db122)
+   701.5 multiplayer.player.left(🌌 [Boss] Valkyr)
+   701.6 [bar] Valkyr the Voidwalker will remember how you fight.
+   701.6 [🌌 Valkyr the Voidwalker → @Db122] Into the endless dark I dissolve... yet the Void remembers thy blade...
+   701.7 multiplayer.player.left(Db123)
+   701.7 [Valoria] Valkyr the Voidwalker fell to the wilds, leaving scraps. Most blows and the last must be your own.
+   701.7 [Valoria] Spoils from Valkyr the Voidwalker: 3x ender pearl.
+   702.0 multiplayer.player.joined(Db132)
+   702.3 chat.type.advancement.task(Db131, chat.square_brackets(advancements.story.obtain_armor.title()))
+   702.7 multiplayer.player.joined(🔥 [Outlaw] Malakor)
+   703.6 chat.type.advancement.challenge(Db132, chat.square_brackets(advancements.nether.netherite_armor.title()))

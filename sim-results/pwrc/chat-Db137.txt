@@ -1,0 +1,36 @@
+   679.1 chat.type.advancement.task(Db137, chat.square_brackets(advancements.story.obtain_armor.title()))
+   679.5 multiplayer.player.joined(🗡 [Rogue] Garrett)
+   679.5 ✦ Welcome to Valoria, Db137.
+   679.5 Call @god anywhere for blessings, dawn, clear skies, or guidance.
+   679.5 Look at any NPC or tag @name to speak, trade, or take errands.
+   679.5 Hang a Bell at home to ward off outlaw spawns, or type !afk when away.
+   679.5 Unsure where to begin? Type !next. For all words of power, type !guide.
+   680.0 multiplayer.player.joined(Db138)
+   680.1 multiplayer.player.left(Db128)
+   681.6 chat.type.advancement.task(Db138, chat.square_brackets(advancements.story.obtain_armor.title()))
+   681.9 multiplayer.player.joined(❄ [Outlaw] Bjorn)
+   684.3 [🗡 Garrett the Cutpurse → @Db137] Hold it right there, traveler! These woods belong to Garrett — hand over 3 iron ingots for safe passage, or taste cold stone!
+   687.2 death.attack.inWall(Db127)
+   687.6 [Valoria] ⚔ Garrett the Cutpurse drew steel against Db137.
+   688.8 multiplayer.player.left(🌋 [Boss] Ignis)
+   688.9 multiplayer.player.left(Db117)
+   690.6 [🗡 Garrett the Cutpurse → @Db137] Smoke bomb! Try hitting what you can't see!
+   693.2 [🗡 Garrett the Cutpurse → @Db137] Whoa! Save those heavy swings for richer bandits, Db137!
+   694.1 multiplayer.player.joined(Db139)
+   694.9 chat.type.advancement.task(Db139, chat.square_brackets(advancements.story.enter_the_nether.title()))
+   695.2 chat.type.advancement.task(Db139, chat.square_brackets(advancements.nether.find_bastion.title()))
+   696.4 chat.type.advancement.challenge(Db139, chat.square_brackets(advancements.nether.netherite_armor.title()))
+   696.7 multiplayer.player.joined(🌋 [Boss] Ignis)
+   698.3 death.attack.inWall(❄ [Outlaw] Bjorn)
+   698.3 multiplayer.player.left(❄ [Outlaw] Bjorn)
+   698.8 death.attack.player(🗡 [Rogue] Garrett, Db137)
+   698.8 multiplayer.player.left(🗡 [Rogue] Garrett)
+   698.9 [bar] Garrett the Cutpurse will remember how you fight.
+   698.9 [🗡 Garrett the Cutpurse → @Db137] Blast it... I should've robbed a softer traveler today...
+   698.9 [Valoria] Garrett the Cutpurse falls. Orin Ironforge will pay for this deed.
+   698.9 [Valoria] Spoils from Garrett the Cutpurse: iron boots (47% dur), 3x iron ingot, 2x emerald.
+   699.1 death.attack.inWall(Db138)
+   700.5 multiplayer.player.left(⚔ [Outlaw] Riven)
+   700.5 multiplayer.player.left(Db126)
+   701.8 multiplayer.player.joined(Db140)
+   702.0 multiplayer.player.left(Db138)

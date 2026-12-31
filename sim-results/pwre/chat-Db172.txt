@@ -1,0 +1,66 @@
+   842.4 chat.type.advancement.task(Db172, chat.square_brackets(advancements.story.enter_the_nether.title()))
+   843.3 chat.type.advancement.task(Db172, chat.square_brackets(advancements.nether.find_bastion.title()))
+   843.9 chat.type.advancement.task(Db172, chat.square_brackets(advancements.story.shiny_gear.title()))
+   844.2 multiplayer.player.joined(🌋 [Boss] Ignis)
+   844.3 ✦ Welcome to Valoria, Db172.
+   844.3 Call @god anywhere for blessings, dawn, clear skies, or guidance.
+   844.3 Look at any NPC or tag @name to speak, trade, or take errands.
+   844.3 Hang a Bell at home to ward off outlaw spawns, or type !afk when away.
+   844.3 Unsure where to begin? Type !next. For all words of power, type !guide.
+   848.2 [🌋 Ignis the Cinder Lord → @Db172] The magma parts at my step. Stand firm against Ignis's wrath, or begone from my fiery court! The furnace roars within me. Tremble!
+   850.2 [Valoria] ⚔ Ignis the Cinder Lord drew steel against Db172.
+   851.3 [bar] ✦ Ignis breathes ash: step away!
+   856.1 [✦ Ignis → @Db172] A star dies for you tonight!
+   856.1 [bar] ✦ Ignis pulls a star down. Leave the ring!
+   858.0 [🌋 Ignis the Cinder Lord → @Db172] Too slow to parry, Db172!
+   858.3 multiplayer.player.joined(Db173)
+   858.4 death.attack.player(Db160, 🔥 [Outlaw] Malakor)
+   858.4 multiplayer.player.left(Db159)
+   859.0 death.attack.inWall(♛ [Boss] Kaelen)
+   859.0 multiplayer.player.left(♛ [Boss] Kaelen)
+   859.9 chat.type.advancement.task(Db173, chat.square_brackets(advancements.story.shiny_gear.title()))
+   861.9 death.attack.player(🌌 [Boss] Valkyr, Db161)
+   862.0 multiplayer.player.left(🌌 [Boss] Valkyr)
+   862.5 multiplayer.player.joined(Db174)
+   862.6 multiplayer.player.left(Db167)
+   863.4 multiplayer.player.left(🌊 [Outlaw] Thalassa)
+   863.4 multiplayer.player.left(Db166)
+   864.1 chat.type.advancement.challenge(Db174, chat.square_brackets(advancements.nether.netherite_armor.title()))
+   864.5 multiplayer.player.joined(♛ [Boss] Kaelen)
+   864.8 [bar] ✦ Ignis breathes ash: step away!
+   865.1 multiplayer.player.left(Db161)
+   865.4 multiplayer.player.joined(Db175)
+   865.4 chat.type.advancement.task(Db175, chat.square_brackets(advancements.story.enter_the_end.title()))
+   866.9 chat.type.advancement.challenge(Db175, chat.square_brackets(advancements.nether.netherite_armor.title()))
+   867.2 multiplayer.player.joined(🌌 [Boss] Valkyr)
+   868.6 multiplayer.player.joined(Db176)
+   870.2 chat.type.advancement.task(Db176, chat.square_brackets(advancements.story.obtain_armor.title()))
+   870.5 multiplayer.player.joined(🌊 [Outlaw] Thalassa)
+   875.4 death.attack.mace_smash(Db168, 👁 [Boss] Malrec)
+   875.6 [✦ Ignis → @Db172] One cut. One river of fire.
+   875.6 [bar] ✦ Ignis gathers light. Step off the line!
+   876.8 death.attack.player(Db162, 🧪 [Outlaw] Sylas)
+   876.9 death.attack.inWall(Db164)
+   878.9 death.attack.player(Db172, 🌋 [Boss] Ignis)
+   879.2 text.graves.created_at(-19, 90, -20, The Nether, ∞)
+   879.2 [🌋 Ignis the Cinder Lord → @Db172] You hardly raised a shield, Db172. Lift it between your blows, and you will last longer.
+   879.2 [🌋 Ignis the Cinder Lord, Bane of Db172 → @Db172] Fall before me, Db172! I claim 'Bane of Db172' — return when thy blade is sharper!
+   879.2 [Valoria] Ignis the Cinder Lord grows stronger from your fall, yet still dreads fire.
+   879.2 [Valoria] Ignis the Cinder Lord holds the field for two minutes.
+Come back, alone or with friends: strike first, and the fight is on again.
+   883.1 multiplayer.player.left(🏜 [Outlaw] Zahir)
+   884.0 multiplayer.player.left(🔥 [Outlaw] Malakor)
+   884.1 multiplayer.player.left(Db160)
+   884.9 multiplayer.player.left(Db156)
+   891.0 death.attack.inWall(Db169)
+   891.2 death.attack.inWall(Db157)
+   895.3 [🕸 Morrigan the Hexblade → @Db157] I will not dance to your tune, Db157. Call it even, and meet me in the open next time.
+   895.3 multiplayer.player.left(🕸 [Witch] Morrigan)
+   895.7 death.attack.inWall(Db170)
+   897.1 multiplayer.player.left(Db157)
+   901.0 multiplayer.player.left(👁 [Boss] Malrec)
+   901.1 multiplayer.player.left(Db168)
+   902.4 multiplayer.player.left(🧪 [Outlaw] Sylas)
+   902.5 multiplayer.player.left(Db162)
+   902.6 multiplayer.player.left(🏹 [Outlaw] Vexia)
+   902.6 multiplayer.player.left(Db164)

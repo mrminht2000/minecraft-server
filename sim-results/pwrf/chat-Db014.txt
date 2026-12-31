@@ -1,0 +1,101 @@
+    70.6 chat.type.advancement.task(Db014, chat.square_brackets(advancements.story.enter_the_nether.title()))
+    73.1 chat.type.advancement.task(Db013, chat.square_brackets(advancements.story.shiny_gear.title()))
+    73.2 chat.type.advancement.task(Db014, chat.square_brackets(advancements.story.shiny_gear.title()))
+    74.5 multiplayer.player.joined(Db015)
+    74.6 chat.type.advancement.task(Db015, chat.square_brackets(advancements.story.enter_the_nether.title()))
+    75.8 chat.type.advancement.task(Db014, chat.square_brackets(advancements.nether.find_bastion.title()))
+    76.1 multiplayer.player.joined(Vexia)
+    76.2 chat.type.advancement.challenge(Db015, chat.square_brackets(advancements.nether.netherite_armor.title()))
+    77.2 multiplayer.player.joined(Bjorn)
+    77.4 multiplayer.player.joined(Kaelen)
+    77.6 multiplayer.player.joined(Zahir)
+    79.5 multiplayer.player.joined(Malrec)
+    79.7 ✦ Welcome to Valoria, Db014.
+    79.8 Call @god anywhere for blessings, dawn, clear skies, or guidance.
+    79.8 Look at any NPC or tag @name to speak, trade, or take errands.
+    79.9 Hang a Bell at home to ward off outlaw spawns, or type !afk when away.
+    80.1 Unsure where to begin? Type !next. For all words of power, type !guide.
+    80.7 multiplayer.player.joined(Valkyr)
+    81.0 multiplayer.player.joined(Malakor)
+    81.2 multiplayer.player.joined(Ignis)
+    87.1 [🔥 Malakor the Ashblade → @Db014] Hear that crackling heat? Four gold ingots keeps your hide cool in Malakor's domain! Bah... the fires burn low in me today.
+    88.1 death.attack.inWall(Db003)
+    92.3 death.attack.player(👁 [Boss] Malrec, Db012)
+    92.6 multiplayer.player.left(👁 [Boss] Malrec)
+    96.2 multiplayer.player.joined(Db016)
+    96.4 chat.type.advancement.task(Db016, chat.square_brackets(advancements.story.enter_the_end.title()))
+    96.5 multiplayer.player.left(Db012)
+    97.7 [Valoria] ⚔ Malakor the Ashblade drew steel against Db014.
+    98.0 chat.type.advancement.task(Db016, chat.square_brackets(advancements.story.shiny_gear.title()))
+    98.4 death.attack.inWall(Db001)
+    98.7 multiplayer.player.joined(👁 [Boss] Malrec)
+   100.7 [🔥 Malakor the Ashblade → @Db014] Feel the weight of true steel!
+   100.9 [bar] ✦ Malakor heats his blade: step away!
+   103.0 death.attack.inWall(Db002)
+   105.0 [✦ Malakor → @Db014] I bring the Nether to your doorstep!
+   105.0 [bar] ✦ Malakor pulls lava from above. Leave the flames!
+   106.1 death.attack.inWall(Db009)
+   110.3 death.attack.player(Db015, 🌋 [Boss] Ignis)
+   112.6 multiplayer.player.joined(Db017)
+   112.8 multiplayer.player.left(Db004)
+   113.8 multiplayer.player.left(⚔ [Outlaw] Riven)
+   113.9 multiplayer.player.left(Db003)
+   114.0 [bar] ✦ Malakor heats his blade: step away!
+   114.2 chat.type.advancement.task(Db017, chat.square_brackets(advancements.story.shiny_gear.title()))
+   115.4 multiplayer.player.joined(Sylas)
+   117.2 death.attack.inWall(Db008)
+   119.3 multiplayer.player.joined(Db018)
+   121.0 chat.type.advancement.task(Db018, chat.square_brackets(advancements.story.shiny_gear.title()))
+   121.7 multiplayer.player.joined(⚔ [Outlaw] Riven)
+   123.0 multiplayer.player.left(Db008)
+   123.4 multiplayer.player.joined(Db019)
+   124.0 multiplayer.player.left(🌊 [Outlaw] Thalassa)
+   124.1 multiplayer.player.left(Db001)
+   124.2 multiplayer.player.left(Db011)
+   124.5 multiplayer.player.left(Db009)
+   124.7 multiplayer.player.joined(Db020)
+   124.9 multiplayer.player.joined(Db021)
+   125.0 [✦ Malakor → @Db014] Drink fire!
+   125.0 [bar] ✦ Malakor pulls lava from above. Leave the flames!
+   125.1 chat.type.advancement.task(Db019, chat.square_brackets(advancements.story.shiny_gear.title()))
+   125.3 death.attack.inWall(Db005)
+   126.2 multiplayer.player.joined(Morrigan)
+   126.3 chat.type.advancement.task(Db020, chat.square_brackets(advancements.story.obtain_armor.title()))
+   126.4 chat.type.advancement.challenge(Db021, chat.square_brackets(advancements.nether.netherite_armor.title()))
+   128.3 multiplayer.player.joined(Kiana)
+   128.4 death.attack.player(Db014, 🔥 [Outlaw] Malakor)
+   128.5 [🔥 Malakor the Ashblade → @Db014] You hardly raised a shield, Db014. Lift it between your blows, and you will last longer.
+   128.8 text.graves.created_at(-12, 90, -7, The Nether, ∞)
+   128.8 [🔥 Malakor the Ashblade, Bane of Db014 → @Db014] Fall before me, Db014! I claim 'Bane of Db014' — return when thy blade is sharper!
+   128.8 multiplayer.player.left(🗡 [Rogue] Garrett)
+   128.8 multiplayer.player.left(Db002)
+   128.9 [Valoria] Malakor the Ashblade grows stronger from your fall, yet still dreads open daylight.
+   128.9 [Valoria] Malakor the Ashblade holds the field for two minutes.
+Come back, alone or with friends: strike first, and the fight is on again.
+   129.3 death.attack.player(❄ [Outlaw] Bjorn, Db007)
+   129.3 multiplayer.player.left(❄ [Outlaw] Bjorn)
+   129.4 multiplayer.player.joined(Db022)
+   130.5 chat.type.advancement.task(Db007, chat.square_brackets(advancements.story.obtain_armor.title()))
+   131.0 chat.type.advancement.task(Db022, chat.square_brackets(advancements.story.obtain_armor.title()))
+   131.6 multiplayer.player.joined(🌊 [Outlaw] Thalassa)
+   132.4 multiplayer.player.left(Db007)
+   132.8 multiplayer.player.joined(Db023)
+   134.1 multiplayer.player.joined(Db024)
+   134.4 death.attack.mace_smash(Db016, 👁 [Boss] Malrec)
+   134.5 chat.type.advancement.task(Db023, chat.square_brackets(advancements.story.obtain_armor.title()))
+   135.3 multiplayer.player.joined(❄ [Outlaw] Bjorn)
+   135.7 chat.type.advancement.task(Db024, chat.square_brackets(advancements.story.shiny_gear.title()))
+   136.0 multiplayer.player.left(Db015)
+   136.0 multiplayer.player.left(🌋 [Boss] Ignis)
+   136.4 multiplayer.player.joined(Rosalind)
+   137.4 death.attack.inWall(Db006)
+   139.6 death.attack.inWall(Db010)
+   141.5 multiplayer.player.joined(Db025)
+   141.6 chat.type.advancement.task(Db025, chat.square_brackets(advancements.story.enter_the_nether.title()))
+   143.2 chat.type.advancement.task(Db025, chat.square_brackets(advancements.story.shiny_gear.title()))
+   143.8 multiplayer.player.joined(🌋 [Boss] Ignis)
+   148.7 death.attack.inWall(Db022)
+   150.9 multiplayer.player.left(Db005)
+   150.9 multiplayer.player.left(🏜 [Outlaw] Zahir)
+   153.9 death.attack.player(❄ [Outlaw] Bjorn, Db023)
+   154.0 multiplayer.player.left(❄ [Outlaw] Bjorn)

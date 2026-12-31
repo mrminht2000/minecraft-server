@@ -1,0 +1,58 @@
+   884.6 chat.type.advancement.task(Db179, chat.square_brackets(advancements.story.enter_the_end.title()))
+   886.1 chat.type.advancement.task(Db179, chat.square_brackets(advancements.story.shiny_gear.title()))
+   886.1 chat.type.advancement.task(Db180, chat.square_brackets(advancements.story.shiny_gear.title()))
+   886.4 ✦ Welcome to Valoria, Db180.
+   886.4 Call @god anywhere for blessings, dawn, clear skies, or guidance.
+   886.4 Look at any NPC or tag @name to speak, trade, or take errands.
+   886.4 Hang a Bell at home to ward off outlaw spawns, or type !afk when away.
+   886.4 Unsure where to begin? Type !next. For all words of power, type !guide.
+   886.5 multiplayer.player.joined(🌌 [Boss] Valkyr)
+   886.6 multiplayer.player.joined(🏜 [Outlaw] Zahir)
+   887.6 multiplayer.player.left(Db173)
+   889.4 death.attack.player(🏹 [Outlaw] Vexia, Db170)
+   889.5 multiplayer.player.left(🏹 [Outlaw] Vexia)
+   890.5 [🏜 Zahir the Mirage Blade → @Db180] Every caravan across these dunes answers to the Mirage Blade — will you turn, or duel?
+   891.8 death.attack.mob(Db163, Void Spawn)
+   892.7 multiplayer.player.left(Db170)
+   893.1 multiplayer.player.left(Db164)
+   893.1 multiplayer.player.left(🧪 [Outlaw] Sylas)
+   894.4 multiplayer.player.left(🕸 [Witch] Morrigan)
+   894.5 multiplayer.player.left(Db155)
+   900.8 death.attack.player(🗡 [Rogue] Garrett, Db174)
+   900.8 multiplayer.player.left(🗡 [Rogue] Garrett)
+   902.5 death.attack.player(🌋 [Boss] Ignis, Db176)
+   902.5 multiplayer.player.left(🌋 [Boss] Ignis)
+   902.8 death.attack.player(🔱 [Outlaw] Corvus, Db175)
+   902.8 multiplayer.player.left(🔱 [Outlaw] Corvus)
+   904.1 multiplayer.player.left(Db174)
+   904.8 death.attack.player(🔥 [Outlaw] Malakor, Db177)
+   904.8 multiplayer.player.left(🔥 [Outlaw] Malakor)
+   905.8 multiplayer.player.left(Db176)
+   906.3 multiplayer.player.left(Db175)
+   908.0 multiplayer.player.left(Db177)
+   912.2 death.attack.inWall(Db172)
+   916.9 death.attack.inWall(Db178)
+   917.5 multiplayer.player.left(👁 [Boss] Malrec)
+   917.5 multiplayer.player.left(Db163)
+   920.9 [Valoria] ⚔ Zahir the Mirage Blade drew steel against Db180.
+   921.2 [bar] ✦ Zahir lowers their Spear to charge!
+   923.4 death.attack.outOfWorld(🌌 [Boss] Valkyr)
+   923.4 multiplayer.player.left(🌌 [Boss] Valkyr)
+   927.0 multiplayer.player.left(Db179)
+   927.1 [🏜 Zahir the Mirage Blade → @Db180] Step out from the wall and draw cleanly.
+   935.1 multiplayer.player.left(⚔ [Outlaw] Riven)
+   936.9 multiplayer.player.left(Db171)
+   937.7 multiplayer.player.left(🌿 [Outlaw] Kiana)
+   937.8 multiplayer.player.left(Db172)
+   942.4 multiplayer.player.left(🌊 [Outlaw] Thalassa)
+   942.5 multiplayer.player.left(Db178)
+   949.9 death.attack.inWall(Db169)
+   963.1 death.attack.inWall(Db180)
+   963.4 text.graves.created_at(1819, 64, 0, Overworld, ∞)
+   963.4 [🏜 Zahir the Mirage Blade → @Db180] You hardly raised a shield, Db180. Lift it between your blows, and you will last longer.
+   963.4 [🏜 Zahir the Mirage Blade, Bane of Db180 → @Db180] Fall before me, Db180! I claim 'Bane of Db180' — return when thy blade is sharper!
+   963.4 [Valoria] Zahir the Mirage Blade grows stronger from your fall, yet still dreads falling blows.
+   963.4 [Valoria] Zahir the Mirage Blade holds the field for two minutes.
+Come back, alone or with friends: strike first, and the fight is on again.
+   975.5 multiplayer.player.left(Db169)
+   975.5 multiplayer.player.left(❄ [Outlaw] Bjorn)

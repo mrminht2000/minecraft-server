@@ -1,0 +1,97 @@
+   847.0 multiplayer.player.left(Db159)
+   847.0 multiplayer.player.left(🏜 [Outlaw] Zahir)
+   847.1 multiplayer.player.joined(Db171)
+   847.2 multiplayer.player.left(Db160)
+   847.2 chat.type.advancement.challenge(Db170, chat.square_brackets(advancements.nether.netherite_armor.title()))
+   847.5 [Valoria] ⚔ Morrigan the Hexblade made camp to the North, 41 blocks outside your walls.
+   847.5 ✦ Welcome to Valoria, Db170.
+   847.5 Call @god anywhere for blessings, dawn, clear skies, or guidance.
+   847.5 Look at any NPC or tag @name to speak, trade, or take errands.
+   847.5 Hang a Bell at home to ward off outlaw spawns, or type !afk when away.
+   847.5 Unsure where to begin? Type !next. For all words of power, type !guide.
+   847.7 multiplayer.player.joined(🕸 [Witch] Morrigan)
+   847.8 death.attack.inWall(Db161)
+   848.8 chat.type.advancement.task(Db171, chat.square_brackets(advancements.story.obtain_armor.title()))
+   849.1 multiplayer.player.joined(❄ [Outlaw] Bjorn)
+   851.6 multiplayer.player.left(🔥 [Outlaw] Malakor)
+   851.6 multiplayer.player.left(Db164)
+   852.3 multiplayer.player.joined(Db172)
+   852.8 [🕸 Morrigan the Hexblade → @Db170] Care to wander alone past midnight? Morrigan's hexes love bold company! The brew went sour, and so did my head...
+   853.1 multiplayer.player.left(♛ [Boss] Kaelen)
+   853.8 chat.type.advancement.task(Db172, chat.square_brackets(advancements.story.shiny_gear.title()))
+   854.1 multiplayer.player.joined(🏜 [Outlaw] Zahir)
+   854.9 multiplayer.player.left(Db155)
+   855.1 multiplayer.player.joined(Db173)
+   856.7 chat.type.advancement.challenge(Db173, chat.square_brackets(advancements.nether.netherite_armor.title()))
+   856.9 multiplayer.player.joined(Db174)
+   856.9 chat.type.advancement.task(Db174, chat.square_brackets(advancements.story.enter_the_nether.title()))
+   857.0 multiplayer.player.joined(♛ [Boss] Kaelen)
+   857.8 chat.type.advancement.task(Db174, chat.square_brackets(advancements.nether.find_bastion.title()))
+   858.4 chat.type.advancement.task(Db174, chat.square_brackets(advancements.story.obtain_armor.title()))
+   858.7 multiplayer.player.joined(🔥 [Outlaw] Malakor)
+   861.9 death.attack.player(❄ [Outlaw] Bjorn, Db171)
+   861.9 multiplayer.player.left(❄ [Outlaw] Bjorn)
+   864.5 death.attack.inWall(Db156)
+   865.1 multiplayer.player.left(Db171)
+   865.7 multiplayer.player.joined(Db175)
+   865.9 death.attack.player(🌌 [Boss] Valkyr, Db163)
+   865.9 multiplayer.player.left(🌌 [Boss] Valkyr)
+   867.3 chat.type.advancement.challenge(Db175, chat.square_brackets(advancements.nether.netherite_armor.title()))
+   867.6 multiplayer.player.joined(❄ [Outlaw] Bjorn)
+   869.2 multiplayer.player.left(Db163)
+   869.5 multiplayer.player.joined(Db176)
+   869.5 chat.type.advancement.task(Db176, chat.square_brackets(advancements.story.enter_the_end.title()))
+   871.0 chat.type.advancement.task(Db176, chat.square_brackets(advancements.story.shiny_gear.title()))
+   871.2 multiplayer.player.joined(🌌 [Boss] Valkyr)
+   871.6 death.attack.inWall(Db157)
+   873.4 multiplayer.player.left(🏹 [Outlaw] Vexia)
+   873.4 multiplayer.player.left(Db161)
+   874.0 death.attack.player(🌋 [Boss] Ignis, Db165)
+   874.0 multiplayer.player.left(🌋 [Boss] Ignis)
+   874.3 [Valoria] ⚔ Morrigan the Hexblade drew steel against Db170.
+   875.2 death.attack.player(Db174, 🔥 [Outlaw] Malakor)
+   875.6 death.attack.player(Db166, 🔱 [Outlaw] Corvus)
+   876.1 death.attack.player(👁 [Boss] Malrec, Db167)
+   876.1 multiplayer.player.left(👁 [Boss] Malrec)
+   877.2 multiplayer.player.left(Db165)
+   877.5 multiplayer.player.joined(Db177)
+   877.5 chat.type.advancement.task(Db177, chat.square_brackets(advancements.story.enter_the_nether.title()))
+   878.7 multiplayer.player.joined(Db178)
+   879.0 chat.type.advancement.task(Db177, chat.square_brackets(advancements.story.shiny_gear.title()))
+   879.3 multiplayer.player.left(Db167)
+   879.3 multiplayer.player.joined(🌋 [Boss] Ignis)
+   879.6 multiplayer.player.joined(Db179)
+   879.6 chat.type.advancement.task(Db179, chat.square_brackets(advancements.story.enter_the_end.title()))
+   880.0 [🕸 Morrigan the Hexblade → @Db170] That cracked my focus! Good blow.
+   880.2 chat.type.advancement.challenge(Db178, chat.square_brackets(advancements.nether.netherite_armor.title()))
+   880.5 multiplayer.player.joined(🏹 [Outlaw] Vexia)
+   880.5 [✦ Morrigan → @Db170] A little something I brewed!
+   880.5 [bar] ✦ Morrigan juggles foul flasks. Get out of there!
+   881.1 chat.type.advancement.task(Db179, chat.square_brackets(advancements.story.shiny_gear.title()))
+   881.4 multiplayer.player.joined(👁 [Boss] Malrec)
+   882.7 death.attack.player(🧪 [Outlaw] Sylas, Db162)
+   882.7 multiplayer.player.left(🧪 [Outlaw] Sylas)
+   885.9 multiplayer.player.left(Db162)
+   889.0 [✦ Morrigan → @Db170] A little something I brewed!
+   889.0 [bar] ✦ Morrigan juggles foul flasks. Get out of there!
+   890.1 multiplayer.player.left(🌿 [Outlaw] Kiana)
+   890.1 multiplayer.player.left(Db156)
+   897.2 multiplayer.player.left(🗡 [Rogue] Garrett)
+   897.2 multiplayer.player.left(Db157)
+   897.9 death.attack.inWall(Db168)
+   900.8 multiplayer.player.left(🔥 [Outlaw] Malakor)
+   900.9 multiplayer.player.left(Db174)
+   900.9 [🕸 Morrigan the Hexblade → @Db170] My pulse fades... yet the hex burns!
+   901.2 multiplayer.player.left(🔱 [Outlaw] Corvus)
+   901.2 multiplayer.player.left(Db166)
+   901.7 death.attack.player(❄ [Outlaw] Bjorn, Db175)
+   901.7 multiplayer.player.left(❄ [Outlaw] Bjorn)
+   903.0 [✦ Morrigan → @Db170] The wood sends its children.
+   903.0 [bar] ✦ Morrigan calls the beasts. Strike now!
+   904.9 multiplayer.player.left(Db175)
+   907.9 death.attack.player(🕸 [Witch] Morrigan, Db170)
+   907.9 multiplayer.player.left(🕸 [Witch] Morrigan)
+   908.0 [bar] Morrigan the Hexblade will remember how you fight.
+   908.0 [🕸 Morrigan the Hexblade → @Db170] Agh... the moon wanes... the Syndicate will remember thy face...
+   908.0 [Valoria] Morrigan the Hexblade falls. Orin Ironforge will pay for this deed.
+   908.0 [Valoria] Spoils from Morrigan the Hexblade: 6x glowstone dust, 2x fermented spider eye, 4x emerald.

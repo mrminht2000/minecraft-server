@@ -1,0 +1,66 @@
+   865.9 death.attack.player(🌌 [Boss] Valkyr, Db163)
+   865.9 multiplayer.player.left(🌌 [Boss] Valkyr)
+   867.3 chat.type.advancement.challenge(Db175, chat.square_brackets(advancements.nether.netherite_armor.title()))
+   867.6 multiplayer.player.joined(❄ [Outlaw] Bjorn)
+   867.6 ✦ Welcome to Valoria, Db175.
+   867.6 Call @god anywhere for blessings, dawn, clear skies, or guidance.
+   867.6 Look at any NPC or tag @name to speak, trade, or take errands.
+   867.6 Hang a Bell at home to ward off outlaw spawns, or type !afk when away.
+   867.6 Unsure where to begin? Type !next. For all words of power, type !guide.
+   869.2 multiplayer.player.left(Db163)
+   869.5 multiplayer.player.joined(Db176)
+   869.5 chat.type.advancement.task(Db176, chat.square_brackets(advancements.story.enter_the_end.title()))
+   871.0 chat.type.advancement.task(Db176, chat.square_brackets(advancements.story.shiny_gear.title()))
+   871.2 multiplayer.player.joined(🌌 [Boss] Valkyr)
+   871.3 [❄ Bjorn the Frostborn → @Db175] Snow crunches under Rimehoof! Raise your steel and show a northern Jarl your worth!
+   871.6 death.attack.inWall(Db157)
+   873.1 [Valoria] ⚔ Bjorn the Frostborn drew steel against Db175.
+   873.4 multiplayer.player.left(🏹 [Outlaw] Vexia)
+   873.4 multiplayer.player.left(Db161)
+   874.0 death.attack.player(🌋 [Boss] Ignis, Db165)
+   874.0 multiplayer.player.left(🌋 [Boss] Ignis)
+   875.2 death.attack.player(Db174, 🔥 [Outlaw] Malakor)
+   875.6 death.attack.player(Db166, 🔱 [Outlaw] Corvus)
+   876.1 death.attack.player(👁 [Boss] Malrec, Db167)
+   876.1 multiplayer.player.left(👁 [Boss] Malrec)
+   877.2 multiplayer.player.left(Db165)
+   877.5 multiplayer.player.joined(Db177)
+   877.5 chat.type.advancement.task(Db177, chat.square_brackets(advancements.story.enter_the_nether.title()))
+   877.6 [❄ Bjorn the Frostborn → @Db175] A worthy strike, Db175!
+   878.7 multiplayer.player.joined(Db178)
+   879.0 chat.type.advancement.task(Db177, chat.square_brackets(advancements.story.shiny_gear.title()))
+   879.0 [✦ Bjorn → @Db175] The mountain buries its guests!
+   879.0 [bar] ✦ Bjorn calls an avalanche. Run from the ring!
+   879.3 multiplayer.player.left(Db167)
+   879.3 multiplayer.player.joined(🌋 [Boss] Ignis)
+   879.6 multiplayer.player.joined(Db179)
+   879.6 chat.type.advancement.task(Db179, chat.square_brackets(advancements.story.enter_the_end.title()))
+   880.2 chat.type.advancement.challenge(Db178, chat.square_brackets(advancements.nether.netherite_armor.title()))
+   880.5 multiplayer.player.joined(🏹 [Outlaw] Vexia)
+   881.1 chat.type.advancement.task(Db179, chat.square_brackets(advancements.story.shiny_gear.title()))
+   881.4 multiplayer.player.joined(👁 [Boss] Malrec)
+   882.7 death.attack.player(🧪 [Outlaw] Sylas, Db162)
+   882.7 multiplayer.player.left(🧪 [Outlaw] Sylas)
+   885.5 [✦ Bjorn → @Db175] Catch!
+   885.5 [bar] ✦ Bjorn will throw the axe. Dodge, don't block!
+   885.9 multiplayer.player.left(Db162)
+   890.1 multiplayer.player.left(🌿 [Outlaw] Kiana)
+   890.1 multiplayer.player.left(Db156)
+   891.9 [✦ Bjorn → @Db175] The mountain buries its guests!
+   891.9 [bar] ✦ Bjorn calls an avalanche. Run from the ring!
+   897.2 multiplayer.player.left(🗡 [Rogue] Garrett)
+   897.2 multiplayer.player.left(Db157)
+   897.6 [❄ Bjorn the Frostborn → @Db175] I yield no ground while I breathe!
+   897.9 death.attack.inWall(Db168)
+   897.9 [✦ Bjorn → @Db175] The mountain buries its guests!
+   897.9 [bar] ✦ Bjorn calls an avalanche. Run from the ring!
+   900.8 multiplayer.player.left(🔥 [Outlaw] Malakor)
+   900.9 multiplayer.player.left(Db174)
+   901.2 multiplayer.player.left(🔱 [Outlaw] Corvus)
+   901.2 multiplayer.player.left(Db166)
+   901.7 death.attack.player(❄ [Outlaw] Bjorn, Db175)
+   901.7 multiplayer.player.left(❄ [Outlaw] Bjorn)
+   901.8 [bar] Bjorn the Frostborn will remember how you fight.
+   901.8 [❄ Bjorn the Frostborn → @Db175] The blizzard claims my breath... well fought!
+   901.8 [Valoria] Bjorn the Frostborn falls. Orin Ironforge will pay for this deed.
+   901.8 [Valoria] Spoils from Bjorn the Frostborn: only battered scraps.

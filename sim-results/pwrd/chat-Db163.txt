@@ -1,0 +1,46 @@
+   880.7 multiplayer.player.left(Db155)
+   882.2 chat.type.advancement.challenge(Db163, chat.square_brackets(advancements.nether.netherite_armor.title()))
+   882.4 [Valoria] ⚔ Zahir the Mirage Blade made camp to the West, 59 blocks outside your walls.
+   882.5 ✦ Welcome to Valoria, Db163.
+   882.5 Call @god anywhere for blessings, dawn, clear skies, or guidance.
+   882.5 Look at any NPC or tag @name to speak, trade, or take errands.
+   882.5 Hang a Bell at home to ward off outlaw spawns, or type !afk when away.
+   882.5 Unsure where to begin? Type !next. For all words of power, type !guide.
+   882.5 multiplayer.player.joined(🏜 [Outlaw] Zahir)
+   884.9 multiplayer.player.left(🗡 [Rogue] Garrett)
+   884.9 multiplayer.player.left(Db150)
+   888.5 [🏜 Zahir the Mirage Blade → @Db163] Golden dust heralds my stride! Step aside, or meet Sirocco's charge!
+   893.3 death.attack.inWall(Db153)
+   894.5 death.attack.inWall(Db160)
+   895.5 multiplayer.player.left(🏹 [Outlaw] Vexia)
+   895.6 multiplayer.player.left(Db152)
+   896.0 death.attack.player(🔥 [Outlaw] Malakor, Db159)
+   896.0 multiplayer.player.left(🔥 [Outlaw] Malakor)
+   899.2 multiplayer.player.left(Db159)
+   899.5 multiplayer.player.left(❄ [Outlaw] Bjorn)
+   899.6 multiplayer.player.left(Db156)
+   903.1 multiplayer.player.left(🌿 [Outlaw] Kiana)
+   903.2 multiplayer.player.left(Db140)
+   904.6 multiplayer.player.left(🕸 [Witch] Morrigan)
+   904.6 multiplayer.player.left(Db139)
+   916.1 death.attack.player(Db160, 🔱 [Outlaw] Corvus)
+   916.2 multiplayer.player.left(Db157)
+   916.3 multiplayer.player.left(🔱 [Outlaw] Corvus)
+   918.0 multiplayer.player.left(Db153)
+   919.0 [Valoria] ⚔ Zahir the Mirage Blade drew steel against Db163.
+   930.4 multiplayer.player.left(🌊 [Outlaw] Thalassa)
+   932.1 multiplayer.player.left(Db142)
+   932.7 [🏜 Zahir the Mirage Blade → @Db163] Swallow gold while you still have time.
+   933.1 multiplayer.player.left(Db160)
+   944.8 death.attack.player(Db162, 👁 [Boss] Malrec)
+   947.7 death.attack.player(Db161, 🌌 [Boss] Valkyr)
+   958.0 multiplayer.player.left(⚔ [Outlaw] Riven)
+   959.7 multiplayer.player.left(Db158)
+   970.4 multiplayer.player.left(👁 [Boss] Malrec)
+   970.4 multiplayer.player.left(Db162)
+   973.4 multiplayer.player.left(🌌 [Boss] Valkyr)
+   973.4 multiplayer.player.left(Db161)
+   986.3 multiplayer.player.left(🌋 [Boss] Ignis)
+   988.2 multiplayer.player.left(Db145)
+   996.7 death.attack.inWall(Db163)
+   997.0 text.graves.created_at(257, 60, 1, Overworld, ∞)

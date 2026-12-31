@@ -1,0 +1,53 @@
+   880.1 multiplayer.player.left(Db142)
+   880.2 chat.type.advancement.task(Db165, chat.square_brackets(advancements.nether.find_bastion.title()))
+   880.8 chat.type.advancement.task(Db165, chat.square_brackets(advancements.story.shiny_gear.title()))
+   881.1 multiplayer.player.joined(🔥 [Outlaw] Malakor)
+   881.6 chat.type.advancement.challenge(Db166, chat.square_brackets(advancements.nether.netherite_armor.title()))
+   881.9 multiplayer.player.joined(⚔ [Outlaw] Riven)
+   881.9 ✦ Welcome to Valoria, Db166.
+   881.9 Call @god anywhere for blessings, dawn, clear skies, or guidance.
+   881.9 Look at any NPC or tag @name to speak, trade, or take errands.
+   881.9 Hang a Bell at home to ward off outlaw spawns, or type !afk when away.
+   881.9 Unsure where to begin? Type !next. For all words of power, type !guide.
+   884.9 multiplayer.player.left(❄ [Outlaw] Bjorn)
+   885.0 multiplayer.player.left(Db160)
+   885.7 [⚔ Riven Nightstalker → @Db166] Who dares trespass on Riven Nightstalker's hunting ground? Draw your steel — I have no mercy for strays. My edge is fresh and so am I.
+   886.5 death.attack.player(Db159, 🌋 [Boss] Ignis)
+   886.9 death.attack.inWall(Db164)
+   888.0 multiplayer.player.left(Db155)
+   890.5 death.attack.inWall(Db147)
+   893.9 death.attack.inWall(Db163)
+   896.2 death.attack.inWall(Db158)
+   896.6 death.attack.outOfWorld(🌌 [Boss] Valkyr)
+   896.6 multiplayer.player.left(🌌 [Boss] Valkyr)
+   899.7 multiplayer.player.left(🗡 [Rogue] Garrett)
+   899.7 multiplayer.player.left(Db162)
+   899.8 multiplayer.player.left(Db161)
+   900.8 [Valoria] ⚔ Riven Nightstalker drew steel against Db166.
+   903.7 multiplayer.player.left(👁 [Boss] Malrec)
+   903.8 multiplayer.player.left(Db156)
+   912.2 multiplayer.player.left(🌋 [Boss] Ignis)
+   912.3 multiplayer.player.left(Db159)
+   912.5 multiplayer.player.left(🌊 [Outlaw] Thalassa)
+   912.6 multiplayer.player.left(Db164)
+   916.1 multiplayer.player.left(Db147)
+   916.1 multiplayer.player.left(🌿 [Outlaw] Kiana)
+   916.7 death.attack.player(🧪 [Outlaw] Sylas, Db148)
+   916.7 multiplayer.player.left(🧪 [Outlaw] Sylas)
+   917.5 death.attack.player(Db165, 🔥 [Outlaw] Malakor)
+   917.8 death.attack.player(🕸 [Witch] Morrigan, Db153)
+   917.8 multiplayer.player.left(🕸 [Witch] Morrigan)
+   919.5 multiplayer.player.left(🏜 [Outlaw] Zahir)
+   919.5 multiplayer.player.left(Db163)
+   920.0 multiplayer.player.left(Db148)
+   921.3 multiplayer.player.left(Db153)
+   921.7 multiplayer.player.left(🔱 [Outlaw] Corvus)
+   922.0 multiplayer.player.left(Db158)
+   937.7 [⚔ Riven Nightstalker → @Db166] Mend your breath. I await your blade.
+   943.1 multiplayer.player.left(🔥 [Outlaw] Malakor)
+   943.1 multiplayer.player.left(Db165)
+   943.2 death.attack.inWall(Db154)
+   943.3 multiplayer.player.left(🏹 [Outlaw] Vexia)
+   945.1 multiplayer.player.left(Db154)
+   996.8 [⚔ Riven Nightstalker → @Db166] I will not dance to your tune, Db166. Call it even, and meet me in the open next time.
+   996.8 multiplayer.player.left(⚔ [Outlaw] Riven)

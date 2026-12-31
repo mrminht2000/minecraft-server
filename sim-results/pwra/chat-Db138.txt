@@ -1,0 +1,62 @@
+   778.6 chat.type.advancement.task(Db138, chat.square_brackets(advancements.story.enter_the_nether.title()))
+   779.6 multiplayer.player.left(Db116)
+   779.6 chat.type.advancement.task(Db138, chat.square_brackets(advancements.nether.find_bastion.title()))
+   779.9 multiplayer.player.joined(Db139)
+   780.2 chat.type.advancement.task(Db138, chat.square_brackets(advancements.story.shiny_gear.title()))
+   780.4 multiplayer.player.joined(🔥 [Outlaw] Malakor)
+   780.5 ✦ Welcome to Valoria, Db138.
+   780.5 Call @god anywhere for blessings, dawn, clear skies, or guidance.
+   780.5 Look at any NPC or tag @name to speak, trade, or take errands.
+   780.5 Hang a Bell at home to ward off outlaw spawns, or type !afk when away.
+   780.5 Unsure where to begin? Type !next. For all words of power, type !guide.
+   781.1 multiplayer.player.left(🏜 [Outlaw] Zahir)
+   781.1 multiplayer.player.left(Db124)
+   781.5 chat.type.advancement.challenge(Db139, chat.square_brackets(advancements.nether.netherite_armor.title()))
+   782.0 multiplayer.player.joined(🌿 [Outlaw] Kiana)
+   785.8 [🔥 Malakor the Ashblade → @Db138] Flesh of the Overworld! You walk upon Malakor's scorched wastes — offer 4 gold ingots in tribute, or burn upon my axe!
+   786.2 [Valoria] ⚔ Malakor the Ashblade drew steel against Db138.
+   786.7 multiplayer.player.joined(Db140)
+   788.2 chat.type.advancement.task(Db140, chat.square_brackets(advancements.story.obtain_armor.title()))
+   788.5 multiplayer.player.joined(🏜 [Outlaw] Zahir)
+   788.6 chat.type.advancement.task(Db139, chat.square_brackets(advancements.story.deflect_arrow.title()))
+   788.9 [bar] ✦ Malakor heats his blade: step away!
+   791.2 [🔥 Malakor the Ashblade → @Db138] A worthy strike, Db138!
+   792.3 [✦ Malakor → @Db138] Catch!
+   792.3 [bar] ✦ Malakor will throw the axe. Dodge, don't block!
+   792.7 death.attack.player(🏹 [Outlaw] Vexia, Db134)
+   792.7 multiplayer.player.left(🏹 [Outlaw] Vexia)
+   793.5 death.attack.inWall(Db126)
+   794.7 death.attack.inWall(Db129)
+   795.9 multiplayer.player.left(Db134)
+   796.3 multiplayer.player.joined(Db141)
+   797.8 chat.type.advancement.challenge(Db141, chat.square_brackets(advancements.nether.netherite_armor.title()))
+   798.2 multiplayer.player.joined(🏹 [Outlaw] Vexia)
+   798.4 [🔥 Malakor the Ashblade → @Db138] Blood and brimstone! Malakor's ashblade thirsts!
+   799.8 [✦ Malakor → @Db138] Catch!
+   799.8 [bar] ✦ Malakor will throw the axe. Dodge, don't block!
+   804.4 multiplayer.player.joined(Db142)
+   804.5 multiplayer.player.left(Db132)
+   805.2 death.attack.inWall(Db140)
+   806.0 chat.type.advancement.challenge(Db142, chat.square_brackets(advancements.nether.netherite_armor.title()))
+   806.4 [✦ Malakor → @Db138] Catch!
+   806.4 [bar] ✦ Malakor will throw the axe. Dodge, don't block!
+   806.4 multiplayer.player.joined(🗡 [Rogue] Garrett)
+   808.1 multiplayer.player.left(Db133)
+   808.3 multiplayer.player.joined(Db143)
+   809.4 chat.type.advancement.task(Db141, chat.square_brackets(advancements.story.deflect_arrow.title()))
+   809.9 chat.type.advancement.challenge(Db143, chat.square_brackets(advancements.nether.netherite_armor.title()))
+   810.2 multiplayer.player.joined(♛ [Boss] Kaelen)
+   811.3 [🔥 Malakor the Ashblade → @Db138] Feel the weight of true steel!
+   813.7 [bar] ✦ Malakor heats his blade: step away!
+   818.7 [✦ Malakor → @Db138] Drink fire!
+   818.7 [bar] ✦ Malakor pulls lava from above. Leave the flames!
+   819.2 multiplayer.player.left(🌊 [Outlaw] Thalassa)
+   819.2 multiplayer.player.left(Db126)
+   819.6 death.attack.player(🔥 [Outlaw] Malakor, Db138)
+   819.6 multiplayer.player.left(🔥 [Outlaw] Malakor)
+   819.7 [bar] Malakor the Ashblade will remember how you fight.
+   819.7 [🔥 Malakor the Ashblade → @Db138] Strong steel, soft-skin... the Nether remembers your scent...
+   819.7 [Valoria] Malakor the Ashblade falls. Orin Ironforge will pay for this deed.
+   819.7 [Valoria] Spoils from Malakor the Ashblade: only battered scraps.
+   820.4 multiplayer.player.left(⚔ [Outlaw] Riven)
+   820.4 multiplayer.player.left(Db129)

@@ -1,0 +1,71 @@
+   747.7 death.attack.player(Db127, 🔥 [Outlaw] Malakor)
+   747.8 chat.type.advancement.task(Db133, chat.square_brackets(advancements.story.shiny_gear.title()))
+   748.2 ✦ Welcome to Valoria, Db133.
+   748.2 Call @god anywhere for blessings, dawn, clear skies, or guidance.
+   748.2 Look at any NPC or tag @name to speak, trade, or take errands.
+   748.2 Hang a Bell at home to ward off outlaw spawns, or type !afk when away.
+   748.2 Unsure where to begin? Type !next. For all words of power, type !guide.
+   748.4 multiplayer.player.joined(Pip)
+   748.5 multiplayer.player.left(Db122)
+   748.9 multiplayer.player.joined(Db134)
+   750.4 chat.type.advancement.task(Db134, chat.square_brackets(advancements.story.shiny_gear.title()))
+   751.4 multiplayer.player.joined(🏹 [Outlaw] Vexia)
+   754.4 death.attack.outOfWorld(👁 [Boss] Malrec)
+   754.4 multiplayer.player.left(👁 [Boss] Malrec)
+   755.5 death.attack.inWall(Db124)
+   757.9 multiplayer.player.joined(Db135)
+   757.9 chat.type.advancement.task(Db135, chat.square_brackets(advancements.story.enter_the_end.title()))
+   758.0 multiplayer.player.left(Db118)
+   758.6 multiplayer.player.left(🔱 [Outlaw] Corvus)
+   758.6 multiplayer.player.left(Db120)
+   759.5 chat.type.advancement.challenge(Db135, chat.square_brackets(advancements.nether.netherite_armor.title()))
+   759.7 multiplayer.player.joined(👁 [Boss] Malrec)
+   761.2 [🗡 Pip the Runaway Squire → @Db133] En garde! My master says I leap too far and breathe too hard. Prove him wrong with me! I ate a whole pie before this. Bad idea.
+   763.8 multiplayer.player.joined(Db136)
+   764.2 multiplayer.player.left(🧪 [Outlaw] Sylas)
+   764.2 multiplayer.player.left(Db101)
+   764.9 death.attack.inWall(Db132)
+   765.4 chat.type.advancement.task(Db136, chat.square_brackets(advancements.story.shiny_gear.title()))
+   765.6 multiplayer.player.joined(🔱 [Outlaw] Corvus)
+   769.5 multiplayer.player.joined(Db137)
+   771.1 chat.type.advancement.task(Db137, chat.square_brackets(advancements.story.shiny_gear.title()))
+   771.3 multiplayer.player.joined(🧪 [Outlaw] Sylas)
+   773.4 multiplayer.player.left(🔥 [Outlaw] Malakor)
+   773.5 multiplayer.player.left(Db127)
+   776.3 death.attack.player(🌿 [Outlaw] Kiana, Db116)
+   776.3 multiplayer.player.left(🌿 [Outlaw] Kiana)
+   778.6 multiplayer.player.joined(Db138)
+   778.6 chat.type.advancement.task(Db138, chat.square_brackets(advancements.story.enter_the_nether.title()))
+   779.5 multiplayer.player.left(Db116)
+   779.5 chat.type.advancement.task(Db138, chat.square_brackets(advancements.nether.find_bastion.title()))
+   779.9 multiplayer.player.joined(Db139)
+   780.2 chat.type.advancement.task(Db138, chat.square_brackets(advancements.story.shiny_gear.title()))
+   780.4 multiplayer.player.joined(🔥 [Outlaw] Malakor)
+   781.1 multiplayer.player.left(🏜 [Outlaw] Zahir)
+   781.1 multiplayer.player.left(Db124)
+   781.5 chat.type.advancement.challenge(Db139, chat.square_brackets(advancements.nether.netherite_armor.title()))
+   782.0 multiplayer.player.joined(🌿 [Outlaw] Kiana)
+   786.7 multiplayer.player.joined(Db140)
+   788.2 chat.type.advancement.task(Db140, chat.square_brackets(advancements.story.obtain_armor.title()))
+   788.5 multiplayer.player.joined(🏜 [Outlaw] Zahir)
+   788.6 chat.type.advancement.task(Db139, chat.square_brackets(advancements.story.deflect_arrow.title()))
+   788.9 [Valoria] ⚔ Pip the Runaway Squire drew steel against Db133.
+   789.6 [bar] ✦ Pip raises the weapon high. Step aside!
+   792.7 death.attack.player(🏹 [Outlaw] Vexia, Db134)
+   792.7 multiplayer.player.left(🏹 [Outlaw] Vexia)
+   793.6 death.attack.inWall(Db126)
+   793.6 [bar] ✦ Pip raises the weapon high. Step aside!
+   794.7 death.attack.inWall(Db129)
+   795.9 multiplayer.player.left(Db134)
+   796.3 multiplayer.player.joined(Db141)
+   797.6 [bar] ✦ Pip raises the weapon high. Step aside!
+   797.8 chat.type.advancement.challenge(Db141, chat.square_brackets(advancements.nether.netherite_armor.title()))
+   798.2 multiplayer.player.joined(🏹 [Outlaw] Vexia)
+   801.6 [bar] ✦ Pip raises the weapon high. Step aside!
+   804.4 multiplayer.player.joined(Db142)
+   804.5 multiplayer.player.left(Db132)
+   805.2 death.attack.inWall(Db140)
+   805.2 [🗡 Pip the Runaway Squire → @Db133] Feel the weight of true steel!
+   805.6 [bar] ✦ Pip raises the weapon high. Step aside!
+   806.0 chat.type.advancement.challenge(Db142, chat.square_brackets(advancements.nether.netherite_armor.title()))
+   806.4 multiplayer.player.joined(🗡 [Rogue] Garrett)

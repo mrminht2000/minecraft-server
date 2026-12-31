@@ -1,0 +1,39 @@
+    74.4 chat.type.advancement.task(Db013, chat.square_brackets(advancements.story.enter_the_nether.title()))
+    77.1 multiplayer.player.joined(Db014)
+    77.3 chat.type.advancement.task(Db013, chat.square_brackets(advancements.nether.find_bastion.title()))
+    77.3 chat.type.advancement.task(Db013, chat.square_brackets(advancements.story.obtain_armor.title()))
+    77.3 chat.type.advancement.task(Db014, chat.square_brackets(advancements.story.enter_the_nether.title()))
+    78.9 chat.type.advancement.task(Db014, chat.square_brackets(advancements.story.shiny_gear.title()))
+    79.0 multiplayer.player.joined(Db015)
+    79.1 chat.type.advancement.task(Db015, chat.square_brackets(advancements.story.enter_the_end.title()))
+    80.2 ✦ Welcome to Valoria, Db013.
+    80.3 Call @god anywhere for blessings, dawn, clear skies, or guidance.
+    80.5 Look at any NPC or tag @name to speak, trade, or take errands.
+    80.7 multiplayer.player.joined(Bjorn)
+    80.7 chat.type.advancement.task(Db015, chat.square_brackets(advancements.story.shiny_gear.title()))
+    81.5 Hang a Bell at home to ward off outlaw spawns, or type !afk when away.
+    81.7 multiplayer.player.joined(Riven)
+    81.7 Unsure where to begin? Type !next. For all words of power, type !guide.
+    83.0 multiplayer.player.joined(Valkyr)
+    83.3 multiplayer.player.joined(Thalassa)
+    84.3 multiplayer.player.joined(Kiana)
+    85.9 multiplayer.player.joined(Malakor)
+    87.6 multiplayer.player.joined(Ignis)
+    87.8 multiplayer.player.joined(Malrec)
+    90.6 [🔥 Malakor the Ashblade → @Db013] Soft skin, shiny pack! Toss Malakor 4 gold ingots or fight in the ash!
+    92.3 [Valoria] ⚔ Malakor the Ashblade drew steel against Db013.
+    93.9 [bar] ✦ Malakor heats his blade: step away!
+   100.5 [🔥 Malakor the Ashblade → @Db013] My plate bends, my oath stands!
+   101.0 [🔥 Malakor the Ashblade → @Db013] Blood and brimstone! Malakor's ashblade thirsts!
+   101.3 [✦ Malakor → @Db013] Catch!
+   101.3 [bar] ✦ Malakor will throw the axe. Dodge, don't block!
+   102.1 death.attack.inWall(Db001)
+   108.5 multiplayer.player.left(Db002)
+   108.6 death.attack.player(🔥 [Outlaw] Malakor, Db013)
+   108.7 multiplayer.player.left(🔥 [Outlaw] Malakor)
+   108.9 [bar] Malakor the Ashblade will remember how you fight.
+   109.0 [🔥 Malakor the Ashblade → @Db013] Argh... the cinders claim me... you carry fire in your veins, mortal...
+   109.0 [Valoria] Malakor the Ashblade falls. Orin Ironforge will pay for this deed.
+   109.0 [Valoria] Spoils from Malakor the Ashblade: stone axe, 5x gold ingot.
+   109.1 multiplayer.player.joined(Db016)
+   110.8 chat.type.advancement.task(Db016, chat.square_brackets(advancements.story.obtain_armor.title()))

@@ -1,0 +1,48 @@
+   540.4 chat.type.advancement.task(Db105, chat.square_brackets(advancements.story.obtain_armor.title()))
+   540.7 ✦ Welcome to Valoria, Db105.
+   540.7 Call @god anywhere for blessings, dawn, clear skies, or guidance.
+   540.7 Look at any NPC or tag @name to speak, trade, or take errands.
+   540.7 Hang a Bell at home to ward off outlaw spawns, or type !afk when away.
+   540.7 Unsure where to begin? Type !next. For all words of power, type !guide.
+   540.9 multiplayer.player.joined(🔱 [Outlaw] Corvus)
+   542.1 death.attack.inWall(Db092)
+   542.5 death.attack.inWall(Db099)
+   543.0 multiplayer.player.joined(Db106)
+   544.7 chat.type.advancement.task(Db106, chat.square_brackets(advancements.story.obtain_armor.title()))
+   545.1 multiplayer.player.joined(🏜 [Outlaw] Zahir)
+   545.2 [🔱 Corvus the Stormreaver → @Db105] Salt in the air and steel in hand — give the Stormreaver room! Salt in every joint... curse this damp.
+   546.3 [Valoria] ⚔ Corvus the Stormreaver drew steel against Db105.
+   547.4 [bar] ✦ Corvus kindles a Fire Charge!
+   551.9 [🔱 Corvus the Stormreaver → @Db105] By iron, that blow rang true!
+   552.1 multiplayer.player.left(Db098)
+   552.2 [✦ Corvus → @Db105] Hear that? The storm is on my side!
+   552.2 [bar] ✦ Corvus calls down the storm!
+   552.4 multiplayer.player.joined(Db107)
+   553.0 death.attack.inWall(Db091)
+   554.1 chat.type.advancement.challenge(Db107, chat.square_brackets(advancements.nether.netherite_armor.title()))
+   556.1 multiplayer.player.left(🌌 [Boss] Valkyr)
+   556.4 multiplayer.player.left(Db097)
+   557.3 [✦ Corvus → @Db105] Light them up!
+   557.3 [bar] ✦ Corvus points at the clouds. Leave the sparks!
+   560.9 death.attack.inWall(Db103)
+   561.6 multiplayer.player.joined(Db108)
+   561.7 chat.type.advancement.task(Db108, chat.square_brackets(advancements.story.enter_the_end.title()))
+   562.1 [bar] ✦ Corvus kindles a Fire Charge!
+   562.6 death.attack.inWall(Db106)
+   563.1 multiplayer.player.left(🔥 [Outlaw] Malakor)
+   564.2 multiplayer.player.left(Db096)
+   564.3 chat.type.advancement.challenge(Db108, chat.square_brackets(advancements.nether.netherite_armor.title()))
+   565.0 multiplayer.player.joined(🌌 [Boss] Valkyr)
+   566.6 death.attack.player(🔱 [Outlaw] Corvus, Db105)
+   566.6 multiplayer.player.left(🔱 [Outlaw] Corvus)
+   566.7 [bar] Corvus the Stormreaver will remember how you fight.
+   566.8 [🔱 Corvus the Stormreaver → @Db105] Dragged back... beneath the dark waves...
+   566.9 [Valoria] Corvus the Stormreaver falls. Orin Ironforge will pay for this deed.
+   566.9 [Valoria] Spoils from Corvus the Stormreaver: iron leggings (18% dur), 2x prismarine crystals.
+   567.6 multiplayer.player.left(🕸 [Witch] Morrigan)
+   567.8 multiplayer.player.left(Db092)
+   568.2 multiplayer.player.left(🌊 [Outlaw] Thalassa)
+   568.3 multiplayer.player.left(Db099)
+   568.5 multiplayer.player.joined(Db109)
+   568.8 chat.type.advancement.task(Db109, chat.square_brackets(advancements.story.enter_the_nether.title()))
+   569.1 multiplayer.player.left(👁 [Boss] Malrec)

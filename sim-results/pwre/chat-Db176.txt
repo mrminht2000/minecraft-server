@@ -1,0 +1,37 @@
+   870.2 chat.type.advancement.task(Db176, chat.square_brackets(advancements.story.obtain_armor.title()))
+   870.5 multiplayer.player.joined(🌊 [Outlaw] Thalassa)
+   870.5 ✦ Welcome to Valoria, Db176.
+   870.5 Call @god anywhere for blessings, dawn, clear skies, or guidance.
+   870.5 Look at any NPC or tag @name to speak, trade, or take errands.
+   870.5 Hang a Bell at home to ward off outlaw spawns, or type !afk when away.
+   870.5 Unsure where to begin? Type !next. For all words of power, type !guide.
+   874.0 [🌊 Captain Thalassa the Tidebreaker → @Db176] No ship sails these waters unchallenged — let's see if you swim faster than my trident!
+   875.4 death.attack.mace_smash(Db168, 👁 [Boss] Malrec)
+   876.8 death.attack.player(Db162, 🧪 [Outlaw] Sylas)
+   876.9 death.attack.inWall(Db164)
+   878.9 death.attack.player(Db172, 🌋 [Boss] Ignis)
+   883.1 multiplayer.player.left(🏜 [Outlaw] Zahir)
+   884.0 multiplayer.player.left(🔥 [Outlaw] Malakor)
+   884.1 multiplayer.player.left(Db160)
+   884.9 multiplayer.player.left(Db156)
+   891.0 death.attack.inWall(Db169)
+   891.2 death.attack.inWall(Db157)
+   895.3 multiplayer.player.left(🕸 [Witch] Morrigan)
+   895.7 death.attack.inWall(Db170)
+   897.1 multiplayer.player.left(Db157)
+   901.0 multiplayer.player.left(👁 [Boss] Malrec)
+   901.1 multiplayer.player.left(Db168)
+   901.6 [Valoria] ⚔ Captain Thalassa the Tidebreaker drew steel against Db176.
+   902.4 multiplayer.player.left(🧪 [Outlaw] Sylas)
+   902.5 multiplayer.player.left(Db162)
+   902.6 multiplayer.player.left(🏹 [Outlaw] Vexia)
+   902.6 multiplayer.player.left(Db164)
+   904.5 multiplayer.player.left(🌋 [Boss] Ignis)
+   904.6 multiplayer.player.left(Db172)
+   905.2 death.attack.inWall(Db176)
+   905.5 text.graves.created_at(1294, 68, 3, Overworld, ∞)
+   916.6 multiplayer.player.left(🔱 [Outlaw] Corvus)
+   916.6 multiplayer.player.left(Db169)
+   920.3 multiplayer.player.left(Db173)
+   921.3 multiplayer.player.left(🗡 [Rogue] Garrett)
+   921.3 multiplayer.player.left(Db170)

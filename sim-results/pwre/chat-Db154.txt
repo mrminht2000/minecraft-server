@@ -1,0 +1,29 @@
+   758.8 multiplayer.player.left(Db146)
+   758.9 multiplayer.player.joined(🧪 [Outlaw] Sylas)
+   760.4 chat.type.advancement.task(Db154, chat.square_brackets(advancements.story.obtain_armor.title()))
+   760.7 ✦ Welcome to Valoria, Db154.
+   760.7 Call @god anywhere for blessings, dawn, clear skies, or guidance.
+   760.7 Look at any NPC or tag @name to speak, trade, or take errands.
+   760.7 Hang a Bell at home to ward off outlaw spawns, or type !afk when away.
+   760.7 Unsure where to begin? Type !next. For all words of power, type !guide.
+   760.8 multiplayer.player.joined(❄ [Outlaw] Bjorn)
+   761.7 multiplayer.player.left(🔥 [Outlaw] Malakor)
+   761.8 multiplayer.player.left(Db138)
+   762.4 multiplayer.player.left(🏜 [Outlaw] Zahir)
+   762.4 multiplayer.player.left(Db140)
+   764.4 multiplayer.player.left(🕸 [Witch] Morrigan)
+   764.4 multiplayer.player.left(Db134)
+   765.7 [❄ Bjorn the Frostborn → @Db154] Hah! A warm-blooded traveler dares the frozen north! Test your shield against Bjorn's frost-axe! Too much mead last night... speak softly.
+   767.0 multiplayer.player.joined(Db155)
+   767.0 chat.type.advancement.task(Db155, chat.square_brackets(advancements.story.enter_the_nether.title()))
+   767.5 multiplayer.player.joined(Db156)
+   768.6 chat.type.advancement.task(Db155, chat.square_brackets(advancements.story.obtain_armor.title()))
+   768.8 multiplayer.player.joined(🔥 [Outlaw] Malakor)
+   769.1 chat.type.advancement.challenge(Db156, chat.square_brackets(advancements.nether.netherite_armor.title()))
+   769.5 multiplayer.player.joined(🏜 [Outlaw] Zahir)
+   769.6 multiplayer.player.joined(Db157)
+   771.4 chat.type.advancement.challenge(Db157, chat.square_brackets(advancements.nether.netherite_armor.title()))
+   771.7 multiplayer.player.joined(🕸 [Witch] Morrigan)
+   774.6 death.attack.player(Db147, 🌌 [Boss] Valkyr)
+   780.3 death.attack.inWall(❄ [Outlaw] Bjorn)
+   780.3 multiplayer.player.left(❄ [Outlaw] Bjorn)

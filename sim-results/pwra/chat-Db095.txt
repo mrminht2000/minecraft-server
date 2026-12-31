@@ -1,0 +1,58 @@
+   524.4 chat.type.advancement.task(Db095, chat.square_brackets(advancements.story.obtain_armor.title()))
+   524.5 multiplayer.player.left(Db084)
+   524.7 ✦ Welcome to Valoria, Db095.
+   524.7 Call @god anywhere for blessings, dawn, clear skies, or guidance.
+   524.7 Look at any NPC or tag @name to speak, trade, or take errands.
+   524.7 Hang a Bell at home to ward off outlaw spawns, or type !afk when away.
+   524.7 Unsure where to begin? Type !next. For all words of power, type !guide.
+   524.7 multiplayer.player.joined(🌊 [Outlaw] Thalassa)
+   524.8 multiplayer.player.joined(Db096)
+   525.1 multiplayer.player.left(♛ [Boss] Kaelen)
+   525.2 multiplayer.player.left(Db080)
+   526.4 chat.type.advancement.task(Db096, chat.square_brackets(advancements.story.shiny_gear.title()))
+   526.8 multiplayer.player.joined(❄ [Outlaw] Bjorn)
+   529.2 [🌊 Captain Thalassa the Tidebreaker → @Db095] Ahoy, landlubber! These tides belong to Captain Thalassa — sail wide or feed the deep!
+   530.4 multiplayer.player.joined(Db097)
+   531.9 chat.type.advancement.task(Db097, chat.square_brackets(advancements.story.shiny_gear.title()))
+   532.1 multiplayer.player.joined(♛ [Boss] Kaelen)
+   541.9 multiplayer.player.left(🕸 [Witch] Morrigan)
+   541.9 multiplayer.player.left(Db079)
+   542.4 death.attack.inWall(Db095)
+   542.7 text.graves.created_at(2345, 62, 0, Overworld, ∞)
+   542.7 multiplayer.player.left(🏜 [Outlaw] Zahir)
+   542.7 multiplayer.player.left(Db087)
+   544.1 multiplayer.player.left(⚔ [Outlaw] Riven)
+   544.2 multiplayer.player.left(Db081)
+   544.7 [🪓 Brute → @Db095] You go away, or Brute lifts the axe. Everybody sees when Brute lifts the axe. Nobody leaves. Brute ate two pigs. Brute feels great!
+   544.7 [🗡 Garrett the Cutpurse → @Db095] Easy now, friend! Pay Garrett 3 iron ingots to cross clean, or we both spill good daylight! Slept well, ate better. My knife fair hums today!
+   547.2 multiplayer.player.joined(Db098)
+   547.6 multiplayer.player.joined(Db099)
+   547.8 [Valoria] ⚔ Garrett the Cutpurse drew steel against Db093.
+   548.8 chat.type.advancement.challenge(Db098, chat.square_brackets(advancements.nether.netherite_armor.title()))
+   549.1 multiplayer.player.joined(🕸 [Witch] Morrigan)
+   549.2 chat.type.advancement.task(Db099, chat.square_brackets(advancements.story.shiny_gear.title()))
+   549.4 multiplayer.player.joined(🏜 [Outlaw] Zahir)
+   549.5 multiplayer.player.joined(Db100)
+   551.0 chat.type.advancement.challenge(Db100, chat.square_brackets(advancements.nether.netherite_armor.title()))
+   551.3 multiplayer.player.joined(⚔ [Outlaw] Riven)
+   552.0 [🗡 Garrett the Cutpurse → @Db093] Peeking through cracks won't keep you safe.
+   552.1 multiplayer.player.left(🧪 [Outlaw] Sylas)
+   552.2 multiplayer.player.left(Db062)
+   556.0 death.attack.player(Db088, 👁 [Boss] Malrec)
+   557.0 [🗡 Garrett the Cutpurse → @Db088] Hold it right there, traveler! These woods belong to Garrett — hand over 3 iron ingots for safe passage, or taste cold stone! Slept well, ate better. My knife fair hums today!
+   557.4 multiplayer.player.joined(Db101)
+   558.3 multiplayer.player.left(🪓 [Outlaw] Brute)
+   559.0 chat.type.advancement.task(Db101, chat.square_brackets(advancements.story.obtain_armor.title()))
+   559.4 multiplayer.player.joined(🧪 [Outlaw] Sylas)
+   560.3 death.attack.player(🔥 [Outlaw] Malakor, Db094)
+   560.4 multiplayer.player.left(🔥 [Outlaw] Malakor)
+   562.1 multiplayer.player.left(Db089)
+   562.4 multiplayer.player.joined(Db102)
+   563.5 multiplayer.player.left(Db094)
+   563.9 multiplayer.player.joined(Db103)
+   564.0 chat.type.advancement.task(Db103, chat.square_brackets(advancements.story.enter_the_nether.title()))
+   564.0 chat.type.advancement.task(Db102, chat.square_brackets(advancements.story.shiny_gear.title()))
+   565.0 chat.type.advancement.task(Db103, chat.square_brackets(advancements.nether.find_bastion.title()))
+   565.5 chat.type.advancement.challenge(Db103, chat.square_brackets(advancements.nether.netherite_armor.title()))
+   565.9 multiplayer.player.joined(🔥 [Outlaw] Malakor)
+   567.0 death.attack.player(Db097, ♛ [Boss] Kaelen)

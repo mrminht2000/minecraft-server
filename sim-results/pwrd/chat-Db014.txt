@@ -1,0 +1,95 @@
+    82.3 [Valoria] Valoria enters Era IV: Ascendant Endgame (Mythic Trials). Stronger foes stir beyond the walls.
+    82.3 chat.type.advancement.task(Db014, chat.square_brackets(advancements.story.enter_the_nether.title()))
+    82.4 chat.type.advancement.task(Db012, chat.square_brackets(advancements.nether.find_bastion.title()))
+    82.6 multiplayer.player.joined(Db015)
+    82.7 chat.type.advancement.task(Db015, chat.square_brackets(advancements.story.enter_the_end.title()))
+    86.4 chat.type.advancement.task(Db014, chat.square_brackets(advancements.story.shiny_gear.title()))
+    89.1 chat.type.advancement.challenge(Db015, chat.square_brackets(advancements.nether.netherite_armor.title()))
+    90.7 multiplayer.player.joined(Vexia)
+    91.1 multiplayer.player.joined(Bjorn)
+    91.2 multiplayer.player.joined(Thalassa)
+    91.4 multiplayer.player.joined(Morrigan)
+    94.8 ✦ Welcome to Valoria, Db014.
+    94.8 Call @god anywhere for blessings, dawn, clear skies, or guidance.
+    94.8 Look at any NPC or tag @name to speak, trade, or take errands.
+    95.0 Hang a Bell at home to ward off outlaw spawns, or type !afk when away.
+    95.1 multiplayer.player.joined(Malakor)
+    95.2 Unsure where to begin? Type !next. For all words of power, type !guide.
+    97.3 multiplayer.player.joined(Malrec)
+    99.2 multiplayer.player.joined(Ignis)
+    99.4 multiplayer.player.joined(Valkyr)
+   103.5 [🌋 Ignis the Cinder Lord → @Db014] Ash-walker... thou treadest upon the Throne of Embers. Face Ignis the Cinder Lord in trial by flame, or flee back to thy green world!
+   104.0 death.attack.inWall(Db008)
+   106.4 [bar] ✦ Ignis kindles a Fire Charge!
+   106.5 [Valoria] ⚔ Ignis the Cinder Lord drew steel against Db014.
+   117.1 [bar] ✦ Ignis kindles a Fire Charge!
+   119.8 death.attack.inWall(Db003)
+   121.9 death.attack.inWall(Db006)
+   123.8 death.attack.player(Db012, 🔥 [Outlaw] Malakor)
+   126.3 [🌋 Ignis the Cinder Lord → @Db014] Heal well, Db014. I want a fair clash.
+   127.3 [✦ Ignis → @Db014] A star dies for you tonight!
+   127.3 [bar] ✦ Ignis pulls a star down. Leave the ring!
+   128.5 multiplayer.player.left(Db008)
+   128.6 multiplayer.player.left(Db006)
+   129.0 multiplayer.player.joined(Db016)
+   129.2 multiplayer.player.joined(Db017)
+   130.6 chat.type.advancement.challenge(Db016, chat.square_brackets(advancements.nether.netherite_armor.title()))
+   131.3 chat.type.advancement.task(Db017, chat.square_brackets(advancements.story.shiny_gear.title()))
+   132.3 multiplayer.player.left(Db009)
+   133.5 multiplayer.player.joined(Db018)
+   133.6 death.attack.inWall(Db002)
+   134.4 death.attack.inWall(Db001)
+   134.7 multiplayer.player.left(Db011)
+   134.9 multiplayer.player.joined(Garrett)
+   135.2 chat.type.advancement.task(Db018, chat.square_brackets(advancements.story.shiny_gear.title()))
+   135.2 multiplayer.player.joined(Db019)
+   136.6 death.attack.inWall(Db010)
+   136.9 chat.type.advancement.task(Db019, chat.square_brackets(advancements.story.shiny_gear.title()))
+   138.9 death.attack.indirectMagic(Db013, 👁 [Boss] Malrec)
+   139.4 [bar] ✦ Ignis breathes ash: step away!
+   139.6 death.attack.player(🌊 [Outlaw] Thalassa, Db007)
+   139.7 multiplayer.player.left(🌊 [Outlaw] Thalassa)
+   143.1 multiplayer.player.left(Db007)
+   143.3 multiplayer.player.joined(Db020)
+   144.0 death.attack.player(Db014, 🌋 [Boss] Ignis)
+   144.4 text.graves.created_at(242, 90, -3, The Nether, ∞)
+   144.4 [🌋 Ignis the Cinder Lord → @Db014] You hardly raised a shield, Db014. Lift it between your blows, and you will last longer.
+   144.4 [🌋 Ignis the Cinder Lord, Bane of Db014 → @Db014] Fall before me, Db014! I claim 'Bane of Db014' — return when thy blade is sharper!
+   144.4 [Valoria] Ignis the Cinder Lord grows stronger from your fall, yet still dreads arrows.
+   144.4 [Valoria] Ignis the Cinder Lord holds the field for two minutes.
+Come back, alone or with friends: strike first, and the fight is on again.
+   144.9 chat.type.advancement.task(Db020, chat.square_brackets(advancements.story.shiny_gear.title()))
+   145.5 multiplayer.player.left(⚔ [Outlaw] Riven)
+   145.6 multiplayer.player.left(Db003)
+   146.0 multiplayer.player.joined(🌊 [Outlaw] Thalassa)
+   149.6 multiplayer.player.left(Db012)
+   149.6 multiplayer.player.left(🔥 [Outlaw] Malakor)
+   151.0 multiplayer.player.joined(Db021)
+   151.6 death.attack.inWall(Db005)
+   152.7 chat.type.advancement.task(Db021, chat.square_brackets(advancements.story.shiny_gear.title()))
+   153.3 multiplayer.player.joined(⚔ [Outlaw] Riven)
+   153.8 [🔱 Corvus the Stormreaver → @Db005] Hear thunder on the wind? Corvus strikes before the squall hits! Salt in every joint... curse this damp.
+   154.7 [🔱 Corvus the Stormreaver → @Db002] Climb down from your tower and fight!
+   155.1 multiplayer.player.joined(Db022)
+   155.2 chat.type.advancement.task(Db022, chat.square_brackets(advancements.story.enter_the_nether.title()))
+   156.3 chat.type.advancement.task(Db022, chat.square_brackets(advancements.nether.find_bastion.title()))
+   156.8 death.attack.player(Db015, 🌌 [Boss] Valkyr)
+   156.8 chat.type.advancement.challenge(Db022, chat.square_brackets(advancements.nether.netherite_armor.title()))
+   157.3 multiplayer.player.joined(🔥 [Outlaw] Malakor)
+   157.4 multiplayer.player.left(🏜 [Outlaw] Zahir)
+   159.6 multiplayer.player.joined(Db023)
+   159.7 multiplayer.player.left(Db002)
+   160.0 multiplayer.player.left(🔱 [Outlaw] Corvus)
+   160.1 multiplayer.player.left(Db001)
+   161.4 chat.type.advancement.challenge(Db023, chat.square_brackets(advancements.nether.netherite_armor.title()))
+   162.1 multiplayer.player.joined(🏜 [Outlaw] Zahir)
+   162.2 multiplayer.player.left(Db010)
+   162.2 multiplayer.player.left(🕸 [Witch] Morrigan)
+   164.6 multiplayer.player.left(👁 [Boss] Malrec)
+   164.8 multiplayer.player.left(Db013)
+   165.6 multiplayer.player.joined(Db024)
+   167.3 chat.type.advancement.task(Db024, chat.square_brackets(advancements.story.shiny_gear.title()))
+   167.7 multiplayer.player.joined(Db025)
+   168.3 multiplayer.player.joined(🔱 [Outlaw] Corvus)
+   168.4 death.attack.inWall(Db018)
+   169.4 chat.type.advancement.challenge(Db025, chat.square_brackets(advancements.nether.netherite_armor.title()))

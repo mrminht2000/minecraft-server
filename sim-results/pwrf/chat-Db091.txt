@@ -1,0 +1,30 @@
+   462.1 chat.type.advancement.task(Db091, chat.square_brackets(advancements.story.obtain_armor.title()))
+   462.4 multiplayer.player.joined(❄ [Outlaw] Bjorn)
+   462.5 ✦ Welcome to Valoria, Db091.
+   462.5 Call @god anywhere for blessings, dawn, clear skies, or guidance.
+   462.5 Look at any NPC or tag @name to speak, trade, or take errands.
+   462.5 Hang a Bell at home to ward off outlaw spawns, or type !afk when away.
+   462.5 Unsure where to begin? Type !next. For all words of power, type !guide.
+   466.1 [❄ Bjorn the Frostborn → @Db091] Hah! A warm-blooded traveler dares the frozen north! Test your shield against Bjorn's frost-axe! Too much mead last night... speak softly.
+   467.4 [Valoria] ⚔ Bjorn the Frostborn drew steel against Db091.
+   468.3 death.attack.player(🔥 [Outlaw] Malakor, Db086)
+   468.3 multiplayer.player.left(🔥 [Outlaw] Malakor)
+   468.7 death.attack.player(Db078, 🌌 [Boss] Valkyr)
+   469.8 death.attack.inWall(Db089)
+   471.4 multiplayer.player.left(Db086)
+   471.7 multiplayer.player.joined(Db092)
+   471.7 chat.type.advancement.task(Db092, chat.square_brackets(advancements.story.enter_the_nether.title()))
+   472.2 [❄ Bjorn the Frostborn → @Db091] My plate bends, my oath stands!
+   472.6 chat.type.advancement.task(Db092, chat.square_brackets(advancements.nether.find_bastion.title()))
+   473.2 chat.type.advancement.challenge(Db092, chat.square_brackets(advancements.nether.netherite_armor.title()))
+   473.4 [✦ Bjorn → @Db091] Catch!
+   473.4 [bar] ✦ Bjorn will throw the axe. Dodge, don't block!
+   473.4 multiplayer.player.joined(🔥 [Outlaw] Malakor)
+   477.6 death.attack.player(❄ [Outlaw] Bjorn, Db091)
+   477.6 multiplayer.player.left(❄ [Outlaw] Bjorn)
+   477.6 [bar] Bjorn the Frostborn will remember how you fight.
+   477.6 [❄ Bjorn the Frostborn → @Db091] The blizzard claims my breath... well fought!
+   477.6 [Valoria] Bjorn the Frostborn falls. Orin Ironforge will pay for this deed.
+   477.6 [Valoria] Spoils from Bjorn the Frostborn: iron helmet (46% dur), 9x packed ice.
+   478.9 multiplayer.player.left(🕸 [Witch] Morrigan)
+   479.8 death.attack.inWall(Db083)

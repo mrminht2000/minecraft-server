@@ -1,0 +1,98 @@
+   729.4 chat.type.advancement.task(Db146, chat.square_brackets(advancements.story.shiny_gear.title()))
+   729.4 chat.type.advancement.task(Db147, chat.square_brackets(advancements.story.enter_the_end.title()))
+   729.8 multiplayer.player.joined(❄ [Outlaw] Bjorn)
+   730.0 multiplayer.player.left(🗡 [Rogue] Garrett)
+   730.0 multiplayer.player.left(Db139)
+   730.9 chat.type.advancement.task(Db147, chat.square_brackets(advancements.story.shiny_gear.title()))
+   731.2 ✦ Welcome to Valoria, Db147.
+   731.2 Call @god anywhere for blessings, dawn, clear skies, or guidance.
+   731.2 Look at any NPC or tag @name to speak, trade, or take errands.
+   731.2 Hang a Bell at home to ward off outlaw spawns, or type !afk when away.
+   731.2 Unsure where to begin? Type !next. For all words of power, type !guide.
+   731.3 multiplayer.player.joined(🌌 [Boss] Valkyr)
+   732.1 death.attack.player(👁 [Boss] Malrec, Db136)
+   732.1 multiplayer.player.left(👁 [Boss] Malrec)
+   733.6 multiplayer.player.left(🔱 [Outlaw] Corvus)
+   733.7 multiplayer.player.left(Db141)
+   734.3 multiplayer.player.left(Db133)
+   734.5 multiplayer.player.joined(Db148)
+   735.2 multiplayer.player.joined(Db149)
+   735.6 multiplayer.player.joined(Db150)
+   735.6 multiplayer.player.left(Db136)
+   735.7 chat.type.advancement.task(Db150, chat.square_brackets(advancements.story.enter_the_end.title()))
+   736.0 death.attack.player(Db138, 🔥 [Outlaw] Malakor)
+   736.0 chat.type.advancement.challenge(Db148, chat.square_brackets(advancements.nether.netherite_armor.title()))
+   736.7 death.attack.inWall(Db140)
+   736.9 chat.type.advancement.challenge(Db149, chat.square_brackets(advancements.nether.netherite_armor.title()))
+   737.2 [🌌 Valkyr the Voidwalker → @Db147] A mortal drifts among the pale islands... The Void claims all interlopers, traveler — test your wings against Valkyr!
+   737.2 chat.type.advancement.challenge(Db150, chat.square_brackets(advancements.nether.netherite_armor.title()))
+   737.3 multiplayer.player.joined(🗡 [Rogue] Garrett)
+   737.7 multiplayer.player.joined(👁 [Boss] Malrec)
+   738.8 death.attack.inWall(Db134)
+   738.9 multiplayer.player.joined(Db151)
+   740.5 chat.type.advancement.task(Db151, chat.square_brackets(advancements.story.shiny_gear.title()))
+   740.8 multiplayer.player.joined(🔱 [Outlaw] Corvus)
+   741.2 [Valoria] ⚔ Valkyr the Voidwalker drew steel against Db147.
+   742.5 multiplayer.player.left(🌋 [Boss] Ignis)
+   742.5 multiplayer.player.left(Db135)
+   744.9 [🌌 Valkyr the Voidwalker → @Db147] Well struck, mortal Db147.
+   747.1 [✦ Valkyr → @Db147] The void leans in. So will you.
+   747.1 [bar] ✦ Valkyr opens a rift. Run from its heart!
+   747.6 multiplayer.player.joined(Db152)
+   747.7 chat.type.advancement.task(Db152, chat.square_brackets(advancements.story.enter_the_nether.title()))
+   748.6 chat.type.advancement.task(Db152, chat.square_brackets(advancements.nether.find_bastion.title()))
+   749.2 chat.type.advancement.challenge(Db152, chat.square_brackets(advancements.nether.netherite_armor.title()))
+   749.5 multiplayer.player.joined(🌋 [Boss] Ignis)
+   751.7 multiplayer.player.left(🧪 [Outlaw] Sylas)
+   751.8 multiplayer.player.left(Db142)
+   755.3 death.attack.inWall(❄ [Outlaw] Bjorn)
+   755.3 multiplayer.player.left(❄ [Outlaw] Bjorn)
+   757.0 multiplayer.player.joined(Db153)
+   758.5 chat.type.advancement.task(Db153, chat.square_brackets(advancements.story.obtain_armor.title()))
+   758.7 multiplayer.player.joined(Db154)
+   758.8 multiplayer.player.left(Db146)
+   758.9 multiplayer.player.joined(🧪 [Outlaw] Sylas)
+   760.4 chat.type.advancement.task(Db154, chat.square_brackets(advancements.story.obtain_armor.title()))
+   760.8 multiplayer.player.joined(❄ [Outlaw] Bjorn)
+   761.7 multiplayer.player.left(🔥 [Outlaw] Malakor)
+   761.8 multiplayer.player.left(Db138)
+   762.3 multiplayer.player.left(🏜 [Outlaw] Zahir)
+   762.4 multiplayer.player.left(Db140)
+   763.5 [✦ Valkyr → @Db147] Fall toward me!
+   763.5 [bar] ✦ Valkyr opens a rift. Run from its heart!
+   764.4 multiplayer.player.left(🕸 [Witch] Morrigan)
+   764.4 multiplayer.player.left(Db134)
+   767.0 multiplayer.player.joined(Db155)
+   767.0 chat.type.advancement.task(Db155, chat.square_brackets(advancements.story.enter_the_nether.title()))
+   767.5 multiplayer.player.joined(Db156)
+   768.6 chat.type.advancement.task(Db155, chat.square_brackets(advancements.story.obtain_armor.title()))
+   768.8 multiplayer.player.joined(🔥 [Outlaw] Malakor)
+   769.1 chat.type.advancement.challenge(Db156, chat.square_brackets(advancements.nether.netherite_armor.title()))
+   769.5 multiplayer.player.joined(🏜 [Outlaw] Zahir)
+   769.6 multiplayer.player.joined(Db157)
+   771.4 chat.type.advancement.challenge(Db157, chat.square_brackets(advancements.nether.netherite_armor.title()))
+   771.7 multiplayer.player.joined(🕸 [Witch] Morrigan)
+   774.6 death.attack.player(Db147, 🌌 [Boss] Valkyr)
+   774.9 text.graves.created_at(3015, 80, 28, The End, ∞)
+   774.9 [🌌 Valkyr the Voidwalker → @Db147] You hardly raised a shield, Db147. Lift it between your blows, and you will last longer.
+   774.9 [🌌 Valkyr the Voidwalker, Bane of Db147 → @Db147] Fall before me, Db147! I claim 'Bane of Db147' — return when thy blade is sharper!
+   774.9 [Valoria] Valkyr the Voidwalker grows stronger from your fall, yet still dreads arrows.
+   774.9 [Valoria] Valkyr the Voidwalker holds the field for two minutes.
+Come back, alone or with friends: strike first, and the fight is on again.
+   776.2 [🕸 Morrigan the Hexblade → @Db157] Care to wander alone past midnight? Morrigan's hexes love bold company!
+   780.3 death.attack.inWall(❄ [Outlaw] Bjorn)
+   780.3 multiplayer.player.left(❄ [Outlaw] Bjorn)
+   783.4 multiplayer.player.left(Db154)
+   783.7 multiplayer.player.joined(Db158)
+   784.0 death.attack.inWall(Db130)
+   785.3 chat.type.advancement.task(Db158, chat.square_brackets(advancements.story.shiny_gear.title()))
+   785.6 multiplayer.player.joined(❄ [Outlaw] Bjorn)
+   787.2 death.attack.inWall(Db145)
+   794.3 death.attack.player(Db150, 👁 [Boss] Malrec)
+   796.4 multiplayer.player.joined(Db159)
+   796.4 multiplayer.player.left(Db148)
+   797.8 death.attack.player(🔥 [Outlaw] Malakor, Db155)
+   797.8 multiplayer.player.left(🔥 [Outlaw] Malakor)
+   797.9 [Valoria] ⚔ Morrigan the Hexblade drew steel against Db157.
+   797.9 chat.type.advancement.challenge(Db159, chat.square_brackets(advancements.nether.netherite_armor.title()))
+   798.4 death.attack.inWall(Db151)

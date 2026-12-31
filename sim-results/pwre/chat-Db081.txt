@@ -1,0 +1,90 @@
+   407.9 chat.type.advancement.task(Db081, chat.square_brackets(advancements.story.obtain_armor.title()))
+   408.2 ✦ Welcome to Valoria, Db081.
+   408.2 Call @god anywhere for blessings, dawn, clear skies, or guidance.
+   408.3 Look at any NPC or tag @name to speak, trade, or take errands.
+   408.4 Hang a Bell at home to ward off outlaw spawns, or type !afk when away.
+   408.4 Unsure where to begin? Type !next. For all words of power, type !guide.
+   408.6 multiplayer.player.joined(🧪 [Outlaw] Sylas)
+   411.6 death.attack.inWall.player(Db071, 🏜 [Outlaw] Zahir)
+   413.7 multiplayer.player.left(♛ [Boss] Kaelen)
+   414.0 [🧪 Sylas the Bog Alchemist → @Db081] Don't step in the bubbles — Sylas hates muddy boots! Dry land or flasks, traveler?
+   415.1 multiplayer.player.left(Db070)
+   415.1 multiplayer.player.left(🗡 [Rogue] Garrett)
+   415.6 multiplayer.player.left(Db062)
+   415.8 multiplayer.player.left(Db069)
+   415.8 multiplayer.player.left(🔥 [Outlaw] Malakor)
+   415.8 multiplayer.player.joined(Db082)
+   417.4 chat.type.advancement.challenge(Db082, chat.square_brackets(advancements.nether.netherite_armor.title()))
+   417.9 multiplayer.player.joined(♛ [Boss] Kaelen)
+   419.1 [Valoria] ⚔ Sylas the Bog Alchemist drew steel against Db081.
+   420.3 [🧪 Sylas the Bog Alchemist → @Db081] Whoa — a heavy hand on you, Db081!
+   420.4 multiplayer.player.joined(Db083)
+   420.8 [bar] ✦ Sylas uncorks a bubbling vial!
+   421.0 multiplayer.player.joined(Db084)
+   421.1 chat.type.advancement.task(Db084, chat.square_brackets(advancements.story.enter_the_nether.title()))
+   422.1 chat.type.advancement.task(Db083, chat.square_brackets(advancements.story.shiny_gear.title()))
+   422.5 multiplayer.player.joined(🗡 [Rogue] Garrett)
+   422.6 chat.type.advancement.task(Db084, chat.square_brackets(advancements.story.shiny_gear.title()))
+   422.9 multiplayer.player.joined(🔥 [Outlaw] Malakor)
+   426.4 death.attack.player(Db076, 🌋 [Boss] Ignis)
+   426.9 death.attack.inWall(❄ [Outlaw] Bjorn)
+   426.9 multiplayer.player.left(❄ [Outlaw] Bjorn)
+   427.2 multiplayer.player.left(👁 [Boss] Malrec)
+   427.2 multiplayer.player.left(Db074)
+   428.7 [bar] ✦ Sylas uncorks a bubbling vial!
+   429.8 multiplayer.player.left(Db072)
+   430.0 multiplayer.player.joined(Db085)
+   430.1 multiplayer.player.left(Db080)
+   430.4 multiplayer.player.joined(Db086)
+   431.3 death.attack.inWall(Db067)
+   431.7 chat.type.advancement.task(Db085, chat.square_brackets(advancements.story.shiny_gear.title()))
+   432.1 chat.type.advancement.task(Db086, chat.square_brackets(advancements.story.obtain_armor.title()))
+   432.6 multiplayer.player.joined(Db087)
+   432.7 chat.type.advancement.task(Db087, chat.square_brackets(advancements.story.enter_the_end.title()))
+   433.3 multiplayer.player.joined(❄ [Outlaw] Bjorn)
+   434.3 chat.type.advancement.challenge(Db087, chat.square_brackets(advancements.nether.netherite_armor.title()))
+   435.0 multiplayer.player.joined(👁 [Boss] Malrec)
+   436.8 [✦ Sylas → @Db081] Smell that? Fresh from the bog.
+   436.8 [bar] ✦ Sylas spills a plague. Leave the green ground!
+   437.2 multiplayer.player.left(🏜 [Outlaw] Zahir)
+   437.3 multiplayer.player.left(Db071)
+   442.5 multiplayer.player.joined(Db088)
+   443.4 [bar] ✦ Sylas uncorks a bubbling vial!
+   443.8 death.attack.player(Db077, 🌌 [Boss] Valkyr)
+   444.2 chat.type.advancement.task(Db088, chat.square_brackets(advancements.story.obtain_armor.title()))
+   444.8 multiplayer.player.joined(🏜 [Outlaw] Zahir)
+   446.4 [🧪 Sylas the Bog Alchemist → @Db081] One last vial before the dark takes me.
+   446.6 death.attack.player(Db081, 🧪 [Outlaw] Sylas)
+   447.0 text.graves.created_at(783, 62, -4, Overworld, ∞)
+   447.0 [🧪 Sylas the Bog Alchemist → @Db081] You hardly raised a shield, Db081. Lift it between your blows, and you will last longer.
+   447.0 [🧪 Sylas the Bog Alchemist, Bane of Db081 → @Db081] Fall before me, Db081! I claim 'Bane of Db081' — return when thy blade is sharper!
+   447.0 [Valoria] Sylas the Bog Alchemist grows stronger from your fall, yet still dreads open daylight.
+   447.0 [Valoria] Sylas the Bog Alchemist holds the field for two minutes.
+Come back, alone or with friends: strike first, and the fight is on again.
+   451.5 [🕸 Morrigan the Hexblade → @Db067] Caging a witch only warms the embers.
+   452.0 multiplayer.player.left(🌋 [Boss] Ignis)
+   452.1 multiplayer.player.left(Db076)
+   453.6 death.attack.inWall(❄ [Outlaw] Bjorn)
+   453.6 multiplayer.player.left(❄ [Outlaw] Bjorn)
+   455.7 death.attack.inWall(Db078)
+   456.9 multiplayer.player.left(Db067)
+   456.9 multiplayer.player.left(Db086)
+   457.0 multiplayer.player.left(🕸 [Witch] Morrigan)
+   457.2 multiplayer.player.joined(Db089)
+   457.2 multiplayer.player.joined(Db090)
+   457.3 chat.type.advancement.task(Db090, chat.square_brackets(advancements.story.enter_the_nether.title()))
+   458.2 chat.type.advancement.task(Db090, chat.square_brackets(advancements.nether.find_bastion.title()))
+   458.8 chat.type.advancement.task(Db089, chat.square_brackets(advancements.story.shiny_gear.title()))
+   458.8 chat.type.advancement.challenge(Db090, chat.square_brackets(advancements.nether.netherite_armor.title()))
+   459.1 multiplayer.player.joined(🌋 [Boss] Ignis)
+   459.1 multiplayer.player.joined(❄ [Outlaw] Bjorn)
+   462.3 multiplayer.player.joined(Db091)
+   463.4 death.attack.player(Db084, 🔥 [Outlaw] Malakor)
+   464.0 chat.type.advancement.task(Db091, chat.square_brackets(advancements.story.shiny_gear.title()))
+   464.5 multiplayer.player.joined(🕸 [Witch] Morrigan)
+   465.3 death.attack.inWall(Db073)
+   468.0 [🕸 Morrigan the Hexblade → @Db077] The night mist belongs to Morrigan, traveler! Step off this shadowed road — or taste my cobwebs and curses! The moon is full in my veins tonight!
+   468.0 [🕸 Morrigan the Hexblade → @Db078] Care to wander alone past midnight? Morrigan's hexes love bold company! The moon is full in my veins tonight!
+   468.1 [🕸 Morrigan the Hexblade → @Db091] Silken snares and violet smoke — yield the road or face the Witch-Knight! The moon is full in my veins tonight!
+   469.6 multiplayer.player.left(Db077)
+   469.6 multiplayer.player.left(🌌 [Boss] Valkyr)

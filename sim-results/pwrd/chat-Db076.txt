@@ -1,0 +1,41 @@
+   417.1 chat.type.advancement.task(Db076, chat.square_brackets(advancements.story.obtain_armor.title()))
+   417.3 [Valoria] ⚔ Zahir the Mirage Blade made camp to the Northwest, 50 blocks outside your walls.
+   417.4 multiplayer.player.joined(🏜 [Outlaw] Zahir)
+   417.5 ✦ Welcome to Valoria, Db076.
+   417.5 Call @god anywhere for blessings, dawn, clear skies, or guidance.
+   417.5 Look at any NPC or tag @name to speak, trade, or take errands.
+   417.5 Hang a Bell at home to ward off outlaw spawns, or type !afk when away.
+   417.5 Unsure where to begin? Type !next. For all words of power, type !guide.
+   420.3 multiplayer.player.left(Db055)
+   420.3 multiplayer.player.left(⚔ [Outlaw] Riven)
+   421.3 [🏜 Zahir the Mirage Blade → @Db076] Golden dust heralds my stride! Step aside, or meet Sirocco's charge! My waterskin ran dry two dunes ago...
+   424.0 death.attack.inWall(Db073)
+   424.0 death.attack.onFire.player(Db066, 🔥 [Outlaw] Malakor)
+   424.7 death.attack.inWall(Db056)
+   425.7 multiplayer.player.joined(Db077)
+   427.4 chat.type.advancement.task(Db077, chat.square_brackets(advancements.story.shiny_gear.title()))
+   428.6 multiplayer.player.joined(⚔ [Outlaw] Riven)
+   428.9 multiplayer.player.left(🏹 [Outlaw] Vexia)
+   428.9 multiplayer.player.left(Db058)
+   429.5 death.attack.mace_smash(Db064, 👁 [Boss] Malrec)
+   429.9 multiplayer.player.left(🧪 [Outlaw] Sylas)
+   430.0 multiplayer.player.left(Db063)
+   430.2 death.attack.lava.player(Db069, 🌋 [Boss] Ignis)
+   434.1 multiplayer.player.joined(Db078)
+   434.6 death.attack.inWall(Db076)
+   434.9 text.graves.created_at(257, 59, 1, Overworld, ∞)
+   435.1 multiplayer.player.joined(Db079)
+   435.7 chat.type.advancement.challenge(Db078, chat.square_brackets(advancements.nether.netherite_armor.title()))
+   436.2 multiplayer.player.joined(🏹 [Outlaw] Vexia)
+   436.3 multiplayer.player.left(❄ [Outlaw] Bjorn)
+   436.3 multiplayer.player.left(Db065)
+   436.9 chat.type.advancement.challenge(Db079, chat.square_brackets(advancements.nether.netherite_armor.title()))
+   437.7 multiplayer.player.joined(🧪 [Outlaw] Sylas)
+   441.6 multiplayer.player.joined(Db080)
+   443.3 chat.type.advancement.task(Db080, chat.square_brackets(advancements.story.shiny_gear.title()))
+   443.6 multiplayer.player.joined(❄ [Outlaw] Bjorn)
+   446.0 multiplayer.player.joined(Db081)
+   446.0 multiplayer.player.left(Db070)
+   446.1 death.attack.inWall(🏜 [Outlaw] Zahir)
+   446.1 multiplayer.player.left(🏜 [Outlaw] Zahir)
+   447.6 chat.type.advancement.challenge(Db081, chat.square_brackets(advancements.nether.netherite_armor.title()))

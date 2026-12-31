@@ -1,0 +1,43 @@
+   680.9 multiplayer.player.joined(🕸 [Witch] Morrigan)
+   681.2 chat.type.advancement.task(Db135, chat.square_brackets(advancements.story.shiny_gear.title()))
+   681.8 chat.type.advancement.task(Db136, chat.square_brackets(advancements.story.shiny_gear.title()))
+   682.2 multiplayer.player.joined(🌋 [Boss] Ignis)
+   682.3 chat.type.advancement.task(Db137, chat.square_brackets(advancements.story.obtain_armor.title()))
+   682.5 multiplayer.player.left(🏜 [Outlaw] Zahir)
+   682.6 multiplayer.player.left(Db121)
+   682.6 multiplayer.player.joined(👁 [Boss] Malrec)
+   682.6 ✦ Welcome to Valoria, Db137.
+   682.6 Call @god anywhere for blessings, dawn, clear skies, or guidance.
+   682.6 Look at any NPC or tag @name to speak, trade, or take errands.
+   682.6 Hang a Bell at home to ward off outlaw spawns, or type !afk when away.
+   682.6 Unsure where to begin? Type !next. For all words of power, type !guide.
+   682.7 [Valoria] ⚔ Bjorn the Frostborn made camp to the Northeast, 35 blocks outside your walls.
+   683.0 multiplayer.player.joined(❄ [Outlaw] Bjorn)
+   683.0 multiplayer.player.left(🗡 [Rogue] Garrett)
+   683.2 multiplayer.player.left(Db126)
+   683.3 multiplayer.player.left(Db122)
+   683.3 multiplayer.player.left(🔱 [Outlaw] Corvus)
+   683.4 multiplayer.player.joined(Db138)
+   683.5 chat.type.advancement.task(Db138, chat.square_brackets(advancements.story.enter_the_nether.title()))
+   684.6 multiplayer.player.left(Db117)
+   684.8 multiplayer.player.joined(Db139)
+   685.0 chat.type.advancement.task(Db138, chat.square_brackets(advancements.story.shiny_gear.title()))
+   685.3 multiplayer.player.joined(🔥 [Outlaw] Malakor)
+   686.3 chat.type.advancement.task(Db139, chat.square_brackets(advancements.story.obtain_armor.title()))
+   686.5 [❄ Bjorn the Frostborn → @Db137] Hah! A warm-blooded traveler dares the frozen north! Test your shield against Bjorn's frost-axe! Too much mead last night... speak softly.
+   686.7 multiplayer.player.joined(🗡 [Rogue] Garrett)
+   687.7 multiplayer.player.joined(Db140)
+   688.5 multiplayer.player.joined(Db141)
+   689.4 chat.type.advancement.task(Db140, chat.square_brackets(advancements.story.obtain_armor.title()))
+   689.8 multiplayer.player.joined(🏜 [Outlaw] Zahir)
+   690.2 chat.type.advancement.task(Db141, chat.square_brackets(advancements.story.obtain_armor.title()))
+   690.5 multiplayer.player.joined(🔱 [Outlaw] Corvus)
+   690.5 multiplayer.player.left(🧪 [Outlaw] Sylas)
+   690.6 multiplayer.player.left(Db127)
+   695.8 multiplayer.player.joined(Db142)
+   697.4 chat.type.advancement.task(Db142, chat.square_brackets(advancements.story.obtain_armor.title()))
+   697.8 multiplayer.player.joined(🧪 [Outlaw] Sylas)
+   698.3 death.attack.player(Db128, 🌌 [Boss] Valkyr)
+   702.9 death.attack.inWall(❄ [Outlaw] Bjorn)
+   702.9 multiplayer.player.left(❄ [Outlaw] Bjorn)
+   704.3 death.attack.inWall(Db139)

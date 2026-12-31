@@ -1,0 +1,36 @@
+   134.1 multiplayer.player.joined(Db024)
+   134.4 death.attack.mace_smash(Db016, 👁 [Boss] Malrec)
+   134.5 chat.type.advancement.task(Db023, chat.square_brackets(advancements.story.obtain_armor.title()))
+   134.7 ✦ Welcome to Valoria, Db023.
+   134.7 Call @god anywhere for blessings, dawn, clear skies, or guidance.
+   134.7 Look at any NPC or tag @name to speak, trade, or take errands.
+   134.7 Hang a Bell at home to ward off outlaw spawns, or type !afk when away.
+   134.8 Unsure where to begin? Type !next. For all words of power, type !guide.
+   135.3 multiplayer.player.joined(❄ [Outlaw] Bjorn)
+   135.7 chat.type.advancement.task(Db024, chat.square_brackets(advancements.story.shiny_gear.title()))
+   136.0 multiplayer.player.left(Db015)
+   136.0 multiplayer.player.left(🌋 [Boss] Ignis)
+   136.4 multiplayer.player.joined(Rosalind)
+   137.4 death.attack.inWall(Db006)
+   139.6 death.attack.inWall(Db010)
+   140.6 [Valoria] ⚔ Bjorn the Frostborn drew steel against Db023.
+   141.5 [❄ Bjorn the Frostborn → @Db023] Only the bold cross these peaks — clash axes with Bjorn or turn back to the hearth!
+   141.5 multiplayer.player.joined(Db025)
+   141.6 chat.type.advancement.task(Db025, chat.square_brackets(advancements.story.enter_the_nether.title()))
+   143.2 chat.type.advancement.task(Db025, chat.square_brackets(advancements.story.shiny_gear.title()))
+   143.8 multiplayer.player.joined(🌋 [Boss] Ignis)
+   145.3 [❄ Bjorn the Frostborn → @Db023] A worthy strike, Db023!
+   146.8 [✦ Bjorn → @Db023] Catch!
+   146.8 [bar] ✦ Bjorn will throw the axe. Dodge, don't block!
+   148.7 death.attack.inWall(Db022)
+   150.9 multiplayer.player.left(Db005)
+   150.9 multiplayer.player.left(🏜 [Outlaw] Zahir)
+   153.9 death.attack.player(❄ [Outlaw] Bjorn, Db023)
+   154.0 multiplayer.player.left(❄ [Outlaw] Bjorn)
+   154.0 [bar] Bjorn the Frostborn will remember how you fight.
+   154.2 multiplayer.player.left(🔥 [Outlaw] Malakor)
+   154.3 multiplayer.player.left(Db014)
+   154.3 [❄ Bjorn the Frostborn → @Db023] A warrior's death beneath the snow... may the frost honor your blade!
+   154.3 [Valoria] Bjorn the Frostborn falls. Orin Ironforge will pay for this deed.
+   154.3 [Valoria] Spoils from Bjorn the Frostborn: iron chestplate (16% dur), 8x packed ice, 4x emerald.
+   156.3 multiplayer.player.joined(Db026)

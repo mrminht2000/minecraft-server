@@ -1,0 +1,17 @@
+    26.8 ✦ Welcome to Valoria, Db001.
+    26.9 Call @god anywhere for blessings, dawn, clear skies, or guidance.
+    26.9 Look at any NPC or tag @name to speak, trade, or take errands.
+    26.9 Hang a Bell at home to ward off outlaw spawns, or type !afk when away.
+    26.9 Unsure where to begin? Type !next. For all words of power, type !guide.
+    28.7 chat.type.advancement.task(Db001, chat.square_brackets(advancements.story.shiny_gear.title()))
+    28.8 [Valoria] Valoria enters Era II: Age of Diamond & Brimstone. Stronger foes stir beyond the walls.
+    29.6 multiplayer.player.joined(Corvus)
+    33.5 [🔱 Corvus the Stormreaver → @Db001] The tide claims this road, landlubber — turn back or taste my storm-forged Trident! Salt in every joint... curse this damp.
+    54.7 [Valoria] ⚔ Corvus the Stormreaver drew steel against Db001.
+    74.2 [🔱 Corvus the Stormreaver → @Db001] Step out from the wall and draw cleanly.
+   107.9 multiplayer.player.left(🔱 [Outlaw] Corvus)
+   112.8 multiplayer.player.joined(Zahir)
+   118.0 [🏜 Zahir the Mirage Blade → @Db001] Every caravan across these dunes answers to the Mirage Blade — will you turn, or duel? The sun rides on my shoulder today!
+   148.1 [Valoria] ⚔ Zahir the Mirage Blade drew steel against Db001.
+   182.8 [🏜 Zahir the Mirage Blade → @Db001] Stone bars cannot cage resolve, Db001.
+   190.8 multiplayer.player.left(🏜 [Outlaw] Zahir)

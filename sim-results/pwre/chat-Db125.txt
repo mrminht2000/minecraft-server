@@ -1,0 +1,90 @@
+   619.4 chat.type.advancement.task(Db125, chat.square_brackets(advancements.story.enter_the_nether.title()))
+   620.3 chat.type.advancement.task(Db125, chat.square_brackets(advancements.nether.find_bastion.title()))
+   620.6 chat.type.advancement.task(Db124, chat.square_brackets(advancements.story.shiny_gear.title()))
+   620.9 chat.type.advancement.challenge(Db125, chat.square_brackets(advancements.nether.netherite_armor.title()))
+   621.0 multiplayer.player.joined(❄ [Outlaw] Bjorn)
+   621.3 ✦ Welcome to Valoria, Db125.
+   621.3 Call @god anywhere for blessings, dawn, clear skies, or guidance.
+   621.3 Look at any NPC or tag @name to speak, trade, or take errands.
+   621.3 Hang a Bell at home to ward off outlaw spawns, or type !afk when away.
+   621.3 Unsure where to begin? Type !next. For all words of power, type !guide.
+   621.5 multiplayer.player.joined(🌋 [Boss] Ignis)
+   623.9 multiplayer.player.joined(Db126)
+   624.0 chat.type.advancement.task(Db126, chat.square_brackets(advancements.story.enter_the_nether.title()))
+   625.7 chat.type.advancement.challenge(Db126, chat.square_brackets(advancements.nether.netherite_armor.title()))
+   626.2 multiplayer.player.joined(🔥 [Outlaw] Malakor)
+   626.5 [🌋 Ignis the Cinder Lord → @Db125] Bow before the furnace wind, mortal — or draw thy blade and prove thyself forged of truer iron! Mine embers are faint this hour... yet they still scorch.
+   626.8 [Valoria] ⚔ Ignis the Cinder Lord drew steel against Db125.
+   629.6 [bar] ✦ Ignis breathes ash: step away!
+   630.2 death.attack.player(🧪 [Outlaw] Sylas, Db119)
+   630.3 multiplayer.player.left(🧪 [Outlaw] Sylas)
+   632.1 [🌋 Ignis the Cinder Lord → @Db125] A mighty blow, Db125!
+   633.4 multiplayer.player.left(Db119)
+   633.6 multiplayer.player.joined(Db127)
+   633.9 [✦ Ignis → @Db125] A star dies for you tonight!
+   633.9 [bar] ✦ Ignis pulls a star down. Leave the ring!
+   635.3 chat.type.advancement.task(Db127, chat.square_brackets(advancements.story.obtain_armor.title()))
+   635.5 multiplayer.player.joined(🧪 [Outlaw] Sylas)
+   637.9 death.attack.inWall(Db115)
+   639.6 multiplayer.player.left(🌌 [Boss] Valkyr)
+   639.6 multiplayer.player.left(Db112)
+   641.9 [bar] ✦ Ignis breathes ash: step away!
+   644.8 multiplayer.player.joined(Db128)
+   644.8 chat.type.advancement.task(Db128, chat.square_brackets(advancements.story.enter_the_end.title()))
+   646.4 chat.type.advancement.task(Db128, chat.square_brackets(advancements.story.shiny_gear.title()))
+   646.7 [bar] ✦ Ignis kindles a Fire Charge!
+   647.1 multiplayer.player.joined(🌌 [Boss] Valkyr)
+   649.0 death.attack.inWall(❄ [Outlaw] Bjorn)
+   649.0 multiplayer.player.left(❄ [Outlaw] Bjorn)
+   649.2 death.attack.mob(Db118, entity.minecraft.endermite())
+   650.6 [✦ Ignis → @Db125] One cut. One river of fire.
+   650.6 [bar] ✦ Ignis gathers light. Step off the line!
+   652.2 multiplayer.player.left(Db124)
+   652.4 multiplayer.player.joined(Db129)
+   654.0 chat.type.advancement.task(Db129, chat.square_brackets(advancements.story.shiny_gear.title()))
+   654.3 multiplayer.player.joined(❄ [Outlaw] Bjorn)
+   654.8 [bar] ✦ Ignis calls the fire!
+   656.1 [🌋 Ignis the Cinder Lord → @Db125] The Throne of Embers awakens! Rise, Cinder Sentinels — reduce this intruder to ash!
+   656.9 death.attack.inWall(Db121)
+   657.6 death.attack.inWall(Db122)
+   659.2 [✦ Ignis → @Db125] One cut. One river of fire.
+   659.2 [bar] ✦ Ignis gathers light. Step off the line!
+   659.6 [🌋 Ignis the Cinder Lord → @Db125] Heal well, Db125. I want a fair clash.
+   663.5 multiplayer.player.left(🏹 [Outlaw] Vexia)
+   663.5 multiplayer.player.left(Db115)
+   664.9 death.attack.player(Db127, 🧪 [Outlaw] Sylas)
+   665.3 [✦ Ignis → @Db125] One cut. One river of fire.
+   665.3 [bar] ✦ Ignis gathers light. Step off the line!
+   667.3 multiplayer.player.left(♛ [Boss] Kaelen)
+   668.8 multiplayer.player.joined(Db130)
+   669.0 multiplayer.player.left(Db114)
+   669.3 multiplayer.player.joined(Db131)
+   669.3 multiplayer.player.left(⚔ [Outlaw] Riven)
+   670.5 chat.type.advancement.challenge(Db130, chat.square_brackets(advancements.nether.netherite_armor.title()))
+   670.7 [bar] ✦ Ignis breathes ash: step away!
+   670.8 multiplayer.player.joined(🏹 [Outlaw] Vexia)
+   670.9 chat.type.advancement.task(Db131, chat.square_brackets(advancements.story.shiny_gear.title()))
+   671.0 multiplayer.player.left(Db103)
+   671.2 multiplayer.player.joined(Db132)
+   671.3 multiplayer.player.joined(♛ [Boss] Kaelen)
+   671.5 death.attack.inWall(Db110)
+   672.2 multiplayer.player.left(Db123)
+   672.4 multiplayer.player.joined(Db133)
+   672.9 chat.type.advancement.challenge(Db132, chat.square_brackets(advancements.nether.netherite_armor.title()))
+   673.3 multiplayer.player.joined(⚔ [Outlaw] Riven)
+   673.9 [✦ Ignis → @Db125] One cut. One river of fire.
+   673.9 [bar] ✦ Ignis gathers light. Step off the line!
+   674.1 chat.type.advancement.task(Db133, chat.square_brackets(advancements.story.shiny_gear.title()))
+   674.9 multiplayer.player.left(👁 [Boss] Malrec)
+   675.0 multiplayer.player.left(Db118)
+   676.1 death.attack.player(🌋 [Boss] Ignis, Db125)
+   676.1 multiplayer.player.left(🌋 [Boss] Ignis)
+   676.2 [bar] Ignis the Cinder Lord will remember how you fight.
+   676.2 [🌋 Ignis the Cinder Lord → @Db125] Rest, ember heart... this challenger hath earned the heat...
+   676.2 [Valoria] Ignis the Cinder Lord falls. Orin Ironforge will pay for this deed.
+   676.2 [Valoria] Spoils from Ignis the Cinder Lord: netherite helmet (47% dur), shield (34% dur), 1x rib armor trim smithing template, 8x gold ingot.
+   676.7 multiplayer.player.left(🕸 [Witch] Morrigan)
+   677.3 death.attack.inWall(❄ [Outlaw] Bjorn)
+   677.3 multiplayer.player.left(❄ [Outlaw] Bjorn)
+   678.6 multiplayer.player.joined(Db134)
+   678.8 multiplayer.player.left(Db110)

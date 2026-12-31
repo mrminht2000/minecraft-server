@@ -1,0 +1,45 @@
+   868.9 chat.type.advancement.task(Db164, chat.square_brackets(advancements.story.obtain_armor.title()))
+   869.2 multiplayer.player.joined(🌊 [Outlaw] Thalassa)
+   869.3 ✦ Welcome to Valoria, Db164.
+   869.3 Call @god anywhere for blessings, dawn, clear skies, or guidance.
+   869.3 Look at any NPC or tag @name to speak, trade, or take errands.
+   869.3 Hang a Bell at home to ward off outlaw spawns, or type !afk when away.
+   869.3 Unsure where to begin? Type !next. For all words of power, type !guide.
+   873.5 [🌊 Captain Thalassa the Tidebreaker → @Db164] No ship sails these waters unchallenged — let's see if you swim faster than my trident!
+   874.1 death.attack.inWall(Db162)
+   875.8 death.attack.player(🔥 [Outlaw] Malakor, Db157)
+   875.8 multiplayer.player.left(🔥 [Outlaw] Malakor)
+   877.9 death.attack.inWall(Db142)
+   878.0 multiplayer.player.left(⚔ [Outlaw] Riven)
+   878.1 death.attack.mace_smash(Db156, 👁 [Boss] Malrec)
+   879.1 multiplayer.player.left(Db157)
+   879.2 multiplayer.player.joined(Db165)
+   879.3 chat.type.advancement.task(Db165, chat.square_brackets(advancements.story.enter_the_nether.title()))
+   880.0 multiplayer.player.joined(Db166)
+   880.1 multiplayer.player.left(Db142)
+   880.2 chat.type.advancement.task(Db165, chat.square_brackets(advancements.nether.find_bastion.title()))
+   880.8 chat.type.advancement.task(Db165, chat.square_brackets(advancements.story.shiny_gear.title()))
+   881.1 multiplayer.player.joined(🔥 [Outlaw] Malakor)
+   881.6 chat.type.advancement.challenge(Db166, chat.square_brackets(advancements.nether.netherite_armor.title()))
+   881.9 multiplayer.player.joined(⚔ [Outlaw] Riven)
+   884.9 multiplayer.player.left(❄ [Outlaw] Bjorn)
+   885.0 multiplayer.player.left(Db160)
+   886.5 death.attack.player(Db159, 🌋 [Boss] Ignis)
+   886.9 death.attack.inWall(Db164)
+   887.2 text.graves.created_at(257, 60, 0, Overworld, ∞)
+   888.0 multiplayer.player.left(Db155)
+   888.7 [🔱 Corvus the Stormreaver → @Db164] Salt in the air and steel in hand — give the Stormreaver room!
+   890.5 death.attack.inWall(Db147)
+   893.9 death.attack.inWall(Db163)
+   894.8 [🔱 Corvus the Stormreaver → @Db163] Hear thunder on the wind? Corvus strikes before the squall hits!
+   896.2 death.attack.inWall(Db158)
+   896.3 [🔱 Corvus the Stormreaver → @Db164] High stone offers no shield forever, Db164.
+   896.6 death.attack.outOfWorld(🌌 [Boss] Valkyr)
+   896.6 multiplayer.player.left(🌌 [Boss] Valkyr)
+   899.7 multiplayer.player.left(🗡 [Rogue] Garrett)
+   899.7 multiplayer.player.left(Db162)
+   899.8 multiplayer.player.left(Db161)
+   903.7 multiplayer.player.left(👁 [Boss] Malrec)
+   903.8 multiplayer.player.left(Db156)
+   912.2 multiplayer.player.left(🌋 [Boss] Ignis)
+   912.3 multiplayer.player.left(Db159)

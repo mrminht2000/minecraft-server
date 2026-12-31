@@ -1,0 +1,83 @@
+   569.8 chat.type.advancement.task(Db110, chat.square_brackets(advancements.story.enter_the_nether.title()))
+   571.3 chat.type.advancement.task(Db110, chat.square_brackets(advancements.story.shiny_gear.title()))
+   571.6 ✦ Welcome to Valoria, Db110.
+   571.6 Call @god anywhere for blessings, dawn, clear skies, or guidance.
+   571.6 Look at any NPC or tag @name to speak, trade, or take errands.
+   571.6 Hang a Bell at home to ward off outlaw spawns, or type !afk when away.
+   571.7 Unsure where to begin? Type !next. For all words of power, type !guide.
+   571.7 multiplayer.player.joined(🌋 [Boss] Ignis)
+   575.2 death.attack.inWall(Db107)
+   576.4 [🌋 Ignis the Cinder Lord → @Db110] Ash-walker... thou treadest upon the Throne of Embers. Face Ignis the Cinder Lord in trial by flame, or flee back to thy green world! The furnace roars within me. Tremble!
+   576.8 [Valoria] ⚔ Ignis the Cinder Lord drew steel against Db110.
+   579.5 [bar] ✦ Ignis breathes ash: step away!
+   583.5 [✦ Ignis → @Db110] A star dies for you tonight!
+   583.5 [bar] ✦ Ignis pulls a star down. Leave the ring!
+   584.3 multiplayer.player.left(🏹 [Outlaw] Vexia)
+   584.4 multiplayer.player.left(Db093)
+   586.6 [🌋 Ignis the Cinder Lord → @Db110] A mighty blow, Db110!
+   588.6 [bar] ✦ Ignis calls the fire!
+   589.8 multiplayer.player.joined(Db111)
+   589.9 [🌋 Ignis the Cinder Lord → @Db110] The Throne of Embers awakens! Rise, Cinder Sentinels — reduce this intruder to ash!
+   590.0 multiplayer.player.joined(Db112)
+   590.1 multiplayer.player.left(Db100)
+   591.4 chat.type.advancement.challenge(Db111, chat.square_brackets(advancements.nether.netherite_armor.title()))
+   591.6 chat.type.advancement.task(Db112, chat.square_brackets(advancements.story.shiny_gear.title()))
+   591.8 multiplayer.player.joined(🏹 [Outlaw] Vexia)
+   592.6 [✦ Ignis → @Db110] A star dies for you tonight!
+   592.6 [bar] ✦ Ignis pulls a star down. Leave the ring!
+   595.1 multiplayer.player.left(Db102)
+   595.2 multiplayer.player.left(🗡 [Rogue] Garrett)
+   600.5 multiplayer.player.joined(Db113)
+   600.8 multiplayer.player.left(🔱 [Outlaw] Corvus)
+   600.9 multiplayer.player.left(Db107)
+   600.9 [bar] ✦ Ignis kindles a Fire Charge!
+   602.1 chat.type.advancement.task(Db113, chat.square_brackets(advancements.story.shiny_gear.title()))
+   602.3 multiplayer.player.joined(🗡 [Rogue] Garrett)
+   604.9 [✦ Ignis → @Db110] One cut. One river of fire.
+   604.9 [bar] ✦ Ignis gathers light. Step off the line!
+   606.2 multiplayer.player.joined(Db114)
+   607.8 chat.type.advancement.task(Db114, chat.square_brackets(advancements.story.shiny_gear.title()))
+   608.0 multiplayer.player.joined(🔱 [Outlaw] Corvus)
+   611.4 [bar] ✦ Ignis breathes ash: step away!
+   612.4 [🌋 Ignis the Cinder Lord → @Db110] Even bleeding, my wrath burns bright!
+   613.2 death.attack.mace_smash(Db105, 👁 [Boss] Malrec)
+   614.1 death.attack.inWall(Db108)
+   614.1 death.attack.onFire.player(Db110, 🌋 [Boss] Ignis)
+   614.4 text.graves.created_at(251, 90, 1, The Nether, ∞)
+   614.4 [🌋 Ignis the Cinder Lord → @Db110] You hardly raised a shield, Db110. Lift it between your blows, and you will last longer.
+   614.4 [🌋 Ignis the Cinder Lord, Bane of Db110 → @Db110] Fall before me, Db110! I claim 'Bane of Db110' — return when thy blade is sharper!
+   614.4 [Valoria] Ignis the Cinder Lord grows stronger from your fall, yet still dreads arrows.
+   614.4 [Valoria] Ignis the Cinder Lord holds the field for two minutes.
+Come back, alone or with friends: strike first, and the fight is on again.
+   615.0 death.attack.player(Db099, 🌌 [Boss] Valkyr)
+   621.6 death.attack.player(🔥 [Outlaw] Malakor, Db106)
+   621.6 multiplayer.player.left(🔥 [Outlaw] Malakor)
+   625.0 multiplayer.player.left(Db106)
+   625.3 multiplayer.player.joined(Db115)
+   625.4 chat.type.advancement.task(Db115, chat.square_brackets(advancements.story.enter_the_nether.title()))
+   626.0 death.attack.player(🕸 [Witch] Morrigan, Db103)
+   626.1 multiplayer.player.left(🕸 [Witch] Morrigan)
+   626.3 chat.type.advancement.task(Db115, chat.square_brackets(advancements.nether.find_bastion.title()))
+   626.9 chat.type.advancement.task(Db115, chat.square_brackets(advancements.story.obtain_armor.title()))
+   627.3 multiplayer.player.joined(🔥 [Outlaw] Malakor)
+   629.2 multiplayer.player.left(Db103)
+   629.4 multiplayer.player.joined(Db116)
+   629.7 death.attack.player(❄ [Outlaw] Bjorn, Db109)
+   629.7 multiplayer.player.left(❄ [Outlaw] Bjorn)
+   631.1 chat.type.advancement.challenge(Db116, chat.square_brackets(advancements.nether.netherite_armor.title()))
+   631.2 death.attack.inWall(Db098)
+   631.3 multiplayer.player.joined(🕸 [Witch] Morrigan)
+   633.0 [Valoria] ⚔ Corvus the Stormreaver drew steel against Db114.
+   633.2 death.attack.inWall(Db096)
+   633.2 multiplayer.player.joined(Db117)
+   633.3 multiplayer.player.left(Db109)
+   633.3 multiplayer.player.left(🌊 [Outlaw] Thalassa)
+   634.9 chat.type.advancement.challenge(Db117, chat.square_brackets(advancements.nether.netherite_armor.title()))
+   635.1 multiplayer.player.joined(❄ [Outlaw] Bjorn)
+   635.4 multiplayer.player.joined(Db118)
+   635.4 multiplayer.player.left(Db096)
+   637.0 chat.type.advancement.task(Db118, chat.square_brackets(advancements.story.shiny_gear.title()))
+   637.3 [🔱 Corvus the Stormreaver → @Db114] Stone bars cannot cage resolve, Db114.
+   637.4 multiplayer.player.joined(🌊 [Outlaw] Thalassa)
+   638.8 multiplayer.player.left(👁 [Boss] Malrec)
+   638.8 multiplayer.player.left(Db105)

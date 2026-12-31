@@ -1,0 +1,37 @@
+   847.2 multiplayer.player.left(Db125)
+   848.7 chat.type.advancement.task(Db150, chat.square_brackets(advancements.story.obtain_armor.title()))
+   848.8 multiplayer.player.left(Db141)
+   848.8 [Valoria] ⚔ Bjorn the Frostborn made camp to the North, 54 blocks outside your walls.
+   848.9 multiplayer.player.left(👁 [Boss] Malrec)
+   849.0 multiplayer.player.left(Db135)
+   849.0 ✦ Welcome to Valoria, Db150.
+   849.0 multiplayer.player.joined(❄ [Outlaw] Bjorn)
+   849.0 Call @god anywhere for blessings, dawn, clear skies, or guidance.
+   849.0 Look at any NPC or tag @name to speak, trade, or take errands.
+   849.0 Hang a Bell at home to ward off outlaw spawns, or type !afk when away.
+   849.0 Unsure where to begin? Type !next. For all words of power, type !guide.
+   849.3 multiplayer.player.joined(Db151)
+   849.7 multiplayer.player.left(Db136)
+   849.7 multiplayer.player.left(🔱 [Outlaw] Corvus)
+   850.8 chat.type.advancement.task(Db151, chat.square_brackets(advancements.story.shiny_gear.title()))
+   852.7 [❄ Bjorn the Frostborn → @Db150] Hah! A warm-blooded traveler dares the frozen north! Test your shield against Bjorn's frost-axe! Too much mead last night... speak softly.
+   853.7 death.attack.player(🔥 [Outlaw] Malakor, Db144)
+   853.8 multiplayer.player.left(🔥 [Outlaw] Malakor)
+   854.3 multiplayer.player.joined(Db152)
+   854.4 chat.type.advancement.task(Db152, chat.square_brackets(advancements.story.enter_the_end.title()))
+   855.1 multiplayer.player.joined(Db153)
+   855.9 chat.type.advancement.challenge(Db152, chat.square_brackets(advancements.nether.netherite_armor.title()))
+   856.1 multiplayer.player.joined(👁 [Boss] Malrec)
+   856.7 chat.type.advancement.task(Db153, chat.square_brackets(advancements.story.obtain_armor.title()))
+   856.9 multiplayer.player.left(Db144)
+   857.0 multiplayer.player.joined(🔱 [Outlaw] Corvus)
+   857.3 multiplayer.player.joined(Db154)
+   857.4 chat.type.advancement.task(Db154, chat.square_brackets(advancements.story.enter_the_nether.title()))
+   858.2 chat.type.advancement.task(Db154, chat.square_brackets(advancements.nether.find_bastion.title()))
+   858.9 chat.type.advancement.challenge(Db154, chat.square_brackets(advancements.nether.netherite_armor.title()))
+   859.3 multiplayer.player.joined(🔥 [Outlaw] Malakor)
+   866.2 death.attack.inWall(Db150)
+   866.5 text.graves.created_at(1818, 64, 1, Overworld, ∞)
+   872.4 death.attack.player(Db143, ♛ [Boss] Kaelen)
+   874.7 death.attack.inWall(Db153)
+   884.8 death.attack.inWall(Db146)

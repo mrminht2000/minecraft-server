@@ -1,0 +1,96 @@
+   677.1 death.attack.player(🌌 [Boss] Valkyr, Db124)
+   677.1 multiplayer.player.left(🌌 [Boss] Valkyr)
+   677.6 multiplayer.player.left(🗡 [Rogue] Garrett)
+   677.7 multiplayer.player.left(Db119)
+   677.8 chat.type.advancement.task(Db138, chat.square_brackets(advancements.story.obtain_armor.title()))
+   677.9 [Valoria] ⚔ Sylas the Bog Alchemist made camp to the West, 43 blocks outside your walls.
+   678.1 multiplayer.player.joined(🧪 [Outlaw] Sylas)
+   678.2 ✦ Welcome to Valoria, Db138.
+   678.2 Call @god anywhere for blessings, dawn, clear skies, or guidance.
+   678.2 Look at any NPC or tag @name to speak, trade, or take errands.
+   678.2 Hang a Bell at home to ward off outlaw spawns, or type !afk when away.
+   678.2 Unsure where to begin? Type !next. For all words of power, type !guide.
+   679.8 death.attack.inWall(Db115)
+   680.3 multiplayer.player.left(Db124)
+   680.5 multiplayer.player.joined(Db139)
+   680.5 chat.type.advancement.task(Db139, chat.square_brackets(advancements.story.enter_the_end.title()))
+   681.4 [🧪 Sylas the Bog Alchemist → @Db138] Hehehe... fresh test subject wading into my mire! Wade back out or sample my finest venom!
+   682.0 chat.type.advancement.task(Db139, chat.square_brackets(advancements.story.shiny_gear.title()))
+   682.3 multiplayer.player.joined(🌌 [Boss] Valkyr)
+   683.1 multiplayer.player.joined(Db140)
+   683.9 [Valoria] ⚔ Sylas the Bog Alchemist drew steel against Db138.
+   684.6 chat.type.advancement.task(Db140, chat.square_brackets(advancements.story.obtain_armor.title()))
+   684.6 death.attack.player(🔥 [Outlaw] Malakor, Db133)
+   684.6 multiplayer.player.left(🔥 [Outlaw] Malakor)
+   684.9 multiplayer.player.joined(🗡 [Rogue] Garrett)
+   685.3 [bar] ✦ Sylas uncorks a bubbling vial!
+   687.8 multiplayer.player.left(Db133)
+   688.1 multiplayer.player.joined(Db141)
+   688.1 chat.type.advancement.task(Db141, chat.square_brackets(advancements.story.enter_the_nether.title()))
+   689.1 chat.type.advancement.task(Db141, chat.square_brackets(advancements.nether.find_bastion.title()))
+   689.6 chat.type.advancement.task(Db141, chat.square_brackets(advancements.story.obtain_armor.title()))
+   689.9 multiplayer.player.joined(🔥 [Outlaw] Malakor)
+   690.6 death.attack.mace_smash(Db130, 👁 [Boss] Malrec)
+   692.0 [🧪 Sylas the Bog Alchemist → @Db138] Mist slips through cracks easier than steel.
+   693.2 multiplayer.player.left(⚔ [Outlaw] Riven)
+   693.6 [✦ Sylas → @Db138] Meet my little helpers!
+   693.6 [bar] ✦ Sylas calls the beasts. Strike now!
+   694.8 multiplayer.player.left(Db123)
+   695.0 multiplayer.player.joined(Db142)
+   696.5 chat.type.advancement.task(Db142, chat.square_brackets(advancements.story.obtain_armor.title()))
+   696.9 multiplayer.player.joined(⚔ [Outlaw] Riven)
+   699.5 death.attack.player(Db136, ❄ [Outlaw] Bjorn)
+   702.7 [bar] ✦ Sylas uncorks a bubbling vial!
+   702.8 death.attack.player(🔥 [Outlaw] Malakor, Db141)
+   702.8 multiplayer.player.left(🔥 [Outlaw] Malakor)
+   703.6 death.attack.inWall(♛ [Boss] Kaelen)
+   703.6 multiplayer.player.left(♛ [Boss] Kaelen)
+   705.4 multiplayer.player.left(🏜 [Outlaw] Zahir)
+   705.4 multiplayer.player.left(Db115)
+   705.8 multiplayer.player.left(Db141)
+   706.1 multiplayer.player.joined(Db143)
+   706.1 chat.type.advancement.task(Db143, chat.square_brackets(advancements.story.enter_the_nether.title()))
+   706.8 death.attack.mob(Db138, entity.minecraft.cave_spider())
+   707.1 text.graves.created_at(795, 62, -8, Overworld, ∞)
+   707.1 [🧪 Sylas the Bog Alchemist → @Db138] You hardly raised a shield, Db138. Lift it between your blows, and you will last longer.
+   707.1 [🧪 Sylas the Bog Alchemist, Bane of Db138 → @Db138] Fall before me, Db138! I claim 'Bane of Db138' — return when thy blade is sharper!
+   707.1 [Valoria] Sylas the Bog Alchemist grows stronger from your fall, yet still dreads fire.
+   707.1 [Valoria] Sylas the Bog Alchemist holds the field for two minutes.
+Come back, alone or with friends: strike first, and the fight is on again.
+   707.1 multiplayer.player.left(Db137)
+   707.1 chat.type.advancement.task(Db143, chat.square_brackets(advancements.nether.find_bastion.title()))
+   707.2 multiplayer.player.joined(Db144)
+   707.6 chat.type.advancement.challenge(Db143, chat.square_brackets(advancements.nether.netherite_armor.title()))
+   707.9 multiplayer.player.joined(🔥 [Outlaw] Malakor)
+   708.7 chat.type.advancement.task(Db144, chat.square_brackets(advancements.story.shiny_gear.title()))
+   709.0 multiplayer.player.joined(♛ [Boss] Kaelen)
+   709.3 death.attack.outOfWorld(🌌 [Boss] Valkyr)
+   709.3 multiplayer.player.left(🌌 [Boss] Valkyr)
+   710.8 multiplayer.player.joined(Db145)
+   712.4 chat.type.advancement.task(Db145, chat.square_brackets(advancements.story.obtain_armor.title()))
+   712.6 multiplayer.player.joined(🏜 [Outlaw] Zahir)
+   712.6 multiplayer.player.joined(Db146)
+   712.7 multiplayer.player.left(Db139)
+   712.7 chat.type.advancement.task(Db146, chat.square_brackets(advancements.story.enter_the_end.title()))
+   713.8 death.attack.player(Db131, 🌋 [Boss] Ignis)
+   714.1 death.attack.inWall(Db142)
+   714.2 chat.type.advancement.task(Db146, chat.square_brackets(advancements.story.shiny_gear.title()))
+   714.4 multiplayer.player.joined(🌌 [Boss] Valkyr)
+   716.2 multiplayer.player.left(👁 [Boss] Malrec)
+   716.3 multiplayer.player.left(Db130)
+   717.1 death.attack.inWall(Db132)
+   719.1 death.attack.inWall(Db140)
+   719.4 death.attack.inWall(Db134)
+   720.8 multiplayer.player.joined(Db147)
+   720.9 multiplayer.player.left(Db135)
+   721.6 multiplayer.player.joined(Db148)
+   721.6 chat.type.advancement.task(Db148, chat.square_brackets(advancements.story.enter_the_end.title()))
+   722.4 chat.type.advancement.task(Db147, chat.square_brackets(advancements.story.obtain_armor.title()))
+   722.7 multiplayer.player.joined(🔱 [Outlaw] Corvus)
+   723.1 chat.type.advancement.challenge(Db148, chat.square_brackets(advancements.nether.netherite_armor.title()))
+   723.4 multiplayer.player.joined(👁 [Boss] Malrec)
+   725.2 multiplayer.player.left(❄ [Outlaw] Bjorn)
+   725.2 multiplayer.player.left(Db136)
+   729.9 death.attack.inWall(Db145)
+   730.5 multiplayer.player.joined(Db149)
+   732.0 chat.type.advancement.task(Db149, chat.square_brackets(advancements.story.shiny_gear.title()))

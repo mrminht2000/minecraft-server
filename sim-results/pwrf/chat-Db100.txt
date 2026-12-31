@@ -1,0 +1,83 @@
+   505.0 multiplayer.player.joined(Db101)
+   505.0 chat.type.advancement.task(Db101, chat.square_brackets(advancements.story.enter_the_nether.title()))
+   505.4 multiplayer.player.left(Db083)
+   505.5 multiplayer.player.left(🌿 [Outlaw] Kiana)
+   505.9 chat.type.advancement.task(Db101, chat.square_brackets(advancements.nether.find_bastion.title()))
+   506.4 chat.type.advancement.task(Db100, chat.square_brackets(advancements.story.shiny_gear.title()))
+   506.5 chat.type.advancement.task(Db101, chat.square_brackets(advancements.story.shiny_gear.title()))
+   506.7 multiplayer.player.joined(🧪 [Outlaw] Sylas)
+   506.7 ✦ Welcome to Valoria, Db100.
+   506.8 Call @god anywhere for blessings, dawn, clear skies, or guidance.
+   506.8 Look at any NPC or tag @name to speak, trade, or take errands.
+   506.8 Hang a Bell at home to ward off outlaw spawns, or type !afk when away.
+   506.8 Unsure where to begin? Type !next. For all words of power, type !guide.
+   506.8 multiplayer.player.joined(🔥 [Outlaw] Malakor)
+   508.6 multiplayer.player.left(⚔ [Outlaw] Riven)
+   508.7 multiplayer.player.left(Db087)
+   509.0 death.attack.inWall(Db088)
+   510.7 multiplayer.player.joined(Db102)
+   511.2 multiplayer.player.left(♛ [Boss] Kaelen)
+   511.9 [Valoria] ⚔ Sylas the Bog Alchemist drew steel against Db100.
+   512.3 chat.type.advancement.challenge(Db102, chat.square_brackets(advancements.nether.netherite_armor.title()))
+   512.3 [🧪 Sylas the Bog Alchemist → @Db100] Oh, marvelous! A lively specimen for tonight's green brew — care to stay? I tested the wrong mushroom. The trees are waving.
+   512.3 death.attack.mace_smash(Db095, 👁 [Boss] Malrec)
+   512.6 multiplayer.player.joined(🌿 [Outlaw] Kiana)
+   513.1 multiplayer.player.left(Db082)
+   513.2 [bar] ✦ Sylas uncorks a bubbling vial!
+   513.6 multiplayer.player.joined(Db103)
+   514.4 multiplayer.player.joined(Db104)
+   515.2 chat.type.advancement.task(Db103, chat.square_brackets(advancements.story.shiny_gear.title()))
+   515.6 multiplayer.player.joined(♛ [Boss] Kaelen)
+   515.9 chat.type.advancement.task(Db104, chat.square_brackets(advancements.story.shiny_gear.title()))
+   516.4 multiplayer.player.joined(⚔ [Outlaw] Riven)
+   516.7 multiplayer.player.left(🌊 [Outlaw] Thalassa)
+   518.5 multiplayer.player.left(Db069)
+   518.5 [🧪 Sylas the Bog Alchemist → @Db100] Feel the sting of brewed shadow!
+   518.9 multiplayer.player.joined(Db105)
+   520.4 chat.type.advancement.task(Db105, chat.square_brackets(advancements.story.obtain_armor.title()))
+   520.8 multiplayer.player.joined(🌊 [Outlaw] Thalassa)
+   521.3 [✦ Sylas → @Db100] Smell that? Fresh from the bog.
+   521.3 [bar] ✦ Sylas spills a plague. Leave the green ground!
+   523.0 death.attack.player(🌋 [Boss] Ignis, Db090)
+   523.0 multiplayer.player.left(🌋 [Boss] Ignis)
+   526.7 multiplayer.player.joined(Db106)
+   526.8 chat.type.advancement.task(Db106, chat.square_brackets(advancements.story.enter_the_nether.title()))
+   526.8 multiplayer.player.left(Db090)
+   528.0 death.attack.inWall(Db093)
+   528.3 chat.type.advancement.task(Db106, chat.square_brackets(advancements.story.shiny_gear.title()))
+   528.3 death.attack.player(🔥 [Outlaw] Malakor, Db101)
+   528.3 multiplayer.player.left(🔥 [Outlaw] Malakor)
+   528.4 [bar] ✦ Sylas uncorks a bubbling vial!
+   528.5 multiplayer.player.joined(🌋 [Boss] Ignis)
+   531.5 multiplayer.player.left(Db101)
+   531.8 multiplayer.player.joined(Db107)
+   531.8 chat.type.advancement.task(Db107, chat.square_brackets(advancements.story.enter_the_nether.title()))
+   532.4 [bar] ✦ Sylas uncorks a bubbling vial!
+   532.8 chat.type.advancement.task(Db107, chat.square_brackets(advancements.nether.find_bastion.title()))
+   533.3 chat.type.advancement.task(Db107, chat.square_brackets(advancements.story.obtain_armor.title()))
+   533.5 multiplayer.player.joined(🔥 [Outlaw] Malakor)
+   534.6 multiplayer.player.left(🗡 [Rogue] Garrett)
+   534.6 multiplayer.player.left(Db088)
+   535.9 death.attack.inWall(Db099)
+   536.5 [✦ Sylas → @Db100] Drink up!
+   536.5 [bar] ✦ Sylas juggles foul flasks. Get out of there!
+   537.9 multiplayer.player.left(👁 [Boss] Malrec)
+   538.0 multiplayer.player.left(Db095)
+   540.1 multiplayer.player.joined(Db108)
+   540.4 [bar] ✦ Sylas uncorks a bubbling vial!
+   541.6 chat.type.advancement.task(Db108, chat.square_brackets(advancements.story.obtain_armor.title()))
+   541.7 [🧪 Sylas the Bog Alchemist → @Db100] My pulse fades... yet the hex burns!
+   541.9 multiplayer.player.joined(🗡 [Rogue] Garrett)
+   543.2 multiplayer.player.joined(Db109)
+   543.3 chat.type.advancement.task(Db109, chat.square_brackets(advancements.story.enter_the_end.title()))
+   544.9 chat.type.advancement.challenge(Db109, chat.square_brackets(advancements.nether.netherite_armor.title()))
+   545.2 [bar] ✦ Sylas uncorks a bubbling vial!
+   545.3 multiplayer.player.joined(👁 [Boss] Malrec)
+   547.2 death.attack.player(🧪 [Outlaw] Sylas, Db100)
+   547.2 multiplayer.player.left(🧪 [Outlaw] Sylas)
+   547.2 [bar] Sylas the Bog Alchemist will remember how you fight.
+   547.2 [🧪 Sylas the Bog Alchemist → @Db100] Drat, ruined the whole batch... the bog swallows me back...
+   547.2 [Valoria] Sylas the Bog Alchemist falls. Orin Ironforge will pay for this deed.
+   547.2 [Valoria] Spoils from Sylas the Bog Alchemist: diamond helmet (24% dur), 5x slime ball, 2x emerald.
+   548.5 death.attack.player(🌌 [Boss] Valkyr, Db098)
+   548.5 multiplayer.player.left(🌌 [Boss] Valkyr)

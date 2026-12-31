@@ -1,0 +1,57 @@
+   171.6 multiplayer.player.joined(🌿 [Outlaw] Kiana)
+   173.0 chat.type.advancement.task(Db031, chat.square_brackets(advancements.story.shiny_gear.title()))
+   173.3 ✦ Welcome to Valoria, Db031.
+   173.3 Call @god anywhere for blessings, dawn, clear skies, or guidance.
+   173.3 Look at any NPC or tag @name to speak, trade, or take errands.
+   173.3 Hang a Bell at home to ward off outlaw spawns, or type !afk when away.
+   173.3 Unsure where to begin? Type !next. For all words of power, type !guide.
+   174.0 multiplayer.player.joined(Corvus)
+   176.8 multiplayer.player.joined(Db032)
+   178.5 chat.type.advancement.challenge(Db032, chat.square_brackets(advancements.nether.netherite_armor.title()))
+   179.2 multiplayer.player.joined(🏜 [Outlaw] Zahir)
+   180.1 [🔱 Corvus the Stormreaver → @Db031] Hear thunder on the wind? Corvus strikes before the squall hits! Salt in every joint... curse this damp.
+   180.7 multiplayer.player.left(⚔ [Outlaw] Riven)
+   180.7 multiplayer.player.left(Db003)
+   184.6 death.attack.inWall(Db023)
+   186.4 multiplayer.player.joined(Db033)
+   188.0 chat.type.advancement.task(Db033, chat.square_brackets(advancements.story.shiny_gear.title()))
+   188.6 multiplayer.player.joined(⚔ [Outlaw] Riven)
+   191.3 multiplayer.player.left(Db021)
+   191.7 multiplayer.player.left(Db022)
+   191.8 multiplayer.player.joined(Db034)
+   192.1 multiplayer.player.joined(Db035)
+   193.4 chat.type.advancement.challenge(Db034, chat.square_brackets(advancements.nether.netherite_armor.title()))
+   193.8 chat.type.advancement.challenge(Db035, chat.square_brackets(advancements.nether.netherite_armor.title()))
+   194.9 multiplayer.player.joined(Kaelen)
+   195.2 multiplayer.player.joined(Vexia)
+   197.6 death.attack.inWall(Db031)
+   197.9 text.graves.created_at(258, 60, 2, Overworld, ∞)
+   198.8 [🗡 Garrett the Cutpurse → @Db031] Well look who wandered off the king's road — 3 iron ingots keeps my blade sheathed! Slept well, ate better. My knife fair hums today!
+   201.0 death.attack.player(Db028, 🌌 [Boss] Valkyr)
+   202.9 [🗡 Garrett the Cutpurse → @Db028] Easy now, friend! Pay Garrett 3 iron ingots to cross clean, or we both spill good daylight! Slept well, ate better. My knife fair hums today!
+   204.7 chat.type.advancement.task(Db019, chat.square_brackets(advancements.story.mine_stone.title()))
+   207.0 death.attack.player(Db026, 👁 [Boss] Malrec)
+   208.6 death.attack.inWall(Db025)
+   209.9 [🗡 Garrett the Cutpurse → @Db026] Well look who wandered off the king's road — 3 iron ingots keeps my blade sheathed! Slept well, ate better. My knife fair hums today!
+   209.9 [🗡 Garrett the Cutpurse → @Db025] Hold it right there, traveler! These woods belong to Garrett — hand over 3 iron ingots for safe passage, or taste cold stone! Slept well, ate better. My knife fair hums today!
+   210.3 multiplayer.player.left(🗡 [Rogue] Garrett)
+   210.4 multiplayer.player.left(Db023)
+   212.9 death.attack.player(🔥 [Outlaw] Malakor, Db029)
+   213.0 multiplayer.player.left(🔥 [Outlaw] Malakor)
+   215.8 multiplayer.player.joined(Db036)
+   216.2 multiplayer.player.left(Db029)
+   216.5 death.attack.player(🌋 [Boss] Ignis, Db027)
+   216.6 multiplayer.player.left(🌋 [Boss] Ignis)
+   216.6 multiplayer.player.joined(Db037)
+   216.7 chat.type.advancement.task(Db037, chat.square_brackets(advancements.story.enter_the_nether.title()))
+   217.2 chat.type.advancement.task(Db037, chat.square_brackets(advancements.nether.find_bastion.title()))
+   217.4 chat.type.advancement.challenge(Db036, chat.square_brackets(advancements.nether.netherite_armor.title()))
+   218.1 multiplayer.player.joined(🗡 [Rogue] Garrett)
+   218.3 chat.type.advancement.task(Db037, chat.square_brackets(advancements.story.obtain_armor.title()))
+   219.1 multiplayer.player.joined(🔥 [Outlaw] Malakor)
+   219.9 multiplayer.player.left(Db027)
+   220.2 multiplayer.player.joined(Db038)
+   220.2 chat.type.advancement.task(Db038, chat.square_brackets(advancements.story.enter_the_nether.title()))
+   221.8 chat.type.advancement.task(Db038, chat.square_brackets(advancements.story.shiny_gear.title()))
+   222.6 multiplayer.player.joined(🌋 [Boss] Ignis)
+   222.7 death.attack.player(Db024, ❄ [Outlaw] Bjorn)

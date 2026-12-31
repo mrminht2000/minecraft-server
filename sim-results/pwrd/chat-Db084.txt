@@ -1,0 +1,69 @@
+   455.2 multiplayer.player.left(Db064)
+   455.2 chat.type.advancement.task(Db084, chat.square_brackets(advancements.story.enter_the_nether.title()))
+   455.2 multiplayer.player.left(👁 [Boss] Malrec)
+   455.7 multiplayer.player.joined(Db085)
+   455.9 multiplayer.player.left(Db069)
+   455.9 multiplayer.player.left(🌋 [Boss] Ignis)
+   456.1 chat.type.advancement.task(Db084, chat.square_brackets(advancements.nether.find_bastion.title()))
+   456.5 chat.type.advancement.task(Db083, chat.square_brackets(advancements.story.shiny_gear.title()))
+   456.8 chat.type.advancement.task(Db084, chat.square_brackets(advancements.story.shiny_gear.title()))
+   456.9 multiplayer.player.joined(🔱 [Outlaw] Corvus)
+   457.1 ✦ Welcome to Valoria, Db084.
+   457.1 Call @god anywhere for blessings, dawn, clear skies, or guidance.
+   457.1 Look at any NPC or tag @name to speak, trade, or take errands.
+   457.1 Hang a Bell at home to ward off outlaw spawns, or type !afk when away.
+   457.1 Unsure where to begin? Type !next. For all words of power, type !guide.
+   457.2 multiplayer.player.joined(🔥 [Outlaw] Malakor)
+   457.4 chat.type.advancement.task(Db085, chat.square_brackets(advancements.story.shiny_gear.title()))
+   457.9 multiplayer.player.joined(🌿 [Outlaw] Kiana)
+   460.5 multiplayer.player.joined(Db086)
+   460.7 chat.type.advancement.task(Db086, chat.square_brackets(advancements.story.enter_the_end.title()))
+   461.1 multiplayer.player.joined(Db087)
+   461.2 chat.type.advancement.task(Db087, chat.square_brackets(advancements.story.enter_the_nether.title()))
+   462.2 [🔥 Malakor the Ashblade → @Db084] Soft skin, shiny pack! Toss Malakor 4 gold ingots or fight in the ash!
+   462.2 chat.type.advancement.challenge(Db086, chat.square_brackets(advancements.nether.netherite_armor.title()))
+   462.8 chat.type.advancement.challenge(Db087, chat.square_brackets(advancements.nether.netherite_armor.title()))
+   462.8 multiplayer.player.joined(👁 [Boss] Malrec)
+   463.1 multiplayer.player.joined(🌋 [Boss] Ignis)
+   463.6 [Valoria] ⚔ Malakor the Ashblade drew steel against Db084.
+   465.3 [bar] ✦ Malakor heats his blade: step away!
+   469.4 [🔥 Malakor the Ashblade → @Db084] Mend your breath. I await your blade.
+   469.6 [✦ Malakor → @Db084] Catch!
+   469.6 [bar] ✦ Malakor will throw the axe. Dodge, don't block!
+   471.9 death.attack.player(Db074, 🌌 [Boss] Valkyr)
+   479.0 [🔥 Malakor the Ashblade → @Db084] Blood and brimstone! Malakor's ashblade thirsts!
+   481.8 death.attack.player(🌊 [Outlaw] Thalassa, Db075)
+   481.9 multiplayer.player.left(🌊 [Outlaw] Thalassa)
+   485.2 multiplayer.player.left(Db075)
+   485.6 death.attack.inWall(Db068)
+   485.7 multiplayer.player.joined(Db088)
+   486.3 death.attack.inWall(Db077)
+   486.9 death.attack.player(Db084, 🔥 [Outlaw] Malakor)
+   487.2 text.graves.created_at(-18, 90, -15, The Nether, ∞)
+   487.2 [🔥 Malakor the Ashblade → @Db084] You hardly raised a shield, Db084. Lift it between your blows, and you will last longer.
+   487.2 [🔥 Malakor the Ashblade, Bane of Db084 → @Db084] Fall before me, Db084! I claim 'Bane of Db084' — return when thy blade is sharper!
+   487.2 [Valoria] Malakor the Ashblade grows stronger from your fall, yet still dreads open daylight.
+   487.2 [Valoria] Malakor the Ashblade holds the field for two minutes.
+Come back, alone or with friends: strike first, and the fight is on again.
+   487.3 chat.type.advancement.task(Db088, chat.square_brackets(advancements.story.obtain_armor.title()))
+   487.6 multiplayer.player.joined(🌊 [Outlaw] Thalassa)
+   487.9 death.attack.player(Db080, ❄ [Outlaw] Bjorn)
+   489.5 [🔱 Corvus the Stormreaver → @Db083] Stone bars cannot cage resolve, Db083.
+   497.6 multiplayer.player.left(🌌 [Boss] Valkyr)
+   497.6 multiplayer.player.left(Db074)
+   503.0 multiplayer.player.joined(Db089)
+   503.1 chat.type.advancement.task(Db089, chat.square_brackets(advancements.story.enter_the_end.title()))
+   504.6 chat.type.advancement.task(Db089, chat.square_brackets(advancements.story.shiny_gear.title()))
+   505.1 multiplayer.player.joined(🌌 [Boss] Valkyr)
+   506.7 death.attack.inWall(Db082)
+   506.7 death.attack.inWall(Db072)
+   507.7 multiplayer.player.left(Db081)
+   507.9 multiplayer.player.joined(Db090)
+   509.5 [🔱 Corvus the Stormreaver → @Db083] No narrow hole will hide you from steel.
+   509.5 chat.type.advancement.challenge(Db090, chat.square_brackets(advancements.nether.netherite_armor.title()))
+   510.2 death.attack.arrow(Db088, 🌊 [Outlaw] Thalassa)
+   510.2 multiplayer.player.joined(Kaelen)
+   511.2 multiplayer.player.left(🕸 [Witch] Morrigan)
+   511.3 multiplayer.player.left(Db068)
+   512.0 multiplayer.player.left(Db077)
+   512.0 multiplayer.player.left(⚔ [Outlaw] Riven)

@@ -1,0 +1,42 @@
+   232.8 chat.type.advancement.task(Db040, chat.square_brackets(advancements.story.enter_the_nether.title()))
+   234.0 multiplayer.player.joined(Db041)
+   234.4 chat.type.advancement.task(Db040, chat.square_brackets(advancements.story.obtain_armor.title()))
+   234.7 ✦ Welcome to Valoria, Db040.
+   234.7 Call @god anywhere for blessings, dawn, clear skies, or guidance.
+   234.7 Look at any NPC or tag @name to speak, trade, or take errands.
+   234.7 Hang a Bell at home to ward off outlaw spawns, or type !afk when away.
+   234.7 Unsure where to begin? Type !next. For all words of power, type !guide.
+   235.0 multiplayer.player.joined(🔥 [Outlaw] Malakor)
+   235.6 chat.type.advancement.task(Db041, chat.square_brackets(advancements.story.obtain_armor.title()))
+   236.2 multiplayer.player.joined(🌊 [Outlaw] Thalassa)
+   237.1 multiplayer.player.left(🌌 [Boss] Valkyr)
+   237.2 multiplayer.player.left(Db024)
+   237.8 multiplayer.player.joined(Db042)
+   239.6 chat.type.advancement.task(Db042, chat.square_brackets(advancements.story.shiny_gear.title()))
+   240.4 multiplayer.player.left(Db031)
+   240.4 multiplayer.player.joined(🗡 [Rogue] Garrett)
+   240.5 [Valoria] ⚔ Malakor the Ashblade drew steel against Db040.
+   240.8 multiplayer.player.joined(Db043)
+   241.7 [bar] ✦ Malakor heats his blade: step away!
+   241.7 [🔥 Malakor the Ashblade → @Db040] Flesh of the Overworld! You walk upon Malakor's scorched wastes — offer 4 gold ingots in tribute, or burn upon my axe! Bah... the fires burn low in me today.
+   242.5 multiplayer.player.joined(Db044)
+   242.6 chat.type.advancement.challenge(Db043, chat.square_brackets(advancements.nether.netherite_armor.title()))
+   242.6 chat.type.advancement.task(Db044, chat.square_brackets(advancements.story.enter_the_end.title()))
+   243.9 death.attack.inWall(Db034)
+   244.1 chat.type.advancement.challenge(Db044, chat.square_brackets(advancements.nether.netherite_armor.title()))
+   245.0 multiplayer.player.joined(🌌 [Boss] Valkyr)
+   245.7 [🔥 Malakor the Ashblade → @Db040] Blood and brimstone! Malakor's ashblade thirsts!
+   246.7 [🔥 Malakor the Ashblade → @Db040] My plate bends, my oath stands!
+   247.4 [✦ Malakor → @Db040] I bring the Nether to your doorstep!
+   247.4 [bar] ✦ Malakor pulls lava from above. Leave the flames!
+   248.9 multiplayer.player.left(🌋 [Boss] Ignis)
+   249.0 multiplayer.player.left(Db027)
+   251.2 death.attack.player(🔥 [Outlaw] Malakor, Db040)
+   251.2 multiplayer.player.left(🔥 [Outlaw] Malakor)
+   251.8 [bar] Malakor the Ashblade will remember how you fight.
+   251.9 [🔥 Malakor the Ashblade → @Db040] Bah! Ash eats my heels... enjoy the spoils while you breathe...
+   252.0 death.attack.inWall(Db037)
+   252.0 [Valoria] Malakor the Ashblade falls. Orin Ironforge will pay for this deed.
+   252.0 [Valoria] Spoils from Malakor the Ashblade: chainmail helmet (52% dur), leather leggings (35% dur).
+   254.1 multiplayer.player.left(🌿 [Outlaw] Kiana)
+   254.1 multiplayer.player.left(Db028)

@@ -1,0 +1,64 @@
+   165.4 chat.type.advancement.task(Db029, chat.square_brackets(advancements.story.enter_the_nether.title()))
+   166.5 chat.type.advancement.task(Db029, chat.square_brackets(advancements.nether.find_bastion.title()))
+   166.9 chat.type.advancement.task(Db029, chat.square_brackets(advancements.story.shiny_gear.title()))
+   167.3 ✦ Welcome to Valoria, Db029.
+   167.3 Call @god anywhere for blessings, dawn, clear skies, or guidance.
+   167.3 Look at any NPC or tag @name to speak, trade, or take errands.
+   167.3 Hang a Bell at home to ward off outlaw spawns, or type !afk when away.
+   167.3 Unsure where to begin? Type !next. For all words of power, type !guide.
+   167.5 multiplayer.player.joined(🔥 [Outlaw] Malakor)
+   169.4 multiplayer.player.joined(Db030)
+   170.9 multiplayer.player.left(Db016)
+   171.2 multiplayer.player.left(Db018)
+   171.2 chat.type.advancement.challenge(Db030, chat.square_brackets(advancements.nether.netherite_armor.title()))
+   171.4 multiplayer.player.left(🏜 [Outlaw] Zahir)
+   171.4 multiplayer.player.joined(Db031)
+   171.6 multiplayer.player.joined(🌿 [Outlaw] Kiana)
+   172.5 [🔥 Malakor the Ashblade → @Db029] Soft skin, shiny pack! Toss Malakor 4 gold ingots or fight in the ash!
+   173.1 chat.type.advancement.task(Db031, chat.square_brackets(advancements.story.shiny_gear.title()))
+   174.0 multiplayer.player.joined(Corvus)
+   174.7 [Valoria] ⚔ Malakor the Ashblade drew steel against Db029.
+   176.5 [bar] ✦ Malakor heats his blade: step away!
+   176.8 multiplayer.player.joined(Db032)
+   178.4 [🔥 Malakor the Ashblade → @Db029] By iron, that blow rang true!
+   178.5 chat.type.advancement.challenge(Db032, chat.square_brackets(advancements.nether.netherite_armor.title()))
+   179.2 multiplayer.player.joined(🏜 [Outlaw] Zahir)
+   180.7 multiplayer.player.left(⚔ [Outlaw] Riven)
+   180.7 multiplayer.player.left(Db003)
+   182.2 [✦ Malakor → @Db029] I bring the Nether to your doorstep!
+   182.2 [bar] ✦ Malakor pulls lava from above. Leave the flames!
+   183.6 [🔥 Malakor the Ashblade → @Db029] Blood and brimstone! Malakor's ashblade thirsts!
+   184.6 death.attack.inWall(Db023)
+   186.4 multiplayer.player.joined(Db033)
+   188.0 chat.type.advancement.task(Db033, chat.square_brackets(advancements.story.shiny_gear.title()))
+   188.3 [✦ Malakor → @Db029] Catch!
+   188.3 [bar] ✦ Malakor will throw the axe. Dodge, don't block!
+   188.6 multiplayer.player.joined(⚔ [Outlaw] Riven)
+   191.3 multiplayer.player.left(Db021)
+   191.7 multiplayer.player.left(Db022)
+   191.8 multiplayer.player.joined(Db034)
+   192.1 multiplayer.player.joined(Db035)
+   193.4 chat.type.advancement.challenge(Db034, chat.square_brackets(advancements.nether.netherite_armor.title()))
+   193.8 chat.type.advancement.challenge(Db035, chat.square_brackets(advancements.nether.netherite_armor.title()))
+   194.9 multiplayer.player.joined(Kaelen)
+   195.2 multiplayer.player.joined(Vexia)
+   197.6 death.attack.inWall(Db031)
+   199.3 [bar] ✦ Malakor heats his blade: step away!
+   201.0 death.attack.player(Db028, 🌌 [Boss] Valkyr)
+   203.0 [✦ Malakor → @Db029] Catch!
+   203.0 [bar] ✦ Malakor will throw the axe. Dodge, don't block!
+   203.6 [🔥 Malakor the Ashblade → @Db029] Backpedaling forever, Db029? Meet my edge.
+   204.7 chat.type.advancement.task(Db019, chat.square_brackets(advancements.story.mine_stone.title()))
+   207.0 death.attack.player(Db026, 👁 [Boss] Malrec)
+   208.6 death.attack.inWall(Db025)
+   210.3 multiplayer.player.left(🗡 [Rogue] Garrett)
+   210.4 multiplayer.player.left(Db023)
+   211.9 [✦ Malakor → @Db029] Drink fire!
+   211.9 [bar] ✦ Malakor pulls lava from above. Leave the flames!
+   212.9 death.attack.player(🔥 [Outlaw] Malakor, Db029)
+   213.0 multiplayer.player.left(🔥 [Outlaw] Malakor)
+   213.0 [bar] Malakor the Ashblade will remember how you fight.
+   213.1 [🔥 Malakor the Ashblade → @Db029] Strong steel, soft-skin... the Nether remembers your scent...
+   213.1 [Valoria] Malakor the Ashblade falls. Orin Ironforge will pay for this deed.
+   213.2 [Valoria] Spoils from Malakor the Ashblade: diamond axe (50% dur), 3x gold ingot.
+   215.8 multiplayer.player.joined(Db036)

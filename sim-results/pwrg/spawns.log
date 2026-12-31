@@ -1,0 +1,2 @@
+2026-12-31 12:01:57,873 [INFO] mc1.director: Spawned adaptive NPC 'Corvus the Stormreaver' (FakePlayer=Corvus, style=knight, minecraft:overworld, gearTier=4, power=264, form=-0.032, tune=+0.019, player=Db001, adapt=Lv.0, nemesis=0, squad=none) at 54, 70, -28
+2026-12-31 12:03:21,051 [INFO] mc1.director: Spawned adaptive NPC 'Zahir the Mirage Blade' (FakePlayer=Zahir, style=lancer, minecraft:overworld, gearTier=4, power=316, form=+0.048, tune=+0.013, player=Db001, adapt=Lv.0, nemesis=0, squad=none) at -52, 63, 26

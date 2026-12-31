@@ -1,0 +1,119 @@
+   809.5 chat.type.advancement.task(Db141, chat.square_brackets(advancements.story.deflect_arrow.title()))
+   809.9 chat.type.advancement.challenge(Db143, chat.square_brackets(advancements.nether.netherite_armor.title()))
+   810.0 [bar] ✦ Pip raises the weapon high. Step aside!
+   810.2 multiplayer.player.joined(♛ [Boss] Kaelen)
+   810.3 ✦ Welcome to Valoria, Db143.
+   810.3 Call @god anywhere for blessings, dawn, clear skies, or guidance.
+   810.3 Look at any NPC or tag @name to speak, trade, or take errands.
+   810.3 Hang a Bell at home to ward off outlaw spawns, or type !afk when away.
+   810.3 Unsure where to begin? Type !next. For all words of power, type !guide.
+   810.7 [🗡 Pip the Runaway Squire → @Db143] Aha, a real opponent! I warn thee, I always shout before I strike. Wait, should I have told thee that? I ate a whole pie before this. Bad idea.
+   813.8 [♛ Sir Kaelen the Fallen → @Db143] Stay thy step, traveler. Sir Kaelen grants thee the honor of steel — fight well, or turn aside in peace. The old curse weighs upon mine arm this day.
+   814.0 [bar] ✦ Pip raises the weapon high. Step aside!
+   815.5 [Valoria] ⚔ Sir Kaelen the Fallen drew steel against Db143.
+   818.3 [bar] ✦ Pip raises the weapon high. Step aside!
+   819.2 multiplayer.player.left(🌊 [Outlaw] Thalassa)
+   819.2 multiplayer.player.left(Db126)
+   819.6 death.attack.player(🔥 [Outlaw] Malakor, Db138)
+   819.6 multiplayer.player.left(🔥 [Outlaw] Malakor)
+   820.4 multiplayer.player.left(⚔ [Outlaw] Riven)
+   820.4 multiplayer.player.left(Db129)
+   820.6 [♛ Sir Kaelen the Fallen → @Db143] Heal well, Db143. I want a fair clash.
+   821.3 [✦ Kaelen → @Db143] Light of my broken oath, cut one last time!
+   821.3 [bar] ✦ Kaelen gathers light. Step off the line!
+   822.3 [bar] ✦ Pip raises the weapon high. Step aside!
+   823.3 multiplayer.player.joined(Db144)
+   823.3 death.attack.player(Db135, 👁 [Boss] Malrec)
+   823.4 chat.type.advancement.task(Db144, chat.square_brackets(advancements.story.enter_the_nether.title()))
+   823.4 multiplayer.player.left(Db138)
+   823.9 death.attack.inWall(Db136)
+   824.3 chat.type.advancement.task(Db144, chat.square_brackets(advancements.nether.find_bastion.title()))
+   824.7 multiplayer.player.joined(Db145)
+   824.9 chat.type.advancement.task(Db144, chat.square_brackets(advancements.story.shiny_gear.title()))
+   825.4 multiplayer.player.joined(🔥 [Outlaw] Malakor)
+   825.7 multiplayer.player.joined(Db146)
+   826.3 [bar] ✦ Pip raises the weapon high. Step aside!
+   826.3 chat.type.advancement.challenge(Db145, chat.square_brackets(advancements.nether.netherite_armor.title()))
+   826.5 multiplayer.player.joined(🌊 [Outlaw] Thalassa)
+   827.3 chat.type.advancement.task(Db146, chat.square_brackets(advancements.story.shiny_gear.title()))
+   827.7 multiplayer.player.joined(⚔ [Outlaw] Riven)
+   828.0 multiplayer.player.left(🌌 [Boss] Valkyr)
+   830.3 [bar] ✦ Pip raises the weapon high. Step aside!
+   830.4 multiplayer.player.left(Db131)
+   830.4 multiplayer.player.joined(Db147)
+   830.5 chat.type.advancement.task(Db147, chat.square_brackets(advancements.story.enter_the_end.title()))
+   830.8 multiplayer.player.left(🏜 [Outlaw] Zahir)
+   830.9 multiplayer.player.left(Db140)
+   832.0 chat.type.advancement.challenge(Db147, chat.square_brackets(advancements.nether.netherite_armor.title()))
+   832.2 multiplayer.player.joined(🌌 [Boss] Valkyr)
+   834.2 multiplayer.player.left(🕸 [Witch] Morrigan)
+   834.4 [bar] ✦ Pip raises the weapon high. Step aside!
+   836.1 multiplayer.player.joined(Db148)
+   836.3 multiplayer.player.joined(Db149)
+   836.4 multiplayer.player.left(Db128)
+   837.7 chat.type.advancement.challenge(Db148, chat.square_brackets(advancements.nether.netherite_armor.title()))
+   837.9 chat.type.advancement.challenge(Db149, chat.square_brackets(advancements.nether.netherite_armor.title()))
+   837.9 multiplayer.player.joined(🏜 [Outlaw] Zahir)
+   838.2 multiplayer.player.joined(🕸 [Witch] Morrigan)
+   838.3 [bar] ✦ Pip raises the weapon high. Step aside!
+   839.8 [✦ Kaelen → @Db143] Rise and bite, old promises!
+   839.8 [bar] ✦ Kaelen wakes the fangs. Step off the line!
+   841.7 [🗡 Pip the Runaway Squire → @Db143] Step out from the wall and draw cleanly.
+   842.6 [bar] ✦ Pip raises the weapon high. Step aside!
+   844.9 multiplayer.player.left(❄ [Outlaw] Bjorn)
+   845.6 death.attack.player(🏹 [Outlaw] Vexia, Db141)
+   845.7 multiplayer.player.left(🏹 [Outlaw] Vexia)
+   846.1 [bar] ✦ Kaelen calls a wraith!
+   846.7 [bar] ✦ Pip raises the weapon high. Step aside!
+   847.1 multiplayer.player.joined(Db150)
+   847.1 [♛ Sir Kaelen the Fallen → @Db143] Thou hast earned the full fury of my broken oath! Rise, Oathbound Wraith — test this warrior's mettle!
+   847.2 multiplayer.player.left(Db125)
+   848.7 chat.type.advancement.task(Db150, chat.square_brackets(advancements.story.obtain_armor.title()))
+   848.8 multiplayer.player.left(Db141)
+   848.9 multiplayer.player.left(👁 [Boss] Malrec)
+   849.0 multiplayer.player.left(Db135)
+   849.0 multiplayer.player.joined(❄ [Outlaw] Bjorn)
+   849.3 multiplayer.player.joined(Db151)
+   849.7 multiplayer.player.left(Db136)
+   849.7 multiplayer.player.left(🔱 [Outlaw] Corvus)
+   850.5 [✦ Kaelen → @Db143] Light of my broken oath, cut one last time!
+   850.5 [bar] ✦ Kaelen gathers light. Step off the line!
+   850.7 [bar] ✦ Pip raises the weapon high. Step aside!
+   850.8 chat.type.advancement.task(Db151, chat.square_brackets(advancements.story.shiny_gear.title()))
+   853.7 death.attack.player(🔥 [Outlaw] Malakor, Db144)
+   853.8 multiplayer.player.left(🔥 [Outlaw] Malakor)
+   854.3 multiplayer.player.joined(Db152)
+   854.4 chat.type.advancement.task(Db152, chat.square_brackets(advancements.story.enter_the_end.title()))
+   854.7 [bar] ✦ Pip raises the weapon high. Step aside!
+   855.1 multiplayer.player.joined(Db153)
+   855.9 chat.type.advancement.challenge(Db152, chat.square_brackets(advancements.nether.netherite_armor.title()))
+   856.1 multiplayer.player.joined(👁 [Boss] Malrec)
+   856.7 chat.type.advancement.task(Db153, chat.square_brackets(advancements.story.obtain_armor.title()))
+   856.9 multiplayer.player.left(Db144)
+   857.0 multiplayer.player.joined(🔱 [Outlaw] Corvus)
+   857.3 multiplayer.player.joined(Db154)
+   857.4 chat.type.advancement.task(Db154, chat.square_brackets(advancements.story.enter_the_nether.title()))
+   857.8 [✦ Kaelen → @Db143] The oath I broke has teeth!
+   857.8 [bar] ✦ Kaelen wakes the fangs. Step off the line!
+   858.2 chat.type.advancement.task(Db154, chat.square_brackets(advancements.nether.find_bastion.title()))
+   858.7 [bar] ✦ Pip raises the weapon high. Step aside!
+   858.9 chat.type.advancement.challenge(Db154, chat.square_brackets(advancements.nether.netherite_armor.title()))
+   859.3 multiplayer.player.joined(🔥 [Outlaw] Malakor)
+   861.9 [♛ Sir Kaelen the Fallen → @Db143] A strike worthy of the old order, Db143!
+   862.7 [bar] ✦ Pip raises the weapon high. Step aside!
+   866.2 death.attack.inWall(Db150)
+   866.6 [bar] ✦ Pip raises the weapon high. Step aside!
+   866.9 [✦ Kaelen → @Db143] Rise and bite, old promises!
+   866.9 [bar] ✦ Kaelen wakes the fangs. Step off the line!
+   870.7 [bar] ✦ Pip raises the weapon high. Step aside!
+   872.4 death.attack.player(Db143, ♛ [Boss] Kaelen)
+   872.7 text.graves.created_at(786, 62, 11, Overworld, ∞)
+   872.7 [♛ Sir Kaelen the Fallen → @Db143] You hardly raised a shield, Db143. Lift it between your blows, and you will last longer.
+   872.7 [♛ Sir Kaelen the Fallen, Bane of Db143 → @Db143] Fall before me, Db143! I claim 'Bane of Db143' — return when thy blade is sharper!
+   872.7 [Valoria] Sir Kaelen the Fallen grows stronger from your fall, yet still dreads water and rain.
+   872.7 [Valoria] Sir Kaelen the Fallen holds the field for two minutes.
+Come back, alone or with friends: strike first, and the fight is on again.
+   874.7 death.attack.inWall(Db153)
+   884.8 death.attack.inWall(Db146)
+   891.8 multiplayer.player.left(❄ [Outlaw] Bjorn)
+   891.8 multiplayer.player.left(Db150)

@@ -1,0 +1,93 @@
+   158.9 chat.type.advancement.task(Db028, chat.square_brackets(advancements.story.enter_the_end.title()))
+   159.8 multiplayer.player.left(Db017)
+   159.8 multiplayer.player.left(🔥 [Outlaw] Malakor)
+   160.4 chat.type.advancement.task(Db028, chat.square_brackets(advancements.story.shiny_gear.title()))
+   160.8 ✦ Welcome to Valoria, Db028.
+   160.8 Call @god anywhere for blessings, dawn, clear skies, or guidance.
+   160.8 Look at any NPC or tag @name to speak, trade, or take errands.
+   160.8 Hang a Bell at home to ward off outlaw spawns, or type !afk when away.
+   160.8 Unsure where to begin? Type !next. For all words of power, type !guide.
+   161.0 multiplayer.player.joined(🌌 [Boss] Valkyr)
+   164.0 multiplayer.player.left(Db007)
+   164.0 multiplayer.player.left(🌿 [Outlaw] Kiana)
+   165.3 multiplayer.player.joined(Db029)
+   165.4 chat.type.advancement.task(Db029, chat.square_brackets(advancements.story.enter_the_nether.title()))
+   166.1 [🌌 Valkyr the Voidwalker → @Db028] Starless silence breaks beneath thy boots. Draw blade before I blink behind thy shadow!
+   166.5 chat.type.advancement.task(Db029, chat.square_brackets(advancements.nether.find_bastion.title()))
+   166.9 chat.type.advancement.task(Db029, chat.square_brackets(advancements.story.shiny_gear.title()))
+   167.5 multiplayer.player.joined(🔥 [Outlaw] Malakor)
+   168.6 [Valoria] ⚔ Valkyr the Voidwalker drew steel against Db028.
+   169.4 multiplayer.player.joined(Db030)
+   170.9 multiplayer.player.left(Db016)
+   171.2 multiplayer.player.left(Db018)
+   171.2 chat.type.advancement.challenge(Db030, chat.square_brackets(advancements.nether.netherite_armor.title()))
+   171.4 multiplayer.player.left(🏜 [Outlaw] Zahir)
+   171.4 multiplayer.player.joined(Db031)
+   171.6 multiplayer.player.joined(🌿 [Outlaw] Kiana)
+   173.1 chat.type.advancement.task(Db031, chat.square_brackets(advancements.story.shiny_gear.title()))
+   174.0 multiplayer.player.joined(Corvus)
+   174.1 [🌌 Valkyr the Voidwalker → @Db028] Well struck, mortal Db028.
+   175.6 [✦ Valkyr → @Db028] My blade reaches further than you think!
+   175.6 [bar] ✦ Valkyr charges the blade. Dodge the arc!
+   176.8 multiplayer.player.joined(Db032)
+   178.5 chat.type.advancement.challenge(Db032, chat.square_brackets(advancements.nether.netherite_armor.title()))
+   179.2 multiplayer.player.joined(🏜 [Outlaw] Zahir)
+   180.7 multiplayer.player.left(⚔ [Outlaw] Riven)
+   180.7 multiplayer.player.left(Db003)
+   183.4 [✦ Valkyr → @Db028] My blade reaches further than you think!
+   183.4 [bar] ✦ Valkyr charges the blade. Dodge the arc!
+   184.6 death.attack.inWall(Db023)
+   186.4 multiplayer.player.joined(Db033)
+   188.0 chat.type.advancement.task(Db033, chat.square_brackets(advancements.story.shiny_gear.title()))
+   188.6 multiplayer.player.joined(⚔ [Outlaw] Riven)
+   189.9 [✦ Valkyr → @Db028] My blade reaches further than you think!
+   189.9 [bar] ✦ Valkyr charges the blade. Dodge the arc!
+   191.3 multiplayer.player.left(Db021)
+   191.7 multiplayer.player.left(Db022)
+   191.8 multiplayer.player.joined(Db034)
+   192.1 multiplayer.player.joined(Db035)
+   193.4 chat.type.advancement.challenge(Db034, chat.square_brackets(advancements.nether.netherite_armor.title()))
+   193.8 chat.type.advancement.challenge(Db035, chat.square_brackets(advancements.nether.netherite_armor.title()))
+   194.9 multiplayer.player.joined(Kaelen)
+   195.2 multiplayer.player.joined(Vexia)
+   195.4 [🌌 Valkyr the Voidwalker → @Db028] The Void bends around my blade! Watch your back, traveler!
+   197.6 death.attack.inWall(Db031)
+   199.6 [🌌 Valkyr the Voidwalker → @Db028] Running across mortal ground delays little.
+   201.0 death.attack.player(Db028, 🌌 [Boss] Valkyr)
+   201.4 text.graves.created_at(3018, 80, -29, The End, ∞)
+   201.4 [🌌 Valkyr the Voidwalker → @Db028] You hardly raised a shield, Db028. Lift it between your blows, and you will last longer.
+   201.4 [🌌 Valkyr the Voidwalker, Bane of Db028 → @Db028] Fall before me, Db028! I claim 'Bane of Db028' — return when thy blade is sharper!
+   201.4 [Valoria] Valkyr the Voidwalker grows stronger from your fall, yet still dreads arrows.
+   201.4 [Valoria] Valkyr the Voidwalker holds the field for two minutes.
+Come back, alone or with friends: strike first, and the fight is on again.
+   202.9 [🗡 Garrett the Cutpurse → @Db028] Easy now, friend! Pay Garrett 3 iron ingots to cross clean, or we both spill good daylight! Slept well, ate better. My knife fair hums today!
+   204.7 chat.type.advancement.task(Db019, chat.square_brackets(advancements.story.mine_stone.title()))
+   207.0 death.attack.player(Db026, 👁 [Boss] Malrec)
+   208.6 death.attack.inWall(Db025)
+   209.9 [🗡 Garrett the Cutpurse → @Db026] Well look who wandered off the king's road — 3 iron ingots keeps my blade sheathed! Slept well, ate better. My knife fair hums today!
+   209.9 [🗡 Garrett the Cutpurse → @Db025] Hold it right there, traveler! These woods belong to Garrett — hand over 3 iron ingots for safe passage, or taste cold stone! Slept well, ate better. My knife fair hums today!
+   210.3 multiplayer.player.left(🗡 [Rogue] Garrett)
+   210.4 multiplayer.player.left(Db023)
+   212.9 death.attack.player(🔥 [Outlaw] Malakor, Db029)
+   213.0 multiplayer.player.left(🔥 [Outlaw] Malakor)
+   215.8 multiplayer.player.joined(Db036)
+   216.2 multiplayer.player.left(Db029)
+   216.5 death.attack.player(🌋 [Boss] Ignis, Db027)
+   216.6 multiplayer.player.left(🌋 [Boss] Ignis)
+   216.6 multiplayer.player.joined(Db037)
+   216.7 chat.type.advancement.task(Db037, chat.square_brackets(advancements.story.enter_the_nether.title()))
+   217.2 chat.type.advancement.task(Db037, chat.square_brackets(advancements.nether.find_bastion.title()))
+   217.4 chat.type.advancement.challenge(Db036, chat.square_brackets(advancements.nether.netherite_armor.title()))
+   218.1 multiplayer.player.joined(🗡 [Rogue] Garrett)
+   218.3 chat.type.advancement.task(Db037, chat.square_brackets(advancements.story.obtain_armor.title()))
+   219.2 multiplayer.player.joined(🔥 [Outlaw] Malakor)
+   219.9 multiplayer.player.left(Db027)
+   220.2 multiplayer.player.joined(Db038)
+   220.2 chat.type.advancement.task(Db038, chat.square_brackets(advancements.story.enter_the_nether.title()))
+   221.8 chat.type.advancement.task(Db038, chat.square_brackets(advancements.story.shiny_gear.title()))
+   222.6 multiplayer.player.joined(🌋 [Boss] Ignis)
+   222.7 death.attack.player(Db024, ❄ [Outlaw] Bjorn)
+   223.2 multiplayer.player.left(🔱 [Outlaw] Corvus)
+   223.3 multiplayer.player.left(Db031)
+   224.4 [🗡 Garrett the Cutpurse → @Db028] Well look who wandered off the king's road — 3 iron ingots keeps my blade sheathed! Slept well, ate better. My knife fair hums today!
+   224.5 [🗡 Garrett the Cutpurse → @Db036] Hold it right there, traveler! These woods belong to Garrett — hand over 3 iron ingots for safe passage, or taste cold stone! Slept well, ate better. My knife fair hums today!

@@ -1,0 +1,93 @@
+   260.6 chat.type.advancement.task(Db048, chat.square_brackets(advancements.story.shiny_gear.title()))
+   261.4 multiplayer.player.joined(⚔ [Outlaw] Riven)
+   261.7 chat.type.advancement.task(Db049, chat.square_brackets(advancements.story.obtain_armor.title()))
+   262.1 ✦ Welcome to Valoria, Db049.
+   262.1 Call @god anywhere for blessings, dawn, clear skies, or guidance.
+   262.2 Look at any NPC or tag @name to speak, trade, or take errands.
+   262.2 Hang a Bell at home to ward off outlaw spawns, or type !afk when away.
+   262.2 Unsure where to begin? Type !next. For all words of power, type !guide.
+   262.4 multiplayer.player.joined(🧪 [Outlaw] Sylas)
+   262.7 death.attack.inWall(Db032)
+   267.4 [🧪 Sylas the Bog Alchemist → @Db049] Oh, marvelous! A lively specimen for tonight's green brew — care to stay? My brew came out strong today. Very strong.
+   276.7 death.attack.player(🔥 [Outlaw] Malakor, Db044)
+   276.7 multiplayer.player.left(🔥 [Outlaw] Malakor)
+   280.1 multiplayer.player.left(Db044)
+   280.3 multiplayer.player.joined(Db050)
+   280.4 chat.type.advancement.task(Db050, chat.square_brackets(advancements.story.enter_the_nether.title()))
+   280.5 multiplayer.player.left(Db034)
+   280.5 multiplayer.player.left(♛ [Boss] Kaelen)
+   281.6 chat.type.advancement.task(Db050, chat.square_brackets(advancements.nether.find_bastion.title()))
+   281.8 multiplayer.player.left(Db039)
+   281.9 multiplayer.player.left(🔱 [Outlaw] Corvus)
+   282.0 chat.type.advancement.task(Db050, chat.square_brackets(advancements.story.obtain_armor.title()))
+   282.6 multiplayer.player.joined(🔥 [Outlaw] Malakor)
+   283.4 death.attack.player(Db040, 🌌 [Boss] Valkyr)
+   285.1 death.attack.player(🌿 [Outlaw] Kiana, Db030)
+   285.2 multiplayer.player.left(🌿 [Outlaw] Kiana)
+   285.8 multiplayer.player.joined(Db051)
+   286.5 chat.type.advancement.task(Db045, chat.square_brackets(advancements.story.deflect_arrow.title()))
+   287.3 multiplayer.player.joined(Db052)
+   287.4 chat.type.advancement.challenge(Db051, chat.square_brackets(advancements.nether.netherite_armor.title()))
+   288.1 multiplayer.player.joined(♛ [Boss] Kaelen)
+   288.3 multiplayer.player.left(Db030)
+   288.3 multiplayer.player.left(🏜 [Outlaw] Zahir)
+   288.4 multiplayer.player.left(Db032)
+   288.6 multiplayer.player.joined(Db053)
+   288.9 chat.type.advancement.task(Db052, chat.square_brackets(advancements.story.shiny_gear.title()))
+   289.9 multiplayer.player.joined(🔱 [Outlaw] Corvus)
+   290.2 chat.type.advancement.task(Db053, chat.square_brackets(advancements.story.shiny_gear.title()))
+   290.9 multiplayer.player.joined(🌿 [Outlaw] Kiana)
+   291.7 death.attack.inWall(Db043)
+   293.8 multiplayer.player.joined(Db054)
+   295.0 death.attack.mace_smash(Db042, 👁 [Boss] Malrec)
+   295.6 chat.type.advancement.task(Db054, chat.square_brackets(advancements.story.shiny_gear.title()))
+   296.0 [Valoria] ⚔ Sylas the Bog Alchemist drew steel against Db049.
+   296.1 [bar] ✦ Sylas uncorks a bubbling vial!
+   296.3 multiplayer.player.joined(🏜 [Outlaw] Zahir)
+   305.0 death.attack.player(🔥 [Outlaw] Malakor, Db050)
+   305.1 multiplayer.player.left(🔥 [Outlaw] Malakor)
+   308.5 multiplayer.player.joined(Db055)
+   308.6 chat.type.advancement.task(Db055, chat.square_brackets(advancements.story.enter_the_nether.title()))
+   308.7 multiplayer.player.left(Db050)
+   309.1 multiplayer.player.left(Db040)
+   309.1 multiplayer.player.left(🌌 [Boss] Valkyr)
+   309.5 chat.type.advancement.task(Db055, chat.square_brackets(advancements.nether.find_bastion.title()))
+   310.1 [✦ Sylas → @Db049] Smell that? Fresh from the bog.
+   310.1 [bar] ✦ Sylas spills a plague. Leave the green ground!
+   310.2 chat.type.advancement.task(Db055, chat.square_brackets(advancements.story.shiny_gear.title()))
+   310.5 multiplayer.player.joined(🔥 [Outlaw] Malakor)
+   312.0 death.attack.inWall(Db048)
+   313.1 [🧪 Sylas the Bog Alchemist → @Db049] No breather for you, Db049!
+   314.0 death.attack.player(Db049, 🧪 [Outlaw] Sylas)
+   314.1 multiplayer.player.left(Db046)
+   314.4 text.graves.created_at(1301, 62, 0, Overworld, ∞)
+   314.4 [🧪 Sylas the Bog Alchemist → @Db049] You hardly raised a shield, Db049. Lift it between your blows, and you will last longer.
+   314.4 [🧪 Sylas the Bog Alchemist, Bane of Db049 → @Db049] Fall before me, Db049! I claim 'Bane of Db049' — return when thy blade is sharper!
+   314.4 [Valoria] Sylas the Bog Alchemist grows stronger from your fall, yet still dreads arrows.
+   314.4 [Valoria] Sylas the Bog Alchemist holds the field for two minutes.
+Come back, alone or with friends: strike first, and the fight is on again.
+   314.4 multiplayer.player.joined(Db056)
+   314.6 multiplayer.player.joined(Db057)
+   314.7 chat.type.advancement.task(Db057, chat.square_brackets(advancements.story.enter_the_end.title()))
+   315.9 chat.type.advancement.challenge(Db056, chat.square_brackets(advancements.nether.netherite_armor.title()))
+   316.2 chat.type.advancement.task(Db057, chat.square_brackets(advancements.story.shiny_gear.title()))
+   317.1 multiplayer.player.joined(🌌 [Boss] Valkyr)
+   317.3 multiplayer.player.left(🌊 [Outlaw] Thalassa)
+   317.4 multiplayer.player.left(Db043)
+   319.0 death.attack.inWall(Db036)
+   320.8 multiplayer.player.left(Db042)
+   320.8 multiplayer.player.left(👁 [Boss] Malrec)
+   322.5 multiplayer.player.joined(Db058)
+   322.8 [🗡 Garrett the Cutpurse → @Db036] A cage? You'll need thicker walls!
+   324.1 chat.type.advancement.task(Db058, chat.square_brackets(advancements.story.shiny_gear.title()))
+   324.5 multiplayer.player.joined(🌊 [Outlaw] Thalassa)
+   326.2 multiplayer.player.joined(Db059)
+   326.2 chat.type.advancement.task(Db059, chat.square_brackets(advancements.story.enter_the_end.title()))
+   327.8 chat.type.advancement.task(Db059, chat.square_brackets(advancements.story.shiny_gear.title()))
+   328.2 multiplayer.player.joined(👁 [Boss] Malrec)
+   335.0 death.attack.player(❄ [Outlaw] Bjorn, Db047)
+   335.1 multiplayer.player.left(❄ [Outlaw] Bjorn)
+   337.7 multiplayer.player.left(Db048)
+   337.7 multiplayer.player.left(⚔ [Outlaw] Riven)
+   338.2 multiplayer.player.left(Db047)
+   338.5 multiplayer.player.joined(Db060)

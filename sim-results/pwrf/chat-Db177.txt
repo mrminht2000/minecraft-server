@@ -1,0 +1,59 @@
+   877.5 chat.type.advancement.task(Db177, chat.square_brackets(advancements.story.enter_the_nether.title()))
+   878.7 multiplayer.player.joined(Db178)
+   879.0 chat.type.advancement.task(Db177, chat.square_brackets(advancements.story.shiny_gear.title()))
+   879.3 multiplayer.player.left(Db167)
+   879.3 multiplayer.player.joined(🌋 [Boss] Ignis)
+   879.4 ✦ Welcome to Valoria, Db177.
+   879.4 Call @god anywhere for blessings, dawn, clear skies, or guidance.
+   879.4 Look at any NPC or tag @name to speak, trade, or take errands.
+   879.4 Hang a Bell at home to ward off outlaw spawns, or type !afk when away.
+   879.4 Unsure where to begin? Type !next. For all words of power, type !guide.
+   879.6 multiplayer.player.joined(Db179)
+   879.6 chat.type.advancement.task(Db179, chat.square_brackets(advancements.story.enter_the_end.title()))
+   880.2 chat.type.advancement.challenge(Db178, chat.square_brackets(advancements.nether.netherite_armor.title()))
+   880.5 multiplayer.player.joined(🏹 [Outlaw] Vexia)
+   881.1 chat.type.advancement.task(Db179, chat.square_brackets(advancements.story.shiny_gear.title()))
+   881.4 multiplayer.player.joined(👁 [Boss] Malrec)
+   882.7 death.attack.player(🧪 [Outlaw] Sylas, Db162)
+   882.7 multiplayer.player.left(🧪 [Outlaw] Sylas)
+   883.4 [🌋 Ignis the Cinder Lord → @Db177] Ash-walker... thou treadest upon the Throne of Embers. Face Ignis the Cinder Lord in trial by flame, or flee back to thy green world! The furnace roars within me. Tremble!
+   884.0 [Valoria] ⚔ Ignis the Cinder Lord drew steel against Db177.
+   885.9 multiplayer.player.left(Db162)
+   886.3 [bar] ✦ Ignis kindles a Fire Charge!
+   890.1 multiplayer.player.left(🌿 [Outlaw] Kiana)
+   890.1 multiplayer.player.left(Db156)
+   890.7 [✦ Ignis → @Db177] A star dies for you tonight!
+   890.7 [bar] ✦ Ignis pulls a star down. Leave the ring!
+   892.3 [🌋 Ignis the Cinder Lord → @Db177] Feast on gold — it only buys a breath.
+   894.9 [bar] ✦ Ignis kindles a Fire Charge!
+   897.2 multiplayer.player.left(🗡 [Rogue] Garrett)
+   897.2 multiplayer.player.left(Db157)
+   897.9 death.attack.inWall(Db168)
+   898.9 [✦ Ignis → @Db177] A star dies for you tonight!
+   898.9 [bar] ✦ Ignis pulls a star down. Leave the ring!
+   900.8 multiplayer.player.left(🔥 [Outlaw] Malakor)
+   900.9 multiplayer.player.left(Db174)
+   901.2 multiplayer.player.left(🔱 [Outlaw] Corvus)
+   901.2 multiplayer.player.left(Db166)
+   901.7 death.attack.player(❄ [Outlaw] Bjorn, Db175)
+   901.7 multiplayer.player.left(❄ [Outlaw] Bjorn)
+   904.6 [bar] ✦ Ignis calls the fire!
+   904.9 multiplayer.player.left(Db175)
+   905.7 [🌋 Ignis the Cinder Lord → @Db177] The Throne of Embers awakens! Rise, Cinder Sentinels — reduce this intruder to ash!
+   907.9 death.attack.player(🕸 [Witch] Morrigan, Db170)
+   907.9 multiplayer.player.left(🕸 [Witch] Morrigan)
+   908.8 [✦ Ignis → @Db177] A star dies for you tonight!
+   908.8 [bar] ✦ Ignis pulls a star down. Leave the ring!
+   911.1 multiplayer.player.left(Db170)
+   912.4 [🌋 Ignis the Cinder Lord → @Db177] Even bleeding, my wrath burns bright!
+   912.9 death.attack.inWall(Db172)
+   915.9 [✦ Ignis → @Db177] A star dies for you tonight!
+   915.9 [bar] ✦ Ignis pulls a star down. Leave the ring!
+   917.9 death.attack.player(🌋 [Boss] Ignis, Db177)
+   917.9 multiplayer.player.left(🌋 [Boss] Ignis)
+   917.9 [bar] Ignis the Cinder Lord will remember how you fight.
+   917.9 [🌋 Ignis the Cinder Lord → @Db177] Rest, ember heart... this challenger hath earned the heat...
+   917.9 [Valoria] Ignis the Cinder Lord kept the finest spoils.
+Only foes in netherite armour drop netherite and Heavy Cores. They dress like you.
+   917.9 [Valoria] Ignis the Cinder Lord falls. Orin Ironforge will pay for this deed.
+   917.9 [Valoria] Spoils from Ignis the Cinder Lord: diamond leggings (40% dur), shield (40% dur), 1x rib armor trim smithing template, 5x gold ingot.

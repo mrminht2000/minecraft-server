@@ -1,0 +1,36 @@
+    68.5 chat.type.advancement.task(Db012, chat.square_brackets(advancements.story.enter_the_end.title()))
+    69.8 multiplayer.player.joined(Db013)
+    70.1 chat.type.advancement.task(Db013, chat.square_brackets(advancements.story.enter_the_end.title()))
+    70.2 chat.type.advancement.challenge(Db012, chat.square_brackets(advancements.nether.netherite_armor.title()))
+    70.4 multiplayer.player.joined(Db014)
+    70.6 chat.type.advancement.task(Db014, chat.square_brackets(advancements.story.enter_the_nether.title()))
+    73.1 chat.type.advancement.task(Db013, chat.square_brackets(advancements.story.shiny_gear.title()))
+    73.2 ✦ Welcome to Valoria, Db012.
+    73.2 chat.type.advancement.task(Db014, chat.square_brackets(advancements.story.shiny_gear.title()))
+    74.3 Call @god anywhere for blessings, dawn, clear skies, or guidance.
+    74.3 Look at any NPC or tag @name to speak, trade, or take errands.
+    74.5 multiplayer.player.joined(Db015)
+    74.6 chat.type.advancement.task(Db015, chat.square_brackets(advancements.story.enter_the_nether.title()))
+    74.7 Hang a Bell at home to ward off outlaw spawns, or type !afk when away.
+    74.7 Unsure where to begin? Type !next. For all words of power, type !guide.
+    75.8 chat.type.advancement.task(Db014, chat.square_brackets(advancements.nether.find_bastion.title()))
+    76.1 multiplayer.player.joined(Vexia)
+    76.2 chat.type.advancement.challenge(Db015, chat.square_brackets(advancements.nether.netherite_armor.title()))
+    77.2 multiplayer.player.joined(Bjorn)
+    77.4 multiplayer.player.joined(Kaelen)
+    77.6 multiplayer.player.joined(Zahir)
+    79.5 multiplayer.player.joined(Malrec)
+    80.7 multiplayer.player.joined(Valkyr)
+    81.0 multiplayer.player.joined(Malakor)
+    81.2 multiplayer.player.joined(Ignis)
+    85.3 [Valoria] ⚔ Lord Malrec of the Outer Isles drew steel against Db012.
+    85.4 [bar] ✦ Malrec crouches for a Mace leap. Shield up!
+    86.9 [👁 Lord Malrec of the Outer Isles → @Db012] Behold the quiet throne of the End — step forward, Ascendant, and let Malrec measure thy strength! Never hath the Void lain so near my hand.
+    88.1 death.attack.inWall(Db003)
+    92.3 death.attack.player(👁 [Boss] Malrec, Db012)
+    92.6 multiplayer.player.left(👁 [Boss] Malrec)
+    92.8 [bar] Lord Malrec of the Outer Isles will remember how you fight.
+    92.9 [👁 Lord Malrec of the Outer Isles → @Db012] Magnificent... even the Void bends before a true Ascendant of Valoria...
+    92.9 [Valoria] Lord Malrec of the Outer Isles was sent for a far weaker fighter than you turned out to be.
+Less spoils, and less honour.
+    92.9 [Valoria] Spoils from Lord Malrec of the Outer Isles: only battered scraps.

@@ -1,0 +1,66 @@
+   477.8 multiplayer.player.left(Db081)
+   478.1 multiplayer.player.left(Db088)
+   478.1 chat.type.advancement.task(Db092, chat.square_brackets(advancements.story.shiny_gear.title()))
+   478.4 multiplayer.player.joined(Db094)
+   478.5 multiplayer.player.joined(🕸 [Witch] Morrigan)
+   479.0 chat.type.advancement.task(Db093, chat.square_brackets(advancements.story.obtain_armor.title()))
+   479.4 ✦ Welcome to Valoria, Db093.
+   479.4 Call @god anywhere for blessings, dawn, clear skies, or guidance.
+   479.5 Look at any NPC or tag @name to speak, trade, or take errands.
+   479.5 Hang a Bell at home to ward off outlaw spawns, or type !afk when away.
+   479.6 multiplayer.player.joined(🗡 [Rogue] Garrett)
+   479.6 Unsure where to begin? Type !next. For all words of power, type !guide.
+   479.9 multiplayer.player.joined(Db095)
+   480.2 chat.type.advancement.challenge(Db094, chat.square_brackets(advancements.nether.netherite_armor.title()))
+   480.6 multiplayer.player.joined(❄ [Outlaw] Bjorn)
+   480.7 death.attack.player(Db086, 👁 [Boss] Malrec)
+   480.9 death.attack.player(🌌 [Boss] Valkyr, Db077)
+   481.0 multiplayer.player.left(🌌 [Boss] Valkyr)
+   481.9 chat.type.advancement.challenge(Db095, chat.square_brackets(advancements.nether.netherite_armor.title()))
+   482.5 multiplayer.player.joined(♛ [Boss] Kaelen)
+   482.5 multiplayer.player.joined(Db096)
+   482.7 chat.type.advancement.task(Db096, chat.square_brackets(advancements.story.enter_the_nether.title()))
+   482.8 death.attack.inWall(Db073)
+   483.6 [🗡 Garrett the Cutpurse → @Db093] Well look who wandered off the king's road — 3 iron ingots keeps my blade sheathed!
+   484.1 multiplayer.player.left(Db077)
+   484.2 chat.type.advancement.task(Db096, chat.square_brackets(advancements.story.shiny_gear.title()))
+   484.6 multiplayer.player.joined(Db097)
+   484.7 chat.type.advancement.task(Db097, chat.square_brackets(advancements.story.enter_the_end.title()))
+   485.1 multiplayer.player.joined(🔥 [Outlaw] Malakor)
+   486.3 chat.type.advancement.task(Db097, chat.square_brackets(advancements.story.shiny_gear.title()))
+   486.7 multiplayer.player.joined(🌌 [Boss] Valkyr)
+   489.0 [Valoria] ⚔ Garrett the Cutpurse drew steel against Db093.
+   489.7 multiplayer.player.left(Db084)
+   490.3 multiplayer.player.joined(Db098)
+   490.6 [🗡 Garrett the Cutpurse → @Db093] Keep up, Db093!
+   491.9 chat.type.advancement.challenge(Db098, chat.square_brackets(advancements.nether.netherite_armor.title()))
+   493.1 [🗡 Garrett the Cutpurse → @Db093] Smoke bomb! Try hitting what you can't see!
+   496.3 death.attack.fireball(Db061, Cinder Sentinel)
+   497.2 multiplayer.player.left(🌊 [Outlaw] Thalassa)
+   497.2 multiplayer.player.left(Db090)
+   499.5 death.attack.player(Db093, 🗡 [Rogue] Garrett)
+   499.8 text.graves.created_at(792, 62, -5, Overworld, ∞)
+   499.8 [🗡 Garrett the Cutpurse → @Db093] You hardly raised a shield, Db093. Lift it between your blows, and you will last longer.
+   499.8 [🗡 Garrett the Cutpurse, Bane of Db093 → @Db093] Fall before me, Db093! I claim 'Bane of Db093' — return when thy blade is sharper!
+   499.8 [Valoria] Garrett the Cutpurse grows stronger from your fall, yet still dreads water and rain.
+   499.8 [Valoria] Garrett the Cutpurse holds the field for two minutes.
+Come back, alone or with friends: strike first, and the fight is on again.
+   502.4 multiplayer.player.joined(Db099)
+   504.0 chat.type.advancement.task(Db099, chat.square_brackets(advancements.story.obtain_armor.title()))
+   504.2 multiplayer.player.joined(🌊 [Outlaw] Thalassa)
+   506.4 multiplayer.player.left(👁 [Boss] Malrec)
+   506.7 multiplayer.player.left(Db086)
+   507.7 death.attack.player(Db087, 🔱 [Outlaw] Corvus)
+   508.3 multiplayer.player.left(🌿 [Outlaw] Kiana)
+   508.4 multiplayer.player.left(Db073)
+   509.5 [🕸 Morrigan the Hexblade → @Db092] Mist slips through cracks easier than steel.
+   511.8 multiplayer.player.joined(Db100)
+   511.8 chat.type.advancement.task(Db100, chat.square_brackets(advancements.story.enter_the_end.title()))
+   512.1 death.attack.inWall(Db089)
+   513.3 chat.type.advancement.challenge(Db100, chat.square_brackets(advancements.nether.netherite_armor.title()))
+   513.8 multiplayer.player.joined(👁 [Boss] Malrec)
+   513.8 multiplayer.player.joined(Db101)
+   515.4 chat.type.advancement.challenge(Db101, chat.square_brackets(advancements.nether.netherite_armor.title()))
+   515.7 multiplayer.player.joined(🌿 [Outlaw] Kiana)
+   521.9 multiplayer.player.left(🌋 [Boss] Ignis)
+   522.1 multiplayer.player.left(Db061)

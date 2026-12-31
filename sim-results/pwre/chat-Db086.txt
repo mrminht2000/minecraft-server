@@ -1,0 +1,26 @@
+   431.3 death.attack.inWall(Db067)
+   431.7 chat.type.advancement.task(Db085, chat.square_brackets(advancements.story.shiny_gear.title()))
+   432.1 chat.type.advancement.task(Db086, chat.square_brackets(advancements.story.obtain_armor.title()))
+   432.4 ✦ Welcome to Valoria, Db086.
+   432.4 Call @god anywhere for blessings, dawn, clear skies, or guidance.
+   432.5 Look at any NPC or tag @name to speak, trade, or take errands.
+   432.5 Hang a Bell at home to ward off outlaw spawns, or type !afk when away.
+   432.6 Unsure where to begin? Type !next. For all words of power, type !guide.
+   432.6 multiplayer.player.joined(Db087)
+   432.7 chat.type.advancement.task(Db087, chat.square_brackets(advancements.story.enter_the_end.title()))
+   433.3 multiplayer.player.joined(❄ [Outlaw] Bjorn)
+   434.3 chat.type.advancement.challenge(Db087, chat.square_brackets(advancements.nether.netherite_armor.title()))
+   435.0 multiplayer.player.joined(👁 [Boss] Malrec)
+   437.3 multiplayer.player.left(🏜 [Outlaw] Zahir)
+   437.3 multiplayer.player.left(Db071)
+   438.3 [❄ Bjorn the Frostborn → @Db086] Snow crunches under Rimehoof! Raise your steel and show a northern Jarl your worth!
+   442.5 multiplayer.player.joined(Db088)
+   443.8 death.attack.player(Db077, 🌌 [Boss] Valkyr)
+   444.2 chat.type.advancement.task(Db088, chat.square_brackets(advancements.story.obtain_armor.title()))
+   444.8 multiplayer.player.joined(🏜 [Outlaw] Zahir)
+   446.6 death.attack.player(Db081, 🧪 [Outlaw] Sylas)
+   452.0 multiplayer.player.left(🌋 [Boss] Ignis)
+   452.1 multiplayer.player.left(Db076)
+   453.6 death.attack.inWall(❄ [Outlaw] Bjorn)
+   453.6 multiplayer.player.left(❄ [Outlaw] Bjorn)
+   455.7 death.attack.inWall(Db078)

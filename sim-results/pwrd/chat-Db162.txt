@@ -1,0 +1,70 @@
+   878.8 chat.type.advancement.task(Db162, chat.square_brackets(advancements.story.enter_the_end.title()))
+   878.8 death.attack.inWall(🏜 [Outlaw] Zahir)
+   878.8 multiplayer.player.left(🏜 [Outlaw] Zahir)
+   879.0 death.attack.inWall(Db139)
+   880.3 chat.type.advancement.challenge(Db162, chat.square_brackets(advancements.nether.netherite_armor.title()))
+   880.5 multiplayer.player.joined(👁 [Boss] Malrec)
+   880.6 ✦ Welcome to Valoria, Db162.
+   880.6 Call @god anywhere for blessings, dawn, clear skies, or guidance.
+   880.6 Look at any NPC or tag @name to speak, trade, or take errands.
+   880.6 Hang a Bell at home to ward off outlaw spawns, or type !afk when away.
+   880.6 Unsure where to begin? Type !next. For all words of power, type !guide.
+   880.6 multiplayer.player.joined(Db163)
+   880.7 multiplayer.player.left(Db155)
+   882.2 chat.type.advancement.challenge(Db163, chat.square_brackets(advancements.nether.netherite_armor.title()))
+   882.5 multiplayer.player.joined(🏜 [Outlaw] Zahir)
+   884.9 multiplayer.player.left(🗡 [Rogue] Garrett)
+   884.9 multiplayer.player.left(Db150)
+   885.5 [👁 Lord Malrec of the Outer Isles → @Db162] Thy footsteps stir old echoes across the pale stone. Draw steel and face the Void Sovereign! Never hath the Void lain so near my hand.
+   886.1 [bar] ✦ Malrec crouches for a Mace leap. Shield up!
+   886.1 [Valoria] ⚔ Lord Malrec of the Outer Isles drew steel against Db162.
+   891.6 [bar] ✦ Malrec gathers the dark: step away!
+   893.3 death.attack.inWall(Db153)
+   894.1 [👁 Lord Malrec of the Outer Isles → @Db162] Bend before the Sovereign's rhythm!
+   894.5 death.attack.inWall(Db160)
+   895.5 multiplayer.player.left(🏹 [Outlaw] Vexia)
+   895.6 multiplayer.player.left(Db152)
+   896.0 death.attack.player(🔥 [Outlaw] Malakor, Db159)
+   896.0 multiplayer.player.left(🔥 [Outlaw] Malakor)
+   896.1 [✦ Malrec → @Db162] Kneel, or be pulled to your knees!
+   896.1 [bar] ✦ Malrec opens a rift. Run from its heart!
+   899.2 multiplayer.player.left(Db159)
+   899.5 multiplayer.player.left(❄ [Outlaw] Bjorn)
+   899.6 multiplayer.player.left(Db156)
+   900.1 [bar] ✦ Malrec crouches for a Mace leap. Shield up!
+   903.1 multiplayer.player.left(🌿 [Outlaw] Kiana)
+   903.2 multiplayer.player.left(Db140)
+   904.6 multiplayer.player.left(🕸 [Witch] Morrigan)
+   904.6 multiplayer.player.left(Db139)
+   906.8 [bar] ✦ Malrec gathers the dark: step away!
+   910.8 [bar] ✦ Malrec crouches for a Mace leap. Shield up!
+   914.5 [✦ Malrec → @Db162] I part the dark, and you with it!
+   914.5 [bar] ✦ Malrec gathers light. Step off the line!
+   916.1 death.attack.player(Db160, 🔱 [Outlaw] Corvus)
+   916.2 multiplayer.player.left(Db157)
+   916.3 multiplayer.player.left(🔱 [Outlaw] Corvus)
+   918.0 multiplayer.player.left(Db153)
+   918.7 [👁 Lord Malrec of the Outer Isles → @Db162] Consume your gold; delay the reckoning.
+   919.1 [bar] ✦ Malrec crouches for a Mace leap. Shield up!
+   925.0 [bar] ✦ Malrec bends the ground beneath you: step away!
+   926.0 [👁 Lord Malrec of the Outer Isles → @Db162] Witness the Collapse of the Outer Isles! Gravity itself obeys Lord Malrec!
+   929.8 [bar] ✦ Malrec crouches for a Mace leap. Shield up!
+   930.4 multiplayer.player.left(🌊 [Outlaw] Thalassa)
+   932.1 multiplayer.player.left(Db142)
+   933.1 multiplayer.player.left(Db160)
+   936.3 [✦ Malrec → @Db162] Crawl out of the dark, my own!
+   936.3 [bar] ✦ Malrec calls the beasts. Strike now!
+   940.7 [bar] ✦ Malrec crouches for a Mace leap. Shield up!
+   941.5 [👁 Lord Malrec of the Outer Isles → @Db162] Impressive... you truly wounded a Sovereign.
+   944.5 [✦ Malrec → @Db162] Crawl out of the dark, my own!
+   944.5 [bar] ✦ Malrec calls the beasts. Strike now!
+   944.8 death.attack.player(Db162, 👁 [Boss] Malrec)
+   945.1 text.graves.created_at(3017, 80, -14, The End, ∞)
+   945.1 [👁 Lord Malrec of the Outer Isles → @Db162] You hardly raised a shield, Db162. Lift it between your blows, and you will last longer.
+   945.1 [👁 Lord Malrec of the Outer Isles, Bane of Db162 → @Db162] Fall before me, Db162! I claim 'Bane of Db162' — return when thy blade is sharper!
+   945.1 [Valoria] Lord Malrec of the Outer Isles grows stronger from your fall, yet still dreads fire.
+   945.1 [Valoria] Lord Malrec of the Outer Isles holds the field for two minutes.
+Come back, alone or with friends: strike first, and the fight is on again.
+   947.7 death.attack.player(Db161, 🌌 [Boss] Valkyr)
+   958.0 multiplayer.player.left(⚔ [Outlaw] Riven)
+   959.7 multiplayer.player.left(Db158)

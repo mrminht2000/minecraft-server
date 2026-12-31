@@ -1,0 +1,66 @@
+   865.4 chat.type.advancement.task(Db175, chat.square_brackets(advancements.story.enter_the_end.title()))
+   866.9 chat.type.advancement.challenge(Db175, chat.square_brackets(advancements.nether.netherite_armor.title()))
+   867.2 multiplayer.player.joined(🌌 [Boss] Valkyr)
+   867.2 ✦ Welcome to Valoria, Db175.
+   867.2 Call @god anywhere for blessings, dawn, clear skies, or guidance.
+   867.2 Look at any NPC or tag @name to speak, trade, or take errands.
+   867.2 Hang a Bell at home to ward off outlaw spawns, or type !afk when away.
+   867.2 Unsure where to begin? Type !next. For all words of power, type !guide.
+   868.6 multiplayer.player.joined(Db176)
+   870.2 chat.type.advancement.task(Db176, chat.square_brackets(advancements.story.obtain_armor.title()))
+   870.5 multiplayer.player.joined(🌊 [Outlaw] Thalassa)
+   871.0 [🌌 Valkyr the Voidwalker → @Db175] A mortal drifts among the pale islands... The Void claims all interlopers, traveler — test your wings against Valkyr!
+   872.8 [Valoria] ⚔ Valkyr the Voidwalker drew steel against Db175.
+   875.4 death.attack.mace_smash(Db168, 👁 [Boss] Malrec)
+   876.8 death.attack.player(Db162, 🧪 [Outlaw] Sylas)
+   876.9 death.attack.inWall(Db164)
+   878.7 [✦ Valkyr → @Db175] My blade reaches further than you think!
+   878.7 [bar] ✦ Valkyr charges the blade. Dodge the arc!
+   878.9 death.attack.player(Db172, 🌋 [Boss] Ignis)
+   880.5 [🌌 Valkyr the Voidwalker → @Db175] Wave upon wave, Db175!
+   883.1 multiplayer.player.left(🏜 [Outlaw] Zahir)
+   884.0 multiplayer.player.left(🔥 [Outlaw] Malakor)
+   884.1 multiplayer.player.left(Db160)
+   884.9 multiplayer.player.left(Db156)
+   885.3 [✦ Valkyr → @Db175] My blade reaches further than you think!
+   885.3 [bar] ✦ Valkyr charges the blade. Dodge the arc!
+   891.0 death.attack.inWall(Db169)
+   891.2 death.attack.inWall(Db157)
+   892.2 [✦ Valkyr → @Db175] My blade reaches further than you think!
+   892.2 [bar] ✦ Valkyr charges the blade. Dodge the arc!
+   895.3 multiplayer.player.left(🕸 [Witch] Morrigan)
+   895.7 death.attack.inWall(Db170)
+   897.1 multiplayer.player.left(Db157)
+   898.5 [🌌 Valkyr the Voidwalker → @Db175] The Void bends around my blade! Watch your back, traveler!
+   901.0 multiplayer.player.left(👁 [Boss] Malrec)
+   901.1 multiplayer.player.left(Db168)
+   902.4 multiplayer.player.left(🧪 [Outlaw] Sylas)
+   902.5 multiplayer.player.left(Db162)
+   902.6 multiplayer.player.left(🏹 [Outlaw] Vexia)
+   902.6 multiplayer.player.left(Db164)
+   904.5 multiplayer.player.left(🌋 [Boss] Ignis)
+   904.6 multiplayer.player.left(Db172)
+   905.2 death.attack.inWall(Db176)
+   906.2 [🌌 Valkyr the Voidwalker → @Db175] Well struck, mortal Db175.
+   911.1 [✦ Valkyr → @Db175] Fall toward me!
+   911.1 [bar] ✦ Valkyr opens a rift. Run from its heart!
+   916.6 multiplayer.player.left(🔱 [Outlaw] Corvus)
+   916.6 multiplayer.player.left(Db169)
+   917.8 [✦ Valkyr → @Db175] Fall toward me!
+   917.8 [bar] ✦ Valkyr opens a rift. Run from its heart!
+   920.3 multiplayer.player.left(Db173)
+   921.3 multiplayer.player.left(🗡 [Rogue] Garrett)
+   921.3 multiplayer.player.left(Db170)
+   924.1 [✦ Valkyr → @Db175] Fall toward me!
+   924.1 [bar] ✦ Valkyr opens a rift. Run from its heart!
+   929.6 [🌌 Valkyr the Voidwalker → @Db175] My vessel cracks... the tide endures!
+   930.8 multiplayer.player.left(🌊 [Outlaw] Thalassa)
+   930.8 multiplayer.player.left(Db176)
+   936.8 [✦ Valkyr → @Db175] The void leans in. So will you.
+   936.8 [bar] ✦ Valkyr opens a rift. Run from its heart!
+   942.2 death.attack.player(🌌 [Boss] Valkyr, Db175)
+   942.2 multiplayer.player.left(🌌 [Boss] Valkyr)
+   942.2 [bar] Valkyr the Voidwalker will remember how you fight.
+   942.2 [🌌 Valkyr the Voidwalker → @Db175] Clever mortal... the Outer Isles shall echo this duel...
+   942.2 [Valoria] Valkyr the Voidwalker falls. Orin Ironforge will pay for this deed.
+   942.2 [Valoria] Spoils from Valkyr the Voidwalker: 5x ender pearl, 1x dragon breath.

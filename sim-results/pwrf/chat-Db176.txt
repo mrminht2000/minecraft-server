@@ -1,0 +1,77 @@
+   869.5 chat.type.advancement.task(Db176, chat.square_brackets(advancements.story.enter_the_end.title()))
+   871.0 chat.type.advancement.task(Db176, chat.square_brackets(advancements.story.shiny_gear.title()))
+   871.2 multiplayer.player.joined(🌌 [Boss] Valkyr)
+   871.3 ✦ Welcome to Valoria, Db176.
+   871.3 Call @god anywhere for blessings, dawn, clear skies, or guidance.
+   871.3 Look at any NPC or tag @name to speak, trade, or take errands.
+   871.3 Hang a Bell at home to ward off outlaw spawns, or type !afk when away.
+   871.3 Unsure where to begin? Type !next. For all words of power, type !guide.
+   871.6 death.attack.inWall(Db157)
+   873.4 multiplayer.player.left(🏹 [Outlaw] Vexia)
+   873.4 multiplayer.player.left(Db161)
+   874.0 death.attack.player(🌋 [Boss] Ignis, Db165)
+   874.0 multiplayer.player.left(🌋 [Boss] Ignis)
+   874.3 [🌌 Valkyr the Voidwalker → @Db176] A mortal drifts among the pale islands... The Void claims all interlopers, traveler — test your wings against Valkyr!
+   875.2 death.attack.player(Db174, 🔥 [Outlaw] Malakor)
+   875.6 death.attack.player(Db166, 🔱 [Outlaw] Corvus)
+   876.1 death.attack.player(👁 [Boss] Malrec, Db167)
+   876.1 multiplayer.player.left(👁 [Boss] Malrec)
+   876.2 [Valoria] ⚔ Valkyr the Voidwalker drew steel against Db176.
+   877.2 multiplayer.player.left(Db165)
+   877.5 multiplayer.player.joined(Db177)
+   877.5 chat.type.advancement.task(Db177, chat.square_brackets(advancements.story.enter_the_nether.title()))
+   878.7 multiplayer.player.joined(Db178)
+   879.0 chat.type.advancement.task(Db177, chat.square_brackets(advancements.story.shiny_gear.title()))
+   879.3 multiplayer.player.left(Db167)
+   879.3 multiplayer.player.joined(🌋 [Boss] Ignis)
+   879.6 multiplayer.player.joined(Db179)
+   879.6 chat.type.advancement.task(Db179, chat.square_brackets(advancements.story.enter_the_end.title()))
+   880.2 chat.type.advancement.challenge(Db178, chat.square_brackets(advancements.nether.netherite_armor.title()))
+   880.5 multiplayer.player.joined(🏹 [Outlaw] Vexia)
+   881.1 chat.type.advancement.task(Db179, chat.square_brackets(advancements.story.shiny_gear.title()))
+   881.4 multiplayer.player.joined(👁 [Boss] Malrec)
+   882.1 [✦ Valkyr → @Db176] My blade reaches further than you think!
+   882.1 [bar] ✦ Valkyr charges the blade. Dodge the arc!
+   882.7 death.attack.player(🧪 [Outlaw] Sylas, Db162)
+   882.7 multiplayer.player.left(🧪 [Outlaw] Sylas)
+   885.9 multiplayer.player.left(Db162)
+   885.9 [🌌 Valkyr the Voidwalker → @Db176] Wave upon wave, Db176!
+   889.0 [✦ Valkyr → @Db176] My blade reaches further than you think!
+   889.0 [bar] ✦ Valkyr charges the blade. Dodge the arc!
+   890.1 multiplayer.player.left(🌿 [Outlaw] Kiana)
+   890.1 multiplayer.player.left(Db156)
+   897.2 multiplayer.player.left(🗡 [Rogue] Garrett)
+   897.2 multiplayer.player.left(Db157)
+   897.9 death.attack.inWall(Db168)
+   898.5 [🌌 Valkyr the Voidwalker → @Db176] The Void bends around my blade! Watch your back, traveler!
+   900.8 multiplayer.player.left(🔥 [Outlaw] Malakor)
+   900.9 multiplayer.player.left(Db174)
+   901.2 multiplayer.player.left(🔱 [Outlaw] Corvus)
+   901.2 multiplayer.player.left(Db166)
+   901.7 death.attack.player(❄ [Outlaw] Bjorn, Db175)
+   901.7 multiplayer.player.left(❄ [Outlaw] Bjorn)
+   903.5 [✦ Valkyr → @Db176] Fall toward me!
+   903.5 [bar] ✦ Valkyr opens a rift. Run from its heart!
+   904.9 multiplayer.player.left(Db175)
+   907.9 death.attack.player(🕸 [Witch] Morrigan, Db170)
+   907.9 multiplayer.player.left(🕸 [Witch] Morrigan)
+   911.1 multiplayer.player.left(Db170)
+   911.5 [🌌 Valkyr the Voidwalker → @Db176] Well struck, mortal Db176.
+   912.9 death.attack.inWall(Db172)
+   917.9 death.attack.player(🌋 [Boss] Ignis, Db177)
+   917.9 multiplayer.player.left(🌋 [Boss] Ignis)
+   921.6 multiplayer.player.left(Db177)
+   922.2 [✦ Valkyr → @Db176] Now you will see what I can do!
+   922.2 [bar] ✦ Valkyr never misses this shot. Shield up!
+   923.5 multiplayer.player.left(⚔ [Outlaw] Riven)
+   923.5 multiplayer.player.left(Db168)
+   924.6 death.attack.player(Db176, 🌌 [Boss] Valkyr)
+   925.0 text.graves.created_at(3260, 80, -14, The End, ∞)
+   925.0 [🌌 Valkyr the Voidwalker → @Db176] You hardly raised a shield, Db176. Lift it between your blows, and you will last longer.
+   925.0 [🌌 Valkyr the Voidwalker, Bane of Db176 → @Db176] Fall before me, Db176! I claim 'Bane of Db176' — return when thy blade is sharper!
+   925.0 [Valoria] Valkyr the Voidwalker grows stronger from your fall, yet still dreads water and rain.
+   925.0 [Valoria] Valkyr the Voidwalker holds the field for two minutes.
+Come back, alone or with friends: strike first, and the fight is on again.
+   928.8 death.attack.mace_smash(Db179, 👁 [Boss] Malrec)
+   938.4 multiplayer.player.left(🏜 [Outlaw] Zahir)
+   938.5 multiplayer.player.left(Db172)

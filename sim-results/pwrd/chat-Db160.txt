@@ -1,0 +1,59 @@
+   872.4 chat.type.advancement.task(Db159, chat.square_brackets(advancements.nether.find_bastion.title()))
+   872.5 multiplayer.player.left(Db151)
+   872.8 multiplayer.player.joined(Db161)
+   872.8 chat.type.advancement.task(Db161, chat.square_brackets(advancements.story.enter_the_end.title()))
+   872.9 chat.type.advancement.task(Db159, chat.square_brackets(advancements.story.obtain_armor.title()))
+   873.0 chat.type.advancement.task(Db160, chat.square_brackets(advancements.story.shiny_gear.title()))
+   873.3 multiplayer.player.joined(🔥 [Outlaw] Malakor)
+   873.3 ✦ Welcome to Valoria, Db160.
+   873.3 Call @god anywhere for blessings, dawn, clear skies, or guidance.
+   873.4 Look at any NPC or tag @name to speak, trade, or take errands.
+   873.4 multiplayer.player.left(👁 [Boss] Malrec)
+   873.4 Hang a Bell at home to ward off outlaw spawns, or type !afk when away.
+   873.4 multiplayer.player.left(Db146)
+   873.4 Unsure where to begin? Type !next. For all words of power, type !guide.
+   873.8 death.attack.player(Db156, ❄ [Outlaw] Bjorn)
+   874.4 chat.type.advancement.challenge(Db161, chat.square_brackets(advancements.nether.netherite_armor.title()))
+   874.7 multiplayer.player.joined(🌌 [Boss] Valkyr)
+   877.4 death.attack.inWall(Db140)
+   878.7 multiplayer.player.joined(Db162)
+   878.8 chat.type.advancement.task(Db162, chat.square_brackets(advancements.story.enter_the_end.title()))
+   878.8 death.attack.inWall(🏜 [Outlaw] Zahir)
+   878.8 multiplayer.player.left(🏜 [Outlaw] Zahir)
+   879.0 death.attack.inWall(Db139)
+   880.3 chat.type.advancement.challenge(Db162, chat.square_brackets(advancements.nether.netherite_armor.title()))
+   880.5 multiplayer.player.joined(👁 [Boss] Malrec)
+   880.6 multiplayer.player.joined(Db163)
+   880.7 multiplayer.player.left(Db155)
+   882.2 chat.type.advancement.challenge(Db163, chat.square_brackets(advancements.nether.netherite_armor.title()))
+   882.5 multiplayer.player.joined(🏜 [Outlaw] Zahir)
+   884.9 multiplayer.player.left(🗡 [Rogue] Garrett)
+   884.9 multiplayer.player.left(Db150)
+   893.3 death.attack.inWall(Db153)
+   894.5 death.attack.inWall(Db160)
+   894.8 text.graves.created_at(1819, 64, -2, Overworld, ∞)
+   895.5 multiplayer.player.left(🏹 [Outlaw] Vexia)
+   895.5 multiplayer.player.left(Db152)
+   896.0 death.attack.player(🔥 [Outlaw] Malakor, Db159)
+   896.0 multiplayer.player.left(🔥 [Outlaw] Malakor)
+   897.7 [🔱 Corvus the Stormreaver → @Db156] Salt in the air and steel in hand — give the Stormreaver room! There's a gale in my bones today!
+   897.7 [🔱 Corvus the Stormreaver → @Db160] The tide claims this road, landlubber — turn back or taste my storm-forged Trident! There's a gale in my bones today!
+   899.2 multiplayer.player.left(Db159)
+   899.5 multiplayer.player.left(❄ [Outlaw] Bjorn)
+   899.6 multiplayer.player.left(Db156)
+   901.9 [🔱 Corvus the Stormreaver → @Db139] High stone offers no shield forever, Db139.
+   903.1 multiplayer.player.left(🌿 [Outlaw] Kiana)
+   903.2 multiplayer.player.left(Db140)
+   904.6 multiplayer.player.left(🕸 [Witch] Morrigan)
+   904.6 multiplayer.player.left(Db139)
+   912.0 [✦ Corvus → @Db160] Hear that? The storm is on my side!
+   912.0 [bar] ✦ Corvus calls down the storm!
+   916.1 death.attack.player(Db160, 🔱 [Outlaw] Corvus)
+   916.5 text.graves.created_at(5, 76, -3, Overworld, ∞)
+   916.5 multiplayer.player.left(Db157)
+   916.5 [🔱 Corvus the Stormreaver → @Db160] No honor in striking an unmoving soul, Db160! I withdraw until you awaken — hang a Bell at home or use '!afk' when away!
+   916.5 multiplayer.player.left(🔱 [Outlaw] Corvus)
+   916.5 [Valoria] A stranger's mercy spares you while you rest. No foe will come until you stir.
+   918.0 multiplayer.player.left(Db153)
+   930.4 multiplayer.player.left(🌊 [Outlaw] Thalassa)
+   932.1 multiplayer.player.left(Db142)

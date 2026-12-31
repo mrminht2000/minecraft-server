@@ -1,0 +1,64 @@
+   462.6 chat.type.advancement.task(Db083, chat.square_brackets(advancements.story.enter_the_nether.title()))
+   463.0 [⚗ Doc → @Db069] Careful up there — gravity loves hexes.
+   464.2 chat.type.advancement.task(Db083, chat.square_brackets(advancements.story.shiny_gear.title()))
+   464.4 chat.type.advancement.task(Db085, chat.square_brackets(advancements.story.obtain_armor.title()))
+   464.4 chat.type.advancement.task(Db084, chat.square_brackets(advancements.story.shiny_gear.title()))
+   464.7 ✦ Welcome to Valoria, Db085.
+   464.7 Call @god anywhere for blessings, dawn, clear skies, or guidance.
+   464.7 Look at any NPC or tag @name to speak, trade, or take errands.
+   464.8 Hang a Bell at home to ward off outlaw spawns, or type !afk when away.
+   464.8 Unsure where to begin? Type !next. For all words of power, type !guide.
+   464.8 multiplayer.player.joined(🌋 [Boss] Ignis)
+   464.9 multiplayer.player.joined(🗡 [Rogue] Garrett)
+   465.0 [🪓 Brute → @Db085] Doc! DOC! Look, a small one! Can Brute hit it? Doc says count to ten first. Brute only counts to three. Brute ate two pigs. Brute feels great!
+   465.1 [⚗ Doc → @Db085] Do forgive Brute. He means every bit of it. The road is that way. Steady hands and a full bag. Regrettable, for you.
+   467.4 multiplayer.player.left(Db068)
+   467.5 multiplayer.player.left(🔱 [Outlaw] Corvus)
+   468.6 [🗡 Garrett the Cutpurse → @Db085] Well look who wandered off the king's road — 3 iron ingots keeps my blade sheathed! Ugh... slept in a ditch again. Mind my bad knee.
+   471.4 multiplayer.player.left(Db069)
+   471.4 multiplayer.player.left(🏜 [Outlaw] Zahir)
+   472.7 multiplayer.player.joined(Db086)
+   474.3 chat.type.advancement.challenge(Db086, chat.square_brackets(advancements.nether.netherite_armor.title()))
+   474.7 multiplayer.player.joined(🔱 [Outlaw] Corvus)
+   475.0 death.attack.arrow(Db075, 🌿 [Outlaw] Kiana)
+   476.6 death.attack.player(Db074, 🌌 [Boss] Valkyr)
+   476.7 multiplayer.player.joined(Db087)
+   478.3 chat.type.advancement.task(Db087, chat.square_brackets(advancements.story.obtain_armor.title()))
+   478.7 [🪓 Brute → @Db074] You go away, or Brute lifts the axe. Everybody sees when Brute lifts the axe. Nobody leaves. Brute ate two pigs. Brute feels great!
+   478.8 [🪓 Brute → @Db075] Doc! DOC! Look, a small one! Can Brute hit it? Doc says count to ten first. Brute only counts to three. Brute ate two pigs. Brute feels great!
+   478.8 [⚗ Doc → @Db074] A word of professional advice, walk on. He swings, I mend, and you do not enjoy it. Steady hands and a full bag. Regrettable, for you.
+   478.8 [⚗ Doc → @Db075] Kindly leave. My colleague gets excited, and I am the one who has to sew. Steady hands and a full bag. Regrettable, for you.
+   478.8 multiplayer.player.joined(🏜 [Outlaw] Zahir)
+   482.1 death.attack.inWall(Db085)
+   482.4 text.graves.created_at(3, 58, 3, Overworld, ∞)
+   483.0 [⚗ Doc → @Db074] No brick keeps a lingering brew out.
+   485.1 death.attack.inWall(Db084)
+   485.1 multiplayer.player.left(👁 [Boss] Malrec)
+   485.2 multiplayer.player.left(Db071)
+   488.5 [🪓 Brute → @Db084] You go away, or Brute lifts the axe. Everybody sees when Brute lifts the axe. Nobody leaves. Brute ate two pigs. Brute feels great!
+   490.7 multiplayer.player.joined(Db088)
+   490.8 chat.type.advancement.task(Db088, chat.square_brackets(advancements.story.enter_the_end.title()))
+   491.8 death.attack.inWall(Db072)
+   492.4 chat.type.advancement.challenge(Db088, chat.square_brackets(advancements.nether.netherite_armor.title()))
+   492.7 multiplayer.player.joined(👁 [Boss] Malrec)
+   494.6 [🪓 Brute → @Db072] Brute swings, Doc mends. That is the plan. Brute likes the plan! Brute ate two pigs. Brute feels great!
+   499.3 death.attack.fall.player(🌋 [Boss] Ignis, Db083)
+   499.3 multiplayer.player.left(🌋 [Boss] Ignis)
+   499.4 death.attack.player(Db080, ♛ [Boss] Kaelen)
+   500.4 multiplayer.player.joined(Db089)
+   500.4 multiplayer.player.left(Db078)
+   500.6 multiplayer.player.left(🌿 [Outlaw] Kiana)
+   500.6 multiplayer.player.left(Db075)
+   500.9 [🪓 Brute → @Db080] You go away, or Brute lifts the axe. Everybody sees when Brute lifts the axe. Nobody leaves. Brute ate two pigs. Brute feels great!
+   502.0 chat.type.advancement.challenge(Db089, chat.square_brackets(advancements.nether.netherite_armor.title()))
+   502.3 multiplayer.player.left(🌌 [Boss] Valkyr)
+   502.4 multiplayer.player.left(Db074)
+   502.4 multiplayer.player.left(Db083)
+   502.6 multiplayer.player.joined(Db090)
+   502.7 chat.type.advancement.task(Db090, chat.square_brackets(advancements.story.enter_the_nether.title()))
+   504.3 chat.type.advancement.challenge(Db090, chat.square_brackets(advancements.nether.netherite_armor.title()))
+   504.7 multiplayer.player.joined(🌋 [Boss] Ignis)
+   506.0 multiplayer.player.joined(Db091)
+   507.5 chat.type.advancement.challenge(Db091, chat.square_brackets(advancements.nether.netherite_armor.title()))
+   507.5 multiplayer.player.joined(Db092)
+   507.6 chat.type.advancement.task(Db092, chat.square_brackets(advancements.story.enter_the_end.title()))

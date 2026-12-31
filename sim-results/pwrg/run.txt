@@ -1,0 +1,5 @@
+FAIL floor | Test passed
+FAIL control: a vanilla fireball lights the planks | 
+FAIL corvus: fire charges light nothing | {'charges': 0, 'fires': 0}
+FAIL zahir: fire charges light nothing | {'charges': 0, 'fires': 0}
+== pwrg: 0 pass, 4 fail

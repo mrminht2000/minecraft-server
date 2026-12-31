@@ -1,0 +1,83 @@
+   854.4 chat.type.advancement.task(Db152, chat.square_brackets(advancements.story.enter_the_end.title()))
+   855.1 multiplayer.player.joined(Db153)
+   855.9 chat.type.advancement.challenge(Db152, chat.square_brackets(advancements.nether.netherite_armor.title()))
+   856.1 multiplayer.player.joined(👁 [Boss] Malrec)
+   856.2 ✦ Welcome to Valoria, Db152.
+   856.2 Call @god anywhere for blessings, dawn, clear skies, or guidance.
+   856.2 Look at any NPC or tag @name to speak, trade, or take errands.
+   856.2 Hang a Bell at home to ward off outlaw spawns, or type !afk when away.
+   856.2 Unsure where to begin? Type !next. For all words of power, type !guide.
+   856.7 chat.type.advancement.task(Db153, chat.square_brackets(advancements.story.obtain_armor.title()))
+   856.9 multiplayer.player.left(Db144)
+   857.0 multiplayer.player.joined(🔱 [Outlaw] Corvus)
+   857.3 multiplayer.player.joined(Db154)
+   857.4 chat.type.advancement.task(Db154, chat.square_brackets(advancements.story.enter_the_nether.title()))
+   858.2 chat.type.advancement.task(Db154, chat.square_brackets(advancements.nether.find_bastion.title()))
+   858.9 [👁 Lord Malrec of the Outer Isles → @Db152] Dragon-slayer! Thou hast shattered the Beast, yet the Outer Isles kneel to Lord Malrec alone. Prove thy Netherite worthy! Never hath the Void lain so near my hand.
+   858.9 chat.type.advancement.challenge(Db154, chat.square_brackets(advancements.nether.netherite_armor.title()))
+   859.3 multiplayer.player.joined(🔥 [Outlaw] Malakor)
+   861.4 [bar] ✦ Malrec crouches for a Mace leap. Shield up!
+   861.6 [Valoria] ⚔ Lord Malrec of the Outer Isles drew steel against Db152.
+   866.2 death.attack.inWall(Db150)
+   867.3 [✦ Malrec → @Db152] Kneel, or be pulled to your knees!
+   867.3 [bar] ✦ Malrec opens a rift. Run from its heart!
+   869.7 [👁 Lord Malrec of the Outer Isles → @Db152] Restore yourself — I desire a worthy duel.
+   871.9 [bar] ✦ Malrec crouches for a Mace leap. Shield up!
+   872.4 death.attack.player(Db143, ♛ [Boss] Kaelen)
+   874.7 death.attack.inWall(Db153)
+   877.2 [bar] ✦ Malrec gathers the dark: step away!
+   882.4 [bar] ✦ Malrec crouches for a Mace leap. Shield up!
+   884.8 death.attack.inWall(Db146)
+   886.5 [✦ Malrec → @Db152] I part the dark, and you with it!
+   886.5 [bar] ✦ Malrec gathers light. Step off the line!
+   891.8 multiplayer.player.left(❄ [Outlaw] Bjorn)
+   891.8 multiplayer.player.left(Db150)
+   893.0 [bar] ✦ Malrec crouches for a Mace leap. Shield up!
+   898.0 multiplayer.player.left(♛ [Boss] Kaelen)
+   898.1 multiplayer.player.left(Db143)
+   898.5 [bar] ✦ Malrec gathers the dark: step away!
+   900.3 multiplayer.player.left(🔱 [Outlaw] Corvus)
+   900.3 multiplayer.player.left(Db153)
+   900.3 [👁 Lord Malrec of the Outer Isles → @Db152] Shatter beneath my relentless tide!
+   901.2 death.attack.outOfWorld(🌌 [Boss] Valkyr)
+   901.2 multiplayer.player.left(🌌 [Boss] Valkyr)
+   904.1 [bar] ✦ Malrec crouches for a Mace leap. Shield up!
+   904.4 multiplayer.player.left(Db147)
+   906.7 death.attack.player(🔥 [Outlaw] Malakor, Db154)
+   906.7 multiplayer.player.left(🔥 [Outlaw] Malakor)
+   910.0 multiplayer.player.left(Db154)
+   910.4 multiplayer.player.left(⚔ [Outlaw] Riven)
+   910.4 multiplayer.player.left(Db146)
+   910.7 [bar] ✦ Malrec bends the ground beneath you: step away!
+   911.0 multiplayer.player.left(Db151)
+   911.8 [👁 Lord Malrec of the Outer Isles → @Db152] Witness the Collapse of the Outer Isles! Gravity itself obeys Lord Malrec!
+   914.7 [✦ Malrec → @Db152] Crawl out of the dark, my own!
+   914.7 [bar] ✦ Malrec calls the beasts. Strike now!
+   920.8 [👁 Lord Malrec of the Outer Isles → @Db152] No flight keeps a mortal beyond my reach.
+   921.0 death.attack.inWall(Db142)
+   923.0 [bar] ✦ Malrec crouches for a Mace leap. Shield up!
+   927.4 [✦ Malrec → @Db152] I shall write your end from above!
+   927.4 [bar] ✦ Malrec leaps for the sky. Shield up or run!
+   928.3 death.attack.arrow(Db139, 🌿 [Outlaw] Kiana)
+   930.2 death.attack.mace_smash(Db152, 👁 [Boss] Malrec)
+   930.5 text.graves.created_at(3268, 80, 13, The End, ∞)
+   930.5 [👁 Lord Malrec of the Outer Isles → @Db152] You hardly raised a shield, Db152. Lift it between your blows, and you will last longer.
+   930.5 [👁 Lord Malrec of the Outer Isles, Bane of Db152 → @Db152] Fall before me, Db152! I claim 'Bane of Db152' — return when thy blade is sharper!
+   930.5 [Valoria] Lord Malrec of the Outer Isles grows stronger from your fall, yet still dreads falling blows.
+   930.5 [Valoria] Lord Malrec of the Outer Isles holds the field for two minutes.
+Come back, alone or with friends: strike first, and the fight is on again.
+   932.3 multiplayer.player.left(🕸 [Witch] Morrigan)
+   934.1 multiplayer.player.left(Db149)
+   934.9 [🗡 Garrett the Cutpurse → @Db139] Hold it right there, traveler! These woods belong to Garrett — hand over 3 iron ingots for safe passage, or taste cold stone! Ugh... slept in a ditch again. Mind my bad knee.
+   934.9 [🗡 Garrett the Cutpurse → @Db152] Easy now, friend! Pay Garrett 3 iron ingots to cross clean, or we both spill good daylight! Ugh... slept in a ditch again. Mind my bad knee.
+   936.8 death.attack.player(Db142, 🗡 [Rogue] Garrett)
+   936.8 [🗡 Garrett the Cutpurse → @Db142] No honor in striking an unmoving soul, Db142! I withdraw until you awaken — hang a Bell at home or use '!afk' when away!
+   936.8 multiplayer.player.left(🗡 [Rogue] Garrett)
+   938.6 multiplayer.player.left(Db142)
+   941.8 multiplayer.player.left(🌋 [Boss] Ignis)
+   943.7 multiplayer.player.left(Db130)
+   951.2 death.attack.inWall(Db145)
+   951.3 multiplayer.player.left(🌊 [Outlaw] Thalassa)
+   953.1 multiplayer.player.left(Db145)
+   953.9 multiplayer.player.left(🌿 [Outlaw] Kiana)
+   953.9 multiplayer.player.left(Db139)

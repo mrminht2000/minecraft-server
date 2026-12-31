@@ -1,0 +1,73 @@
+   832.2 chat.type.advancement.task(Db168, chat.square_brackets(advancements.story.enter_the_nether.title()))
+   833.7 chat.type.advancement.challenge(Db168, chat.square_brackets(advancements.nether.netherite_armor.title()))
+   833.9 multiplayer.player.joined(🔥 [Outlaw] Malakor)
+   834.0 ✦ Welcome to Valoria, Db168.
+   834.0 Call @god anywhere for blessings, dawn, clear skies, or guidance.
+   834.0 Look at any NPC or tag @name to speak, trade, or take errands.
+   834.0 Hang a Bell at home to ward off outlaw spawns, or type !afk when away.
+   834.0 Unsure where to begin? Type !next. For all words of power, type !guide.
+   835.7 death.attack.inWall(❄ [Outlaw] Bjorn)
+   835.7 multiplayer.player.left(❄ [Outlaw] Bjorn)
+   837.1 [🔥 Malakor the Ashblade → @Db168] Flesh of the Overworld! You walk upon Malakor's scorched wastes — offer 4 gold ingots in tribute, or burn upon my axe! Bah... the fires burn low in me today.
+   838.9 multiplayer.player.left(Db165)
+   839.3 multiplayer.player.joined(Db169)
+   840.4 [Valoria] ⚔ Malakor the Ashblade drew steel against Db168.
+   840.7 multiplayer.player.left(⚔ [Outlaw] Riven)
+   840.7 multiplayer.player.left(Db156)
+   840.9 chat.type.advancement.challenge(Db169, chat.square_brackets(advancements.nether.netherite_armor.title()))
+   841.2 multiplayer.player.joined(❄ [Outlaw] Bjorn)
+   841.7 multiplayer.player.joined(Db170)
+   841.7 multiplayer.player.left(Db153)
+   841.8 multiplayer.player.left(🌿 [Outlaw] Kiana)
+   841.8 multiplayer.player.left(Db160)
+   843.3 chat.type.advancement.challenge(Db170, chat.square_brackets(advancements.nether.netherite_armor.title()))
+   843.4 [bar] ✦ Malakor heats his blade: step away!
+   843.6 multiplayer.player.joined(🏹 [Outlaw] Vexia)
+   844.6 [🔥 Malakor the Ashblade → @Db168] By iron, that blow rang true!
+   845.8 multiplayer.player.left(♛ [Boss] Kaelen)
+   846.0 multiplayer.player.joined(Db171)
+   846.8 [✦ Malakor → @Db168] I bring the Nether to your doorstep!
+   846.8 [bar] ✦ Malakor pulls lava from above. Leave the flames!
+   847.1 multiplayer.player.joined(Db172)
+   847.5 death.attack.inWall(Db150)
+   847.7 chat.type.advancement.challenge(Db171, chat.square_brackets(advancements.nether.netherite_armor.title()))
+   847.7 multiplayer.player.joined(Db173)
+   848.0 multiplayer.player.left(Db150)
+   848.3 multiplayer.player.joined(⚔ [Outlaw] Riven)
+   848.7 chat.type.advancement.task(Db172, chat.square_brackets(advancements.story.shiny_gear.title()))
+   849.2 multiplayer.player.joined(🌿 [Outlaw] Kiana)
+   849.4 chat.type.advancement.task(Db173, chat.square_brackets(advancements.story.shiny_gear.title()))
+   849.6 death.attack.player(🗡 [Rogue] Garrett, Db167)
+   849.6 multiplayer.player.left(🗡 [Rogue] Garrett)
+   849.7 [🔥 Malakor the Ashblade → @Db168] Blood and brimstone! Malakor's ashblade thirsts!
+   849.8 multiplayer.player.joined(♛ [Boss] Kaelen)
+   850.3 chat.type.advancement.task(Db167, chat.square_brackets(advancements.story.smelt_iron.title()))
+   851.3 death.attack.inWall(Db149)
+   851.8 death.attack.player(🔱 [Outlaw] Corvus, Db166)
+   851.9 multiplayer.player.left(🔱 [Outlaw] Corvus)
+   852.2 multiplayer.player.left(Db158)
+   852.3 multiplayer.player.left(🌋 [Boss] Ignis)
+   852.8 multiplayer.player.left(Db167)
+   853.0 multiplayer.player.joined(Db174)
+   853.7 death.attack.inWall(Db157)
+   854.6 chat.type.advancement.task(Db174, chat.square_brackets(advancements.story.shiny_gear.title()))
+   854.8 multiplayer.player.joined(🗡 [Rogue] Garrett)
+   854.9 multiplayer.player.left(Db166)
+   855.4 multiplayer.player.joined(Db175)
+   857.1 chat.type.advancement.task(Db175, chat.square_brackets(advancements.story.shiny_gear.title()))
+   857.5 [✦ Malakor → @Db168] Catch!
+   857.5 [bar] ✦ Malakor will throw the axe. Dodge, don't block!
+   857.5 multiplayer.player.joined(Db176)
+   857.6 chat.type.advancement.task(Db176, chat.square_brackets(advancements.story.enter_the_nether.title()))
+   857.6 multiplayer.player.joined(🔱 [Outlaw] Corvus)
+   858.5 chat.type.advancement.task(Db176, chat.square_brackets(advancements.nether.find_bastion.title()))
+   859.1 chat.type.advancement.task(Db176, chat.square_brackets(advancements.story.shiny_gear.title()))
+   859.5 multiplayer.player.joined(🌋 [Boss] Ignis)
+   864.6 [🔥 Malakor the Ashblade → @Db168] I yield no ground while I breathe!
+   864.9 death.attack.player(🔥 [Outlaw] Malakor, Db168)
+   864.9 multiplayer.player.left(🔥 [Outlaw] Malakor)
+   865.0 [bar] Malakor the Ashblade will remember how you fight.
+   865.1 [🔥 Malakor the Ashblade → @Db168] Argh... the cinders claim me... you carry fire in your veins, mortal...
+   865.1 [Valoria] Malakor the Ashblade falls. Orin Ironforge will pay for this deed.
+   865.1 [Valoria] Spoils from Malakor the Ashblade: 2x blaze rod.
+   867.3 death.attack.inWall(Db164)

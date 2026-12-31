@@ -1,0 +1,57 @@
+   402.9 death.attack.player(🔥 [Outlaw] Malakor, Db074)
+   402.9 multiplayer.player.left(🔥 [Outlaw] Malakor)
+   403.4 multiplayer.player.left(Db067)
+   403.4 multiplayer.player.left(🧪 [Outlaw] Sylas)
+   403.6 chat.type.advancement.task(Db079, chat.square_brackets(advancements.story.shiny_gear.title()))
+   403.9 chat.type.advancement.task(Db080, chat.square_brackets(advancements.story.obtain_armor.title()))
+   404.0 multiplayer.player.joined(🕸 [Witch] Morrigan)
+   404.1 multiplayer.player.joined(🌊 [Outlaw] Thalassa)
+   404.3 ✦ Welcome to Valoria, Db080.
+   404.3 Call @god anywhere for blessings, dawn, clear skies, or guidance.
+   404.3 Look at any NPC or tag @name to speak, trade, or take errands.
+   404.4 Hang a Bell at home to ward off outlaw spawns, or type !afk when away.
+   404.4 Unsure where to begin? Type !next. For all words of power, type !guide.
+   405.5 death.attack.mace_smash(Db064, 👁 [Boss] Malrec)
+   406.1 multiplayer.player.left(Db074)
+   406.4 multiplayer.player.joined(Db081)
+   406.6 chat.type.advancement.task(Db081, chat.square_brackets(advancements.story.enter_the_nether.title()))
+   408.1 chat.type.advancement.task(Db081, chat.square_brackets(advancements.story.shiny_gear.title()))
+   408.4 multiplayer.player.joined(🔥 [Outlaw] Malakor)
+   408.9 multiplayer.player.joined(Db082)
+   409.2 [🌊 Captain Thalassa the Tidebreaker → @Db080] Ahoy, landlubber! These tides belong to Captain Thalassa — sail wide or feed the deep! No wind, no luck, no rum. Make it quick.
+   410.5 chat.type.advancement.task(Db082, chat.square_brackets(advancements.story.obtain_armor.title()))
+   411.0 multiplayer.player.joined(🧪 [Outlaw] Sylas)
+   419.5 death.attack.inWall(Db069)
+   420.7 death.attack.inWall(Db068)
+   420.9 death.attack.inWall(Db080)
+   421.2 text.graves.created_at(257, 59, 2, Overworld, ∞)
+   422.3 death.attack.player(🗡 [Rogue] Garrett, Db076)
+   422.3 multiplayer.player.left(🗡 [Rogue] Garrett)
+   425.5 multiplayer.player.left(Db076)
+   426.1 multiplayer.player.joined(Db083)
+   427.5 multiplayer.player.left(Db071)
+   427.8 chat.type.advancement.challenge(Db083, chat.square_brackets(advancements.nether.netherite_armor.title()))
+   427.8 multiplayer.player.joined(Db084)
+   428.1 death.attack.inWall(Db082)
+   428.5 multiplayer.player.joined(🗡 [Rogue] Garrett)
+   429.5 chat.type.advancement.task(Db084, chat.square_brackets(advancements.story.shiny_gear.title()))
+   431.1 multiplayer.player.left(👁 [Boss] Malrec)
+   431.2 multiplayer.player.left(Db064)
+   431.6 [Valoria] ⚔ Morrigan the Hexblade drew steel against Db079.
+   432.9 multiplayer.player.left(⚔ [Outlaw] Riven)
+   434.6 [🕸 Morrigan the Hexblade → @Db069] The night mist belongs to Morrigan, traveler! Step off this shadowed road — or taste my cobwebs and curses! The brew went sour, and so did my head...
+   434.6 [🕸 Morrigan the Hexblade → @Db080] Silken snares and violet smoke — yield the road or face the Witch-Knight! The brew went sour, and so did my head...
+   435.0 multiplayer.player.left(Db065)
+   435.1 multiplayer.player.joined(Db085)
+   435.7 [🕸 Morrigan the Hexblade → @Db079] A stone jar? Careful what you seal inside.
+   436.4 multiplayer.player.joined(Db086)
+   436.5 chat.type.advancement.task(Db086, chat.square_brackets(advancements.story.enter_the_end.title()))
+   436.8 chat.type.advancement.challenge(Db085, chat.square_brackets(advancements.nether.netherite_armor.title()))
+   437.6 multiplayer.player.joined(⚔ [Outlaw] Riven)
+   438.1 chat.type.advancement.task(Db086, chat.square_brackets(advancements.story.shiny_gear.title()))
+   438.4 multiplayer.player.joined(👁 [Boss] Malrec)
+   445.1 multiplayer.player.left(❄ [Outlaw] Bjorn)
+   445.3 multiplayer.player.left(Db069)
+   445.6 death.attack.inWall(Db079)
+   446.2 multiplayer.player.left(🏜 [Outlaw] Zahir)
+   446.4 multiplayer.player.left(Db068)

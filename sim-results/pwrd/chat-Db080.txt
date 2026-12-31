@@ -1,0 +1,94 @@
+   443.3 chat.type.advancement.task(Db080, chat.square_brackets(advancements.story.shiny_gear.title()))
+   443.6 ✦ Welcome to Valoria, Db080.
+   443.6 multiplayer.player.joined(❄ [Outlaw] Bjorn)
+   443.6 Call @god anywhere for blessings, dawn, clear skies, or guidance.
+   443.6 Look at any NPC or tag @name to speak, trade, or take errands.
+   443.6 Hang a Bell at home to ward off outlaw spawns, or type !afk when away.
+   443.6 Unsure where to begin? Type !next. For all words of power, type !guide.
+   446.0 multiplayer.player.joined(Db081)
+   446.0 multiplayer.player.left(Db070)
+   446.1 death.attack.inWall(🏜 [Outlaw] Zahir)
+   446.1 multiplayer.player.left(🏜 [Outlaw] Zahir)
+   447.6 chat.type.advancement.challenge(Db081, chat.square_brackets(advancements.nether.netherite_armor.title()))
+   447.8 multiplayer.player.left(Db076)
+   448.1 multiplayer.player.joined(Db082)
+   449.1 [❄ Bjorn the Frostborn → @Db080] Snow crunches under Rimehoof! Raise your steel and show a northern Jarl your worth! Hah! I wrestled a bear this morning and won!
+   449.5 multiplayer.player.left(🔱 [Outlaw] Corvus)
+   449.5 [Valoria] ⚔ Bjorn the Frostborn drew steel against Db080.
+   449.6 multiplayer.player.left(Db073)
+   449.7 multiplayer.player.left(Db066)
+   449.7 chat.type.advancement.task(Db082, chat.square_brackets(advancements.story.shiny_gear.title()))
+   449.8 multiplayer.player.left(🔥 [Outlaw] Malakor)
+   450.3 multiplayer.player.joined(🏜 [Outlaw] Zahir)
+   450.4 multiplayer.player.left(🌿 [Outlaw] Kiana)
+   450.4 multiplayer.player.left(Db056)
+   454.9 multiplayer.player.joined(Db083)
+   455.0 multiplayer.player.joined(Db084)
+   455.2 multiplayer.player.left(Db064)
+   455.2 chat.type.advancement.task(Db084, chat.square_brackets(advancements.story.enter_the_nether.title()))
+   455.2 multiplayer.player.left(👁 [Boss] Malrec)
+   455.4 [✦ Bjorn → @Db080] Catch!
+   455.4 [bar] ✦ Bjorn will throw the axe. Dodge, don't block!
+   455.7 multiplayer.player.joined(Db085)
+   455.8 multiplayer.player.left(Db069)
+   455.9 multiplayer.player.left(🌋 [Boss] Ignis)
+   456.1 chat.type.advancement.task(Db084, chat.square_brackets(advancements.nether.find_bastion.title()))
+   456.5 chat.type.advancement.task(Db083, chat.square_brackets(advancements.story.shiny_gear.title()))
+   456.8 chat.type.advancement.task(Db084, chat.square_brackets(advancements.story.shiny_gear.title()))
+   456.9 multiplayer.player.joined(🔱 [Outlaw] Corvus)
+   457.2 multiplayer.player.joined(🔥 [Outlaw] Malakor)
+   457.4 chat.type.advancement.task(Db085, chat.square_brackets(advancements.story.shiny_gear.title()))
+   457.9 multiplayer.player.joined(🌿 [Outlaw] Kiana)
+   460.5 multiplayer.player.joined(Db086)
+   460.7 chat.type.advancement.task(Db086, chat.square_brackets(advancements.story.enter_the_end.title()))
+   461.1 multiplayer.player.joined(Db087)
+   461.2 chat.type.advancement.task(Db087, chat.square_brackets(advancements.story.enter_the_nether.title()))
+   461.7 [❄ Bjorn the Frostborn → @Db080] Mend your breath. I await your blade.
+   462.2 chat.type.advancement.challenge(Db086, chat.square_brackets(advancements.nether.netherite_armor.title()))
+   462.7 chat.type.advancement.challenge(Db087, chat.square_brackets(advancements.nether.netherite_armor.title()))
+   462.8 multiplayer.player.joined(👁 [Boss] Malrec)
+   463.1 multiplayer.player.joined(🌋 [Boss] Ignis)
+   471.9 death.attack.player(Db074, 🌌 [Boss] Valkyr)
+   474.7 [✦ Bjorn → @Db080] Hide behind that shield. Go on!
+   474.7 [bar] ✦ Bjorn will throw the axe. Dodge, don't block!
+   481.2 [✦ Bjorn → @Db080] Hide behind that shield. Go on!
+   481.2 [bar] ✦ Bjorn will throw the axe. Dodge, don't block!
+   481.8 death.attack.player(🌊 [Outlaw] Thalassa, Db075)
+   481.9 multiplayer.player.left(🌊 [Outlaw] Thalassa)
+   483.1 [❄ Bjorn the Frostborn → @Db080] My plate bends, my oath stands!
+   485.2 multiplayer.player.left(Db075)
+   485.6 death.attack.inWall(Db068)
+   485.7 multiplayer.player.joined(Db088)
+   486.3 death.attack.inWall(Db077)
+   486.9 death.attack.player(Db084, 🔥 [Outlaw] Malakor)
+   487.3 chat.type.advancement.task(Db088, chat.square_brackets(advancements.story.obtain_armor.title()))
+   487.6 multiplayer.player.joined(🌊 [Outlaw] Thalassa)
+   487.9 death.attack.player(Db080, ❄ [Outlaw] Bjorn)
+   488.3 text.graves.created_at(790, 62, 17, Overworld, ∞)
+   488.3 [❄ Bjorn the Frostborn → @Db080] You hardly raised a shield, Db080. Lift it between your blows, and you will last longer.
+   488.3 [❄ Bjorn the Frostborn, Bane of Db080 → @Db080] Fall before me, Db080! I claim 'Bane of Db080' — return when thy blade is sharper!
+   488.3 [Valoria] Bjorn the Frostborn grows stronger from your fall, yet still dreads arrows.
+   488.3 [Valoria] Bjorn the Frostborn holds the field for two minutes.
+Come back, alone or with friends: strike first, and the fight is on again.
+   489.5 [🔱 Corvus the Stormreaver → @Db083] Stone bars cannot cage resolve, Db083.
+   497.6 multiplayer.player.left(🌌 [Boss] Valkyr)
+   497.6 multiplayer.player.left(Db074)
+   503.0 multiplayer.player.joined(Db089)
+   503.1 chat.type.advancement.task(Db089, chat.square_brackets(advancements.story.enter_the_end.title()))
+   504.6 chat.type.advancement.task(Db089, chat.square_brackets(advancements.story.shiny_gear.title()))
+   505.1 multiplayer.player.joined(🌌 [Boss] Valkyr)
+   506.7 death.attack.inWall(Db082)
+   506.7 death.attack.inWall(Db072)
+   507.7 multiplayer.player.left(Db081)
+   507.9 multiplayer.player.joined(Db090)
+   509.4 [🔱 Corvus the Stormreaver → @Db083] No narrow hole will hide you from steel.
+   509.5 chat.type.advancement.challenge(Db090, chat.square_brackets(advancements.nether.netherite_armor.title()))
+   510.2 death.attack.arrow(Db088, 🌊 [Outlaw] Thalassa)
+   510.2 multiplayer.player.joined(Kaelen)
+   511.2 multiplayer.player.left(🕸 [Witch] Morrigan)
+   511.3 multiplayer.player.left(Db068)
+   511.6 [🔱 Corvus the Stormreaver → @Db088] The tide claims this road, landlubber — turn back or taste my storm-forged Trident!
+   512.0 multiplayer.player.left(Db077)
+   512.0 multiplayer.player.left(⚔ [Outlaw] Riven)
+   512.6 multiplayer.player.left(🔥 [Outlaw] Malakor)
+   512.6 multiplayer.player.left(Db084)

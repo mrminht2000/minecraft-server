@@ -1,0 +1,63 @@
+   552.0 multiplayer.player.joined(Db111)
+   552.0 chat.type.advancement.task(Db111, chat.square_brackets(advancements.story.enter_the_end.title()))
+   552.0 multiplayer.player.left(Db098)
+   552.5 chat.type.advancement.task(Db110, chat.square_brackets(advancements.story.obtain_armor.title()))
+   552.7 multiplayer.player.joined(🧪 [Outlaw] Sylas)
+   552.8 ✦ Welcome to Valoria, Db110.
+   552.8 Call @god anywhere for blessings, dawn, clear skies, or guidance.
+   552.8 Look at any NPC or tag @name to speak, trade, or take errands.
+   552.8 Hang a Bell at home to ward off outlaw spawns, or type !afk when away.
+   552.8 Unsure where to begin? Type !next. For all words of power, type !guide.
+   553.5 chat.type.advancement.challenge(Db111, chat.square_brackets(advancements.nether.netherite_armor.title()))
+   553.6 multiplayer.player.left(🕸 [Witch] Morrigan)
+   553.6 multiplayer.player.left(Db093)
+   553.8 multiplayer.player.joined(🌌 [Boss] Valkyr)
+   553.8 multiplayer.player.left(Db103)
+   554.3 multiplayer.player.joined(Db112)
+   555.9 chat.type.advancement.challenge(Db112, chat.square_brackets(advancements.nether.netherite_armor.title()))
+   556.2 multiplayer.player.joined(♛ [Boss] Kaelen)
+   558.4 [🧪 Sylas the Bog Alchemist → @Db110] Hehehe... fresh test subject wading into my mire! Wade back out or sample my finest venom! I tested the wrong mushroom. The trees are waving.
+   559.0 multiplayer.player.joined(Db113)
+   559.1 death.attack.inWall(Db108)
+   559.6 multiplayer.player.left(Db097)
+   560.0 multiplayer.player.joined(Db114)
+   560.2 [bar] ✦ Sylas uncorks a bubbling vial!
+   560.2 [Valoria] ⚔ Sylas the Bog Alchemist drew steel against Db110.
+   560.6 chat.type.advancement.challenge(Db113, chat.square_brackets(advancements.nether.netherite_armor.title()))
+   561.0 multiplayer.player.joined(🕸 [Witch] Morrigan)
+   561.5 multiplayer.player.left(🏜 [Outlaw] Zahir)
+   561.5 multiplayer.player.left(Db099)
+   561.5 chat.type.advancement.task(Db114, chat.square_brackets(advancements.story.obtain_armor.title()))
+   562.4 multiplayer.player.joined(Corvus)
+   563.4 death.attack.player(Db107, 🔥 [Outlaw] Malakor)
+   564.2 death.attack.player(Db106, 🌋 [Boss] Ignis)
+   566.1 [✦ Sylas → @Db110] Smell that? Fresh from the bog.
+   566.1 [bar] ✦ Sylas spills a plague. Leave the green ground!
+   566.8 multiplayer.player.joined(Db115)
+   567.0 [🧪 Sylas the Bog Alchemist → @Db110] Whoa — a heavy hand on you, Db110!
+   568.3 chat.type.advancement.challenge(Db115, chat.square_brackets(advancements.nether.netherite_armor.title()))
+   568.6 multiplayer.player.joined(🏜 [Outlaw] Zahir)
+   569.8 death.attack.player(🌊 [Outlaw] Thalassa, Db105)
+   569.8 multiplayer.player.left(🌊 [Outlaw] Thalassa)
+   570.6 [bar] ✦ Sylas uncorks a bubbling vial!
+   572.9 multiplayer.player.left(Db105)
+   573.4 multiplayer.player.joined(Db116)
+   574.4 death.attack.inWall(Db104)
+   574.6 [✦ Sylas → @Db110] Smell that? Fresh from the bog.
+   574.6 [bar] ✦ Sylas spills a plague. Leave the green ground!
+   575.0 chat.type.advancement.task(Db116, chat.square_brackets(advancements.story.obtain_armor.title()))
+   575.8 multiplayer.player.joined(🌊 [Outlaw] Thalassa)
+   576.0 death.attack.player(❄ [Outlaw] Bjorn, Db094)
+   576.0 multiplayer.player.left(❄ [Outlaw] Bjorn)
+   579.1 multiplayer.player.left(Db094)
+   579.3 multiplayer.player.joined(Db117)
+   580.9 chat.type.advancement.task(Db117, chat.square_brackets(advancements.story.shiny_gear.title()))
+   581.3 multiplayer.player.joined(❄ [Outlaw] Bjorn)
+   581.9 death.attack.player(🧪 [Outlaw] Sylas, Db110)
+   581.9 multiplayer.player.left(🧪 [Outlaw] Sylas)
+   582.0 [bar] Sylas the Bog Alchemist will remember how you fight.
+   582.0 [🧪 Sylas the Bog Alchemist → @Db110] My vials... shattered... you will rue disturbing the mire...
+   582.0 [Valoria] Sylas the Bog Alchemist falls. Orin Ironforge will pay for this deed.
+   582.0 [Valoria] Spoils from Sylas the Bog Alchemist: iron helmet (51% dur), iron boots (22% dur), shield (21% dur), 3x fermented spider eye, 2x emerald.
+   584.7 multiplayer.player.left(Db108)
+   584.7 multiplayer.player.left(🗡 [Rogue] Garrett)
