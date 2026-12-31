@@ -24,11 +24,11 @@ flowchart TD
 
 ## 2. Chi tiết Các Phong cách & Vũ khí PvP `26.4.1`
 
-### 2.1 Wind-Charge + Mace Aerial Smash (`Ignis`, `Malrec`, Harness Unlock)
-1. Kiểm tra trần thoáng tối thiểu `5 block` (`hasOpenHeadroom`), cầm `minecraft:wind_charge`, lấy đà `1s` (cúi người, tiếng gầm, hạt, action-bar `"✦ <bot> crouches for a Mace leap!"`), rồi mới bật lên với hạt `GUST`.
-2. Nhìn xuống `pitch = 86°`, phóng Wind Charge, tạo lực bật hướng mục tiêu, chuyển ngay sang `minecraft:mace` (`Breach` / `Density` / `Wind Burst`).
-3. Trên không trung, AI điều chỉnh quỹ đạo rơi áp sát mục tiêu; khi `MaceItem.canSmashAttack(bot)` hoặc `fallDistance > 1.5f` ở tầm `<= 4.6m` → giáng đòn smash thật + hiệu ứng `GUST_EMITTER_SMALL`.
-4. **Kết quả đo thực tế**: `Malrec` tự đạt thành tựu vanilla `[Who Needs Rockets?]` và giáng cú smash `18.8` sát thương xuyên giáp Kim cương.
+### 2.1 Cú nhảy Mace (`Talon`, `Ignis`, `Malrec`, Harness Unlock)
+1. Cần trần thoáng `6` khối và tầm `1.5–10m`; ngoài Talon thì phải còn Wind Charge. Lấy đà `1s` (cúi người, tiếng gầm, hạt, action-bar `"✦ <bot> crouches for a Mace leap. Shield up!"`), rồi bật lên.
+2. Trên không, NPC tính lại hướng bay mỗi tick theo chỗ người chơi đang chạy tới (`MoveShapes.leapSpeed`). `4` tick cuối thì hướng cố định: đó là lúc để bước sang bên.
+3. Chạm đất tạo một hố chấn động bán kính `4` khối: trong `1.6` khối là cú smash thật, ra xa thì yếu dần và bị hất lên. Bước sang bên tránh được cú đập, giơ khiên đỡ được cả phần chấn động.
+4. Sau đó NPC choáng `1.1s` nếu trúng, `1.8s` nếu hụt. Log: `PVP_SKILL <bot> SMASH_DIRECT` hoặc `SMASH_MISSED`.
 
 ### 2.2 Kinetic Spear Charge & Reach-Jab (`CombatStyle.LANCER`: `Vanguard`, `Kaelen`, `Sir Garrick`)
 - Nhận diện thương 26.4.1 qua tag `ItemTags.SPEARS` (tự tương thích cả thương modded).
@@ -48,31 +48,60 @@ flowchart TD
 - Hiệu ứng của Vexia, Malakor, Ignis, Malrec và lời gọi quái của Kaelen, Ignis, Malrec đi qua `humanai warn` (dòng log `BIG_MOVE`): NPC đứng yên giơ tay `1s`, action-bar nói phải làm gì, sau đó chỉ người còn trong `5.5` khối bị trúng. Chỉ bắt đầu khi người chơi ở trong `5` khối.
 - Gây `15%` máu tối đa trong lúc lấy đà thì đòn bị phá. Hai đòn mạnh cách nhau ít nhất `3s`.
 
-### 2.4c Chiêu mạnh ở nửa sau trận (`SignaturePolicy.java`, `SignatureMoves.java`)
-Từ `55%` máu trở xuống, NPC có thêm chiêu riêng, cách nhau `18s`, không dùng trong đấu tập. Mỗi chiêu: NPC hô một câu, action-bar nói phải làm gì, đứng lấy đà `0.7–1.2s` (gây `25%` máu tối đa thì phá được), rồi mới đánh vào chỗ đã đánh dấu. Tắt bằng `MC1_SIGNATURE_MOVES=false`.
+### 2.4c Chiêu mạnh (`SignaturePolicy.java`, `SignatureMoves.java`, `WeaponMoves.java`)
+Chiêu đầu tiên sớm nhất sau `6s` giao tranh, sau đó cách nhau khoảng `16s`, từ `55%` máu trở xuống còn khoảng `10s`. Không dùng trong đấu tập. Mỗi chiêu: NPC hô một câu, action-bar nói phải làm gì, đứng lấy đà `0.6–1.8s` (gây `25%` máu tối đa thì phá được), rồi mới ra đòn. Tắt bằng `MC1_SIGNATURE_MOVES=false`.
 
-| Chiêu | NPC | Diễn ra | Tránh thế nào |
+- Chiêu vũ khí chỉ dùng khi NPC có vũ khí đó, và mạnh yếu theo vũ khí thật đang cầm. Học được vũ khí mới thì có thêm chiêu: Mace có Trời giáng, giáo có Lao theo giáo, nỏ có Bắn liên thanh.
+- Phép: NPC cầm que phép và sách phù phép, chỉ là hình ảnh, đồ thật không đổi.
+- Đối thủ cho người mới: Garrett và Pip không có chiêu; Riven, Rosalind và Sylas chỉ dùng từ `55%` máu.
+
+| Chiêu | NPC | Diễn ra | Cách đối phó |
 |---|---|---|---|
-| Gọi bão | ai cầm Trident (Corvus, Thalassa) | mưa và sấm trong `45s`, mở hai chiêu dưới đây | |
+| **Kiếm:** Chém Excalibur | Kaelen, Ignis, Malrec | kiếm khổng lồ hiện trên đầu, hai vạch sáng trên đất, chém một đường dài `15` khối | bước khỏi hai vạch; vạch đứng yên từ khoảng nửa giây cuối |
+| Kiếm khí | Kaelen, Valkyr, Vanguard, Riven, Rosalind | hai lưỡi khí bay tới, lưỡi sau ngắm lại | né sang bên, núp sau khối, hoặc giơ khiên |
+| **Rìu:** Ném rìu | Malakor, Bjorn, Talon, Brute | rìu xoay bay tới rồi quay về tay | né. **Đừng đỡ**: khiên bị khóa `5s` |
+| **Giáo:** Lao theo giáo | Zahir, Vanguard | cả người lao thẳng một đường | bước sang bên |
+| Mưa giáo | Zahir, Vanguard | một giáo ném lên, `14` giáo rơi trong vòng nhỏ | chạy khỏi vòng |
+| Kỵ binh | Kaelen, Zahir, Vanguard | gọi ngựa, giơ khiên lùi ra xa, đứng khựng, rồi phi thẳng tới | giơ khiên, hoặc bước sang bên lúc ngựa đã tới gần |
+| **Cung:** Mưa tên rộng | Duskshot | tên rơi thưa trong bán kính `6.5` khối, hơn `3s` | chạy ra, hoặc giơ khiên |
+| Mưa tên dày | Vexia, Kiana | tên rơi dày trong vòng nhỏ | chạy khỏi vòng |
+| Mũi tên chắc trúng | Vexia, Kiana, Duskshot, Valkyr | đường ngắm đỏ, tiếng tim đập nhanh dần, `1.8s` sau bắn; kèm một hiệu ứng xấu | **giơ khiên** về phía NPC, hoặc núp sau tường. Chạy không tránh được |
+| **Nỏ:** Bắn liên thanh | Vexia | đứng yên, `2s` bắn liên tục | núp, giơ khiên, hoặc chạy ngang |
+| Bắn chùm | Duskshot | ba loạt tên xòe rộng | đứng giữa hai mũi tên, hoặc giơ khiên |
+| Vừa chạy vừa bắn | Kiana, Thalassa | thả diều `5.5s` | chặn đường, áp sát |
+| **Mace:** Trời giáng | ai cầm Mace (Ignis, Malrec, Talon) | bay lên, lượn bằng Elytra, dừng nửa giây rồi giáng xuống; vòng lửa đi theo người chơi | chạy nước rút từ sớm để tránh tâm, giơ khiên đỡ phần chấn động `4` khối; hụt thì NPC choáng `1.8s` |
+| **Trident:** Gọi bão | Corvus, Thalassa | mưa và sấm trong `45s`, mở hai chiêu dưới đây | |
 | Lướt Trident | như trên, khi có bão | lao thẳng tới chỗ người chơi đứng | bước sang bên |
-| Sét | như trên, khi có bão; cũng đánh vào người vừa trúng Trident | ba vòng tia lửa, `1s` sau sét đánh | chạy khỏi vòng |
-| Trời giáng | ai cầm Mace (Ignis, Malrec, Talon, NPC học được Mace) | Wind Charge đẩy lên, lượn bằng Elytra, dừng nửa giây rồi giáng xuống | chạy khỏi vòng lửa; hụt thì NPC choáng `1.8s` |
+| Sét | như trên, khi có bão; Acolyte; cũng đánh vào người vừa trúng Trident trong bão | ba vòng tia lửa, `1s` sau sét đánh | chạy khỏi vòng |
+| **Phép:** Sấm truy đuổi | Bjorn | bốn tia sét, mỗi tia đánh vào chỗ người chơi vừa đứng | chạy liên tục, đừng đứng lại |
+| Thiên thạch | Ignis, Malakor | bốn quả rơi lần lượt, nổ và gây cháy | chạy khỏi vòng lửa |
 | Mưa lava | Ignis, Malakor | năm chỗ có lửa, `1s` sau lava rơi xuống và đọng `2s` | đứng vào khoảng trống |
 | Vùi tuyết | Bjorn | tuyết bột phủ một vùng, gây lạnh và chậm | chạy khỏi vòng; đồ da chống lạnh |
+| Sóng biển | Thalassa | bức tường nước rộng `7` khối cuốn người chơi đi | chạy sang bên |
 | Nanh đất | Kaelen, Morrigan | một hàng nanh chạy về phía người chơi | bước khỏi hàng |
 | Hố hút | Valkyr, Malrec | kéo mọi người vào giữa rồi nổ | chạy ra ngoài, lực kéo yếu hơn chạy nhanh |
-| Mưa tên | Vexia, Kiana, Duskshot | tên rơi xuống một vòng tròn | chạy khỏi vòng |
 | Bão cát | Zahir | cơn lốc đuổi chậm, làm mù và hất lên | tránh đường nó đi |
 | Bãi độc | Sylas | bốn vùng độc trong `3s` | rời chỗ xanh |
+| Ném bình | Morrigan, Sylas, Acolyte, Doc | bốn bình rơi quanh người chơi, gây một hiệu ứng xấu | chạy khỏi vòng |
+| Gọi thú | Morrigan (Vex), Sylas (Cave Spider), Malrec (Endermite) | ba con, tối đa `25s`, biến mất cùng chủ | đánh lúc NPC đang gọi |
+| Ban phước | Acolyte, Doc | hồi máu và tăng sức cho cả nhóm | đánh lúc NPC đang cầu |
 
 - **Cân bằng**: né chiêu làm người chơi mất nhịp đánh, nên NPC nào khó lên rõ rệt thì mặc đồ nhẹ hơn theo `moves_factor` trong `roaming_npcs.yaml` (đo bằng các bài `sigon*` và `sigoff*`). Tắt chiêu thì hệ số này cũng tắt.
-- **Không để lại gì**: lava, tuyết, mưa và tia sét chỉ được gửi cho client ở gần, server không đặt khối nào. Nhà không cháy, server tắt giữa chừng cũng không sót. Nanh và tên là thực thể thật, mang thẻ `mc1_move`, chỉ gây hại cho người trong trận và bị xóa khi hết chiêu.
+- **Không để lại gì**: lava, tuyết, nước, mưa, tia sét và vũ khí bay chỉ được gửi cho client ở gần, server không đặt khối nào. Nhà không cháy, server tắt giữa chừng cũng không sót. Nanh, tên (thẻ `mc1_move`), thú gọi ra (`mc1_minion`) và ngựa của chiêu Kỵ binh là thực thể thật và bị xóa khi hết chiêu; nanh và tên chỉ gây hại cho người trong trận.
 - Sát thương dùng loại của game (`lava`, `freeze`, `lightning_bolt`, ...) nên Fire Resistance, giáp và totem vẫn có tác dụng.
 - Log: `SIGNATURE <bot> <chiêu> at <người chơi>`, trúng thì `PVP_SKILL <bot> <chiêu> target=`.
+
+### 2.4d Ngoại hình, màn ra mắt và hào quang (`NpcPresence.java`, `NpcTheme.java`)
+- **Giáp không che skin**: áo và quần giáp vẫn bảo vệ như thường nhưng không hiện ra (bỏ `asset_id` trong `minecraft:equippable`); mũ vốn đã không hiện. **Giày luôn hiện** và có trim riêng của từng NPC: nhìn giày để biết NPC mặc chất liệu gì, ví dụ có phải Netherite hay không.
+- **Ra mắt**: `1.5s` vòng hạt khép lại rồi nổ ra theo màu của NPC. Còn nửa máu thì có một đợt bùng nổ và hào quang mạnh hơn. Trong trận có hai đốm sáng bay quanh NPC.
+- **Bốn boss** (Kaelen, Ignis, Valkyr, Malrec): có cánh hạt, tên hiện giữa màn hình khi vào trận, và thanh máu cho người chơi trong `48` khối.
+- Chỉ là hình ảnh và âm thanh. Tắt bằng `MC1_NPC_EFFECTS=false` (đọc lúc server khởi động): không còn màn ra mắt, hào quang, tên và thanh máu boss. Giáp vẫn ẩn, hiệu ứng của chiêu vẫn còn.
 
 ### 2.5 Shield-Bait, Hit-Selecting & Squad Frontline Swap (Peel)
 - **Axe Shield-Break**: Khi đối thủ giơ khiên ở `<= 4.6m` → tự đổi rìu (`ItemTags.AXES`) chém vỡ khiên (`shieldDisabledTargetTicks = 100`) rồi lập tức đổi kiếm/chùy dồn sát thương.
 - **Squad Peel**: Khi đồng đội cùng `squadId` đang rút lui (`retreatTicks > 0`) hoặc `< 45% HP`, NPC tuyến đầu tự đổi hướng lao chắn giữa người chơi và đồng đội để câu thời gian cho đồng đội ăn Golden Apple hoặc được Cleric hồi máu.
+- **Đội hình (`SquadPolicy.java`)**: cặp đôi thay nhau vào cận chiến. Các nhóm khác (Trial, đội đột kích, thợ săn) thì vây quanh: người nhiều máu nhất dẫn đầu, người cận chiến chia đều các phía, cung thủ và Cleric đứng phía sau khoảng `11` khối, lệch sang bên để đồng đội không chắn đường tên. Dưới `35%` máu thì lùi ra sau, nếu còn đồng đội khỏe hơn.
+- **Phối hợp chiêu**: cả nhóm chỉ ra một chiêu mạnh mỗi lúc, để người chơi đọc được. Khi một chiêu khống chế trúng (tuyết, hố hút, bão cát, sóng, bãi độc, ném bình), đồng đội được ra chiêu tiếp gần như ngay lập tức.
 
 ### 2.6 Hệ thống Thú cưỡi 20 TPS (`mc1_mount`)
 - Triệu hồi qua `WorldDirector._spawn_npc_mount()` với NBT MC 26.4.1:

@@ -78,7 +78,7 @@ final class WeaponMoves {
             case EXCALIBUR -> {
                 double grown = 1.0 - Math.min(1.0, left / (double) move.warnTicks);
                 float size = (float) (1.2 + 3.6 * grown);
-                Vec3 over = feet.add(0, 2.3 + size * 0.45, 0);
+                Vec3 over = feet.add(0, 2.1 + size * 0.7, 0); // half the diagonal of the picture: the hilt stays above his head
                 MoveFx.Prop sword = raised.get(bot.getUUID());
                 Quaternionf turn = MoveFx.pointing(new Vec3(0, 1, 0)).rotateLocalY((float) (age * 0.12));
                 if (sword == null) raised.put(bot.getUUID(), props.show(level, bot.getMainHandItem(), over, turn, size, 3));

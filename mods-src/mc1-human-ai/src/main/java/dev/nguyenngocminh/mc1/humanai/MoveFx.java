@@ -175,7 +175,10 @@ final class MoveFx {
         }
     }
 
-    /** The turn that lets the picture of a weapon point this way: in the picture its tip is at the upper right. */
+    /**
+     * The turn that lets the picture of a weapon point this way. In the picture of sword, axe, spear, mace and trident the tip is
+     * at the upper right, and it is shown just so: FIXED turns it by half a circle, the renderer of item displays turns it back.
+     */
     static Quaternionf pointing(Vec3 way) {
         float d = (float) Math.sqrt(0.5);
         Vec3 w = way.lengthSqr() < 1.0e-6 ? new Vec3(0, 1, 0) : way.normalize();

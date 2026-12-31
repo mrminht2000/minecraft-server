@@ -20,7 +20,7 @@ Tài liệu này tổng hợp danh mục đầy đủ **36 NPC** (gồm **5 NPC 
 | ID | Tên hiển thị | Tier | Chiều | Phong cách | HP | Thú cưỡi | Trang bị / Kỹ năng đặc trưng | Tỷ lệ rơi trang bị (`FULL`) |
 |---|---|---:|---|---|---:|---|---|---|
 | `garrett` | Garrett the Cutpurse | T1 | Overworld | `rogue` | 22 | — | Stone Sword, 1 Gapple | Stone Sword `14%`, Leather Chest/Boots `10%` |
-| `rowan` | Rowan the Ranger *(Friendly)* | T2 | Overworld | `archer` | 26 | — | Bow + 64 Arrow, tự vệ & cứu player khỏi mob | Bow `10%` *(giết bị trừ nặng Rep)* |
+| `rowan` | Rowan the Ranger *(Friendly)* | T2 | Overworld | `archer` | 26 | — | Bow + 64 Arrow (hết thì tự có thêm), **săn mọi quái trong `28` khối** | Bow `10%` *(giết bị trừ nặng Rep)* |
 | `riven` | Riven Nightstalker | T2 | Overworld | `swordsman` | 28 | — | Iron Sword + Shield | Iron Sword `14%`, Chest/Axe/Shield `10%` |
 | `vexia` | Vexia Duskbow | T3 | Overworld | `archer` | 32 | — | Bow + **Multishot Crossbow** + **Slowness Arrows** | Bow `15%`, Iron Boots/Crossbow `10%` |
 | `morrigan` | Morrigan the Hexblade | T3 | Overworld *(Đêm)* | `hexblade` | 34 | — | Iron Sword + **Splash Weakness** + **Cobweb x2** | Iron Sword `15%`, Iron Leggings `11%` |
@@ -181,12 +181,12 @@ flowchart TD
   - **Anti-Farm Cooldown** (áp cho cả đồ đang mặc và kinh nghiệm): Giết lại cùng NPC trong `20 phút` giảm `50%` tỷ lệ rơi trang bị.
 - **Nemesis System (Rank 1 → 4+)**: Mỗi lần NPC hạ gục player sẽ thăng Rank, nhận danh hiệu + 1 trong 5 điểm yếu (`fire`, `ranged`, `water`, `crit`, `daylight`). Khi player phục thù (`FULL`), luôn rơi vật lý **Nemesis Trophy phát sáng** + `+6 × Rank` Rep + gói Relic khắc tên theo Rank (từ *Rival's Fang* ở Rank 1 đến *Oathbreaker's Edge* / *Totem* / *12% Heavy Core* ở Rank 4+).
 - **Trial và World Event nhiều đối thủ**: đối thủ chết vì lava, quái hay đồng đội vẫn tính là đã hạ, miễn người chơi tự hạ ít nhất `1`. Trial tạm dừng nếu có đối thủ bỏ đi.
-- **Sau khi hạ người chơi**, NPC đi khỏi, trừ khi có người chơi khác đang đánh nó. Rowan bỏ qua cú đánh trúng đầu tiên, đánh trả nếu bị đánh tiếp trong `10s`, và không bao giờ thành Nemesis.
+- **Sau khi hạ người chơi**, NPC đi khỏi, trừ khi có người chơi khác đang đánh nó. Chiêu của từng NPC và cách đối phó: [combat-pvp-and-harness.md](combat-pvp-and-harness.md) mục 2.4c. Rowan bỏ qua cú đánh trúng đầu tiên, đánh trả nếu bị đánh tiếp trong `10s`, và không bao giờ thành Nemesis.
 - **Đồ quý chỉ rơi cho người thắng bằng trang bị xứng tầm** (`EARNED_WITH` trong `loot_and_combat.py`), áp dụng cho mọi NPC PvP, boss, Nemesis và Trial:
 
   | Đồ | Người chơi phải thắng với |
   |---|---|
-  | Netherite (Ingot, Scrap, Template, kiếm, giáp), Heavy Core, Ancient Debris | **NPC bị hạ mặc giáp Netherite** (từ ba món), và người chơi có giáp Diamond trở lên. NPC mặc theo người chơi, nên thường phải tự mặc Netherite. Trial: có ít nhất một đối thủ mặc Netherite |
+  | Netherite (Ingot, Scrap, Template, kiếm, giáp), Heavy Core, Ancient Debris | **NPC bị hạ mặc giáp Netherite** (từ ba món), và người chơi có giáp Diamond trở lên. NPC mặc theo người chơi, nên thường phải tự mặc Netherite. Áo và quần giáp của NPC không hiện ra, nhìn **giày** để biết chất liệu. Trial: có ít nhất một đối thủ mặc Netherite |
   | Enchanted Golden Apple, Totem | giáp Diamond trở lên **và** lực chiến từ `280` |
   | Đồ Diamond, Trident, Mace, Shulker Shell, Heart of the Sea | lực chiến từ `170` |
 

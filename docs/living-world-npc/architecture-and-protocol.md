@@ -162,6 +162,8 @@ Các trường tùy chọn của `MATCH_REPORT`/`MATCH_DRAW` (jar cũ không có
 
 ### 4.1 Định tuyến & Thoát kẹt ([HumanPathfinder.java](../../mods-src/mc1-human-ai/src/main/java/dev/nguyenngocminh/mc1/humanai/HumanPathfinder.java))
 - **Bounded 3D A\***: Giới hạn mở rộng tối đa theo ngân sách CPU mỗi bot, tự tránh lửa, lava, xương rồng, vực sâu; tự mở cửa gỗ (`DoorBlock`) và cổng rào (`FenceGateBlock`) khi đi qua làng/căn cứ.
+- **Đóng cửa sau lưng**: cửa, cổng rào, cửa sập do NPC mở được đóng lại ngay khi không còn ai đứng trong đó (`DoorCloseTracker`, sớm nhất `0.7s` sau khi mở; server tắt thì đóng hết). NPC đứng yên nhìn cửa thì không mở. Cửa người chơi để mở thì NPC không động vào.
+- **Mọi NPC đánh trả quái**: thương nhân (gồm Valen, Orin) tự vệ trước quái nhắm vào mình trong `24` khối có đường ngắm, và mọi quái trong `6` khối; quái ở xa thì bắn tia sáng. NPC lang thang đánh lại con quái đã đánh mình, cả Slime, Phantom, Ghast và Shulker. Rowan chủ động săn trong `28` khối. Enderman và Zombified Piglin chỉ bị đánh khi đã nhắm vào ai đó. Thợ thuê không bị quái nhắm nên không đánh.
 - **Unstuck theo năng lực nhân vật** (chỉ kích hoạt khi bị kẹt lâu, có hồi chiêu + thông báo):
   - `ARCANE_BLINK` (Pháp sư/Voidwalker/Endgame): Dịch chuyển ngắn kèm hạt `PORTAL`.
   - `SHADOW_STEP` (Sát thủ/Rogue): Lướt bóng tối vòng sau chướng ngại.
