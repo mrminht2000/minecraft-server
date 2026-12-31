@@ -194,6 +194,44 @@ public final class SignaturePolicy {
         return out;
     }
 
+    /** Moves of others he has picked up in lost fights: one at each of these levels of experience with this player. */
+    private static final int[] LEARNS_AT = {3, 6, 9};
+    private static final List<Move> SPELLS = List.of(Move.METEOR, Move.THUNDER, Move.HEX, Move.SNOW, Move.TIDE_WAVE, Move.FANGS);
+
+    /** {@link #movesOf} and what he learned: only for weapons he carries, and spells only for somebody who casts. Each NPC learns in an order of his own. */
+    static List<Move> movesOf(String key, Set<Weapon> has, boolean storming, int experience) {
+        List<Move> own = movesOf(key, has, storming);
+        if (own.isEmpty() || own.contains(Move.STORM)) return own;
+        boolean casts = own.stream().anyMatch(m -> m.with == null);
+        List<Move> more = new ArrayList<>();
+        for (Move m : Move.values()) {
+            boolean can = m.with == null ? casts && SPELLS.contains(m) : has.contains(m.with) && m != Move.CAVALRY && m != Move.STORM;
+            if (can && !own.contains(m)) more.add(m);
+        }
+        more.sort(java.util.Comparator.comparingInt(m -> (key + m.name()).hashCode()));
+        List<Move> out = new ArrayList<>(own);
+        for (int i = 0; i < LEARNS_AT.length && i < more.size(); i++) if (experience >= LEARNS_AT[i]) out.add(more.get(i));
+        return out;
+    }
+
+    /**
+     * The next move, never the same twice when there is another: what struck this player before comes more often, what he always
+     * gets out of comes seldom, but nothing is ever given up. `seen`: move -> {times used, times it struck}. `luck` in [0, 1).
+     */
+    static Move pick(List<Move> usable, Map<Move, int[]> seen, Move last, double luck) {
+        List<Move> from = usable.size() > 1 ? usable.stream().filter(m -> m != last).toList() : usable;
+        if (from.isEmpty()) return null;
+        double all = 0;
+        for (Move m : from) all += weight(seen.get(m));
+        double at = luck * all;
+        for (Move m : from) if ((at -= weight(seen.get(m))) < 0) return m;
+        return from.get(from.size() - 1);
+    }
+
+    private static double weight(int[] s) {
+        return s == null ? 1.5 : 0.35 + 1.3 * (Math.min(s[0], s[1]) + 1.0) / (s[0] + 1.0); // what he has not tried on him yet comes first
+    }
+
     static boolean mayStart(String key, float healthShare, long fightTicks, int pause, boolean practice) {
         return !practice && pause <= 0 && fightTicks >= FIRST_AFTER_TICKS && (healthShare <= SECOND_HALF || !LATE.contains(key));
     }

@@ -2,6 +2,7 @@ package dev.nguyenngocminh.mc1.humanai;
 
 import java.util.EnumSet;
 import java.util.List;
+import java.util.Map;
 import java.util.Set;
 
 import dev.nguyenngocminh.mc1.humanai.SignaturePolicy.Move;
@@ -51,6 +52,25 @@ public final class SignaturePolicyTest {
         check(!SignaturePolicy.mayStart("kaelen", 0.3f, 900, 1, false), "not one after the other");
         check(!SignaturePolicy.mayStart("kaelen", 0.3f, 900, 0, true), "not in a practice duel");
         check(SignaturePolicy.pauseAfter(Move.LAVA, 0.4f) < SignaturePolicy.pauseAfter(Move.LAVA, 0.9f), "faster when it gets serious");
+        // He learns with every lost fight, and only what he can hold in his hands
+        Set<Weapon> sword = EnumSet.of(Weapon.SWORD, Weapon.BOW);
+        check(SignaturePolicy.movesOf("riven", sword, false, 2).equals(SignaturePolicy.movesOf("riven", sword, false)), "a stranger knows only his own");
+        List<Move> grown = SignaturePolicy.movesOf("riven", sword, false, 10);
+        check(grown.size() == 4 && grown.stream().allMatch(m -> sword.contains(m.with)), "a swordsman learns blade and bow, no spells: " + grown);
+        check(SignaturePolicy.movesOf("bjorn", EnumSet.of(Weapon.AXE), false, 9).stream().filter(m -> m.with == null).count() > 2, "who casts learns spells");
+        check(SignaturePolicy.movesOf("garrett", all, false, 10).isEmpty(), "a beginner's foe stays plain however often he loses");
+        // What works comes more often, nothing is given up, and never the same twice in a row
+        Map<Move, int[]> seen = new java.util.EnumMap<>(Move.class);
+        seen.put(Move.LAVA, new int[]{8, 8});
+        seen.put(Move.SNOW, new int[]{8, 0});
+        int lava = 0, snow = 0;
+        for (int i = 0; i < 1000; i++) {
+            Move m = SignaturePolicy.pick(List.of(Move.LAVA, Move.SNOW, Move.BOLT), seen, Move.BOLT, i / 1000.0);
+            check(m != Move.BOLT, "not twice in a row");
+            if (m == Move.LAVA) lava++; else snow++;
+        }
+        check(lava > 2 * snow && snow > 100, "learns what works: " + lava + " to " + snow);
+        check(SignaturePolicy.pick(List.of(Move.BOLT), seen, Move.BOLT, 0.5) == Move.BOLT && SignaturePolicy.pick(List.of(), seen, null, 0.5) == null, "the only one, and none");
         // The great cut stands still long enough to step off it
         check((SignaturePolicy.LINE_FIXED_TICKS - 3) * 0.28 + 0.3 > SignaturePolicy.LINE_WIDE, "off the line in time");
         // A way out: from the middle of any move, within what a person runs after noticing it (0.3 s), there is safe ground

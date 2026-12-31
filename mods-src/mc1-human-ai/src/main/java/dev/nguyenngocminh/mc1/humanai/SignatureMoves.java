@@ -43,6 +43,7 @@ import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.phys.Vec3;
 
 import java.util.ArrayList;
+import java.util.EnumMap;
 import java.util.EnumSet;
 import java.util.HashMap;
 import java.util.HashSet;
@@ -126,6 +127,7 @@ final class SignatureMoves {
     private final Map<Integer, Integer> bolts = new HashMap<>(); // entity id shown to clients -> ticks left
     private final List<ServerPlayer> boltWatchers = new ArrayList<>();
 
+    private final Map<String, Map<SignaturePolicy.Move, int[]>> lessons = new HashMap<>();
     private final Map<UUID, Vec3> lastAt = new HashMap<>();
     private final Map<UUID, Vec3> speeds = new HashMap<>();
     final WeaponMoves weapons;
@@ -169,6 +171,8 @@ final class SignatureMoves {
             case GO -> {
                 state.signature = null;
                 state.signatureTurn++;
+                state.lastSignature = move;
+                lessons(state.key, target.getUUID()).computeIfAbsent(move, k -> new int[2])[0]++;
                 state.signaturePause = (int) (SignaturePolicy.pauseAfter(move, share) * (0.8 + 0.4 * ThreadLocalRandom.current().nextFloat()));
                 HumanAiManager.LOGGER.info("[MC1-HUMAN-AI] SIGNATURE {} {} at {}", state.botName, move, target.getScoreboardName());
                 start(bot, state, move, target);
@@ -181,15 +185,25 @@ final class SignatureMoves {
     private SignaturePolicy.Move choose(ServerPlayer bot, HumanAiState state, double dist) {
         Set<SignaturePolicy.Weapon> has = EnumSet.noneOf(SignaturePolicy.Weapon.class);
         for (SignaturePolicy.Weapon w : SignaturePolicy.Weapon.values()) if (slotOf(bot, w) >= 0) has.add(w);
-        List<SignaturePolicy.Move> all = SignaturePolicy.movesOf(state.key, has, storms.containsKey(bot.getUUID()));
-        for (int i = 0; i < all.size(); i++) {
-            SignaturePolicy.Move move = all.get(Math.floorMod(state.signatureTurn + i, all.size()));
+        List<SignaturePolicy.Move> usable = new ArrayList<>();
+        for (SignaturePolicy.Move move : SignaturePolicy.movesOf(state.key, has, storms.containsKey(bot.getUUID()), state.policy.adaptationLevel)) {
             boolean leaps = move == SignaturePolicy.Move.SKYFALL || move == SignaturePolicy.Move.RIPTIDE || move == SignaturePolicy.Move.SPEAR_DIVE;
             if ((leaps || move == SignaturePolicy.Move.RUN_GUN) && bot.isPassenger() || !SignaturePolicy.reaches(move, dist)
                     || headroom(bot.level(), bot.blockPosition()) < move.headroom || !isOfUse(bot, state, move)) continue;
-            return leaps && !bot.onGround() ? null : move; // in the middle of a jump: a moment later then, not another move
+            if (leaps && !bot.onGround()) return null; // in the middle of a jump: a moment later then, not another move
+            usable.add(move);
         }
-        return null;
+        return SignaturePolicy.pick(usable, lessons(state.key, state.targetUuid), state.lastSignature, ThreadLocalRandom.current().nextDouble());
+    }
+
+    private void struck(HumanAiState st, LivingEntity victim, SignaturePolicy.Move move) {
+        int[] seen = st == null || move == null ? null : lessons(st.key, victim.getUUID()).get(move);
+        if (seen != null) seen[1] = Math.min(seen[0], seen[1] + 1);
+    }
+
+    /** What this NPC has seen of each move against this player: {times used, times it struck}. ponytail: kept until the server restarts. */
+    private Map<SignaturePolicy.Move, int[]> lessons(String npc, UUID player) {
+        return lessons.computeIfAbsent(npc + ":" + player, k -> new EnumMap<>(SignaturePolicy.Move.class));
     }
 
     private boolean isOfUse(ServerPlayer bot, HumanAiState state, SignaturePolicy.Move move) {
@@ -472,6 +486,7 @@ final class SignatureMoves {
             bot.setSprinting(true); // no critical hit on top of the smash
             bot.fallDistance = SMASH_FALL + 0.3 * Math.max(0, under.getArmorValue() - 15) + (fromTheSky ? 1.0 : 0.0);
             bot.attack(under);
+            if (fromTheSky) struck(state, under, SignaturePolicy.Move.SKYFALL);
             bot.resetFallDistance();
         }
         for (ServerPlayer p : foes(bot, state)) {
@@ -801,6 +816,8 @@ final class SignatureMoves {
                 && manager.getState(bot.getScoreboardName()) != null && isFoe(bot, manager.getState(bot.getScoreboardName()), p);
         if (meets) {
             HumanAiManager.LOGGER.info("[MC1-HUMAN-AI] PVP_SKILL {} ARROWS target={}", source.getEntity().getScoreboardName(), victim.getScoreboardName());
+            HumanAiState st = manager.getState(source.getEntity().getScoreboardName());
+            struck(st, victim, st.lastSignature);
         }
         return meets;
     }
@@ -839,6 +856,7 @@ final class SignatureMoves {
         boolean hit = victim.hurtServer(victim.level(), new DamageSource(type, bot, bot), amount);
         if (hit) {
             HumanAiManager.LOGGER.info("[MC1-HUMAN-AI] PVP_SKILL {} {} target={}", bot.getScoreboardName(), move, victim.getScoreboardName());
+            struck(manager.getState(bot.getScoreboardName()), victim, move);
             if (move.sets()) manager.strikeNow(bot);
         }
         return hit;

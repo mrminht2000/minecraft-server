@@ -206,6 +206,7 @@ public final class HumanAiState {
     public int postBlinkAttackLockTicks = 0;
     public final BigMovePolicy bigMove = new BigMovePolicy();
     public SignaturePolicy.Move signature; // the strong move he is about to do
+    public SignaturePolicy.Move lastSignature;
     public int signaturePause;
     public int signatureTurn;
     SignatureMoves.Flight flight = SignatureMoves.Flight.NO;
