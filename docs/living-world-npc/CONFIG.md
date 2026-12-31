@@ -18,6 +18,7 @@ Switches take `true/false`, `yes/no`, `on/off` or `1/0`. A broken value falls ba
 | `MC1_COMPANION_PVP` | `false` | | Hired fighters may fight other players. |
 | `MC1_SIGNATURE_MOVES` | `true` | | Strong, announced moves of outlaws and bosses. Give the director the same value, it reckons with them. |
 | `MC1_NPC_EFFECTS` | `true` | | Entrance and aura of NPCs, name and health bar of the bosses. |
+| `MC1_NPC_CLAIM_GUARD` | `true` | | NPCs change no block and open no chest where the player they work for may not: spawn protection, claims of other mods. |
 | `MC1_NPC_IDLE_LIFE` | `true` | | Idle merchants and friendly NPCs stroll, sit and look around while a player is near. |
 | `MC1_PLAYER_MOB_CAPS` | `false` | `true` | Changes the game's mob spawning: each player gets a hostile mob cap of his own. |
 | `MC1_COMBAT_BARKS` | `true` | | NPCs shout during a fight. Also read by the director. |

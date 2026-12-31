@@ -29,6 +29,7 @@ public final class ModConfig {
     static final List<Option> OPTIONS = List.of(
             onOff("MC1_PLAY_TOGETHER", true, "Hired NPCs, their chests, villagers and buildings are everybody's; false: each player has his own. The director sends its own value, set it there too."),
             onOff("MC1_BUILD_OWNERSHIP", false, "Only with MC1_PLAY_TOGETHER=false: hired NPCs neither build nor dig close to a Bell another player claimed."),
+            onOff("MC1_NPC_CLAIM_GUARD", true, "NPCs change no block and open no chest where the player they work for may not: spawn protection, claims of other mods."),
             onOff("MC1_BRAM_OP_FREE", true, "The builder takes no Emeralds from operators and builds on when materials are missing."),
             onOff("BRAM_CONTRACT_V2", false, "Builders work under a contract with a pay chest. The director sends its own value, set it there too."),
             onOff("MC1_COMPANION_PVP", false, "Hired fighters may fight other players."),

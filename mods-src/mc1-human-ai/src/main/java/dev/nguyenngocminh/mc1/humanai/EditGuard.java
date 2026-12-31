@@ -28,7 +28,7 @@ import java.util.UUID;
  */
 public final class EditGuard {
 
-    private static final boolean ENABLED = !"false".equalsIgnoreCase(System.getenv("MC1_NPC_CLAIM_GUARD"));
+    private static final boolean ENABLED = ModConfig.on("MC1_NPC_CLAIM_GUARD");
     private static final NameAndId NOBODY = new NameAndId(FakePlayer.DEFAULT_UUID, "[NPC]");
     private static final int MAX_ASKERS = 64;
 
