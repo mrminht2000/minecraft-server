@@ -21,14 +21,8 @@ jobs:
           java-version: "25"
       - run: |
           python3 scripts/validate-and-build-pack.py --mc-version "$(grep -E '^MC_VERSION=' .env.example | cut -d= -f2)" --server-classpath "${RUNNER_TEMP}/cp"
-          CP=$(find "${RUNNER_TEMP}/cp" -name '*.jar' | tr '\n' ':')
-          while read -r cls method; do
-            [ -z "${cls}" ] && continue
-            echo "## ${cls} ${method}"
-            if [ -z "${method}" ]; then javap -p -cp "${CP}" "${cls}" 2>&1 || true; else
-              javap -p -c -cp "${CP}" "${cls}" 2>&1 | awk -v m=" ${method}(" 'index($0,m)&&/^  [a-z]/{p=1} p{print} /^$/{p=0}' \
-                | grep -E '^  [a-z]|Method|Field|String|if|goto|return|const|ldc' | sed -E 's/#[0-9]+ +//'; fi
-          done < <(tr -d '\r' < api-lookup.txt) > api-lookup-out.txt
+          MC_CLASSPATH_DIR="${RUNNER_TEMP}/cp" BUILD_CPUS=3 BUILD_MEM=4g bash scripts/build-human-ai-mod.sh > api-lookup-out.txt 2>&1 || true
+          echo "build finished" >> api-lookup-out.txt
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           git add api-lookup-out.txt && git commit -qm "api: lookup of ${GITHUB_SHA::7}" && git push origin "HEAD:refs/heads/${GITHUB_REF_NAME}"
