@@ -141,7 +141,7 @@ class Sim:
     def log_lines(self, needle: str = "", start: int = 0) -> list[str]:
         with self.log_path.open("rb") as fh:
             fh.seek(start)
-            return [ln for ln in fh.read().decode("utf-8", "replace").splitlines() if needle in ln]
+            return [re.sub(r" #[0-9a-f]{32}$", "", ln) for ln in fh.read().decode("utf-8", "replace").splitlines() if needle in ln]  # without the key of the mod
 
     def log_mark(self) -> int:
         return self.log_path.stat().st_size

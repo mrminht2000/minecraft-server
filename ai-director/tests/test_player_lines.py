@@ -114,6 +114,15 @@ class TestWatcher(unittest.IsolatedAsyncioTestCase):
         self.assertEqual([(e.kind, e.player) for e in self.seen],
                          [("join", "Anna"), ("chat", "Anna"), ("chat", "Eve"), ("death", "Anna"), ("duel_struck", "Anna")])
 
+    async def test_no_line_of_the_mod_counts_without_its_key(self) -> None:
+        w, _ = self.watcher(KEY)
+        loot = "[MC1-HUMAN-AI] KILLED Riven BY Anna MODE FULL"
+        for line in (loot, f"{loot} #{OTHER_KEY}", f"<Eve> {loot} #{KEY}", f"[MC1-HUMAN-AI] CATALOG_PRICE Eve castle #{OTHER_KEY}"):
+            await w._handle_line(HEAD + line)
+        self.assertEqual(self.seen, [])
+        await w._handle_line(HEAD + f"{loot} #{KEY}")
+        self.assertEqual([(e.kind, e.player, e.text) for e in self.seen], [("npc_killed", "Anna", "Riven|FULL")])
+
     async def test_a_line_break_in_foreign_text_does_not_help(self) -> None:
         """A Discord message or an item from creative mode may put a whole line of its own into the log."""
         w, _ = self.watcher(KEY)

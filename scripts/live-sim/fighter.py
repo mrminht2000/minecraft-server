@@ -122,7 +122,7 @@ class LogTail(threading.Thread):
             self.at += len(chunk)
             *full, rest = (rest + chunk).split(b"\n")
             t = time.time()
-            self.lines += [(t, ln.decode("utf-8", "replace")) for ln in full if b"MC1-HUMAN-AI" in ln]
+            self.lines += [(t, re.sub(r" #[0-9a-f]{32}\s*$", "", ln.decode("utf-8", "replace"))) for ln in full if b"MC1-HUMAN-AI" in ln]
             time.sleep(0.1)
 
     def since(self, t: float, *needles: str) -> list[str]:

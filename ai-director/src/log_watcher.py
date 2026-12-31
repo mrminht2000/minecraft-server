@@ -24,6 +24,7 @@ MOD_EVENT_RE = re.compile(
 # What the mod says about people. The key is new with every start of the server and comes over RCON: a line which another
 # mod or a player got into the log (a Discord message may hold a line break) does not know it.
 PLAYER_EVENT_RE = re.compile(r"^PLAYER ([0-9a-f]{32}) (\{.*\})$")
+KEYED_RE = re.compile(r"^(.*) #([0-9a-f]{32})$")  # every other line of the mod carries the key at its end
 EVENT_KEY_RE = re.compile(r"^EVENTKEY ([0-9a-f]{32})\s*$")
 PLAYER_KINDS = ("chat", "join", "leave", "death", "npc_death")
 
@@ -100,7 +101,16 @@ def _player_event(key: str, raw: str) -> LogEvent | None:
 
 def parse_line_event(line: str) -> LogEvent | None:
     """Parse a single Minecraft latest.log line into a structured LogEvent (or None)."""
-    m_mod = MOD_EVENT_RE.match(line.strip())
+    line = line.strip()
+    m_key = KEYED_RE.match(line) if MOD_EVENT_RE.match(line) else None
+    ev = _parse_line_event(m_key[1] if m_key else line)
+    if ev and m_key and not ev.key:
+        ev.key = m_key[2]
+    return ev
+
+
+def _parse_line_event(line: str) -> LogEvent | None:
+    m_mod = MOD_EVENT_RE.match(line)
     m_player = PLAYER_EVENT_RE.match(m_mod.group(1)) if m_mod else None
     if m_player:
         return _player_event(m_player.group(1), m_player.group(2))
@@ -389,8 +399,8 @@ class MinecraftLogWatcher:
     async def _handle_line(self, line: str) -> None:
         ev = parse_line_event(line)
         # A mod with a key reports people itself: the game's own line about the same thing (key "") is then not for us,
-        # and with an older mod it is all there is. So nothing counts twice.
-        if ev is not None and (ev.kind not in PLAYER_KINDS or ev.key == await self._event_key(ev.key)):
+        # and with an older mod it is all there is. So nothing counts twice, and what the mod did not write itself pays nobody.
+        if ev is not None and ev.key == await self._event_key(ev.key):
             await self.on_event(ev)
 
     async def _event_key(self, seen: str) -> str:

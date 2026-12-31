@@ -77,7 +77,7 @@ public final class HumanAiManager {
         return "COMPANIONV2_FLAG=" + enabled;
     }
 
-    public static final Logger LOGGER = LoggerFactory.getLogger("mc1-human-ai");
+    public static final Logger LOGGER = KeyedLog.wrap(LoggerFactory.getLogger("mc1-human-ai"), PlayerEvents.KEY);
 
     private static final class TrackedBubble {
         final String hostKey;

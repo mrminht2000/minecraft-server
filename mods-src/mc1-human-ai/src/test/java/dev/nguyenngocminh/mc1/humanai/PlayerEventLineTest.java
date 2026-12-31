@@ -19,6 +19,8 @@ public final class PlayerEventLineTest {
         check("cut, and not within an emoji", longest.length() < 400 && longest.endsWith("aa\"}"));
         String key = PlayerEventLine.newKey();
         check("key", key.matches("[0-9a-f]{32}") && !key.equals(PlayerEventLine.newKey()));
+        check("the lines of the mod carry the key", KeyedLog.keyed("[MC1-HUMAN-AI] KILLED {} BY {}", "k").equals("[MC1-HUMAN-AI] KILLED {} BY {} #k"));
+        check("a PLAYER line has it already, other lines need none", KeyedLog.keyed("[MC1-HUMAN-AI] PLAYER {} {}", "k").endsWith("{}") && KeyedLog.keyed("Loaded", "k").equals("Loaded"));
         System.out.println("PASS: PlayerEventLineTest (" + passed + " assertions)");
     }
 }

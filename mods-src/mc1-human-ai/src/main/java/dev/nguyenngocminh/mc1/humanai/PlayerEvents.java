@@ -4,10 +4,14 @@ import net.fabricmc.fabric.api.entity.event.v1.ServerLivingEntityEvents;
 import net.fabricmc.fabric.api.message.v1.ServerMessageEvents;
 import net.fabricmc.fabric.api.networking.v1.ServerPlayConnectionEvents;
 import net.minecraft.core.registries.BuiltInRegistries;
+import net.minecraft.network.chat.ChatType;
 import net.minecraft.network.chat.Component;
+import net.minecraft.resources.ResourceKey;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.damagesource.DamageSource;
 import net.minecraft.world.entity.Entity;
+
+import java.util.List;
 
 /**
  * Tells the director who talks, comes, goes and dies, always in the same form. Other mods may put ranks in front of names
@@ -18,12 +22,18 @@ final class PlayerEvents {
     /** New with every start. The director asks for it over RCON, so a line that somebody else got into the log is worth nothing. */
     static final String KEY = PlayerEventLine.newKey();
 
+    private static final List<ResourceKey<ChatType>> COMMANDS = List.of(ChatType.SAY_COMMAND, ChatType.EMOTE_COMMAND, ChatType.MSG_COMMAND_INCOMING,
+            ChatType.MSG_COMMAND_OUTGOING, ChatType.TEAM_MSG_COMMAND_INCOMING, ChatType.TEAM_MSG_COMMAND_OUTGOING);
+
     private PlayerEvents() {
     }
 
     static void register() {
         // Only what really reaches the chat: not what another mod held back (muted, a channel of its own), not /me, /say or /msg
-        ServerMessageEvents.CHAT_MESSAGE.register((message, sender, params) -> tell("chat", sender, message.signedContent()));
+        // (the game sends the last three through the same door; a chat mod may use a kind of its own, so only these are left out)
+        ServerMessageEvents.CHAT_MESSAGE.register((message, sender, params) -> {
+            if (COMMANDS.stream().noneMatch(params.chatType()::is)) tell("chat", sender, message.signedContent());
+        });
         ServerPlayConnectionEvents.JOIN.register((handler, sender, server) -> tell("join", handler.getPlayer(), ""));
         ServerPlayConnectionEvents.DISCONNECT.register((handler, server) -> tell("leave", handler.getPlayer(), ""));
         ServerLivingEntityEvents.AFTER_DEATH.register((entity, source) -> {
