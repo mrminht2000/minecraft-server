@@ -18,6 +18,9 @@ from .personality import evaluate_message_resonance, get_personality, is_guild_t
 from .quest_ledger import detect_quest_chat_intent, is_quest_turn_in, names_quest
 from .worker_chat import (
     _clean,
+    complains,
+    detect_worker_chat_intent,
+    ends_companion_contract,
     find_mention,
     is_asking,
     is_consent,
@@ -26,6 +29,7 @@ from .worker_chat import (
     is_polite_request,
     is_question,
     is_refusal,
+    is_stop_order,
     mentions,
     parse_companion_order,
     parse_sell_order,
@@ -62,6 +66,7 @@ class FallbackContext:
     lore_line: str = ""  # answer about the realm or the NPC itself, or small talk, ready to speak
     line_picker: Callable[[str, list[str]], str] | None = None
     history: list[dict[str, str]] | None = None  # the talk so far
+    unclear: list[str] | None = None  # what he says in his own voice when he has not understood
 
 
 _WORD_ENDINGS = ("s", "es", "d", "ed", "ing", "er", "ers")
@@ -171,6 +176,10 @@ def fallback_decide(ctx: FallbackContext, default_speech: str) -> NpcDecision:
         again = _scripted_decide(replace(ctx, message=f"{before[-1]} {ctx.message}"), default_speech)
         if again.tool == "execute_trade":  # the director names the price: a question buys nothing
             return again
+    if ctx.unclear and dec.stock and dec.speech not in ctx.unclear and (said or is_question(ctx.message)):
+        fresh = [s for s in ctx.unclear if s not in said] or ctx.unclear
+        dec.speech = ctx.line_picker("unclear", fresh) if ctx.line_picker else random.choice(fresh)
+        return dec
     if said and dec.stock and (dec.speech in said or not asks_wares):
         if _COMPLAINT.search(_clean(strip_tags(ctx.message))) and "Forgive me" not in said:
             dec.speech = f"Forgive me, {ctx.player}. Ask me one thing at a time: a ware, a price, a place or a name."
@@ -189,7 +198,7 @@ def _scripted_decide(ctx: FallbackContext, default_speech: str) -> NpcDecision:
     if ctx.lore_line and dec.reputation_delta >= 0 and not scorned and (
         dec.tool == "none" or (dec.tool == "set_weather_clear" and asks_weather(ctx.message))
         or (sellers and ctx.npc_id not in sellers and dec.tool != "quest_info")
-        or (dec.tool == "list_blueprints" and chat_topic(ctx.message) == "past")
+        or (dec.tool == "list_blueprints" and (chat_topic(ctx.message) == "past" or re.match(r"(?:how (?:do|can) i|lam sao)\b", _clean(strip_tags(ctx.message)))))
     ):
         return NpcDecision(ctx.lore_line, dec.emotion, "none", {}, dec.reputation_delta, "")
     if ctx.npc_id == "god_aetherion":
@@ -684,7 +693,7 @@ def clears_camps(message: str) -> bool:
 
 def _builder_fallback(player: str, msg: str, live_world: dict[str, Any] | None = None) -> NpcDecision:
     clean = re.sub(r"^@?bram\b[:,]?\s*", "", msg.strip(), flags=re.IGNORECASE).strip()
-    low = clean.lower()
+    low = re.sub(r"thợ xây|tho xay|\bbuilders?\b", " ", clean.lower())  # his trade, no wish for a building
     lw = live_world or {}
     custom_bps = lw.get("custom_blueprints") or []
 
@@ -724,7 +733,8 @@ def _builder_fallback(player: str, msg: str, live_world: dict[str, Any] | None =
     # "Why did you stop?" and "how do I cancel?" ask for news; only an order changes the job.
     asks = is_question(msg) and not is_polite_request(msg)
     paused = "PAUSED" in str(lw.get("job_status") or "")
-    if _has_any(low, ("dismiss", "goodbye", "bye", "you can go", "về đi", "ve di", "nghỉ đi", "nghi di", "nghỉ ngơi", "nghi ngoi", "về nghỉ", "ve nghi")) and not asks:
+    if not is_doubtful(msg) and (ends_companion_contract(msg) and "cancel" not in low and "hủy" not in low and "huy" not in low.split() or _has_any(low, (
+            "dismiss", "you're fired", "you are fired", "you can go", "go home", "về đi", "ve di", "nghỉ đi", "nghi di", "nghỉ ngơi", "nghi ngoi", "về nghỉ", "ve nghi"))):
         return NpcDecision(f"Always a pleasure swinging the hammer for you, {player}! Returning to Master Cedric's Guildhall.", "friendly", "dismiss_builder", {}, 0, "")
     if mentions(low, "cancel", "abandon", "call it off", "hủy", "bỏ công trình", "bỏ dở") and not asks:
         return NpcDecision(f"Giving up the whole job, {player}?", "friendly", "cancel_job", {}, 0, "")
@@ -736,7 +746,10 @@ def _builder_fallback(player: str, msg: str, live_world: dict[str, Any] | None =
         return NpcDecision(f"Tools down, {player}. Tell me when to go on.", "friendly", "pause_job", {}, 0, "")
     if asks and mentions(low, "stop", "stopped", "pause", "paused", "cancel", "dừng", "nghỉ", "ngừng"):
         return NpcDecision(f"Let me check my ledger for you, {player}...", "friendly", "check_status", {}, 0, "")
-    if _has_any(low, ("status", "progress", "how far", "tiến độ", "tien do", "xong chưa", "xong chua")):
+    if complains(msg):
+        return NpcDecision(f"I hear you, {player}. Let me look at my ledger...", "friendly", "check_status", {}, 0, "")
+    if _has_any(low, ("status", "progress", "how far", "tiến độ", "tien do", "xong chưa", "xong chua")) or (
+            detect_worker_chat_intent(msg) == "status" and chat_topic(msg) not in {"job", "how"} and not asks_missing(msg)):
         return NpcDecision(f"Let me check my ledger for you, {player}...", "friendly", "check_status", {}, 0, "")
     if _has_any(low, ("wand", "stick", "measuring", "gậy đo", "gay do", "gậy", "gay", "chọn vùng", "chon vung", "chọn khu vực", "chon khu vuc", "đánh dấu", "danh dau", "how to select", "how do i select", "how do i mark")):
         return NpcDecision(f"Here's a Guild Surveyor's Wand, {player} — right-click one corner, then sneak and right-click the opposite corner to see the glowing frame!", "friendly", "give_wand", {}, 0, "")
@@ -762,7 +775,12 @@ def _builder_fallback(player: str, msg: str, live_world: dict[str, Any] | None =
     if _has_any(low, ("dest", "destination", "đích", "dich", "đặt ở đây", "dat o day")):
         return NpcDecision("Setting the new foundation right here for relocation!", "friendly", "set_marker", {"which": "dest"}, 0, "")
 
+    if is_declining(msg) or re.search(r"\b(?:myself|(?:i|he|she|we|they|friend) (?:\w+ )?built|toi tu xay|da xay)\b", _clean(msg)):  # "đừng xây gì cả", "I build it myself"
+        return NpcDecision(f"As you wish, {player}. My hammer waits.", "friendly", "none", {}, 0, "")
     bp = _pick_bp()
+    if _has_any(low, ("move", "relocate", "shift", "di chuyển", "di chuyen", "dời nhà", "doi nha", "chuyển nhà", "chuyen nha")) and (
+            not is_question(msg) or is_polite_request(msg)) and (bp or mentions(low, "building", "structure", "it", "this", "nhà", "công trình", "cái này")):
+        return NpcDecision(f"Careful hands and sturdy beams — let's relocate your structure, {player}!", "friendly", "start_move", {"here": _has_any(low, ("here", "đây", "day", "chỗ này", "cho nay"))}, 0, "")
     if wants_bridge(msg) and bp in {"", "bridge"}:
         return NpcDecision(
             f"Let me measure the crossing for you, {player}.", "friendly", "start_bridge",
@@ -782,14 +800,14 @@ def _builder_fallback(player: str, msg: str, live_world: dict[str, Any] | None =
             return NpcDecision(f"Let me estimate the blocks and Emeralds for your marked area, {player}.", "friendly", "estimate_cost", {"mode": "flatten", "blueprint": "none", "rotation": "north"}, 0, "")
         return NpcDecision(f"I can flatten hills for your base, build 5 Guild designs (plus any saved .nbt structure rotated 4 ways!), or relocate an existing building — just tell me what you have in mind, {player}!", "friendly", "none", {}, 0, "", stock=True)
 
-    if _has_any(low, ("flatten", "clear", "level", "demolish", "tear down", "knock down", "destroy", "fill this hole", "fill the hole", "fill in", "phá", "đập bỏ", "lấp", "san phẳng", "san phang", "dọn đất", "don dat", "làm phẳng", "lam phang")):
+    if (not re.search(r"\b(?:clear|level|destroy)\b", low) or mentions(low, "flatten", "land", "area", "ground", "this", "here", "hill", "hills", "forest", "trees", "place", "spot", "site", "house", "building", "wall", "it", "all") or re.search(r"\d", low)) and _has_any(low, ("flatten", "clear", "level", "demolish", "tear down", "knock down", "destroy", "fill this hole", "fill the hole", "fill in", "phá", "đập bỏ", "lấp", "san phẳng", "san phang", "dọn đất", "don dat", "làm phẳng", "lam phang")):
         m_rad = re.search(r"\b(\d{1,3})(?:\s*[x×]\s*\d{1,3})?\b", low)
         rad = int(m_rad.group(1)) if m_rad else 0
         return NpcDecision(f"Rolling up my sleeves to level the ground for you, {player}!", "friendly", "start_flatten", {"radius": rad}, 0, "")
-    if _has_any(low, ("move", "relocate", "shift", "di chuyển", "di chuyen", "dời nhà", "doi nha", "chuyển nhà", "chuyen nha")):
-        return NpcDecision(f"Careful hands and sturdy beams — let's relocate your structure, {player}!", "friendly", "start_move", {"here": _has_any(low, ("here", "đây", "day", "chỗ này", "cho nay"))}, 0, "")
     # A name alone is praise or small talk ("nice house!"), unless it is the whole message
-    if mentions(low, "build", "construct", "raise", "make", "put up", "xây", "dựng", "làm nhà", "cất nhà") or (
+    if mentions(low, "build", "construct", "xây", "dựng", "làm nhà", "cất nhà") or (
+        mentions(low, "raise", "make", "put up") and (bp or mentions(low, "building", "something", "structure", "roof", "biggest", "largest", "best"))
+    ) or (
         bp and re.sub(r"[\s_]+", " ", low).strip(" .!") == bp.replace("_", " ")
     ):
         if mentions(low, "biggest", "largest", "smallest", "tiniest", "cheapest", "best", "to nhất", "lớn nhất", "nhỏ nhất", "bé nhất", "rẻ nhất", "đẹp nhất"):
@@ -812,6 +830,45 @@ def _builder_fallback(player: str, msg: str, live_world: dict[str, Any] | None =
     )
 
 
+_PAY_ONLY = frozenset(  # an offer is made of these words alone: "take it easy" and "I found gold" are none
+    "ok okay fine alright all right yes sure please well then just now here is are s the your my this these that it them you thee i ll will let me want to give hand take go pay "
+    "toll tribute price fee iron gold ingot ingots coin coins money emerald emeralds friend sir garrett malakor for passage safe and as asked of three four a an deal "
+    "toi ta minh tao em anh ong ban may nguoi bac se cho xin nop tra dua lay cam day ne di nhe nha luon phi tien sat vang thoi cuc ba bon cai nay do duoc u dong y mai lo qua duong het".split()
+)
+_PAY_CORE = re.compile(
+    r"\b(?:pay|toll|tribute|take (?:it|the|my|this|these|your|\d+)|here (?:is|are|s|you (?:go|are))|\d+ (?:iron|gold|sat|vang|thoi|ingots?)|nop|tra|dua (?:sat|vang|tien|phi|\d)|cam (?:lay|di)|(?:sat|vang|tien) (?:day|ne)|day (?:sat|vang|tien))\b"
+    r"|^(?:the )?(?:iron|gold|coins?|money|sat|tien)$"
+)
+_PAY_HINT = re.compile(r"\b(?:pay|toll|tribute|take|give|here|iron|gold|coins?|money|deal|nop|tra|dua|lay|cam|sat|vang|tien)\b")
+_NO_PAY_HINT = re.compile(r"\b(?:easy|again|found|had|paid|already|yesterday|later|like|love|hate|if|care|break|nap|look|roi|da|hom qua|lat nua)\b")
+_DUEL_ONLY = frozenset(
+    "i we yes ok okay sure then well so sir kaelen lord ignis valkyr malrec rosalind lady accept accepted am m are ready to fight duel for the your thy a an challenge trial by flame draw let s us "
+    "begin come on now start gladly honor with you thee me steel blade sword it is my "
+    "chap nhan dau di nao len nhao vo dong y san sang chien luon toi ta minh thach solo thi danh nhau voi ong ba nguoi may choi loi".split()
+)
+_DUEL_CORE = re.compile(
+    r"\b(?:accept|ready|duel|trial|challenge|fight (?:you|me|thee)|let s (?:fight|begin|start)|draw|chap nhan|dau (?:di|nao|luon)|len di|nhao vo|san sang|thach dau|solo|choi luon|(?:chien|danh) (?:di|nao|luon|nhau)|(?:danh|dau|choi) thi (?:danh|dau|choi))\b"
+)
+
+
+def offers_toll(message: str) -> bool:
+    """ "here, take the iron", "I'll pay", "trả sắt nè": the whole sentence hands over the toll."""
+    words = [w for w in _clean(strip_tags(message)).split() if not w.isdigit()]
+    return not is_asking(message) and not is_doubtful(message) and all(w in _PAY_ONLY for w in words) and bool(_PAY_CORE.search(_clean(strip_tags(message))))
+
+
+def may_pay_toll(message: str) -> bool:
+    """Looser, for what a language model took for an offer: about paying now, and neither a question nor a refusal."""
+    plain = _clean(strip_tags(message))
+    return is_consent(message) or (not is_asking(message) and not is_doubtful(message) and bool(_PAY_HINT.search(plain)) and not _NO_PAY_HINT.search(plain))
+
+
+def accepts_duel(message: str) -> bool:
+    """ "I accept", "ready!", "đấu đi"; not "I am ready to go home" nor "tell me about the trial"."""
+    plain = _clean(strip_tags(message))
+    return not is_asking(message) and not is_doubtful(message) and all(w in _DUEL_ONLY for w in plain.split()) and bool(_DUEL_CORE.search(plain))
+
+
 # =============================================================================
 # 2. ROAMING NPCs Deterministic Scripts (Natural Parley, Toll & Escalation)
 # =============================================================================
@@ -819,31 +876,20 @@ def _roaming_fallback(ctx: FallbackContext, msg: str, default_speech: str = "") 
     npc = ctx.npc_id
     p = ctx.player
 
-    pay_words = (
-        "take the iron", "here's the iron", "here is the iron", "here is the toll",
-        "here is the gold", "here is the emerald", "i'll pay", "i will pay", "pay you",
-        "pay the toll", "take it", "here you go", "here you are", "nộp phí", "trả phí", "trả sắt", "nộp sắt", "cầm lấy",
-        "đưa sắt", "sắt đây", "đây sắt", "vàng đây", "đây vàng", "sắt nè", "vàng nè", "cầm đi", "tiền đây", "đây tiền", "trả tiền",
-        "here is the coin", "here's the coin", "take my coin",
-    )
     refuse_words = (
-        "no deal", "never pay", "won't pay", "will not pay", "not paying", "shut up", "scram", "die!",
+        "no deal", "never pay", "won't pay", "will not pay", "not paying", "shut up", "scram",
         "không nộp", "không trả", "không đưa", "cút đi", "mơ đi",
     )
-    challenge_words = ("fight me", "duel me", "attack you", "bring it", "đánh nhau", "chiến đi", "solo đi", "chơi luôn", "đánh luôn", "đánh đi", "đánh nào")
+    challenge_words = ("fight me", "duel me", "attack you", "bring it on", "come and fight", "đánh nhau", "chiến đi", "solo đi", "chơi luôn", "đánh luôn", "đánh đi", "đánh nào")
     # A question or a "don't" neither pays the toll nor starts a fight; a plain refusal to pay does start one.
     doubtful = is_doubtful(ctx.message)
-    duel_yes = not doubtful and _has_any(msg, ("accept", "challenge you", "your challenge", "ready to fight", "chấp nhận", "đấu đi", "đấu nào", "lên đi", "nhào vô"))
-    hostile = _has_any(msg, refuse_words) or (not doubtful and _has_any(msg, challenge_words))
-
-    # "lấy 3 iron đi", "here, 4 gold"
-    offers = not is_asking(ctx.message) and bool(re.search(r"\b\d+ (?:iron|gold|thỏi|sắt|vàng)\b", msg))
-
-    def agrees(*more: str) -> bool:
-        return not doubtful and not hostile and (is_consent(ctx.message) or _has_any(msg, more))
-
-    pays = agrees(*pay_words) or (offers and not doubtful and not hostile)
-    peaceful_words = ("mercy", "sorry", "peace", "retreat", "spare", "yield", "friend", "farewell", "bye", "tha", "xin lỗi", "lui", "hòa bình", "tạm biệt")
+    plain = _clean(strip_tags(ctx.message))
+    of_others = bool(re.match(r"(?:he|she|they|my|his|her|the|people|no|ho|bon no|hai dua)\b (?!deal|way)", plain)) or len(plain.split()) > 8
+    duel_yes = accepts_duel(ctx.message)
+    refuses = _has_any(re.sub(r"trả lời|tra loi|pay attention", " ", msg), refuse_words) or bool(re.fullmatch(r"(?:now |then |just )?die(?: \w+)?", plain))
+    hostile = (refuses and not is_question(ctx.message)) or (not doubtful and not of_others and _has_any(msg, challenge_words))
+    pays = not doubtful and not hostile and (is_consent(ctx.message) or offers_toll(ctx.message))
+    peaceful_words = ("mercy", "sorry", "peace", "retreat", "spare", "yield", "friends", "be friend", "a friend", "as friend", "farewell", "bye", "tha", "xin lỗi", "lui", "hòa bình", "tạm biệt")
 
     if npc == "garrett":
         if pays:
@@ -880,6 +926,7 @@ def _roaming_fallback(ctx: FallbackContext, msg: str, default_speech: str = "") 
             args={},
             reputation_delta=0,
             memory_note="",
+            stock=True,
         )
 
     if npc == "riven":
@@ -908,6 +955,7 @@ def _roaming_fallback(ctx: FallbackContext, msg: str, default_speech: str = "") 
             args={},
             reputation_delta=0,
             memory_note="",
+            stock=True,
         )
 
     if npc == "vexia":
@@ -936,6 +984,7 @@ def _roaming_fallback(ctx: FallbackContext, msg: str, default_speech: str = "") 
             args={},
             reputation_delta=0,
             memory_note="",
+            stock=True,
         )
 
     if npc == "kaelen":
@@ -948,7 +997,7 @@ def _roaming_fallback(ctx: FallbackContext, msg: str, default_speech: str = "") 
                 reputation_delta=1,
                 memory_note="",
             )
-        if hostile or duel_yes or agrees("yes", "accept", "ok", "ready", "đồng ý", "lên"):
+        if hostile or duel_yes or is_consent(ctx.message):
             return NpcDecision(
                 speech=f"Well met, brave {p}! By the ancient code of Valoria, raise thy steel and face Sir Kaelen!",
                 emotion="hostile",
@@ -964,10 +1013,11 @@ def _roaming_fallback(ctx: FallbackContext, msg: str, default_speech: str = "") 
             args={},
             reputation_delta=0,
             memory_note="",
+            stock=True,
         )
 
     if npc == "malakor":
-        if pays or agrees("gold", "pay", "here's 4", "tribute", "nộp vàng", "trả vàng", "đưa vàng"):
+        if pays:
             return NpcDecision(
                 speech=f"Smart mortal, {p}! Hand over those 4 gold ingots and walk free through the ash!",
                 emotion="amused",
@@ -992,6 +1042,7 @@ def _roaming_fallback(ctx: FallbackContext, msg: str, default_speech: str = "") 
             args={},
             reputation_delta=0,
             memory_note="",
+            stock=True,
         )
 
     if npc == "ignis":
@@ -1004,7 +1055,7 @@ def _roaming_fallback(ctx: FallbackContext, msg: str, default_speech: str = "") 
                 reputation_delta=0,
                 memory_note="",
             )
-        if hostile or duel_yes or agrees("yes", "accept", "ok", "ready", "trial", "đồng ý"):
+        if hostile or duel_yes or is_consent(ctx.message):
             return NpcDecision(
                 speech=f"Then let the cinders judge thy worth, {p}! Face Ignis the Cinder Lord!",
                 emotion="hostile",
@@ -1020,6 +1071,7 @@ def _roaming_fallback(ctx: FallbackContext, msg: str, default_speech: str = "") 
             args={},
             reputation_delta=0,
             memory_note="",
+            stock=True,
         )
 
     if npc in {"valkyr", "malrec"}:
@@ -1032,7 +1084,7 @@ def _roaming_fallback(ctx: FallbackContext, msg: str, default_speech: str = "") 
                 reputation_delta=0,
                 memory_note="",
             )
-        if hostile or duel_yes or agrees("yes", "accept", "ok", "ready", "duel", "đồng ý"):
+        if hostile or duel_yes or is_consent(ctx.message):
             return NpcDecision(
                 speech=f"Then let the Outer Void witness thy mettle, {p}! Draw steel!",
                 emotion="hostile",
@@ -1048,6 +1100,7 @@ def _roaming_fallback(ctx: FallbackContext, msg: str, default_speech: str = "") 
             args={},
             reputation_delta=0,
             memory_note="",
+            stock=True,
         )
 
     if npc in {"vanguard", "duskshot", "acolyte"}:
@@ -1069,6 +1122,7 @@ def _roaming_fallback(ctx: FallbackContext, msg: str, default_speech: str = "") 
             args={},
             reputation_delta=0,
             memory_note="",
+            stock=True,
         )
 
     if _has_any(msg, ("farewell", "bye", "goodbye", "tạm biệt")):
@@ -1106,6 +1160,7 @@ def _roaming_fallback(ctx: FallbackContext, msg: str, default_speech: str = "") 
             args={},
             reputation_delta=0,
             memory_note="",
+            stock=True,
         )
 
     # Friendly Rowan the Ranger (ONLY for rowan — never bleed into other roaming NPCs!)
@@ -1122,10 +1177,11 @@ def _roaming_fallback(ctx: FallbackContext, msg: str, default_speech: str = "") 
             args={},
             reputation_delta=1,
             memory_note="",
+            stock=True,
         )
 
     # All other roaming NPCs (biome specialists, squad members, Morrigan, Corvus, etc.) keep their OWN YAML persona voice!
-    if hostile or duel_yes:
+    if hostile or duel_yes or (npc == "rosalind" and is_consent(ctx.message)):  # her standing line asks for that yes
         return NpcDecision(
             speech=f"You want steel, {p}? Then draw your weapon!",
             emotion="hostile",
@@ -1134,6 +1190,7 @@ def _roaming_fallback(ctx: FallbackContext, msg: str, default_speech: str = "") 
             reputation_delta=0,
             memory_note="",
         )
+    pays = offers_toll(ctx.message)
     if pays:
         default_speech = f"Keep your purse, {p}. I take no toll: give me room and walk on, or draw steel!"
     return NpcDecision(
@@ -1158,7 +1215,9 @@ def _companion_fallback(ctx: FallbackContext, msg: str, default_speech: str = ""
     name = comp_names.get(ctx.npc_id, ctx.npc_id.capitalize())
     orders = not is_doubtful(ctx.message)  # "don't leave me" is no dismissal
     told = parse_companion_order(ctx.message)
-    if orders and _has_any(msg, ("guard", "stay", "hold", "defend", "wait here", "canh", "đứng đây", "giữ nhà", "đợi đây", "chờ đây", "đợi ở đây", "chờ ở đây", "ở lại đây", "chờ tôi", "đợi tôi")):
+    plain = _clean(strip_tags(ctx.message))
+    stays_back = re.search(r"\b(?:don t|do not|stop) (?:follow\w*|move)\b|\bnghi (?:mot )?(?:chut|lat)\b|^(?:please )?leave me(?: alone| be)?$", plain) or (mentions(msg, "đừng", "dung") and mentions(msg, "theo", "đi theo"))
+    if stays_back or (told != "follow" and (is_stop_order(ctx.message) and not is_question(ctx.message) or orders and not re.search(r"\bhold (?:this|that|my|these)\b", plain) and _has_any(msg, ("guard", "stay", "hold", "defend", "wait here", "canh", "đứng đây", "giữ nhà", "đợi đây", "chờ đây", "đợi ở đây", "chờ ở đây", "ở lại đây", "chờ tôi", "đợi tôi")))):
         return NpcDecision(
             speech=f"Understood, {p}! {name} will hold this post and strike down any foe who dares approach.",
             emotion="solemn",
@@ -1167,7 +1226,7 @@ def _companion_fallback(ctx: FallbackContext, msg: str, default_speech: str = ""
             reputation_delta=0,
             memory_note="",
         )
-    if told == "follow" or (orders and _has_any(msg, ("move", "đi nào", "đi thôi"))):
+    if told == "follow" or re.fullmatch(r"(?:ok |come on |now )*let ?s go(?: now)?", plain) or (orders and (_has_any(msg, ("đi nào", "đi thôi")) or re.fullmatch(r"(?:let s |ok |now |we )*move(?: on| out| it| along| up)?", plain))):
         return NpcDecision(
             speech=f"Right behind you, {p}! {name} is at your flank — lead the way.",
             emotion="friendly",
@@ -1176,7 +1235,9 @@ def _companion_fallback(ctx: FallbackContext, msg: str, default_speech: str = ""
             reputation_delta=0,
             memory_note="",
         )
-    if told == "dismiss" or (orders and _has_any(msg, ("farewell", "leave", "bye"))):
+    comes_back = re.search(r"\b(?:see (?:you|ya)|tomorrow|later|soon|hen gap lai|mai gap|lat gap)\b", plain)
+    if ends_companion_contract(ctx.message) or not comes_back and (told == "dismiss" or (orders and (
+            _has_any(msg, ("farewell", "bye")) or re.fullmatch(r"(?:please |now |ok |you (?:can|may|should) )*leave(?: now| please| my service)*", plain)))):
         return NpcDecision(
             speech=f"It has been an honor fighting beside you, {p}. Call upon the Mercenary Guild whenever you need {name} again!",
             emotion="friendly",

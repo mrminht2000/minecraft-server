@@ -26,13 +26,19 @@ from .combat_harness import inspect_player_gear
 from .guardrails import compass_direction, sanitize_player
 from .log_watcher import LogEvent
 from .fallback_engine import asks_buyer, is_follow_up, who_sells
-from .lore import asks_weather, chat_topic, is_question_like
+from .lore import asks_moves, asks_weather, chat_topic, is_question_like
 from .personality import is_guild_traitor
 from .rcon_client import MAX_RCON_CMD_BYTES, QUIET_TAG, listed_names
 from .worker_chat import (
     ALL_GOODS,
     SellOrder,
     adds_chest,
+    asks_again,
+    complains,
+    corrected,
+    means_other_chest,
+    talks_of_digging,
+    wished_trade,
     ChestQuestion,
     asks_about_chests,
     chest_question,
@@ -55,6 +61,7 @@ from .worker_chat import (
     is_asking,
     is_chest_order,
     is_consent,
+    is_declining,
     is_hire_order,
     is_pay_for_all,
     is_polite_request,
@@ -162,6 +169,7 @@ _KESTREL_PLACES: tuple[tuple[tuple[str, ...], str], ...] = (
     (("snowy village", "village snowy", "làng tuyết"), "minecraft:village_snowy"),
     (("taiga village", "village taiga", "làng taiga"), "minecraft:village_taiga"),
     (("village", "làng"), "minecraft:village_plains"),
+    (("temple", "temples", "pyramids", "đền"), "minecraft:desert_pyramid"),
     (("desert temple", "desert pyramid", "pyramid", "đền sa mạc", "kim tự tháp"), "minecraft:desert_pyramid"),
     (("jungle temple", "jungle pyramid", "đền rừng", "đền rừng rậm"), "minecraft:jungle_pyramid"),
     (("cherry", "cherry grove", "anh đào"), "biome:minecraft:cherry_grove"),
@@ -220,6 +228,7 @@ class WorkerDeskMixin:
         self._funds_asked_at: dict[str, float] = {}  # contract -> when the owner last heard that the pay chest is empty
         self._villager_choices: dict[str, float] = {}  # player -> since when he points out villagers to Odette
         self._chest_asked_of: dict[str, str] = {}  # the same key -> who was asked
+        self._chest_taken_last: dict[str, tuple[str, str, float]] = {}  # player -> (contract, role, when): "no, the other chest"
         self._crew_spoke: dict[str, str] = {}  # contract -> who gave the last order
         self._chest_asked_at: dict[str, float] = {}  # "contract:role" -> when the owner last heard that question
         self._odette_told_at: dict[str, float] = {}  # player -> when he last heard that her order is done
@@ -420,15 +429,27 @@ class WorkerDeskMixin:
         Returns facts for the prompt, and the line to speak when this merchant is not the one to deal with."""
         text = strip_tags(message)
         topics = [t for t in hiring_topics(message) if t != npc_id and not (t == "companion" and npc_id in _COMPANIONS and mentions(text, npc_id))]
-        hiring = asks_about_hiring(message)
+        cfg = self.roaming_cfgs.get(npc_id, {})
+        hiring = asks_about_hiring(message) and not (cfg and npc_id != "bram" and re.search(r"\bhired? you\b|\bthue (?:ban|anh|ong|co)\b", _clean(text)))
+        if hiring and cfg.get("is_bandit", bool(cfg)) and not topics:
+            hiring = False  # an outlaw keeps no list of the Guild's workers
         own = next((h for h, m in _HIRED_THROUGH.items() if m == npc_id), "")
         others = [nid for nid in self.lore.npcs if nid not in {npc_id, *_WORKER_TYPES, "bram", *_COMPANIONS} and mentions(text, nid.split("_")[-1])][:2]
         if not topics and not hiring and not others:
             return "", ""
 
+        named = [c for c in _COMPANIONS if c != npc_id and mentions(text, c)] if npc_id not in self.role_cfgs and not hiring else []
+
         async def about() -> list[str]:
-            lines = [await self._hireling_line(h, player, npc_id) for h in topics[:2]]
+            lines = [await self._hireling_line(h, player, npc_id) for h in topics[:2] if h != "companion" or not named]
+            for c in named[:2]:  # a comrade, not a price list
+                where = self._wmsg("guide_where", merchant="Thorne", where=self._merchant_whereabouts(player, "thorne"))
+                lines.append(f"{c.capitalize()} {self.lore.about(c)}. {self._msg(f'fighter_kit_{c}')} {where}")
+            fights = asks_moves(message)
             for nid in others:
+                if fights and (moves := self.lore.moves(nid)):  # "how do I beat Vexia?"
+                    lines.append(f"{self._short_npc_name(nid)}? {moves}")
+                    continue
                 where = f" {self._merchant_whereabouts(player, nid)}" if nid in self.role_cfgs else ""
                 cfg = {**self.role_cfgs, **self.roaming_cfgs, "god_aetherion": self.god_cfg}.get(nid)
                 name = cfg["display_name"] if cfg else self._worker_name(nid)
@@ -464,8 +485,33 @@ class WorkerDeskMixin:
             return facts, line
         return await self._known_about(npc_id, player, f"{before[-1]} {message}", small_talk=False)
 
+    async def _not_my_trade(self, npc_id: str, player: str, message: str) -> str:
+        """ "Dig me a tunnel", said to Mira: whose work that is and how to get him; "" for anything else."""
+        me = str(self.worker_catalog.characters.get(npc_id, {}).get("worker_type", "companion" if npc_id in _COMPANIONS else npc_id))
+        wish = wished_trade(message)
+        cfg = self.roaming_cfgs.get(npc_id, {})
+        if not wish or wish == me or npc_id in self.role_cfgs or npc_id not in self.lore.npcs or (cfg and cfg.get("is_bandit", True)):
+            return ""
+        if wish == "companion":
+            hired = next((a.npc_id for a in self.active_roaming.values() if self._is_companion_of(a, player)), "")
+        elif wish == "kestrel":
+            hired = wish if await self.memory.get_kv(f"worker_unlocked:kestrel:{player.lower()}") else ""
+        elif wish == "bram":
+            hired = wish if self._bram_boss(player) else ""
+        else:
+            try:
+                hired = wish if await self._worker_contract(sanitize_player(player), wish) else ""
+            except (WorkerRefused, WorkerUnreachable):
+                hired = ""
+        if hired:
+            name = self._companion_name(hired) if wish == "companion" else self._worker_first_name(hired)
+            return self._wmsg("ask_colleague", npc=name, target=hired)
+        return f"{self._wmsg('not_my_trade')} {await self._hireling_line(wish, player)}"
+
     async def _known_about(self, npc_id: str, player: str, message: str, *, small_talk: bool = True) -> tuple[str, str]:
         facts, guide = await self._guild_directory(npc_id, player, message)
+        if wish := await self._not_my_trade(npc_id, player, message):
+            return f"{facts}{wish}\n", wish
         rep = await self.memory.get_reputation(player)
         rule = self.lore.rule(npc_id, message, standing=f"{rep}, {self.memory.reputation_rank(rep)}")
         goods = self._who_sells_line(npc_id, player, message)
@@ -475,7 +521,13 @@ class WorkerDeskMixin:
         if talk and (asks_weather(message) or chat_topic(message) == "weather"):
             sky = (await self._build_live_world_snapshot(player))[1].get("sky", "")
             talk = f"{sky} {talk}".strip()
-        return (f"{facts}Who sells it: {goods}\n" if goods else facts), goods or rule or guide or talk
+        if guide and npc_id not in self.role_cfgs and npc_id != "god_aetherion" and not asks_about_hiring(message) and not looks_for_someone(message):
+            guide = f"{self.lore.hearsay(npc_id, player, self._pick_variant)} {guide}"
+        if asks_moves(message) and guide:  # "is Ignis dangerous?" is about him, not about the realm
+            rule = ""
+        heard = "" if npc_id in self.role_cfgs or npc_id == "god_aetherion" or self.roaming_cfgs.get(npc_id, {"is_bandit": False}).get("is_bandit", True) else (
+            self.lore.heard(npc_id, player, message, self._pick_variant) if small_talk else "")
+        return (f"{facts}Who sells it: {goods}\n" if goods else facts), goods or rule or guide or talk or heard
 
     def _who_sells_line(self, npc_id: str, player: str, message: str) -> str:
         """ "Barnaby sells: Saddle (6 Emeralds). 40 blocks north.", from the real trades; "" when nobody was asked for."""
@@ -835,6 +887,9 @@ class WorkerDeskMixin:
                 log.warning("Chat with %s: server unreachable (%s)", wtype, exc)
                 line = self._wmsg("unreachable")
             if line:
+                asked = self._pending_worker_confirms.get(p.lower())
+                if asked and asked["wtype"] == wtype:
+                    asked.setdefault("said", line)
                 await self.memory.add_turn(wid, p, "user", text)
                 await self._worker_say(p, wid, line)
 
@@ -916,23 +971,36 @@ class WorkerDeskMixin:
             return line
         if contract and (asked := chest_question(text, _TRADE_CHEST.get(wtype, ""))) and (line := await self._chest_answer(p, wtype, asked)):
             return line  # before anything else: "where is your harvest chest?" is no progress report
+        if wtype == "mira":
+            text = re.sub(r"(?i)^(this|that) (?:one|box|barrel) is for\b", r"\1 chest is for", text)
         intent = detect_worker_chat_intent(text)
         # Only words that order nothing can be about him, about the realm or about somebody else's trade
         orders_nothing = intent in _INFO_INTENTS or (is_question(text) and (intent in CHANGING_INTENTS or not is_polite_request(text)))
         if intent not in {"confirm_yes", "confirm_no", "list_places"} and orders_nothing and (
-            chat_topic(text) in {"job", "past", "struck"} or (is_question_like(text) and self.lore.rule(wid, text))
+            chat_topic(text) in {"job", "how", "past", "struck"} or (is_question_like(text) and self.lore.rule(wid, text))
             or who_sells(text) or (asks_buyer(text) and wtype != "odette")
         ):
             intent = "chat"  # "what can you do?", "will you sell while I'm away?": about him, not an order or a progress report
+        if wished_trade(text) not in {"", wtype} and intent not in {"confirm_yes", "confirm_no"}:
+            intent = "chat"  # "harvest my wheat", said to the miner
         if intent in CHANGING_INTENTS and is_question(text):
             if contract and _ASKS_HOW.search(_clean(text)) and (how := _HOW_TO.get(intent)):
                 return self._wmsg(how)
             if contract and is_polite_request(text):
                 return self._wmsg("say_plainly")
+            if contract and intent == "stop":  # "should I fire you?"
+                return self._wmsg("how_stop")
             intent = "broker_status" if intent == "allow_sell" else "chat"
         if intent == "use_chest" and wtype == "mira" and parse_chest_role(text) != "pay":
             intent = "label_chest"  # "this chest is for farm produce" names goods, not a role, when Mira hears it
         pending = self._pending_worker_confirms.get(p.lower())
+        if pending and pending["wtype"] == wtype and time.time() <= pending["expires_at"]:
+            if pending.get("said") and asks_again(text):  # "how much then?": the question stays open
+                now = time.time()
+                pending.update(at=self._note_question(p), expires_at=max(pending["expires_at"], now + _CONFIRM_SEC))
+                return pending["said"]
+            if again := self._put_right(pending, text):
+                text, intent = again, detect_worker_chat_intent(again)
         if pending and pending["wtype"] == wtype:
             # Marking corners takes a while and other questions come up meanwhile; any other open question is dropped.
             if pending["kind"] != "hire" or intent in {"confirm_yes", "confirm_no"}:
@@ -963,6 +1031,8 @@ class WorkerDeskMixin:
             return line
         if line := await self._chest_turn(p, contract, text, intent):
             return line
+        if intent == "chat" and complains(text) and not self.lore.rule(wid, text):
+            return f"{self._wmsg('complaint')} {await self._worker_status(p, contract)}"
         if wtype == "dorin" and (line := await self._cave_turn(p, contract, text, intent)):
             return line
         if intent == "ask_price":
@@ -1002,6 +1072,27 @@ class WorkerDeskMixin:
         if contract.get("guessed"):
             return ""
         return await self._worker_talk(p, wid, contract, text)
+
+    def _put_right(self, pending: dict[str, Any], text: str) -> str:
+        """ "No, east" after a price was named: the whole order in the new words, so it is quoted afresh; "" for anything else."""
+        rest = corrected(text)
+        if pending["kind"] == "tunnel" and rest and not wished_trade(rest):
+            new = next(iter(parse_tunnel_plan(f"dig {rest}")), None)
+            if not new or not (new.direction or new.length or new.profile) or new.kind != "horizontal":
+                return ""
+            steps = {"horizontal": "dig", "stairs_down": "dig stairs down", "stairs_up": "dig stairs up"}
+            here = "from here " if pending.get("start") else ""
+            return ", then ".join(
+                f"{steps[k]} {here if i == 0 else ''}{new.direction or d} {(new.length if i == 0 else 0) or n} blocks {new.profile or pr}"
+                for i, (k, d, n, pr) in enumerate(pending["plan"]))
+        if pending["kind"] == "trip" and rest and self._parse_kestrel_target(rest, "scout_hint"):
+            return f"{ {'guide': 'guide me to', 'explorer_map': 'explorer map', 'scout_hint': 'scout'}.get(pending['service'], 'scout') } {rest}"
+        if pending["kind"] == "sell" and len(pending["items"]) == len(ALL_GOODS) and re.match(
+                r"(?:(?:no|wait|but|not|except|keep|ok|yes|không|khong|đừng|trừ|nhưng|giữ lại)\b[\s,]*)+\S", text, re.IGNORECASE):
+            kept = parse_sell_order(f"sell {re.sub(r'(?i)^(?:(?:no|wait|but|not|except|keep|ok|yes|the|không|khong|đừng|trừ|nhưng|giữ lại|bán)[ ,]+)+', '', text)}")
+            if kept.items and not kept.every:
+                return "sell everything except " + " and ".join(i.split(":")[1].replace("_", " ") for i in kept.items)
+        return ""
 
     async def _worker_without_contract(self, p: str, wtype: str, text: str, intent: str) -> str:
         if not await self.memory.get_kv(f"worker_unlocked:{wtype}:{p.lower()}"):
@@ -1153,6 +1244,16 @@ class WorkerDeskMixin:
         wtype, cid = contract["type"], contract["id"]
         wanted = self._missing_chest(contract)
         place, same = parse_place_chest(text), parse_same_chest(text)
+        wrong_id, wrong_role, wrong_at = self._chest_taken_last.get(p.lower(), ("", "", 0.0))
+        if wrong_id == cid and time.time() - wrong_at < _CONFIRM_SEC * 2:  # "no, the other chest"
+            rest = corrected(text)
+            if (rest and picks_chest(rest)) or (picks_chest(text) and not wanted and f"{cid}:{wrong_role}" in self._chest_asked_at):
+                return await self._chest_taken(p, contract, wrong_role, await self._show_chest(p, cid, wrong_role))
+            if means_other_chest(text):
+                self._chest_asked_at[f"{cid}:{wrong_role}"], self._chest_asked_of[f"{cid}:{wrong_role}"] = self._note_question(p), p.lower()
+                return self._wmsg("other_chest")
+        elif means_other_chest(text):
+            return self._wmsg("other_chest_again")
         for_all, away = is_pay_for_all(text), takes_chest_away(text)
         work, owned, added = _TRADE_CHEST.get(wtype, "pay"), contract.get("has", "").split("+"), adds_chest(text)
         if (place is not None or for_all or away) and is_question(text):
@@ -1206,6 +1307,8 @@ class WorkerDeskMixin:
                     return ""  # goods for Odette, not a chest of hers
                 role = wanted if wanted == "supply" else role  # he asked where the seeds are
             return await self._chest_taken(p, contract, role, await self._show_chest(p, cid, role))
+        if wtype != "mira" and intent in {"label_chest", "chat"} and is_chest_order(text) and re.search(r"\b(?:in|into|to|vao|trong) (?:this|that) (?:chest|box|barrel)\b|\bvao ruong (?:nay|do|kia)\b", _clean(text)):
+            return self._change_chest_hint(wtype)  # "put everything in this chest"
         return ""
 
     def _change_chest_hint(self, wtype: str) -> str:
@@ -1307,6 +1410,7 @@ class WorkerDeskMixin:
     async def _chest_taken(self, p: str, contract: dict[str, str], role: str, reply: str) -> str:
         """Which chest it is now and who shares it, then the next thing he needs."""
         wtype = contract["type"]
+        self._chest_taken_last[p.lower()] = (contract["id"], role.rstrip("+"), time.time())
         added, role = role.endswith("+"), role.rstrip("+")
         self._chest_asked_at.pop(f"{contract['id']}:{role}", None)
         cell = parse_record(reply).get("pos", "?,?,?").split(",")
@@ -1768,7 +1872,7 @@ class WorkerDeskMixin:
     async def _heard_as(self, p: str, wtype: str, wid: str, contract: dict[str, str], text: str, say: str) -> str:
         """An order in the player's own words, put by the language model into words that are understood. Only what the
         worker takes orders for is done, a sale only after a yes; "" when it is no order after all."""
-        if is_question(text) and not is_polite_request(text):
+        if (is_question(text) and not is_polite_request(text)) or is_declining(text):
             return ""
         if detect_worker_chat_intent(say) in {"confirm_yes", "confirm_no", "stop", "forget_place"}:  # those take the player's own words
             return ""
@@ -1785,6 +1889,8 @@ class WorkerDeskMixin:
         name = str(ch.get("display_name", wid))
         nxt = await self._worker_next_step(contract) if contract else self._wmsg("next_trip")
         facts, answer = await self._known_line(wid, p, text)
+        if not answer and contract and is_declining(text) and not is_refusal(text):
+            answer = self._wmsg("how_pause")  # "don't harvest the pumpkins": all or nothing
         if not answer and asks_about_trade(text, wtype):
             answer = f"{await self._worker_quote(p, wtype, contract)} {nxt}"
         fallback = answer or plain or self._wmsg("talk", next=self._wmsg("talk_hint") if nxt == self._wmsg("next_none") else nxt)
@@ -1905,7 +2011,7 @@ class WorkerDeskMixin:
         at_bell = contract.get("paused") == "true" and contract.get("reason", "").startswith("obstacle:bell_zone")
         if intent == "approve_bell" or (at_bell and intent == "confirm_yes"):
             return await self._dorin_bell_ok(cid)
-        parts = parse_tunnel_plan(text)
+        parts = [] if talks_of_digging(text) else parse_tunnel_plan(text)
         asks = is_question(text) or is_question_like(text)  # "where are the diamonds?" wants an answer, no tunnel
         if not asks and (depth := ore_depth(text)) is not None and len(parts) < 2 and not any(q.length or q.direction or q.target_y is not None or q.kind == "stairs_up" for q in parts):
             # "dig for diamonds": down to where they are, unless he is that deep already
@@ -2313,14 +2419,18 @@ class WorkerDeskMixin:
             return self._wmsg("low_standing")
         if not await self.memory.get_kv(f"worker_unlocked:kestrel:{p.lower()}"):
             return self._meet_first_line(p, "kestrel") if intent != "ask_price" else await self._hireling_line("kestrel", p)
-        if intent == "ask_price":
+        if intent == "ask_price" or _clean(text) in {"map", "maps", "a map", "ban do"}:
             return await self._worker_quote(p, "kestrel")
         if intent in {"status", "queue_status"}:
             return await self._kestrel_status(p)
         if intent in {"cancel_trip", "stop"} or (intent == "pause" and is_stop_order(text)) or mentions(text, "cancel", "hủy"):
             return await self._cancel_kestrel_trips(p)
+        if intent == "chat" and complains(text):
+            return f"{self._wmsg('complaint')} {await self._kestrel_status(p)}"
         if intent == "chat":
             intent = self._kestrel_wish(text)
+        if is_declining(text) or re.search(r"^(?:what|how) (?:is|are|does|do)\b|\bla gi$|\bthe nao$", _clean(text)) and self.lore.rule("kestrel", text):
+            intent = "chat"  # "don't find a village", "what is a treasure map?"
         if intent not in {"scout_hint", "explorer_map", "treasure_map", "map_fill", "guide_escort"}:
             await self._ensure_kestrel(p)
             return await self._worker_talk(p, "kestrel", None, text)
@@ -2373,11 +2483,15 @@ class WorkerDeskMixin:
         """ "find me a village", "dẫn tôi đến làng": a known place and a verb are enough, for every trip is quoted first."""
         if not self._parse_kestrel_target(text, "scout_hint"):
             return "chat"
-        if mentions(text, "take me", "bring me", "walk me", "dẫn tôi", "dẫn ta", "dẫn mình", "dẫn đến", "đưa tôi", "đưa ta", "đưa mình"):
+        if corrected(text) and len(corrected(text).split()) <= 3:  # "no, a desert"
+            return "scout_hint"
+        if mentions(text, "take me", "bring me", "walk me", "show me the way", "chỉ đường", "dẫn tôi", "dẫn ta", "dẫn mình", "dẫn đến", "đưa tôi", "đưa ta", "đưa mình"):
             return "guide_escort"
         if mentions(text, "map to", "map of", "draw", "bản đồ tới", "bản đồ đến"):
             return "explorer_map"
-        return "scout_hint" if mentions(text, "find", "locate", "where", "nearest", "closest", "look for", "tìm", "ở đâu", "gần nhất") else "chat"
+        if re.match(r"(?:i|we) (?:have |just )?(?:found|saw|live|lived|was|were)\b|(?:toi|minh) (?:vua |da )?(?:tim thay|thay|song|o)\b", _clean(text)):
+            return "chat"
+        return "scout_hint" if mentions(text, "any", "around", "i need", "i want", "want to see", "looking for", "tôi cần", "tôi muốn", "có", "is there", "near here", "nearby", "gần đây", "find", "locate", "where", "nearest", "closest", "look for", "tìm", "ở đâu", "gần nhất") else "chat"
 
     async def _ensure_kestrel(self, p: str) -> None:
         await self._bring_worker(p, {"type": "kestrel"})
@@ -2512,25 +2626,25 @@ class WorkerDeskMixin:
             return (
                 "minecraft:story/mine_diamond",
                 30,
-                "Kestrel: that site is perilous — strike your own diamond vein first, or earn my trust (affinity 30).",
+                "That site is perilous. Strike your own diamond vein first, or travel with me more often.",
             )
         if t in {"minecraft:fortress", "minecraft:bastion_remnant"}:
             return (
                 "minecraft:story/enter_the_nether",
                 40,
-                "Kestrel: brave the obsidian gate into the Nether yourself first, or build trust with me (affinity 40).",
+                "Brave the obsidian gate into the Nether yourself first, or travel with me more often.",
             )
         if t == "minecraft:stronghold":
             return (
                 "minecraft:nether/obtain_blaze_rod",
                 60,
-                "Kestrel: claim a blazing rod from the Nether flames first, or earn deeper trust (affinity 60).",
+                "Take a Blaze Rod from the Nether first, or travel with me until we know each other well.",
             )
         if t == "minecraft:end_city":
             return (
                 "minecraft:end/kill_dragon",
                 80,
-                "Kestrel: slay the Ender Dragon yourself first before seeking the outer End cities, or earn my deepest trust (affinity 80).",
+                "Slay the Ender Dragon first, or travel with me until we trust each other blindly.",
             )
         return ("", 0, "")
 
