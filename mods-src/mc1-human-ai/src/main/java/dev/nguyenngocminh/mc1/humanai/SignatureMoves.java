@@ -63,6 +63,7 @@ final class SignatureMoves {
     static final boolean ENABLED = !"false".equalsIgnoreCase(System.getenv("MC1_SIGNATURE_MOVES"));
     /** On fangs and arrows of a move: they pass everybody who is not in the fight. */
     private static final String TAG = "mc1_move";
+    static final String BEAST = "mc1_beast";
     private static final double SEEN_FROM = 64.0;
     private static final double SMASH_FALL = 2.0; // blocks a smash counts as against iron, whatever the height was; more against better armour
     private static final int AIM_UNTIL = 7;       // of the ten ticks he hangs in the air; then he dives, and follows only at a walk
@@ -144,6 +145,7 @@ final class SignatureMoves {
         if (bot.getInventory().getSelectedSlot() == 0) {
             state.strikePower = bot.getAttributeValue(net.minecraft.world.entity.ai.attributes.Attributes.ATTACK_DAMAGE);
         }
+        if (state.signature != null && state.tickAge > state.signatureUntil) state.signature = null; // something came between wind-up and move
         if (state.signature == null) {
             if (!SignaturePolicy.mayStart(state.key, share, manager.getServerTick() - state.combatStartTick, state.signaturePause, state.duelMode)
                     || bot.isUsingItem() || !bot.hasLineOfSight(target) || manager.isMateBusy(bot, state)) return false; // one strong move at a time, so that each can be read
@@ -151,27 +153,21 @@ final class SignatureMoves {
             if (state.signature == null) return false;
         }
         SignaturePolicy.Move move = state.signature;
-        boolean before = state.bigMove.isWindingUp();
         switch (HumanAiController.warnBefore(bot, state, move.warnTicks, move.kind)) {
             case NO -> {
-                if (!before && state.signatureShouted) state.signaturePause = SignaturePolicy.BROKEN_OFF_TICKS; // somebody broke it off
                 state.signature = null;
-                state.signatureShouted = false;
                 return false;
             }
             case WAIT -> {
                 hold(bot, move);
                 state.moveAim = null;
-                if (!state.signatureShouted) {
-                    state.signatureShouted = true;
-                    shout(bot, target, SignaturePolicy.shout(state.key, move, state.signatureTurn));
-                    HumanAiController.sayBigMove(target, state, move.hint);
-                }
+                state.signatureUntil = state.tickAge + move.warnTicks + BigMovePolicy.GO_WINDOW_TICKS + 1; // asked only once per wind-up
+                shout(bot, target, SignaturePolicy.shout(state.key, move, state.signatureTurn));
+                HumanAiController.sayBigMove(target, state, move.hint);
                 return true;
             }
             case GO -> {
                 state.signature = null;
-                state.signatureShouted = false;
                 state.signatureTurn++;
                 state.signaturePause = (int) (SignaturePolicy.pauseAfter(move, share) * (0.8 + 0.4 * ThreadLocalRandom.current().nextFloat()));
                 HumanAiManager.LOGGER.info("[MC1-HUMAN-AI] SIGNATURE {} {} at {}", state.botName, move, target.getScoreboardName());
@@ -391,9 +387,10 @@ final class SignatureMoves {
                 if (state.flightTicks <= AIM_UNTIL) state.flightAim = ground(bot.level(), target.position().add(motion(target).scale(6)));
                 look(bot, pack, state, state.flightAim);
                 bot.setDeltaMovement(0.0, 0.08, 0.0);
-                ring(bot.level(), state.flightAim, SignaturePolicy.CRATER_CORE, ParticleTypes.FLAME);
-                ring(bot.level(), state.flightAim, SignaturePolicy.CRATER, NpcTheme.of(state.key).main());
-                MoveFx.implode(bot.level(), bot.position().add(0, 1, 0), NpcTheme.of(state.key).main(), 2.5, 10, 0.2);
+                if (state.flightTicks % 2 == 1) {
+                    ring(bot.level(), state.flightAim, SignaturePolicy.CRATER_CORE, ParticleTypes.FLAME);
+                    ring(bot.level(), state.flightAim, SignaturePolicy.CRATER, NpcTheme.of(state.key).main());
+                } else MoveFx.implode(bot.level(), bot.position().add(0, 1, 0), NpcTheme.of(state.key).main(), 2.5, 10, 0.2);
                 if (state.flightTicks == 1) sound(bot, SoundEvents.MACE_SMASH_AIR, 2.0f, 0.7f);
                 if (state.flightTicks >= HANG_TICKS) fly(state, Flight.DIVE);
             }
@@ -507,6 +504,7 @@ final class SignatureMoves {
     static void land(ServerPlayer bot, HumanAiState state) {
         if (state.flight == Flight.NO) return;
         state.flight = Flight.NO;
+        if (!bot.onGround()) bot.addEffect(new MobEffectInstance(MobEffects.SLOW_FALLING, 60, 0, false, false));
         wearChest(bot, state);
         bot.resetFallDistance();
     }
@@ -530,10 +528,17 @@ final class SignatureMoves {
             server.getPlayerList().getPlayers().forEach(p -> here.add(p.getUUID()));
             lastAt.keySet().retainAll(here);
             speeds.keySet().retainAll(here);
+            if (effects.isEmpty()) born.clear();
         }
         for (Iterator<Effect> it = effects.iterator(); it.hasNext(); ) {
             Effect e = it.next();
-            boolean over = !e.bot.isAlive() || e.bot.isRemoved() || e.bot.level() != e.level || e.state.surrendered || run(e, e.age++);
+            boolean over = !e.bot.isAlive() || e.bot.isRemoved() || e.bot.level() != e.level || e.state.surrendered;
+            try {
+                over = over || run(e, e.age++);
+            } catch (RuntimeException ex) { // one broken move must not stop the server
+                HumanAiManager.LOGGER.warn("[MC1-HUMAN-AI] Move {} of {} failed: {}", e.move, e.state.botName, ex.toString());
+                over = true;
+            }
             if (over) {
                 e.things.forEach(Entity::discard);
                 it.remove();
@@ -548,6 +553,30 @@ final class SignatureMoves {
             return true;
         });
         if (bolts.isEmpty()) boltWatchers.clear();
+    }
+
+    private final Set<UUID> born = new HashSet<>();
+
+    /** Into the world with it. What comes back from the disk was not born here and goes, see isLeftOver(). */
+    void add(ServerLevel level, Entity thing) {
+        born.add(thing.getUUID());
+        level.addFreshEntity(thing);
+    }
+
+    boolean isLeftOver(Entity e) {
+        return (e.entityTags().contains(TAG) || e.entityTags().contains(BEAST)) && !born.contains(e.getUUID());
+    }
+
+    /** The server stops: nothing of a move is written into the world. */
+    void stop() {
+        effects.forEach(e -> e.things.forEach(Entity::discard));
+        effects.clear();
+        weapons.stop();
+    }
+
+    /** Whom this beast was called for; null when it is none of ours. */
+    ServerPlayer preyOf(Entity beast) {
+        return effects.stream().filter(e -> e.things.contains(beast)).map(e -> e.target).findFirst().orElse(null);
     }
 
     /** True when the move is over. */
@@ -628,7 +657,7 @@ final class SignatureMoves {
                         Vec3 at = ground(e.level, e.bot.position().add(e.way.scale(1.3 + i * 1.1)));
                         EvokerFangs fang = new EvokerFangs(e.level, at.x, at.y, at.z, turn, 6 + i, e.bot);
                         fang.addTag(TAG);
-                        e.level.addFreshEntity(fang);
+                        add(e.level, fang);
                         e.things.add(fang);
                     }
                 }
@@ -756,9 +785,11 @@ final class SignatureMoves {
     }
 
     private boolean isFoe(ServerPlayer bot, HumanAiState state, ServerPlayer p) {
+        if (state.duelMode) return p.getUUID().equals(state.targetUuid) && p.isAlive() && p.level() == bot.level(); // onlookers are safe
         HumanAiState ally = manager.getState(p.getScoreboardName());
         return HumanAiController.isValidCombatTarget(bot, p, manager, state) && !HumanAiController.isLeftAlone(state, p, manager.getServerTick())
-                || ally != null && ally.isCompanion && p.isAlive();
+                || ally != null && ally.isCompanion && p.isAlive() && (bot.getUUID().equals(ally.mobTargetUuid)
+                || ally.ownerUuid != null && bot.level().getEntity(ally.ownerUuid) instanceof ServerPlayer lord && lord != p && isFoe(bot, state, lord));
     }
 
     /** False for the fangs and arrows of a move that meet somebody who is not in the fight. */
@@ -775,7 +806,19 @@ final class SignatureMoves {
     }
 
     Arrow arrow(ServerPlayer bot, Vec3 at, double damage) {
-        Arrow arrow = new Arrow(bot.level(), at.x, at.y, at.z, new ItemStack(Items.ARROW), null);
+        Arrow arrow = new Arrow(bot.level(), at.x, at.y, at.z, new ItemStack(Items.ARROW), null) {
+            @Override
+            protected boolean canHitEntity(Entity e) { // no picture, no boat, no crystal
+                HumanAiState st = manager.getState(bot.getScoreboardName());
+                return e instanceof ServerPlayer p && st != null && isFoe(bot, st, p) && super.canHitEntity(e);
+            }
+
+            @Override
+            protected void onHitBlock(net.minecraft.world.phys.BlockHitResult hit) { // no pot, no button: it breaks
+                if (level() instanceof ServerLevel l) MoveFx.at(l, ParticleTypes.CRIT, hit.getLocation(), 2, 0.1, 0.05);
+                discard();
+            }
+        };
         arrow.setOwner(bot);
         arrow.pickup = AbstractArrow.Pickup.DISALLOWED;
         arrow.setBaseDamage(damage);
@@ -787,7 +830,7 @@ final class SignatureMoves {
     void drop(Effect e, Vec3 from, double damage, double speed) {
         Arrow arrow = arrow(e.bot, from, damage);
         arrow.setDeltaMovement(0.0, -speed, 0.0);
-        e.level.addFreshEntity(arrow);
+        add(e.level, arrow);
         e.things.add(arrow);
     }
 

@@ -638,6 +638,7 @@ public final class HumanAiManager {
         campManager.teardownAll();
         revertAllTempBlocks();
         navigator.tickDoorClosures(server, Long.MAX_VALUE);
+        signatures.stop();
         idleLife.onServerStopping(server);
         NpcNavigator.cleanupTempMounts(server, false);
         workerManager.onServerStopping(server);
@@ -1615,7 +1616,8 @@ public final class HumanAiManager {
             UUID threatId = merchantMobThreats.get(key);
             if (threatId != null) {
                 Entity te = level.getEntity(threatId);
-                if (te instanceof LivingEntity le && le.isAlive() && !le.isRemoved() && bot.distanceTo(le) <= WARD_REACH && bot.hasLineOfSight(le)) {
+                if (te instanceof LivingEntity le && le.isAlive() && !le.isRemoved() && bot.distanceTo(le) <= (le instanceof net.minecraft.world.entity.monster.Enemy ? WARD_REACH : 8.5)
+                        && bot.hasLineOfSight(le) && (le instanceof net.minecraft.world.entity.monster.Enemy || !(le instanceof net.minecraft.world.entity.Mob pet) || pet.getTarget() == bot)) { // a dog that let go is left alone
                     mobThreat = le;
                 } else {
                     merchantMobThreats.remove(key);
@@ -2261,14 +2263,12 @@ public final class HumanAiManager {
         }
     }
 
-    /** Where he belongs in the formation of a group around this foe; null alone or in a pair, which takes turns. */
+    /** Where he belongs in the formation of a group around this foe; null alone, with one mate, or in a pair, which takes turns. */
     Vec3 squadPlace(ServerPlayer bot, HumanAiState st, ServerPlayer foe) {
         if (st.policy.squadId == null || st.policy.squadId.startsWith(SquadPolicy.PAIR)) return null;
         List<ServerPlayer> all = squadMates(bot, st, 40.0);
-        if (all.isEmpty()) return null;
+        if (all.size() < 2) return null;
         all.add(bot);
-        float best = 0.0f;
-        for (ServerPlayer p : all) if (p != bot) best = Math.max(best, p.getHealth() / p.getMaxHealth());
         List<ServerPlayer> front = new ArrayList<>(), back = new ArrayList<>();
         for (ServerPlayer p : all) (backs(getState(p.getScoreboardName())) ? back : front).add(p);
         if (front.isEmpty()) return null;
@@ -2278,6 +2278,8 @@ public final class HumanAiManager {
         ServerPlayer lead = front.get(0);
         double first = Math.atan2(lead.getZ() - foe.getZ(), lead.getX() - foe.getX());
         boolean behind = back.contains(bot);
+        float best = 0.0f; // only another one at close range can take his place
+        for (ServerPlayer p : front) if (p != bot) best = Math.max(best, p.getHealth() / p.getMaxHealth());
         boolean hurt = !behind && SquadPolicy.fallsBack(bot.getHealth() / bot.getMaxHealth(), best);
         double side = behind ? SquadPolicy.sideBehind(back.indexOf(bot), first) : hurt ? first : SquadPolicy.side(front.indexOf(bot), front.size(), first);
         double far = behind ? SquadPolicy.BACK_FAR : hurt ? 8.0 : SquadPolicy.FRONT_FAR;
@@ -2739,6 +2741,8 @@ public final class HumanAiManager {
                 tickPlayerActivities(server);
                 spawnControl.tick(server);
             }
+            signatures.tick(server); // what the players still see of the last fight goes away
+            presence.tick(server);
             return;
         }
         processPendingPlacements(server);
@@ -3842,6 +3846,11 @@ public final class HumanAiManager {
             entity.discard();
             return false;
         }
+        if (entity.entityTags().contains(SignatureMoves.BEAST)) { // back into the smoke it came from: no loot, no experience
+            ((ServerLevel) entity.level()).sendParticles(ParticleTypes.POOF, entity.getX(), entity.getY() + 0.5, entity.getZ(), 12, 0.3, 0.3, 0.3, 0.03);
+            entity.discard();
+            return false;
+        }
         if (!(entity instanceof ServerPlayer dying)) {
             return true;
         }
@@ -4151,6 +4160,7 @@ public final class HumanAiManager {
 
     /** Monsters that a boss calls never turn on him or his allies (to them he is a player): they hunt the one he fights. */
     public LivingEntity minionTarget(net.minecraft.world.entity.Mob mob, LivingEntity target) {
+        if (target != null && mob.entityTags().contains(SignatureMoves.BEAST)) return signatures.preyOf(mob);
         if (!(target instanceof ServerPlayer npc) || !mob.entityTags().contains("mc1_minion")) return target;
         HumanAiState st = getState(npc.getScoreboardName());
         if (st == null || st.isCompanion) return target;

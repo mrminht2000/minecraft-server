@@ -10,6 +10,7 @@ import net.minecraft.core.particles.ParticleOptions;
 import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.network.protocol.game.ClientboundAddEntityPacket;
 import net.minecraft.network.protocol.game.ClientboundEntityPositionSyncPacket;
+import net.minecraft.network.protocol.game.ClientboundLevelParticlesPacket;
 import net.minecraft.network.protocol.game.ClientboundRemoveEntitiesPacket;
 import net.minecraft.network.protocol.game.ClientboundSetEntityDataPacket;
 import net.minecraft.server.level.ServerLevel;
@@ -37,34 +38,45 @@ final class MoveFx {
 
     // ------------------------------------------------------------------ particles
 
+    private static final double DRAWN_WITHIN = 64.0;
+
+    private static void send(ServerLevel level, ParticleOptions what, double x, double y, double z, int count, double dx, double dy, double dz, double speed) {
+        ClientboundLevelParticlesPacket packet = null;
+        for (ServerPlayer p : level.players()) {
+            if (p instanceof carpet.patches.EntityPlayerMPFake || p.distanceToSqr(x, y, z) > DRAWN_WITHIN * DRAWN_WITHIN) continue;
+            if (packet == null) packet = new ClientboundLevelParticlesPacket(what, true, false, x, y, z, (float) dx, (float) dy, (float) dz, (float) speed, count);
+            p.connection.send(packet);
+        }
+    }
+
     static DustParticleOptions dust(int color, float size) {
         return new DustParticleOptions(color, size);
     }
 
     static void at(ServerLevel level, ParticleOptions what, Vec3 at, int count, double spread, double speed) {
-        level.sendParticles(what, true, false, at.x, at.y, at.z, count, spread, spread, spread, speed);
+        send(level, what, at.x, at.y, at.z, count, spread, spread, spread, speed);
     }
 
     /** One particle that flies this way. */
     static void fly(ServerLevel level, ParticleOptions what, Vec3 from, double x, double y, double z, double speed) {
-        level.sendParticles(what, true, false, from.x, from.y, from.z, 0, x, y, z, speed);
+        send(level, what, from.x, from.y, from.z, 0, x, y, z, speed);
     }
 
     static void points(ServerLevel level, Vec3 middle, List<double[]> points, ParticleOptions what) {
-        for (double[] p : points) level.sendParticles(what, true, false, middle.x + p[0], middle.y + p[1], middle.z + p[2], 1, 0, 0, 0, 0);
+        for (double[] p : points) send(level, what, middle.x + p[0], middle.y + p[1], middle.z + p[2], 1, 0, 0, 0, 0);
     }
 
     static void line(ServerLevel level, Vec3 from, Vec3 to, double step, ParticleOptions what) {
         int n = (int) Math.max(1, Math.min(120, from.distanceTo(to) / step));
         for (int i = 0; i <= n; i++) {
             Vec3 p = from.lerp(to, (double) i / n);
-            level.sendParticles(what, true, false, p.x, p.y, p.z, 1, 0, 0, 0, 0);
+            send(level, what, p.x, p.y, p.z, 1, 0, 0, 0, 0);
         }
     }
 
     static void ring(ServerLevel level, Vec3 at, double radius, ParticleOptions... of) {
         for (double[] p : SignaturePolicy.ring(radius, (int) (radius * 9))) {
-            for (ParticleOptions what : of) level.sendParticles(what, true, false, at.x + p[0], at.y + 0.15, at.z + p[1], 1, 0.0, 0.0, 0.0, 0.0);
+            for (ParticleOptions what : of) send(level, what, at.x + p[0], at.y + 0.15, at.z + p[1], 1, 0.0, 0.0, 0.0, 0.0);
         }
     }
 
@@ -115,7 +127,7 @@ final class MoveFx {
             ((AirDisplayAccessor) entity).mc1$viewRange(2.0f);
             entity.setPos(at.x, at.y, at.z);
             shape(turn, size);
-            seenBy = new ArrayList<>(level.players().stream().filter(p -> p.position().distanceToSqr(at) < SEEN_FROM * SEEN_FROM).toList());
+            seenBy = new ArrayList<>(level.players().stream().filter(p -> !(p instanceof carpet.patches.EntityPlayerMPFake) && p.position().distanceToSqr(at) < SEEN_FROM * SEEN_FROM).toList());
             ClientboundAddEntityPacket add = new ClientboundAddEntityPacket(entity.getId(), entity.getUUID(), at.x, at.y, at.z, 0f, 0f,
                     EntityTypes.ITEM_DISPLAY, 0, Vec3.ZERO, 0.0);
             var data = entity.getEntityData().getNonDefaultValues();

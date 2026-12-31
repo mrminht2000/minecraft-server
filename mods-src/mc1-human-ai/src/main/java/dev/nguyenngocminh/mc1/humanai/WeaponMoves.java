@@ -90,7 +90,7 @@ final class WeaponMoves {
                         MoveFx.sound(level, feet, SoundEvents.BEACON_POWER_SELECT, 2.0f, 1.6f);
                     }
                     Vec3 side = new Vec3(-state.moveAim.z, 0, state.moveAim.x).scale(SignaturePolicy.LINE_WIDE);
-                    for (int s = -1; s <= 1; s += 2) {
+                    for (int s = -1; s <= 1 && left % 2 == 1; s += 2) {
                         Vec3 edge = feet.add(side.scale(s)).add(0, 0.2, 0);
                         MoveFx.line(level, edge, edge.add(state.moveAim.scale(SignaturePolicy.LINE_LONG)), 0.8, MoveFx.dust(look.color(), 1.0f));
                     }
@@ -101,7 +101,7 @@ final class WeaponMoves {
             case SWORD_WAVE, AXE_THROW -> MoveFx.at(level, ParticleTypes.ENCHANTED_HIT, hand(bot), 3, 0.2, 0.05);
             case DEADEYE -> {
                 Vec3 eye = hand(bot);
-                MoveFx.line(level, eye, target.getBoundingBox().getCenter(), 0.7, MoveFx.dust(left < 12 ? 0xFF2020 : 0xFFB400, 0.6f));
+                if (left % 2 == 0) MoveFx.line(level, eye, target.getBoundingBox().getCenter(), 0.7, MoveFx.dust(left < 12 ? 0xFF2020 : 0xFFB400, 0.6f));
                 if (left % Math.max(4, left / 3) == 0) MoveFx.sound(level, target.position(), SoundEvents.WARDEN_HEARTBEAT, 2.0f, left < 12 ? 1.6f : 1.0f);
                 if (left == 12) {
                     MoveFx.ring(level, target.position(), 1.0, ParticleTypes.CRIT);
@@ -193,7 +193,7 @@ final class WeaponMoves {
         pack.setForward(0.0f);
         pack.setStrafing(0.0f);
         pack.setSprinting(false);
-        pack.setSneaking(true);
+        HumanAiController.crouch(bot, pack, true);
         HumanAiController.aim(bot, pack, state, target.getBoundingBox().getCenter(), turn);
     }
 
@@ -677,11 +677,11 @@ final class WeaponMoves {
                 if (beast == null) continue;
                 beast.setPos(at.x, at.y + 0.2, at.z);
                 beast.addTag("mc1_minion");
-                beast.addTag("mc1_beast");
+                beast.addTag(SignatureMoves.BEAST);
                 beast.addTag("mc1_from_spawner"); // nobody earns anything from it
-                beast.setTarget(e.target);
-                level.addFreshEntity(beast);
                 e.things.add(beast);
+                beast.setTarget(e.target);
+                moves.add(level, beast);
                 MoveFx.points(level, at, MoveShapes.helix(0.7, 1.6, 1.5, 0, 2, 12), look.main());
                 MoveFx.shockwave(level, at, look.spark(), 14, 0.25);
             }
@@ -744,6 +744,13 @@ final class WeaponMoves {
 
     // ------------------------------------------------------------------ help
 
+    void stop() {
+        loose.keySet().forEach(Entity::discard);
+        loose.clear();
+        steeds.keySet().forEach(Entity::discard);
+        steeds.clear();
+    }
+
     void tick() {
         props.tick();
         raised.values().removeIf(p -> p.fadedOut());
@@ -781,7 +788,7 @@ final class WeaponMoves {
         Vec3 from = bot.getEyePosition().add(0, -0.15, 0).add(way.scale(0.6));
         Arrow arrow = moves.arrow(bot, from, damage);
         arrow.setDeltaMovement(way.add(r.nextGaussian() * spread, r.nextGaussian() * spread, r.nextGaussian() * spread).normalize().scale(speed));
-        bot.level().addFreshEntity(arrow);
+        moves.add(bot.level(), arrow);
         loose.put(arrow, 60);
         return arrow;
     }

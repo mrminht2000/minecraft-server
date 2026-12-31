@@ -684,7 +684,8 @@ public final class HumanAiController {
         if (((state.tickAge + Math.floorMod(state.key.hashCode(), 5)) % 5) != 0) {
             return null;
         }
-        LivingEntity mob = findNearestHostileMob(bot, scanRange, owner, m -> true);
+        boolean reaches = findHotbarItem(bot, Items.BOW) >= 0 && hasArrowInInventory(bot); // otherwise he would stand under a Phantom for ever
+        LivingEntity mob = findNearestHostileMob(bot, scanRange, owner, m -> reaches || m.getY() - bot.getY() <= 4.0);
         if (mob != null) {
             state.mobTargetUuid = mob.getUUID();
             state.mobNoLosTicks = 0;
@@ -1496,6 +1497,10 @@ public final class HumanAiController {
         if (phase != BigMovePolicy.Phase.WAIT) {
             HumanAiManager.LOGGER.info("[MC1-HUMAN-AI] BIG_MOVE {} {} {}", state.botName, kind,
                     phase == BigMovePolicy.Phase.GO ? "LAND" : "CANCEL");
+            if (phase == BigMovePolicy.Phase.NO && state.signature != null) { // broken off: nothing of it may come later, unannounced
+                state.signature = null;
+                state.signaturePause = Math.max(state.signaturePause, SignaturePolicy.BROKEN_OFF_TICKS);
+            }
             if (kind.equals("trident")) {
                 throwTrident(bot, pack, state, phase == BigMovePolicy.Phase.GO ? target : null);
             }
@@ -1559,6 +1564,8 @@ public final class HumanAiController {
 
         ServerPlayer spared = manager.getMercies().sparedBy(state);
         if (spared != null) {
+            SignatureMoves.land(bot, state);
+            WeaponMoves.endHeld(bot, state);
             stopActiveCombatItems(bot, pack, state);
             pack.setForward(0.0f);
             pack.setStrafing(0.0f);
@@ -1966,11 +1973,14 @@ public final class HumanAiController {
         // --- Priority B2b: a larger group: badly hurt behind the others, archers and healers in the second line, the rest around him ---
         Vec3 place = manager.squadPlace(bot, state, target);
         state.squadSide = 0;
+        state.roundAim = null;
         if (place != null) {
-            double fromFoe = Math.hypot(place.x - target.getX(), place.z - target.getZ()), off = Math.hypot(place.x - bot.getX(), place.z - bot.getZ());
-            if (fromFoe > SquadPolicy.FRONT_FAR + 0.1) {
+            double off = Math.hypot(place.x - bot.getX(), place.z - bot.getZ());
+            double now = Math.atan2(bot.getZ() - target.getZ(), bot.getX() - target.getX());
+            double by = Math.IEEEremainder(Math.atan2(place.z - target.getZ(), place.x - target.getX()) - now, 2 * Math.PI);
+            if (Math.hypot(place.x - target.getX(), place.z - target.getZ()) > SquadPolicy.FRONT_FAR + 0.1) {
                 boolean shoots = state.style.prefersBow || state.style.isCleric;
-                if (off > (shoots ? 5.0 : 2.5) && !bot.isUsingItem() && state.held == null) {
+                if ((shoots ? dist < 6.0 || !bot.hasLineOfSight(target) : off > 2.5) && !bot.isUsingItem()) {
                     moveTowardPoint(bot, pack, state, manager, place, true);
                     return;
                 }
@@ -1978,15 +1988,12 @@ public final class HumanAiController {
                     tickBackLine(bot, pack, state, target, targetVel, dist);
                     return;
                 }
-            } else if (dist > 4.2 && dist < 12.0 && off > 2.0 && bot.hasLineOfSight(target)) {
-                // Not straight at him but around to his own side; whoever comes first already keeps him busy
-                Vec3 round = SquadPolicy.FRONT_FAR + 1.5 < dist ? place.add(place.subtract(target.position()).multiply(1, 0, 1)) : place;
-                moveTowardPoint(bot, pack, state, manager, round, true);
-                return;
-            } else if (dist <= 4.2 && off > 1.2) { // close: circle toward that side while striking
-                double now = Math.atan2(bot.getZ() - target.getZ(), bot.getX() - target.getX());
-                double want = Math.atan2(place.z - target.getZ(), place.x - target.getX());
-                state.squadSide = Math.IEEEremainder(want - now, 2 * Math.PI) > 0 ? 1 : -1;
+            } else if (Math.abs(by) > 0.25) { // on the way in he bends toward his own side, close by he circles there; everything else goes on
+                state.squadSide = by > 0 ? 1 : -1;
+                if (Math.abs(by) > 0.9 && dist > 4.2 && dist < 14.0 && bot.hasLineOfSight(target)) {
+                    double[] way = SquadPolicy.roundWay(now, by, dist);
+                    state.roundAim = target.position().add(way[0], 0.0, way[1]);
+                }
             }
         }
 
@@ -2819,9 +2826,9 @@ public final class HumanAiController {
             pack.setForward(0.0f);
             pack.setStrafing(state.strafeDir * 0.75f);
         } else if (dist > (useSpearJab ? 4.55 : 4.2)) {
-            if (!bot.hasLineOfSight(target) || isHazardAhead(bot, state.currentYaw) || state.stuckTicks >= 12
+            if (state.roundAim != null || !bot.hasLineOfSight(target) || isHazardAhead(bot, state.currentYaw) || state.stuckTicks >= 12
                     || !isDirectWaySafe(bot, state, target)) {
-                moveTowardPoint(bot, pack, state, manager, target.position(), true);
+                moveTowardPoint(bot, pack, state, manager, state.roundAim != null ? state.roundAim : target.position(), true);
             } else {
                 pack.setForward(1.0f);
                 float weave = allyNeedsPeel ? 0.15f : (shouldFlank ? 0.78f : (state.policy.adaptationLevel >= 2 ? 0.45f : 0.30f));

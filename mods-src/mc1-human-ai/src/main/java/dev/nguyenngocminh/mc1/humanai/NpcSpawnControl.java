@@ -107,6 +107,10 @@ public final class NpcSpawnControl {
 
     /** Applies even while OFF: the removal watermark outlives chunks and restarts. */
     public void entityLoaded(Entity e) {
+        if (manager.getSignatures().isLeftOver(e)) { // the server went down in the middle of a strong move
+            e.discard();
+            return;
+        }
         if (!auxiliary(e)) return;
         if (e.entityTags().contains(DorinCaveManager.MARK_TAG) && !manager.getCaveManager().isMark(e.getUUID())) {
             e.discard(); // left over from before a restart, or from a chunk that was not loaded when its time was up

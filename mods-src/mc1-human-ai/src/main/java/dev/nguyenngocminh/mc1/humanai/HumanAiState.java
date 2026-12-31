@@ -206,7 +206,6 @@ public final class HumanAiState {
     public int postBlinkAttackLockTicks = 0;
     public final BigMovePolicy bigMove = new BigMovePolicy();
     public SignaturePolicy.Move signature; // the strong move he is about to do
-    public boolean signatureShouted;
     public int signaturePause;
     public int signatureTurn;
     SignatureMoves.Flight flight = SignatureMoves.Flight.NO;
@@ -215,6 +214,8 @@ public final class HumanAiState {
     SignaturePolicy.Move held;       // a move he is busy with for some seconds: shooting, riding
     int heldTicks;
     int heldPhase;
+    Vec3 roundAim;                   // the next point on the way round the foe to that place
+    int signatureUntil;              // tickAge after which a wind-up nobody finished is forgotten
     int squadSide;                   // -1 or 1: which way round the foe his place in the group is, 0: wherever he likes
     Vec3 moveAim;                    // the direction a move has chosen
     net.minecraft.world.entity.Entity steed; // the horse he called for one charge

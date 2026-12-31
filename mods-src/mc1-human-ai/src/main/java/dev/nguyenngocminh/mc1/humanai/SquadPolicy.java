@@ -22,6 +22,12 @@ public final class SquadPolicy {
         return first + (index % 2 == 1 ? step : -step) * apart;
     }
 
+    /** The next point {x, z}, seen from the foe, for somebody at angle `now` who has to get round by `by`: always nearer than he is. */
+    public static double[] roundWay(double now, double by, double dist) {
+        double a = now + Math.max(-0.9, Math.min(0.9, by)), far = Math.max(FRONT_FAR, dist - 3.0);
+        return new double[]{Math.cos(a) * far, Math.sin(a) * far};
+    }
+
     /** Archers and healers stand behind the first fighter, spread out so that no friend is in the line of fire. */
     public static double sideBehind(int index, double first) {
         int step = index / 2 + 1;
