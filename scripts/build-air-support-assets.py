@@ -101,6 +101,9 @@ def generate():
             box('barrels','barrel brace',a,b,'dark')
 
 def export():
+    atlas=ROOT/"resourcepack/pack/assets/minecraft/atlases/items.json"
+    atlas.parent.mkdir(parents=True,exist_ok=True)
+    atlas.write_text(json.dumps({"sources":[{"type":"minecraft:directory","source":"air","prefix":"air/"}]},indent=2)+chr(10))
     for d in ['models/air','items/air','textures/air']:(OUT/d).mkdir(parents=True,exist_ok=True)
     rng=random.Random(71)
     for name,color in COLORS.items():

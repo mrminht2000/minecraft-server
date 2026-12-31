@@ -5,7 +5,11 @@
   "client": [
     "AirMouseMixin",
     "AirMinecraftMixin",
-    "AirHandsMixin"
+    "AirHandsMixin",
+    "AirCameraMixin",
+    "AirGunStateMixin",
+    "AirGunExtractMixin",
+    "AirGunSubmitMixin"
   ],
   "injectors": {
     "defaultRequire": 1

@@ -1,6 +1,6 @@
-MC1 Air Support Input 1.0.0
+MC1 Air Support Input 1.0.1
 Minecraft Java 26.4.1 / Java 25+ / Fabric Loader 0.20.1+ / matching Fabric API 0.170.1+26.4.1.
-Copy mods/mc1-air-support-client-1.0.0.jar into this CLIENT profile mods directory. Never install it on the dedicated server.
-Accept the current server resource pack and wait up to 5 seconds. Only the admitted MoonGrumKnight offline profile can call !airsupport. Hold physical LEFT mouse to spin up/fire; release stops. !airsupport cancel exits.
+Remove the old mc1-air-support-client-1.0.0.jar first; do not install both versions. Copy mods/mc1-air-support-client-1.0.1.jar into this CLIENT profile mods directory. Never install it on the dedicated server.
+This update fixes missing helicopter textures, lowers the gun, adds bounded first-person camera smoothing, and cuts away obstructing gun surfaces above the bottom 10% of the pilot view. At steep aim the gun can disappear from first person; observers retain the complete physical gun. Accept the NEW server resource pack (stale missing-texture packs fail sprite readiness checks) and wait up to 5 seconds. Only the admitted MoonGrumKnight offline profile can call !airsupport. Hold physical LEFT mouse to spin up/fire; release stops. !airsupport cancel exits.
 Normal vanilla users can join without this companion. Server resource-pack downloads do not install client mods.
 See repository docs/living-world-npc/air-support.md for controls, offline identity trust, limitations, recovery and QA.

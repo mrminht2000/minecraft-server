@@ -141,7 +141,7 @@ public final class AirSupport {
         lastCall=tick;
         if(journalBroken || recovery!=null) { say(p,"Recovery is pending; activation refused. Ask an operator to inspect the recovery journal."); return; }
         if(helloPlayer!=p || !helloReady || tick-helloTick>220 || !ServerPlayNetworking.canSend(p,AirSupportWire.State.TYPE)) {
-            say(p,"Install MC1 Air Support client 1.0.0 (Fabric 26.4.1) and accept the MC1 resource pack, then retry."); return;
+            say(p,"Install MC1 Air Support client 1.0.1 (Fabric 26.4.1) and accept the MC1 resource pack, then retry."); return;
         }
         if(!p.isAlive() || p.isSpectator() || p.isPassenger() || p.isSleeping() || !p.onGround() || p.isInWater() || p.isInLava()) {
             say(p,"Stand on safe solid ground, awake and unmounted, before calling."); return;
@@ -166,6 +166,8 @@ public final class AirSupport {
         Display.ItemDisplay e=new Display.ItemDisplay(EntityTypes.ITEM_DISPLAY,f.level);
         e.addTag(TAG); e.setNoGravity(true); e.setPos(f.origin.x,f.origin.y+height,f.origin.z);
         ItemStack item=new ItemStack(Items.PAPER); item.set(DataComponents.ITEM_MODEL,Identifier.fromNamespaceAndPath("mc1", "air/"+model));
+        var visualTag=new net.minecraft.nbt.CompoundTag(); visualTag.putString("mc1_air_session",f.token.toString());
+        item.set(DataComponents.CUSTOM_DATA,net.minecraft.world.item.component.CustomData.of(visualTag));
         ((AirItemDisplayAccessor)e).mc1$item(item); ((AirItemDisplayAccessor)e).mc1$context(ItemDisplayContext.NONE);
         ((AirDisplayAccessor)e).mc1$interpolation(1); ((AirDisplayAccessor)e).mc1$positionInterpolation(1); ((AirDisplayAccessor)e).mc1$viewRange(2);
         // Add before ENTITY_LOAD so our cleanup hook recognizes the live entity.
@@ -202,18 +204,18 @@ public final class AirSupport {
     private void update(Flight f,long age) {
         AirSupportPolicy.Orbit o=orbit(f.origin,age); Quaternionf q=rotation(o); Vec3 c=new Vec3(o.x(),o.y(),o.z());
         // Cabin open on inward (-X) side. Feet stay on banked doorway hardpoint; camera remains upright.
-        f.seat=offset(c,q,-1.35f,0.05f,0);
-        f.mount=offset(c,q,-1.72f,0.05f,0.25f); f.gun=offset(f.mount,q,0,1.35f,0);
+        f.seat=offset(c,q,AirSupportPolicy.SEAT_X,0.05f,0);
+        f.mount=offset(c,q,-1.72f,0.05f,0.25f); f.gun=offset(f.mount,q,0,AirSupportPolicy.GUN_HEIGHT,0);
         f.player.setNoGravity(true); f.player.setDeltaMovement(Vec3.ZERO); f.player.fallDistance=0; f.player.setPose(Pose.STANDING);
         f.player.teleportTo(f.level,f.seat.x,f.seat.y,f.seat.z,Set.of(Relative.Y_ROT,Relative.X_ROT),0,0,false);
         transform(f.parts.get(0),c,q,1);
-        transform(f.parts.get(1),offset(c,q,0,2.8f,0),new Quaternionf(q).rotateY((float)(age*0.8)),1);
-        transform(f.parts.get(2),offset(c,q,0.25f,1.5f,-6.5f),new Quaternionf(q).rotateY((float)(Math.PI/2)).rotateZ((float)(age*1.2)),1);
+        transform(f.parts.get(1),offset(c,q,0,2.8f,0),new Quaternionf(q).rotateY((float)(age*AirSupportPolicy.ROTOR_STEP)),1);
+        transform(f.parts.get(2),offset(c,q,0.25f,1.5f,-6.5f),new Quaternionf(q).rotateY((float)(Math.PI/2)).rotateZ((float)(age*AirSupportPolicy.TAIL_ROTOR_STEP)),1);
         Vec3 aim=aim(f).position.subtract(f.gun).normalize(); Quaternionf gunQ=new Quaternionf().rotationTo(new Vector3f(0,0,1),new Vector3f((float)aim.x,(float)aim.y,(float)aim.z));
-        transform(f.parts.get(3),f.gun,gunQ,1);
-        transform(f.parts.get(5),f.mount,q,1);
-        if(f.trigger.held(tick)) f.barrelAngle+=Math.min(1.2,f.trigger.spin(tick)/(double)spinup*1.2);
-        transform(f.parts.get(4),f.gun, new Quaternionf(gunQ).rotateZ((float)f.barrelAngle),1);
+        transform(f.parts.get(3),f.gun,gunQ,AirSupportPolicy.GUN_SCALE);
+        transform(f.parts.get(5),f.mount,q,AirSupportPolicy.MOUNT_SCALE);
+        if(f.trigger.held(tick)) f.barrelAngle+=Math.min(AirSupportPolicy.BARREL_STEP,f.trigger.spin(tick)/(double)spinup*AirSupportPolicy.BARREL_STEP);
+        transform(f.parts.get(4),f.gun, new Quaternionf(gunQ).rotateZ((float)f.barrelAngle),AirSupportPolicy.GUN_SCALE);
     }
     private static void transform(Display.ItemDisplay e,Vec3 pos,Quaternionf q,float scale) {
         e.setPos(pos.x,pos.y,pos.z);
@@ -267,8 +269,8 @@ public final class AirSupport {
         ServerPlayer p=f.player; Aim aim=aim(f); Vec3 target=aim.position; LivingEntity hit=aim.entity;
         Vec3 direction=target.subtract(f.gun).normalize();
         // Do not shoot from a barrel extending beyond a point-blank crosshair target.
-        if(target.distanceTo(f.gun)<1.85) return;
-        Vec3 muzzle=f.gun.add(direction.scale(1.8));
+        if(target.distanceTo(f.gun)<AirSupportPolicy.MUZZLE_LENGTH+.05) return;
+        Vec3 muzzle=f.gun.add(direction.scale(AirSupportPolicy.MUZZLE_LENGTH));
         if(!loadedRay(f.level,f.gun,target)) return;
         BlockHitResult muzzleWall=f.level.clip(new ClipContext(f.gun,target,ClipContext.Block.COLLIDER,ClipContext.Fluid.NONE,p));
         if(muzzleWall.getType()!=HitResult.Type.MISS && muzzleWall.getLocation().distanceToSqr(target)>0.04) { target=muzzleWall.getLocation(); hit=null; }
@@ -281,8 +283,8 @@ public final class AirSupport {
         if(f.level.clip(new ClipContext(f.gun,muzzle,ClipContext.Block.COLLIDER,ClipContext.Fluid.NONE,p)).getType()!=HitResult.Type.MISS) return;
         if(hit!=null && eligible(p,hit)) {
             var result=AttackEntityCallback.EVENT.invoker().interact(p,f.level,InteractionHand.MAIN_HAND,hit,new EntityHitResult(hit,target));
-            if(result==InteractionResult.PASS) hit.hurtServer(f.level,new net.minecraft.world.damagesource.DamageSource(
-                f.level.registryAccess().lookupOrThrow(Registries.DAMAGE_TYPE).getOrThrow(net.minecraft.world.damagesource.DamageTypes.ARROW),p,p),2.0f);
+            if(result==InteractionResult.PASS) AirSupportBow.hit(f.level,hit,AirSupportBow.source(f.level,p,muzzle),
+                direction,f.level.getRandom());
         }
         f.level.sendParticles(ParticleTypes.FLAME,muzzle.x,muzzle.y,muzzle.z,2,0.04,0.04,0.04,0);
         Vec3 delta=target.subtract(muzzle); int n=Math.min(24,(int)delta.length());

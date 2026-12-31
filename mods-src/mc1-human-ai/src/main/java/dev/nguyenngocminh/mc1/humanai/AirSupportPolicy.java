@@ -5,12 +5,16 @@ import java.util.UUID;
 /** Pure, deterministic rules; all times are SERVER ticks, never client timestamps. */
 public final class AirSupportPolicy {
     public static final String PILOT = "MoonGrumKnight";
+    // World-space presentation dimensions; muzzle ray uses the same scaled barrel length.
+    public static final float SEAT_X=-1.60f, GUN_HEIGHT=.45f, GUN_SCALE=.50f;
+    public static final float MOUNT_SCALE=GUN_HEIGHT/1.35f, MUZZLE_LENGTH=1.8f*GUN_SCALE;
+    public static final double ROTOR_STEP=.25, TAIL_ROTOR_STEP=.40, BARREL_STEP=.40;
     public static final String ENTITY_TAG = "mc1_air_support_v1";
     public static boolean ownedDisplay(boolean itemDisplay, java.util.Set<String> tags) {
         return itemDisplay && tags.contains(ENTITY_TAG);
     }
     public static boolean expired(long start,long now,int duration) { return now-start>=duration; }
-    public static final int PROTOCOL = 1, INPUT_TIMEOUT = 8, SHOT_INTERVAL = 2;
+    public static final int PROTOCOL = 2, INPUT_TIMEOUT = 8, SHOT_INTERVAL = 2;
     private AirSupportPolicy() {}
     public static boolean identity(String name, UUID actual, UUID expected, boolean fake) {
         return !fake && PILOT.equals(name) && expected.equals(actual);

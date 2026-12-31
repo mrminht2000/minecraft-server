@@ -30,13 +30,14 @@ public final class RendererBoundary {
    var poses=new com.google.gson.JsonObject();
    Quaternionf root=new Quaternionf().rotateZ((float)java.lang.Math.toRadians(12));
    Vector3f mount=root.transform(new Vector3f(-1.72f,.05f,.25f));
-   Vector3f gun=new Vector3f(mount).add(root.transform(new Vector3f(0,1.35f,0)));
+   Vector3f gun=new Vector3f(mount).add(root.transform(new Vector3f(0,dev.nguyenngocminh.mc1.humanai.AirSupportPolicy.GUN_HEIGHT,0)));
    String[] names={"helicopter","rotor","tail_rotor","mount","gatling","barrels"};
    Vector3f[] shifts={new Vector3f(),root.transform(new Vector3f(0,2.8f,0)),root.transform(new Vector3f(.25f,1.5f,-6.5f)),mount,gun,gun};
    Quaternionf gunQ=new Quaternionf().rotationTo(new Vector3f(0,0,1),new Vector3f(-1,0,0));
    Quaternionf[] rotations={root,root,new Quaternionf(root).rotateY((float)java.lang.Math.PI/2),root,gunQ,gunQ};
    for(int i=0;i<names.length;i++) {
-    PoseStack stack=new PoseStack();stack.translate(shifts[i].x,shifts[i].y,shifts[i].z);stack.mulPose(AirSupport.displayTransformation(rotations[i],1));
+    PoseStack stack=new PoseStack();stack.translate(shifts[i].x,shifts[i].y,shifts[i].z);float scale=i==3?dev.nguyenngocminh.mc1.humanai.AirSupportPolicy.MOUNT_SCALE:i>=4?dev.nguyenngocminh.mc1.humanai.AirSupportPolicy.GUN_SCALE:1;
+    stack.mulPose(AirSupport.displayTransformation(rotations[i],scale));
     renderer.submitInner(state,stack,collector,0,0);
     var arr=new com.google.gson.JsonArray();for(float v:matrix[0].get(new float[16]))arr.add(v);poses.add(names[i],arr);
    }

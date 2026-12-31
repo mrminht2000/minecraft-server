@@ -23,8 +23,12 @@ class AirAssetsTest(unittest.TestCase):
                 for face in e['faces'].values():
                     tex=model['textures'][face['texture'][1:]].split(':')[1]
                     self.assertTrue((base/f'textures/{tex}.png').is_file())
+    def test_item_atlas_registration(self):
+        atlas=json.loads((ROOT/"resourcepack/pack/assets/minecraft/atlases/items.json").read_text())
+        self.assertIn({"type":"minecraft:directory","source":"air","prefix":"air/"},atlas["sources"])
+
     def test_client_jar_and_both_distributions(self):
-        jar=ROOT/'modpack/overrides/mods/mc1-air-support-client-1.0.0.jar'
+        jar=ROOT/'modpack/overrides/mods/mc1-air-support-client-1.0.1.jar'
         with zipfile.ZipFile(jar) as z:
             metadata=json.loads(z.read('fabric.mod.json'));self.assertEqual(metadata['environment'],'client')
             self.assertEqual(metadata['depends']['minecraft'],'26.4.1')
@@ -45,4 +49,14 @@ class AirAssetsTest(unittest.TestCase):
         self.assertNotIn('getInventory().clear',server);self.assertNotIn('setGameMode(',server)
         self.assertIn('AirSupportPolicy.ownedDisplay(e instanceof Display.ItemDisplay,e.entityTags())',server)
         self.assertNotIn('spawnControl.',server)
+        self.assertIn('if(hit!=null && eligible(p,hit))',server)
+        self.assertIn('if(result==InteractionResult.PASS) AirSupportBow.hit(',server)
+        self.assertIn('AirSupportBow.source(f.level,p,muzzle)',server)
+        for guard in ['WorkerContractManager.isProtectedWorkerEntity(target)', 'isNearSanctuaryBell',
+                      'isPvpAllowed()', 'p.canHarmPlayer(other)', 'isProtectedAfkTarget(other)']:
+            self.assertIn(guard,server)
+        bow=(base/'AirSupportBow.java').read_text()
+        self.assertIn('target.hurtServer(level,source,damage)',bow)
+        self.assertNotIn('damageCooldownTime',bow)
+        self.assertNotIn('addFreshEntity',bow)
 if __name__=='__main__':unittest.main(verbosity=2)

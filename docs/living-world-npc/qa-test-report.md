@@ -1,5 +1,17 @@
 # 07. Live Game QA Execution Report (`v4.3.0` • 36 NPCs)
 
+## Air-support visual follow-up — local review candidate (2026-12-30)
+
+**V1 review correction:** the original25-direction physical projection gate missed ordinary steep aim (50°/30°,60°/60°). A session-scoped, pilot-first-person cutaway now clips only gun/mount native quads to the bottom10% of the viewport, leaving observer geometry and all muzzle/ray positions unchanged. 7,920 expanded projection cases pass, plus actual transformed extractor/state/full DisplayRenderer.submit tests, UV/surface invariance and five scope controls. Some steep angles show no gun; the cut edge is an intentional presentation tradeoff requiring live subjective QA. Original geometry and upper70% baseline assertion retained; no aim restrictions or relaxed assertions.
+
+Based on current main `06e3397`, preserving the fighter update. User video confirmed checkerboard helicopter materials and severe gun occlusion. Native 26.4.1 atlas reproduction found **10 existing PNG resources but zero atlas sprites**; the item-atlas extension now resolves/decodes all **10 materials across 810 model faces**. Companion **1.0.1** checks actual loaded sprites and advertises capability version 2, rejecting old companions/stale packs.
+
+The physical gun/mount are lower and smaller; muzzle ray/particles share the actual scaled 0.90-block length. Native before/after projection checks cover 25 ordinary aim directions at FOV70/16:9/96-block target; upper **73%** remains clear, with a small gun top at the bottom at 20-degree downward aim. Updated observer previews retain coherent mount attachment.
+
+Native local-player teleports reset both current/previous positions, bypassing usual camera interpolation. The new **render-only**, local-first-person hook bounds lag to 0.35 blocks and leaves all authoritative state/ACK logic untouched. A synthetic 20Hz orbit/60fps rendering trace reduces maximum frame step from **0.314 to 0.144 blocks**; transformed-hook active/inactive/third-person/reset/discontinuity checks pass. Reduced visual rotor/barrel angular steps address temporal aliasing; no bandwidth cause or perfect live smoothness is claimed.
+
+**Targeted verification:** 42 Java mains; four asset/packaging tests; native atlas/projection/camera tests; all six earlier review boundaries; server/client builds, deterministic companion rebuild, source/JAR and resource-pack checks. No production Python changes or repeat of its unchanged full suite. No world/login/EULA, live restart or push in this phase. Real gameplay at other FOV/aspect/steep aim, variable network timing, shaders/culling and actual pack reload remain staging checks.
+
 ## Optional air-support local verification — 2026-12-30
 
 This is **not live-world QA**. The feature has 42 passing Java test mains (39 baseline + policy/wire/persistence tests), 3 passing asset/packaging tests, 2 passing dedicated Python help tests and 7 existing message/help tests. Both components compile for Java 25 against exact Minecraft 26.4.1/Fabric artifacts. Isolated Fabric pre-launch checks applied all new server/client mixin targets and registered the actual feature entrypoints, then exited before any world/login/EULA. All six models pass Minecraft 26.4.1's own cuboid deserializer. Resource ZIP/hash and deterministic companion rebuild checks pass.
