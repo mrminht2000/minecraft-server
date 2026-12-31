@@ -1,0 +1,22 @@
+2026-12-31 12:06:07,702 [INFO] mc1.llm: 9Router-Style Dual-Combo Router initialized | chat_combo=[OFFLINE] | reasoning_combo=[OFFLINE]
+2026-12-31 12:06:08,094 [INFO] mc1.main: MC1 Living World AI Director started | model=qwen4-35b-npc | roaming_max=2 | personas=41
+2026-12-31 12:06:08,108 [INFO] mc1.rcon: Connected & authenticated to RCON mc:25575
+2026-12-31 12:06:08,177 [INFO] mc1.director: Synced Offline v3 UUID ops (1 entries): SimOp
+2026-12-31 12:06:08,359 [INFO] mc1.director: Startup cleanup completed (no orphaned NPC entities or Fake Players).
+2026-12-31 12:06:08,359 [INFO] mc1.logwatch: Starting real-time log watcher on /mc-data/logs/latest.log
+2026-12-31 12:06:08,359 [INFO] mc1.director: Starting World Director + Tactical Combat loop (tick=3.0s)
+2026-12-31 12:06:26,428 [INFO] mc1.director: Synced players_sleeping_percentage=100% (real Overworld players=1)
+2026-12-31 12:06:35,482 [INFO] mc1.director: Synced players_sleeping_percentage=50% (real Overworld players=3)
+2026-12-31 12:06:40,757 [INFO] mc1.director: Synced players_sleeping_percentage=25% (real Overworld players=3)
+2026-12-31 12:07:06,654 [INFO] mc1.director: Spawned adaptive NPC 'Elara the Dawnmender' (FakePlayer=Elara, style=cleric, minecraft:overworld, gearTier=1, power=0, form=+0.000, tune=+0.000, player=SimAnna, adapt=Lv.0, nemesis=0, squad=none) at -0, 64, 10
+2026-12-31 12:07:07,932 [INFO] mc1.director: Synced players_sleeping_percentage=23% (real Overworld players=3)
+2026-12-31 12:08:46,506 [INFO] mc1.director: Spawned adaptive NPC 'Sera the Shieldmaiden' (FakePlayer=Sera, style=knight, minecraft:overworld, gearTier=1, power=0, form=+0.000, tune=+0.000, player=SimBert, adapt=Lv.0, nemesis=0, squad=none) at -6, 64, 12
+2026-12-31 12:08:47,447 [INFO] mc1.director: Synced players_sleeping_percentage=21% (real Overworld players=3)
+2026-12-31 12:09:27,792 [INFO] mc1.director: Spawned adaptive NPC 'Garrett the Cutpurse' (FakePlayer=Garrett, style=rogue, minecraft:overworld, gearTier=1, power=24, form=-0.077, tune=-0.400, player=SimAnna, adapt=Lv.0, nemesis=0, squad=none) at 16, 64, 48
+2026-12-31 12:09:27,793 [INFO] mc1.director: Fair-spawn selected 'garrett' in biome=minecraft:plains (nemesis=False)
+2026-12-31 12:09:30,795 [INFO] mc1.director: Synced players_sleeping_percentage=20% (real Overworld players=3)
+2026-12-31 12:09:38,352 [INFO] mc1.director: Triggered live Faction Skirmish: Elara vs Garrett near SimAnna
+2026-12-31 12:09:45,289 [INFO] mc1.harness: Combat Harness updated garrett vs Elara: won=False fitness=29.9 adapt=Lv.1 policy={'gapple_hp': 0.45, 'crit_chance': 0.39, 'strafe_flip': 16, 'axe_shield_break': False, 'use_ender_pearl': False, 'anti_pillar_bow': False, 'use_cobweb_trap': False, 'use_water_mlg': False, 'use_wind_charge': False, 'use_crossbow_burst': False, 'bait_and_retreat': True, 'flank_aggression': 0.7}
+2026-12-31 12:09:46,583 [INFO] mc1.director: Synced players_sleeping_percentage=21% (real Overworld players=3)
+2026-12-31 12:09:52,606 [INFO] mc1.director: Synced players_sleeping_percentage=23% (real Overworld players=3)
+2026-12-31 12:09:58,632 [INFO] mc1.director: Synced players_sleeping_percentage=25% (real Overworld players=3)

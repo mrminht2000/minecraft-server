@@ -1,0 +1,548 @@
+[12:05:15] [main/INFO]: Loading Minecraft 26.4.1 with Fabric Loader 0.20.1
+[12:05:15] [main/INFO]: Mappings not present!
+[12:05:16] [main/WARN]: Warnings were found!
+ - Mod 'Inventory Sorter' (inventorysorter) 3.0.3 recommends version 22.0.0-rc.1 or later of modmenu, which is missing!
+	 - You should install version 22.0.0-rc.1 or later of modmenu for the optimal experience.
+ - Mod 'Quick Leaf Decay' (quickleafdecay) 1.1.1 recommends any version of modmenu, which is missing!
+	 - You should install any version of modmenu for the optimal experience.
+[12:05:16] [main/INFO]: Loading 133 mods:
+	- alternate-current 1.9.0
+	- balm 26.4.0.3
+	   \-- kuma_api 26.4.0.3
+	- carpet 26.4.1+v261219
+	- chunky 1.5.123
+	- cloth-config 26.4.173
+	   \-- cloth-basic-math 0.6.1
+	- clumps 26.4.1.1
+	- craftingtweaks 26.4.0.1
+	- distanthorizons 3.5.0
+	- easywhitelist 1.2.1
+	- essential_commands 0.43.0-mc26.4
+	   |-- ec-core 1.3.0-mc26.4
+	   |-- placeholder-api 3.3.0+26.4
+	   |-- playerabilitylib 1.16.0
+	   \-- server_translations_api 3.2.0+26.3
+	- fabric-api 0.170.1+26.4.1
+	   |-- fabric-advancement-api-v1 1.0.12+d014d2f6ed
+	   |-- fabric-api-base 2.2.0+d014d2f6ed
+	   |-- fabric-api-lookup-api-v1 2.0.32+d014d2f6ed
+	   |-- fabric-biome-api-v1 20.2.12+d014d2f6ed
+	   |-- fabric-block-api-v1 3.2.1+d014d2f6ed
+	   |-- fabric-block-getter-api-v2 2.0.16+d014d2f6ed
+	   |-- fabric-command-api-v2 4.0.6+d014d2f6ed
+	   |-- fabric-content-registries-v0 16.0.3+d014d2f6ed
+	   |-- fabric-convention-tags-v2 4.12.6+a5185b5eed
+	   |-- fabric-crash-report-info-v1 1.0.12+d014d2f6ed
+	   |-- fabric-creative-tab-api-v1 5.0.33+d014d2f6ed
+	   |-- fabric-data-attachment-api-v1 2.2.56+d014d2f6ed
+	   |-- fabric-data-generation-api-v1 28.0.18+a5185b5eed
+	   |-- fabric-debug-api-v1 1.0.13+d014d2f6ed
+	   |-- fabric-dimensions-v1 5.1.30+d014d2f6ed
+	   |-- fabric-entity-events-v1 6.0.12+d014d2f6ed
+	   |-- fabric-events-interaction-v0 5.3.24+d014d2f6ed
+	   |-- fabric-game-rule-api-v1 5.0.5+d014d2f6ed
+	   |-- fabric-item-api-v1 15.0.7+d014d2f6ed
+	   |-- fabric-lifecycle-events-v1 4.1.16+d014d2f6ed
+	   |-- fabric-loot-api-v3 4.0.20+d014d2f6ed
+	   |-- fabric-menu-api-v1 2.0.51+d014d2f6ed
+	   |-- fabric-message-api-v1 7.1.5+d014d2f6ed
+	   |-- fabric-mod-protocol-api-v1 1.0.7+d014d2f6ed
+	   |-- fabric-networking-api-v1 6.4.11+d014d2f6ed
+	   |-- fabric-object-builder-api-v1 25.0.21+d014d2f6ed
+	   |-- fabric-particles-v1 5.0.43+d014d2f6ed
+	   |-- fabric-permission-api-v1 2.0.7+d014d2f6ed
+	   |-- fabric-recipe-api-v1 10.0.26+d014d2f6ed
+	   |-- fabric-registry-sync-v0 8.1.17+67194773ed
+	   |-- fabric-rendering-fluids-v1 7.0.3+d014d2f6ed
+	   |-- fabric-resource-conditions-api-v1 7.0.4+d014d2f6ed
+	   |-- fabric-resource-loader-v0 3.3.37+4fc5413fed
+	   |-- fabric-resource-loader-v1 3.1.9+d014d2f6ed
+	   |-- fabric-serialization-api-v1 2.0.14+d014d2f6ed
+	   |-- fabric-tag-api-v1 2.1.21+d014d2f6ed
+	   |-- fabric-transfer-api-v1 8.0.41+d014d2f6ed
+	   \-- fabric-transitive-access-wideners-v1 9.0.9+d014d2f6ed
+	- fabric-language-kotlin 1.14.4+kotlin.2.5.0
+	   |-- org_jetbrains_kotlin_kotlin-reflect 2.5.0
+	   |-- org_jetbrains_kotlin_kotlin-stdlib 2.5.0
+	   |-- org_jetbrains_kotlin_kotlin-stdlib-jdk7 2.5.0
+	   |-- org_jetbrains_kotlin_kotlin-stdlib-jdk8 2.5.0
+	   |-- org_jetbrains_kotlinx_atomicfu-jvm 0.33.0
+	   |-- org_jetbrains_kotlinx_kotlinx-coroutines-core-jvm 1.11.0
+	   |-- org_jetbrains_kotlinx_kotlinx-coroutines-jdk8 1.11.0
+	   |-- org_jetbrains_kotlinx_kotlinx-datetime-jvm 0.8.0
+	   |-- org_jetbrains_kotlinx_kotlinx-io-bytestring-jvm 0.9.3
+	   |-- org_jetbrains_kotlinx_kotlinx-io-core-jvm 0.9.3
+	   |-- org_jetbrains_kotlinx_kotlinx-serialization-cbor-jvm 1.13.0
+	   |-- org_jetbrains_kotlinx_kotlinx-serialization-core-jvm 1.13.0
+	   \-- org_jetbrains_kotlinx_kotlinx-serialization-json-jvm 1.13.0
+	- fabricloader 0.20.1
+	   \-- mixinextras 0.5.5
+	- ferritecore 9.0.0
+	- inventorysorter 3.0.3
+	   |-- com_github_erosb_everit-json-schema 1.14.4
+	   |-- fabric-permissions-api-v0 0.7.2
+	   \-- org_json_json 20231013
+	- jamlib 2.3.3+26.4.x
+	- java 25
+	- jei 32.5.0.18
+	- krypton 0.3.3
+	   \-- com_velocitypowered_velocity-native 4.3.2-SNAPSHOT
+	- ledger 1.3.26
+	   |-- com_fasterxml_jackson_core_jackson-annotations 2.12.2
+	   |-- com_fasterxml_jackson_core_jackson-core 2.12.2
+	   |-- com_fasterxml_jackson_core_jackson-databind 2.12.2
+	   |-- com_fasterxml_jackson_datatype_jackson-datatype-jsr310 2.12.2
+	   |-- com_fasterxml_jackson_module_jackson-module-kotlin 2.12.2
+	   |-- com_moandjiezana_toml_toml4j 0.7.2
+	   |-- com_uchuhimo_konf-core 1.1.2
+	   |-- com_uchuhimo_konf-toml 1.1.2
+	   |-- fabric-permissions-api-v0 0.7.2
+	   |-- org_apache_commons_commons-text 1.9
+	   |-- org_javassist_javassist 3.26.0-GA
+	   |-- org_jetbrains_exposed_exposed-core 1.0.0-rc-2
+	   |-- org_jetbrains_exposed_exposed-dao 1.0.0-rc-2
+	   |-- org_jetbrains_exposed_exposed-java-time 1.0.0-rc-2
+	   |-- org_jetbrains_exposed_exposed-jdbc 1.0.0-rc-2
+	   |-- org_reflections_reflections 0.9.12
+	   |-- org_xerial_sqlite-jdbc 3.50.3.0
+	   \-- server_translations_api 3.2.0+26.3
+	- lithium 0.27.1+mc26.4
+	- mc1-human-ai 4.3.0
+	- mezz_config 0.7.6
+	- minecraft 26.4.1
+	- polymer-bundled 0.19.1+26.4.1
+	   |-- polymer-autohost 0.19.1+26.4.1
+	   |-- polymer-blocks 0.19.1+26.4.1
+	   |-- polymer-common 0.19.1+26.4.1
+	   |-- polymer-core 0.19.1+26.4.1
+	   |    |-- polymer-networking 0.19.1+26.4.1
+	   |    |    \-- polymer-common 0.19.1+26.4.1
+	   |    \-- polymer-registry-sync-manipulator 0.19.1+26.4.1
+	   |-- polymer-resource-pack 0.19.1+26.4.1
+	   |    \-- polymer-common 0.19.1+26.4.1
+	   |-- polymer-resource-pack-extras 0.19.1+26.4.1
+	   |-- polymer-sound-patcher 0.19.1+26.4.1
+	   \-- polymer-virtual-entity 0.19.1+26.4.1
+	        \-- polymer-common 0.19.1+26.4.1
+	- quickleafdecay 1.1.1
+	   \-- mixinextras 0.5.5
+	- rightclickharvest 4.7.2+26.4.x
+	- scalablelux 0.3.0-alpha.0.11+26.4.1
+	- servercore 1.6.2+26.4.1
+	   |-- org_yaml_snakeyaml 2.7
+	   |-- placeholder-api 3.3.0+26.4
+	   |-- space_arim_dazzleconf_dazzleconf-core 1.3.0-M2
+	   \-- space_arim_dazzleconf_dazzleconf-ext-snakeyaml 1.3.0-M2
+	- servux 0.13.1
+	- skinrestorer 2.11.1+26.4-fabric
+	   \-- org_mineskin_java-client 3.4.0
+	- spark 1.10.201
+	   \-- fabric-permissions-api-v0 0.7.2
+	- universal-graves 3.14.1+26.4.1
+	   |-- common-protection-api 2.0.0
+	   |-- placeholder-api 3.3.0+26.4
+	   |-- predicate-api 0.11.0+26.4
+	   |-- server_translations_api 3.2.0+26.3
+	   \-- sgui 2.3.0+26.4
+	- veinminer 2.14.1
+	   |-- de_miraculixx_core 2.14.1
+	   \-- de_miraculixx_veinminer-common 2.14.1
+	- voicechat 2.6.28+26.4.1
+	   \-- voicechat_api 2.6.27
+[12:05:16] [main/INFO]: SpongePowered MIXIN Subsystem Version=0.8.7 Source=file:/data/libraries/net/fabricmc/sponge-mixin/0.17.5+mixin.0.8.7/sponge-mixin-0.17.5+mixin.0.8.7.jar Service=Knot/Fabric Env=SERVER
+[12:05:16] [main/WARN]: Reference map 'clumps.refmap.json' for clumps.mixins.json could not be read. If this is a development environment you can ignore this message
+[12:05:16] [main/INFO]: Loaded configuration file for Lithium: 169 options available, 0 override(s) found.
+[12:05:16] [main/WARN]: Reference map 'skinrestorer.refmap.json' for skinrestorer.mixins.json could not be read. If this is a development environment you can ignore this message
+[12:05:16] [main/WARN]: Reference map 'skinrestorer.refmap.json' for skinrestorer.fabric.mixins.json could not be read. If this is a development environment you can ignore this message
+[12:05:17] [main/INFO]: Apply DH mixin [com.seibel.distanthorizons.fabric.mixins.server.MixinChunkGenerator] -> [net.minecraft.world.level.chunk.ChunkGenerator]...
+[12:05:17] [main/INFO]: Apply DH mixin [com.seibel.distanthorizons.fabric.mixins.server.MixinChunkMap] -> [net.minecraft.server.level.ChunkMap]...
+[12:05:17] [main/INFO]: Apply DH mixin [com.seibel.distanthorizons.fabric.mixins.server.MixinEntity] -> [net.minecraft.world.entity.Entity]...
+[12:05:17] [main/INFO]: Apply DH mixin [com.seibel.distanthorizons.fabric.mixins.server.MixinServerPlayer] -> [net.minecraft.server.level.ServerPlayer]...
+[12:05:17] [main/INFO]: Apply DH mixin [com.seibel.distanthorizons.fabric.mixins.server.MixinTracingExecutor] -> [net.minecraft.TracingExecutor]...
+[12:05:17] [main/INFO]: Apply DH mixin [com.seibel.distanthorizons.fabric.mixins.server.MixinUtilBackgroundThread] -> [net.minecraft.util.Util]...
+[12:05:17] [main/INFO]: Apply DH mixin [com.seibel.distanthorizons.fabric.mixins.server.MixinLevelTicks] -> [net.minecraft.world.ticks.LevelTicks]...
+[12:05:17] [main/INFO]: Apply DH mixin [com.seibel.distanthorizons.fabric.mixins.server.MixinServerLevelStructureManager] -> [net.minecraft.server.level.ServerLevel]...
+[12:05:17] [main/WARN]: Error loading class: net/minecraft/network/protocol/game/ClientboundCommandsPacket$ArgumentNodeStub (java.lang.ClassNotFoundException: net/minecraft/network/protocol/game/ClientboundCommandsPacket$ArgumentNodeStub)
+[12:05:17] [main/WARN]: @Mixin target net/minecraft/network/protocol/game/ClientboundCommandsPacket$ArgumentNodeStub was not found polymer-core.mixins.json:command.ArgumentNodeStubMixin from mod polymer-core
+[12:05:17] [main/WARN]: Error loading class: com/simibubi/create/content/kinetics/base/BlockBreakingKineticBlockEntity (java.lang.ClassNotFoundException: com/simibubi/create/content/kinetics/base/BlockBreakingKineticBlockEntity)
+[12:05:17] [main/INFO]: Initializing MixinExtras via com.llamalad7.mixinextras.service.MixinExtrasServiceImpl(version=0.5.5).
+[12:05:25] [main/INFO]: Mod proxy balm:permissions resolved as net.blay09.mods.balm.platform.permissions.internal.CommonBalmPermissions@3740f628
+[12:05:25] [main/INFO]: [EasyWhitelist] Whitelist is now name-based.
+[12:05:25] [main/INFO]: [EssentialCommands]: Mod Load Initiated.
+[12:05:25] [main/INFO]: [EssentialCommands]: Mod Load Complete.
+[12:05:25] [ForkJoinPool.commonPool-worker-1/INFO]: No Essential Commands release found for Minecraft 26.4.1.
+[12:05:25] [main/INFO]: Initializing JamLib on Fabric
+[12:05:26] [main/INFO]: Compression will use libdeflate (Linux x86_64), encryption will use OpenSSL 3.x.x (Linux x86_64)
+[12:05:26] [main/INFO]: Updated config file at /data/./config/rightclickharvest.json5
+[12:05:26] [main/INFO]: Initializing Right Click Harvest on FABRIC
+[12:05:26] [main/INFO]: [ServerCore] Loaded V1.6.2+26.4.1!
+[12:05:26] [main/INFO]: Environment: Environment[discoveryUrl=https://discovery.minecraftservices.com/minecraft/client, name=PROD]
+[12:05:26] [main/INFO]: Veinminer Version: 2.14.1 (fabric)
+[12:05:26] [main/INFO]: Created settings.json default config
+[12:05:26] [main/INFO]: [voicechat] Compatibility version 20
+[12:05:26] [main/INFO]: [voicechat] Loading plugins
+[12:05:26] [main/INFO]: [voicechat] Loaded 0 plugin(s)
+[12:05:26] [main/INFO]: [voicechat] Initializing plugins
+[12:05:26] [main/INFO]: [voicechat] Initialized 0 plugin(s)
+[12:05:26] [DefaultDispatcher-worker-1/INFO]: veinminer is up to date
+[12:05:26] [main/INFO]: Initializing Distant Horizons server, firing DhApiBeforeDhInitEvent event...
+[12:05:26] [main/INFO]: Running library validation...
+[12:05:27] [main/INFO]: Distant Horizons, Version: 3.5.0
+[12:05:27] [main/INFO]: Registering Fabric Server Events
+[12:05:27] [main/INFO]: Registered mod compatibility accessor for: [Starlight-Fabric-1.18.X].
+[12:05:27] [main/INFO]: Skipping mod compatibility accessor for: [optifine]
+[12:05:27] [main/INFO]: Skipping mod compatibility accessor for: [bclib]
+[12:05:27] [main/INFO]: Skipping mod compatibility accessor for: [c2me]
+[12:05:27] [main/INFO]: Skipping mod compatibility accessor for: [imm_ptl_core, immersive_portals, immersive_portals_core]
+[12:05:27] [main/INFO]: Registered mod compatibility accessor for: [chunky].
+[12:05:27] [main/INFO]: Skipping mod compatibility accessor for: [iris]
+[12:05:27] [main/INFO]: Initialising config for [DistantHorizons]
+[12:05:27] [main/INFO]: [DistantHorizons] Config initialised
+[12:05:27] [main/INFO]: Dimension ignoring disabled, DH will render all dimensions.
+[12:05:27] [main/INFO]: Applying config to loggers
+[12:05:27] [main/INFO]: Distant Horizons server Initialized, adding event subscribers...
+[12:05:27] [main/INFO]: Krypton is now accelerating your Minecraft server's networking stack 🚀
+[12:05:27] [main/INFO]: Initializing Ledger 1.3.26
+[12:05:27] [main/INFO]: No config file, Creating
+[12:05:27] [main/INFO]: MC1 Human AI 4.3.0 initialized (PvP 26.4.1 + Celestial God + Master Builder + AFK/Auto-Farm & Sanctuary Bell Guard)
+[12:05:27] [main/INFO]: Environment: Environment[discoveryUrl=https://discovery.minecraftservices.com/minecraft/client, name=PROD]
+[12:05:28] [Worker-Main-3/INFO]: No existing world data, creating new world
+[12:05:29] [Worker-Main-2/INFO]: Loaded 1919 advancements
+[12:05:29] [ForkJoinPool.commonPool-worker-1/INFO]: Loaded 355 translation keys
+[12:05:29] [main/INFO]: Applied 0 biome modifications to 0 of 68 new biomes in 1.534 ms
+[12:05:29] [main/INFO]: i18nLang#load: File: '/assets/servux/lang/en_us.json' has been loaded successfully
+[12:05:29] [main/WARN]: i18nOptionManager#buildLanguageOptions(servux): Detected [3] available options.
+[12:05:29] [main/WARN]: getTransmitDir(): Created schematic transmit directory '/data/schematics'
+[12:05:29] [Server thread/INFO]: Garbage collectors: [G1 Young Generation, G1 Concurrent GC, G1 Old Generation]
+[12:05:29] [Server thread/WARN]: Distant Horizons: G1 Garbage collector detected.
+This can cause FPS stuttering. 
+It's recommended to use a concurrent garbage collector 
+like ZGC (Java 21+) or Shenandoah (Java 8 through 17) 
+for a smoother experience. 
+This warning can be disabled in the DH config.
+[12:05:29] [Server thread/INFO]: Explicit Garbage Collection: [Disabled]
+[12:05:29] [Server thread/INFO]: Running Delayed setup...
+[12:05:29] [Server thread/INFO]: Delayed setup complete, firing DhApiAfterDhInitEvent event...
+[12:05:30] [Server thread/INFO]: Checking for Distant Horizons [STABLE] update for MC [26.4.1]...
+[12:05:30] [Server thread/INFO]: Distant Horizons already up to date.
+[12:05:30] [Server thread/INFO]: Distant Horizons server Initialized at 
+[12:05:30] [Server thread/INFO]: [EssentialCommands]: Saving world_data.dat (Spawn/Warps)...
+[12:05:30] [Server thread/INFO]: [EssentialCommands]: world_data.dat saved.
+[12:05:30] [Server thread/INFO]: Created rules file at path: config/essentialcommands/rules.txt
+[12:05:30] [Server thread/INFO]: Starting background profiler...
+[12:05:30] [Server thread/INFO]: Created blocks.json default config
+[12:05:30] [Server thread/INFO]: Created groups.json default config
+[12:05:30] [Server thread/WARN]: No player list available!
+[12:05:30] [Server thread/INFO]: Started [DhServerWorld] of type [SERVER_ONLY].
+[12:05:30] [Server thread/INFO]: SQL: CREATE TABLE IF NOT EXISTS players (id INTEGER PRIMARY KEY AUTOINCREMENT, player_id BINARY(16) NOT NULL, player_name VARCHAR(16) NOT NULL, first_join TEXT NOT NULL, last_join TEXT NOT NULL, CONSTRAINT chk_players_signed_integer_id CHECK (id BETWEEN -2147483648 AND 2147483647))
+[12:05:30] [Server thread/INFO]: SQL: CREATE UNIQUE INDEX players_player_id ON players (player_id)
+[12:05:30] [Server thread/INFO]: SQL: CREATE TABLE IF NOT EXISTS ActionIdentifiers (id INTEGER PRIMARY KEY AUTOINCREMENT, action_identifier VARCHAR(16) NOT NULL, CONSTRAINT chk_ActionIdentifiers_signed_integer_id CHECK (id BETWEEN -2147483648 AND 2147483647))
+[12:05:30] [Server thread/INFO]: SQL: CREATE UNIQUE INDEX ActionIdentifiers_action_identifier ON ActionIdentifiers (action_identifier)
+[12:05:30] [Server thread/INFO]: SQL: CREATE TABLE IF NOT EXISTS worlds (id INTEGER PRIMARY KEY AUTOINCREMENT, identifier VARCHAR(191) NOT NULL, CONSTRAINT chk_worlds_signed_integer_id CHECK (id BETWEEN -2147483648 AND 2147483647))
+[12:05:30] [Server thread/INFO]: SQL: CREATE UNIQUE INDEX worlds_identifier ON worlds (identifier)
+[12:05:30] [Server thread/INFO]: SQL: CREATE TABLE IF NOT EXISTS ObjectIdentifiers (id INTEGER PRIMARY KEY AUTOINCREMENT, identifier VARCHAR(191) NOT NULL, CONSTRAINT chk_ObjectIdentifiers_signed_integer_id CHECK (id BETWEEN -2147483648 AND 2147483647))
+[12:05:30] [Server thread/INFO]: SQL: CREATE UNIQUE INDEX ObjectIdentifiers_identifier ON ObjectIdentifiers (identifier)
+[12:05:30] [Server thread/INFO]: SQL: CREATE TABLE IF NOT EXISTS sources (id INTEGER PRIMARY KEY AUTOINCREMENT, "name" VARCHAR(30) NOT NULL, CONSTRAINT chk_sources_signed_integer_id CHECK (id BETWEEN -2147483648 AND 2147483647))
+[12:05:30] [Server thread/INFO]: SQL: CREATE UNIQUE INDEX sources_name ON sources ("name")
+[12:05:30] [Server thread/INFO]: SQL: CREATE TABLE IF NOT EXISTS actions (id INTEGER PRIMARY KEY AUTOINCREMENT, action_id INT NOT NULL, "time" TEXT NOT NULL, x INT NOT NULL, y INT NOT NULL, z INT NOT NULL, world_id INT NOT NULL, object_id INT NOT NULL, old_object_id INT NOT NULL, block_state TEXT NULL, old_block_state TEXT NULL, "source" INT NOT NULL, player_id INT NULL, extra_data TEXT NULL, rolled_back BOOLEAN NOT NULL, CONSTRAINT fk_actions_action_id__id FOREIGN KEY (action_id) REFERENCES ActionIdentifiers(id) ON DELETE RESTRICT ON UPDATE RESTRICT, CONSTRAINT fk_actions_world_id__id FOREIGN KEY (world_id) REFERENCES worlds(id) ON DELETE RESTRICT ON UPDATE RESTRICT, CONSTRAINT fk_actions_object_id__id FOREIGN KEY (object_id) REFERENCES ObjectIdentifiers(id) ON DELETE RESTRICT ON UPDATE RESTRICT, CONSTRAINT fk_actions_old_object_id__id FOREIGN KEY (old_object_id) REFERENCES ObjectIdentifiers(id) ON DELETE RESTRICT ON UPDATE RESTRICT, CONSTRAINT fk_actions_source__id FOREIGN KEY ("source") REFERENCES sources(id) ON DELETE RESTRICT ON UPDATE RESTRICT, CONSTRAINT fk_actions_player_id__id FOREIGN KEY (player_id) REFERENCES players(id) ON DELETE RESTRICT ON UPDATE RESTRICT, CONSTRAINT chk_actions_signed_integer_id CHECK (id BETWEEN -2147483648 AND 2147483647), CONSTRAINT chk_actions_signed_integer_x CHECK (x BETWEEN -2147483648 AND 2147483647), CONSTRAINT chk_actions_signed_integer_y CHECK (y BETWEEN -2147483648 AND 2147483647), CONSTRAINT chk_actions_signed_integer_z CHECK (z BETWEEN -2147483648 AND 2147483647))
+[12:05:30] [Server thread/INFO]: SQL: CREATE INDEX actions_action_id ON actions (action_id)
+[12:05:30] [Server thread/INFO]: SQL: CREATE INDEX actions_time ON actions ("time")
+[12:05:30] [Server thread/INFO]: SQL: CREATE INDEX actions_object_id ON actions (object_id)
+[12:05:30] [Server thread/INFO]: SQL: CREATE INDEX actions_old_object_id ON actions (old_object_id)
+[12:05:30] [Server thread/INFO]: SQL: CREATE INDEX actions_source ON actions ("source")
+[12:05:30] [Server thread/INFO]: SQL: CREATE INDEX actions_player_id ON actions (player_id)
+[12:05:30] [Server thread/INFO]: SQL: CREATE INDEX actions_by_location ON actions (x, y, z, world_id)
+[12:05:30] [Server thread/INFO]: Tables created
+[12:05:30] [DefaultDispatcher-worker-2/INFO]: Inserting 1961 registry keys into the database...
+[12:05:30] [Server thread/INFO]: Starting minecraft server version 26.4.1
+[12:05:30] [Server thread/INFO]: Loading properties
+[12:05:30] [Server thread/INFO]: Default game type: SURVIVAL
+[12:05:30] [Server thread/INFO]: Starting Minecraft server on *:25565
+[12:05:31] [Server thread/WARN]: **** SERVER IS RUNNING IN OFFLINE/INSECURE MODE!
+[12:05:31] [Server thread/WARN]: The server will make no attempt to authenticate usernames. Beware.
+[12:05:31] [Server thread/WARN]: While this makes the game possible to play without internet access, it also opens up the ability for hackers to connect with any username they choose.
+[12:05:31] [Server thread/WARN]: To change this, set "online-mode" to "true" in the server.properties file.
+[12:05:31] [Server thread/INFO]: Preparing level "world"
+[12:05:31] [Server thread/INFO]: [STDOUT]: [ScalableLux] Lighting scaling is disabled (due to low parallelism in the settings)
+[12:05:31] [Server thread/INFO]: Running SQL update script: [sqlScripts/0010-sqlite-createInitialDataTables.sql], for repo: [./world/dimensions/minecraft/overworld/data/DistantHorizons.sqlite]
+[12:05:31] [Server thread/INFO]: Running SQL update script: [sqlScripts/0020-sqlite-createFullDataSourceV2Tables.sql], for repo: [./world/dimensions/minecraft/overworld/data/DistantHorizons.sqlite]
+[12:05:31] [Server thread/INFO]: Running SQL update script: [sqlScripts/0030-sqlite-changeTableJournaling.sql], for repo: [./world/dimensions/minecraft/overworld/data/DistantHorizons.sqlite]
+[12:05:31] [Server thread/INFO]: Running SQL update script: [sqlScripts/0031-sqlite-useSqliteWalJournaling.sql], for repo: [./world/dimensions/minecraft/overworld/data/DistantHorizons.sqlite]
+[12:05:31] [Server thread/INFO]: Running SQL update script: [sqlScripts/0040-sqlite-removeRenderCache.sql], for repo: [./world/dimensions/minecraft/overworld/data/DistantHorizons.sqlite]
+[12:05:31] [Server thread/INFO]: Running SQL update script: [sqlScripts/0050-sqlite-addApplyToParentIndex.sql], for repo: [./world/dimensions/minecraft/overworld/data/DistantHorizons.sqlite]
+[12:05:31] [Server thread/INFO]: Running SQL update script: [sqlScripts/0060-sqlite-createChunkHashTable.sql], for repo: [./world/dimensions/minecraft/overworld/data/DistantHorizons.sqlite]
+[12:05:31] [Server thread/INFO]: Running SQL update script: [sqlScripts/0070-sqlite-createBeaconBeamTable.sql], for repo: [./world/dimensions/minecraft/overworld/data/DistantHorizons.sqlite]
+[12:05:31] [Server thread/INFO]: Running SQL update script: [sqlScripts/0080-sqlite-addApplyToChildrenColumn.sql], for repo: [./world/dimensions/minecraft/overworld/data/DistantHorizons.sqlite]
+[12:05:31] [Server thread/INFO]: Running SQL update script: [sqlScripts/0090-sqlite-addAdjacentFullDataColumns.sql], for repo: [./world/dimensions/minecraft/overworld/data/DistantHorizons.sqlite]
+[12:05:31] [Server thread/INFO]: Running SQL update script: [sqlScripts/0100-sqlite-deleteLowDetailDataForRegen.sql], for repo: [./world/dimensions/minecraft/overworld/data/DistantHorizons.sqlite]
+[12:05:31] [Server thread/INFO]: Running SQL update script: [sqlScripts/0110-sqlite-addApplyToParentIndex.sql], for repo: [./world/dimensions/minecraft/overworld/data/DistantHorizons.sqlite]
+[12:05:31] [Server thread/INFO]: Running SQL update script: [sqlScripts/0120-sqlite-clearChunkHashes.sql], for repo: [./world/dimensions/minecraft/overworld/data/DistantHorizons.sqlite]
+[12:05:31] [Server thread/INFO]: Running SQL update script: [sqlScripts/0130-sqlite-regenerateOldLods.sql], for repo: [./world/dimensions/minecraft/overworld/data/DistantHorizons.sqlite]
+[12:05:31] [DH-Full Data Migration Thread[0]/INFO]: No migration necessary.
+[12:05:31] [Server thread/INFO]: Started DhServerLevel for [Wrapped{ServerLevel[world]@minecraft:overworld}] at [[LocalSaveStructure@(./world/dimensions/minecraft/overworld/data)]].
+[12:05:31] [Server thread/INFO]: Selecting global world spawn...
+[12:05:32] [DH-Request Module Ticker [minecraft:overworld] Thread[0]/INFO]: No caveless density candidates found, using final density.
+[12:05:32] [DH-Request Module Ticker [minecraft:overworld] Thread[0]/INFO]: Creating world gen queue
+[12:05:32] [DH-Request Module Ticker [minecraft:overworld] Thread[0]/INFO]: Created world gen queue
+[12:05:32] [DH-Request Module Ticker [minecraft:overworld] Thread[0]/INFO]: Set world gen queue for level [minecraft:overworld].
+[12:05:32] [DefaultDispatcher-worker-2/INFO]: Registry insert complete
+[12:05:33] [Server thread/INFO]: Running SQL update script: [sqlScripts/0010-sqlite-createInitialDataTables.sql], for repo: [./world/dimensions/minecraft/the_end/data/DistantHorizons.sqlite]
+[12:05:33] [Server thread/INFO]: Running SQL update script: [sqlScripts/0020-sqlite-createFullDataSourceV2Tables.sql], for repo: [./world/dimensions/minecraft/the_end/data/DistantHorizons.sqlite]
+[12:05:33] [Server thread/INFO]: Running SQL update script: [sqlScripts/0030-sqlite-changeTableJournaling.sql], for repo: [./world/dimensions/minecraft/the_end/data/DistantHorizons.sqlite]
+[12:05:33] [Server thread/INFO]: Running SQL update script: [sqlScripts/0031-sqlite-useSqliteWalJournaling.sql], for repo: [./world/dimensions/minecraft/the_end/data/DistantHorizons.sqlite]
+[12:05:33] [Server thread/INFO]: Running SQL update script: [sqlScripts/0040-sqlite-removeRenderCache.sql], for repo: [./world/dimensions/minecraft/the_end/data/DistantHorizons.sqlite]
+[12:05:33] [Server thread/INFO]: Running SQL update script: [sqlScripts/0050-sqlite-addApplyToParentIndex.sql], for repo: [./world/dimensions/minecraft/the_end/data/DistantHorizons.sqlite]
+[12:05:33] [Server thread/INFO]: Running SQL update script: [sqlScripts/0060-sqlite-createChunkHashTable.sql], for repo: [./world/dimensions/minecraft/the_end/data/DistantHorizons.sqlite]
+[12:05:33] [Server thread/INFO]: Running SQL update script: [sqlScripts/0070-sqlite-createBeaconBeamTable.sql], for repo: [./world/dimensions/minecraft/the_end/data/DistantHorizons.sqlite]
+[12:05:33] [Server thread/INFO]: Running SQL update script: [sqlScripts/0080-sqlite-addApplyToChildrenColumn.sql], for repo: [./world/dimensions/minecraft/the_end/data/DistantHorizons.sqlite]
+[12:05:33] [Server thread/INFO]: Running SQL update script: [sqlScripts/0090-sqlite-addAdjacentFullDataColumns.sql], for repo: [./world/dimensions/minecraft/the_end/data/DistantHorizons.sqlite]
+[12:05:33] [Server thread/INFO]: Running SQL update script: [sqlScripts/0100-sqlite-deleteLowDetailDataForRegen.sql], for repo: [./world/dimensions/minecraft/the_end/data/DistantHorizons.sqlite]
+[12:05:33] [Server thread/INFO]: Running SQL update script: [sqlScripts/0110-sqlite-addApplyToParentIndex.sql], for repo: [./world/dimensions/minecraft/the_end/data/DistantHorizons.sqlite]
+[12:05:33] [Server thread/INFO]: Running SQL update script: [sqlScripts/0120-sqlite-clearChunkHashes.sql], for repo: [./world/dimensions/minecraft/the_end/data/DistantHorizons.sqlite]
+[12:05:33] [Server thread/INFO]: Running SQL update script: [sqlScripts/0130-sqlite-regenerateOldLods.sql], for repo: [./world/dimensions/minecraft/the_end/data/DistantHorizons.sqlite]
+[12:05:33] [DH-Full Data Migration Thread[0]/INFO]: No migration necessary.
+[12:05:33] [Server thread/INFO]: Started DhServerLevel for [Wrapped{ServerLevel[world]@minecraft:the_end}] at [[LocalSaveStructure@(./world/dimensions/minecraft/the_end/data;./world/dimensions/minecraft/overworld/data)]].
+[12:05:33] [Server thread/INFO]: Running SQL update script: [sqlScripts/0010-sqlite-createInitialDataTables.sql], for repo: [./world/dimensions/minecraft/the_nether/data/DistantHorizons.sqlite]
+[12:05:33] [Server thread/INFO]: Running SQL update script: [sqlScripts/0020-sqlite-createFullDataSourceV2Tables.sql], for repo: [./world/dimensions/minecraft/the_nether/data/DistantHorizons.sqlite]
+[12:05:33] [Server thread/INFO]: Running SQL update script: [sqlScripts/0030-sqlite-changeTableJournaling.sql], for repo: [./world/dimensions/minecraft/the_nether/data/DistantHorizons.sqlite]
+[12:05:33] [Server thread/INFO]: Running SQL update script: [sqlScripts/0031-sqlite-useSqliteWalJournaling.sql], for repo: [./world/dimensions/minecraft/the_nether/data/DistantHorizons.sqlite]
+[12:05:33] [Server thread/INFO]: Running SQL update script: [sqlScripts/0040-sqlite-removeRenderCache.sql], for repo: [./world/dimensions/minecraft/the_nether/data/DistantHorizons.sqlite]
+[12:05:33] [Server thread/INFO]: Running SQL update script: [sqlScripts/0050-sqlite-addApplyToParentIndex.sql], for repo: [./world/dimensions/minecraft/the_nether/data/DistantHorizons.sqlite]
+[12:05:33] [Server thread/INFO]: Running SQL update script: [sqlScripts/0060-sqlite-createChunkHashTable.sql], for repo: [./world/dimensions/minecraft/the_nether/data/DistantHorizons.sqlite]
+[12:05:33] [Server thread/INFO]: Running SQL update script: [sqlScripts/0070-sqlite-createBeaconBeamTable.sql], for repo: [./world/dimensions/minecraft/the_nether/data/DistantHorizons.sqlite]
+[12:05:33] [Server thread/INFO]: Running SQL update script: [sqlScripts/0080-sqlite-addApplyToChildrenColumn.sql], for repo: [./world/dimensions/minecraft/the_nether/data/DistantHorizons.sqlite]
+[12:05:33] [Server thread/INFO]: Running SQL update script: [sqlScripts/0090-sqlite-addAdjacentFullDataColumns.sql], for repo: [./world/dimensions/minecraft/the_nether/data/DistantHorizons.sqlite]
+[12:05:33] [Server thread/INFO]: Running SQL update script: [sqlScripts/0100-sqlite-deleteLowDetailDataForRegen.sql], for repo: [./world/dimensions/minecraft/the_nether/data/DistantHorizons.sqlite]
+[12:05:33] [Server thread/INFO]: Running SQL update script: [sqlScripts/0110-sqlite-addApplyToParentIndex.sql], for repo: [./world/dimensions/minecraft/the_nether/data/DistantHorizons.sqlite]
+[12:05:33] [Server thread/INFO]: Running SQL update script: [sqlScripts/0120-sqlite-clearChunkHashes.sql], for repo: [./world/dimensions/minecraft/the_nether/data/DistantHorizons.sqlite]
+[12:05:33] [Server thread/INFO]: Running SQL update script: [sqlScripts/0130-sqlite-regenerateOldLods.sql], for repo: [./world/dimensions/minecraft/the_nether/data/DistantHorizons.sqlite]
+[12:05:33] [DH-Full Data Migration Thread[0]/INFO]: No migration necessary.
+[12:05:33] [Server thread/INFO]: Started DhServerLevel for [Wrapped{ServerLevel[world]@minecraft:the_nether}] at [[LocalSaveStructure@(./world/dimensions/minecraft/the_end/data;./world/dimensions/minecraft/overworld/data;./world/dimensions/minecraft/the_nether/data)]].
+[12:05:33] [Server thread/INFO]: Loading 0 persistent chunks...
+[12:05:33] [Server thread/INFO]: Preparing spawn area: 100%
+[12:05:33] [Server thread/INFO]: Time elapsed: 1750 ms
+[12:05:33] [Server thread/INFO]: Done (2.151s)! For help, type "help"
+[12:05:33] [Server thread/INFO]: Starting remote control listener
+[12:05:33] [Server thread/INFO]: saving Alternate Current config
+[12:05:33] [Server thread/INFO]: Saving chunks for level 'ServerLevel[world]'/minecraft:overworld
+[12:05:33] [Server thread/INFO]: Saving chunks for level 'ServerLevel[world]'/minecraft:the_end
+[12:05:33] [Server thread/INFO]: Saving chunks for level 'ServerLevel[world]'/minecraft:the_nether
+[12:05:33] [Server thread/INFO]: Veinminer sends anonymous usage statistics once a day (versions, settings, amounts). Opt out with "metrics": false in config/Veinminer/settings.json
+[12:05:33] [Server thread/WARN]: [voicechat] Running in offline mode - Voice chat encryption is not secure!
+[12:05:33] [VoiceChatServerThread/INFO]: [voicechat] Voice chat server started at port 24454
+[12:05:33] [Server thread/INFO]: Possible world ids: minecraft:overworld,minecraft:the_end,minecraft:the_nether
+[12:05:33] [Server thread/INFO]: Configured `rtp_enabled_worlds` world ids: minecraft:overworld
+[12:05:33] [Server thread/INFO]: All configured `rtp_enabled_worlds` world ids are valid.
+[12:05:33] [DH-Request Module Ticker [minecraft:the_nether] Thread[0]/INFO]: No caveless density candidates found, using final density.
+[12:05:33] [DH-Request Module Ticker [minecraft:the_nether] Thread[0]/INFO]: Creating world gen queue
+[12:05:33] [DH-Request Module Ticker [minecraft:the_nether] Thread[0]/INFO]: Created world gen queue
+[12:05:33] [DH-Request Module Ticker [minecraft:the_nether] Thread[0]/INFO]: Set world gen queue for level [minecraft:the_nether].
+[12:05:34] [DH-Request Module Ticker [minecraft:the_end] Thread[0]/INFO]: Caveless density doesn't match the world's terrain, using slower final density.
+[12:05:34] [DH-Request Module Ticker [minecraft:the_end] Thread[0]/INFO]: Creating world gen queue
+[12:05:34] [DH-Request Module Ticker [minecraft:the_end] Thread[0]/INFO]: Created world gen queue
+[12:05:34] [DH-Request Module Ticker [minecraft:the_end] Thread[0]/INFO]: Set world gen queue for level [minecraft:the_end].
+[12:05:34] [mc1-blueprint-catalog/WARN]: Unable to read property: facing with value: "undefined" for blockstate: {id:"minecraft:birch_door",properties:{facing:"undefined",half:"upper",hinge:"right",open:"false",powered:"false"}}
+[12:06:14] [Server thread/INFO]: Watcher[/172.18.0.1:50000] logged in with entity id 3 at (8.5, 62.0, -8.5)
+[12:06:14] [Server thread/INFO]: Player [Watcher] joined.
+[12:06:14] [Server thread/INFO]: [Essential Commands] Loading PlayerData for player with uuid 'e0314eaa-f0cf-36b0-ad18-d19b22fa52c8'.
+[12:06:14] [Server thread/INFO]: System chat: Watcher joined the game
+[12:06:14] [Server thread/INFO]: [Essential Commands] Loading PlayerProfile for player with uuid 'e0314eaa-f0cf-36b0-ad18-d19b22fa52c8'.
+[12:06:14] [Server thread/INFO]: Not sending network capabilities to Watcher as JamLib is not installed
+[12:06:14] [Server thread/WARN]: Watcher moved too quickly! 8.5,62.0,-8.5
+[12:06:16] [Server thread/INFO]: Lk0[/172.18.0.1:50016] logged in with entity id 6 at (2.5, 62.0, -0.5)
+[12:06:16] [Server thread/INFO]: Player [Lk0] joined.
+[12:06:16] [Server thread/INFO]: [Essential Commands] Loading PlayerData for player with uuid '175aea0f-bcb4-34c8-a345-6bd7b13d9510'.
+[12:06:16] [Server thread/INFO]: System chat: Lk0 joined the game
+[12:06:16] [Server thread/INFO]: [Essential Commands] Loading PlayerProfile for player with uuid '175aea0f-bcb4-34c8-a345-6bd7b13d9510'.
+[12:06:16] [Server thread/INFO]: Not sending network capabilities to Lk0 as JamLib is not installed
+[12:06:17] [Server thread/INFO]: System chat: Lk0 has completed the challenge [Cover Me in Debris]
+[12:06:18] [Server thread/INFO]: [Not Secure] <Lk0> !npc spawn_roaming corvus
+[12:06:18] [Server thread/INFO]: Corvus[local] logged in with entity id 14 at (9.5, 62.0, 45.5)
+[12:06:18] [Server thread/INFO]: Player [Corvus] joined.
+[12:06:18] [Server thread/INFO]: [Essential Commands] Loading PlayerData for player with uuid '15ea2373-aa52-31f1-a0c6-4db1481ced78'.
+[12:06:18] [Server thread/INFO]: System chat: Corvus joined the game
+[12:06:18] [Server thread/INFO]: [Essential Commands] Loading PlayerProfile for player with uuid '15ea2373-aa52-31f1-a0c6-4db1481ced78'.
+[12:06:18] [Server thread/INFO]: Not sending network capabilities to Corvus as JamLib is not installed
+[12:06:19] [Server thread/INFO]: [MC1-HUMAN-AI] ATTACHED Corvus style=KNIGHT stance=WARNING home=(10,62,46)
+[12:06:19] [Server thread/INFO]: [MC1-HUMAN-AI] POLICY Corvus adapt=0 gapple=0.45 crit=0.38 axe=true pearl=false pillar=false squad=
+[12:06:19] [Server thread/INFO]: [MC1-HUMAN-AI] POLICYEX Corvus cobweb=false water=true wind=false xbow=false bait=false flank=0.25
+[12:06:19] [Server thread/INFO]: [MC1-HUMAN-AI] CAMP_BUILT Corvus type=bandit blocks=6 at (11,62,47)
+[12:06:21] [Server thread/INFO]: [MC1-HUMAN-AI] STANCE Corvus -> HOSTILE target=Lk0
+[12:06:21] [Server thread/INFO]: [MC1-HUMAN-AI] COMBAT_SNAPSHOT {"bot":"Corvus","player":"Lk0","squad":"","duration":0.0,"meleeDmg":0.0,"rangedDmg":0.0,"otherDmg":0.0,"avgDist":0.0,"shieldSec":0.0,"fleeCount":0,"playerHeals":0,"highGroundSec":0.0,"trappedCount":0,"weapon":"netherite_sword","biome":"plains","timePhase":"day","raining":false,"npcAllies":0,"playerAllies":0}
+[12:06:21] [Server thread/INFO]: [MC1-HUMAN-AI] BIG_MOVE Corvus trident WARN
+[12:06:22] [Server thread/INFO]: [MC1-HUMAN-AI] BIG_MOVE Corvus trident LAND
+[12:06:22] [Server thread/INFO]: [MC1-HUMAN-AI] PVP_SKILL Corvus TRIDENT_THROW target=Lk0
+[12:06:24] [Server thread/INFO]: Player Watcher standing on air - force-sending blocks below
+[12:06:26] [Server thread/INFO]: [MC1-HUMAN-AI] BIG_MOVE Corvus fire_charge WARN
+[12:06:26] [Server thread/INFO]: Player Lk0 standing on air - force-sending blocks below
+[12:06:27] [Server thread/INFO]: [MC1-HUMAN-AI] BIG_MOVE Corvus fire_charge LAND
+[12:06:27] [Server thread/INFO]: [MC1-HUMAN-AI] PVP_SKILL Corvus FIRE_CHARGE target=Lk0
+[12:06:30] [Server thread/INFO]: [MC1-HUMAN-AI] BIG_MOVE Corvus spell_storm WARN
+[12:06:31] [Server thread/INFO]: [MC1-HUMAN-AI] BIG_MOVE Corvus spell_storm LAND
+[12:06:31] [Server thread/INFO]: [MC1-HUMAN-AI] SIGNATURE Corvus STORM at Lk0
+[12:06:34] [Server thread/INFO]: [MC1-HUMAN-AI] BIG_MOVE Corvus fire_charge WARN
+[12:06:34] [Server thread/INFO]: Player Watcher standing on air - force-sending blocks below
+[12:06:35] [Server thread/INFO]: [MC1-HUMAN-AI] BIG_MOVE Corvus fire_charge LAND
+[12:06:37] [Server thread/INFO]: Player Lk0 standing on air - force-sending blocks below
+[12:06:38] [Server thread/INFO]: [MC1-HUMAN-AI] BIG_MOVE Corvus trident WARN
+[12:06:39] [Server thread/INFO]: [MC1-HUMAN-AI] BIG_MOVE Corvus trident LAND
+[12:06:39] [Server thread/INFO]: [MC1-HUMAN-AI] PVP_SKILL Corvus TRIDENT_THROW target=Lk0
+[12:06:39] [Server thread/INFO]: Corvus lost connection: Killed
+[12:06:39] [Server thread/INFO]: System chat: 🔱 [Outlaw] Corvus left the game
+[12:06:39] [Server thread/INFO]: [voicechat] Disconnecting client Corvus
+[12:06:40] [Server thread/INFO]: Lk1[/172.18.0.1:52124] logged in with entity id 131 at (-0.5, 62.0, -1.5)
+[12:06:40] [Server thread/INFO]: Player [Lk1] joined.
+[12:06:40] [Server thread/INFO]: [Essential Commands] Loading PlayerData for player with uuid '63cf6a1e-1bdb-36b5-99f5-22d8d233355a'.
+[12:06:40] [Server thread/INFO]: System chat: Lk1 joined the game
+[12:06:40] [Server thread/INFO]: [Essential Commands] Loading PlayerProfile for player with uuid '63cf6a1e-1bdb-36b5-99f5-22d8d233355a'.
+[12:06:40] [Server thread/INFO]: Not sending network capabilities to Lk1 as JamLib is not installed
+[12:06:40] [Server thread/WARN]: Lk1 moved too quickly! -0.5,62.0,-1.5
+[12:06:40] [Netty Epoll IO #6/INFO]: Player [Lk0] disconnected.
+[12:06:40] [Server thread/INFO]: Lk0 lost connection: Disconnected
+[12:06:40] [Server thread/INFO]: System chat: Lk0 left the game
+[12:06:40] [Server thread/INFO]: [voicechat] Disconnecting client Lk0
+[12:06:42] [Server thread/INFO]: System chat: Lk1 has completed the challenge [Cover Me in Debris]
+[12:06:42] [Server thread/INFO]: [Not Secure] <Lk1> !npc spawn_roaming thalassa
+[12:06:42] [Server thread/INFO]: Thalassa[local] logged in with entity id 165 at (192.5, 62.0, -20.5)
+[12:06:42] [Server thread/INFO]: Player [Thalassa] joined.
+[12:06:42] [Server thread/INFO]: [Essential Commands] Loading PlayerData for player with uuid '6607ee2d-6b51-3b74-91a5-80ea4f646cf9'.
+[12:06:42] [Server thread/INFO]: System chat: Thalassa joined the game
+[12:06:42] [Server thread/INFO]: [Essential Commands] Loading PlayerProfile for player with uuid '6607ee2d-6b51-3b74-91a5-80ea4f646cf9'.
+[12:06:42] [Server thread/INFO]: Not sending network capabilities to Thalassa as JamLib is not installed
+[12:06:43] [Server thread/INFO]: [MC1-HUMAN-AI] ATTACHED Thalassa style=KNIGHT stance=WARNING home=(193,62,-20)
+[12:06:43] [Server thread/INFO]: [MC1-HUMAN-AI] POLICY Thalassa adapt=0 gapple=0.45 crit=0.38 axe=true pearl=false pillar=false squad=
+[12:06:43] [Server thread/INFO]: [MC1-HUMAN-AI] POLICYEX Thalassa cobweb=false water=true wind=false xbow=false bait=false flank=0.25
+[12:06:44] [Server thread/INFO]: Player Watcher standing on air - force-sending blocks below
+[12:06:45] [Server thread/INFO]: [MC1-HUMAN-AI] STANCE Thalassa -> HOSTILE target=Lk1
+[12:06:45] [Server thread/INFO]: [MC1-HUMAN-AI] COMBAT_SNAPSHOT {"bot":"Thalassa","player":"Lk1","squad":"","duration":0.0,"meleeDmg":0.0,"rangedDmg":0.0,"otherDmg":0.0,"avgDist":12.1,"shieldSec":0.0,"fleeCount":0,"playerHeals":0,"highGroundSec":0.0,"trappedCount":0,"weapon":"netherite_sword","biome":"plains","timePhase":"day","raining":false,"npcAllies":0,"playerAllies":0}
+[12:06:45] [Server thread/INFO]: [MC1-HUMAN-AI] BIG_MOVE Thalassa trident WARN
+[12:06:46] [Server thread/INFO]: [MC1-HUMAN-AI] BIG_MOVE Thalassa trident LAND
+[12:06:46] [Server thread/INFO]: [MC1-HUMAN-AI] PVP_SKILL Thalassa TRIDENT_THROW target=Lk1
+[12:06:51] [Server thread/INFO]: [MC1-HUMAN-AI] BIG_MOVE Thalassa spell_storm WARN
+[12:06:51] [Server thread/INFO]: Player Lk1 standing on air - force-sending blocks below
+[12:06:52] [Server thread/INFO]: [MC1-HUMAN-AI] BIG_MOVE Thalassa spell_storm LAND
+[12:06:52] [Server thread/INFO]: [MC1-HUMAN-AI] SIGNATURE Thalassa STORM at Lk1
+[12:06:52] [Server thread/INFO]: [MC1-HUMAN-AI] COMBAT_CUE Thalassa Lk1 COMBO
+[12:06:54] [Server thread/INFO]: Player Watcher standing on air - force-sending blocks below
+[12:06:55] [Server thread/INFO]: [MC1-HUMAN-AI] BIG_MOVE Thalassa spell_bolt WARN
+[12:06:56] [Server thread/INFO]: [MC1-HUMAN-AI] BIG_MOVE Thalassa spell_bolt LAND
+[12:06:56] [Server thread/INFO]: [MC1-HUMAN-AI] SIGNATURE Thalassa BOLT at Lk1
+[12:06:59] [Server thread/INFO]: [MC1-HUMAN-AI] BIG_MOVE Thalassa trident WARN
+[12:07:00] [Server thread/INFO]: [MC1-HUMAN-AI] BIG_MOVE Thalassa trident LAND
+[12:07:00] [Server thread/INFO]: [MC1-HUMAN-AI] PVP_SKILL Thalassa TRIDENT_THROW target=Lk1
+[12:07:00] [Server thread/INFO]: Thalassa lost connection: Killed
+[12:07:00] [Server thread/INFO]: System chat: 🌊 [Outlaw] Thalassa left the game
+[12:07:00] [Server thread/INFO]: [voicechat] Disconnecting client Thalassa
+[12:07:01] [Server thread/INFO]: Lk2[/172.18.0.1:57458] logged in with entity id 207 at (-9.5, 62.0, 7.5)
+[12:07:01] [Server thread/INFO]: Player [Lk2] joined.
+[12:07:01] [Server thread/INFO]: [Essential Commands] Loading PlayerData for player with uuid 'b47c696c-d5f1-3d15-b944-c1f4264fe158'.
+[12:07:01] [Server thread/INFO]: System chat: Lk2 joined the game
+[12:07:01] [Server thread/INFO]: [Essential Commands] Loading PlayerProfile for player with uuid 'b47c696c-d5f1-3d15-b944-c1f4264fe158'.
+[12:07:01] [Server thread/INFO]: Not sending network capabilities to Lk2 as JamLib is not installed
+[12:07:01] [Netty Epoll IO #1/INFO]: Player [Lk1] disconnected.
+[12:07:01] [Server thread/INFO]: Lk1 lost connection: Disconnected
+[12:07:01] [Server thread/INFO]: System chat: Lk1 left the game
+[12:07:01] [Server thread/INFO]: [voicechat] Disconnecting client Lk1
+[12:07:03] [Server thread/INFO]: System chat: Lk2 has completed the challenge [Cover Me in Debris]
+[12:07:03] [Server thread/INFO]: [Not Secure] <Lk2> !npc spawn_roaming vexia
+[12:07:03] [Server thread/INFO]: Vexia[local] logged in with entity id 250 at (513.5, 62.0, -53.5)
+[12:07:03] [Server thread/INFO]: Player [Vexia] joined.
+[12:07:03] [Server thread/INFO]: [Essential Commands] Loading PlayerData for player with uuid '2906fd35-2f7f-3d92-9d72-6a8527e475b5'.
+[12:07:03] [Server thread/INFO]: System chat: Vexia joined the game
+[12:07:03] [Server thread/INFO]: [Essential Commands] Loading PlayerProfile for player with uuid '2906fd35-2f7f-3d92-9d72-6a8527e475b5'.
+[12:07:03] [Server thread/INFO]: Not sending network capabilities to Vexia as JamLib is not installed
+[12:07:04] [Server thread/INFO]: [MC1-HUMAN-AI] ATTACHED Vexia style=ARCHER stance=WARNING home=(514,62,-53)
+[12:07:04] [Server thread/INFO]: [MC1-HUMAN-AI] POLICY Vexia adapt=0 gapple=0.45 crit=0.18 axe=false pearl=false pillar=true squad=
+[12:07:04] [Server thread/INFO]: [MC1-HUMAN-AI] POLICYEX Vexia cobweb=false water=false wind=false xbow=true bait=false flank=0.7
+[12:07:04] [Server thread/INFO]: [MC1-HUMAN-AI] CAMP_BUILT Vexia type=bandit blocks=6 at (515,62,-52)
+[12:07:04] [Server thread/INFO]: Player Watcher standing on air - force-sending blocks below
+[12:07:06] [Server thread/INFO]: [MC1-HUMAN-AI] STANCE Vexia -> HOSTILE target=Lk2
+[12:07:06] [Server thread/INFO]: [MC1-HUMAN-AI] COMBAT_SNAPSHOT {"bot":"Vexia","player":"Lk2","squad":"","duration":0.0,"meleeDmg":0.0,"rangedDmg":0.0,"otherDmg":0.0,"avgDist":16.0,"shieldSec":0.0,"fleeCount":0,"playerHeals":0,"highGroundSec":0.0,"trappedCount":0,"weapon":"netherite_sword","biome":"plains","timePhase":"day","raining":false,"npcAllies":0,"playerAllies":0}
+[12:07:09] [Server thread/INFO]: [MC1-HUMAN-AI] PVP_SKILL Vexia RELOAD target=Lk2
+[12:07:13] [Server thread/INFO]: [MC1-HUMAN-AI] COMBAT_CUE Vexia Lk2 KITED
+[12:07:13] [Server thread/INFO]: [MC1-HUMAN-AI] BIG_MOVE Vexia rapid_fire WARN
+[12:07:13] [Server thread/INFO]: Player Lk2 standing on air - force-sending blocks below
+[12:07:14] [Server thread/INFO]: Player Watcher standing on air - force-sending blocks below
+[12:07:14] [Server thread/INFO]: [MC1-HUMAN-AI] BIG_MOVE Vexia rapid_fire LAND
+[12:07:14] [Server thread/INFO]: [MC1-HUMAN-AI] SIGNATURE Vexia RAPID at Lk2
+[12:07:16] [Server thread/INFO]: [MC1-HUMAN-AI] PVP_SKILL Vexia ARROWS target=Lk2
+[12:07:16] [Server thread/INFO]: [MC1-HUMAN-AI] PVP_SKILL Vexia ARROWS target=Lk2
+[12:07:17] [Server thread/INFO]: [MC1-HUMAN-AI] PVP_SKILL Vexia ARROWS target=Lk2
+[12:07:18] [Server thread/INFO]: [MC1-HUMAN-AI] PVP_SKILL Vexia RELOAD target=Lk2
+[12:07:23] [Server thread/INFO]: Player Lk2 standing on air - force-sending blocks below
+[12:07:24] [Server thread/INFO]: Player Watcher standing on air - force-sending blocks below
+[12:07:24] [Server thread/INFO]: [MC1-HUMAN-AI] PVP_SKILL Vexia RELOAD target=Lk2
+[12:07:29] [Server thread/INFO]: [MC1-HUMAN-AI] PVP_SKILL Vexia RELOAD target=Lk2
+[12:07:31] [Server thread/INFO]: [MC1-HUMAN-AI] BIG_MOVE Vexia spell_volley WARN
+[12:07:32] [Server thread/INFO]: [MC1-HUMAN-AI] BIG_MOVE Vexia spell_volley LAND
+[12:07:32] [Server thread/INFO]: [MC1-HUMAN-AI] SIGNATURE Vexia VOLLEY at Lk2
+[12:07:33] [Server thread/INFO]: [MC1-HUMAN-AI] PVP_SKILL Vexia ARROWS target=Lk2
+[12:07:34] [Server thread/INFO]: Player Watcher standing on air - force-sending blocks below
+[12:07:35] [Server thread/INFO]: [MC1-HUMAN-AI] COMBAT_CUE Vexia Lk2 COMBO
+[12:07:36] [Server thread/INFO]: [MC1-HUMAN-AI] PVP_SKILL Vexia RELOAD target=Lk2
+[12:07:39] [Server thread/INFO]: [MC1-HUMAN-AI] TELEPORT Vexia move=ARCANE_BLINK combat=true cd_ticks=400 dist=7.2 tick=2520
+[12:07:39] [Server thread/INFO]: [MC1-HUMAN-AI] MATCH_DRAW got_away {"bot":"Vexia","player":"Lk2","won":false,"duration":33.2,"dmgDealt":140.0,"hits":15,"meleeDmg":0.0,"rangedDmg":0.0,"otherDmg":0.0,"blocks":0,"avgDist":17.7,"heightDiff":0.02,"unusedGapples":1,"usedFire":false,"sprintedAway":false,"burstDps":0.00,"adapt":0,"dmgByType":{},"vehicleTraps":0,"trapBreaks":0,"retreats":0,"noLosHits":0,"disengaged":false,"maceSmashes":0,"spearHits":0,"shieldBreaks":0,"lavaPushedDmg":0.0,"combatBoxBreaks":0,"states":{"CAN_HIT":28.8},"dmgByState":{},"pitSec":0.0}
+[12:07:39] [Server thread/INFO]: [MC1-HUMAN-AI] DISENGAGE_NEUTRAL Vexia FROM Lk2 REASON got_away
+[12:07:39] [Server thread/INFO]: [MC1-HUMAN-AI] DETACHED Vexia
+[12:07:39] [Server thread/INFO]: Vexia lost connection: Killed
+[12:07:39] [Server thread/INFO]: System chat: 🏹 [Outlaw] Vexia left the game
+[12:07:39] [Server thread/INFO]: [voicechat] Disconnecting client Vexia
+[12:07:44] [Server thread/INFO]: Player Watcher standing on air - force-sending blocks below
+[12:07:51] [Server thread/INFO]: Lk3[/172.18.0.1:56200] logged in with entity id 340 at (-8.5, 62.0, -0.5)
+[12:07:51] [Server thread/INFO]: Player [Lk3] joined.
+[12:07:51] [Server thread/INFO]: [Essential Commands] Loading PlayerData for player with uuid '1a174b68-027d-32a0-b97c-1e0c8bfb5292'.
+[12:07:51] [Server thread/INFO]: System chat: Lk3 joined the game
+[12:07:51] [Server thread/INFO]: [Essential Commands] Loading PlayerProfile for player with uuid '1a174b68-027d-32a0-b97c-1e0c8bfb5292'.
+[12:07:51] [Server thread/INFO]: Not sending network capabilities to Lk3 as JamLib is not installed
+[12:07:51] [Netty Epoll IO #3/INFO]: Player [Lk2] disconnected.
+[12:07:51] [Server thread/INFO]: Lk2 lost connection: Disconnected
+[12:07:51] [Server thread/INFO]: System chat: Lk2 left the game
+[12:07:51] [Server thread/INFO]: [voicechat] Disconnecting client Lk2
+[12:07:53] [Server thread/INFO]: System chat: Lk3 has made the advancement [Suit Up]
+[12:07:53] [Server thread/INFO]: [Not Secure] <Lk3> !npc spawn_roaming vanguard
+[12:07:53] [Server thread/INFO]: Vanguard[local] logged in with entity id 460 at (805.5, 62.0, 43.5)
+[12:07:53] [Server thread/INFO]: Player [Vanguard] joined.
+[12:07:53] [Server thread/INFO]: [Essential Commands] Loading PlayerData for player with uuid '62cca10b-57ae-3bbe-b05b-e193fa6fcfdf'.
+[12:07:53] [Server thread/INFO]: System chat: Vanguard joined the game
+[12:07:53] [Server thread/INFO]: [Essential Commands] Loading PlayerProfile for player with uuid '62cca10b-57ae-3bbe-b05b-e193fa6fcfdf'.
+[12:07:53] [Server thread/INFO]: Not sending network capabilities to Vanguard as JamLib is not installed
+[12:07:54] [Server thread/INFO]: Player Watcher standing on air - force-sending blocks below
+[12:07:54] [Server thread/INFO]: [MC1-HUMAN-AI] ATTACHED Vanguard style=LANCER stance=HOSTILE home=(806,62,44)
+[12:07:54] [Server thread/INFO]: [MC1-HUMAN-AI] POLICY Vanguard adapt=0 gapple=0.45 crit=0.34 axe=false pearl=false pillar=false squad=
+[12:07:54] [Server thread/INFO]: [MC1-HUMAN-AI] POLICYEX Vanguard cobweb=false water=false wind=false xbow=false bait=false flank=0.25
+[12:07:54] [Server thread/INFO]: [MC1-HUMAN-AI] STANCE Vanguard -> HOSTILE target=Lk3
+[12:07:54] [Server thread/INFO]: [MC1-HUMAN-AI] MOUNTED Vanguard onto Valoria Warhorse (tag=mc1_mount_vanguard)
+[12:07:54] [Server thread/INFO]: [MC1-HUMAN-AI] CAMP_BUILT Vanguard type=bandit blocks=6 at (807,62,45)
+[12:07:56] [Server thread/INFO]: [MC1-HUMAN-AI] MOUNTED Vanguard onto Valoria Warhorse (tag=mc1_mount_vanguard)
+[12:07:56] [Server thread/INFO]: [MC1-HUMAN-AI] STANCE Vanguard -> HOSTILE target=Lk3
+[12:07:56] [Server thread/INFO]: [MC1-HUMAN-AI] CHALLENGE Vanguard TO Lk3
+[12:08:04] [Server thread/INFO]: Player Watcher standing on air - force-sending blocks below
+[12:08:14] [Server thread/INFO]: Player Watcher standing on air - force-sending blocks below
+[12:08:24] [Server thread/INFO]: Player Watcher standing on air - force-sending blocks below
+[12:08:26] [Server thread/INFO]: [MC1-HUMAN-AI] CHALLENGE Vanguard TO Lk3
+[12:08:34] [Server thread/INFO]: Player Watcher standing on air - force-sending blocks below
+[12:08:44] [Server thread/INFO]: Player Watcher standing on air - force-sending blocks below
+[12:08:54] [Server thread/INFO]: Player Watcher standing on air - force-sending blocks below
+[12:08:56] [Server thread/INFO]: [MC1-HUMAN-AI] CHALLENGE Vanguard TO Lk3
+[12:09:04] [Server thread/INFO]: Player Watcher standing on air - force-sending blocks below
+[12:09:14] [Server thread/INFO]: Player Watcher standing on air - force-sending blocks below
+[12:09:24] [Server thread/INFO]: Player Watcher standing on air - force-sending blocks below
+[12:09:26] [Server thread/INFO]: [MC1-HUMAN-AI] CHALLENGE Vanguard TO Lk3
+[12:09:34] [Server thread/INFO]: Player Watcher standing on air - force-sending blocks below
+[12:09:44] [Server thread/INFO]: Player Watcher standing on air - force-sending blocks below
+[12:09:54] [Server thread/INFO]: Player Watcher standing on air - force-sending blocks below
+[12:09:56] [Server thread/INFO]: [MC1-HUMAN-AI] DISMOUNTED Vanguard at 788, 62, 0 why=stuck
+[12:10:02] [Server thread/INFO]: [MC1-HUMAN-AI] MATCH_DRAW unanswered {"bot":"Vanguard","player":"Lk3","won":false,"duration":1.0,"dmgDealt":0.0,"hits":0,"meleeDmg":0.0,"rangedDmg":0.0,"otherDmg":0.0,"blocks":0,"avgDist":4.0,"heightDiff":0.00,"unusedGapples":1,"usedFire":false,"sprintedAway":false,"burstDps":0.00,"adapt":0,"dmgByType":{},"vehicleTraps":0,"trapBreaks":0,"retreats":0,"noLosHits":0,"disengaged":false,"maceSmashes":0,"spearHits":0,"shieldBreaks":0,"lavaPushedDmg":0.0,"combatBoxBreaks":0,"states":{},"dmgByState":{},"pitSec":0.0}
+[12:10:02] [Server thread/INFO]: [MC1-HUMAN-AI] DISENGAGE_NEUTRAL Vanguard FROM Lk3 REASON unanswered
+[12:10:02] [Server thread/INFO]: [MC1-HUMAN-AI] DETACHED Vanguard
+[12:10:02] [Server thread/INFO]: Vanguard lost connection: Killed
+[12:10:02] [Server thread/INFO]: System chat: 🛡 [Raider] Vanguard left the game
+[12:10:02] [Server thread/INFO]: [voicechat] Disconnecting client Vanguard
+[12:10:02] [Netty Epoll IO #7/INFO]: Player [Lk3] disconnected.
+[12:10:02] [Netty Epoll IO #4/INFO]: Player [Watcher] disconnected.
+[12:10:02] [Server thread/INFO]: Watcher lost connection: Disconnected
+[12:10:02] [Server thread/INFO]: System chat: Watcher left the game
+[12:10:02] [Server thread/INFO]: [voicechat] Disconnecting client Watcher
+[12:10:02] [Server thread/INFO]: Lk3 lost connection: Disconnected
+[12:10:02] [Server thread/INFO]: System chat: Lk3 left the game
+[12:10:02] [Server thread/INFO]: [voicechat] Disconnecting client Lk3

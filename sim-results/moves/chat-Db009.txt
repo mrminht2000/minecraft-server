@@ -1,0 +1,93 @@
+    17.6 chat.type.advancement.task(Db009, chat.square_brackets(advancements.story.enter_the_nether.title()))
+    17.7 multiplayer.player.joined(Db010)
+    17.8 chat.type.advancement.task(Db010, chat.square_brackets(advancements.story.enter_the_end.title()))
+    18.7 chat.type.advancement.challenge(Db008, chat.square_brackets(advancements.nether.netherite_armor.title()))
+    18.9 multiplayer.player.joined(Db011)
+    19.0 chat.type.advancement.task(Db011, chat.square_brackets(advancements.story.enter_the_nether.title()))
+    19.1 chat.type.advancement.challenge(Db009, chat.square_brackets(advancements.nether.netherite_armor.title()))
+    19.4 chat.type.advancement.task(Db009, chat.square_brackets(advancements.nether.find_bastion.title()))
+    19.4 ✦ Welcome to Valoria, Db009.
+    19.4 Call @god anywhere for blessings, dawn, clear skies, or guidance.
+    19.4 chat.type.advancement.challenge(Db010, chat.square_brackets(advancements.nether.netherite_armor.title()))
+    19.4 Look at any NPC or tag @name to speak, trade, or take errands.
+    19.5 Hang a Bell at home to ward off outlaw spawns, or type !afk when away.
+    19.8 multiplayer.player.joined(Valkyr)
+    19.9 Unsure where to begin? Type !next. For all words of power, type !guide.
+    20.4 multiplayer.player.joined(Ignis)
+    20.6 chat.type.advancement.challenge(Db011, chat.square_brackets(advancements.nether.netherite_armor.title()))
+    21.2 multiplayer.player.joined(Malakor)
+    24.4 [🌋 Ignis the Cinder Lord → @Db009] Ash-walker... thou treadest upon the Throne of Embers. Face Ignis the Cinder Lord in trial by flame, or flee back to thy green world!
+    27.9 [bar] ✦ Ignis crouches for a Mace leap. Shield up!
+    32.0 [bar] ✦ Ignis crouches for a Mace leap. Shield up!
+    35.8 [Valoria] ⚔ Ignis the Cinder Lord drew steel against Db009.
+    36.4 [✦ Ignis → @Db009] A star dies for you tonight!
+    36.4 [bar] ✦ Ignis pulls a star down. Leave the ring!
+    39.7 [🌋 Ignis the Cinder Lord → @Db009] Too slow to parry, Db009!
+    41.9 [bar] ✦ Ignis kindles a Fire Charge!
+    46.6 [bar] ✦ Ignis crouches for a Mace leap. Shield up!
+    50.3 [bar] ✦ Ignis calls the fire!
+    50.9 [✦ Ignis → @Db009] Look up, ash-to-be!
+    50.9 [bar] ✦ Ignis pulls lava from above. Leave the flames!
+    51.6 [🌋 Ignis the Cinder Lord → @Db009] The Throne of Embers awakens! Rise, Cinder Sentinels — reduce this intruder to ash!
+    54.2 [bar] ✦ Ignis kindles a Fire Charge!
+    60.1 [✦ Ignis → @Db009] A star dies for you tonight!
+    60.1 [bar] ✦ Ignis pulls a star down. Leave the ring!
+    62.1 multiplayer.player.left(🕸 [Witch] Morrigan)
+    63.1 multiplayer.player.left(🌌 [Boss] Valkyr)
+    63.5 [bar] ✦ Ignis kindles a Fire Charge!
+    65.2 multiplayer.player.left(🔥 [Outlaw] Malakor)
+    66.2 multiplayer.player.joined(Db012)
+    66.3 multiplayer.player.left(Db003)
+    67.0 multiplayer.player.left(🏹 [Raider] Duskshot)
+    67.0 multiplayer.player.joined(Db013)
+    67.2 chat.type.advancement.task(Db013, chat.square_brackets(advancements.story.enter_the_end.title()))
+    67.8 chat.type.advancement.challenge(Db012, chat.square_brackets(advancements.nether.netherite_armor.title()))
+    67.9 multiplayer.player.left(Db008)
+    68.4 multiplayer.player.joined(Vanguard)
+    68.9 multiplayer.player.joined(Kiana)
+    69.0 chat.type.advancement.challenge(Db013, chat.square_brackets(advancements.nether.netherite_armor.title()))
+    69.4 multiplayer.player.joined(Db014)
+    69.5 chat.type.advancement.task(Db014, chat.square_brackets(advancements.story.enter_the_nether.title()))
+    69.5 multiplayer.player.left(Db011)
+    69.7 [✦ Ignis → @Db009] Look up, ash-to-be!
+    69.7 [bar] ✦ Ignis pulls lava from above. Leave the flames!
+    69.9 multiplayer.player.joined(Malrec)
+    71.0 chat.type.advancement.challenge(Db014, chat.square_brackets(advancements.nether.netherite_armor.title()))
+    71.2 multiplayer.player.joined(Db015)
+    71.3 multiplayer.player.left(Db006)
+    72.4 [🌋 Ignis the Cinder Lord → @Db009] You flee a champion? Face my edge, Db009!
+    72.8 chat.type.advancement.challenge(Db015, chat.square_brackets(advancements.nether.netherite_armor.title()))
+    73.4 multiplayer.player.joined(Sylas)
+    74.4 [bar] ✦ Ignis kindles a Fire Charge!
+    78.4 [bar] ✦ Ignis kindles a Fire Charge!
+    82.6 [✦ Ignis → @Db009] I fall like the last ember of the world!
+    82.6 [bar] ✦ Ignis leaps for the sky. Shield up or run!
+    84.4 multiplayer.player.left(🏹 [Outlaw] Vexia)
+    86.4 multiplayer.player.left(🏜 [Outlaw] Zahir)
+    88.3 multiplayer.player.joined(Db016)
+    88.3 multiplayer.player.left(Db004)
+    88.6 [bar] ✦ Ignis breathes ash: step away!
+    89.9 chat.type.advancement.challenge(Db016, chat.square_brackets(advancements.nether.netherite_armor.title()))
+    90.3 multiplayer.player.joined(Db017)
+    90.3 multiplayer.player.left(Db007)
+    91.8 chat.type.advancement.challenge(Db017, chat.square_brackets(advancements.nether.netherite_armor.title()))
+    91.9 multiplayer.player.left(❄ [Outlaw] Bjorn)
+    92.2 multiplayer.player.joined(Corvus)
+    93.4 [✦ Ignis → @Db009] The heavens burn at my word!
+    93.4 [bar] ✦ Ignis pulls a star down. Leave the ring!
+    95.8 multiplayer.player.joined(Db018)
+    95.8 multiplayer.player.left(Db001)
+    96.6 multiplayer.player.left(♛ [Boss] Kaelen)
+    97.3 chat.type.advancement.challenge(Db018, chat.square_brackets(advancements.nether.netherite_armor.title()))
+    97.7 multiplayer.player.joined(Thalassa)
+    98.0 [bar] ✦ Ignis crouches for a Mace leap. Shield up!
+   100.3 multiplayer.player.joined(Db019)
+   100.4 multiplayer.player.left(Db002)
+   101.9 chat.type.advancement.challenge(Db019, chat.square_brackets(advancements.nether.netherite_armor.title()))
+   102.3 multiplayer.player.joined(Talon)
+   103.8 [bar] ✦ Ignis breathes ash: step away!
+   107.8 [✦ Ignis → @Db009] Burn a road through them, Cinderbrand!
+   107.8 [bar] ✦ Ignis gathers light. Step off the line!
+   112.7 [bar] ✦ Ignis crouches for a Mace leap. Shield up!
+   114.5 multiplayer.player.left(🌋 [Boss] Ignis)
+   117.0 multiplayer.player.left(🧪 [Outlaw] Sylas)

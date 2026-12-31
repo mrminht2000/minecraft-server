@@ -1,0 +1,51 @@
+   228.7 multiplayer.player.joined(SimCara)
+   228.7 chat.type.advancement.challenge(SimAnna, chat.square_brackets(advancements.nether.netherite_armor.title()))
+   228.9 multiplayer.player.joined(🛡 [Raider] Vanguard)
+   230.0 multiplayer.player.joined(✚ [Raider] Acolyte)
+   230.4 ✦ Welcome to Valoria, SimBen.
+   230.4 Call @god anywhere for blessings, dawn, clear skies, or guidance.
+   230.4 Look at any NPC or tag @name to speak, trade, or take errands.
+   230.4 Hang a Bell at home to ward off outlaw spawns, or type !afk when away.
+   230.4 Unsure where to begin? Type !next. For all words of power, type !guide.
+   231.3 [🛡 Valoria Vanguard → @SimAnna] You beat me before, SimAnna, yet I studied every swing. Let us see if your steel holds now!
+   231.3 [🛡 Valoria Vanguard → @SimBen] You beat me before, SimAnna, yet I studied every swing. Let us see if your steel holds now!
+   231.3 [🛡 Valoria Vanguard → @SimCara] You beat me before, SimAnna, yet I studied every swing. Let us see if your steel holds now!
+   231.3 [✚ Acolyte of Dawn → @SimAnna] Your arrows won't keep me at bay twice, SimAnna! Watch the shadows close in!
+   231.3 [✚ Acolyte of Dawn → @SimBen] Your arrows won't keep me at bay twice, SimAnna! Watch the shadows close in!
+   234.3 [✚ Acolyte of Dawn → @SimCara] Your arrows won't keep me at bay twice, SimAnna! Watch the shadows close in!
+   236.1 [✦ Vanguard → @SimAnna] My blade reaches further than you think!
+   237.3 [✦ Vanguard → @SimBen] You bring company? Then I hold nothing back!
+   237.9 death.attack.player(🛡 [Raider] Vanguard, SimBen)
+   237.9 multiplayer.player.left(🛡 [Raider] Vanguard)
+   237.9 [bar] Valoria Vanguard will remember how you fight.
+   237.9 [🛡 Valoria Vanguard → @SimBen] My shield breaks... press on, squadmates!
+   237.9 [Valoria] Valoria Vanguard falls. Orin Ironforge will pay for this deed.
+   237.9 [Valoria] Spoils from Valoria Vanguard: only battered scraps.
+   238.5 death.attack.player(✚ [Raider] Acolyte, SimAnna)
+   238.5 multiplayer.player.left(✚ [Raider] Acolyte)
+   238.6 [✚ Acolyte of Dawn → @SimAnna] My vials shatter... may the light endure...
+   261.6 multiplayer.player.joined(Malrec)
+   264.8 death.attack.player(👁 [Boss] Malrec, SimAnna)
+   264.8 multiplayer.player.left(👁 [Boss] Malrec)
+   264.9 [👁 Lord Malrec of the Outer Isles → @SimAnna] At last, a mortal worthy of the Outer Isles' silence...
+   264.9 [Valoria] ✦ SimAnna conquered the Ascension Trial and won Heavy Core, Silence Armor Trim, 2x Netherite Scrap, Crownbreaker of SimAnna, 3x Golden Apple.
+   265.5 multiplayer.player.left(SimCara)
+   267.7 multiplayer.player.joined(SimOp)
+   270.5 multiplayer.player.joined(Vexia)
+   273.8 [Valoria] ⚔ Vexia Duskbow drew steel against SimAnna.
+   274.5 [🏹 Vexia Duskbow → @SimAnna] Well, well — a fresh target wandered into range. Let us see if you can outrun Vexia Duskbow's arrows.
+   274.5 [🏹 Vexia Duskbow → @SimBen] Keep walking, darling — my string's already drawn and the wind favors my aim!
+   274.5 [🏹 Vexia Duskbow → @SimOp] Oh, how polite of you to stand in the open. Care to dance with Vexia's arrows?
+   279.8 [✦ Vexia → @SimAnna] One arrow, darling. Just one.
+   290.3 [🏹 Vexia Duskbow → @SimAnna] Right on the mark, SimAnna!
+   297.9 [✦ Vexia → @SimAnna] Dance for me, darling!
+   305.7 [🏹 Vexia Duskbow → @SimAnna] Too slow, darling! Shadows don't stand still for your sword!
+   315.6 [✦ Vexia → @SimAnna] Count them, if you can!
+   332.0 [🏹 Vexia Duskbow → @SimAnna] Trying to out-range a ranger? Cute.
+   332.6 [✦ Vexia → @SimAnna] Dance for me, darling!
+   343.6 [Valoria] Seraph Aetherion's light fades back into the skies.
+   343.6 multiplayer.player.left(✦ [God] Aetherion)
+   347.8 [✦ Vexia → @SimAnna] Count them, if you can!
+   360.4 [🏹 Vexia Duskbow → @SimAnna] Every draw finds its home!
+   362.8 [✦ Vexia → @SimAnna] Hold still. Or don't. No matter.
+   367.7 multiplayer.player.left(🏹 [Outlaw] Vexia)

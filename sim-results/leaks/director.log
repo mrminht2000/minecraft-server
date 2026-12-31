@@ -1,0 +1,23 @@
+2026-12-31 12:05:58,937 [INFO] mc1.llm: 9Router-Style Dual-Combo Router initialized | chat_combo=[OFFLINE] | reasoning_combo=[OFFLINE]
+2026-12-31 12:05:59,433 [INFO] mc1.main: MC1 Living World AI Director started | model=qwen4-35b-npc | roaming_max=2 | personas=41
+2026-12-31 12:05:59,446 [INFO] mc1.rcon: Connected & authenticated to RCON mc:25575
+2026-12-31 12:05:59,493 [INFO] mc1.director: Synced Offline v3 UUID ops (8 entries): Watcher, Lk0, Lk1, Lk2, Lk3, Lk4, Lk5, Lk6
+2026-12-31 12:05:59,672 [INFO] mc1.director: Startup cleanup completed (no orphaned NPC entities or Fake Players).
+2026-12-31 12:05:59,672 [INFO] mc1.logwatch: Starting real-time log watcher on /mc-data/logs/latest.log
+2026-12-31 12:05:59,672 [INFO] mc1.director: Starting World Director + Tactical Combat loop (tick=3.0s)
+2026-12-31 12:06:15,741 [INFO] mc1.director: Synced players_sleeping_percentage=100% (real Overworld players=1)
+2026-12-31 12:06:19,685 [INFO] mc1.director: Spawned adaptive NPC 'Corvus the Stormreaver' (FakePlayer=Corvus, style=knight, minecraft:overworld, gearTier=5, power=428, form=+0.071, tune=+0.098, player=Lk0, adapt=Lv.0, nemesis=0, squad=none) at 10, 62, 46
+2026-12-31 12:06:19,686 [INFO] mc1.director: Fair-spawn selected 'corvus' in biome=minecraft:plains (nemesis=False)
+2026-12-31 12:06:43,125 [INFO] mc1.director: Roaming NPC corvus despawned or vanished (no loot).
+2026-12-31 12:06:43,447 [INFO] mc1.director: Spawned adaptive NPC 'Captain Thalassa the Tidebreaker' (FakePlayer=Thalassa, style=knight, minecraft:overworld, gearTier=5, power=367, form=+0.014, tune=-0.029, player=Lk1, adapt=Lv.0, nemesis=0, squad=none) at 192, 62, -20
+2026-12-31 12:06:43,450 [INFO] mc1.director: Fair-spawn selected 'thalassa' in biome=minecraft:plains (nemesis=False)
+2026-12-31 12:07:04,195 [INFO] mc1.director: Roaming NPC thalassa despawned or vanished (no loot).
+2026-12-31 12:07:04,422 [INFO] mc1.director: Spawned adaptive NPC 'Vexia Duskbow' (FakePlayer=Vexia, style=archer, minecraft:overworld, gearTier=5, power=406, form=-0.042, tune=+0.060, player=Lk2, adapt=Lv.0, nemesis=0, squad=none) at 514, 62, -54
+2026-12-31 12:07:04,425 [INFO] mc1.director: Fair-spawn selected 'vexia' in biome=minecraft:plains (nemesis=False)
+2026-12-31 12:07:16,230 [INFO] mc1.director: Synced players_sleeping_percentage=66% (real Overworld players=2)
+2026-12-31 12:07:39,333 [INFO] mc1.director: Roaming NPC Vexia withdrew neutrally (got_away) from Lk2.
+2026-12-31 12:07:40,266 [INFO] mc1.director: Synced players_sleeping_percentage=100% (real Overworld players=2)
+2026-12-31 12:07:54,584 [INFO] mc1.director: Spawned adaptive NPC 'Valoria Vanguard' (FakePlayer=Vanguard, style=lancer, minecraft:overworld, gearTier=3, power=109, form=-0.020, tune=-0.031, player=Lk3, adapt=Lv.0, nemesis=0, squad=none) at 806, 62, 44
+2026-12-31 12:07:54,585 [INFO] mc1.director: Fair-spawn selected 'vanguard' in biome=minecraft:plains (nemesis=False)
+2026-12-31 12:07:55,290 [INFO] mc1.director: Synced players_sleeping_percentage=66% (real Overworld players=2)
+2026-12-31 12:10:02,371 [INFO] mc1.director: Roaming NPC Vanguard withdrew neutrally (unanswered) from Lk3.

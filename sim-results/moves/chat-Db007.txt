@@ -1,0 +1,73 @@
+     8.0 multiplayer.player.joined(Vexia)
+     8.0 chat.type.advancement.challenge(Db005, chat.square_brackets(advancements.nether.netherite_armor.title()))
+     9.9 chat.type.advancement.challenge(Db006, chat.square_brackets(advancements.nether.netherite_armor.title()))
+    11.7 ✦ Welcome to Valoria, Db007.
+    12.8 Call @god anywhere for blessings, dawn, clear skies, or guidance.
+    12.9 Look at any NPC or tag @name to speak, trade, or take errands.
+    12.9 chat.type.advancement.challenge(Db007, chat.square_brackets(advancements.nether.netherite_armor.title()))
+    12.9 Hang a Bell at home to ward off outlaw spawns, or type !afk when away.
+    12.9 Unsure where to begin? Type !next. For all words of power, type !guide.
+    14.0 multiplayer.player.joined(Duskshot)
+    14.2 multiplayer.player.joined(Zahir)
+    16.8 multiplayer.player.joined(Db008)
+    16.9 chat.type.advancement.task(Db008, chat.square_brackets(advancements.story.enter_the_end.title()))
+    17.5 multiplayer.player.joined(Db009)
+    17.6 chat.type.advancement.task(Db009, chat.square_brackets(advancements.story.enter_the_nether.title()))
+    17.7 multiplayer.player.joined(Db010)
+    17.8 chat.type.advancement.task(Db010, chat.square_brackets(advancements.story.enter_the_end.title()))
+    18.7 chat.type.advancement.challenge(Db008, chat.square_brackets(advancements.nether.netherite_armor.title()))
+    18.9 multiplayer.player.joined(Db011)
+    19.0 chat.type.advancement.task(Db011, chat.square_brackets(advancements.story.enter_the_nether.title()))
+    19.1 chat.type.advancement.challenge(Db009, chat.square_brackets(advancements.nether.netherite_armor.title()))
+    19.4 chat.type.advancement.task(Db009, chat.square_brackets(advancements.nether.find_bastion.title()))
+    19.4 chat.type.advancement.challenge(Db010, chat.square_brackets(advancements.nether.netherite_armor.title()))
+    19.8 multiplayer.player.joined(Valkyr)
+    20.4 multiplayer.player.joined(Ignis)
+    20.6 chat.type.advancement.challenge(Db011, chat.square_brackets(advancements.nether.netherite_armor.title()))
+    21.2 multiplayer.player.joined(Malakor)
+    21.9 [bar] ✦ Zahir lowers their Spear to charge!
+    24.2 [🏜 Zahir the Mirage Blade → @Db007] Out of the heat haze rides Zahir! Ride around him, or face my camel-mounted lance!
+    26.8 [bar] ✦ Zahir kindles a Fire Charge!
+    32.4 [✦ Zahir → @Db007] Look up! It rains iron!
+    32.4 [bar] ✦ Zahir hurls a spear up high. Leave the ring!
+    38.2 [bar] ✦ Zahir kindles a Fire Charge!
+    43.7 [bar] ✦ Zahir kindles a Fire Charge!
+    49.3 [✦ Zahir → @Db007] Breathe sand, stranger!
+    49.3 [bar] ✦ Zahir raises a sandstorm. Out of its way!
+    53.0 [bar] ✦ Zahir kindles a Fire Charge!
+    59.8 [✦ Zahir → @Db007] Look up! It rains iron!
+    59.8 [bar] ✦ Zahir hurls a spear up high. Leave the ring!
+    62.1 multiplayer.player.left(🕸 [Witch] Morrigan)
+    63.1 multiplayer.player.left(🌌 [Boss] Valkyr)
+    63.5 [bar] ✦ Zahir kindles a Fire Charge!
+    65.2 multiplayer.player.left(🔥 [Outlaw] Malakor)
+    66.2 multiplayer.player.joined(Db012)
+    66.3 multiplayer.player.left(Db003)
+    67.0 multiplayer.player.left(🏹 [Raider] Duskshot)
+    67.0 multiplayer.player.joined(Db013)
+    67.2 chat.type.advancement.task(Db013, chat.square_brackets(advancements.story.enter_the_end.title()))
+    67.8 chat.type.advancement.challenge(Db012, chat.square_brackets(advancements.nether.netherite_armor.title()))
+    67.9 multiplayer.player.left(Db008)
+    68.4 multiplayer.player.joined(Vanguard)
+    68.9 multiplayer.player.joined(Kiana)
+    69.0 chat.type.advancement.challenge(Db013, chat.square_brackets(advancements.nether.netherite_armor.title()))
+    69.4 multiplayer.player.joined(Db014)
+    69.5 chat.type.advancement.task(Db014, chat.square_brackets(advancements.story.enter_the_nether.title()))
+    69.5 multiplayer.player.left(Db011)
+    69.6 [✦ Zahir → @Db007] Breathe sand, stranger!
+    69.6 [bar] ✦ Zahir raises a sandstorm. Out of its way!
+    69.9 multiplayer.player.joined(Malrec)
+    71.0 chat.type.advancement.challenge(Db014, chat.square_brackets(advancements.nether.netherite_armor.title()))
+    71.2 multiplayer.player.joined(Db015)
+    71.3 multiplayer.player.left(Db006)
+    72.8 chat.type.advancement.challenge(Db015, chat.square_brackets(advancements.nether.netherite_armor.title()))
+    73.4 multiplayer.player.joined(Sylas)
+    76.0 [Valoria] ⚔ Zahir the Mirage Blade drew steel against Db007.
+    80.2 [✦ Zahir → @Db007] The dunes ride with me!
+    80.2 [bar] ✦ Zahir whistles for a horse. Shield up!
+    82.6 [bar] ✦ Zahir charges! SHIELD UP!
+    84.4 multiplayer.player.left(🏹 [Outlaw] Vexia)
+    86.4 multiplayer.player.left(🏜 [Outlaw] Zahir)
+    88.3 multiplayer.player.joined(Db016)
+    88.3 multiplayer.player.left(Db004)
+    89.9 chat.type.advancement.challenge(Db016, chat.square_brackets(advancements.nether.netherite_armor.title()))

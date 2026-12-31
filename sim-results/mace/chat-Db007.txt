@@ -1,0 +1,31 @@
+    10.4 chat.type.advancement.task(Db007, chat.square_brackets(advancements.story.enter_the_end.title()))
+    10.5 multiplayer.player.joined(Db004)
+    10.6 chat.type.advancement.task(Db004, chat.square_brackets(advancements.story.enter_the_nether.title()))
+    12.0 chat.type.advancement.challenge(Db007, chat.square_brackets(advancements.nether.netherite_armor.title()))
+    12.2 chat.type.advancement.challenge(Db004, chat.square_brackets(advancements.nether.netherite_armor.title()))
+    12.2 ✦ Welcome to Valoria, Db007.
+    12.2 Call @god anywhere for blessings, dawn, clear skies, or guidance.
+    12.2 Look at any NPC or tag @name to speak, trade, or take errands.
+    12.3 Hang a Bell at home to ward off outlaw spawns, or type !afk when away.
+    12.3 Unsure where to begin? Type !next. For all words of power, type !guide.
+    12.6 multiplayer.player.joined(Malrec)
+    12.9 multiplayer.player.joined(Ignis)
+    15.4 [bar] ✦ Malrec crouches for a Mace leap. Shield up!
+    16.3 [👁 Lord Malrec of the Outer Isles → @Db007] Dragon-slayer! Thou hast shattered the Beast, yet the Outer Isles kneel to Lord Malrec alone. Prove thy Netherite worthy! Even a sovereign tires of eternity, mortal.
+    19.0 [bar] ✦ Malrec crouches for a Mace leap. Shield up!
+    22.7 [✦ Malrec → @Db007] The void has an edge. This is it!
+    22.7 [bar] ✦ Malrec gathers light. Step off the line!
+    29.4 [bar] ✦ Malrec crouches for a Mace leap. Shield up!
+    32.1 [Valoria] ⚔ Lord Malrec of the Outer Isles drew steel against Db007.
+    35.2 [✦ Malrec → @Db007] The islands fell this way too.
+    35.2 [bar] ✦ Malrec opens a rift. Run from its heart!
+    40.6 [bar] ✦ Malrec crouches for a Mace leap. Shield up!
+    41.4 [bar] ✦ Malrec bends the ground beneath you: step away!
+    42.5 [👁 Lord Malrec of the Outer Isles → @Db007] Witness the Collapse of the Outer Isles! Gravity itself obeys Lord Malrec!
+    45.7 [✦ Malrec → @Db007] Even the sky serves me!
+    45.7 [bar] ✦ Malrec leaps for the sky. Shield up or run!
+    55.1 [👁 Lord Malrec of the Outer Isles → @Db007] Even high peaks bow to a sovereign.
+    80.1 [✦ Malrec → @Db007] The void breeds. Behold!
+    80.1 [bar] ✦ Malrec calls the beasts. Strike now!
+    86.1 multiplayer.player.left(🔨 [Raider] Talon)
+    86.2 multiplayer.player.left(Db001)

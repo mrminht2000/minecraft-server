@@ -1,0 +1,19 @@
+    49.1 multiplayer.player.left(Lk1)
+    50.6 chat.type.advancement.challenge(Lk2, chat.square_brackets(advancements.nether.netherite_armor.title()))
+    50.9 ✦ Welcome to Valoria, Lk2.
+    50.9 Call @god anywhere for blessings, dawn, clear skies, or guidance.
+    50.9 Look at any NPC or tag @name to speak, trade, or take errands.
+    51.0 multiplayer.player.joined(Vexia)
+    51.0 Hang a Bell at home to ward off outlaw spawns, or type !afk when away.
+    51.0 Unsure where to begin? Type !next. For all words of power, type !guide.
+    54.7 [🏹 Vexia Duskbow → @Lk2] Oh, how polite of you to stand in the open. Care to dance with Vexia's arrows? The string bites my fingers today... count yourself lucky.
+    56.8 [bar] ✦ Vexia kneels to reload!
+    61.1 [✦ Vexia → @Lk2] Count them, if you can!
+    61.1 [bar] ✦ Vexia loads every bolt. Take cover!
+    65.8 [bar] ✦ Vexia kneels to reload!
+    72.0 [bar] ✦ Vexia kneels to reload!
+    77.5 [bar] ✦ Vexia kneels to reload!
+    79.1 [✦ Vexia → @Lk2] Dance for me, darling!
+    79.1 [bar] ✦ Vexia shoots at the sky. Leave the ring!
+    83.9 [bar] ✦ Vexia kneels to reload!
+    86.9 multiplayer.player.left(🏹 [Outlaw] Vexia)

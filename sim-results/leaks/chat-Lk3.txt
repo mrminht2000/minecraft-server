@@ -1,0 +1,14 @@
+    99.2 multiplayer.player.left(Lk2)
+   100.6 chat.type.advancement.task(Lk3, chat.square_brackets(advancements.story.obtain_armor.title()))
+   100.9 ✦ Welcome to Valoria, Lk3.
+   100.9 Call @god anywhere for blessings, dawn, clear skies, or guidance.
+   100.9 Look at any NPC or tag @name to speak, trade, or take errands.
+   100.9 Hang a Bell at home to ward off outlaw spawns, or type !afk when away.
+   100.9 Unsure where to begin? Type !next. For all words of power, type !guide.
+   101.2 multiplayer.player.joined(Vanguard)
+   104.1 [🛡 Valoria Vanguard → @Lk3] You there, Lk3! Set foot on solid ground and face me, or pass in peace.
+   105.8 [🛡 Valoria Vanguard → @Lk3] Close ranks, squad! Let this warrior earn every inch!
+   134.1 [🛡 Valoria Vanguard → @Lk3] Come and stand before me, Lk3! I shall wait... for a while.
+   164.0 [🛡 Valoria Vanguard → @Lk3] You there, Lk3! Set foot on solid ground and face me, or pass in peace.
+   194.1 [🛡 Valoria Vanguard → @Lk3] I do not strike at travellers, Lk3. Stop and draw your blade, if you dare.
+   229.9 multiplayer.player.left(🛡 [Raider] Vanguard)

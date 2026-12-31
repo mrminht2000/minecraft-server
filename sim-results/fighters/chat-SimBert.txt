@@ -1,0 +1,50 @@
+     7.9 multiplayer.player.joined(SimOp)
+     8.4 ✦ Welcome to Valoria, SimBert.
+     8.4 Call @god anywhere for blessings, dawn, clear skies, or guidance.
+     8.4 Look at any NPC or tag @name to speak, trade, or take errands.
+     8.5 Hang a Bell at home to ward off outlaw spawns, or type !afk when away.
+     8.5 Unsure where to begin? Type !next. For all words of power, type !guide.
+    11.4 multiplayer.player.joined(Barnaby)
+    12.4 multiplayer.player.joined(Orin)
+    13.4 multiplayer.player.joined(Lyra)
+    14.1 [⚖ Barnaby the Peddler] Have you glimpsed SimBert's settlement in the daylight, Orin Ironforge? Fresh timbers go up every sunrise.
+    14.4 multiplayer.player.joined(Aldric)
+    15.4 multiplayer.player.joined(Cedric)
+    16.4 multiplayer.player.joined(Eldrin)
+    16.4 [⚒ Orin Ironforge] Aye, Barnaby the Peddler — good stonework draws good coin, and I mean to be here when the roofs are finished!
+    17.4 multiplayer.player.joined(Thorne)
+    18.4 multiplayer.player.joined(Freya)
+    19.4 multiplayer.player.joined(Valen)
+    20.2 [Valoria] Guild traders have arrived. Walk close to talk or right-click to browse.
+    24.0 [⚔ Captain Thorne → @SimAnna] Four blades stand under my banner. Hear what each is good for.
+    28.0 [⚔ Captain Thorne → @SimAnna] Here is what you should know.
+    32.0 [⚔ Captain Thorne → @SimAnna] Here is what you should know.
+    36.0 [⚖ Barnaby the Peddler → @SimAnna] Hire through Thorne. Thorne: 0 blocks south.
+    40.1 [⚔ Captain Thorne → @SimAnna] Take this book. It tells of everybody you can hire. Use it to open it.
+    44.4 multiplayer.player.joined(Elara)
+    45.3 [⚔ Captain Thorne → @SimAnna] Dawn's grace upon you, SimAnna! Elara the Dawnmender joins to heal and hasten you!
+    46.6 [✚ Elara the Dawnmender → @SimAnna] Elara reporting for duty! Keep within sight of my satchel and I'll keep your feet swift and wounds closed!
+    46.6 [✚ Elara the Dawnmender → @SimBert] Dawn's grace upon you! Stay close — I carry 6 Healing draughts and 4 Battle Buffs for our expedition!
+    67.5 Elara: [▶ Avoid] [Defend] [Aggressive] [Counter] [Pay chest]
+    67.5 [✚ Elara the Dawnmender → @SimBert] I keep out of every fight and stay close to you.
+   144.2 multiplayer.player.joined(Sera)
+   145.2 [⚔ Captain Thorne → @SimBert] A sturdy choice, SimBert! Sera the Shieldmaiden shall guard your flank — let her step forth!
+   145.2 [Valoria] Hired Sera the Shieldmaiden for 20m (-32 Emeralds) • Say '@sera extend 1 hour' to pay ahead, or '@sera status'.
+   146.1 [🛡 Sera the Shieldmaiden → @SimAnna] Steel polished and strap tightened! Point the way, commander — Sera holds the front!
+   146.1 [🛡 Sera the Shieldmaiden → @SimBert] Sera the Shieldmaiden reporting! Lead on — my shield stands between you and Valoria's perils!
+   149.0 [🛡 Sera the Shieldmaiden → @SimBert] I attack every monster I see.
+   156.7 [🛡 Sera the Shieldmaiden → @SimBert] I guard you: what comes near or hunts you meets me, and I do not stray.
+   171.6 [🛡 Sera the Shieldmaiden → @SimBert] I strike only those who struck us first.
+   185.5 multiplayer.player.joined(Garrett)
+   186.9 [🛡 Sera the Shieldmaiden → @SimBert] I keep out of every fight and stay close to you.
+   203.8 death.attack.player(🗡 [Rogue] Garrett, ✚ [Ally] Elara)
+   203.8 multiplayer.player.left(🗡 [Rogue] Garrett)
+   205.6 [🛡 Sera the Shieldmaiden → @SimBert] I strike only those who struck us first.
+   208.3 [🛡 Sera the Shieldmaiden → @SimBert] I only strike back now. Say avoid, defend, aggressive or counter, or click below.
+   208.3 Tactics of your fighters
+   208.3 Sera: [Avoid] [Defend] [Aggressive] [▶ Counter] [Pay chest]
+   208.3 Elara: [Avoid] [▶ Defend] [Aggressive] [Counter] [Pay chest]
+   211.1 multiplayer.player.left(✚ [Ally] Elara)
+   215.1 [🛡 Sera the Shieldmaiden → @SimBert] It has been an honor fighting beside you, SimBert. Call upon the Mercenary Guild whenever you need Sera again!
+   215.2 multiplayer.player.left(🛡 [Ally] Sera)
+   215.2 [bar] Sera the Shieldmaiden returned to the guildhall.

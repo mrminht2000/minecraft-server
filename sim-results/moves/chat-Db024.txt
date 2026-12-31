@@ -1,0 +1,104 @@
+   145.9 multiplayer.player.left(Db010)
+   145.9 chat.type.advancement.task(Db024, chat.square_brackets(advancements.story.enter_the_end.title()))
+   147.4 chat.type.advancement.challenge(Db024, chat.square_brackets(advancements.nether.netherite_armor.title()))
+   147.6 multiplayer.player.joined(👁 [Boss] Malrec)
+   147.7 ✦ Welcome to Valoria, Db024.
+   147.7 Call @god anywhere for blessings, dawn, clear skies, or guidance.
+   147.7 Look at any NPC or tag @name to speak, trade, or take errands.
+   147.7 Hang a Bell at home to ward off outlaw spawns, or type !afk when away.
+   147.7 Unsure where to begin? Type !next. For all words of power, type !guide.
+   150.3 multiplayer.player.joined(Acolyte)
+   150.8 multiplayer.player.left(🔨 [Raider] Talon)
+   152.2 [👁 Lord Malrec of the Outer Isles → @Db024] Thy footsteps stir old echoes across the pale stone. Draw steel and face the Void Sovereign! Never hath the Void lain so near my hand.
+   154.7 multiplayer.player.joined(Db025)
+   154.7 multiplayer.player.left(Db019)
+   155.0 [bar] ✦ Malrec crouches for a Mace leap. Shield up!
+   156.2 chat.type.advancement.challenge(Db025, chat.square_brackets(advancements.nether.netherite_armor.title()))
+   156.5 multiplayer.player.joined(🕸 [Witch] Morrigan)
+   158.4 [bar] ✦ Malrec crouches for a Mace leap. Shield up!
+   162.9 [✦ Malrec → @Db024] Crawl out of the dark, my own!
+   162.9 [bar] ✦ Malrec calls the beasts. Strike now!
+   169.0 [bar] ✦ Malrec crouches for a Mace leap. Shield up!
+   173.8 multiplayer.player.left(🌊 [Outlaw] Thalassa)
+   174.2 multiplayer.player.left(❄ [Outlaw] Bjorn)
+   175.6 [✦ Malrec → @Db024] The islands fell this way too.
+   175.6 [bar] ✦ Malrec opens a rift. Run from its heart!
+   177.6 multiplayer.player.joined(Db026)
+   177.7 multiplayer.player.left(Db018)
+   178.2 multiplayer.player.joined(Db027)
+   178.6 multiplayer.player.left(Db022)
+   179.2 chat.type.advancement.challenge(Db026, chat.square_brackets(advancements.nether.netherite_armor.title()))
+   179.4 multiplayer.player.joined(🏹 [Outlaw] Vexia)
+   179.8 chat.type.advancement.challenge(Db027, chat.square_brackets(advancements.nether.netherite_armor.title()))
+   180.0 multiplayer.player.joined(🌿 [Outlaw] Kiana)
+   182.8 multiplayer.player.joined(Rowan)
+   186.1 [bar] ✦ Malrec crouches for a Mace leap. Shield up!
+   186.7 [Valoria] ⚔ Lord Malrec of the Outer Isles drew steel against Db024.
+   187.9 multiplayer.player.left(🔥 [Outlaw] Malakor)
+   188.3 multiplayer.player.left(⚔ [Outlaw] Riven)
+   190.8 [✦ Malrec → @Db024] Even the sky serves me!
+   190.8 [bar] ✦ Malrec leaps for the sky. Shield up or run!
+   191.5 multiplayer.player.left(Db014)
+   192.1 multiplayer.player.joined(Db028)
+   192.2 multiplayer.player.left(Db021)
+   193.7 chat.type.advancement.challenge(Db028, chat.square_brackets(advancements.nether.netherite_armor.title()))
+   193.9 multiplayer.player.joined(🏹 [Raider] Duskshot)
+   195.8 [bar] ✦ Malrec bends the ground beneath you: step away!
+   196.8 [👁 Lord Malrec of the Outer Isles → @Db024] Witness the Collapse of the Outer Isles! Gravity itself obeys Lord Malrec!
+   197.7 multiplayer.player.left(🌋 [Boss] Ignis)
+   200.9 [✦ Malrec → @Db024] The void breeds. Behold!
+   200.9 [bar] ✦ Malrec calls the beasts. Strike now!
+   201.2 multiplayer.player.left(Db020)
+   202.6 [👁 Lord Malrec of the Outer Isles → @Db024] No flight keeps a mortal beyond my reach.
+   206.1 multiplayer.player.left(✚ [Raider] Acolyte)
+   209.9 multiplayer.player.joined(Db029)
+   209.9 multiplayer.player.left(Db016)
+   210.0 multiplayer.player.left(🛡 [Raider] Vanguard)
+   211.5 chat.type.advancement.challenge(Db029, chat.square_brackets(advancements.nether.netherite_armor.title()))
+   211.5 [✦ Malrec → @Db024] Even the sky serves me!
+   211.5 [bar] ✦ Malrec leaps for the sky. Shield up or run!
+   211.6 multiplayer.player.joined(🏜 [Outlaw] Zahir)
+   214.0 multiplayer.player.joined(Db030)
+   214.0 multiplayer.player.left(Db012)
+   215.5 chat.type.advancement.challenge(Db030, chat.square_brackets(advancements.nether.netherite_armor.title()))
+   215.7 multiplayer.player.joined(🛡 [Raider] Vanguard)
+   217.2 multiplayer.player.left(♛ [Boss] Kaelen)
+   220.0 [bar] ✦ Malrec gathers the dark: step away!
+   221.1 multiplayer.player.joined(Db031)
+   221.1 multiplayer.player.left(Db023)
+   222.6 chat.type.advancement.challenge(Db031, chat.square_brackets(advancements.nether.netherite_armor.title()))
+   222.8 multiplayer.player.joined(🧪 [Outlaw] Sylas)
+   224.3 [✦ Malrec → @Db024] The islands fell this way too.
+   224.3 [bar] ✦ Malrec opens a rift. Run from its heart!
+   226.2 [👁 Lord Malrec of the Outer Isles → @Db024] Bend before the Sovereign's rhythm!
+   228.1 multiplayer.player.left(🕸 [Witch] Morrigan)
+   229.6 multiplayer.player.left(🌿 [Outlaw] Kiana)
+   229.8 [bar] ✦ Malrec crouches for a Mace leap. Shield up!
+   232.0 multiplayer.player.joined(Db032)
+   232.0 multiplayer.player.left(Db025)
+   233.5 chat.type.advancement.challenge(Db032, chat.square_brackets(advancements.nether.netherite_armor.title()))
+   233.8 multiplayer.player.joined(✚ [Raider] Acolyte)
+   233.8 multiplayer.player.joined(Db033)
+   234.1 multiplayer.player.left(Db027)
+   235.3 chat.type.advancement.challenge(Db033, chat.square_brackets(advancements.nether.netherite_armor.title()))
+   235.6 multiplayer.player.joined(🔱 [Outlaw] Corvus)
+   236.3 [✦ Malrec → @Db024] Even the sky serves me!
+   236.3 [bar] ✦ Malrec leaps for the sky. Shield up or run!
+   236.6 multiplayer.player.left(🏹 [Outlaw] Vexia)
+   240.4 multiplayer.player.joined(Db034)
+   240.5 multiplayer.player.left(Db026)
+   241.1 [bar] ✦ Malrec gathers the dark: step away!
+   242.0 chat.type.advancement.challenge(Db034, chat.square_brackets(advancements.nether.netherite_armor.title()))
+   242.2 multiplayer.player.joined(🌊 [Outlaw] Thalassa)
+   248.2 [✦ Malrec → @Db024] I part the dark, and you with it!
+   248.2 [bar] ✦ Malrec gathers light. Step off the line!
+   252.1 multiplayer.player.left(🏜 [Outlaw] Zahir)
+   252.8 [bar] ✦ Malrec crouches for a Mace leap. Shield up!
+   253.9 multiplayer.player.left(🏹 [Raider] Duskshot)
+   254.9 multiplayer.player.left(👁 [Boss] Malrec)
+   256.4 multiplayer.player.joined(Db035)
+   256.4 multiplayer.player.left(Db029)
+   257.7 multiplayer.player.joined(Db036)
+   257.7 multiplayer.player.left(Db028)
+   257.9 chat.type.advancement.challenge(Db035, chat.square_brackets(advancements.nether.netherite_armor.title()))
+   258.2 multiplayer.player.joined(🔨 [Raider] Talon)

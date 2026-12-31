@@ -1,0 +1,30 @@
+     9.9 ✦ Welcome to Valoria, SimOp.
+     9.9 Call @god anywhere for blessings, dawn, clear skies, or guidance.
+     9.9 Look at any NPC or tag @name to speak, trade, or take errands.
+     9.9 Hang a Bell at home to ward off outlaw spawns, or type !afk when away.
+     9.9 Unsure where to begin? Type !next. For all words of power, type !guide.
+    11.4 multiplayer.player.joined(Barnaby)
+    12.4 multiplayer.player.joined(Orin)
+    13.4 multiplayer.player.joined(Lyra)
+    14.1 [⚖ Barnaby the Peddler] Have you glimpsed SimBert's settlement in the daylight, Orin Ironforge? Fresh timbers go up every sunrise.
+    14.4 multiplayer.player.joined(Aldric)
+    15.4 multiplayer.player.joined(Cedric)
+    16.4 multiplayer.player.joined(Eldrin)
+    16.4 [⚒ Orin Ironforge] Aye, Barnaby the Peddler — good stonework draws good coin, and I mean to be here when the roofs are finished!
+    17.4 multiplayer.player.joined(Thorne)
+    18.4 multiplayer.player.joined(Freya)
+    19.4 multiplayer.player.joined(Valen)
+    20.2 [Valoria] Guild traders have arrived. Walk close to talk or right-click to browse.
+    44.4 multiplayer.player.joined(Elara)
+   144.2 multiplayer.player.joined(Sera)
+   185.5 multiplayer.player.joined(Garrett)
+   195.5 [✚ Elara the Dawnmender] Halt, Garrett the Cutpurse! Your Iron Syndicate brigands have preyed on Valoria's roads long enough!
+   197.0 [🗡 Garrett the Cutpurse] Ha! Another lapdog of the Crown? Let's see how your steel holds, Elara the Dawnmender!
+   197.0 [Valoria] ⚔ Elara the Dawnmender is clashing with Garrett the Cutpurse nearby.
+   197.1 [✦ Garrett → @SimAnna] You bring company? Then I hold nothing back!
+   203.8 death.attack.player(🗡 [Rogue] Garrett, ✚ [Ally] Elara)
+   203.8 multiplayer.player.left(🗡 [Rogue] Garrett)
+   204.1 [🗡 Garrett the Cutpurse → @SimAnna] Blast it... I should've robbed a softer traveler today...
+   211.1 [✚ Elara the Dawnmender → @SimAnna] It has been an honor fighting beside you, SimAnna. Call upon the Mercenary Guild whenever you need Elara again!
+   211.1 multiplayer.player.left(✚ [Ally] Elara)
+   215.2 multiplayer.player.left(🛡 [Ally] Sera)

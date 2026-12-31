@@ -1,0 +1,1254 @@
+[12:05:21] [main/INFO]: Loading Minecraft 26.4.1 with Fabric Loader 0.20.1
+[12:05:21] [main/INFO]: Mappings not present!
+[12:05:21] [main/WARN]: Warnings were found!
+ - Mod 'Inventory Sorter' (inventorysorter) 3.0.3 recommends version 22.0.0-rc.1 or later of modmenu, which is missing!
+	 - You should install version 22.0.0-rc.1 or later of modmenu for the optimal experience.
+ - Mod 'Quick Leaf Decay' (quickleafdecay) 1.1.1 recommends any version of modmenu, which is missing!
+	 - You should install any version of modmenu for the optimal experience.
+[12:05:21] [main/INFO]: Loading 133 mods:
+	- alternate-current 1.9.0
+	- balm 26.4.0.3
+	   \-- kuma_api 26.4.0.3
+	- carpet 26.4.1+v261219
+	- chunky 1.5.123
+	- cloth-config 26.4.173
+	   \-- cloth-basic-math 0.6.1
+	- clumps 26.4.1.1
+	- craftingtweaks 26.4.0.1
+	- distanthorizons 3.5.0
+	- easywhitelist 1.2.1
+	- essential_commands 0.43.0-mc26.4
+	   |-- ec-core 1.3.0-mc26.4
+	   |-- placeholder-api 3.3.0+26.4
+	   |-- playerabilitylib 1.16.0
+	   \-- server_translations_api 3.2.0+26.3
+	- fabric-api 0.170.1+26.4.1
+	   |-- fabric-advancement-api-v1 1.0.12+d014d2f6ed
+	   |-- fabric-api-base 2.2.0+d014d2f6ed
+	   |-- fabric-api-lookup-api-v1 2.0.32+d014d2f6ed
+	   |-- fabric-biome-api-v1 20.2.12+d014d2f6ed
+	   |-- fabric-block-api-v1 3.2.1+d014d2f6ed
+	   |-- fabric-block-getter-api-v2 2.0.16+d014d2f6ed
+	   |-- fabric-command-api-v2 4.0.6+d014d2f6ed
+	   |-- fabric-content-registries-v0 16.0.3+d014d2f6ed
+	   |-- fabric-convention-tags-v2 4.12.6+a5185b5eed
+	   |-- fabric-crash-report-info-v1 1.0.12+d014d2f6ed
+	   |-- fabric-creative-tab-api-v1 5.0.33+d014d2f6ed
+	   |-- fabric-data-attachment-api-v1 2.2.56+d014d2f6ed
+	   |-- fabric-data-generation-api-v1 28.0.18+a5185b5eed
+	   |-- fabric-debug-api-v1 1.0.13+d014d2f6ed
+	   |-- fabric-dimensions-v1 5.1.30+d014d2f6ed
+	   |-- fabric-entity-events-v1 6.0.12+d014d2f6ed
+	   |-- fabric-events-interaction-v0 5.3.24+d014d2f6ed
+	   |-- fabric-game-rule-api-v1 5.0.5+d014d2f6ed
+	   |-- fabric-item-api-v1 15.0.7+d014d2f6ed
+	   |-- fabric-lifecycle-events-v1 4.1.16+d014d2f6ed
+	   |-- fabric-loot-api-v3 4.0.20+d014d2f6ed
+	   |-- fabric-menu-api-v1 2.0.51+d014d2f6ed
+	   |-- fabric-message-api-v1 7.1.5+d014d2f6ed
+	   |-- fabric-mod-protocol-api-v1 1.0.7+d014d2f6ed
+	   |-- fabric-networking-api-v1 6.4.11+d014d2f6ed
+	   |-- fabric-object-builder-api-v1 25.0.21+d014d2f6ed
+	   |-- fabric-particles-v1 5.0.43+d014d2f6ed
+	   |-- fabric-permission-api-v1 2.0.7+d014d2f6ed
+	   |-- fabric-recipe-api-v1 10.0.26+d014d2f6ed
+	   |-- fabric-registry-sync-v0 8.1.17+67194773ed
+	   |-- fabric-rendering-fluids-v1 7.0.3+d014d2f6ed
+	   |-- fabric-resource-conditions-api-v1 7.0.4+d014d2f6ed
+	   |-- fabric-resource-loader-v0 3.3.37+4fc5413fed
+	   |-- fabric-resource-loader-v1 3.1.9+d014d2f6ed
+	   |-- fabric-serialization-api-v1 2.0.14+d014d2f6ed
+	   |-- fabric-tag-api-v1 2.1.21+d014d2f6ed
+	   |-- fabric-transfer-api-v1 8.0.41+d014d2f6ed
+	   \-- fabric-transitive-access-wideners-v1 9.0.9+d014d2f6ed
+	- fabric-language-kotlin 1.14.4+kotlin.2.5.0
+	   |-- org_jetbrains_kotlin_kotlin-reflect 2.5.0
+	   |-- org_jetbrains_kotlin_kotlin-stdlib 2.5.0
+	   |-- org_jetbrains_kotlin_kotlin-stdlib-jdk7 2.5.0
+	   |-- org_jetbrains_kotlin_kotlin-stdlib-jdk8 2.5.0
+	   |-- org_jetbrains_kotlinx_atomicfu-jvm 0.33.0
+	   |-- org_jetbrains_kotlinx_kotlinx-coroutines-core-jvm 1.11.0
+	   |-- org_jetbrains_kotlinx_kotlinx-coroutines-jdk8 1.11.0
+	   |-- org_jetbrains_kotlinx_kotlinx-datetime-jvm 0.8.0
+	   |-- org_jetbrains_kotlinx_kotlinx-io-bytestring-jvm 0.9.3
+	   |-- org_jetbrains_kotlinx_kotlinx-io-core-jvm 0.9.3
+	   |-- org_jetbrains_kotlinx_kotlinx-serialization-cbor-jvm 1.13.0
+	   |-- org_jetbrains_kotlinx_kotlinx-serialization-core-jvm 1.13.0
+	   \-- org_jetbrains_kotlinx_kotlinx-serialization-json-jvm 1.13.0
+	- fabricloader 0.20.1
+	   \-- mixinextras 0.5.5
+	- ferritecore 9.0.0
+	- inventorysorter 3.0.3
+	   |-- com_github_erosb_everit-json-schema 1.14.4
+	   |-- fabric-permissions-api-v0 0.7.2
+	   \-- org_json_json 20231013
+	- jamlib 2.3.3+26.4.x
+	- java 25
+	- jei 32.5.0.18
+	- krypton 0.3.3
+	   \-- com_velocitypowered_velocity-native 4.3.2-SNAPSHOT
+	- ledger 1.3.26
+	   |-- com_fasterxml_jackson_core_jackson-annotations 2.12.2
+	   |-- com_fasterxml_jackson_core_jackson-core 2.12.2
+	   |-- com_fasterxml_jackson_core_jackson-databind 2.12.2
+	   |-- com_fasterxml_jackson_datatype_jackson-datatype-jsr310 2.12.2
+	   |-- com_fasterxml_jackson_module_jackson-module-kotlin 2.12.2
+	   |-- com_moandjiezana_toml_toml4j 0.7.2
+	   |-- com_uchuhimo_konf-core 1.1.2
+	   |-- com_uchuhimo_konf-toml 1.1.2
+	   |-- fabric-permissions-api-v0 0.7.2
+	   |-- org_apache_commons_commons-text 1.9
+	   |-- org_javassist_javassist 3.26.0-GA
+	   |-- org_jetbrains_exposed_exposed-core 1.0.0-rc-2
+	   |-- org_jetbrains_exposed_exposed-dao 1.0.0-rc-2
+	   |-- org_jetbrains_exposed_exposed-java-time 1.0.0-rc-2
+	   |-- org_jetbrains_exposed_exposed-jdbc 1.0.0-rc-2
+	   |-- org_reflections_reflections 0.9.12
+	   |-- org_xerial_sqlite-jdbc 3.50.3.0
+	   \-- server_translations_api 3.2.0+26.3
+	- lithium 0.27.1+mc26.4
+	- mc1-human-ai 4.3.0
+	- mezz_config 0.7.6
+	- minecraft 26.4.1
+	- polymer-bundled 0.19.1+26.4.1
+	   |-- polymer-autohost 0.19.1+26.4.1
+	   |-- polymer-blocks 0.19.1+26.4.1
+	   |-- polymer-common 0.19.1+26.4.1
+	   |-- polymer-core 0.19.1+26.4.1
+	   |    |-- polymer-networking 0.19.1+26.4.1
+	   |    |    \-- polymer-common 0.19.1+26.4.1
+	   |    \-- polymer-registry-sync-manipulator 0.19.1+26.4.1
+	   |-- polymer-resource-pack 0.19.1+26.4.1
+	   |    \-- polymer-common 0.19.1+26.4.1
+	   |-- polymer-resource-pack-extras 0.19.1+26.4.1
+	   |-- polymer-sound-patcher 0.19.1+26.4.1
+	   \-- polymer-virtual-entity 0.19.1+26.4.1
+	        \-- polymer-common 0.19.1+26.4.1
+	- quickleafdecay 1.1.1
+	   \-- mixinextras 0.5.5
+	- rightclickharvest 4.7.2+26.4.x
+	- scalablelux 0.3.0-alpha.0.11+26.4.1
+	- servercore 1.6.2+26.4.1
+	   |-- org_yaml_snakeyaml 2.7
+	   |-- placeholder-api 3.3.0+26.4
+	   |-- space_arim_dazzleconf_dazzleconf-core 1.3.0-M2
+	   \-- space_arim_dazzleconf_dazzleconf-ext-snakeyaml 1.3.0-M2
+	- servux 0.13.1
+	- skinrestorer 2.11.1+26.4-fabric
+	   \-- org_mineskin_java-client 3.4.0
+	- spark 1.10.201
+	   \-- fabric-permissions-api-v0 0.7.2
+	- universal-graves 3.14.1+26.4.1
+	   |-- common-protection-api 2.0.0
+	   |-- placeholder-api 3.3.0+26.4
+	   |-- predicate-api 0.11.0+26.4
+	   |-- server_translations_api 3.2.0+26.3
+	   \-- sgui 2.3.0+26.4
+	- veinminer 2.14.1
+	   |-- de_miraculixx_core 2.14.1
+	   \-- de_miraculixx_veinminer-common 2.14.1
+	- voicechat 2.6.28+26.4.1
+	   \-- voicechat_api 2.6.27
+[12:05:21] [main/INFO]: SpongePowered MIXIN Subsystem Version=0.8.7 Source=file:/data/libraries/net/fabricmc/sponge-mixin/0.17.5+mixin.0.8.7/sponge-mixin-0.17.5+mixin.0.8.7.jar Service=Knot/Fabric Env=SERVER
+[12:05:21] [main/WARN]: Reference map 'clumps.refmap.json' for clumps.mixins.json could not be read. If this is a development environment you can ignore this message
+[12:05:21] [main/INFO]: Loaded configuration file for Lithium: 169 options available, 0 override(s) found.
+[12:05:21] [main/WARN]: Reference map 'skinrestorer.refmap.json' for skinrestorer.mixins.json could not be read. If this is a development environment you can ignore this message
+[12:05:21] [main/WARN]: Reference map 'skinrestorer.refmap.json' for skinrestorer.fabric.mixins.json could not be read. If this is a development environment you can ignore this message
+[12:05:22] [main/INFO]: Apply DH mixin [com.seibel.distanthorizons.fabric.mixins.server.MixinChunkGenerator] -> [net.minecraft.world.level.chunk.ChunkGenerator]...
+[12:05:22] [main/INFO]: Apply DH mixin [com.seibel.distanthorizons.fabric.mixins.server.MixinChunkMap] -> [net.minecraft.server.level.ChunkMap]...
+[12:05:22] [main/INFO]: Apply DH mixin [com.seibel.distanthorizons.fabric.mixins.server.MixinEntity] -> [net.minecraft.world.entity.Entity]...
+[12:05:22] [main/INFO]: Apply DH mixin [com.seibel.distanthorizons.fabric.mixins.server.MixinServerPlayer] -> [net.minecraft.server.level.ServerPlayer]...
+[12:05:22] [main/INFO]: Apply DH mixin [com.seibel.distanthorizons.fabric.mixins.server.MixinTracingExecutor] -> [net.minecraft.TracingExecutor]...
+[12:05:22] [main/INFO]: Apply DH mixin [com.seibel.distanthorizons.fabric.mixins.server.MixinUtilBackgroundThread] -> [net.minecraft.util.Util]...
+[12:05:22] [main/INFO]: Apply DH mixin [com.seibel.distanthorizons.fabric.mixins.server.MixinLevelTicks] -> [net.minecraft.world.ticks.LevelTicks]...
+[12:05:22] [main/INFO]: Apply DH mixin [com.seibel.distanthorizons.fabric.mixins.server.MixinServerLevelStructureManager] -> [net.minecraft.server.level.ServerLevel]...
+[12:05:22] [main/WARN]: Error loading class: net/minecraft/network/protocol/game/ClientboundCommandsPacket$ArgumentNodeStub (java.lang.ClassNotFoundException: net/minecraft/network/protocol/game/ClientboundCommandsPacket$ArgumentNodeStub)
+[12:05:22] [main/WARN]: @Mixin target net/minecraft/network/protocol/game/ClientboundCommandsPacket$ArgumentNodeStub was not found polymer-core.mixins.json:command.ArgumentNodeStubMixin from mod polymer-core
+[12:05:22] [main/WARN]: Error loading class: com/simibubi/create/content/kinetics/base/BlockBreakingKineticBlockEntity (java.lang.ClassNotFoundException: com/simibubi/create/content/kinetics/base/BlockBreakingKineticBlockEntity)
+[12:05:22] [main/INFO]: Initializing MixinExtras via com.llamalad7.mixinextras.service.MixinExtrasServiceImpl(version=0.5.5).
+[12:05:29] [main/INFO]: Mod proxy balm:permissions resolved as net.blay09.mods.balm.platform.permissions.internal.CommonBalmPermissions@1c97da26
+[12:05:29] [main/INFO]: [EasyWhitelist] Whitelist is now name-based.
+[12:05:29] [main/INFO]: [EssentialCommands]: Mod Load Initiated.
+[12:05:29] [main/INFO]: [EssentialCommands]: Mod Load Complete.
+[12:05:29] [ForkJoinPool.commonPool-worker-1/INFO]: No Essential Commands release found for Minecraft 26.4.1.
+[12:05:29] [main/INFO]: Initializing JamLib on Fabric
+[12:05:29] [main/INFO]: Compression will use libdeflate (Linux x86_64), encryption will use OpenSSL 3.x.x (Linux x86_64)
+[12:05:30] [main/INFO]: Updated config file at /data/./config/rightclickharvest.json5
+[12:05:30] [main/INFO]: Initializing Right Click Harvest on FABRIC
+[12:05:30] [main/INFO]: [ServerCore] Loaded V1.6.2+26.4.1!
+[12:05:30] [main/INFO]: Environment: Environment[discoveryUrl=https://discovery.minecraftservices.com/minecraft/client, name=PROD]
+[12:05:30] [main/INFO]: Veinminer Version: 2.14.1 (fabric)
+[12:05:30] [main/INFO]: Created settings.json default config
+[12:05:30] [main/INFO]: [voicechat] Compatibility version 20
+[12:05:30] [main/INFO]: [voicechat] Loading plugins
+[12:05:30] [main/INFO]: [voicechat] Loaded 0 plugin(s)
+[12:05:30] [main/INFO]: [voicechat] Initializing plugins
+[12:05:30] [main/INFO]: [voicechat] Initialized 0 plugin(s)
+[12:05:30] [DefaultDispatcher-worker-1/INFO]: veinminer is up to date
+[12:05:30] [main/INFO]: Initializing Distant Horizons server, firing DhApiBeforeDhInitEvent event...
+[12:05:30] [main/INFO]: Running library validation...
+[12:05:30] [main/INFO]: Distant Horizons, Version: 3.5.0
+[12:05:30] [main/INFO]: Registering Fabric Server Events
+[12:05:30] [main/INFO]: Registered mod compatibility accessor for: [Starlight-Fabric-1.18.X].
+[12:05:30] [main/INFO]: Skipping mod compatibility accessor for: [optifine]
+[12:05:30] [main/INFO]: Skipping mod compatibility accessor for: [bclib]
+[12:05:30] [main/INFO]: Skipping mod compatibility accessor for: [c2me]
+[12:05:30] [main/INFO]: Skipping mod compatibility accessor for: [imm_ptl_core, immersive_portals, immersive_portals_core]
+[12:05:30] [main/INFO]: Registered mod compatibility accessor for: [chunky].
+[12:05:30] [main/INFO]: Skipping mod compatibility accessor for: [iris]
+[12:05:30] [main/INFO]: Initialising config for [DistantHorizons]
+[12:05:30] [main/INFO]: [DistantHorizons] Config initialised
+[12:05:30] [main/INFO]: Dimension ignoring disabled, DH will render all dimensions.
+[12:05:30] [main/INFO]: Applying config to loggers
+[12:05:30] [main/INFO]: Distant Horizons server Initialized, adding event subscribers...
+[12:05:30] [main/INFO]: Krypton is now accelerating your Minecraft server's networking stack 🚀
+[12:05:30] [main/INFO]: Initializing Ledger 1.3.26
+[12:05:30] [main/INFO]: No config file, Creating
+[12:05:31] [main/INFO]: MC1 Human AI 4.3.0 initialized (PvP 26.4.1 + Celestial God + Master Builder + AFK/Auto-Farm & Sanctuary Bell Guard)
+[12:05:31] [main/INFO]: Environment: Environment[discoveryUrl=https://discovery.minecraftservices.com/minecraft/client, name=PROD]
+[12:05:32] [Worker-Main-1/INFO]: No existing world data, creating new world
+[12:05:33] [Worker-Main-3/INFO]: Loaded 1919 advancements
+[12:05:33] [ForkJoinPool.commonPool-worker-1/INFO]: Loaded 355 translation keys
+[12:05:33] [main/INFO]: Applied 0 biome modifications to 0 of 68 new biomes in 1.496 ms
+[12:05:33] [main/INFO]: i18nLang#load: File: '/assets/servux/lang/en_us.json' has been loaded successfully
+[12:05:33] [main/WARN]: i18nOptionManager#buildLanguageOptions(servux): Detected [3] available options.
+[12:05:33] [main/WARN]: getTransmitDir(): Created schematic transmit directory '/data/schematics'
+[12:05:33] [Server thread/INFO]: Garbage collectors: [G1 Young Generation, G1 Concurrent GC, G1 Old Generation]
+[12:05:33] [Server thread/WARN]: Distant Horizons: G1 Garbage collector detected.
+This can cause FPS stuttering. 
+It's recommended to use a concurrent garbage collector 
+like ZGC (Java 21+) or Shenandoah (Java 8 through 17) 
+for a smoother experience. 
+This warning can be disabled in the DH config.
+[12:05:33] [Server thread/INFO]: Explicit Garbage Collection: [Disabled]
+[12:05:33] [Server thread/INFO]: Running Delayed setup...
+[12:05:33] [Server thread/INFO]: Delayed setup complete, firing DhApiAfterDhInitEvent event...
+[12:05:33] [Server thread/INFO]: Checking for Distant Horizons [STABLE] update for MC [26.4.1]...
+[12:05:33] [Server thread/INFO]: Distant Horizons already up to date.
+[12:05:33] [Server thread/INFO]: Distant Horizons server Initialized at 
+[12:05:33] [Server thread/INFO]: [EssentialCommands]: Saving world_data.dat (Spawn/Warps)...
+[12:05:33] [Server thread/INFO]: [EssentialCommands]: world_data.dat saved.
+[12:05:33] [Server thread/INFO]: Created rules file at path: config/essentialcommands/rules.txt
+[12:05:33] [Server thread/INFO]: Starting background profiler...
+[12:05:33] [Server thread/INFO]: Created blocks.json default config
+[12:05:33] [Server thread/INFO]: Created groups.json default config
+[12:05:33] [Server thread/WARN]: No player list available!
+[12:05:33] [Server thread/INFO]: Started [DhServerWorld] of type [SERVER_ONLY].
+[12:05:34] [Server thread/INFO]: SQL: CREATE TABLE IF NOT EXISTS players (id INTEGER PRIMARY KEY AUTOINCREMENT, player_id BINARY(16) NOT NULL, player_name VARCHAR(16) NOT NULL, first_join TEXT NOT NULL, last_join TEXT NOT NULL, CONSTRAINT chk_players_signed_integer_id CHECK (id BETWEEN -2147483648 AND 2147483647))
+[12:05:34] [Server thread/INFO]: SQL: CREATE UNIQUE INDEX players_player_id ON players (player_id)
+[12:05:34] [Server thread/INFO]: SQL: CREATE TABLE IF NOT EXISTS ActionIdentifiers (id INTEGER PRIMARY KEY AUTOINCREMENT, action_identifier VARCHAR(16) NOT NULL, CONSTRAINT chk_ActionIdentifiers_signed_integer_id CHECK (id BETWEEN -2147483648 AND 2147483647))
+[12:05:34] [Server thread/INFO]: SQL: CREATE UNIQUE INDEX ActionIdentifiers_action_identifier ON ActionIdentifiers (action_identifier)
+[12:05:34] [Server thread/INFO]: SQL: CREATE TABLE IF NOT EXISTS worlds (id INTEGER PRIMARY KEY AUTOINCREMENT, identifier VARCHAR(191) NOT NULL, CONSTRAINT chk_worlds_signed_integer_id CHECK (id BETWEEN -2147483648 AND 2147483647))
+[12:05:34] [Server thread/INFO]: SQL: CREATE UNIQUE INDEX worlds_identifier ON worlds (identifier)
+[12:05:34] [Server thread/INFO]: SQL: CREATE TABLE IF NOT EXISTS ObjectIdentifiers (id INTEGER PRIMARY KEY AUTOINCREMENT, identifier VARCHAR(191) NOT NULL, CONSTRAINT chk_ObjectIdentifiers_signed_integer_id CHECK (id BETWEEN -2147483648 AND 2147483647))
+[12:05:34] [Server thread/INFO]: SQL: CREATE UNIQUE INDEX ObjectIdentifiers_identifier ON ObjectIdentifiers (identifier)
+[12:05:34] [Server thread/INFO]: SQL: CREATE TABLE IF NOT EXISTS sources (id INTEGER PRIMARY KEY AUTOINCREMENT, "name" VARCHAR(30) NOT NULL, CONSTRAINT chk_sources_signed_integer_id CHECK (id BETWEEN -2147483648 AND 2147483647))
+[12:05:34] [Server thread/INFO]: SQL: CREATE UNIQUE INDEX sources_name ON sources ("name")
+[12:05:34] [Server thread/INFO]: SQL: CREATE TABLE IF NOT EXISTS actions (id INTEGER PRIMARY KEY AUTOINCREMENT, action_id INT NOT NULL, "time" TEXT NOT NULL, x INT NOT NULL, y INT NOT NULL, z INT NOT NULL, world_id INT NOT NULL, object_id INT NOT NULL, old_object_id INT NOT NULL, block_state TEXT NULL, old_block_state TEXT NULL, "source" INT NOT NULL, player_id INT NULL, extra_data TEXT NULL, rolled_back BOOLEAN NOT NULL, CONSTRAINT fk_actions_action_id__id FOREIGN KEY (action_id) REFERENCES ActionIdentifiers(id) ON DELETE RESTRICT ON UPDATE RESTRICT, CONSTRAINT fk_actions_world_id__id FOREIGN KEY (world_id) REFERENCES worlds(id) ON DELETE RESTRICT ON UPDATE RESTRICT, CONSTRAINT fk_actions_object_id__id FOREIGN KEY (object_id) REFERENCES ObjectIdentifiers(id) ON DELETE RESTRICT ON UPDATE RESTRICT, CONSTRAINT fk_actions_old_object_id__id FOREIGN KEY (old_object_id) REFERENCES ObjectIdentifiers(id) ON DELETE RESTRICT ON UPDATE RESTRICT, CONSTRAINT fk_actions_source__id FOREIGN KEY ("source") REFERENCES sources(id) ON DELETE RESTRICT ON UPDATE RESTRICT, CONSTRAINT fk_actions_player_id__id FOREIGN KEY (player_id) REFERENCES players(id) ON DELETE RESTRICT ON UPDATE RESTRICT, CONSTRAINT chk_actions_signed_integer_id CHECK (id BETWEEN -2147483648 AND 2147483647), CONSTRAINT chk_actions_signed_integer_x CHECK (x BETWEEN -2147483648 AND 2147483647), CONSTRAINT chk_actions_signed_integer_y CHECK (y BETWEEN -2147483648 AND 2147483647), CONSTRAINT chk_actions_signed_integer_z CHECK (z BETWEEN -2147483648 AND 2147483647))
+[12:05:34] [Server thread/INFO]: SQL: CREATE INDEX actions_action_id ON actions (action_id)
+[12:05:34] [Server thread/INFO]: SQL: CREATE INDEX actions_time ON actions ("time")
+[12:05:34] [Server thread/INFO]: SQL: CREATE INDEX actions_object_id ON actions (object_id)
+[12:05:34] [Server thread/INFO]: SQL: CREATE INDEX actions_old_object_id ON actions (old_object_id)
+[12:05:34] [Server thread/INFO]: SQL: CREATE INDEX actions_source ON actions ("source")
+[12:05:34] [Server thread/INFO]: SQL: CREATE INDEX actions_player_id ON actions (player_id)
+[12:05:34] [Server thread/INFO]: SQL: CREATE INDEX actions_by_location ON actions (x, y, z, world_id)
+[12:05:34] [Server thread/INFO]: Tables created
+[12:05:34] [DefaultDispatcher-worker-3/INFO]: Inserting 1961 registry keys into the database...
+[12:05:34] [Server thread/INFO]: Starting minecraft server version 26.4.1
+[12:05:34] [Server thread/INFO]: Loading properties
+[12:05:34] [Server thread/INFO]: Default game type: SURVIVAL
+[12:05:34] [Server thread/INFO]: Starting Minecraft server on *:25565
+[12:05:34] [Server thread/WARN]: **** SERVER IS RUNNING IN OFFLINE/INSECURE MODE!
+[12:05:34] [Server thread/WARN]: The server will make no attempt to authenticate usernames. Beware.
+[12:05:34] [Server thread/WARN]: While this makes the game possible to play without internet access, it also opens up the ability for hackers to connect with any username they choose.
+[12:05:34] [Server thread/WARN]: To change this, set "online-mode" to "true" in the server.properties file.
+[12:05:34] [Server thread/INFO]: Preparing level "world"
+[12:05:34] [Server thread/INFO]: [STDOUT]: [ScalableLux] Lighting scaling is disabled (due to low parallelism in the settings)
+[12:05:34] [Server thread/INFO]: Running SQL update script: [sqlScripts/0010-sqlite-createInitialDataTables.sql], for repo: [./world/dimensions/minecraft/overworld/data/DistantHorizons.sqlite]
+[12:05:34] [Server thread/INFO]: Running SQL update script: [sqlScripts/0020-sqlite-createFullDataSourceV2Tables.sql], for repo: [./world/dimensions/minecraft/overworld/data/DistantHorizons.sqlite]
+[12:05:34] [Server thread/INFO]: Running SQL update script: [sqlScripts/0030-sqlite-changeTableJournaling.sql], for repo: [./world/dimensions/minecraft/overworld/data/DistantHorizons.sqlite]
+[12:05:34] [Server thread/INFO]: Running SQL update script: [sqlScripts/0031-sqlite-useSqliteWalJournaling.sql], for repo: [./world/dimensions/minecraft/overworld/data/DistantHorizons.sqlite]
+[12:05:34] [Server thread/INFO]: Running SQL update script: [sqlScripts/0040-sqlite-removeRenderCache.sql], for repo: [./world/dimensions/minecraft/overworld/data/DistantHorizons.sqlite]
+[12:05:34] [Server thread/INFO]: Running SQL update script: [sqlScripts/0050-sqlite-addApplyToParentIndex.sql], for repo: [./world/dimensions/minecraft/overworld/data/DistantHorizons.sqlite]
+[12:05:34] [Server thread/INFO]: Running SQL update script: [sqlScripts/0060-sqlite-createChunkHashTable.sql], for repo: [./world/dimensions/minecraft/overworld/data/DistantHorizons.sqlite]
+[12:05:34] [Server thread/INFO]: Running SQL update script: [sqlScripts/0070-sqlite-createBeaconBeamTable.sql], for repo: [./world/dimensions/minecraft/overworld/data/DistantHorizons.sqlite]
+[12:05:34] [Server thread/INFO]: Running SQL update script: [sqlScripts/0080-sqlite-addApplyToChildrenColumn.sql], for repo: [./world/dimensions/minecraft/overworld/data/DistantHorizons.sqlite]
+[12:05:34] [Server thread/INFO]: Running SQL update script: [sqlScripts/0090-sqlite-addAdjacentFullDataColumns.sql], for repo: [./world/dimensions/minecraft/overworld/data/DistantHorizons.sqlite]
+[12:05:34] [Server thread/INFO]: Running SQL update script: [sqlScripts/0100-sqlite-deleteLowDetailDataForRegen.sql], for repo: [./world/dimensions/minecraft/overworld/data/DistantHorizons.sqlite]
+[12:05:34] [Server thread/INFO]: Running SQL update script: [sqlScripts/0110-sqlite-addApplyToParentIndex.sql], for repo: [./world/dimensions/minecraft/overworld/data/DistantHorizons.sqlite]
+[12:05:34] [Server thread/INFO]: Running SQL update script: [sqlScripts/0120-sqlite-clearChunkHashes.sql], for repo: [./world/dimensions/minecraft/overworld/data/DistantHorizons.sqlite]
+[12:05:34] [Server thread/INFO]: Running SQL update script: [sqlScripts/0130-sqlite-regenerateOldLods.sql], for repo: [./world/dimensions/minecraft/overworld/data/DistantHorizons.sqlite]
+[12:05:34] [DH-Full Data Migration Thread[0]/INFO]: No migration necessary.
+[12:05:34] [Server thread/INFO]: Started DhServerLevel for [Wrapped{ServerLevel[world]@minecraft:overworld}] at [[LocalSaveStructure@(./world/dimensions/minecraft/overworld/data)]].
+[12:05:34] [Server thread/INFO]: Selecting global world spawn...
+[12:05:35] [DH-Request Module Ticker [minecraft:overworld] Thread[0]/INFO]: No caveless density candidates found, using final density.
+[12:05:35] [DH-Request Module Ticker [minecraft:overworld] Thread[0]/INFO]: Creating world gen queue
+[12:05:35] [DH-Request Module Ticker [minecraft:overworld] Thread[0]/INFO]: Created world gen queue
+[12:05:35] [DH-Request Module Ticker [minecraft:overworld] Thread[0]/INFO]: Set world gen queue for level [minecraft:overworld].
+[12:05:35] [DefaultDispatcher-worker-3/INFO]: Registry insert complete
+[12:05:35] [Server thread/INFO]: Running SQL update script: [sqlScripts/0010-sqlite-createInitialDataTables.sql], for repo: [./world/dimensions/minecraft/the_end/data/DistantHorizons.sqlite]
+[12:05:35] [Server thread/INFO]: Running SQL update script: [sqlScripts/0020-sqlite-createFullDataSourceV2Tables.sql], for repo: [./world/dimensions/minecraft/the_end/data/DistantHorizons.sqlite]
+[12:05:35] [Server thread/INFO]: Running SQL update script: [sqlScripts/0030-sqlite-changeTableJournaling.sql], for repo: [./world/dimensions/minecraft/the_end/data/DistantHorizons.sqlite]
+[12:05:35] [Server thread/INFO]: Running SQL update script: [sqlScripts/0031-sqlite-useSqliteWalJournaling.sql], for repo: [./world/dimensions/minecraft/the_end/data/DistantHorizons.sqlite]
+[12:05:35] [Server thread/INFO]: Running SQL update script: [sqlScripts/0040-sqlite-removeRenderCache.sql], for repo: [./world/dimensions/minecraft/the_end/data/DistantHorizons.sqlite]
+[12:05:35] [Server thread/INFO]: Running SQL update script: [sqlScripts/0050-sqlite-addApplyToParentIndex.sql], for repo: [./world/dimensions/minecraft/the_end/data/DistantHorizons.sqlite]
+[12:05:35] [Server thread/INFO]: Running SQL update script: [sqlScripts/0060-sqlite-createChunkHashTable.sql], for repo: [./world/dimensions/minecraft/the_end/data/DistantHorizons.sqlite]
+[12:05:35] [Server thread/INFO]: Running SQL update script: [sqlScripts/0070-sqlite-createBeaconBeamTable.sql], for repo: [./world/dimensions/minecraft/the_end/data/DistantHorizons.sqlite]
+[12:05:35] [Server thread/INFO]: Running SQL update script: [sqlScripts/0080-sqlite-addApplyToChildrenColumn.sql], for repo: [./world/dimensions/minecraft/the_end/data/DistantHorizons.sqlite]
+[12:05:35] [Server thread/INFO]: Running SQL update script: [sqlScripts/0090-sqlite-addAdjacentFullDataColumns.sql], for repo: [./world/dimensions/minecraft/the_end/data/DistantHorizons.sqlite]
+[12:05:35] [Server thread/INFO]: Running SQL update script: [sqlScripts/0100-sqlite-deleteLowDetailDataForRegen.sql], for repo: [./world/dimensions/minecraft/the_end/data/DistantHorizons.sqlite]
+[12:05:35] [Server thread/INFO]: Running SQL update script: [sqlScripts/0110-sqlite-addApplyToParentIndex.sql], for repo: [./world/dimensions/minecraft/the_end/data/DistantHorizons.sqlite]
+[12:05:35] [Server thread/INFO]: Running SQL update script: [sqlScripts/0120-sqlite-clearChunkHashes.sql], for repo: [./world/dimensions/minecraft/the_end/data/DistantHorizons.sqlite]
+[12:05:35] [Server thread/INFO]: Running SQL update script: [sqlScripts/0130-sqlite-regenerateOldLods.sql], for repo: [./world/dimensions/minecraft/the_end/data/DistantHorizons.sqlite]
+[12:05:35] [DH-Full Data Migration Thread[0]/INFO]: No migration necessary.
+[12:05:35] [Server thread/INFO]: Started DhServerLevel for [Wrapped{ServerLevel[world]@minecraft:the_end}] at [[LocalSaveStructure@(./world/dimensions/minecraft/overworld/data;./world/dimensions/minecraft/the_end/data)]].
+[12:05:35] [Server thread/INFO]: Running SQL update script: [sqlScripts/0010-sqlite-createInitialDataTables.sql], for repo: [./world/dimensions/minecraft/the_nether/data/DistantHorizons.sqlite]
+[12:05:35] [Server thread/INFO]: Running SQL update script: [sqlScripts/0020-sqlite-createFullDataSourceV2Tables.sql], for repo: [./world/dimensions/minecraft/the_nether/data/DistantHorizons.sqlite]
+[12:05:35] [Server thread/INFO]: Running SQL update script: [sqlScripts/0030-sqlite-changeTableJournaling.sql], for repo: [./world/dimensions/minecraft/the_nether/data/DistantHorizons.sqlite]
+[12:05:35] [Server thread/INFO]: Running SQL update script: [sqlScripts/0031-sqlite-useSqliteWalJournaling.sql], for repo: [./world/dimensions/minecraft/the_nether/data/DistantHorizons.sqlite]
+[12:05:35] [Server thread/INFO]: Running SQL update script: [sqlScripts/0040-sqlite-removeRenderCache.sql], for repo: [./world/dimensions/minecraft/the_nether/data/DistantHorizons.sqlite]
+[12:05:35] [Server thread/INFO]: Running SQL update script: [sqlScripts/0050-sqlite-addApplyToParentIndex.sql], for repo: [./world/dimensions/minecraft/the_nether/data/DistantHorizons.sqlite]
+[12:05:35] [Server thread/INFO]: Running SQL update script: [sqlScripts/0060-sqlite-createChunkHashTable.sql], for repo: [./world/dimensions/minecraft/the_nether/data/DistantHorizons.sqlite]
+[12:05:35] [Server thread/INFO]: Running SQL update script: [sqlScripts/0070-sqlite-createBeaconBeamTable.sql], for repo: [./world/dimensions/minecraft/the_nether/data/DistantHorizons.sqlite]
+[12:05:35] [Server thread/INFO]: Running SQL update script: [sqlScripts/0080-sqlite-addApplyToChildrenColumn.sql], for repo: [./world/dimensions/minecraft/the_nether/data/DistantHorizons.sqlite]
+[12:05:35] [Server thread/INFO]: Running SQL update script: [sqlScripts/0090-sqlite-addAdjacentFullDataColumns.sql], for repo: [./world/dimensions/minecraft/the_nether/data/DistantHorizons.sqlite]
+[12:05:35] [Server thread/INFO]: Running SQL update script: [sqlScripts/0100-sqlite-deleteLowDetailDataForRegen.sql], for repo: [./world/dimensions/minecraft/the_nether/data/DistantHorizons.sqlite]
+[12:05:35] [Server thread/INFO]: Running SQL update script: [sqlScripts/0110-sqlite-addApplyToParentIndex.sql], for repo: [./world/dimensions/minecraft/the_nether/data/DistantHorizons.sqlite]
+[12:05:35] [Server thread/INFO]: Running SQL update script: [sqlScripts/0120-sqlite-clearChunkHashes.sql], for repo: [./world/dimensions/minecraft/the_nether/data/DistantHorizons.sqlite]
+[12:05:35] [Server thread/INFO]: Running SQL update script: [sqlScripts/0130-sqlite-regenerateOldLods.sql], for repo: [./world/dimensions/minecraft/the_nether/data/DistantHorizons.sqlite]
+[12:05:35] [DH-Full Data Migration Thread[0]/INFO]: No migration necessary.
+[12:05:35] [Server thread/INFO]: Started DhServerLevel for [Wrapped{ServerLevel[world]@minecraft:the_nether}] at [[LocalSaveStructure@(./world/dimensions/minecraft/overworld/data;./world/dimensions/minecraft/the_end/data;./world/dimensions/minecraft/the_nether/data)]].
+[12:05:35] [Server thread/INFO]: Loading 0 persistent chunks...
+[12:05:35] [Server thread/INFO]: Preparing spawn area: 100%
+[12:05:35] [Server thread/INFO]: Time elapsed: 1303 ms
+[12:05:35] [Server thread/INFO]: Done (1.710s)! For help, type "help"
+[12:05:35] [Server thread/INFO]: Starting remote control listener
+[12:05:35] [Server thread/INFO]: saving Alternate Current config
+[12:05:35] [Server thread/INFO]: Saving chunks for level 'ServerLevel[world]'/minecraft:overworld
+[12:05:35] [Server thread/INFO]: Saving chunks for level 'ServerLevel[world]'/minecraft:the_end
+[12:05:35] [Server thread/INFO]: Saving chunks for level 'ServerLevel[world]'/minecraft:the_nether
+[12:05:36] [Server thread/INFO]: Veinminer sends anonymous usage statistics once a day (versions, settings, amounts). Opt out with "metrics": false in config/Veinminer/settings.json
+[12:05:36] [Server thread/WARN]: [voicechat] Running in offline mode - Voice chat encryption is not secure!
+[12:05:36] [Server thread/INFO]: Possible world ids: minecraft:overworld,minecraft:the_end,minecraft:the_nether
+[12:05:36] [Server thread/INFO]: Configured `rtp_enabled_worlds` world ids: minecraft:overworld
+[12:05:36] [VoiceChatServerThread/INFO]: [voicechat] Voice chat server started at port 24454
+[12:05:36] [Server thread/INFO]: All configured `rtp_enabled_worlds` world ids are valid.
+[12:05:36] [DH-Request Module Ticker [minecraft:the_nether] Thread[0]/INFO]: No caveless density candidates found, using final density.
+[12:05:36] [DH-Request Module Ticker [minecraft:the_nether] Thread[0]/INFO]: Creating world gen queue
+[12:05:36] [DH-Request Module Ticker [minecraft:the_nether] Thread[0]/INFO]: Created world gen queue
+[12:05:36] [DH-Request Module Ticker [minecraft:the_nether] Thread[0]/INFO]: Set world gen queue for level [minecraft:the_nether].
+[12:05:36] [DH-Request Module Ticker [minecraft:the_end] Thread[0]/INFO]: Caveless density doesn't match the world's terrain, using slower final density.
+[12:05:36] [DH-Request Module Ticker [minecraft:the_end] Thread[0]/INFO]: Creating world gen queue
+[12:05:36] [DH-Request Module Ticker [minecraft:the_end] Thread[0]/INFO]: Created world gen queue
+[12:05:36] [DH-Request Module Ticker [minecraft:the_end] Thread[0]/INFO]: Set world gen queue for level [minecraft:the_end].
+[12:05:37] [mc1-blueprint-catalog/WARN]: Unable to read property: facing with value: "undefined" for blockstate: {id:"minecraft:birch_door",properties:{facing:"undefined",half:"upper",hinge:"right",open:"false",powered:"false"}}
+[12:06:16] [Server thread/INFO]: Watcher[/172.18.0.1:36224] logged in with entity id 2 at (-0.5, 62.0, 2.5)
+[12:06:16] [Server thread/INFO]: Player [Watcher] joined.
+[12:06:16] [Server thread/INFO]: [Essential Commands] Loading PlayerData for player with uuid 'e0314eaa-f0cf-36b0-ad18-d19b22fa52c8'.
+[12:06:16] [Server thread/INFO]: System chat: Watcher joined the game
+[12:06:16] [Server thread/INFO]: [Essential Commands] Loading PlayerProfile for player with uuid 'e0314eaa-f0cf-36b0-ad18-d19b22fa52c8'.
+[12:06:16] [Server thread/INFO]: Not sending network capabilities to Watcher as JamLib is not installed
+[12:06:16] [Server thread/WARN]: Watcher moved too quickly! -0.5,62.0,2.5
+[12:06:17] [Server thread/INFO]: Db001[/172.18.0.1:36240] logged in with entity id 6 at (10.5, 62.0, -3.5)
+[12:06:17] [Server thread/INFO]: Player [Db001] joined.
+[12:06:17] [Server thread/INFO]: [Essential Commands] Loading PlayerData for player with uuid '0ae4e277-1b41-3896-b5ec-38fa79e2d47e'.
+[12:06:17] [Server thread/INFO]: System chat: Db001 joined the game
+[12:06:17] [Server thread/INFO]: [Essential Commands] Loading PlayerProfile for player with uuid '0ae4e277-1b41-3896-b5ec-38fa79e2d47e'.
+[12:06:17] [Server thread/INFO]: Not sending network capabilities to Db001 as JamLib is not installed
+[12:06:17] [Server thread/WARN]: Db001 moved too quickly! 10.5,62.0,-3.5
+[12:06:20] [Server thread/INFO]: System chat: Db001 has completed the challenge [Cover Me in Debris]
+[12:06:21] [Server thread/WARN]: Can't keep up! Is the server overloaded? Running 3124ms or 62 ticks behind
+[12:06:21] [Server thread/INFO]: [Not Secure] <Db001> !npc spawn_roaming talon
+[12:06:22] [Server thread/INFO]: Talon[local] logged in with entity id 53 at (42.5, 62.0, -18.5)
+[12:06:22] [Server thread/INFO]: Player [Talon] joined.
+[12:06:22] [Server thread/INFO]: [Essential Commands] Loading PlayerData for player with uuid 'a47bb901-fda7-34bf-9646-b623591e9a5c'.
+[12:06:22] [Server thread/INFO]: System chat: Talon joined the game
+[12:06:22] [Server thread/INFO]: [Essential Commands] Loading PlayerProfile for player with uuid 'a47bb901-fda7-34bf-9646-b623591e9a5c'.
+[12:06:22] [Server thread/INFO]: Not sending network capabilities to Talon as JamLib is not installed
+[12:06:24] [Server thread/INFO]: [MC1-HUMAN-AI] ATTACHED Talon style=SMASHER stance=WARNING home=(43,62,-18)
+[12:06:24] [Server thread/INFO]: [MC1-HUMAN-AI] POLICY Talon adapt=0 gapple=0.45 crit=0.34 axe=false pearl=false pillar=false squad=
+[12:06:24] [Server thread/INFO]: [MC1-HUMAN-AI] POLICYEX Talon cobweb=false water=false wind=false xbow=false bait=false flank=0.25
+[12:06:24] [Server thread/INFO]: [MC1-HUMAN-AI] CAMP_BUILT Talon type=bandit blocks=6 at (44,62,-17)
+[12:06:24] [Server thread/INFO]: Db007[/172.18.0.1:53134] logged in with entity id 56 at (9.5, 62.0, 8.5)
+[12:06:24] [Server thread/INFO]: Player [Db007] joined.
+[12:06:24] [Server thread/INFO]: [Essential Commands] Loading PlayerData for player with uuid 'd8015eea-f30c-3e22-9662-d2d93297ecda'.
+[12:06:24] [Server thread/INFO]: System chat: Db007 joined the game
+[12:06:24] [Server thread/INFO]: [Essential Commands] Loading PlayerProfile for player with uuid 'd8015eea-f30c-3e22-9662-d2d93297ecda'.
+[12:06:24] [Server thread/INFO]: Not sending network capabilities to Db007 as JamLib is not installed
+[12:06:24] [Server thread/WARN]: Db007 moved too quickly! 9.5,62.0,8.5
+[12:06:24] [Server thread/INFO]: System chat: Db007 has made the advancement [The End?]
+[12:06:24] [Server thread/INFO]: Db004[/172.18.0.1:53110] logged in with entity id 57 at (-9.5, 62.0, -7.5)
+[12:06:24] [Server thread/INFO]: Player [Db004] joined.
+[12:06:24] [Server thread/INFO]: [Essential Commands] Loading PlayerData for player with uuid '86c5c993-3eae-387e-bb70-d0f76180b82f'.
+[12:06:24] [Server thread/INFO]: System chat: Db004 joined the game
+[12:06:24] [Server thread/INFO]: [Essential Commands] Loading PlayerProfile for player with uuid '86c5c993-3eae-387e-bb70-d0f76180b82f'.
+[12:06:24] [Server thread/INFO]: Not sending network capabilities to Db004 as JamLib is not installed
+[12:06:24] [Server thread/INFO]: System chat: Db004 has made the advancement [We Need to Go Deeper]
+[12:06:25] [Server thread/INFO]: [MC1-HUMAN-AI] STANCE Talon -> HOSTILE target=Db001
+[12:06:25] [Server thread/INFO]: [MC1-HUMAN-AI] COMBAT_SNAPSHOT {"bot":"Talon","player":"Db001","squad":"","duration":0.0,"meleeDmg":0.0,"rangedDmg":0.0,"otherDmg":0.0,"avgDist":0.0,"shieldSec":0.0,"fleeCount":0,"playerHeals":0,"highGroundSec":0.0,"trappedCount":0,"weapon":"netherite_sword","biome":"plains","timePhase":"day","raining":false,"npcAllies":0,"playerAllies":0}
+[12:06:25] [Server thread/INFO]: [MC1-HUMAN-AI] BIG_MOVE Talon smash WARN
+[12:06:25] [Server thread/INFO]: [MC1-HUMAN-AI] BIG_MOVE Talon smash LAND
+[12:06:26] [Server thread/INFO]: System chat: Db007 has completed the challenge [Cover Me in Debris]
+[12:06:26] [Server thread/INFO]: [Not Secure] <Db007> !npc spawn_roaming malrec
+[12:06:26] [Server thread/INFO]: System chat: Db004 has completed the challenge [Cover Me in Debris]
+[12:06:26] [Server thread/INFO]: [Not Secure] <Db004> !npc spawn_roaming ignis
+[12:06:26] [Server thread/INFO]: Malrec[local] logged in with entity id 73 at (3517.5, 80.0, -44.5)
+[12:06:26] [Server thread/INFO]: Player [Malrec] joined.
+[12:06:26] [Server thread/INFO]: [Essential Commands] Loading PlayerData for player with uuid '1afe85dc-abdd-3689-9236-4f8fa20fa17b'.
+[12:06:26] [Server thread/INFO]: System chat: Malrec joined the game
+[12:06:26] [Server thread/INFO]: [Essential Commands] Loading PlayerProfile for player with uuid '1afe85dc-abdd-3689-9236-4f8fa20fa17b'.
+[12:06:26] [Server thread/INFO]: Not sending network capabilities to Malrec as JamLib is not installed
+[12:06:27] [Server thread/INFO]: Ignis[local] logged in with entity id 75 at (294.5, 90.0, -13.5)
+[12:06:27] [Server thread/INFO]: Player [Ignis] joined.
+[12:06:27] [Server thread/INFO]: [Essential Commands] Loading PlayerData for player with uuid '2adf0afb-76e4-3cbe-8cab-015eecb6497b'.
+[12:06:27] [Server thread/INFO]: System chat: Ignis joined the game
+[12:06:27] [Server thread/INFO]: [Essential Commands] Loading PlayerProfile for player with uuid '2adf0afb-76e4-3cbe-8cab-015eecb6497b'.
+[12:06:27] [Server thread/INFO]: Not sending network capabilities to Ignis as JamLib is not installed
+[12:06:27] [Server thread/INFO]: [MC1-HUMAN-AI] PVP_SKILL Talon MACE_SMASH dmg=19.2 target=Db001
+[12:06:27] [Server thread/INFO]: [MC1-HUMAN-AI] PVP_SKILL Talon SMASH_DIRECT target=Db001
+[12:06:28] [Server thread/INFO]: [MC1-HUMAN-AI] ATTACHED Malrec style=KNIGHT stance=WARNING home=(3518,80,-44)
+[12:06:28] [Server thread/INFO]: [MC1-HUMAN-AI] POLICY Malrec adapt=0 gapple=0.45 crit=0.38 axe=true pearl=false pillar=false squad=
+[12:06:28] [Server thread/INFO]: [MC1-HUMAN-AI] POLICYEX Malrec cobweb=false water=true wind=false xbow=false bait=false flank=0.25
+[12:06:28] [Server thread/INFO]: [MC1-HUMAN-AI] ATTACHED Ignis style=KNIGHT stance=WARNING home=(295,90,-13)
+[12:06:28] [Server thread/INFO]: [MC1-HUMAN-AI] POLICY Ignis adapt=0 gapple=0.45 crit=0.38 axe=true pearl=false pillar=false squad=
+[12:06:28] [Server thread/INFO]: [MC1-HUMAN-AI] POLICYEX Ignis cobweb=false water=true wind=false xbow=false bait=false flank=0.25
+[12:06:28] [Server thread/INFO]: [MC1-HUMAN-AI] MOUNTED Ignis onto Cinder Charger (tag=mc1_mount_ignis)
+[12:06:29] [Server thread/INFO]: [MC1-HUMAN-AI] STANCE Malrec -> HOSTILE target=Db007
+[12:06:29] [Server thread/INFO]: [MC1-HUMAN-AI] COMBAT_SNAPSHOT {"bot":"Malrec","player":"Db007","squad":"","duration":0.0,"meleeDmg":0.0,"rangedDmg":0.0,"otherDmg":0.0,"avgDist":0.0,"shieldSec":0.0,"fleeCount":0,"playerHeals":0,"highGroundSec":0.0,"trappedCount":0,"weapon":"netherite_sword","biome":"end_highlands","timePhase":"night","raining":false,"npcAllies":0,"playerAllies":0}
+[12:06:29] [Server thread/INFO]: [MC1-HUMAN-AI] BIG_MOVE Malrec smash WARN
+[12:06:29] [Server thread/INFO]: [MC1-HUMAN-AI] MOUNTED Ignis onto Cinder Charger (tag=mc1_mount_ignis)
+[12:06:29] [Server thread/INFO]: [MC1-HUMAN-AI] STANCE Ignis -> HOSTILE target=Db004
+[12:06:29] [Server thread/INFO]: [MC1-HUMAN-AI] COMBAT_SNAPSHOT {"bot":"Ignis","player":"Db004","squad":"","duration":0.0,"meleeDmg":0.0,"rangedDmg":0.0,"otherDmg":0.0,"avgDist":0.0,"shieldSec":0.0,"fleeCount":0,"playerHeals":0,"highGroundSec":0.0,"trappedCount":0,"weapon":"netherite_sword","biome":"crimson_forest","timePhase":"night","raining":false,"npcAllies":0,"playerAllies":0}
+[12:06:29] [Server thread/INFO]: [MC1-HUMAN-AI] BIG_MOVE Ignis fire_charge WARN
+[12:06:30] [Server thread/INFO]: [MC1-HUMAN-AI] BIG_MOVE Malrec smash CANCEL
+[12:06:30] [Server thread/INFO]: [MC1-HUMAN-AI] BIG_MOVE Ignis fire_charge CANCEL
+[12:06:31] [Server thread/INFO]: [MC1-HUMAN-AI] BIG_MOVE Talon axe_throw WARN
+[12:06:31] [Server thread/INFO]: Player Watcher standing on air - force-sending blocks below
+[12:06:32] [Server thread/INFO]: [MC1-HUMAN-AI] BIG_MOVE Talon axe_throw LAND
+[12:06:32] [Server thread/INFO]: [MC1-HUMAN-AI] SIGNATURE Talon AXE_THROW at Db001
+[12:06:32] [Server thread/INFO]: [MC1-HUMAN-AI] PVP_SKILL Talon AXE_THROW target=Db001
+[12:06:33] [Server thread/INFO]: [MC1-HUMAN-AI] BIG_MOVE Malrec smash WARN
+[12:06:33] [Server thread/INFO]: Player Db001 standing on air - force-sending blocks below
+[12:06:33] [Server thread/INFO]: [MC1-HUMAN-AI] BIG_MOVE Ignis fire_charge WARN
+[12:06:33] [Server thread/INFO]: [MC1-HUMAN-AI] BIG_MOVE Malrec smash LAND
+[12:06:33] [Server thread/INFO]: [MC1-HUMAN-AI] BIG_MOVE Ignis fire_charge LAND
+[12:06:33] [Server thread/INFO]: [MC1-HUMAN-AI] PVP_SKILL Ignis FIRE_CHARGE target=Db004
+[12:06:34] [Server thread/INFO]: [MC1-HUMAN-AI] PVP_SKILL Malrec MACE_SMASH dmg=25.5 target=Db007
+[12:06:34] [Server thread/INFO]: [MC1-HUMAN-AI] PVP_SKILL Malrec SMASH_DIRECT target=Db007
+[12:06:35] [Server thread/INFO]: Player Db004 standing on air - force-sending blocks below
+[12:06:35] [Server thread/INFO]: Player Db007 standing on air - force-sending blocks below
+[12:06:35] [Server thread/INFO]: [MC1-HUMAN-AI] BIG_MOVE Talon smash WARN
+[12:06:36] [Server thread/INFO]: [MC1-HUMAN-AI] BIG_MOVE Talon smash LAND
+[12:06:36] [Server thread/INFO]: [MC1-HUMAN-AI] BIG_MOVE Malrec excalibur WARN
+[12:06:37] [Server thread/INFO]: [MC1-HUMAN-AI] BIG_MOVE Ignis spell_lava WARN
+[12:06:38] [Server thread/INFO]: [MC1-HUMAN-AI] PVP_SKILL Talon MACE_SMASH dmg=19.2 target=Db001
+[12:06:38] [Server thread/INFO]: [MC1-HUMAN-AI] PVP_SKILL Talon SMASH_DIRECT target=Db001
+[12:06:38] [Server thread/INFO]: [MC1-HUMAN-AI] BIG_MOVE Ignis spell_lava LAND
+[12:06:38] [Server thread/INFO]: [MC1-HUMAN-AI] SIGNATURE Ignis LAVA at Db004
+[12:06:38] [Server thread/WARN]: Can't keep up! Is the server overloaded? Running 2300ms or 46 ticks behind
+[12:06:38] [Server thread/INFO]: [MC1-HUMAN-AI] BIG_MOVE Malrec excalibur LAND
+[12:06:38] [Server thread/INFO]: [MC1-HUMAN-AI] SIGNATURE Malrec EXCALIBUR at Db007
+[12:06:39] [Server thread/INFO]: [MC1-HUMAN-AI] PVP_SKILL Malrec EXCALIBUR target=Db007
+[12:06:39] [Server thread/INFO]: [MC1-HUMAN-AI] TELEPORT Malrec move=SHADOW_STEP combat=true cd_ticks=320 dist=2.9 tick=1158
+[12:06:39] [Server thread/INFO]: [MC1-HUMAN-AI] COMBAT_CUE Ignis Db004 KITED
+[12:06:39] [Server thread/INFO]: [MC1-HUMAN-AI] PVP_SKILL Ignis LAVA target=Db004
+[12:06:40] [Server thread/INFO]: [MC1-HUMAN-AI] PVP_SKILL Ignis LAVA target=Db004
+[12:06:40] [Server thread/INFO]: [MC1-HUMAN-AI] COMBAT_CUE Talon Db001 COMBO
+[12:06:40] [Server thread/INFO]: [MC1-HUMAN-AI] PVP_SKILL Ignis LAVA target=Db004
+[12:06:41] [Server thread/INFO]: [MC1-HUMAN-AI] COMBAT_CUE Malrec Db007 COMBO
+[12:06:41] [Server thread/INFO]: [MC1-HUMAN-AI] PVP_SKILL Ignis LAVA target=Db004
+[12:06:41] [Server thread/INFO]: Player Watcher standing on air - force-sending blocks below
+[12:06:41] [Server thread/INFO]: [MC1-HUMAN-AI] PVP_SKILL Ignis LAVA target=Db004
+[12:06:41] [Server thread/INFO]: [MC1-HUMAN-AI] BIG_MOVE Talon skyfall WARN
+[12:06:42] [Server thread/INFO]: [MC1-HUMAN-AI] BIG_MOVE Ignis fire_charge WARN
+[12:06:42] [Server thread/INFO]: [MC1-HUMAN-AI] BIG_MOVE Talon skyfall LAND
+[12:06:42] [Server thread/INFO]: [MC1-HUMAN-AI] SIGNATURE Talon SKYFALL at Db001
+[12:06:43] [Server thread/INFO]: [MC1-HUMAN-AI] BIG_MOVE Ignis fire_charge LAND
+[12:06:43] [Server thread/INFO]: [MC1-HUMAN-AI] BIG_MOVE Malrec smash WARN
+[12:06:44] [Server thread/INFO]: [MC1-HUMAN-AI] PVP_SKILL Talon MACE_SMASH dmg=21.2 target=Db001
+[12:06:44] [Server thread/INFO]: [MC1-HUMAN-AI] PVP_SKILL Talon SKYFALL_DIRECT target=Db001
+[12:06:44] [Server thread/INFO]: [MC1-HUMAN-AI] BIG_MOVE Malrec smash LAND
+[12:06:45] [Server thread/INFO]: Player Db001 standing on air - force-sending blocks below
+[12:06:45] [Server thread/INFO]: Player Db004 standing on air - force-sending blocks below
+[12:06:45] [Server thread/INFO]: [MC1-HUMAN-AI] PVP_SKILL Malrec MACE_SMASH dmg=25.5 target=Db007
+[12:06:45] [Server thread/INFO]: [MC1-HUMAN-AI] PVP_SKILL Malrec SMASH_DIRECT target=Db007
+[12:06:46] [Server thread/INFO]: [MC1-HUMAN-AI] STANCE Talon -> HOSTILE target=Db001
+[12:06:46] [Server thread/INFO]: [MC1-HUMAN-AI] STANCE Malrec -> HOSTILE target=Db007
+[12:06:46] [Server thread/INFO]: Player Db007 standing on air - force-sending blocks below
+[12:06:46] [Server thread/INFO]: [MC1-HUMAN-AI] BIG_MOVE Ignis fire_charge WARN
+[12:06:47] [Server thread/INFO]: [MC1-HUMAN-AI] BIG_MOVE Ignis fire_charge LAND
+[12:06:49] [Server thread/INFO]: [MC1-HUMAN-AI] BIG_MOVE Malrec spell_rift WARN
+[12:06:50] [Server thread/INFO]: [MC1-HUMAN-AI] BIG_MOVE Malrec spell_rift LAND
+[12:06:50] [Server thread/INFO]: [MC1-HUMAN-AI] SIGNATURE Malrec RIFT at Db007
+[12:06:51] [Server thread/INFO]: Player Watcher standing on air - force-sending blocks below
+[12:06:51] [Server thread/INFO]: [MC1-HUMAN-AI] BIG_MOVE Ignis spell_meteor WARN
+[12:06:52] [Server thread/INFO]: [MC1-HUMAN-AI] BIG_MOVE Ignis spell_meteor LAND
+[12:06:52] [Server thread/INFO]: [MC1-HUMAN-AI] SIGNATURE Ignis METEOR at Db004
+[12:06:53] [Server thread/INFO]: [MC1-HUMAN-AI] BIG_MOVE Talon skyfall WARN
+[12:06:53] [Server thread/INFO]: [MC1-HUMAN-AI] PVP_SKILL Ignis METEOR target=Db004
+[12:06:54] [Server thread/INFO]: [MC1-HUMAN-AI] BIG_MOVE Talon skyfall LAND
+[12:06:54] [Server thread/INFO]: [MC1-HUMAN-AI] SIGNATURE Talon SKYFALL at Db001
+[12:06:54] [Server thread/INFO]: [MC1-HUMAN-AI] BIG_MOVE Malrec smash WARN
+[12:06:55] [Server thread/INFO]: [MC1-HUMAN-AI] BIG_MOVE Malrec smash LAND
+[12:06:55] [Server thread/INFO]: [MC1-HUMAN-AI] PVP_SKILL Talon MACE_SMASH dmg=21.2 target=Db001
+[12:06:55] [Server thread/INFO]: [MC1-HUMAN-AI] PVP_SKILL Talon SKYFALL_DIRECT target=Db001
+[12:06:56] [Server thread/INFO]: [MC1-HUMAN-AI] BIG_MOVE Ignis fire_charge WARN
+[12:06:56] [Server thread/INFO]: Player Db001 standing on air - force-sending blocks below
+[12:06:56] [Server thread/INFO]: Player Db007 standing on air - force-sending blocks below
+[12:06:56] [Server thread/INFO]: [MC1-HUMAN-AI] PVP_SKILL Malrec MACE_SMASH dmg=28.5 target=Db007
+[12:06:56] [Server thread/INFO]: [MC1-HUMAN-AI] PVP_SKILL Malrec SMASH_DIRECT target=Db007
+[12:06:57] [Server thread/INFO]: [MC1-HUMAN-AI] BIG_MOVE Ignis fire_charge LAND
+[12:06:57] [Server thread/INFO]: [MC1-HUMAN-AI] PVP_SKILL Ignis FIRE_CHARGE target=Db004
+[12:06:59] [Server thread/INFO]: [MC1-HUMAN-AI] STANCE Ignis -> HOSTILE target=Db004
+[12:06:59] [Server thread/INFO]: [MC1-HUMAN-AI] BIG_MOVE Malrec skyfall WARN
+[12:07:00] [Server thread/INFO]: [MC1-HUMAN-AI] BIG_MOVE Ignis smash WARN
+[12:07:00] [Server thread/INFO]: [MC1-HUMAN-AI] BIG_MOVE Malrec skyfall LAND
+[12:07:00] [Server thread/INFO]: [MC1-HUMAN-AI] SIGNATURE Malrec SKYFALL at Db007
+[12:07:01] [Server thread/INFO]: Player Watcher standing on air - force-sending blocks below
+[12:07:01] [Server thread/INFO]: [MC1-HUMAN-AI] BIG_MOVE Ignis smash LAND
+[12:07:02] [Server thread/INFO]: [MC1-HUMAN-AI] PVP_SKILL Ignis MACE_SMASH dmg=22.8 target=Db004
+[12:07:02] [Server thread/INFO]: [MC1-HUMAN-AI] PVP_SKILL Ignis SMASH_DIRECT target=Db004
+[12:07:02] [Server thread/INFO]: [MC1-HUMAN-AI] PVP_SKILL Malrec MACE_SMASH dmg=31.5 target=Db007
+[12:07:02] [Server thread/INFO]: [MC1-HUMAN-AI] PVP_SKILL Malrec SKYFALL_DIRECT target=Db007
+[12:07:03] [Server thread/INFO]: Player Db004 standing on air - force-sending blocks below
+[12:07:03] [Server thread/INFO]: [MC1-HUMAN-AI] COMBAT_CUE Ignis Db004 COMBO
+[12:07:04] [Server thread/INFO]: [MC1-HUMAN-AI] BIG_MOVE Ignis fire_charge WARN
+[12:07:04] [Server thread/INFO]: [MC1-HUMAN-AI] BIG_MOVE Talon smash WARN
+[12:07:05] [Server thread/INFO]: [MC1-HUMAN-AI] BIG_MOVE Ignis fire_charge LAND
+[12:07:05] [Server thread/INFO]: [MC1-HUMAN-AI] PVP_SKILL Ignis FIRE_CHARGE target=Db004
+[12:07:05] [Server thread/INFO]: [MC1-HUMAN-AI] BIG_MOVE Talon smash LAND
+[12:07:06] [Server thread/INFO]: [MC1-HUMAN-AI] PVP_SKILL Talon MACE_SMASH dmg=19.2 target=Db001
+[12:07:06] [Server thread/INFO]: [MC1-HUMAN-AI] PVP_SKILL Talon SMASH_DIRECT target=Db001
+[12:07:06] [Server thread/INFO]: Player Db007 standing on air - force-sending blocks below
+[12:07:07] [Server thread/INFO]: Player Db001 standing on air - force-sending blocks below
+[12:07:08] [Server thread/INFO]: [MC1-HUMAN-AI] BIG_MOVE Ignis skyfall WARN
+[12:07:08] [Server thread/INFO]: [MC1-HUMAN-AI] BIG_MOVE Talon axe_throw WARN
+[12:07:09] [Server thread/INFO]: [MC1-HUMAN-AI] BIG_MOVE Talon axe_throw LAND
+[12:07:09] [Server thread/INFO]: [MC1-HUMAN-AI] SIGNATURE Talon AXE_THROW at Db001
+[12:07:09] [Server thread/INFO]: [MC1-HUMAN-AI] COMBAT_CUE Malrec Db007 HIGH_GROUND
+[12:07:09] [Server thread/INFO]: [MC1-HUMAN-AI] PVP_SKILL Talon AXE_THROW target=Db001
+[12:07:09] [Server thread/INFO]: [MC1-HUMAN-AI] BIG_MOVE Ignis skyfall LAND
+[12:07:09] [Server thread/INFO]: [MC1-HUMAN-AI] SIGNATURE Ignis SKYFALL at Db004
+[12:07:11] [Server thread/INFO]: [MC1-HUMAN-AI] PVP_SKILL Ignis MACE_SMASH dmg=25.8 target=Db004
+[12:07:11] [Server thread/INFO]: [MC1-HUMAN-AI] PVP_SKILL Ignis SKYFALL_DIRECT target=Db004
+[12:07:11] [Server thread/INFO]: Player Watcher standing on air - force-sending blocks below
+[12:07:13] [Server thread/INFO]: [MC1-HUMAN-AI] BIG_MOVE Ignis fire_charge WARN
+[12:07:13] [Server thread/INFO]: Player Db004 standing on air - force-sending blocks below
+[12:07:14] [Server thread/INFO]: [MC1-HUMAN-AI] BIG_MOVE Ignis fire_charge LAND
+[12:07:14] [Server thread/INFO]: [MC1-HUMAN-AI] PVP_SKILL Ignis FIRE_CHARGE target=Db004
+[12:07:15] [Server thread/INFO]: [MC1-HUMAN-AI] BIG_MOVE Talon smash WARN
+[12:07:16] [Server thread/INFO]: [MC1-HUMAN-AI] BIG_MOVE Talon smash LAND
+[12:07:16] [Server thread/INFO]: Player Db007 standing on air - force-sending blocks below
+[12:07:17] [Server thread/INFO]: [MC1-HUMAN-AI] PVP_SKILL Talon MACE_SMASH dmg=19.2 target=Db001
+[12:07:17] [Server thread/INFO]: [MC1-HUMAN-AI] PVP_SKILL Talon SMASH_DIRECT target=Db001
+[12:07:17] [Server thread/INFO]: Player Db001 standing on air - force-sending blocks below
+[12:07:18] [Server thread/INFO]: [MC1-HUMAN-AI] BIG_MOVE Ignis spell_sentinels WARN
+[12:07:19] [Server thread/INFO]: [MC1-HUMAN-AI] BIG_MOVE Ignis spell_sentinels LAND
+[12:07:19] [Server thread/INFO]: [MC1-HUMAN-AI] BIG_MOVE Talon skyfall WARN
+[12:07:20] [Server thread/INFO]: [MC1-HUMAN-AI] BIG_MOVE Talon skyfall LAND
+[12:07:20] [Server thread/INFO]: [MC1-HUMAN-AI] SIGNATURE Talon SKYFALL at Db001
+[12:07:21] [Server thread/INFO]: Player Watcher standing on air - force-sending blocks below
+[12:07:22] [Server thread/INFO]: [MC1-HUMAN-AI] BIG_MOVE Ignis spell_meteor WARN
+[12:07:22] [Server thread/INFO]: [MC1-HUMAN-AI] PVP_SKILL Talon MACE_SMASH dmg=21.2 target=Db001
+[12:07:22] [Server thread/INFO]: [MC1-HUMAN-AI] PVP_SKILL Talon SKYFALL_DIRECT target=Db001
+[12:07:23] [Server thread/INFO]: [MC1-HUMAN-AI] BIG_MOVE Ignis spell_meteor LAND
+[12:07:23] [Server thread/INFO]: [MC1-HUMAN-AI] SIGNATURE Ignis METEOR at Db004
+[12:07:23] [Server thread/INFO]: Player Db004 standing on air - force-sending blocks below
+[12:07:25] [Server thread/INFO]: [MC1-HUMAN-AI] COMBAT_SNAPSHOT {"bot":"Talon","player":"Db001","squad":"","duration":60.0,"meleeDmg":0.0,"rangedDmg":0.0,"otherDmg":18.1,"avgDist":3.8,"shieldSec":0.0,"fleeCount":0,"playerHeals":0,"highGroundSec":0.2,"trappedCount":0,"weapon":"netherite_sword","biome":"plains","timePhase":"day","raining":false,"npcAllies":0,"playerAllies":0}
+[12:07:26] [Server thread/INFO]: [MC1-HUMAN-AI] BIG_MOVE Ignis smash WARN
+[12:07:26] [Server thread/INFO]: Player Db007 standing on air - force-sending blocks below
+[12:07:27] [Server thread/INFO]: [MC1-HUMAN-AI] BIG_MOVE Ignis smash LAND
+[12:07:27] [Server thread/INFO]: Player Db001 standing on air - force-sending blocks below
+[12:07:28] [Server thread/INFO]: [MC1-HUMAN-AI] PVP_SKILL Ignis MACE_SMASH dmg=26.0 target=Db004
+[12:07:28] [Server thread/INFO]: [MC1-HUMAN-AI] PVP_SKILL Ignis SMASH_DIRECT target=Db004
+[12:07:29] [Server thread/INFO]: [MC1-HUMAN-AI] COMBAT_SNAPSHOT {"bot":"Malrec","player":"Db007","squad":"","duration":60.0,"meleeDmg":0.0,"rangedDmg":0.0,"otherDmg":33.1,"avgDist":13.6,"shieldSec":0.0,"fleeCount":0,"playerHeals":0,"highGroundSec":25.5,"trappedCount":0,"weapon":"netherite_sword","biome":"end_midlands","timePhase":"night","raining":false,"npcAllies":0,"playerAllies":0}
+[12:07:29] [Server thread/INFO]: [MC1-HUMAN-AI] COMBAT_SNAPSHOT {"bot":"Ignis","player":"Db004","squad":"","duration":60.0,"meleeDmg":0.0,"rangedDmg":0.0,"otherDmg":33.9,"avgDist":11.4,"shieldSec":0.0,"fleeCount":0,"playerHeals":0,"highGroundSec":0.0,"trappedCount":0,"weapon":"netherite_sword","biome":"crimson_forest","timePhase":"night","raining":false,"npcAllies":0,"playerAllies":0}
+[12:07:31] [Server thread/INFO]: [MC1-HUMAN-AI] BIG_MOVE Talon axe_throw WARN
+[12:07:31] [Server thread/INFO]: Player Watcher standing on air - force-sending blocks below
+[12:07:32] [Server thread/INFO]: [MC1-HUMAN-AI] BIG_MOVE Talon axe_throw LAND
+[12:07:32] [Server thread/INFO]: [MC1-HUMAN-AI] SIGNATURE Talon AXE_THROW at Db001
+[12:07:32] [Server thread/INFO]: [MC1-HUMAN-AI] PVP_SKILL Talon AXE_THROW target=Db001
+[12:07:33] [Server thread/INFO]: [MC1-HUMAN-AI] BIG_MOVE Ignis spell_ash WARN
+[12:07:33] [Server thread/INFO]: Player Db004 standing on air - force-sending blocks below
+[12:07:34] [Server thread/INFO]: [MC1-HUMAN-AI] BIG_MOVE Ignis spell_ash LAND
+[12:07:34] [Server thread/INFO]: [MC1-HUMAN-AI] BIG_MOVE Malrec spell_beasts WARN
+[12:07:35] [Server thread/INFO]: [MC1-HUMAN-AI] BIG_MOVE Talon smash WARN
+[12:07:35] [Server thread/INFO]: [MC1-HUMAN-AI] BIG_MOVE Malrec spell_beasts LAND
+[12:07:35] [Server thread/INFO]: [MC1-HUMAN-AI] SIGNATURE Malrec BEASTS at Db007
+[12:07:36] [Server thread/INFO]: [MC1-HUMAN-AI] BIG_MOVE Talon smash LAND
+[12:07:36] [Server thread/INFO]: Player Db007 standing on air - force-sending blocks below
+[12:07:37] [Server thread/INFO]: [MC1-HUMAN-AI] PVP_SKILL Talon MACE_SMASH dmg=19.2 target=Db001
+[12:07:37] [Server thread/INFO]: [MC1-HUMAN-AI] PVP_SKILL Talon SMASH_DIRECT target=Db001
+[12:07:38] [Server thread/INFO]: Player Db001 standing on air - force-sending blocks below
+[12:07:40] [Server thread/INFO]: [MC1-HUMAN-AI] DETACHED Talon
+[12:07:40] [Server thread/INFO]: Talon lost connection: Killed
+[12:07:40] [Server thread/INFO]: System chat: 🔨 [Raider] Talon left the game
+[12:07:40] [Server thread/INFO]: [voicechat] Disconnecting client Talon
+[12:07:40] [Netty Epoll IO #6/INFO]: Player [Db001] disconnected.
+[12:07:40] [Server thread/INFO]: Db001 lost connection: Disconnected
+[12:07:40] [Server thread/INFO]: System chat: Db001 left the game
+[12:07:40] [Server thread/INFO]: [voicechat] Disconnecting client Db001
+[12:07:41] [Server thread/INFO]: Player Watcher standing on air - force-sending blocks below
+[12:07:43] [Server thread/INFO]: Player Db004 standing on air - force-sending blocks below
+[12:07:44] [Server thread/INFO]: [MC1-HUMAN-AI] DETACHED Malrec
+[12:07:44] [Server thread/INFO]: Malrec lost connection: Killed
+[12:07:44] [Server thread/INFO]: System chat: 👁 [Boss] Malrec left the game
+[12:07:44] [Server thread/INFO]: [voicechat] Disconnecting client Malrec
+[12:07:44] [Netty Epoll IO #2/INFO]: Player [Db007] disconnected.
+[12:07:44] [Server thread/INFO]: Db007 lost connection: Disconnected
+[12:07:44] [Server thread/INFO]: System chat: Db007 left the game
+[12:07:44] [Server thread/INFO]: [voicechat] Disconnecting client Db007
+[12:07:45] [Server thread/INFO]: [MC1-HUMAN-AI] DETACHED Ignis
+[12:07:45] [Server thread/INFO]: Ignis lost connection: Killed
+[12:07:45] [Server thread/INFO]: System chat: 🌋 [Boss] Ignis left the game
+[12:07:45] [Server thread/INFO]: [voicechat] Disconnecting client Ignis
+[12:07:45] [Netty Epoll IO #0/INFO]: Player [Db004] disconnected.
+[12:07:45] [Server thread/INFO]: Db004 lost connection: Disconnected
+[12:07:45] [Server thread/INFO]: System chat: Db004 left the game
+[12:07:45] [Server thread/INFO]: [voicechat] Disconnecting client Db004
+[12:07:45] [Server thread/INFO]: Db002[/172.18.0.1:44470] logged in with entity id 535 at (-0.5, 62.0, 6.5)
+[12:07:45] [Server thread/INFO]: Player [Db002] joined.
+[12:07:45] [Server thread/INFO]: [Essential Commands] Loading PlayerData for player with uuid '661a713b-6800-3c4f-9879-032c93ed89c9'.
+[12:07:45] [Server thread/INFO]: System chat: Db002 joined the game
+[12:07:45] [Server thread/INFO]: [Essential Commands] Loading PlayerProfile for player with uuid '661a713b-6800-3c4f-9879-032c93ed89c9'.
+[12:07:45] [Server thread/INFO]: Not sending network capabilities to Db002 as JamLib is not installed
+[12:07:46] [Server thread/INFO]: System chat: Db002 has completed the challenge [Cover Me in Debris]
+[12:07:46] [Server thread/INFO]: [Not Secure] <Db002> !npc spawn_roaming talon
+[12:07:47] [Server thread/INFO]: Talon[local] logged in with entity id 577 at (-55.5, 62.0, 50.5)
+[12:07:47] [Server thread/INFO]: Player [Talon] joined.
+[12:07:47] [Server thread/INFO]: [Essential Commands] Loading PlayerData for player with uuid 'a47bb901-fda7-34bf-9646-b623591e9a5c'.
+[12:07:47] [Server thread/INFO]: System chat: 🔨 [Raider] Talon joined the game
+[12:07:47] [Server thread/INFO]: [Essential Commands] Loading PlayerProfile for player with uuid 'a47bb901-fda7-34bf-9646-b623591e9a5c'.
+[12:07:47] [Server thread/INFO]: Not sending network capabilities to Talon as JamLib is not installed
+[12:07:47] [Server thread/INFO]: [MC1-HUMAN-AI] ATTACHED Talon style=SMASHER stance=WARNING home=(-55,62,51)
+[12:07:47] [Server thread/INFO]: [MC1-HUMAN-AI] POLICY Talon adapt=0 gapple=0.45 crit=0.34 axe=false pearl=false pillar=false squad=
+[12:07:47] [Server thread/INFO]: [MC1-HUMAN-AI] POLICYEX Talon cobweb=false water=false wind=false xbow=false bait=false flank=0.25
+[12:07:47] [Server thread/INFO]: [MC1-HUMAN-AI] CAMP_BUILT Talon type=bandit blocks=6 at (-54,62,52)
+[12:07:48] [SkinRestorer-Fetch-6/WARN]: Failed to fetch skin 'mojang:Db008'
+java.lang.IllegalStateException: not found
+	at knot//net.lionarius.skinrestorer.util.WebUtils.throwOnClientErrors(WebUtils.java:141)
+	at knot//net.lionarius.skinrestorer.skin.provider.base.YggdrasilSkinProvider.getProfile(YggdrasilSkinProvider.java:45)
+	at knot//net.lionarius.skinrestorer.skin.provider.builtin.MojangSkinProvider.access$100(MojangSkinProvider.java:23)
+	at knot//net.lionarius.skinrestorer.skin.provider.builtin.MojangSkinProvider$1.findProfileByName(MojangSkinProvider.java:50)
+	at knot//net.minecraft.server.players.CachedUserNameToIdResolver.lookupGameProfile(CachedUserNameToIdResolver.java:74)
+	at knot//net.minecraft.server.players.CachedUserNameToIdResolver.get(CachedUserNameToIdResolver.java:135)
+	at knot//net.lionarius.skinrestorer.skin.provider.builtin.MojangSkinProvider.resolveUuid(MojangSkinProvider.java:81)
+	at knot//net.lionarius.skinrestorer.skin.provider.base.ProfileSkinProvider.getCacheKey(ProfileSkinProvider.java:40)
+	at knot//net.lionarius.skinrestorer.skin.provider.base.ProfileSkinProvider.getCacheKey(ProfileSkinProvider.java:17)
+	at knot//net.lionarius.skinrestorer.skin.provider.base.AbstractSkinProvider.fetchSkin(AbstractSkinProvider.java:52)
+	at knot//net.minecraft.server.network.ServerLoginPacketListenerImpl.md8abf18$skinrestorer$lambda$skinrestorer$fetchSkin$0$2(ServerLoginPacketListenerImpl.java:2648)
+	at java.base/java.util.Optional.map(Unknown Source)
+	at knot//net.minecraft.server.network.ServerLoginPacketListenerImpl.skinrestorer$fetchSkin(ServerLoginPacketListenerImpl.java:2648)
+	at knot//net.minecraft.server.network.ServerLoginPacketListenerImpl.md8abf18$skinrestorer$lambda$waitForSkin$0$5(ServerLoginPacketListenerImpl.java:2595)
+	at java.base/java.util.concurrent.CompletableFuture$AsyncSupply.run(Unknown Source)
+	at java.base/java.util.concurrent.ThreadPoolExecutor.runWorker(Unknown Source)
+	at java.base/java.util.concurrent.ThreadPoolExecutor$Worker.run(Unknown Source)
+	at java.base/java.lang.Thread.run(Unknown Source)
+[12:07:49] [Server thread/INFO]: Db008[/172.18.0.1:44490] logged in with entity id 584 at (5.5, 62.0, 9.5)
+[12:07:49] [Server thread/INFO]: Player [Db008] joined.
+[12:07:49] [Server thread/INFO]: [Essential Commands] Loading PlayerData for player with uuid '3cb2b77d-3bbf-3691-b7d4-7d2662967a16'.
+[12:07:49] [Server thread/INFO]: System chat: Db008 joined the game
+[12:07:49] [Server thread/INFO]: [Essential Commands] Loading PlayerProfile for player with uuid '3cb2b77d-3bbf-3691-b7d4-7d2662967a16'.
+[12:07:49] [Server thread/INFO]: Not sending network capabilities to Db008 as JamLib is not installed
+[12:07:49] [Server thread/INFO]: System chat: Db008 has made the advancement [The End?]
+[12:07:49] [SkinRestorer-Fetch-7/WARN]: Failed to fetch skin 'mojang:Db005'
+java.lang.IllegalStateException: not found
+	at knot//net.lionarius.skinrestorer.util.WebUtils.throwOnClientErrors(WebUtils.java:141)
+	at knot//net.lionarius.skinrestorer.skin.provider.base.YggdrasilSkinProvider.getProfile(YggdrasilSkinProvider.java:45)
+	at knot//net.lionarius.skinrestorer.skin.provider.builtin.MojangSkinProvider.access$100(MojangSkinProvider.java:23)
+	at knot//net.lionarius.skinrestorer.skin.provider.builtin.MojangSkinProvider$1.findProfileByName(MojangSkinProvider.java:50)
+	at knot//net.minecraft.server.players.CachedUserNameToIdResolver.lookupGameProfile(CachedUserNameToIdResolver.java:74)
+	at knot//net.minecraft.server.players.CachedUserNameToIdResolver.get(CachedUserNameToIdResolver.java:135)
+	at knot//net.lionarius.skinrestorer.skin.provider.builtin.MojangSkinProvider.resolveUuid(MojangSkinProvider.java:81)
+	at knot//net.lionarius.skinrestorer.skin.provider.base.ProfileSkinProvider.getCacheKey(ProfileSkinProvider.java:40)
+	at knot//net.lionarius.skinrestorer.skin.provider.base.ProfileSkinProvider.getCacheKey(ProfileSkinProvider.java:17)
+	at knot//net.lionarius.skinrestorer.skin.provider.base.AbstractSkinProvider.fetchSkin(AbstractSkinProvider.java:52)
+	at knot//net.minecraft.server.network.ServerLoginPacketListenerImpl.md8abf18$skinrestorer$lambda$skinrestorer$fetchSkin$0$2(ServerLoginPacketListenerImpl.java:2648)
+	at java.base/java.util.Optional.map(Unknown Source)
+	at knot//net.minecraft.server.network.ServerLoginPacketListenerImpl.skinrestorer$fetchSkin(ServerLoginPacketListenerImpl.java:2648)
+	at knot//net.minecraft.server.network.ServerLoginPacketListenerImpl.md8abf18$skinrestorer$lambda$waitForSkin$0$5(ServerLoginPacketListenerImpl.java:2595)
+	at java.base/java.util.concurrent.CompletableFuture$AsyncSupply.run(Unknown Source)
+	at java.base/java.util.concurrent.ThreadPoolExecutor.runWorker(Unknown Source)
+	at java.base/java.util.concurrent.ThreadPoolExecutor$Worker.run(Unknown Source)
+	at java.base/java.lang.Thread.run(Unknown Source)
+[12:07:49] [Server thread/INFO]: Db005[/172.18.0.1:44500] logged in with entity id 589 at (-4.5, 62.0, 5.5)
+[12:07:49] [Server thread/INFO]: Player [Db005] joined.
+[12:07:49] [Server thread/INFO]: [Essential Commands] Loading PlayerData for player with uuid 'fe3717d1-08ea-394a-ade6-db22be36e993'.
+[12:07:49] [Server thread/INFO]: System chat: Db005 joined the game
+[12:07:49] [Server thread/INFO]: [Essential Commands] Loading PlayerProfile for player with uuid 'fe3717d1-08ea-394a-ade6-db22be36e993'.
+[12:07:49] [Server thread/INFO]: Not sending network capabilities to Db005 as JamLib is not installed
+[12:07:49] [Server thread/INFO]: System chat: Db005 has made the advancement [We Need to Go Deeper]
+[12:07:49] [Server thread/INFO]: [MC1-HUMAN-AI] STANCE Talon -> HOSTILE target=Db002
+[12:07:49] [Server thread/INFO]: [MC1-HUMAN-AI] COMBAT_SNAPSHOT {"bot":"Talon","player":"Db002","squad":"","duration":0.0,"meleeDmg":0.0,"rangedDmg":0.0,"otherDmg":0.0,"avgDist":0.0,"shieldSec":0.0,"fleeCount":0,"playerHeals":0,"highGroundSec":0.0,"trappedCount":0,"weapon":"netherite_sword","biome":"plains","timePhase":"day","raining":false,"npcAllies":0,"playerAllies":0}
+[12:07:49] [Server thread/INFO]: [MC1-HUMAN-AI] BIG_MOVE Talon smash WARN
+[12:07:50] [Server thread/INFO]: [MC1-HUMAN-AI] BIG_MOVE Talon smash CANCEL
+[12:07:50] [Server thread/INFO]: System chat: Db008 has completed the challenge [Cover Me in Debris]
+[12:07:50] [Server thread/INFO]: [Not Secure] <Db008> !npc spawn_roaming malrec
+[12:07:50] [Server thread/INFO]: Malrec[local] logged in with entity id 617 at (3536.5, 80.0, 45.5)
+[12:07:50] [Server thread/INFO]: Player [Malrec] joined.
+[12:07:50] [Server thread/INFO]: [Essential Commands] Loading PlayerData for player with uuid '1afe85dc-abdd-3689-9236-4f8fa20fa17b'.
+[12:07:50] [Server thread/INFO]: System chat: 👁 [Boss] Malrec joined the game
+[12:07:50] [Server thread/INFO]: [Essential Commands] Loading PlayerProfile for player with uuid '1afe85dc-abdd-3689-9236-4f8fa20fa17b'.
+[12:07:50] [Server thread/INFO]: Not sending network capabilities to Malrec as JamLib is not installed
+[12:07:50] [Server thread/ERROR]: Some mod tried to create a chunk update packet, without the packet context present! This will cause issues!
+[12:07:50] [Server thread/ERROR]: Please report this to mods in the stack-trace below!
+java.lang.IllegalStateException
+	at knot//eu.pb4.polymer.core.impl.PolymerImplUtils.warnMissingContextChunkPacket(PolymerImplUtils.java:283)
+	at knot//net.minecraft.network.protocol.game.ClientboundLevelChunkPacketData$BlockEntityInfo.modifyExpressionValue$cno000$polymer-core$changeNbt(ClientboundLevelChunkPacketData.java:1026)
+	at knot//net.minecraft.network.protocol.game.ClientboundLevelChunkPacketData$BlockEntityInfo.create(ClientboundLevelChunkPacketData.java:132)
+	at knot//net.minecraft.network.protocol.game.ClientboundLevelChunkPacketData.<init>(ClientboundLevelChunkPacketData.java:58)
+	at knot//net.minecraft.network.protocol.game.ClientboundLevelChunkWithLightPacket.<init>(ClientboundLevelChunkWithLightPacket.java:31)
+	at knot//net.minecraft.server.network.PlayerChunkSender.mixinextras$bridge$newClientboundLevelChunkWithLightPacket$18(PlayerChunkSender.java)
+	at knot//net.minecraft.server.network.PlayerChunkSender.md8abf18$polymer-core$lambda$addContext$0$0(PlayerChunkSender.java:1526)
+	at java.base/jdk.internal.vm.ScopedValueContainer.callWithoutScope(Unknown Source)
+	at java.base/jdk.internal.vm.ScopedValueContainer.call(Unknown Source)
+	at java.base/java.lang.ScopedValue$Carrier.call(Unknown Source)
+	at knot//net.fabricmc.fabric.api.networking.v1.context.PacketContext.supplyWithContext(PacketContext.java:175)
+	at knot//net.minecraft.server.network.PlayerChunkSender.wrapOperation$cnl000$polymer-core$addContext(PlayerChunkSender.java:1526)
+	at knot//net.minecraft.server.network.PlayerChunkSender.wrapOperation$cnl000$polymer-core$addContext$mixinextras$bridge$16(PlayerChunkSender.java)
+	at knot//net.minecraft.server.network.PlayerChunkSender.sendChunk(PlayerChunkSender.java:87)
+	at knot//net.minecraft.server.network.PlayerChunkSender.mixinextras$bridge$sendChunk$17(PlayerChunkSender.java)
+	at knot//net.minecraft.server.network.PlayerChunkSender.wrapOperation$znp000$fabric-data-attachment-api-v1$sendInitialAttachmentData(PlayerChunkSender.java:547)
+	at knot//net.minecraft.server.network.PlayerChunkSender.sendNextChunks(PlayerChunkSender.java:80)
+	at knot//net.minecraft.server.MinecraftServer.tickChildren(MinecraftServer.java:1153)
+	at knot//net.minecraft.server.MinecraftServer.tickServer(MinecraftServer.java:989)
+	at knot//net.minecraft.server.dedicated.DedicatedServer.tickServer(DedicatedServer.java:279)
+	at knot//net.minecraft.server.MinecraftServer.processPacketsAndTick(MinecraftServer.java:1022)
+	at knot//net.minecraft.server.MinecraftServer.runServer(MinecraftServer.java:761)
+	at knot//net.minecraft.server.MinecraftServer.lambda$spin$0(MinecraftServer.java:312)
+	at java.base/java.lang.Thread.run(Unknown Source)
+[12:07:50] [Server thread/INFO]: System chat: Db005 has completed the challenge [Cover Me in Debris]
+[12:07:50] [Server thread/INFO]: [Not Secure] <Db005> !npc spawn_roaming ignis
+[12:07:51] [Server thread/INFO]: Ignis[local] logged in with entity id 619 at (272.5, 90.0, 24.5)
+[12:07:51] [Server thread/INFO]: Player [Ignis] joined.
+[12:07:51] [Server thread/INFO]: [Essential Commands] Loading PlayerData for player with uuid '2adf0afb-76e4-3cbe-8cab-015eecb6497b'.
+[12:07:51] [Server thread/INFO]: System chat: 🌋 [Boss] Ignis joined the game
+[12:07:51] [Server thread/INFO]: [Essential Commands] Loading PlayerProfile for player with uuid '2adf0afb-76e4-3cbe-8cab-015eecb6497b'.
+[12:07:51] [Server thread/INFO]: Not sending network capabilities to Ignis as JamLib is not installed
+[12:07:51] [Server thread/INFO]: Player Watcher standing on air - force-sending blocks below
+[12:07:51] [Server thread/INFO]: [MC1-HUMAN-AI] ATTACHED Malrec style=KNIGHT stance=WARNING home=(3537,80,46)
+[12:07:51] [Server thread/INFO]: [MC1-HUMAN-AI] POLICY Malrec adapt=0 gapple=0.45 crit=0.38 axe=true pearl=false pillar=false squad=
+[12:07:51] [Server thread/INFO]: [MC1-HUMAN-AI] POLICYEX Malrec cobweb=false water=true wind=false xbow=false bait=false flank=0.25
+[12:07:52] [Server thread/INFO]: [MC1-HUMAN-AI] ATTACHED Ignis style=KNIGHT stance=WARNING home=(273,90,25)
+[12:07:52] [Server thread/INFO]: [MC1-HUMAN-AI] POLICY Ignis adapt=0 gapple=0.45 crit=0.38 axe=true pearl=false pillar=false squad=
+[12:07:52] [Server thread/INFO]: [MC1-HUMAN-AI] POLICYEX Ignis cobweb=false water=true wind=false xbow=false bait=false flank=0.25
+[12:07:52] [Server thread/INFO]: [MC1-HUMAN-AI] MOUNTED Ignis onto Cinder Charger (tag=mc1_mount_ignis)
+[12:07:53] [Server thread/INFO]: [MC1-HUMAN-AI] STANCE Malrec -> HOSTILE target=Db008
+[12:07:53] [Server thread/INFO]: [MC1-HUMAN-AI] COMBAT_SNAPSHOT {"bot":"Malrec","player":"Db008","squad":"","duration":0.0,"meleeDmg":0.0,"rangedDmg":0.0,"otherDmg":0.0,"avgDist":0.0,"shieldSec":0.0,"fleeCount":0,"playerHeals":0,"highGroundSec":0.0,"trappedCount":0,"weapon":"netherite_sword","biome":"end_highlands","timePhase":"night","raining":false,"npcAllies":0,"playerAllies":0}
+[12:07:53] [Server thread/INFO]: [MC1-HUMAN-AI] BIG_MOVE Malrec smash WARN
+[12:07:53] [Server thread/INFO]: [MC1-HUMAN-AI] BIG_MOVE Malrec smash CANCEL
+[12:07:53] [Server thread/INFO]: [MC1-HUMAN-AI] MOUNTED Ignis onto Cinder Charger (tag=mc1_mount_ignis)
+[12:07:53] [Server thread/INFO]: [MC1-HUMAN-AI] STANCE Ignis -> HOSTILE target=Db005
+[12:07:54] [Server thread/INFO]: [MC1-HUMAN-AI] COMBAT_SNAPSHOT {"bot":"Ignis","player":"Db005","squad":"","duration":0.0,"meleeDmg":0.0,"rangedDmg":0.0,"otherDmg":0.0,"avgDist":0.0,"shieldSec":0.0,"fleeCount":0,"playerHeals":0,"highGroundSec":0.0,"trappedCount":0,"weapon":"netherite_sword","biome":"crimson_forest","timePhase":"night","raining":false,"npcAllies":0,"playerAllies":0}
+[12:07:54] [Server thread/INFO]: [MC1-HUMAN-AI] BIG_MOVE Ignis fire_charge WARN
+[12:07:54] [Server thread/INFO]: [MC1-HUMAN-AI] BIG_MOVE Ignis fire_charge CANCEL
+[12:07:54] [Server thread/INFO]: [MC1-HUMAN-AI] BIG_MOVE Talon smash WARN
+[12:07:55] [Server thread/INFO]: [MC1-HUMAN-AI] BIG_MOVE Talon smash LAND
+[12:07:56] [Server thread/INFO]: [MC1-HUMAN-AI] PVP_SKILL Talon MACE_SMASH dmg=19.5 target=Db002
+[12:07:56] [Server thread/INFO]: [MC1-HUMAN-AI] PVP_SKILL Talon SMASH_DIRECT target=Db002
+[12:07:57] [Server thread/INFO]: Player Db002 standing on air - force-sending blocks below
+[12:07:58] [Server thread/INFO]: [MC1-HUMAN-AI] BIG_MOVE Ignis smash WARN
+[12:07:58] [Server thread/INFO]: [MC1-HUMAN-AI] BIG_MOVE Malrec smash WARN
+[12:07:58] [Server thread/INFO]: [MC1-HUMAN-AI] BIG_MOVE Talon skyfall WARN
+[12:07:59] [Server thread/INFO]: [MC1-HUMAN-AI] BIG_MOVE Ignis smash LAND
+[12:07:59] [Server thread/INFO]: [MC1-HUMAN-AI] BIG_MOVE Malrec smash LAND
+[12:07:59] [Server thread/INFO]: [MC1-HUMAN-AI] BIG_MOVE Talon skyfall LAND
+[12:07:59] [Server thread/INFO]: [MC1-HUMAN-AI] SIGNATURE Talon SKYFALL at Db002
+[12:08:00] [Server thread/INFO]: [MC1-HUMAN-AI] PVP_SKILL Ignis MACE_SMASH dmg=22.5 target=Db005
+[12:08:00] [Server thread/INFO]: [MC1-HUMAN-AI] PVP_SKILL Ignis SMASH_DIRECT target=Db005
+[12:08:00] [Server thread/INFO]: [MC1-HUMAN-AI] PVP_SKILL Malrec MACE_SMASH dmg=25.8 target=Db008
+[12:08:00] [Server thread/INFO]: [MC1-HUMAN-AI] PVP_SKILL Malrec SMASH_DIRECT target=Db008
+[12:08:00] [Server thread/INFO]: Player Db005 standing on air - force-sending blocks below
+[12:08:01] [Server thread/INFO]: Player Db008 standing on air - force-sending blocks below
+[12:08:01] [Server thread/INFO]: [MC1-HUMAN-AI] COMBAT_CUE Ignis Db005 COMBO
+[12:08:01] [Server thread/INFO]: Player Watcher standing on air - force-sending blocks below
+[12:08:02] [Server thread/INFO]: [MC1-HUMAN-AI] BIG_MOVE Ignis spell_lava WARN
+[12:08:02] [Server thread/INFO]: [MC1-HUMAN-AI] PVP_SKILL Talon MACE_SMASH dmg=21.5 target=Db002
+[12:08:02] [Server thread/INFO]: [MC1-HUMAN-AI] PVP_SKILL Talon SKYFALL_DIRECT target=Db002
+[12:08:03] [Server thread/INFO]: [MC1-HUMAN-AI] BIG_MOVE Ignis spell_lava LAND
+[12:08:03] [Server thread/INFO]: [MC1-HUMAN-AI] SIGNATURE Ignis LAVA at Db005
+[12:08:03] [Server thread/INFO]: [MC1-HUMAN-AI] BIG_MOVE Malrec spell_rift WARN
+[12:08:04] [Server thread/INFO]: [MC1-HUMAN-AI] BIG_MOVE Malrec spell_rift LAND
+[12:08:04] [Server thread/INFO]: [MC1-HUMAN-AI] SIGNATURE Malrec RIFT at Db008
+[12:08:04] [Server thread/INFO]: [MC1-HUMAN-AI] COMBAT_CUE Malrec Db008 KITED
+[12:08:06] [Server thread/INFO]: [MC1-HUMAN-AI] PVP_SKILL Malrec RIFT target=Db008
+[12:08:06] [Server thread/INFO]: [MC1-HUMAN-AI] STANCE Ignis -> HOSTILE target=Db005
+[12:08:06] [Server thread/INFO]: [MC1-HUMAN-AI] BIG_MOVE Ignis fire_charge WARN
+[12:08:07] [Server thread/INFO]: [MC1-HUMAN-AI] BIG_MOVE Ignis fire_charge LAND
+[12:08:07] [Server thread/INFO]: [MC1-HUMAN-AI] PVP_SKILL Ignis FIRE_CHARGE target=Db005
+[12:08:07] [Server thread/INFO]: Player Db002 standing on air - force-sending blocks below
+[12:08:10] [Server thread/INFO]: [MC1-HUMAN-AI] BIG_MOVE Talon axe_throw WARN
+[12:08:10] [Server thread/INFO]: [MC1-HUMAN-AI] BIG_MOVE Ignis smash WARN
+[12:08:11] [Server thread/INFO]: [MC1-HUMAN-AI] BIG_MOVE Talon axe_throw LAND
+[12:08:11] [Server thread/INFO]: [MC1-HUMAN-AI] SIGNATURE Talon AXE_THROW at Db002
+[12:08:11] [Server thread/INFO]: [MC1-HUMAN-AI] BIG_MOVE Malrec smash WARN
+[12:08:11] [Server thread/INFO]: [MC1-HUMAN-AI] PVP_SKILL Talon AXE_THROW target=Db002
+[12:08:11] [Server thread/INFO]: Player Watcher standing on air - force-sending blocks below
+[12:08:11] [Server thread/INFO]: [MC1-HUMAN-AI] BIG_MOVE Ignis smash LAND
+[12:08:12] [Server thread/INFO]: [MC1-HUMAN-AI] BIG_MOVE Malrec smash LAND
+[12:08:12] [Server thread/INFO]: [MC1-HUMAN-AI] PVP_SKILL Ignis MACE_SMASH dmg=22.5 target=Db005
+[12:08:12] [Server thread/INFO]: [MC1-HUMAN-AI] PVP_SKILL Ignis SMASH_DIRECT target=Db005
+[12:08:12] [Server thread/INFO]: Player Db005 standing on air - force-sending blocks below
+[12:08:13] [Server thread/INFO]: [MC1-HUMAN-AI] PVP_SKILL Malrec MACE_SMASH dmg=25.8 target=Db008
+[12:08:13] [Server thread/INFO]: [MC1-HUMAN-AI] PVP_SKILL Malrec SMASH_DIRECT target=Db008
+[12:08:13] [Server thread/INFO]: Player Db008 standing on air - force-sending blocks below
+[12:08:14] [Server thread/INFO]: [MC1-HUMAN-AI] BIG_MOVE Talon smash WARN
+[12:08:14] [Server thread/INFO]: [MC1-HUMAN-AI] BIG_MOVE Ignis spell_meteor WARN
+[12:08:15] [Server thread/INFO]: [MC1-HUMAN-AI] BIG_MOVE Talon smash LAND
+[12:08:15] [Server thread/INFO]: [MC1-HUMAN-AI] BIG_MOVE Malrec excalibur WARN
+[12:08:15] [Server thread/INFO]: [MC1-HUMAN-AI] BIG_MOVE Ignis spell_meteor LAND
+[12:08:15] [Server thread/INFO]: [MC1-HUMAN-AI] SIGNATURE Ignis METEOR at Db005
+[12:08:16] [Server thread/INFO]: [MC1-HUMAN-AI] PVP_SKILL Talon MACE_SMASH dmg=19.5 target=Db002
+[12:08:16] [Server thread/INFO]: [MC1-HUMAN-AI] PVP_SKILL Talon SMASH_DIRECT target=Db002
+[12:08:16] [Server thread/INFO]: [MC1-HUMAN-AI] BIG_MOVE Malrec excalibur LAND
+[12:08:16] [Server thread/INFO]: [MC1-HUMAN-AI] SIGNATURE Malrec EXCALIBUR at Db008
+[12:08:17] [Server thread/INFO]: [MC1-HUMAN-AI] COMBAT_CUE Talon Db002 COMBO
+[12:08:18] [Server thread/INFO]: [MC1-HUMAN-AI] BIG_MOVE Ignis fire_charge WARN
+[12:08:19] [Server thread/INFO]: [MC1-HUMAN-AI] BIG_MOVE Ignis fire_charge LAND
+[12:08:19] [Server thread/INFO]: Player Db002 standing on air - force-sending blocks below
+[12:08:21] [Server thread/INFO]: Player Watcher standing on air - force-sending blocks below
+[12:08:21] [Server thread/INFO]: [MC1-HUMAN-AI] STANCE Talon -> HOSTILE target=Db002
+[12:08:21] [Server thread/INFO]: [MC1-HUMAN-AI] STANCE Malrec -> HOSTILE target=Db008
+[12:08:21] [Server thread/INFO]: [MC1-HUMAN-AI] BIG_MOVE Malrec smash WARN
+[12:08:22] [Server thread/INFO]: [MC1-HUMAN-AI] BIG_MOVE Ignis fire_charge WARN
+[12:08:22] [Server thread/INFO]: [MC1-HUMAN-AI] BIG_MOVE Talon skyfall WARN
+[12:08:22] [Server thread/INFO]: [MC1-HUMAN-AI] BIG_MOVE Malrec smash LAND
+[12:08:23] [Server thread/INFO]: [MC1-HUMAN-AI] BIG_MOVE Ignis fire_charge LAND
+[12:08:23] [Server thread/INFO]: [MC1-HUMAN-AI] PVP_SKILL Ignis FIRE_CHARGE target=Db005
+[12:08:23] [Server thread/INFO]: [MC1-HUMAN-AI] BIG_MOVE Talon skyfall LAND
+[12:08:23] [Server thread/INFO]: [MC1-HUMAN-AI] SIGNATURE Talon SKYFALL at Db002
+[12:08:23] [Server thread/INFO]: [MC1-HUMAN-AI] PVP_SKILL Malrec MACE_SMASH dmg=25.8 target=Db008
+[12:08:23] [Server thread/INFO]: [MC1-HUMAN-AI] PVP_SKILL Malrec SMASH_DIRECT target=Db008
+[12:08:24] [Server thread/INFO]: Player Db008 standing on air - force-sending blocks below
+[12:08:25] [Server thread/INFO]: [MC1-HUMAN-AI] PVP_SKILL Talon MACE_SMASH dmg=21.5 target=Db002
+[12:08:25] [Server thread/INFO]: [MC1-HUMAN-AI] PVP_SKILL Talon SKYFALL_DIRECT target=Db002
+[12:08:26] [Server thread/INFO]: [MC1-HUMAN-AI] BIG_MOVE Ignis excalibur WARN
+[12:08:27] [Server thread/INFO]: [MC1-HUMAN-AI] BIG_MOVE Malrec spell_collapse WARN
+[12:08:28] [Server thread/INFO]: [MC1-HUMAN-AI] BIG_MOVE Ignis excalibur LAND
+[12:08:28] [Server thread/INFO]: [MC1-HUMAN-AI] COMBAT_CUE Ignis Db005 KITED
+[12:08:28] [Server thread/INFO]: [MC1-HUMAN-AI] BIG_MOVE Malrec spell_collapse LAND
+[12:08:30] [Server thread/INFO]: Player Db005 standing on air - force-sending blocks below
+[12:08:31] [Server thread/INFO]: [MC1-HUMAN-AI] BIG_MOVE Ignis excalibur WARN
+[12:08:31] [Server thread/INFO]: Player Watcher standing on air - force-sending blocks below
+[12:08:31] [Server thread/INFO]: [MC1-HUMAN-AI] BIG_MOVE Malrec skyfall WARN
+[12:08:32] [Server thread/INFO]: [MC1-HUMAN-AI] BIG_MOVE Malrec skyfall LAND
+[12:08:32] [Server thread/INFO]: [MC1-HUMAN-AI] SIGNATURE Malrec SKYFALL at Db008
+[12:08:32] [Server thread/INFO]: [MC1-HUMAN-AI] BIG_MOVE Talon axe_throw WARN
+[12:08:32] [Server thread/INFO]: [MC1-HUMAN-AI] BIG_MOVE Ignis excalibur LAND
+[12:08:32] [Server thread/INFO]: [MC1-HUMAN-AI] SIGNATURE Ignis EXCALIBUR at Db005
+[12:08:33] [Server thread/INFO]: [MC1-HUMAN-AI] BIG_MOVE Talon axe_throw LAND
+[12:08:33] [Server thread/INFO]: [MC1-HUMAN-AI] TELEPORT Ignis move=SHADOW_STEP combat=true cd_ticks=320 dist=6.0 tick=3449
+[12:08:34] [Server thread/INFO]: [MC1-HUMAN-AI] PVP_SKILL Malrec MACE_SMASH dmg=31.9 target=Db008
+[12:08:34] [Server thread/INFO]: [MC1-HUMAN-AI] PVP_SKILL Malrec SKYFALL_DIRECT target=Db008
+[12:08:35] [Server thread/INFO]: Player Db008 standing on air - force-sending blocks below
+[12:08:35] [Server thread/INFO]: [MC1-HUMAN-AI] BIG_MOVE Ignis smash WARN
+[12:08:36] [Server thread/INFO]: [MC1-HUMAN-AI] COMBAT_CUE Malrec Db008 COMBO
+[12:08:36] [Server thread/INFO]: Player Db002 standing on air - force-sending blocks below
+[12:08:36] [Server thread/INFO]: [MC1-HUMAN-AI] BIG_MOVE Talon axe_throw WARN
+[12:08:36] [Server thread/INFO]: [MC1-HUMAN-AI] BIG_MOVE Ignis smash LAND
+[12:08:37] [Server thread/INFO]: [MC1-HUMAN-AI] BIG_MOVE Talon axe_throw LAND
+[12:08:37] [Server thread/INFO]: [MC1-HUMAN-AI] SIGNATURE Talon AXE_THROW at Db002
+[12:08:37] [Server thread/INFO]: [MC1-HUMAN-AI] PVP_SKILL Talon AXE_THROW target=Db002
+[12:08:37] [Server thread/INFO]: [MC1-HUMAN-AI] PVP_SKILL Ignis MACE_SMASH dmg=22.5 target=Db005
+[12:08:37] [Server thread/INFO]: [MC1-HUMAN-AI] PVP_SKILL Ignis SMASH_DIRECT target=Db005
+[12:08:39] [Server thread/INFO]: [MC1-HUMAN-AI] BIG_MOVE Ignis fire_charge WARN
+[12:08:40] [Server thread/INFO]: [MC1-HUMAN-AI] BIG_MOVE Talon smash WARN
+[12:08:40] [Server thread/INFO]: [MC1-HUMAN-AI] BIG_MOVE Malrec spell_rift WARN
+[12:08:40] [Server thread/INFO]: [MC1-HUMAN-AI] BIG_MOVE Ignis fire_charge LAND
+[12:08:40] [Server thread/INFO]: [MC1-HUMAN-AI] PVP_SKILL Ignis FIRE_CHARGE target=Db005
+[12:08:41] [Server thread/INFO]: Player Watcher standing on air - force-sending blocks below
+[12:08:41] [Server thread/INFO]: [MC1-HUMAN-AI] BIG_MOVE Talon smash LAND
+[12:08:41] [Server thread/INFO]: [MC1-HUMAN-AI] BIG_MOVE Malrec spell_rift LAND
+[12:08:41] [Server thread/INFO]: [MC1-HUMAN-AI] SIGNATURE Malrec RIFT at Db008
+[12:08:41] [Server thread/INFO]: Player Db005 standing on air - force-sending blocks below
+[12:08:42] [Server thread/INFO]: [MC1-HUMAN-AI] PVP_SKILL Talon MACE_SMASH dmg=19.5 target=Db002
+[12:08:42] [Server thread/INFO]: [MC1-HUMAN-AI] PVP_SKILL Talon SMASH_DIRECT target=Db002
+[12:08:43] [Server thread/INFO]: [MC1-HUMAN-AI] PVP_SKILL Malrec RIFT target=Db008
+[12:08:43] [Server thread/INFO]: [MC1-HUMAN-AI] BIG_MOVE Ignis spell_lava WARN
+[12:08:44] [Server thread/INFO]: [MC1-HUMAN-AI] BIG_MOVE Malrec smash WARN
+[12:08:44] [Server thread/INFO]: [MC1-HUMAN-AI] BIG_MOVE Ignis spell_lava LAND
+[12:08:44] [Server thread/INFO]: [MC1-HUMAN-AI] SIGNATURE Ignis LAVA at Db005
+[12:08:45] [Server thread/INFO]: [MC1-HUMAN-AI] BIG_MOVE Malrec smash LAND
+[12:08:46] [Server thread/INFO]: [MC1-HUMAN-AI] BIG_MOVE Talon skyfall WARN
+[12:08:46] [Server thread/INFO]: [MC1-HUMAN-AI] PVP_SKILL Malrec MACE_SMASH dmg=28.9 target=Db008
+[12:08:46] [Server thread/INFO]: [MC1-HUMAN-AI] PVP_SKILL Malrec SMASH_DIRECT target=Db008
+[12:08:47] [Server thread/INFO]: [MC1-HUMAN-AI] BIG_MOVE Talon skyfall LAND
+[12:08:47] [Server thread/INFO]: [MC1-HUMAN-AI] COMBAT_CUE Talon Db002 KITED
+[12:08:47] [Server thread/INFO]: Player Db008 standing on air - force-sending blocks below
+[12:08:47] [Server thread/INFO]: [MC1-HUMAN-AI] BIG_MOVE Ignis smash WARN
+[12:08:48] [Server thread/INFO]: [MC1-HUMAN-AI] BIG_MOVE Ignis smash LAND
+[12:08:49] [Server thread/INFO]: [MC1-HUMAN-AI] COMBAT_SNAPSHOT {"bot":"Talon","player":"Db002","squad":"","duration":60.0,"meleeDmg":0.0,"rangedDmg":0.0,"otherDmg":28.0,"avgDist":5.7,"shieldSec":0.0,"fleeCount":0,"playerHeals":0,"highGroundSec":0.0,"trappedCount":0,"weapon":"netherite_sword","biome":"plains","timePhase":"day","raining":false,"npcAllies":0,"playerAllies":0}
+[12:08:50] [Server thread/INFO]: [MC1-HUMAN-AI] BIG_MOVE Talon skyfall WARN
+[12:08:51] [Server thread/INFO]: [MC1-HUMAN-AI] BIG_MOVE Talon skyfall LAND
+[12:08:51] [Server thread/INFO]: Player Watcher standing on air - force-sending blocks below
+[12:08:51] [Server thread/INFO]: [MC1-HUMAN-AI] SIGNATURE Talon SKYFALL at Db002
+[12:08:51] [Server thread/INFO]: [MC1-HUMAN-AI] BIG_MOVE Malrec excalibur WARN
+[12:08:51] [Server thread/INFO]: [MC1-HUMAN-AI] BIG_MOVE Ignis smash WARN
+[12:08:52] [Server thread/INFO]: [MC1-HUMAN-AI] BIG_MOVE Ignis smash LAND
+[12:08:53] [Server thread/INFO]: [MC1-HUMAN-AI] BIG_MOVE Malrec excalibur LAND
+[12:08:53] [Server thread/INFO]: [MC1-HUMAN-AI] SIGNATURE Malrec EXCALIBUR at Db008
+[12:08:53] [Server thread/INFO]: [MC1-HUMAN-AI] COMBAT_SNAPSHOT {"bot":"Malrec","player":"Db008","squad":"","duration":60.0,"meleeDmg":0.0,"rangedDmg":0.0,"otherDmg":50.2,"avgDist":8.3,"shieldSec":0.0,"fleeCount":0,"playerHeals":0,"highGroundSec":1.4,"trappedCount":0,"weapon":"netherite_sword","biome":"end_highlands","timePhase":"night","raining":false,"npcAllies":0,"playerAllies":0}
+[12:08:53] [Server thread/INFO]: [MC1-HUMAN-AI] PVP_SKILL Talon MACE_SMASH dmg=21.5 target=Db002
+[12:08:53] [Server thread/INFO]: [MC1-HUMAN-AI] PVP_SKILL Talon SKYFALL_DIRECT target=Db002
+[12:08:53] [Server thread/INFO]: [MC1-HUMAN-AI] PVP_SKILL Ignis MACE_SMASH dmg=22.5 target=Db005
+[12:08:53] [Server thread/INFO]: [MC1-HUMAN-AI] PVP_SKILL Ignis SMASH_DIRECT target=Db005
+[12:08:54] [Server thread/INFO]: Player Db002 standing on air - force-sending blocks below
+[12:08:54] [Server thread/INFO]: Player Db005 standing on air - force-sending blocks below
+[12:08:55] [Server thread/INFO]: [MC1-HUMAN-AI] COMBAT_SNAPSHOT {"bot":"Ignis","player":"Db005","squad":"","duration":61.1,"meleeDmg":0.0,"rangedDmg":0.0,"otherDmg":26.2,"avgDist":5.1,"shieldSec":0.0,"fleeCount":0,"playerHeals":0,"highGroundSec":0.0,"trappedCount":0,"weapon":"netherite_sword","biome":"crimson_forest","timePhase":"night","raining":false,"npcAllies":0,"playerAllies":0}
+[12:08:55] [Server thread/INFO]: [MC1-HUMAN-AI] BIG_MOVE Ignis skyfall WARN
+[12:08:56] [Server thread/INFO]: [MC1-HUMAN-AI] BIG_MOVE Malrec smash WARN
+[12:08:56] [Server thread/INFO]: [MC1-HUMAN-AI] BIG_MOVE Ignis skyfall LAND
+[12:08:56] [Server thread/INFO]: [MC1-HUMAN-AI] SIGNATURE Ignis SKYFALL at Db005
+[12:08:57] [Server thread/INFO]: [MC1-HUMAN-AI] BIG_MOVE Malrec smash LAND
+[12:08:58] [Server thread/INFO]: [MC1-HUMAN-AI] PVP_SKILL Malrec MACE_SMASH dmg=28.9 target=Db008
+[12:08:58] [Server thread/INFO]: [MC1-HUMAN-AI] PVP_SKILL Malrec SMASH_DIRECT target=Db008
+[12:08:58] [Server thread/INFO]: Player Db008 standing on air - force-sending blocks below
+[12:08:59] [Server thread/INFO]: [MC1-HUMAN-AI] PVP_SKILL Ignis MACE_SMASH dmg=25.5 target=Db005
+[12:08:59] [Server thread/INFO]: [MC1-HUMAN-AI] PVP_SKILL Ignis SKYFALL_DIRECT target=Db005
+[12:09:00] [Server thread/INFO]: [MC1-HUMAN-AI] BIG_MOVE Ignis fire_charge WARN
+[12:09:01] [Server thread/INFO]: [MC1-HUMAN-AI] BIG_MOVE Talon axe_throw WARN
+[12:09:01] [Server thread/INFO]: Player Watcher standing on air - force-sending blocks below
+[12:09:01] [Server thread/INFO]: [MC1-HUMAN-AI] BIG_MOVE Ignis fire_charge LAND
+[12:09:01] [Server thread/INFO]: [MC1-HUMAN-AI] PVP_SKILL Ignis FIRE_CHARGE target=Db005
+[12:09:01] [Server thread/INFO]: [MC1-HUMAN-AI] BIG_MOVE Talon axe_throw LAND
+[12:09:01] [Server thread/INFO]: [MC1-HUMAN-AI] SIGNATURE Talon AXE_THROW at Db002
+[12:09:02] [Server thread/INFO]: [MC1-HUMAN-AI] TELEPORT Ignis move=SHADOW_STEP combat=true cd_ticks=320 dist=5.8 tick=4014
+[12:09:02] [Server thread/INFO]: [MC1-HUMAN-AI] PVP_SKILL Talon AXE_THROW target=Db002
+[12:09:02] [Server thread/INFO]: [MC1-HUMAN-AI] BIG_MOVE Malrec skyfall WARN
+[12:09:03] [Server thread/INFO]: [MC1-HUMAN-AI] BIG_MOVE Malrec skyfall LAND
+[12:09:03] [Server thread/INFO]: [MC1-HUMAN-AI] SIGNATURE Malrec SKYFALL at Db008
+[12:09:04] [Server thread/INFO]: [MC1-HUMAN-AI] COMBAT_CUE Ignis Db005 COMBO
+[12:09:04] [Server thread/INFO]: [MC1-HUMAN-AI] BIG_MOVE Talon smash WARN
+[12:09:05] [Server thread/INFO]: Player Db005 standing on air - force-sending blocks below
+[12:09:05] [Server thread/INFO]: [MC1-HUMAN-AI] DETACHED Talon
+[12:09:05] [Server thread/INFO]: Talon lost connection: Killed
+[12:09:05] [Server thread/INFO]: System chat: 🔨 [Raider] Talon left the game
+[12:09:05] [Server thread/INFO]: [voicechat] Disconnecting client Talon
+[12:09:05] [Netty Epoll IO #7/INFO]: Player [Db002] disconnected.
+[12:09:05] [Server thread/INFO]: Db002 lost connection: Disconnected
+[12:09:05] [Server thread/INFO]: System chat: Db002 left the game
+[12:09:05] [Server thread/INFO]: [voicechat] Disconnecting client Db002
+[12:09:05] [Server thread/INFO]: [MC1-HUMAN-AI] PVP_SKILL Malrec MACE_SMASH dmg=28.8 target=Db008
+[12:09:05] [Server thread/INFO]: [MC1-HUMAN-AI] PVP_SKILL Malrec SKYFALL_DIRECT target=Db008
+[12:09:06] [Server thread/INFO]: [MC1-HUMAN-AI] BIG_MOVE Ignis spell_sentinels WARN
+[12:09:07] [Server thread/INFO]: [MC1-HUMAN-AI] BIG_MOVE Ignis spell_sentinels LAND
+[12:09:08] [Server thread/INFO]: [MC1-HUMAN-AI] DETACHED Malrec
+[12:09:08] [Server thread/INFO]: Malrec lost connection: Killed
+[12:09:08] [Server thread/INFO]: System chat: 👁 [Boss] Malrec left the game
+[12:09:08] [Server thread/INFO]: [voicechat] Disconnecting client Malrec
+[12:09:08] [Netty Epoll IO #1/INFO]: Player [Db008] disconnected.
+[12:09:08] [Server thread/INFO]: Db008 lost connection: Disconnected
+[12:09:08] [Server thread/INFO]: System chat: Db008 left the game
+[12:09:08] [Server thread/INFO]: [voicechat] Disconnecting client Db008
+[12:09:09] [Server thread/INFO]: [MC1-HUMAN-AI] DETACHED Ignis
+[12:09:09] [Server thread/INFO]: Ignis lost connection: Killed
+[12:09:09] [Server thread/INFO]: System chat: 🌋 [Boss] Ignis left the game
+[12:09:09] [Server thread/INFO]: [voicechat] Disconnecting client Ignis
+[12:09:09] [Netty Epoll IO #3/INFO]: Player [Db005] disconnected.
+[12:09:09] [Server thread/INFO]: Db005 lost connection: Disconnected
+[12:09:09] [Server thread/INFO]: System chat: Db005 left the game
+[12:09:09] [Server thread/INFO]: [voicechat] Disconnecting client Db005
+[12:09:09] [Server thread/INFO]: Db003[/172.18.0.1:39606] logged in with entity id 730 at (5.5, 62.0, -9.5)
+[12:09:09] [Server thread/INFO]: Player [Db003] joined.
+[12:09:09] [Server thread/INFO]: [Essential Commands] Loading PlayerData for player with uuid '78f4143b-97cc-3c92-afcf-54789bd6bb3e'.
+[12:09:09] [Server thread/INFO]: System chat: Db003 joined the game
+[12:09:09] [Server thread/INFO]: [Essential Commands] Loading PlayerProfile for player with uuid '78f4143b-97cc-3c92-afcf-54789bd6bb3e'.
+[12:09:09] [Server thread/INFO]: Not sending network capabilities to Db003 as JamLib is not installed
+[12:09:11] [Server thread/INFO]: System chat: Db003 has completed the challenge [Cover Me in Debris]
+[12:09:11] [Server thread/INFO]: [Not Secure] <Db003> !npc spawn_roaming talon
+[12:09:11] [Server thread/INFO]: Player Watcher standing on air - force-sending blocks below
+[12:09:11] [Server thread/INFO]: Talon[local] logged in with entity id 764 at (40.5, 62.0, -21.5)
+[12:09:11] [Server thread/INFO]: Player [Talon] joined.
+[12:09:11] [Server thread/INFO]: [Essential Commands] Loading PlayerData for player with uuid 'a47bb901-fda7-34bf-9646-b623591e9a5c'.
+[12:09:11] [Server thread/INFO]: System chat: 🔨 [Raider] Talon joined the game
+[12:09:11] [Server thread/INFO]: [Essential Commands] Loading PlayerProfile for player with uuid 'a47bb901-fda7-34bf-9646-b623591e9a5c'.
+[12:09:11] [Server thread/INFO]: Not sending network capabilities to Talon as JamLib is not installed
+[12:09:12] [Server thread/INFO]: [MC1-HUMAN-AI] ATTACHED Talon style=SMASHER stance=WARNING home=(41,62,-21)
+[12:09:12] [Server thread/INFO]: [MC1-HUMAN-AI] POLICY Talon adapt=0 gapple=0.45 crit=0.34 axe=false pearl=false pillar=false squad=
+[12:09:12] [Server thread/INFO]: [MC1-HUMAN-AI] POLICYEX Talon cobweb=false water=false wind=false xbow=false bait=false flank=0.25
+[12:09:12] [Server thread/INFO]: [MC1-HUMAN-AI] CAMP_BUILT Talon type=bandit blocks=6 at (42,62,-20)
+[12:09:13] [Server thread/INFO]: Db009[/172.18.0.1:58488] logged in with entity id 767 at (8.5, 62.0, -2.5)
+[12:09:13] [Server thread/INFO]: Player [Db009] joined.
+[12:09:13] [Server thread/INFO]: [Essential Commands] Loading PlayerData for player with uuid 'ad8871f1-d677-3806-bd8a-1b910ae4e0ec'.
+[12:09:13] [Server thread/INFO]: System chat: Db009 joined the game
+[12:09:13] [Server thread/INFO]: [Essential Commands] Loading PlayerProfile for player with uuid 'ad8871f1-d677-3806-bd8a-1b910ae4e0ec'.
+[12:09:13] [Server thread/INFO]: Not sending network capabilities to Db009 as JamLib is not installed
+[12:09:13] [Server thread/INFO]: System chat: Db009 has made the advancement [The End?]
+[12:09:13] [SkinRestorer-Fetch-10/WARN]: Failed to fetch skin 'mojang:Db006'
+java.lang.IllegalStateException: not found
+	at knot//net.lionarius.skinrestorer.util.WebUtils.throwOnClientErrors(WebUtils.java:141)
+	at knot//net.lionarius.skinrestorer.skin.provider.base.YggdrasilSkinProvider.getProfile(YggdrasilSkinProvider.java:45)
+	at knot//net.lionarius.skinrestorer.skin.provider.builtin.MojangSkinProvider.access$100(MojangSkinProvider.java:23)
+	at knot//net.lionarius.skinrestorer.skin.provider.builtin.MojangSkinProvider$1.findProfileByName(MojangSkinProvider.java:50)
+	at knot//net.minecraft.server.players.CachedUserNameToIdResolver.lookupGameProfile(CachedUserNameToIdResolver.java:74)
+	at knot//net.minecraft.server.players.CachedUserNameToIdResolver.get(CachedUserNameToIdResolver.java:135)
+	at knot//net.lionarius.skinrestorer.skin.provider.builtin.MojangSkinProvider.resolveUuid(MojangSkinProvider.java:81)
+	at knot//net.lionarius.skinrestorer.skin.provider.base.ProfileSkinProvider.getCacheKey(ProfileSkinProvider.java:40)
+	at knot//net.lionarius.skinrestorer.skin.provider.base.ProfileSkinProvider.getCacheKey(ProfileSkinProvider.java:17)
+	at knot//net.lionarius.skinrestorer.skin.provider.base.AbstractSkinProvider.fetchSkin(AbstractSkinProvider.java:52)
+	at knot//net.minecraft.server.network.ServerLoginPacketListenerImpl.md8abf18$skinrestorer$lambda$skinrestorer$fetchSkin$0$2(ServerLoginPacketListenerImpl.java:2648)
+	at java.base/java.util.Optional.map(Unknown Source)
+	at knot//net.minecraft.server.network.ServerLoginPacketListenerImpl.skinrestorer$fetchSkin(ServerLoginPacketListenerImpl.java:2648)
+	at knot//net.minecraft.server.network.ServerLoginPacketListenerImpl.md8abf18$skinrestorer$lambda$waitForSkin$0$5(ServerLoginPacketListenerImpl.java:2595)
+	at java.base/java.util.concurrent.CompletableFuture$AsyncSupply.run(Unknown Source)
+	at java.base/java.util.concurrent.ThreadPoolExecutor.runWorker(Unknown Source)
+	at java.base/java.util.concurrent.ThreadPoolExecutor$Worker.run(Unknown Source)
+	at java.base/java.lang.Thread.run(Unknown Source)
+[12:09:13] [Server thread/INFO]: Db006[/172.18.0.1:58504] logged in with entity id 773 at (-8.5, 62.0, -3.5)
+[12:09:13] [Server thread/INFO]: Player [Db006] joined.
+[12:09:13] [Server thread/INFO]: [Essential Commands] Loading PlayerData for player with uuid 'e340afbd-8d10-309a-98b7-be837f554ea3'.
+[12:09:13] [Server thread/INFO]: System chat: Db006 joined the game
+[12:09:13] [Server thread/INFO]: [Essential Commands] Loading PlayerProfile for player with uuid 'e340afbd-8d10-309a-98b7-be837f554ea3'.
+[12:09:13] [Server thread/INFO]: Not sending network capabilities to Db006 as JamLib is not installed
+[12:09:13] [Server thread/INFO]: System chat: Db006 has made the advancement [We Need to Go Deeper]
+[12:09:14] [Server thread/INFO]: [MC1-HUMAN-AI] STANCE Talon -> HOSTILE target=Db003
+[12:09:14] [Server thread/INFO]: [MC1-HUMAN-AI] COMBAT_SNAPSHOT {"bot":"Talon","player":"Db003","squad":"","duration":0.0,"meleeDmg":0.0,"rangedDmg":0.0,"otherDmg":0.0,"avgDist":0.0,"shieldSec":0.0,"fleeCount":0,"playerHeals":0,"highGroundSec":0.0,"trappedCount":0,"weapon":"netherite_sword","biome":"plains","timePhase":"day","raining":false,"npcAllies":0,"playerAllies":0}
+[12:09:14] [Server thread/INFO]: [MC1-HUMAN-AI] BIG_MOVE Talon smash WARN
+[12:09:14] [Server thread/INFO]: [MC1-HUMAN-AI] BIG_MOVE Talon smash CANCEL
+[12:09:14] [Server thread/INFO]: System chat: Db009 has completed the challenge [Cover Me in Debris]
+[12:09:14] [Server thread/INFO]: [Not Secure] <Db009> !npc spawn_roaming malrec
+[12:09:15] [Server thread/INFO]: Malrec[local] logged in with entity id 787 at (3525.5, 80.0, -40.5)
+[12:09:15] [Server thread/INFO]: Player [Malrec] joined.
+[12:09:15] [Server thread/INFO]: [Essential Commands] Loading PlayerData for player with uuid '1afe85dc-abdd-3689-9236-4f8fa20fa17b'.
+[12:09:15] [Server thread/INFO]: System chat: 👁 [Boss] Malrec joined the game
+[12:09:15] [Server thread/INFO]: [Essential Commands] Loading PlayerProfile for player with uuid '1afe85dc-abdd-3689-9236-4f8fa20fa17b'.
+[12:09:15] [Server thread/INFO]: Not sending network capabilities to Malrec as JamLib is not installed
+[12:09:15] [Server thread/INFO]: System chat: Db006 has completed the challenge [Cover Me in Debris]
+[12:09:15] [Server thread/INFO]: [Not Secure] <Db006> !npc spawn_roaming ignis
+[12:09:15] [Server thread/INFO]: Ignis[local] logged in with entity id 789 at (218.5, 90.0, -13.5)
+[12:09:15] [Server thread/INFO]: Player [Ignis] joined.
+[12:09:15] [Server thread/INFO]: [Essential Commands] Loading PlayerData for player with uuid '2adf0afb-76e4-3cbe-8cab-015eecb6497b'.
+[12:09:15] [Server thread/INFO]: System chat: 🌋 [Boss] Ignis joined the game
+[12:09:15] [Server thread/INFO]: [Essential Commands] Loading PlayerProfile for player with uuid '2adf0afb-76e4-3cbe-8cab-015eecb6497b'.
+[12:09:15] [Server thread/INFO]: Not sending network capabilities to Ignis as JamLib is not installed
+[12:09:16] [Server thread/INFO]: [MC1-HUMAN-AI] ATTACHED Malrec style=KNIGHT stance=WARNING home=(3526,80,-40)
+[12:09:16] [Server thread/INFO]: [MC1-HUMAN-AI] POLICY Malrec adapt=0 gapple=0.45 crit=0.38 axe=true pearl=false pillar=false squad=
+[12:09:16] [Server thread/INFO]: [MC1-HUMAN-AI] POLICYEX Malrec cobweb=false water=true wind=false xbow=false bait=false flank=0.25
+[12:09:16] [Server thread/INFO]: [MC1-HUMAN-AI] ATTACHED Ignis style=KNIGHT stance=WARNING home=(219,90,-13)
+[12:09:16] [Server thread/INFO]: [MC1-HUMAN-AI] POLICY Ignis adapt=0 gapple=0.45 crit=0.38 axe=true pearl=false pillar=false squad=
+[12:09:16] [Server thread/INFO]: [MC1-HUMAN-AI] POLICYEX Ignis cobweb=false water=true wind=false xbow=false bait=false flank=0.25
+[12:09:16] [Server thread/INFO]: [MC1-HUMAN-AI] MOUNTED Ignis onto Cinder Charger (tag=mc1_mount_ignis)
+[12:09:17] [Server thread/INFO]: [MC1-HUMAN-AI] STANCE Malrec -> HOSTILE target=Db009
+[12:09:17] [Server thread/INFO]: [MC1-HUMAN-AI] COMBAT_SNAPSHOT {"bot":"Malrec","player":"Db009","squad":"","duration":0.0,"meleeDmg":0.0,"rangedDmg":0.0,"otherDmg":0.0,"avgDist":0.0,"shieldSec":0.0,"fleeCount":0,"playerHeals":0,"highGroundSec":0.0,"trappedCount":0,"weapon":"netherite_sword","biome":"end_highlands","timePhase":"night","raining":false,"npcAllies":0,"playerAllies":0}
+[12:09:17] [Server thread/INFO]: [MC1-HUMAN-AI] BIG_MOVE Talon smash WARN
+[12:09:18] [Server thread/INFO]: [MC1-HUMAN-AI] BIG_MOVE Malrec smash WARN
+[12:09:18] [Server thread/INFO]: [MC1-HUMAN-AI] MOUNTED Ignis onto Cinder Charger (tag=mc1_mount_ignis)
+[12:09:18] [Server thread/INFO]: [MC1-HUMAN-AI] STANCE Ignis -> HOSTILE target=Db006
+[12:09:18] [Server thread/INFO]: [MC1-HUMAN-AI] COMBAT_SNAPSHOT {"bot":"Ignis","player":"Db006","squad":"","duration":0.0,"meleeDmg":0.0,"rangedDmg":0.0,"otherDmg":0.0,"avgDist":0.0,"shieldSec":0.0,"fleeCount":0,"playerHeals":0,"highGroundSec":0.0,"trappedCount":0,"weapon":"netherite_sword","biome":"crimson_forest","timePhase":"night","raining":false,"npcAllies":0,"playerAllies":0}
+[12:09:18] [Server thread/INFO]: [MC1-HUMAN-AI] BIG_MOVE Ignis fire_charge WARN
+[12:09:18] [Server thread/INFO]: [MC1-HUMAN-AI] BIG_MOVE Malrec smash CANCEL
+[12:09:18] [Server thread/INFO]: [MC1-HUMAN-AI] BIG_MOVE Ignis fire_charge CANCEL
+[12:09:19] [Server thread/INFO]: Rowan[local] logged in with entity id 805 at (-2936.5, 62.0, -3007.5)
+[12:09:19] [Server thread/INFO]: Player [Rowan] joined.
+[12:09:19] [Server thread/INFO]: [Essential Commands] Loading PlayerData for player with uuid '72ccacf9-97f1-324b-80d2-a2880b065db5'.
+[12:09:19] [Server thread/INFO]: System chat: Rowan joined the game
+[12:09:19] [Server thread/INFO]: [Essential Commands] Loading PlayerProfile for player with uuid '72ccacf9-97f1-324b-80d2-a2880b065db5'.
+[12:09:19] [Server thread/INFO]: Not sending network capabilities to Rowan as JamLib is not installed
+[12:09:19] [Server thread/INFO]: [MC1-HUMAN-AI] BIG_MOVE Talon smash LAND
+[12:09:19] [Server thread/INFO]: [MC1-HUMAN-AI] ATTACHED Rowan style=ARCHER stance=PATROL home=(-2936,62,-3007)
+[12:09:19] [Server thread/INFO]: [MC1-HUMAN-AI] POLICY Rowan adapt=0 gapple=0.45 crit=0.18 axe=false pearl=false pillar=true squad=
+[12:09:19] [Server thread/INFO]: [MC1-HUMAN-AI] POLICYEX Rowan cobweb=false water=false wind=false xbow=true bait=false flank=0.7
+[12:09:20] [Server thread/INFO]: [MC1-HUMAN-AI] PVP_SKILL Talon MACE_SMASH dmg=19.5 target=Db003
+[12:09:20] [Server thread/INFO]: [MC1-HUMAN-AI] PVP_SKILL Talon SMASH_DIRECT target=Db003
+[12:09:20] [Server thread/INFO]: Player Db003 standing on air - force-sending blocks below
+[12:09:21] [Server thread/INFO]: [MC1-HUMAN-AI] BIG_MOVE Malrec smash WARN
+[12:09:21] [Server thread/INFO]: Player Watcher standing on air - force-sending blocks below
+[12:09:21] [Server thread/INFO]: [MC1-HUMAN-AI] BIG_MOVE Ignis smash WARN
+[12:09:22] [Server thread/INFO]: [MC1-HUMAN-AI] BIG_MOVE Talon axe_throw WARN
+[12:09:22] [Server thread/INFO]: [MC1-HUMAN-AI] BIG_MOVE Malrec smash LAND
+[12:09:22] [Server thread/INFO]: [MC1-HUMAN-AI] BIG_MOVE Ignis smash LAND
+[12:09:23] [Server thread/INFO]: [MC1-HUMAN-AI] BIG_MOVE Talon axe_throw LAND
+[12:09:23] [Server thread/INFO]: [MC1-HUMAN-AI] SIGNATURE Talon AXE_THROW at Db003
+[12:09:23] [Server thread/INFO]: [MC1-HUMAN-AI] PVP_SKILL Talon AXE_THROW target=Db003
+[12:09:23] [Server thread/INFO]: [MC1-HUMAN-AI] PVP_SKILL Ignis MACE_SMASH dmg=26.2 target=Db006
+[12:09:23] [Server thread/INFO]: [MC1-HUMAN-AI] PVP_SKILL Ignis SMASH_DIRECT target=Db006
+[12:09:23] [Server thread/INFO]: Player Db006 standing on air - force-sending blocks below
+[12:09:25] [Server thread/INFO]: [MC1-HUMAN-AI] BIG_MOVE Malrec spell_beasts WARN
+[12:09:25] [Server thread/INFO]: [MC1-HUMAN-AI] BIG_MOVE Ignis spell_lava WARN
+[12:09:25] [Server thread/INFO]: Player Db009 standing on air - force-sending blocks below
+[12:09:26] [Server thread/INFO]: [MC1-HUMAN-AI] BIG_MOVE Ignis spell_lava LAND
+[12:09:26] [Server thread/INFO]: [MC1-HUMAN-AI] SIGNATURE Ignis LAVA at Db006
+[12:09:27] [Server thread/INFO]: [MC1-HUMAN-AI] BIG_MOVE Malrec spell_beasts LAND
+[12:09:27] [Server thread/INFO]: [MC1-HUMAN-AI] SIGNATURE Malrec BEASTS at Db009
+[12:09:28] [Server thread/INFO]: [MC1-HUMAN-AI] BIG_MOVE Talon smash WARN
+[12:09:29] [Server thread/INFO]: [MC1-HUMAN-AI] BIG_MOVE Talon smash LAND
+[12:09:30] [Server thread/INFO]: [MC1-HUMAN-AI] BIG_MOVE Malrec smash WARN
+[12:09:30] [Server thread/INFO]: [MC1-HUMAN-AI] BIG_MOVE Ignis fire_charge WARN
+[12:09:30] [Server thread/INFO]: [MC1-HUMAN-AI] PVP_SKILL Talon MACE_SMASH dmg=19.5 target=Db003
+[12:09:30] [Server thread/INFO]: [MC1-HUMAN-AI] PVP_SKILL Talon SMASH_DIRECT target=Db003
+[12:09:31] [Server thread/INFO]: [MC1-HUMAN-AI] BIG_MOVE Malrec smash LAND
+[12:09:31] [Server thread/INFO]: Player Db003 standing on air - force-sending blocks below
+[12:09:31] [Server thread/INFO]: [MC1-HUMAN-AI] BIG_MOVE Ignis fire_charge LAND
+[12:09:31] [Server thread/INFO]: [MC1-HUMAN-AI] PVP_SKILL Ignis FIRE_CHARGE target=Db006
+[12:09:31] [Server thread/INFO]: Player Watcher standing on air - force-sending blocks below
+[12:09:31] [Server thread/INFO]: [MC1-HUMAN-AI] COMBAT_CUE Talon Db003 COMBO
+[12:09:32] [Server thread/INFO]: [MC1-HUMAN-AI] PVP_SKILL Malrec MACE_SMASH dmg=25.0 target=Db009
+[12:09:32] [Server thread/INFO]: [MC1-HUMAN-AI] PVP_SKILL Malrec SMASH_DIRECT target=Db009
+[12:09:32] [Server thread/INFO]: [MC1-HUMAN-AI] BIG_MOVE Talon skyfall WARN
+[12:09:33] [Server thread/INFO]: [MC1-HUMAN-AI] BIG_MOVE Talon skyfall LAND
+[12:09:33] [Server thread/INFO]: [MC1-HUMAN-AI] SIGNATURE Talon SKYFALL at Db003
+[12:09:34] [Server thread/INFO]: Player Db006 standing on air - force-sending blocks below
+[12:09:34] [Server thread/INFO]: [MC1-HUMAN-AI] BIG_MOVE Ignis smash WARN
+[12:09:35] [Server thread/INFO]: [MC1-HUMAN-AI] BIG_MOVE Malrec excalibur WARN
+[12:09:35] [Server thread/INFO]: [MC1-HUMAN-AI] BIG_MOVE Ignis smash LAND
+[12:09:36] [Server thread/INFO]: [MC1-HUMAN-AI] PVP_SKILL Talon MACE_SMASH dmg=21.5 target=Db003
+[12:09:36] [Server thread/INFO]: [MC1-HUMAN-AI] PVP_SKILL Talon SKYFALL_DIRECT target=Db003
+[12:09:36] [Server thread/INFO]: [MC1-HUMAN-AI] BIG_MOVE Malrec excalibur LAND
+[12:09:36] [Server thread/INFO]: [MC1-HUMAN-AI] COMBAT_CUE Malrec Db009 KITED
+[12:09:36] [Server thread/INFO]: [MC1-HUMAN-AI] PVP_SKILL Ignis MACE_SMASH dmg=26.2 target=Db006
+[12:09:36] [Server thread/INFO]: [MC1-HUMAN-AI] PVP_SKILL Ignis SMASH_DIRECT target=Db006
+[12:09:37] [Server thread/INFO]: [MC1-HUMAN-AI] STANCE Ignis -> HOSTILE target=Db006
+[12:09:38] [Server thread/INFO]: [MC1-HUMAN-AI] BIG_MOVE Ignis spell_meteor WARN
+[12:09:39] [Server thread/INFO]: [MC1-HUMAN-AI] BIG_MOVE Malrec spell_rift WARN
+[12:09:39] [Server thread/INFO]: [MC1-HUMAN-AI] BIG_MOVE Ignis spell_meteor LAND
+[12:09:39] [Server thread/INFO]: [MC1-HUMAN-AI] SIGNATURE Ignis METEOR at Db006
+[12:09:40] [Server thread/INFO]: [MC1-HUMAN-AI] BIG_MOVE Malrec spell_rift LAND
+[12:09:40] [Server thread/INFO]: [MC1-HUMAN-AI] COMBAT_CUE Ignis Db006 KITED
+[12:09:41] [Server thread/INFO]: Player Watcher standing on air - force-sending blocks below
+[12:09:42] [Server thread/INFO]: [MC1-HUMAN-AI] BIG_MOVE Ignis fire_charge WARN
+[12:09:43] [Server thread/INFO]: Player Db009 standing on air - force-sending blocks below
+[12:09:43] [Server thread/INFO]: [MC1-HUMAN-AI] BIG_MOVE Malrec skyfall WARN
+[12:09:43] [Server thread/INFO]: [MC1-HUMAN-AI] BIG_MOVE Ignis fire_charge LAND
+[12:09:43] [Server thread/INFO]: [MC1-HUMAN-AI] PVP_SKILL Ignis FIRE_CHARGE target=Db006
+[12:09:43] [Server thread/INFO]: [MC1-HUMAN-AI] STANCE Malrec -> HOSTILE target=Db009
+[12:09:44] [Server thread/INFO]: [MC1-HUMAN-AI] BIG_MOVE Talon axe_throw WARN
+[12:09:44] [Server thread/INFO]: [MC1-HUMAN-AI] BIG_MOVE Malrec skyfall LAND
+[12:09:44] [Server thread/INFO]: [MC1-HUMAN-AI] SIGNATURE Malrec SKYFALL at Db009
+[12:09:45] [Server thread/INFO]: [MC1-HUMAN-AI] BIG_MOVE Talon axe_throw LAND
+[12:09:45] [Server thread/INFO]: Player Db006 standing on air - force-sending blocks below
+[12:09:46] [Server thread/INFO]: [MC1-HUMAN-AI] BIG_MOVE Ignis smash WARN
+[12:09:46] [Server thread/INFO]: [MC1-HUMAN-AI] STANCE Talon -> HOSTILE target=Db003
+[12:09:47] [Server thread/INFO]: [MC1-HUMAN-AI] PVP_SKILL Malrec MACE_SMASH dmg=28.0 target=Db009
+[12:09:47] [Server thread/INFO]: [MC1-HUMAN-AI] PVP_SKILL Malrec SKYFALL_DIRECT target=Db009
+[12:09:47] [Server thread/INFO]: [MC1-HUMAN-AI] BIG_MOVE Ignis smash LAND
+[12:09:48] [Server thread/INFO]: [MC1-HUMAN-AI] BIG_MOVE Talon axe_throw WARN
+[12:09:49] [Server thread/INFO]: [MC1-HUMAN-AI] PVP_SKILL Ignis MACE_SMASH dmg=23.0 target=Db006
+[12:09:49] [Server thread/INFO]: [MC1-HUMAN-AI] PVP_SKILL Ignis SMASH_DIRECT target=Db006
+[12:09:49] [Server thread/INFO]: [MC1-HUMAN-AI] BIG_MOVE Talon axe_throw LAND
+[12:09:49] [Server thread/INFO]: [MC1-HUMAN-AI] BIG_MOVE Malrec spell_collapse WARN
+[12:09:50] [Server thread/INFO]: [MC1-HUMAN-AI] BIG_MOVE Malrec spell_collapse LAND
+[12:09:51] [Server thread/INFO]: [MC1-HUMAN-AI] BIG_MOVE Ignis fire_charge WARN
+[12:09:51] [Server thread/INFO]: Player Watcher standing on air - force-sending blocks below
+[12:09:52] [Server thread/INFO]: [MC1-HUMAN-AI] BIG_MOVE Talon axe_throw WARN
+[12:09:52] [Server thread/INFO]: [MC1-HUMAN-AI] BIG_MOVE Ignis fire_charge LAND
+[12:09:52] [Server thread/INFO]: [MC1-HUMAN-AI] PVP_SKILL Ignis FIRE_CHARGE target=Db006
+[12:09:53] [Server thread/INFO]: [MC1-HUMAN-AI] BIG_MOVE Talon axe_throw LAND
+[12:09:53] [Server thread/INFO]: [MC1-HUMAN-AI] COMBAT_CUE Talon Db003 KITED
+[12:09:53] [Server thread/INFO]: [MC1-HUMAN-AI] BIG_MOVE Malrec spell_rift WARN
+[12:09:54] [Server thread/INFO]: [MC1-HUMAN-AI] BIG_MOVE Malrec spell_rift LAND
+[12:09:55] [Server thread/INFO]: [MC1-HUMAN-AI] SIGNATURE Malrec RIFT at Db009
+[12:09:55] [Server thread/INFO]: [MC1-HUMAN-AI] BIG_MOVE Ignis skyfall WARN
+[12:09:56] [Server thread/INFO]: [MC1-HUMAN-AI] BIG_MOVE Talon axe_throw WARN
+[12:09:56] [Server thread/INFO]: [MC1-HUMAN-AI] BIG_MOVE Ignis skyfall LAND
+[12:09:56] [Server thread/INFO]: [MC1-HUMAN-AI] SIGNATURE Ignis SKYFALL at Db006
+[12:09:57] [Server thread/INFO]: [MC1-HUMAN-AI] BIG_MOVE Talon axe_throw LAND
+[12:09:57] [Server thread/INFO]: [MC1-HUMAN-AI] COMBAT_CUE Malrec Db009 COMBO
+[12:09:57] [Server thread/INFO]: [MC1-HUMAN-AI] BIG_MOVE Malrec smash WARN
+[12:09:58] [Server thread/INFO]: Player Db009 standing on air - force-sending blocks below
+[12:09:58] [Server thread/INFO]: [MC1-HUMAN-AI] PVP_SKILL Ignis MACE_SMASH dmg=26.0 target=Db006
+[12:09:58] [Server thread/INFO]: [MC1-HUMAN-AI] PVP_SKILL Ignis SKYFALL_DIRECT target=Db006
+[12:09:58] [Server thread/INFO]: Player Db006 standing on air - force-sending blocks below
+[12:09:58] [Server thread/INFO]: [MC1-HUMAN-AI] BIG_MOVE Malrec smash LAND
+[12:09:59] [Server thread/INFO]: [MC1-HUMAN-AI] BIG_MOVE Ignis fire_charge WARN
+[12:10:00] [Server thread/INFO]: [MC1-HUMAN-AI] BIG_MOVE Ignis fire_charge LAND
+[12:10:00] [Server thread/INFO]: [MC1-HUMAN-AI] PVP_SKILL Ignis FIRE_CHARGE target=Db006
+[12:10:00] [Server thread/INFO]: Player Db003 standing on air - force-sending blocks below
+[12:10:00] [Server thread/INFO]: [MC1-HUMAN-AI] BIG_MOVE Talon axe_throw WARN
+[12:10:00] [Server thread/INFO]: [MC1-HUMAN-AI] TELEPORT Ignis move=SHADOW_STEP combat=true cd_ticks=320 dist=5.8 tick=5191
+[12:10:01] [Server thread/INFO]: Player Watcher standing on air - force-sending blocks below
+[12:10:01] [Server thread/INFO]: [MC1-HUMAN-AI] BIG_MOVE Talon axe_throw LAND
+[12:10:01] [Server thread/INFO]: [MC1-HUMAN-AI] SIGNATURE Talon AXE_THROW at Db003
+[12:10:01] [Server thread/INFO]: [MC1-HUMAN-AI] PVP_SKILL Talon AXE_THROW target=Db003
+[12:10:01] [Server thread/INFO]: [MC1-HUMAN-AI] BIG_MOVE Malrec smash WARN
+[12:10:02] [Server thread/INFO]: [MC1-HUMAN-AI] BIG_MOVE Malrec smash LAND
+[12:10:04] [Server thread/INFO]: [MC1-HUMAN-AI] BIG_MOVE Talon smash WARN
+[12:10:05] [Server thread/INFO]: [MC1-HUMAN-AI] BIG_MOVE Ignis spell_sentinels WARN
+[12:10:05] [Server thread/INFO]: [MC1-HUMAN-AI] BIG_MOVE Talon smash LAND
+[12:10:05] [Server thread/INFO]: [MC1-HUMAN-AI] BIG_MOVE Malrec smash WARN
+[12:10:06] [Server thread/INFO]: [MC1-HUMAN-AI] BIG_MOVE Ignis spell_sentinels LAND
+[12:10:06] [Server thread/INFO]: [MC1-HUMAN-AI] PVP_SKILL Talon MACE_SMASH dmg=19.5 target=Db003
+[12:10:06] [Server thread/INFO]: [MC1-HUMAN-AI] PVP_SKILL Talon SMASH_DIRECT target=Db003
+[12:10:06] [Server thread/INFO]: [MC1-HUMAN-AI] BIG_MOVE Malrec smash LAND
+[12:10:09] [Server thread/INFO]: [MC1-HUMAN-AI] BIG_MOVE Ignis excalibur WARN
+[12:10:09] [Server thread/INFO]: Player Db006 standing on air - force-sending blocks below
+[12:10:10] [Server thread/INFO]: [MC1-HUMAN-AI] BIG_MOVE Malrec spell_beasts WARN
+[12:10:10] [Server thread/INFO]: [MC1-HUMAN-AI] BIG_MOVE Ignis excalibur LAND
+[12:10:10] [Server thread/INFO]: [MC1-HUMAN-AI] SIGNATURE Ignis EXCALIBUR at Db006
+[12:10:11] [Server thread/INFO]: Player Watcher standing on air - force-sending blocks below
+[12:10:11] [Server thread/INFO]: [MC1-HUMAN-AI] BIG_MOVE Malrec spell_beasts LAND
+[12:10:12] [Server thread/INFO]: [MC1-HUMAN-AI] BIG_MOVE Talon skyfall WARN
+[12:10:12] [Server thread/INFO]: Player Db003 standing on air - force-sending blocks below
+[12:10:13] [Server thread/INFO]: [MC1-HUMAN-AI] BIG_MOVE Talon skyfall LAND
+[12:10:13] [Server thread/INFO]: [MC1-HUMAN-AI] SIGNATURE Talon SKYFALL at Db003
+[12:10:14] [Server thread/INFO]: [MC1-HUMAN-AI] BIG_MOVE Ignis smash WARN
+[12:10:14] [Server thread/INFO]: [MC1-HUMAN-AI] BIG_MOVE Malrec spell_beasts WARN
+[12:10:15] [Server thread/INFO]: [MC1-HUMAN-AI] BIG_MOVE Ignis smash LAND
+[12:10:15] [Server thread/INFO]: [MC1-HUMAN-AI] PVP_SKILL Talon MACE_SMASH dmg=21.5 target=Db003
+[12:10:15] [Server thread/INFO]: [MC1-HUMAN-AI] PVP_SKILL Talon SKYFALL_DIRECT target=Db003
+[12:10:16] [Server thread/INFO]: [MC1-HUMAN-AI] BIG_MOVE Malrec spell_beasts LAND
+[12:10:16] [Server thread/INFO]: [MC1-HUMAN-AI] PVP_SKILL Ignis MACE_SMASH dmg=26.2 target=Db006
+[12:10:16] [Server thread/INFO]: [MC1-HUMAN-AI] PVP_SKILL Ignis SMASH_DIRECT target=Db006
+[12:10:16] [Server thread/INFO]: [MC1-HUMAN-AI] COMBAT_SNAPSHOT {"bot":"Talon","player":"Db003","squad":"","duration":62.6,"meleeDmg":0.0,"rangedDmg":0.0,"otherDmg":18.9,"avgDist":5.2,"shieldSec":0.0,"fleeCount":0,"playerHeals":0,"highGroundSec":0.0,"trappedCount":0,"weapon":"netherite_sword","biome":"plains","timePhase":"day","raining":false,"npcAllies":0,"playerAllies":0}
+[12:10:17] [Server thread/INFO]: [MC1-HUMAN-AI] COMBAT_SNAPSHOT {"bot":"Malrec","player":"Db009","squad":"","duration":60.0,"meleeDmg":0.0,"rangedDmg":0.0,"otherDmg":31.2,"avgDist":5.5,"shieldSec":0.0,"fleeCount":0,"playerHeals":0,"highGroundSec":0.0,"trappedCount":0,"weapon":"netherite_sword","biome":"end_highlands","timePhase":"night","raining":false,"npcAllies":0,"playerAllies":0}
+[12:10:18] [Server thread/INFO]: [MC1-HUMAN-AI] COMBAT_SNAPSHOT {"bot":"Ignis","player":"Db006","squad":"","duration":60.0,"meleeDmg":0.0,"rangedDmg":0.0,"otherDmg":28.5,"avgDist":5.9,"shieldSec":0.0,"fleeCount":0,"playerHeals":0,"highGroundSec":0.0,"trappedCount":0,"weapon":"netherite_sword","biome":"crimson_forest","timePhase":"night","raining":false,"npcAllies":0,"playerAllies":0}
+[12:10:18] [Server thread/INFO]: Player Db009 standing on air - force-sending blocks below
+[12:10:19] [Server thread/INFO]: [MC1-HUMAN-AI] TELEPORT Ignis move=SHADOW_STEP combat=true cd_ticks=320 dist=3.7 tick=5557
+[12:10:19] [Server thread/INFO]: [MC1-HUMAN-AI] BIG_MOVE Malrec spell_beasts WARN
+[12:10:20] [Server thread/INFO]: [MC1-HUMAN-AI] BIG_MOVE Malrec spell_beasts LAND
+[12:10:20] [Server thread/INFO]: [MC1-HUMAN-AI] SIGNATURE Malrec BEASTS at Db009
+[12:10:21] [Server thread/INFO]: Player Watcher standing on air - force-sending blocks below
+[12:10:21] [Server thread/INFO]: [MC1-HUMAN-AI] BIG_MOVE Ignis spell_lava WARN
+[12:10:22] [Server thread/INFO]: [MC1-HUMAN-AI] BIG_MOVE Ignis spell_lava LAND
+[12:10:22] [Server thread/INFO]: [MC1-HUMAN-AI] SIGNATURE Ignis LAVA at Db006
+[12:10:23] [Server thread/INFO]: Player Db006 standing on air - force-sending blocks below
+[12:10:24] [Server thread/INFO]: Player Db003 standing on air - force-sending blocks below
+[12:10:24] [Server thread/INFO]: [MC1-HUMAN-AI] BIG_MOVE Talon smash WARN
+[12:10:24] [Server thread/INFO]: [MC1-HUMAN-AI] COMBAT_CUE Ignis Db006 COMBO
+[12:10:25] [Server thread/INFO]: [MC1-HUMAN-AI] BIG_MOVE Talon smash LAND
+[12:10:25] [Server thread/INFO]: [MC1-HUMAN-AI] BIG_MOVE Ignis smash WARN
+[12:10:26] [Server thread/INFO]: [MC1-HUMAN-AI] PVP_SKILL Talon MACE_SMASH dmg=19.5 target=Db003
+[12:10:26] [Server thread/INFO]: [MC1-HUMAN-AI] PVP_SKILL Talon SMASH_DIRECT target=Db003
+[12:10:26] [Server thread/INFO]: [MC1-HUMAN-AI] BIG_MOVE Ignis smash LAND
+[12:10:27] [Server thread/INFO]: [MC1-HUMAN-AI] BIG_MOVE Malrec smash WARN
+[12:10:27] [Server thread/INFO]: [MC1-HUMAN-AI] PVP_SKILL Ignis MACE_SMASH dmg=26.2 target=Db006
+[12:10:27] [Server thread/INFO]: [MC1-HUMAN-AI] PVP_SKILL Ignis SMASH_DIRECT target=Db006
+[12:10:28] [Server thread/INFO]: [MC1-HUMAN-AI] BIG_MOVE Talon axe_throw WARN
+[12:10:28] [Server thread/INFO]: [MC1-HUMAN-AI] BIG_MOVE Malrec smash LAND
+[12:10:29] [Server thread/INFO]: [MC1-HUMAN-AI] BIG_MOVE Talon axe_throw LAND
+[12:10:29] [Server thread/INFO]: [MC1-HUMAN-AI] SIGNATURE Talon AXE_THROW at Db003
+[12:10:29] [Server thread/INFO]: [MC1-HUMAN-AI] PVP_SKILL Malrec MACE_SMASH dmg=25.0 target=Db009
+[12:10:29] [Server thread/INFO]: [MC1-HUMAN-AI] PVP_SKILL Malrec SMASH_DIRECT target=Db009
+[12:10:29] [Server thread/INFO]: [MC1-HUMAN-AI] PVP_SKILL Talon AXE_THROW target=Db003
+[12:10:29] [Server thread/INFO]: [MC1-HUMAN-AI] DETACHED Talon
+[12:10:29] [Server thread/INFO]: Talon lost connection: Killed
+[12:10:29] [Server thread/INFO]: System chat: 🔨 [Raider] Talon left the game
+[12:10:29] [Server thread/INFO]: [voicechat] Disconnecting client Talon
+[12:10:29] [Netty Epoll IO #0/INFO]: Player [Db003] disconnected.
+[12:10:29] [Server thread/INFO]: Db003 lost connection: Disconnected
+[12:10:29] [Server thread/INFO]: System chat: Db003 left the game
+[12:10:29] [Server thread/INFO]: [voicechat] Disconnecting client Db003
+[12:10:30] [Server thread/INFO]: Player Db009 standing on air - force-sending blocks below
+[12:10:31] [Server thread/INFO]: Player Watcher standing on air - force-sending blocks below
+[12:10:31] [Server thread/INFO]: [MC1-HUMAN-AI] BIG_MOVE Malrec spell_rift WARN
+[12:10:32] [Server thread/INFO]: [MC1-HUMAN-AI] BIG_MOVE Malrec spell_rift LAND
+[12:10:32] [Server thread/INFO]: [MC1-HUMAN-AI] SIGNATURE Malrec RIFT at Db009
+[12:10:33] [Server thread/INFO]: [MC1-HUMAN-AI] DETACHED Ignis
+[12:10:33] [Server thread/INFO]: Ignis lost connection: Killed
+[12:10:33] [Server thread/INFO]: System chat: 🌋 [Boss] Ignis left the game
+[12:10:33] [Server thread/INFO]: [voicechat] Disconnecting client Ignis
+[12:10:33] [Netty Epoll IO #4/INFO]: Player [Db006] disconnected.
+[12:10:33] [Server thread/INFO]: Db006 lost connection: Disconnected
+[12:10:33] [Server thread/INFO]: System chat: Db006 left the game
+[12:10:33] [Server thread/INFO]: [voicechat] Disconnecting client Db006
+[12:10:33] [Server thread/INFO]: [MC1-HUMAN-AI] DETACHED Malrec
+[12:10:33] [Server thread/INFO]: Malrec lost connection: Killed
+[12:10:33] [Server thread/INFO]: System chat: 👁 [Boss] Malrec left the game
+[12:10:33] [Server thread/INFO]: [voicechat] Disconnecting client Malrec
+[12:10:33] [Netty Epoll IO #2/INFO]: Player [Db009] disconnected.
+[12:10:33] [Server thread/INFO]: Db009 lost connection: Disconnected
+[12:10:33] [Server thread/INFO]: System chat: Db009 left the game
+[12:10:33] [Server thread/INFO]: [voicechat] Disconnecting client Db009
+[12:10:37] [Netty Epoll IO #4/INFO]: Player [Watcher] disconnected.
+[12:10:37] [Server thread/INFO]: Watcher lost connection: Disconnected
+[12:10:37] [Server thread/INFO]: System chat: Watcher left the game
+[12:10:37] [Server thread/INFO]: [voicechat] Disconnecting client Watcher

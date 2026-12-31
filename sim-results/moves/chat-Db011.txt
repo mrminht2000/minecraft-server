@@ -1,0 +1,40 @@
+    19.0 chat.type.advancement.task(Db011, chat.square_brackets(advancements.story.enter_the_nether.title()))
+    19.1 chat.type.advancement.challenge(Db009, chat.square_brackets(advancements.nether.netherite_armor.title()))
+    19.4 chat.type.advancement.task(Db009, chat.square_brackets(advancements.nether.find_bastion.title()))
+    19.4 chat.type.advancement.challenge(Db010, chat.square_brackets(advancements.nether.netherite_armor.title()))
+    19.8 multiplayer.player.joined(Valkyr)
+    20.4 multiplayer.player.joined(Ignis)
+    20.6 chat.type.advancement.challenge(Db011, chat.square_brackets(advancements.nether.netherite_armor.title()))
+    20.8 ✦ Welcome to Valoria, Db011.
+    20.8 Call @god anywhere for blessings, dawn, clear skies, or guidance.
+    20.8 Look at any NPC or tag @name to speak, trade, or take errands.
+    20.8 Hang a Bell at home to ward off outlaw spawns, or type !afk when away.
+    20.9 Unsure where to begin? Type !next. For all words of power, type !guide.
+    21.2 multiplayer.player.joined(Malakor)
+    24.5 [🔥 Malakor the Ashblade → @Db011] Soft skin, shiny pack! Toss Malakor 4 gold ingots or fight in the ash!
+    35.1 [✦ Malakor → @Db011] I bring the Nether to your doorstep!
+    35.1 [bar] ✦ Malakor pulls lava from above. Leave the flames!
+    36.0 [Valoria] ⚔ Malakor the Ashblade drew steel against Db011.
+    40.0 [🔥 Malakor the Ashblade → @Db011] Blood and brimstone! Malakor's ashblade thirsts!
+    40.0 [✦ Malakor → @Db011] I bring the Nether to your doorstep!
+    40.0 [bar] ✦ Malakor pulls lava from above. Leave the flames!
+    42.9 [🔥 Malakor the Ashblade → @Db011] Feel the weight of true steel!
+    50.5 [✦ Malakor → @Db011] The Nether throws stones!
+    50.5 [bar] ✦ Malakor pulls a star down. Leave the ring!
+    55.3 [bar] ✦ Malakor heats his blade: step away!
+    58.8 [✦ Malakor → @Db011] Catch!
+    58.8 [bar] ✦ Malakor will throw the axe. Dodge, don't block!
+    62.1 multiplayer.player.left(🕸 [Witch] Morrigan)
+    63.1 multiplayer.player.left(🌌 [Boss] Valkyr)
+    65.1 [🔥 Malakor the Ashblade → @Db011] A duel is fought face to face, not backwards.
+    65.2 multiplayer.player.left(🔥 [Outlaw] Malakor)
+    66.2 multiplayer.player.joined(Db012)
+    66.3 multiplayer.player.left(Db003)
+    67.0 multiplayer.player.left(🏹 [Raider] Duskshot)
+    67.0 multiplayer.player.joined(Db013)
+    67.2 chat.type.advancement.task(Db013, chat.square_brackets(advancements.story.enter_the_end.title()))
+    67.8 chat.type.advancement.challenge(Db012, chat.square_brackets(advancements.nether.netherite_armor.title()))
+    67.9 multiplayer.player.left(Db008)
+    68.4 multiplayer.player.joined(Vanguard)
+    68.9 multiplayer.player.joined(Kiana)
+    69.0 chat.type.advancement.challenge(Db013, chat.square_brackets(advancements.nether.netherite_armor.title()))

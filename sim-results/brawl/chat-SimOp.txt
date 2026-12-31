@@ -1,0 +1,57 @@
+     6.7 ✦ Welcome to Valoria, SimOp.
+     6.7 Call @god anywhere for blessings, dawn, clear skies, or guidance.
+     6.7 Look at any NPC or tag @name to speak, trade, or take errands.
+     6.7 Hang a Bell at home to ward off outlaw spawns, or type !afk when away.
+     6.7 Unsure where to begin? Type !next. For all words of power, type !guide.
+     8.3 multiplayer.player.joined(Barnaby)
+     9.3 multiplayer.player.joined(Orin)
+    10.3 multiplayer.player.joined(Lyra)
+    11.4 multiplayer.player.joined(Aldric)
+    11.4 [⚖ Barnaby the Peddler] Have you glimpsed SimOp's settlement in the daylight, Orin Ironforge? Fresh timbers go up every sunrise.
+    12.4 multiplayer.player.joined(Cedric)
+    13.4 multiplayer.player.joined(Eldrin)
+    13.6 [⚒ Orin Ironforge] Aye, Barnaby the Peddler — good stonework draws good coin, and I mean to be here when the roofs are finished!
+    14.4 multiplayer.player.joined(Thorne)
+    15.5 multiplayer.player.joined(Freya)
+    16.5 multiplayer.player.joined(Valen)
+    17.3 [Valoria] Guild traders have arrived. Walk close to talk or right-click to browse.
+    18.4 multiplayer.player.joined(Sera)
+    19.3 [⚔ Captain Thorne → @SimAnna] A sturdy choice, SimAnna! Sera the Shieldmaiden shall guard your flank — let her step forth!
+    19.6 [🛡 Sera the Shieldmaiden → @SimAnna] Glad to march at your side! Just give the word to follow or hold guard!
+    19.6 [🛡 Sera the Shieldmaiden → @SimBen] Steel polished and strap tightened! Point the way, commander — Sera holds the front!
+    19.6 [🛡 Sera the Shieldmaiden → @SimOp] Glad to march at your side! Just give the word to follow or hold guard!
+    32.5 multiplayer.player.joined(Valkyr)
+    33.7 multiplayer.player.joined(Vexia)
+    34.9 multiplayer.player.joined(Doc)
+    47.8 death.attack.player(🌌 [Boss] Valkyr, SimAnna)
+    47.8 multiplayer.player.left(🌌 [Boss] Valkyr)
+    47.8 death.attack.player(🏹 [Outlaw] Vexia, SimAnna)
+    47.8 multiplayer.player.left(🏹 [Outlaw] Vexia)
+    47.8 death.attack.player(⚗ [Outlaw] Doc, SimAnna)
+    47.8 multiplayer.player.left(⚗ [Outlaw] Doc)
+    47.9 chat.type.advancement.task(SimAnna, chat.square_brackets(advancements.story.mine_diamond.title()))
+    47.9 chat.type.advancement.task(SimBen, chat.square_brackets(advancements.story.mine_diamond.title()))
+    48.3 chat.type.advancement.goal(SimBen, chat.square_brackets(advancements.end.dragon_breath.title()))
+    53.4 multiplayer.player.joined(Malrec)
+    54.6 multiplayer.player.joined(Duskshot)
+    55.8 multiplayer.player.joined(Acolyte)
+    57.3 death.attack.player(👁 [Boss] Malrec, SimAnna)
+    57.3 multiplayer.player.left(👁 [Boss] Malrec)
+    57.9 death.attack.player(🏹 [Raider] Duskshot, SimAnna)
+    57.9 multiplayer.player.left(🏹 [Raider] Duskshot)
+    59.1 death.attack.player(✚ [Raider] Acolyte, SimAnna)
+    59.1 multiplayer.player.left(✚ [Raider] Acolyte)
+    65.5 multiplayer.player.joined(👁 [Boss] Malrec)
+    66.7 multiplayer.player.joined(Kiana)
+    67.7 multiplayer.player.joined(⚗ [Outlaw] Doc)
+    68.7 death.attack.genericKill.player(SimBen, 🌿 [Outlaw] Kiana)
+    69.0 death.attack.genericKill(SimAnna)
+    69.1 multiplayer.player.left(⚗ [Outlaw] Doc)
+    69.1 multiplayer.player.left(🌿 [Outlaw] Kiana)
+    69.1 multiplayer.player.left(👁 [Boss] Malrec)
+    73.5 multiplayer.player.joined(Ignis)
+    74.5 multiplayer.player.joined(🌿 [Outlaw] Kiana)
+    75.6 multiplayer.player.joined(✚ [Raider] Acolyte)
+    78.8 multiplayer.player.left(✚ [Raider] Acolyte)
+    78.8 multiplayer.player.left(🌋 [Boss] Ignis)
+    78.8 multiplayer.player.left(🌿 [Outlaw] Kiana)

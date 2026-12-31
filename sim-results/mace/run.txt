@@ -1,0 +1,23 @@
+PASS floor | Test failed
+talon stands {'SMASH_DIRECT': 5, 'SMASH_MISSED': 0, 'SKYFALL_DIRECT': 3, 'SKYFALL_MISSED': 0, 'crater': 0, 'blows': ['19.2', '19.2', '21.2', '21.2', '19.2', '19.2', '21.2', '19.2']} hurt 1.8
+malrec stands {'SMASH_DIRECT': 3, 'SMASH_MISSED': 0, 'SKYFALL_DIRECT': 1, 'SKYFALL_MISSED': 0, 'crater': 0, 'blows': ['25.5', '25.5', '28.5', '31.5']} hurt 10.2
+ignis stands {'SMASH_DIRECT': 2, 'SMASH_MISSED': 0, 'SKYFALL_DIRECT': 1, 'SKYFALL_MISSED': 0, 'crater': 0, 'blows': ['22.8', '25.8', '26.0']} hurt 6.6
+talon walks {'SMASH_DIRECT': 3, 'SMASH_MISSED': 0, 'SKYFALL_DIRECT': 3, 'SKYFALL_MISSED': 0, 'crater': 0, 'blows': ['19.5', '21.5', '19.5', '21.5', '19.5', '21.5']} hurt 0
+malrec walks {'SMASH_DIRECT': 5, 'SMASH_MISSED': 0, 'SKYFALL_DIRECT': 2, 'SKYFALL_MISSED': 0, 'crater': 0, 'blows': ['25.8', '25.8', '25.8', '31.9', '28.9', '28.9', '28.8']} hurt 9.2
+ignis walks {'SMASH_DIRECT': 4, 'SMASH_MISSED': 0, 'SKYFALL_DIRECT': 1, 'SKYFALL_MISSED': 0, 'crater': 0, 'blows': ['22.5', '22.5', '22.5', '22.5', '25.5']} hurt 5.4
+talon runs {'SMASH_DIRECT': 4, 'SMASH_MISSED': 0, 'SKYFALL_DIRECT': 2, 'SKYFALL_MISSED': 0, 'crater': 0, 'blows': ['19.5', '19.5', '21.5', '19.5', '21.5', '19.5']} hurt 0
+ignis runs {'SMASH_DIRECT': 5, 'SMASH_MISSED': 0, 'SKYFALL_DIRECT': 1, 'SKYFALL_MISSED': 0, 'crater': 0, 'blows': ['26.2', '26.2', '23.0', '26.0', '26.2', '26.2']} hurt 4.8
+malrec runs {'SMASH_DIRECT': 2, 'SMASH_MISSED': 0, 'SKYFALL_DIRECT': 1, 'SKYFALL_MISSED': 0, 'crater': 0, 'blows': ['25.0', '28.0', '25.0']} hurt 0
+PASS who stands is met | on the head 15, reached 15, of 15
+PASS who walks is met | on the head 18, reached 18, of 18
+PASS who runs is met | on the head 15, reached 15, of 15
+INFO client:Db001 | {'why': "OSError(9, 'Bad file descriptor')", 'unread': [], 'deaths': 0}
+INFO client:Db007 | {'why': "OSError(9, 'Bad file descriptor')", 'unread': [], 'deaths': 0}
+INFO client:Db004 | {'why': "OSError(9, 'Bad file descriptor')", 'unread': [], 'deaths': 0}
+INFO client:Db002 | {'why': "OSError(9, 'Bad file descriptor')", 'unread': [], 'deaths': 0}
+INFO client:Db008 | {'why': "OSError(9, 'Bad file descriptor')", 'unread': [], 'deaths': 0}
+INFO client:Db005 | {'why': "OSError(9, 'Bad file descriptor')", 'unread': [], 'deaths': 0}
+INFO client:Db003 | {'why': "OSError(9, 'Bad file descriptor')", 'unread': [], 'deaths': 0}
+INFO client:Db009 | {'why': "OSError(9, 'Bad file descriptor')", 'unread': [], 'deaths': 0}
+INFO client:Db006 | {'why': "OSError(9, 'Bad file descriptor')", 'unread': [], 'deaths': 0}
+== mace: 4 pass, 0 fail

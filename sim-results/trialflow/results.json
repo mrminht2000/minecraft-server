@@ -1,0 +1,490 @@
+[
+ {
+  "id": "lava",
+  "ok": true,
+  "detail": "[Valoria] There is lava beside you. Fall in and your goods burn.\nWalk 15 blocks away from it and ask again.",
+  "t": 11.8
+ },
+ {
+  "id": "cliff",
+  "ok": true,
+  "detail": "[✦ Seraph Aetherion → @SimAnna] A deep fall lies too close. One blow sends you over the edge. Go 15 blocks inland and ask again.",
+  "t": 12.6
+ },
+ {
+  "id": "narrow",
+  "ok": true,
+  "detail": "[Valoria] Too narrow: only 18 percent of this ground is open.\nFind a flat field or a hall 25 blocks wide and ask again.",
+  "t": 15.4
+ },
+ {
+  "id": "house",
+  "ok": true,
+  "detail": "[✦ Seraph Aetherion → @SimAnna] A home stands close by. No challenger breaks a block, but folk may be hurt. Go 25 blocks away, or say 'start trial anyway'.",
+  "t": 16.2
+ },
+ {
+  "id": "arena-raw",
+  "ok": null,
+  "detail": "ARENA columns=441 open=441 drop=0 lava=0 water=0 built=192 beds=1",
+  "t": 16.2
+ },
+ {
+  "id": "anyway",
+  "ok": true,
+  "detail": "[Valoria] Trial I: Kaelen.\nPrize: Spire Armor Trim, Golden Apple, 6x Emerald.",
+  "t": 16.4
+ },
+ {
+  "id": "anyway-comes",
+  "ok": true,
+  "detail": "",
+  "t": 16.9
+ },
+ {
+  "id": "left",
+  "ok": true,
+  "detail": [
+   "[Valoria] You left the trial ground.\nTrial I waits at wave 1 of 1 (Kaelen) for 10 minutes.\nSay 'start trial' to go on.",
+   "multiplayer.player.left(♛ [Boss] Kaelen)"
+  ],
+  "t": 30.4
+ },
+ {
+  "id": "left-foe-gone",
+  "ok": true,
+  "detail": "",
+  "t": 30.4
+ },
+ {
+  "id": "one-resumed",
+  "ok": true,
+  "detail": "[✦ Seraph Aetherion → @SimAnna] Trial I goes on at wave 1 of 1: Kaelen.",
+  "t": 35.2
+ },
+ {
+  "id": "one-wraith",
+  "ok": true,
+  "detail": 1,
+  "t": 52.6
+ },
+ {
+  "id": "one-warned",
+  "ok": true,
+  "detail": [
+   "[✦ Kaelen → @SimAnna] To me, old friend! One more charge!",
+   "[bar] ✦ Kaelen whistles for a horse. Shield up!",
+   "[bar] ✦ Kaelen charges! SHIELD UP!",
+   "[bar] ✦ Kaelen calls a wraith!",
+   "[♛ Sir Kaelen the Fallen → @SimAnna] Thou hast earned the full fury of my broken oath! Rise, Oathbound Wraith — test this warrior's mettle!",
+   "[♛ Sir Kaelen the Fallen → @SimAnna] Kneel beneath the champion's rhythm!"
+  ],
+  "t": 52.6
+ },
+ {
+  "id": "one-dead",
+  "ok": true,
+  "detail": "",
+  "t": 53.2
+ },
+ {
+  "id": "one-won",
+  "ok": true,
+  "detail": [
+   "multiplayer.player.left(♛ [Boss] Kaelen)",
+   "[bar] Sir Kaelen the Fallen will remember how you fight.",
+   "[♛ Sir Kaelen the Fallen → @SimAnna] Well struck, champion... Valoria still breeds knights of true mettle...",
+   "[Valoria] ✦ SimAnna conquered the Ascension Trial and won Spire Armor Trim, Golden Apple, 6x Emerald.",
+   "[Valoria] Spoils from Sir Kaelen the Fallen: leather helmet (30% dur), leather chestplate (53% dur), wooden sword, shield (30% dur), 1x golden apple, 3x emerald."
+  ],
+  "t": 53.2
+ },
+ {
+  "id": "one-prize",
+  "ok": true,
+  "detail": "Found 1 matching item(s) on player SimAnna",
+  "t": 53.3
+ },
+ {
+  "id": "one-wraith-gone",
+  "ok": true,
+  "detail": "",
+  "t": 53.3
+ },
+ {
+  "id": "one-ground-whole",
+  "ok": true,
+  "detail": "No blocks were filled | No blocks were filled | No blocks were filled",
+  "t": 53.3
+ },
+ {
+  "id": "one-again-unpaid",
+  "ok": true,
+  "detail": "[Valoria] Trial I: Kaelen.\nNo prize, no spoils this time: the reward rests for 24h 0m.",
+  "t": 53.5
+ },
+ {
+  "id": "one-again-won",
+  "ok": true,
+  "detail": [
+   "death.attack.player(♛ [Boss] Kaelen, SimAnna)",
+   "multiplayer.player.left(♛ [Boss] Kaelen)",
+   "[bar] Sir Kaelen the Fallen will remember how you fight.",
+   "[♛ Sir Kaelen the Fallen → @SimAnna] At last... a worthy blade hath broken my curse... Bear this honor well...",
+   "[Valoria] ✦ SimAnna beat Trial I again. Its reward rests for 24h 0m."
+  ],
+  "t": 59.6
+ },
+ {
+  "id": "one-again-nothing",
+  "ok": true,
+  "detail": [
+   {
+    "bag": [
+     "emerald",
+     "wooden_sword",
+     "leather_chestplate",
+     "arrow",
+     "bone"
+    ],
+    "on the ground": 0,
+    "orbs": 0,
+    "xp": "SimAnna has 19 experience pointsSimAnna has 7 experience levels"
+   },
+   {
+    "bag": [
+     "emerald",
+     "wooden_sword",
+     "leather_chestplate",
+     "arrow",
+     "bone"
+    ],
+    "on the ground": 0,
+    "orbs": 0,
+    "xp": "SimAnna has 19 experience pointsSimAnna has 7 experience levels"
+   }
+  ],
+  "t": 61.6
+ },
+ {
+  "id": "two-asks-which-way",
+  "ok": true,
+  "detail": "[Valoria] Trial II: Vanguard and Duskshot.\nIn waves, one on one with a rest between, or all at once for a larger prize?",
+  "t": 63.9
+ },
+ {
+  "id": "two-duel-told",
+  "ok": true,
+  "detail": "[Valoria] Trial II: Vanguard, then Duskshot.\nPrize: Tide Armor Trim, 8x Emerald, 3x Golden Apple.\nNetherite and the Heavy Core need foes in netherite: they dress like you.\nOther fine prizes need diamond armour and combat power 280, see '!npc pvp'.",
+  "t": 64.1
+ },
+ {
+  "id": "two-duel-nobody-joins",
+  "ok": true,
+  "detail": 3.8399992,
+  "t": 76.5
+ },
+ {
+  "id": "two-duel-waits",
+  "ok": true,
+  "detail": [
+   "[Valoria] You left the trial ground.\nTrial II waits at foe 1 of 2 (Vanguard) for 10 minutes.\nSay 'start trial' to go on.",
+   "multiplayer.player.left(🛡 [Raider] Vanguard)"
+  ],
+  "t": 90.5
+ },
+ {
+  "id": "two-told",
+  "ok": true,
+  "detail": "[Valoria] Trial II: Vanguard, joined by Duskshot at half health.\nPrize: Tide Armor Trim, 8x Emerald, 3x Golden Apple.\nNetherite and the Heavy Core need foes in netherite: they dress like you.\nOther fine prizes need diamond armour and combat power 280, see '!npc pvp'.",
+  "t": 93.2
+ },
+ {
+  "id": "two-first",
+  "ok": true,
+  "detail": "",
+  "t": 93.7
+ },
+ {
+  "id": "two-alone",
+  "ok": true,
+  "detail": "",
+  "t": 101.7
+ },
+ {
+  "id": "two-late-joins",
+  "ok": true,
+  "detail": 0.0,
+  "t": 102.9
+ },
+ {
+  "id": "two-won",
+  "ok": true,
+  "detail": [
+   "multiplayer.player.left(🏹 [Raider] Duskshot)",
+   "[bar] Duskshot Marksman will remember how you fight.",
+   "[🏹 Duskshot Marksman → @SimAnna] Bowstring snapped... well shot...",
+   "[Valoria] ✦ SimAnna conquered the Ascension Trial and won Tide Armor Trim, 8x Emerald, 3x Golden Apple.",
+   "[Valoria] Spoils from Duskshot Marksman: only battered scraps."
+  ],
+  "t": 106.5
+ },
+ {
+  "id": "three-told",
+  "ok": true,
+  "detail": "[✦ Seraph Aetherion → @SimAnna] Trial III: Vanguard, then Duskshot and Acolyte. Prize: Ward Armor Trim, Ominous Trial Key, 2x Diamond.",
+  "t": 108.8
+ },
+ {
+  "id": "three-second-wave",
+  "ok": true,
+  "detail": 2.1,
+  "t": 113.9
+ },
+ {
+  "id": "three-waits",
+  "ok": true,
+  "detail": [
+   "[Valoria] Duskshot Marksman grows stronger from your fall, yet still dreads water and rain.",
+   "[Valoria] SimAnna fell.\nTrial III waits at wave 2 of 2 (Duskshot and Acolyte) for 10 minutes.\nSay 'start trial' to go on.",
+   "multiplayer.player.left(🏹 [Raider] Duskshot)",
+   "multiplayer.player.left(✚ [Raider] Acolyte)"
+  ],
+  "t": 118.4
+ },
+ {
+  "id": "three-foes-gone",
+  "ok": true,
+  "detail": "",
+  "t": 118.4
+ },
+ {
+  "id": "three-goes-on",
+  "ok": true,
+  "detail": "[✦ Seraph Aetherion → @SimAnna] Trial III goes on at wave 2 of 2: Duskshot and Acolyte.",
+  "t": 124.2
+ },
+ {
+  "id": "three-same-wave",
+  "ok": true,
+  "detail": "",
+  "t": 125.7
+ },
+ {
+  "id": "three-won",
+  "ok": true,
+  "detail": [
+   "[bar] Acolyte of Dawn will remember how you fight.",
+   "[✚ Acolyte of Dawn → @SimAnna] Hold fast, comrades... dawn still shines...",
+   "chat.type.advancement.task(SimAnna, chat.square_brackets(advancements.story.mine_diamond.title()))",
+   "[Valoria] ✦ SimAnna conquered the Ascension Trial and won Ward Armor Trim, Ominous Trial Key, 2x Diamond.",
+   "[Valoria] Spoils from Acolyte of Dawn: leather boots (54% dur)."
+  ],
+  "t": 129.3
+ },
+ {
+  "id": "four-near-is-hit",
+  "ok": true,
+  "detail": {
+   "near": [
+    [
+     true,
+     true,
+     0.95,
+     true,
+     2.7
+    ],
+    [
+     true,
+     true,
+     0.95,
+     true,
+     3.4
+    ]
+   ],
+   "away": [
+    [
+     true,
+     true,
+     1.0,
+     false,
+     6.7
+    ],
+    [
+     true,
+     true,
+     1.0,
+     false,
+     15.0
+    ]
+   ]
+  },
+  "t": 194.2
+ },
+ {
+  "id": "four-away-is-not",
+  "ok": true,
+  "detail": {
+   "near": [
+    [
+     true,
+     true,
+     0.95,
+     true,
+     2.7
+    ],
+    [
+     true,
+     true,
+     0.95,
+     true,
+     3.4
+    ]
+   ],
+   "away": [
+    [
+     true,
+     true,
+     1.0,
+     false,
+     6.7
+    ],
+    [
+     true,
+     true,
+     1.0,
+     false,
+     15.0
+    ]
+   ]
+  },
+  "t": 194.2
+ },
+ {
+  "id": "four-rest-told",
+  "ok": true,
+  "detail": [
+   "[Valoria] Wave 1 of 2 is down. Eat and mend: 20 seconds.\nNext: Valkyr.",
+   "[Valoria] Ignis the Cinder Lord falls. Orin Ironforge will pay for this deed.",
+   "[Valoria] Spoils from Ignis the Cinder Lord: leather boots (25% dur), 5x gold ingot."
+  ],
+  "t": 194.8
+ },
+ {
+  "id": "four-valkyr",
+  "ok": true,
+  "detail": 22.5,
+  "t": 217.3
+ },
+ {
+  "id": "four-after-restart",
+  "ok": true,
+  "detail": [
+   "multiplayer.player.left(🌌 [Boss] Valkyr)",
+   "[Valoria] Trial IV waits at wave 2 of 2 (Valkyr) for 10 minutes.\nSay 'start trial' to go on."
+  ],
+  "t": 222.4
+ },
+ {
+  "id": "four-restart-foe-gone",
+  "ok": true,
+  "detail": "",
+  "t": 222.4
+ },
+ {
+  "id": "four-goes-on",
+  "ok": true,
+  "detail": "[Valoria] Trial IV goes on at wave 2 of 2: Valkyr.",
+  "t": 222.6
+ },
+ {
+  "id": "four-won",
+  "ok": true,
+  "detail": [
+   "multiplayer.player.left(🌌 [Boss] Valkyr)",
+   "[bar] Valkyr the Voidwalker will remember how you fight.",
+   "[🌌 Valkyr the Voidwalker → @SimAnna] Clever mortal... the Outer Isles shall echo this duel...",
+   "[Valoria] ✦ SimAnna conquered the Ascension Trial and won Silence Armor Trim, 2x Golden Apple, 3x Golden Apple.",
+   "[Valoria] Spoils from Valkyr the Voidwalker: leather boots (43% dur), 3x ender pearl."
+  ],
+  "t": 226.2
+ },
+ {
+  "id": "five-friend-counts-watcher-not",
+  "ok": true,
+  "detail": [
+   18.9,
+   37.8
+  ],
+  "t": 237.9
+ },
+ {
+  "id": "five-boss",
+  "ok": true,
+  "detail": "",
+  "t": 261.6
+ },
+ {
+  "id": "five-won",
+  "ok": true,
+  "detail": [
+   "multiplayer.player.left(👁 [Boss] Malrec)",
+   "[bar] Lord Malrec of the Outer Isles will remember how you fight.",
+   "[👁 Lord Malrec of the Outer Isles → @SimAnna] At last, a mortal worthy of the Outer Isles' silence...",
+   "[Valoria] ✦ SimAnna conquered the Ascension Trial and won Heavy Core, Silence Armor Trim, 2x Netherite Scrap, Crownbreaker of SimAnna, 3x Golden Apple.",
+   "[Valoria] Spoils from Lord Malrec of the Outer Isles: only battered scraps."
+  ],
+  "t": 265.4
+ },
+ {
+  "id": "five-relic",
+  "ok": true,
+  "detail": "",
+  "t": 265.4
+ },
+ {
+  "id": "five-ground-whole",
+  "ok": true,
+  "detail": "No blocks were filled | No blocks were filled | No blocks were filled",
+  "t": 265.4
+ },
+ {
+  "id": "vexia-comes",
+  "ok": true,
+  "detail": "",
+  "t": 270.7
+ },
+ {
+  "id": "vexia-snare",
+  "ok": true,
+  "detail": [
+   [
+    false,
+    true
+   ],
+   [
+    true,
+    true
+   ],
+   [
+    false,
+    false
+   ],
+   [
+    false,
+    true
+   ]
+  ],
+  "t": 367.7
+ },
+ {
+  "id": "client:SimCara",
+  "ok": null,
+  "detail": {
+   "why": "OSError(9, 'Bad file descriptor')",
+   "unread": [],
+   "deaths": 0
+  },
+  "t": 369.7
+ }
+]

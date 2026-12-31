@@ -1,0 +1,51 @@
+   256.4 multiplayer.player.left(Db029)
+   257.7 multiplayer.player.joined(Db036)
+   257.7 multiplayer.player.left(Db028)
+   257.9 chat.type.advancement.challenge(Db035, chat.square_brackets(advancements.nether.netherite_armor.title()))
+   258.2 multiplayer.player.joined(🔨 [Raider] Talon)
+   258.3 ✦ Welcome to Valoria, Db035.
+   258.3 Call @god anywhere for blessings, dawn, clear skies, or guidance.
+   258.3 Look at any NPC or tag @name to speak, trade, or take errands.
+   258.3 Hang a Bell at home to ward off outlaw spawns, or type !afk when away.
+   258.3 Unsure where to begin? Type !next. For all words of power, type !guide.
+   258.4 multiplayer.player.left(Db024)
+   259.2 chat.type.advancement.challenge(Db036, chat.square_brackets(advancements.nether.netherite_armor.title()))
+   259.4 multiplayer.player.joined(⚔ [Outlaw] Riven)
+   262.2 [🔨 Talon of the High Crags → @Db035] The crags are mine. Hear the wind hold its breath? That is me, about to jump. My knees ache. The rock was harder last night.
+   265.4 [bar] ✦ Talon crouches for a Mace leap. Shield up!
+   266.8 multiplayer.player.left(🧪 [Outlaw] Sylas)
+   270.8 multiplayer.player.joined(Db037)
+   270.8 multiplayer.player.left(Db031)
+   271.8 multiplayer.player.left(🌌 [Boss] Valkyr)
+   272.3 chat.type.advancement.challenge(Db037, chat.square_brackets(advancements.nether.netherite_armor.title()))
+   272.5 multiplayer.player.joined(❄ [Outlaw] Bjorn)
+   272.6 multiplayer.player.left(🛡 [Raider] Vanguard)
+   274.7 multiplayer.player.left(🔱 [Outlaw] Corvus)
+   276.2 multiplayer.player.left(Db013)
+   276.4 multiplayer.player.joined(Db038)
+   276.5 multiplayer.player.left(Db030)
+   278.0 chat.type.advancement.challenge(Db038, chat.square_brackets(advancements.nether.netherite_armor.title()))
+   278.2 multiplayer.player.joined(♛ [Boss] Kaelen)
+   278.5 multiplayer.player.joined(Db039)
+   278.5 multiplayer.player.left(Db033)
+   278.9 multiplayer.player.left(✚ [Raider] Acolyte)
+   280.0 chat.type.advancement.challenge(Db039, chat.square_brackets(advancements.nether.netherite_armor.title()))
+   280.2 multiplayer.player.joined(🏹 [Outlaw] Vexia)
+   282.7 multiplayer.player.joined(Db040)
+   282.8 multiplayer.player.left(Db032)
+   284.3 chat.type.advancement.challenge(Db040, chat.square_brackets(advancements.nether.netherite_armor.title()))
+   284.6 multiplayer.player.joined(🏹 [Raider] Duskshot)
+   288.5 chat.type.advancement.task(Db039, chat.square_brackets(advancements.story.deflect_arrow.title()))
+   288.7 chat.type.advancement.task(Db038, chat.square_brackets(advancements.story.deflect_arrow.title()))
+   292.2 [✦ Talon → @Db035] Look up.
+   292.2 [bar] ✦ Talon leaps for the sky. Shield up or run!
+   295.1 chat.type.advancement.task(Db040, chat.square_brackets(advancements.story.deflect_arrow.title()))
+   298.4 [Valoria] ⚔ Talon of the High Crags drew steel against Db035.
+   298.8 [🔨 Talon of the High Crags → @Db035] Pressing forward! Guard up, Db035!
+   305.9 [✦ Talon → @Db035] Hide behind that shield. Go on!
+   305.9 [bar] ✦ Talon will throw the axe. Dodge, don't block!
+   307.9 multiplayer.player.left(⚔ [Outlaw] Riven)
+   309.8 [bar] ✦ Talon crouches for a Mace leap. Shield up!
+   311.5 multiplayer.player.left(Db036)
+   312.1 multiplayer.player.left(🔨 [Raider] Talon)
+   313.7 chat.type.advancement.task(Db037, chat.square_brackets(advancements.story.deflect_arrow.title()))

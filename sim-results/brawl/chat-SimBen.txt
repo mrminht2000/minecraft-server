@@ -1,0 +1,136 @@
+     4.2 chat.type.advancement.task(SimAnna, chat.square_brackets(advancements.story.shiny_gear.title()))
+     4.3 chat.type.advancement.task(SimBen, chat.square_brackets(advancements.story.shiny_gear.title()))
+     4.8 multiplayer.player.joined(SimOp)
+     6.0 ✦ Welcome to Valoria, SimBen.
+     6.0 Call @god anywhere for blessings, dawn, clear skies, or guidance.
+     6.0 Look at any NPC or tag @name to speak, trade, or take errands.
+     6.0 Hang a Bell at home to ward off outlaw spawns, or type !afk when away.
+     6.0 Unsure where to begin? Type !next. For all words of power, type !guide.
+     8.3 multiplayer.player.joined(Barnaby)
+     9.3 multiplayer.player.joined(Orin)
+    10.3 multiplayer.player.joined(Lyra)
+    11.4 multiplayer.player.joined(Aldric)
+    11.4 [⚖ Barnaby the Peddler] Have you glimpsed SimOp's settlement in the daylight, Orin Ironforge? Fresh timbers go up every sunrise.
+    12.4 multiplayer.player.joined(Cedric)
+    13.4 multiplayer.player.joined(Eldrin)
+    13.6 [⚒ Orin Ironforge] Aye, Barnaby the Peddler — good stonework draws good coin, and I mean to be here when the roofs are finished!
+    14.4 multiplayer.player.joined(Thorne)
+    15.5 multiplayer.player.joined(Freya)
+    16.5 multiplayer.player.joined(Valen)
+    17.3 [Valoria] Guild traders have arrived. Walk close to talk or right-click to browse.
+    18.4 multiplayer.player.joined(Sera)
+    19.3 [⚔ Captain Thorne → @SimAnna] A sturdy choice, SimAnna! Sera the Shieldmaiden shall guard your flank — let her step forth!
+    19.6 [🛡 Sera the Shieldmaiden → @SimAnna] Glad to march at your side! Just give the word to follow or hold guard!
+    19.6 [🛡 Sera the Shieldmaiden → @SimBen] Steel polished and strap tightened! Point the way, commander — Sera holds the front!
+    19.6 [🛡 Sera the Shieldmaiden → @SimOp] Glad to march at your side! Just give the word to follow or hold guard!
+    25.4 [Valoria] SimAnna calls a brawl! Say 'join' within 45 seconds.
+As many foes come as you are. The caller says 'go' to begin early, or 'cancel'.
+    31.6 [Valoria] SimAnna calls a brawl! Say 'join' within 45 seconds.
+As many foes come as you are. The caller says 'go' to begin early, or 'cancel'.
+    31.9 [Valoria] SimBen joins the brawl. 2 signed up so far.
+    32.5 multiplayer.player.joined(Valkyr)
+    33.7 multiplayer.player.joined(Vexia)
+    34.9 multiplayer.player.joined(Doc)
+    34.9 [🌌 Valkyr the Voidwalker → @SimAnna] A mortal drifts among the pale islands... The Void claims all interlopers, traveler — test your wings against Valkyr!
+    34.9 [🌌 Valkyr the Voidwalker → @SimBen] Starless silence breaks beneath thy boots. Draw blade before I blink behind thy shadow!
+    34.9 [🏹 Vexia Duskbow → @SimAnna] Keep walking, darling — my string's already drawn and the wind favors my aim!
+    34.9 [🏹 Vexia Duskbow → @SimBen] Oh, how polite of you to stand in the open. Care to dance with Vexia's arrows?
+    35.8 [Valoria] The brawl begins: 3 of you against 3!
+Against you: Valkyr, Vexia and Doc.
+Each of you wins 10x Emerald, 1x Golden Apple, 1x Diamond.
+    38.0 [⚗ Doc → @SimAnna] Do forgive Brute. He means every bit of it. The road is that way.
+    38.0 [⚗ Doc → @SimBen] A word of professional advice, walk on. He swings, I mend, and you do not enjoy it.
+    40.9 [✦ Vexia → @SimBen] One arrow, darling. Just one.
+    40.9 [bar] ✦ Vexia never misses this shot. Shield up!
+    41.0 [🌌 Valkyr the Voidwalker → @SimAnna] The Void bends around my blade! Watch your back, traveler!
+    42.1 [bar] ✦ Vexia lets go. SHIELD UP!
+    42.3 [⚗ Doc → @SimAnna] Keep spacing — potions splash just the same.
+    42.7 [✦ Valkyr → @SimAnna] The void leans in. So will you.
+    42.7 [bar] ✦ Vexia kneels to reload!
+    43.6 [✦ Doc → @SimAnna] A little something I brewed!
+    46.7 [✦ Vexia → @SimBen] Dance for me, darling!
+    46.7 [bar] ✦ Vexia shoots at the sky. Leave the ring!
+    47.5 [✦ Doc → @SimAnna] Now you will see what I can do!
+    47.5 [🏹 Vexia Duskbow → @SimBen] Right on the mark, SimBen!
+    47.8 death.attack.player(🌌 [Boss] Valkyr, SimAnna)
+    47.8 multiplayer.player.left(🌌 [Boss] Valkyr)
+    47.8 death.attack.player(🏹 [Outlaw] Vexia, SimAnna)
+    47.8 multiplayer.player.left(🏹 [Outlaw] Vexia)
+    47.8 death.attack.player(⚗ [Outlaw] Doc, SimAnna)
+    47.8 multiplayer.player.left(⚗ [Outlaw] Doc)
+    47.9 [🌌 Valkyr the Voidwalker → @SimAnna] Clever mortal... the Outer Isles shall echo this duel...
+    47.9 [bar] ⚔ Brawl: 1 of 3 foes down, 15 minutes left.
+    47.9 [🏹 Vexia Duskbow → @SimAnna] Impossible... how did you close the distance so fast...?
+    47.9 [bar] ⚔ Brawl: 2 of 3 foes down, 15 minutes left.
+    47.9 [⚗ Doc → @SimAnna] My diagnosis... is poor...
+    47.9 chat.type.advancement.task(SimAnna, chat.square_brackets(advancements.story.mine_diamond.title()))
+    47.9 [Valoria] Your share of the brawl: 10x Emerald, 1x Golden Apple, 1x Diamond.
+    47.9 chat.type.advancement.task(SimBen, chat.square_brackets(advancements.story.mine_diamond.title()))
+    47.9 [Valoria] ✦ SimAnna and 1 more won a brawl against 3 foes!
+    48.3 chat.type.advancement.goal(SimBen, chat.square_brackets(advancements.end.dragon_breath.title()))
+    52.6 [Valoria] SimAnna calls a brawl! Say 'join' within 45 seconds.
+As many foes come as you are. The caller says 'go' to begin early, or 'cancel'.
+    52.7 [Valoria] SimBen joins the brawl. 2 signed up so far.
+    53.4 multiplayer.player.joined(Malrec)
+    54.6 multiplayer.player.joined(Duskshot)
+    55.8 multiplayer.player.joined(Acolyte)
+    56.0 [👁 Lord Malrec of the Outer Isles → @SimAnna] Thy footsteps stir old echoes across the pale stone. Draw steel and face the Void Sovereign!
+    56.0 [👁 Lord Malrec of the Outer Isles → @SimBen] Dragon-slayer! Thou hast shattered the Beast, yet the Outer Isles kneel to Lord Malrec alone. Prove thy Netherite worthy!
+    56.0 [🏹 Duskshot Marksman → @SimAnna] High ground secured — dance if you can dodge Duskshot!
+    56.0 [🏹 Duskshot Marksman → @SimBen] Eyes on the target! Keep moving or catch my arrows!
+    56.7 [Valoria] The brawl begins: 3 of you against 3!
+Against you: Malrec, Duskshot and Acolyte.
+Your brawl prize rests for 24h 0m. This one is for honour.
+    57.3 death.attack.player(👁 [Boss] Malrec, SimAnna)
+    57.3 multiplayer.player.left(👁 [Boss] Malrec)
+    57.4 [👁 Lord Malrec of the Outer Isles → @SimAnna] Thou hast earned thy crown among these silent stars...
+    57.4 [bar] ⚔ Brawl: 1 of 3 foes down, 15 minutes left.
+    57.9 death.attack.player(🏹 [Raider] Duskshot, SimAnna)
+    57.9 multiplayer.player.left(🏹 [Raider] Duskshot)
+    58.0 [🏹 Duskshot Marksman → @SimAnna] Couldn't draw fast enough... press on, squad!
+    58.0 [bar] ⚔ Brawl: 2 of 3 foes down, 15 minutes left.
+    59.0 [✚ Acolyte of Dawn → @SimAnna] Stand beneath the light, squad — the Acolyte watches over you!
+    59.0 [✚ Acolyte of Dawn → @SimBen] Phials drawn, prayers spoken — let the trial begin!
+    59.1 death.attack.player(✚ [Raider] Acolyte, SimAnna)
+    59.1 multiplayer.player.left(✚ [Raider] Acolyte)
+    59.3 [✚ Acolyte of Dawn → @SimAnna] Hold fast, comrades... dawn still shines...
+    59.3 [Valoria] You won the brawl again. Your prize rests for 24h 0m.
+    59.3 [Valoria] ✦ SimAnna and 1 more won a brawl against 3 foes!
+    64.8 [Valoria] SimAnna calls a brawl! Say 'join' within 45 seconds.
+As many foes come as you are. The caller says 'go' to begin early, or 'cancel'.
+    65.1 [Valoria] SimBen joins the brawl. 2 signed up so far.
+    65.5 multiplayer.player.joined(👁 [Boss] Malrec)
+    66.7 multiplayer.player.joined(Kiana)
+    67.7 multiplayer.player.joined(⚗ [Outlaw] Doc)
+    68.1 [👁 Lord Malrec of the Outer Isles → @SimAnna] You beat me before, SimAnna, yet I studied every swing. Let us see if your steel holds now!
+    68.1 [👁 Lord Malrec of the Outer Isles → @SimBen] You beat me before, SimAnna, yet I studied every swing. Let us see if your steel holds now!
+    68.1 [🌿 Kiana the Canopy Stalker → @SimAnna] Shhh... you stepped beneath my canopy! Slip away quietly, or feel venom-tipped bolts!
+    68.1 [🌿 Kiana the Canopy Stalker → @SimBen] Too loud for the undergrowth, traveler — turn back or outrun Kiana's crossbow!
+    68.7 [Valoria] The brawl begins: 3 of you against 3!
+Against you: Malrec, Kiana and Doc.
+Your brawl prize rests for 24h 0m. This one is for honour.
+    68.7 death.attack.genericKill.player(SimBen, 🌿 [Outlaw] Kiana)
+    69.1 [🌿 Kiana the Canopy Stalker, Bane of SimBen → @SimBen] Fall before me, SimBen! I claim 'Bane of SimBen' — return when thy blade is sharper!
+    69.1 [Valoria] Kiana the Canopy Stalker grows stronger from your fall, yet still dreads falling blows.
+    69.1 [Valoria] SimBen is down. Still standing: 1.
+    69.1 death.attack.genericKill(SimAnna)
+    69.1 [🌿 Kiana the Canopy Stalker, Bane of SimAnna → @SimAnna] Fall before me, SimAnna! I claim 'Bane of SimAnna' — return when thy blade is sharper!
+    69.1 [Valoria] SimAnna is down. Still standing: 0.
+    69.1 [Valoria] The brawl is lost. The challengers walk off, laughing.
+    69.1 multiplayer.player.left(⚗ [Outlaw] Doc)
+    69.1 multiplayer.player.left(🌿 [Outlaw] Kiana)
+    69.1 multiplayer.player.left(👁 [Boss] Malrec)
+    72.5 [Valoria] SimAnna calls a brawl! Say 'join' within 45 seconds.
+As many foes come as you are. The caller says 'go' to begin early, or 'cancel'.
+    72.8 [Valoria] SimBen joins the brawl. 2 signed up so far.
+    73.5 multiplayer.player.joined(Ignis)
+    74.5 multiplayer.player.joined(🌿 [Outlaw] Kiana)
+    75.4 [Valoria] ☠ Kiana the Canopy Stalker has found your trail. Their bane: falling blows.
+    75.6 multiplayer.player.joined(✚ [Raider] Acolyte)
+    76.5 [Valoria] The brawl begins: 3 of you against 3!
+Against you: Ignis, Kiana and Acolyte.
+Your brawl prize rests for 24h 0m. This one is for honour.
+    78.8 multiplayer.player.left(✚ [Raider] Acolyte)
+    78.8 multiplayer.player.left(🌋 [Boss] Ignis)
+    78.8 multiplayer.player.left(🌿 [Outlaw] Kiana)
+    78.8 [🛡 Sera the Shieldmaiden → @SimAnna] Steel polished and strap tightened! Point the way, commander — Sera holds the front!

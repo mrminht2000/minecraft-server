@@ -1,0 +1,252 @@
+     7.8 ✦ Welcome to Valoria, SimAnna.
+     7.8 Call @god anywhere for blessings, dawn, clear skies, or guidance.
+     7.8 Look at any NPC or tag @name to speak, trade, or take errands.
+     7.8 Hang a Bell at home to ward off outlaw spawns, or type !afk when away.
+     7.8 Unsure where to begin? Type !next. For all words of power, type !guide.
+    11.7 [Valoria] There is lava beside you. Fall in and your goods burn.
+Walk 15 blocks away from it and ask again.
+    12.1 multiplayer.player.joined(Aetherion)
+    12.5 [✦ Seraph Aetherion → @SimAnna] A deep fall lies too close. One blow sends you over the edge. Go 15 blocks inland and ask again.
+    15.3 [Valoria] Too narrow: only 18 percent of this ground is open.
+Find a flat field or a hall 25 blocks wide and ask again.
+    16.0 [✦ Seraph Aetherion → @SimAnna] A home stands close by. No challenger breaks a block, but folk may be hurt. Go 25 blocks away, or say 'start trial anyway'.
+    16.3 [Valoria] Trial I: Kaelen.
+Prize: Spire Armor Trim, Golden Apple, 6x Emerald.
+    16.5 multiplayer.player.joined(Kaelen)
+    30.2 [Valoria] You left the trial ground.
+Trial I waits at wave 1 of 1 (Kaelen) for 10 minutes.
+Say 'start trial' to go on.
+    30.3 multiplayer.player.left(♛ [Boss] Kaelen)
+    35.1 [✦ Seraph Aetherion → @SimAnna] Trial I goes on at wave 1 of 1: Kaelen.
+    35.3 multiplayer.player.joined(♛ [Boss] Kaelen)
+    36.3 [♛ Sir Kaelen the Fallen → @SimAnna] Halt, mortal warrior! I am Sir Kaelen, bound to a shattered oath. Draw thy blade for an honorable duel — or yield the road!
+    43.1 [✦ Kaelen → @SimAnna] To me, old friend! One more charge!
+    43.1 [bar] ✦ Kaelen whistles for a horse. Shield up!
+    44.2 [bar] ✦ Kaelen charges! SHIELD UP!
+    48.3 [bar] ✦ Kaelen calls a wraith!
+    49.4 [♛ Sir Kaelen the Fallen → @SimAnna] Thou hast earned the full fury of my broken oath! Rise, Oathbound Wraith — test this warrior's mettle!
+    50.5 [♛ Sir Kaelen the Fallen → @SimAnna] Kneel beneath the champion's rhythm!
+    52.6 death.attack.player(♛ [Boss] Kaelen, SimAnna)
+    52.6 multiplayer.player.left(♛ [Boss] Kaelen)
+    52.7 [bar] Sir Kaelen the Fallen will remember how you fight.
+    52.7 [♛ Sir Kaelen the Fallen → @SimAnna] Well struck, champion... Valoria still breeds knights of true mettle...
+    52.8 [Valoria] ✦ SimAnna conquered the Ascension Trial and won Spire Armor Trim, Golden Apple, 6x Emerald.
+    52.8 [Valoria] Spoils from Sir Kaelen the Fallen: leather helmet (30% dur), leather chestplate (53% dur), wooden sword, shield (30% dur), 1x golden apple, 3x emerald.
+    53.4 [Valoria] Trial I: Kaelen.
+No prize, no spoils this time: the reward rests for 24h 0m.
+    53.6 multiplayer.player.joined(♛ [Boss] Kaelen)
+    57.3 [♛ Sir Kaelen the Fallen → @SimAnna] You beat me before, SimAnna, yet I studied every swing. Let us see if your steel holds now!
+    59.0 death.attack.player(♛ [Boss] Kaelen, SimAnna)
+    59.0 multiplayer.player.left(♛ [Boss] Kaelen)
+    59.1 [bar] Sir Kaelen the Fallen will remember how you fight.
+    59.1 [♛ Sir Kaelen the Fallen → @SimAnna] At last... a worthy blade hath broken my curse... Bear this honor well...
+    59.1 [Valoria] ✦ SimAnna beat Trial I again. Its reward rests for 24h 0m.
+    63.8 [Valoria] Trial II: Vanguard and Duskshot.
+In waves, one on one with a rest between, or all at once for a larger prize?
+    63.9 [Valoria] Trial II: Vanguard, then Duskshot.
+Prize: Tide Armor Trim, 8x Emerald, 3x Golden Apple.
+Netherite and the Heavy Core need foes in netherite: they dress like you.
+Other fine prizes need diamond armour and combat power 280, see '!npc pvp'.
+    64.2 multiplayer.player.joined(Vanguard)
+    66.3 [🛡 Valoria Vanguard → @SimAnna] Close ranks, squad! Let this warrior earn every inch!
+    71.1 [✦ Vanguard → @SimAnna] Cavalry, forward!
+    71.1 [bar] ✦ Vanguard whistles for a horse. Shield up!
+    73.4 [bar] ✦ Vanguard charges! SHIELD UP!
+    75.8 [bar] ✦ Vanguard lowers their Spear to charge!
+    90.4 [Valoria] You left the trial ground.
+Trial II waits at foe 1 of 2 (Vanguard) for 10 minutes.
+Say 'start trial' to go on.
+    90.4 multiplayer.player.left(🛡 [Raider] Vanguard)
+    93.1 [Valoria] Trial II: Vanguard, joined by Duskshot at half health.
+Prize: Tide Armor Trim, 8x Emerald, 3x Golden Apple.
+Netherite and the Heavy Core need foes in netherite: they dress like you.
+Other fine prizes need diamond armour and combat power 280, see '!npc pvp'.
+    93.3 multiplayer.player.joined(🛡 [Raider] Vanguard)
+    96.4 [🛡 Valoria Vanguard → @SimAnna] Shields up! Hold the line and test this challenger's steel!
+   100.7 [✦ Vanguard → @SimAnna] My blade reaches further than you think!
+   100.7 [bar] ✦ Vanguard charges the blade. Dodge the arc!
+   102.6 multiplayer.player.joined(Duskshot)
+   102.9 death.attack.player(🛡 [Raider] Vanguard, SimAnna)
+   102.9 multiplayer.player.left(🛡 [Raider] Vanguard)
+   103.0 [bar] Valoria Vanguard will remember how you fight.
+   103.0 [🛡 Valoria Vanguard → @SimAnna] My shield breaks... press on, squadmates!
+   103.0 [bar] ⚔ Wave 1 of 1: 1 of 2 down, 20 minutes left.
+   103.0 [Valoria] Valoria Vanguard falls. Orin Ironforge will pay for this deed.
+   103.0 [Valoria] Spoils from Valoria Vanguard: leather chestplate (17% dur).
+   103.5 [Valoria] Duskshot joins the fight!
+   105.9 death.attack.player(🏹 [Raider] Duskshot, SimAnna)
+   105.9 multiplayer.player.left(🏹 [Raider] Duskshot)
+   106.0 [bar] Duskshot Marksman will remember how you fight.
+   106.0 [🏹 Duskshot Marksman → @SimAnna] Bowstring snapped... well shot...
+   106.1 [Valoria] ✦ SimAnna conquered the Ascension Trial and won Tide Armor Trim, 8x Emerald, 3x Golden Apple.
+   106.1 [Valoria] Spoils from Duskshot Marksman: only battered scraps.
+   108.6 [✦ Seraph Aetherion → @SimAnna] Trial III: Vanguard, then Duskshot and Acolyte. Prize: Ward Armor Trim, Ominous Trial Key, 2x Diamond.
+   108.8 multiplayer.player.joined(🛡 [Raider] Vanguard)
+   111.8 death.attack.player(🛡 [Raider] Vanguard, SimAnna)
+   111.8 multiplayer.player.left(🛡 [Raider] Vanguard)
+   111.9 [bar] Valoria Vanguard will remember how you fight.
+   111.9 [🛡 Valoria Vanguard → @SimAnna] Hold the formation without me... fight true!
+   111.9 [Valoria] Wave 1 of 2 is down. Next: Duskshot and Acolyte.
+   111.9 [Valoria] Valoria Vanguard fell to the wilds, leaving scraps. Most blows and the last must be your own.
+   111.9 [Valoria] Spoils from Valoria Vanguard: 1x emerald.
+   112.7 multiplayer.player.joined(🏹 [Raider] Duskshot)
+   113.8 multiplayer.player.joined(Acolyte)
+   117.4 [bar] ✦ Acolyte uncorks a bubbling vial!
+   117.7 [🏹 Duskshot Marksman → @SimAnna] Your arrows won't keep me at bay twice, SimAnna! Watch the shadows close in!
+   117.7 [✚ Acolyte of Dawn → @SimAnna] Phials drawn, prayers spoken — let the trial begin!
+   117.9 death.attack.outOfWorld.player(SimAnna, 🏹 [Raider] Duskshot)
+   118.2 [🏹 Duskshot Marksman, Bane of SimAnna → @SimAnna] Fall before me, SimAnna! I claim 'Bane of SimAnna' — return when thy blade is sharper!
+   118.2 [Valoria] Duskshot Marksman grows stronger from your fall, yet still dreads water and rain.
+   118.2 [Valoria] SimAnna fell.
+Trial III waits at wave 2 of 2 (Duskshot and Acolyte) for 10 minutes.
+Say 'start trial' to go on.
+   118.2 multiplayer.player.left(🏹 [Raider] Duskshot)
+   118.2 multiplayer.player.left(✚ [Raider] Acolyte)
+   124.0 [✦ Seraph Aetherion → @SimAnna] Trial III goes on at wave 2 of 2: Duskshot and Acolyte.
+   124.2 multiplayer.player.joined(🏹 [Raider] Duskshot)
+   125.1 [Valoria] ☠ Duskshot Marksman has found your trail. Their bane: water and rain.
+   125.2 multiplayer.player.joined(✚ [Raider] Acolyte)
+   126.7 [🏹 Duskshot Marksman, Bane of SimAnna → @SimAnna] Back for another lesson, SimAnna? You fell to my blade once — and I still remember every flaw in your guard!
+   126.7 [✚ Acolyte of Dawn → @SimAnna] Stand beneath the light, squad — the Acolyte watches over you!
+   127.5 death.attack.player(🏹 [Raider] Duskshot, SimAnna)
+   127.5 multiplayer.player.left(🏹 [Raider] Duskshot)
+   127.6 [bar] Duskshot Marksman will remember how you fight.
+   127.6 [🏹 Duskshot Marksman → @SimAnna] Couldn't draw fast enough... press on, squad!
+   127.6 [bar] ⚔ Wave 2 of 2: 1 of 2 down, 20 minutes left.
+   127.6 [Valoria] Duskshot Marksman fell to the wilds, leaving scraps. Most blows and the last must be your own.
+   127.6 [Valoria] Spoils from Duskshot Marksman: 6x arrow.
+   127.7 [bar] ✦ Acolyte uncorks a bubbling vial!
+   128.7 death.attack.player(✚ [Raider] Acolyte, SimAnna)
+   128.7 multiplayer.player.left(✚ [Raider] Acolyte)
+   128.8 [bar] Acolyte of Dawn will remember how you fight.
+   128.8 [✚ Acolyte of Dawn → @SimAnna] Hold fast, comrades... dawn still shines...
+   128.8 chat.type.advancement.task(SimAnna, chat.square_brackets(advancements.story.mine_diamond.title()))
+   128.8 [Valoria] ✦ SimAnna conquered the Ascension Trial and won Ward Armor Trim, Ominous Trial Key, 2x Diamond.
+   128.8 [Valoria] Spoils from Acolyte of Dawn: leather boots (54% dur).
+   131.4 [Valoria] Trial IV: Ignis, then Valkyr.
+Prize: Silence Armor Trim, 2x Golden Apple, 3x Golden Apple.
+Netherite and the Heavy Core need foes in netherite: they dress like you.
+Other fine prizes need diamond armour and combat power 280, see '!npc pvp'.
+   131.6 multiplayer.player.joined(Ignis)
+   133.7 [bar] ✦ Ignis crouches for a Mace leap. Shield up!
+   135.8 [🌋 Ignis the Cinder Lord → @SimAnna] Ash-walker... thou treadest upon the Throne of Embers. Face Ignis the Cinder Lord in trial by flame, or flee back to thy green world!
+   138.5 [✦ Ignis → @SimAnna] I fall like the last ember of the world!
+   138.5 [bar] ✦ Ignis leaps for the sky. Shield up or run!
+   144.8 [bar] ✦ Ignis breathes ash: step away!
+   147.2 [🌋 Ignis the Cinder Lord → @SimAnna] Kneel beneath the champion's rhythm!
+   149.7 [bar] ✦ Ignis crouches for a Mace leap. Shield up!
+   154.2 [bar] ✦ Ignis crouches for a Mace leap. Shield up!
+   158.7 [✦ Ignis → @SimAnna] Drink up!
+   158.7 [bar] ✦ Ignis juggles foul flasks. Get out of there!
+   162.8 [bar] ✦ Ignis breathes ash: step away!
+   166.8 [bar] ✦ Ignis crouches for a Mace leap. Shield up!
+   174.8 [bar] ✦ Ignis breathes ash: step away!
+   178.8 [✦ Ignis → @SimAnna] The sky itself will burn for me!
+   178.8 [bar] ✦ Ignis pulls lava from above. Leave the flames!
+   183.0 [bar] ✦ Ignis crouches for a Mace leap. Shield up!
+   189.8 [bar] ✦ Ignis breathes ash: step away!
+   194.2 death.attack.player(🌋 [Boss] Ignis, SimAnna)
+   194.2 multiplayer.player.left(🌋 [Boss] Ignis)
+   194.3 [bar] Ignis the Cinder Lord will remember how you fight.
+   194.3 [🌋 Ignis the Cinder Lord → @SimAnna] My flame dims... yet thy valor burns bright, mortal... Claim the embers of my crown...
+   194.3 [Valoria] Ignis the Cinder Lord kept the finest spoils.
+Only foes in netherite armour drop netherite and Heavy Cores. They dress like you.
+   194.3 [Valoria] Wave 1 of 2 is down. Eat and mend: 20 seconds.
+Next: Valkyr.
+   194.3 [Valoria] Ignis the Cinder Lord falls. Orin Ironforge will pay for this deed.
+   194.3 [Valoria] Spoils from Ignis the Cinder Lord: leather boots (25% dur), 5x gold ingot.
+   217.1 multiplayer.player.joined(Valkyr)
+   222.2 multiplayer.player.left(🌌 [Boss] Valkyr)
+   222.3 [Valoria] Trial IV waits at wave 2 of 2 (Valkyr) for 10 minutes.
+Say 'start trial' to go on.
+   222.4 [Valoria] Trial IV goes on at wave 2 of 2: Valkyr.
+   222.6 multiplayer.player.joined(🌌 [Boss] Valkyr)
+   225.3 [🌌 Valkyr the Voidwalker → @SimAnna] Another wanderer chases purple sky... show Valkyr whether thy courage outlasts the Void!
+   225.6 death.attack.player(🌌 [Boss] Valkyr, SimAnna)
+   225.6 multiplayer.player.left(🌌 [Boss] Valkyr)
+   225.7 [bar] Valkyr the Voidwalker will remember how you fight.
+   225.7 [🌌 Valkyr the Voidwalker → @SimAnna] Clever mortal... the Outer Isles shall echo this duel...
+   225.7 [Valoria] ✦ SimAnna conquered the Ascension Trial and won Silence Armor Trim, 2x Golden Apple, 3x Golden Apple.
+   225.7 [Valoria] Spoils from Valkyr the Voidwalker: leather boots (43% dur), 3x ender pearl.
+   228.5 multiplayer.player.joined(SimBen)
+   228.7 multiplayer.player.joined(SimCara)
+   228.7 chat.type.advancement.challenge(SimAnna, chat.square_brackets(advancements.nether.netherite_armor.title()))
+   228.8 [Valoria] Trial V: Vanguard and Acolyte, then Malrec.
+Prize: Heavy Core, Silence Armor Trim, 2x Netherite Scrap, Crownbreaker of SimAnna, 3x Golden Apple.
+Netherite and the Heavy Core need foes in netherite: they dress like you.
+Other fine prizes need diamond armour and combat power 280, see '!npc pvp'.
+   228.9 multiplayer.player.joined(🛡 [Raider] Vanguard)
+   230.0 multiplayer.player.joined(✚ [Raider] Acolyte)
+   231.3 [🛡 Valoria Vanguard → @SimAnna] You beat me before, SimAnna, yet I studied every swing. Let us see if your steel holds now!
+   231.3 [🛡 Valoria Vanguard → @SimBen] You beat me before, SimAnna, yet I studied every swing. Let us see if your steel holds now!
+   231.3 [🛡 Valoria Vanguard → @SimCara] You beat me before, SimAnna, yet I studied every swing. Let us see if your steel holds now!
+   231.3 [✚ Acolyte of Dawn → @SimAnna] Your arrows won't keep me at bay twice, SimAnna! Watch the shadows close in!
+   231.3 [✚ Acolyte of Dawn → @SimBen] Your arrows won't keep me at bay twice, SimAnna! Watch the shadows close in!
+   232.6 [bar] ✦ Acolyte uncorks a bubbling vial!
+   234.3 [✚ Acolyte of Dawn → @SimCara] Your arrows won't keep me at bay twice, SimAnna! Watch the shadows close in!
+   236.1 [✦ Vanguard → @SimAnna] My blade reaches further than you think!
+   236.1 [bar] ✦ Vanguard charges the blade. Dodge the arc!
+   236.5 [bar] ✦ Acolyte uncorks a bubbling vial!
+   237.3 [✦ Vanguard → @SimBen] You bring company? Then I hold nothing back!
+   237.9 death.attack.player(🛡 [Raider] Vanguard, SimBen)
+   237.9 multiplayer.player.left(🛡 [Raider] Vanguard)
+   237.9 [Valoria] Spoils from Valoria Vanguard: only battered scraps.
+   237.9 [🛡 Valoria Vanguard → @SimBen] My shield breaks... press on, squadmates!
+   237.9 [bar] ⚔ Wave 1 of 2: 1 of 2 down, 20 minutes left.
+   238.5 death.attack.player(✚ [Raider] Acolyte, SimAnna)
+   238.5 multiplayer.player.left(✚ [Raider] Acolyte)
+   238.5 [bar] Acolyte of Dawn will remember how you fight.
+   238.6 [✚ Acolyte of Dawn → @SimAnna] My vials shatter... may the light endure...
+   238.6 [Valoria] Wave 1 of 2 is down. Eat and mend: 20 seconds.
+Next: Malrec.
+   238.6 [Valoria] Acolyte of Dawn fell to the wilds, leaving scraps. Most blows and the last must be your own.
+   238.6 [Valoria] Spoils from Acolyte of Dawn: only battered scraps.
+   261.6 multiplayer.player.joined(Malrec)
+   263.9 [bar] ✦ Malrec crouches for a Mace leap. Shield up!
+   264.8 death.attack.player(👁 [Boss] Malrec, SimAnna)
+   264.8 multiplayer.player.left(👁 [Boss] Malrec)
+   264.9 [bar] Lord Malrec of the Outer Isles will remember how you fight.
+   264.9 [👁 Lord Malrec of the Outer Isles → @SimAnna] At last, a mortal worthy of the Outer Isles' silence...
+   264.9 [Valoria] ✦ SimAnna conquered the Ascension Trial and won Heavy Core, Silence Armor Trim, 2x Netherite Scrap, Crownbreaker of SimAnna, 3x Golden Apple.
+   264.9 [Valoria] Spoils from Lord Malrec of the Outer Isles: only battered scraps.
+   265.5 multiplayer.player.left(SimCara)
+   267.7 multiplayer.player.joined(SimOp)
+   270.5 multiplayer.player.joined(Vexia)
+   273.8 [Valoria] ⚔ Vexia Duskbow drew steel against SimAnna.
+   274.5 [🏹 Vexia Duskbow → @SimAnna] Well, well — a fresh target wandered into range. Let us see if you can outrun Vexia Duskbow's arrows.
+   274.5 [🏹 Vexia Duskbow → @SimBen] Keep walking, darling — my string's already drawn and the wind favors my aim!
+   274.5 [🏹 Vexia Duskbow → @SimOp] Oh, how polite of you to stand in the open. Care to dance with Vexia's arrows?
+   279.8 [bar] ✦ Vexia kneels to reload!
+   279.8 [✦ Vexia → @SimAnna] One arrow, darling. Just one.
+   279.8 [bar] ✦ Vexia never misses this shot. Shield up!
+   281.0 [bar] ✦ Vexia lets go. SHIELD UP!
+   286.1 [bar] ✦ Vexia kneels to reload!
+   290.3 [🏹 Vexia Duskbow → @SimAnna] Right on the mark, SimAnna!
+   291.6 [bar] ✦ Vexia kneels to reload!
+   297.8 [bar] ✦ Vexia kneels to reload!
+   297.9 [✦ Vexia → @SimAnna] Dance for me, darling!
+   297.9 [bar] ✦ Vexia shoots at the sky. Leave the ring!
+   303.4 [bar] ✦ Vexia kneels to reload!
+   304.6 [bar] ✦ Vexia weaves a shadow snare: step away!
+   305.7 [🏹 Vexia Duskbow → @SimAnna] Too slow, darling! Shadows don't stand still for your sword!
+   315.3 [bar] ✦ Vexia kneels to reload!
+   315.6 [✦ Vexia → @SimAnna] Count them, if you can!
+   315.6 [bar] ✦ Vexia loads every bolt. Take cover!
+   322.3 [bar] ✦ Vexia kneels to reload!
+   327.7 [bar] ✦ Vexia kneels to reload!
+   332.0 [🏹 Vexia Duskbow → @SimAnna] Trying to out-range a ranger? Cute.
+   332.6 [✦ Vexia → @SimAnna] Dance for me, darling!
+   332.6 [bar] ✦ Vexia shoots at the sky. Leave the ring!
+   340.0 [bar] ✦ Vexia kneels to reload!
+   343.6 [Valoria] Seraph Aetherion's light fades back into the skies.
+   343.6 multiplayer.player.left(✦ [God] Aetherion)
+   346.2 [bar] ✦ Vexia kneels to reload!
+   347.8 [✦ Vexia → @SimAnna] Count them, if you can!
+   347.8 [bar] ✦ Vexia loads every bolt. Take cover!
+   353.5 [bar] ✦ Vexia kneels to reload!
+   360.4 [🏹 Vexia Duskbow → @SimAnna] Every draw finds its home!
+   362.8 [✦ Vexia → @SimAnna] Hold still. Or don't. No matter.
+   362.8 [bar] ✦ Vexia never misses this shot. Shield up!
+   364.0 [bar] ✦ Vexia lets go. SHIELD UP!
+   366.7 [bar] ✦ Vexia kneels to reload!
+   367.7 multiplayer.player.left(🏹 [Outlaw] Vexia)

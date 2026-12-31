@@ -1,0 +1,591 @@
+::add-mask::<hidden>
+e4976143c0d703ca6eaa69d561b5239ca5cf2290da869353b155a49d8c1b3e48
+ Image itzg/minecraft-server:java25 Pulling 
+ 973cd1c1109b Pulling fs layer 0B
+ 7a3caeaacd50 Pulling fs layer 0B
+ ba831d48d077 Pulling fs layer 0B
+ 56c6e32757cf Pulling fs layer 0B
+ 261f64ef82d0 Pulling fs layer 0B
+ c68d9068d239 Pulling fs layer 0B
+ 9b449f8d6f41 Pulling fs layer 0B
+ 4f4fb700ef54 Pulling fs layer 0B
+ b4542f16c97f Pulling fs layer 0B
+ acc365960616 Pulling fs layer 0B
+ 1c9412811ba0 Pulling fs layer 0B
+ 726997670617 Pulling fs layer 0B
+ 888147eab33a Pulling fs layer 0B
+ 09123d312433 Pulling fs layer 0B
+ 3f6a4b5c41f8 Pulling fs layer 0B
+ 998e39d3e986 Pulling fs layer 0B
+ 8b149eea7c77 Pulling fs layer 0B
+ c771e5825631 Pulling fs layer 0B
+ 9e519a6e4f6d Pulling fs layer 0B
+ 4b44c416952a Pulling fs layer 0B
+ 7b75d4a60749 Pulling fs layer 0B
+ cb35cf984c1b Pulling fs layer 0B
+ 507c60c2ebed Pulling fs layer 0B
+ 4e02d824d532 Pulling fs layer 0B
+ 4f4fb700ef54 Pulling fs layer 0B
+ 4f4fb700ef54 Already exists 0B
+ 7a3caeaacd50 Downloading 218B
+ 7a3caeaacd50 Download complete 0B
+ 8b149eea7c77 Download complete 0B
+ 973cd1c1109b Downloading 29.8MB
+ ba831d48d077 Downloading 1.049MB
+ b4542f16c97f Downloading 47.88kB
+ 56c6e32757cf Downloading 6.828MB
+ c68d9068d239 Downloading 4.194MB
+ 9b449f8d6f41 Downloading 11.53MB
+ acc365960616 Downloading 134B
+ 1c9412811ba0 Downloading 2.464kB
+ cb35cf984c1b Downloading 171.4kB
+ 4e02d824d532 Downloading 2.097MB
+ 998e39d3e986 Downloading 50.52kB
+ c771e5825631 Downloading 3.146MB
+ 4b44c416952a Downloading 2.097MB
+ 973cd1c1109b Downloading 29.8MB
+ ba831d48d077 Downloading 11.45MB
+ 261f64ef82d0 Downloading 3.91MB
+ 726997670617 Downloading 3.226kB
+ 09123d312433 Downloading 842B
+ 507c60c2ebed Downloading 6.18kB
+ b4542f16c97f Downloading 47.88kB
+ 888147eab33a Downloading 3.146MB
+ 3f6a4b5c41f8 Downloading 785kB
+ 9e519a6e4f6d Downloading 1.049MB
+ 7b75d4a60749 Downloading 228B
+ 998e39d3e986 Downloading 50.52kB
+ c771e5825631 Downloading 3.884MB
+ 4b44c416952a Downloading 3.884MB
+ 973cd1c1109b Downloading 29.8MB
+ ba831d48d077 Downloading 11.45MB
+ 261f64ef82d0 Downloading 3.91MB
+ 726997670617 Downloading 3.226kB
+ 09123d312433 Downloading 842B
+ 507c60c2ebed Downloading 6.18kB
+ b4542f16c97f Downloading 47.88kB
+ 888147eab33a Downloading 16.78MB
+ 3f6a4b5c41f8 Downloading 785kB
+ 9e519a6e4f6d Downloading 2.698MB
+ 7b75d4a60749 Downloading 228B
+ 56c6e32757cf Downloading 6.828MB
+ c68d9068d239 Downloading 17.83MB
+ 9b449f8d6f41 Downloading 26.21MB
+ 1c9412811ba0 Downloading 2.464kB
+ cb35cf984c1b Downloading 171.4kB
+ 4e02d824d532 Downloading 3.814MB
+ acc365960616 Download complete 0B
+ 1c9412811ba0 Downloading 2.464kB
+ cb35cf984c1b Downloading 171.4kB
+ 4e02d824d532 Downloading 3.814MB
+ 998e39d3e986 Downloading 50.52kB
+ c771e5825631 Downloading 3.884MB
+ 4b44c416952a Downloading 3.884MB
+ 973cd1c1109b Downloading 29.8MB
+ ba831d48d077 Downloading 11.45MB
+ 261f64ef82d0 Downloading 3.91MB
+ 726997670617 Downloading 3.226kB
+ 09123d312433 Downloading 842B
+ 507c60c2ebed Downloading 6.18kB
+ b4542f16c97f Downloading 47.88kB
+ 888147eab33a Downloading 33.55MB
+ 3f6a4b5c41f8 Downloading 785kB
+ 9e519a6e4f6d Downloading 2.698MB
+ 7b75d4a60749 Downloading 228B
+ 56c6e32757cf Downloading 6.828MB
+ c68d9068d239 Downloading 34.6MB
+ 9b449f8d6f41 Downloading 44.04MB
+ cb35cf984c1b Downloading 171.4kB
+ 4e02d824d532 Downloading 3.814MB
+ 998e39d3e986 Downloading 50.52kB
+ c771e5825631 Downloading 3.884MB
+ 4b44c416952a Downloading 3.884MB
+ 973cd1c1109b Downloading 29.8MB
+ ba831d48d077 Downloading 11.45MB
+ 261f64ef82d0 Downloading 3.91MB
+ 726997670617 Downloading 3.226kB
+ 09123d312433 Downloading 842B
+ 507c60c2ebed Downloading 6.18kB
+ 888147eab33a Downloading 48.23MB
+ 3f6a4b5c41f8 Downloading 785kB
+ 9e519a6e4f6d Downloading 2.698MB
+ 7b75d4a60749 Download complete 0B
+ 56c6e32757cf Downloading 6.828MB
+ c68d9068d239 Downloading 49.28MB
+ 9b449f8d6f41 Downloading 52.54MB
+ 1c9412811ba0 Download complete 0B
+ 726997670617 Downloading 3.226kB
+ 09123d312433 Downloading 842B
+ 507c60c2ebed Downloading 6.18kB
+ 888147eab33a Downloading 83.89MB
+ 3f6a4b5c41f8 Downloading 785kB
+ 9e519a6e4f6d Downloading 2.698MB
+ 56c6e32757cf Downloading 6.828MB
+ c68d9068d239 Downloading 63.11MB
+ 9b449f8d6f41 Downloading 52.54MB
+ cb35cf984c1b Downloading 171.4kB
+ 4e02d824d532 Downloading 3.814MB
+ 998e39d3e986 Downloading 50.52kB
+ c771e5825631 Downloading 3.884MB
+ 4b44c416952a Downloading 3.884MB
+ 973cd1c1109b Downloading 29.8MB
+ ba831d48d077 Downloading 11.45MB
+ 261f64ef82d0 Downloading 3.91MB
+ 4e02d824d532 Downloading 3.814MB
+ 998e39d3e986 Downloading 50.52kB
+ c771e5825631 Downloading 3.884MB
+ 4b44c416952a Downloading 3.884MB
+ 973cd1c1109b Downloading 29.8MB
+ ba831d48d077 Downloading 11.45MB
+ 261f64ef82d0 Downloading 3.91MB
+ 726997670617 Downloading 3.226kB
+ 09123d312433 Downloading 842B
+ 507c60c2ebed Downloading 6.18kB
+ b4542f16c97f Download complete 0B
+ 888147eab33a Downloading 124.8MB
+ 3f6a4b5c41f8 Downloading 785kB
+ 9e519a6e4f6d Downloading 2.698MB
+ 56c6e32757cf Downloading 6.828MB
+ c68d9068d239 Downloading 63.11MB
+ 9b449f8d6f41 Downloading 52.54MB
+ cb35cf984c1b Downloading 171.4kB
+ 888147eab33a Downloading 167.8MB
+ 3f6a4b5c41f8 Downloading 785kB
+ 9e519a6e4f6d Downloading 2.698MB
+ 56c6e32757cf Downloading 6.828MB
+ c68d9068d239 Downloading 63.11MB
+ 9b449f8d6f41 Downloading 52.54MB
+ cb35cf984c1b Downloading 171.4kB
+ 4e02d824d532 Downloading 3.814MB
+ 998e39d3e986 Downloading 50.52kB
+ c771e5825631 Downloading 3.884MB
+ 4b44c416952a Downloading 3.884MB
+ 973cd1c1109b Downloading 29.8MB
+ ba831d48d077 Downloading 11.45MB
+ 261f64ef82d0 Downloading 3.91MB
+ 726997670617 Downloading 3.226kB
+ 09123d312433 Downloading 842B
+ 507c60c2ebed Downloading 6.18kB
+ cb35cf984c1b Downloading 171.4kB
+ 4e02d824d532 Downloading 3.814MB
+ 998e39d3e986 Downloading 50.52kB
+ c771e5825631 Downloading 3.884MB
+ 4b44c416952a Downloading 3.884MB
+ 973cd1c1109b Downloading 29.8MB
+ ba831d48d077 Downloading 11.45MB
+ 261f64ef82d0 Downloading 3.91MB
+ 726997670617 Downloading 3.226kB
+ 09123d312433 Downloading 842B
+ 507c60c2ebed Downloading 6.18kB
+ 888147eab33a Downloading 181.3MB
+ 3f6a4b5c41f8 Downloading 785kB
+ 9e519a6e4f6d Downloading 2.698MB
+ 56c6e32757cf Downloading 6.828MB
+ c68d9068d239 Downloading 63.11MB
+ 9b449f8d6f41 Downloading 52.54MB
+ 973cd1c1109b Downloading 29.8MB
+ ba831d48d077 Downloading 11.45MB
+ 261f64ef82d0 Downloading 3.91MB
+ 726997670617 Downloading 3.226kB
+ 09123d312433 Downloading 842B
+ 507c60c2ebed Downloading 6.18kB
+ 888147eab33a Downloading 181.3MB
+ 3f6a4b5c41f8 Downloading 785kB
+ 9e519a6e4f6d Downloading 2.698MB
+ 56c6e32757cf Downloading 6.828MB
+ c68d9068d239 Downloading 63.11MB
+ 9b449f8d6f41 Downloading 52.54MB
+ cb35cf984c1b Downloading 171.4kB
+ 4e02d824d532 Downloading 3.814MB
+ 998e39d3e986 Downloading 50.52kB
+ c771e5825631 Downloading 3.884MB
+ 4b44c416952a Downloading 3.884MB
+ 261f64ef82d0 Downloading 3.91MB
+ 09123d312433 Download complete 0B
+ 507c60c2ebed Downloading 6.18kB
+ 888147eab33a Downloading 181.3MB
+ 3f6a4b5c41f8 Downloading 785kB
+ 9e519a6e4f6d Downloading 2.698MB
+ 56c6e32757cf Downloading 6.828MB
+ c68d9068d239 Downloading 63.11MB
+ 9b449f8d6f41 Downloading 52.54MB
+ cb35cf984c1b Downloading 171.4kB
+ 4e02d824d532 Downloading 3.814MB
+ 998e39d3e986 Downloading 50.52kB
+ c771e5825631 Downloading 3.884MB
+ 4b44c416952a Downloading 3.884MB
+ 973cd1c1109b Downloading 29.8MB
+ ba831d48d077 Downloading 11.45MB
+ 56c6e32757cf Downloading 6.828MB
+ c68d9068d239 Downloading 63.11MB
+ 9b449f8d6f41 Downloading 52.54MB
+ cb35cf984c1b Downloading 171.4kB
+ 4e02d824d532 Downloading 3.814MB
+ 998e39d3e986 Downloading 50.52kB
+ c771e5825631 Downloading 3.884MB
+ 4b44c416952a Downloading 3.884MB
+ 973cd1c1109b Downloading 29.8MB
+ ba831d48d077 Downloading 11.45MB
+ 261f64ef82d0 Downloading 3.91MB
+ 507c60c2ebed Downloading 6.18kB
+ 888147eab33a Downloading 181.3MB
+ 3f6a4b5c41f8 Downloading 785kB
+ 9e519a6e4f6d Downloading 2.698MB
+ c771e5825631 Downloading 3.884MB
+ 4b44c416952a Downloading 3.884MB
+ 973cd1c1109b Downloading 29.8MB
+ ba831d48d077 Downloading 11.45MB
+ 261f64ef82d0 Downloading 3.91MB
+ 507c60c2ebed Downloading 6.18kB
+ 888147eab33a Downloading 181.3MB
+ 3f6a4b5c41f8 Downloading 785kB
+ 9e519a6e4f6d Downloading 2.698MB
+ 56c6e32757cf Downloading 6.828MB
+ c68d9068d239 Downloading 63.11MB
+ 9b449f8d6f41 Downloading 52.54MB
+ cb35cf984c1b Downloading 171.4kB
+ 4e02d824d532 Downloading 3.814MB
+ 998e39d3e986 Downloading 50.52kB
+ 726997670617 Download complete 0B
+ 888147eab33a Downloading 181.3MB
+ 3f6a4b5c41f8 Downloading 785kB
+ 9e519a6e4f6d Downloading 2.698MB
+ 56c6e32757cf Downloading 6.828MB
+ c68d9068d239 Downloading 63.11MB
+ 9b449f8d6f41 Downloading 52.54MB
+ cb35cf984c1b Downloading 171.4kB
+ 4e02d824d532 Downloading 3.814MB
+ 998e39d3e986 Downloading 50.52kB
+ c771e5825631 Downloading 3.884MB
+ 4b44c416952a Downloading 3.884MB
+ 973cd1c1109b Downloading 29.8MB
+ ba831d48d077 Downloading 11.45MB
+ 261f64ef82d0 Downloading 3.91MB
+ 973cd1c1109b Downloading 29.8MB
+ ba831d48d077 Downloading 11.45MB
+ 261f64ef82d0 Downloading 3.91MB
+ 888147eab33a Downloading 181.3MB
+ 3f6a4b5c41f8 Downloading 785kB
+ 9e519a6e4f6d Downloading 2.698MB
+ 56c6e32757cf Downloading 6.828MB
+ c68d9068d239 Downloading 63.11MB
+ 9b449f8d6f41 Downloading 52.54MB
+ cb35cf984c1b Downloading 171.4kB
+ 4e02d824d532 Downloading 3.814MB
+ 998e39d3e986 Downloading 50.52kB
+ c771e5825631 Downloading 3.884MB
+ 4b44c416952a Downloading 3.884MB
+ 9e519a6e4f6d Downloading 2.698MB
+ 56c6e32757cf Downloading 6.828MB
+ c68d9068d239 Downloading 63.11MB
+ 9b449f8d6f41 Downloading 52.54MB
+ cb35cf984c1b Downloading 171.4kB
+ 4e02d824d532 Downloading 3.814MB
+ c771e5825631 Downloading 3.884MB
+ 4b44c416952a Downloading 3.884MB
+ 973cd1c1109b Downloading 29.8MB
+ ba831d48d077 Downloading 11.45MB
+ 261f64ef82d0 Downloading 3.91MB
+ 507c60c2ebed Download complete 0B
+ 888147eab33a Downloading 181.3MB
+ 3f6a4b5c41f8 Downloading 785kB
+ 888147eab33a Downloading 181.3MB
+ 3f6a4b5c41f8 Downloading 785kB
+ 9e519a6e4f6d Downloading 2.698MB
+ 56c6e32757cf Downloading 6.828MB
+ c68d9068d239 Downloading 63.11MB
+ 9b449f8d6f41 Downloading 52.54MB
+ cb35cf984c1b Downloading 171.4kB
+ 4e02d824d532 Downloading 3.814MB
+ c771e5825631 Downloading 3.884MB
+ 4b44c416952a Downloading 3.884MB
+ 973cd1c1109b Downloading 29.8MB
+ ba831d48d077 Downloading 11.45MB
+ 261f64ef82d0 Downloading 3.91MB
+ 888147eab33a Downloading 181.3MB
+ 3f6a4b5c41f8 Downloading 785kB
+ 9e519a6e4f6d Downloading 2.698MB
+ 56c6e32757cf Downloading 6.828MB
+ c68d9068d239 Downloading 63.11MB
+ 9b449f8d6f41 Downloading 52.54MB
+ cb35cf984c1b Downloading 171.4kB
+ 4e02d824d532 Downloading 3.814MB
+ 998e39d3e986 Download complete 0B
+ c771e5825631 Downloading 3.884MB
+ 4b44c416952a Downloading 3.884MB
+ 973cd1c1109b Downloading 29.8MB
+ ba831d48d077 Downloading 11.45MB
+ 261f64ef82d0 Downloading 3.91MB
+ 888147eab33a Downloading 181.3MB
+ 3f6a4b5c41f8 Downloading 785kB
+ 9e519a6e4f6d Downloading 2.698MB
+ 56c6e32757cf Downloading 6.828MB
+ c68d9068d239 Downloading 63.11MB
+ 9b449f8d6f41 Downloading 52.54MB
+ cb35cf984c1b Downloading 171.4kB
+ 4e02d824d532 Downloading 3.814MB
+ c771e5825631 Downloading 3.884MB
+ 4b44c416952a Downloading 3.884MB
+ ba831d48d077 Downloading 11.45MB
+ 261f64ef82d0 Downloading 3.91MB
+ 56c6e32757cf Download complete 0B
+ c68d9068d239 Download complete 0B
+ 9b449f8d6f41 Download complete 0B
+ cb35cf984c1b Download complete 0B
+ 4e02d824d532 Download complete 0B
+ c771e5825631 Download complete 0B
+ 4b44c416952a Download complete 0B
+ 973cd1c1109b Download complete 0B
+ ba831d48d077 Download complete 0B
+ 261f64ef82d0 Download complete 0B
+ 888147eab33a Download complete 0B
+ 3f6a4b5c41f8 Download complete 0B
+ 9e519a6e4f6d Download complete 0B
+ 973cd1c1109b Extracting 1B
+ 973cd1c1109b Extracting 1B
+ 973cd1c1109b Extracting 1B
+ 973cd1c1109b Extracting 1B
+ 973cd1c1109b Extracting 1B
+ 973cd1c1109b Extracting 1B
+ 973cd1c1109b Pull complete 0B
+ ba831d48d077 Extracting 1B
+ ba831d48d077 Extracting 1B
+ ba831d48d077 Extracting 1B
+ c68d9068d239 Extracting 1B
+ ba831d48d077 Pull complete 0B
+ c68d9068d239 Extracting 1B
+ c68d9068d239 Extracting 1B
+ c68d9068d239 Extracting 1B
+ c68d9068d239 Extracting 1B
+ c68d9068d239 Extracting 1B
+ c68d9068d239 Extracting 1B
+ 4f4fb700ef54 Pull complete 0B
+ 1c9412811ba0 Pull complete 0B
+ c68d9068d239 Pull complete 0B
+ 888147eab33a Extracting 1B
+ 888147eab33a Extracting 1B
+ 888147eab33a Extracting 1B
+ 888147eab33a Extracting 1B
+ 888147eab33a Extracting 1B
+ 888147eab33a Extracting 1B
+ 888147eab33a Extracting 1B
+ 888147eab33a Extracting 1B
+ 888147eab33a Extracting 1B
+ 888147eab33a Extracting 1B
+ 888147eab33a Extracting 2B
+ 888147eab33a Extracting 2B
+ 888147eab33a Extracting 2B
+ 888147eab33a Extracting 2B
+ 888147eab33a Extracting 2B
+ 888147eab33a Extracting 2B
+ 888147eab33a Extracting 2B
+ 888147eab33a Extracting 2B
+ 888147eab33a Extracting 2B
+ 888147eab33a Extracting 2B
+ 888147eab33a Extracting 2B
+ 888147eab33a Extracting 3B
+ 888147eab33a Extracting 3B
+ 888147eab33a Extracting 3B
+ 888147eab33a Extracting 3B
+ 888147eab33a Extracting 3B
+ 888147eab33a Extracting 3B
+ 888147eab33a Pull complete 0B
+ 8b149eea7c77 Pull complete 0B
+ c771e5825631 Pull complete 0B
+ 4b44c416952a Extracting 1B
+ 3f6a4b5c41f8 Pull complete 0B
+ 4e02d824d532 Pull complete 0B
+ 4b44c416952a Pull complete 0B
+ 9e519a6e4f6d Extracting 1B
+ 9e519a6e4f6d Pull complete 0B
+ 56c6e32757cf Pull complete 0B
+ 9b449f8d6f41 Extracting 1B
+ 261f64ef82d0 Pull complete 0B
+ 9b449f8d6f41 Extracting 1B
+ acc365960616 Pull complete 0B
+ 7b75d4a60749 Extracting 1B
+ b4542f16c97f Pull complete 0B
+ 09123d312433 Pull complete 0B
+ 726997670617 Pull complete 0B
+ 507c60c2ebed Extracting 1B
+ 9b449f8d6f41 Pull complete 0B
+ 7a3caeaacd50 Pull complete 0B
+ 7b75d4a60749 Pull complete 0B
+ 507c60c2ebed Pull complete 0B
+ 998e39d3e986 Pull complete 0B
+ cb35cf984c1b Pull complete 0B
+ Image itzg/minecraft-server:java25 Pulled 
+ Network minecraft-server_mc-net Creating 
+ Network minecraft-server_mc-net Created 
+ Container minecraft-server-mc-1 Creating 
+ Container minecraft-server-mc-1 Created 
+ Container minecraft-server-mc-1 Starting 
+ Container minecraft-server-mc-1 Started 
+There are 0 of a max of 80 players online: 
+WARNING: A terminally deprecated method in sun.misc.Unsafe has been called
+WARNING: sun.misc.Unsafe::objectFieldOffset has been called by org.joml.MemUtil$MemUtilUnsafe (file:/d/libraries/org/joml/joml/1.10.9/joml-1.10.9.jar)
+WARNING: Please consider reporting this to the maintainers of class org.joml.MemUtil$MemUtilUnsafe
+WARNING: sun.misc.Unsafe::objectFieldOffset will be removed in a future release
+[05:05:45] [main/INFO]: vanilla/Json RPC API schema finished after 4 ms
+[05:05:45] [main/INFO]: Starting provider: vanilla/Loot Context Requirements
+[05:05:45] [main/INFO]: vanilla/Loot Context Requirements finished after 3 ms
+[05:05:45] [main/INFO]: All providers took: 2621 ms
+[05:05:46] [main/INFO]: Caching: total files: 1695, old count: 0, new count: 1695, removed stale: 0, written: 1695
+ Image minecraft-server-ai-director Building 
+#1 [internal] load local bake definitions
+#1 reading from stdin 616B done
+#1 DONE 0.0s
+
+#2 [internal] load build definition from Dockerfile
+#2 transferring dockerfile: 370B done
+#2 DONE 0.0s
+
+#3 [internal] load metadata for docker.io/library/python:3.12-slim
+#3 ...
+
+#4 [auth] library/python:pull token for registry-1.docker.io
+#4 DONE 0.0s
+
+#3 [internal] load metadata for docker.io/library/python:3.12-slim
+#3 DONE 1.1s
+
+#5 [internal] load .dockerignore
+#5 transferring context: 2B done
+#5 DONE 0.0s
+
+#6 [1/8] FROM docker.io/library/python:3.12-slim@sha256:df5f432ededef71dda688441d1e57f631b2427541ac6cce5cf65da41745d3f76
+#6 resolve docker.io/library/python:3.12-slim@sha256:df5f432ededef71dda688441d1e57f631b2427541ac6cce5cf65da41745d3f76 0.0s done
+#6 ...
+
+#7 [internal] load build context
+#7 transferring context: 2.05MB 0.0s done
+#7 DONE 0.2s
+
+#6 [1/8] FROM docker.io/library/python:3.12-slim@sha256:df5f432ededef71dda688441d1e57f631b2427541ac6cce5cf65da41745d3f76
+#6 sha256:7e491ac8ab84d7386bdafa69ec97ad3503f4e0f958386f3b4174afb4d3ed9158 248B / 248B 0.1s done
+#6 sha256:a60f705b6f2be224b2b7e953f0ca53465e9738ff1e549a65b77864c3252bdfcd 0B / 1.25MB 0.2s
+#6 sha256:a60f705b6f2be224b2b7e953f0ca53465e9738ff1e549a65b77864c3252bdfcd 1.25MB / 1.25MB 0.2s done
+#6 sha256:00bfd61f23e6dc859d54b11457108667a7c8e9714bb6d694d7b09b95d9da4964 5.24MB / 12.13MB 0.3s
+#6 sha256:95e67d9a68c49a4851abf3fb57c4ce47e2062edebb16dd0a4bd711b40f37a13b 0B / 29.93MB 0.2s
+#6 sha256:00bfd61f23e6dc859d54b11457108667a7c8e9714bb6d694d7b09b95d9da4964 12.13MB / 12.13MB 0.5s
+#6 sha256:95e67d9a68c49a4851abf3fb57c4ce47e2062edebb16dd0a4bd711b40f37a13b 24.12MB / 29.93MB 0.3s
+#6 sha256:95e67d9a68c49a4851abf3fb57c4ce47e2062edebb16dd0a4bd711b40f37a13b 29.93MB / 29.93MB 0.5s
+#6 sha256:00bfd61f23e6dc859d54b11457108667a7c8e9714bb6d694d7b09b95d9da4964 12.13MB / 12.13MB 0.6s done
+#6 sha256:95e67d9a68c49a4851abf3fb57c4ce47e2062edebb16dd0a4bd711b40f37a13b 29.93MB / 29.93MB 0.7s done
+#6 extracting sha256:95e67d9a68c49a4851abf3fb57c4ce47e2062edebb16dd0a4bd711b40f37a13b
+#6 extracting sha256:95e67d9a68c49a4851abf3fb57c4ce47e2062edebb16dd0a4bd711b40f37a13b 0.6s done
+#6 DONE 1.5s
+
+#6 [1/8] FROM docker.io/library/python:3.12-slim@sha256:df5f432ededef71dda688441d1e57f631b2427541ac6cce5cf65da41745d3f76
+#6 extracting sha256:a60f705b6f2be224b2b7e953f0ca53465e9738ff1e549a65b77864c3252bdfcd 0.1s done
+#6 extracting sha256:00bfd61f23e6dc859d54b11457108667a7c8e9714bb6d694d7b09b95d9da4964
+#6 extracting sha256:00bfd61f23e6dc859d54b11457108667a7c8e9714bb6d694d7b09b95d9da4964 0.3s done
+#6 DONE 1.9s
+
+#6 [1/8] FROM docker.io/library/python:3.12-slim@sha256:df5f432ededef71dda688441d1e57f631b2427541ac6cce5cf65da41745d3f76
+#6 extracting sha256:7e491ac8ab84d7386bdafa69ec97ad3503f4e0f958386f3b4174afb4d3ed9158 0.0s done
+#6 DONE 1.9s
+
+#8 [2/8] WORKDIR /app
+#8 DONE 1.1s
+
+#9 [3/8] COPY requirements.txt .
+#9 DONE 0.0s
+
+#10 [4/8] RUN pip install --no-cache-dir -r requirements.txt
+#10 1.238 Collecting openai<3.0.0,>=1.55.0 (from -r requirements.txt (line 1))
+#10 1.271   Downloading openai-2.54.0-py3-none-any.whl.metadata (40 kB)
+#10 1.322 Collecting httpx<1.0.0,>=0.27.0 (from -r requirements.txt (line 2))
+#10 1.331   Downloading httpx-0.29.0-py3-none-any.whl.metadata (7.1 kB)
+#10 1.373 Collecting PyYAML<7.0.0,>=6.0.2 (from -r requirements.txt (line 3))
+#10 1.382   Downloading pyyaml-6.0.5-cp312-cp312-manylinux2014_x86_64.manylinux_2_17_x86_64.manylinux_2_28_x86_64.whl.metadata (2.3 kB)
+#10 1.404 Collecting aiosqlite<1.0.0,>=0.20.0 (from -r requirements.txt (line 4))
+#10 1.412   Downloading aiosqlite-0.22.1-py3-none-any.whl.metadata (4.3 kB)
+#10 1.431 Collecting anyio<5,>=3.5.0 (from openai<3.0.0,>=1.55.0->-r requirements.txt (line 1))
+#10 1.439   Downloading anyio-4.17.0-py3-none-any.whl.metadata (4.2 kB)
+#10 1.461 Collecting distro<2,>=1.7.0 (from openai<3.0.0,>=1.55.0->-r requirements.txt (line 1))
+#10 1.471   Downloading distro-1.9.0-py3-none-any.whl.metadata (6.8 kB)
+#10 1.585 Collecting jiter<1,>=0.10.0 (from openai<3.0.0,>=1.55.0->-r requirements.txt (line 1))
+#10 1.593   Downloading jiter-0.21.0-cp312-cp312-manylinux2014_x86_64.manylinux_2_17_x86_64.whl.metadata (10 kB)
+#10 1.673 Collecting pydantic<3,>=1.9.0 (from openai<3.0.0,>=1.55.0->-r requirements.txt (line 1))
+#10 1.680   Downloading pydantic-2.14.4-py3-none-any.whl.metadata (143 kB)
+#10 1.763 Collecting sniffio (from openai<3.0.0,>=1.55.0->-r requirements.txt (line 1))
+#10 1.773   Downloading sniffio-1.3.1-py3-none-any.whl.metadata (3.9 kB)
+#10 1.807 Collecting tqdm>4 (from openai<3.0.0,>=1.55.0->-r requirements.txt (line 1))
+#10 1.815   Downloading tqdm-4.70.2-py3-none-any.whl.metadata (57 kB)
+#10 1.835 Collecting typing-extensions<5,>=4.14 (from openai<3.0.0,>=1.55.0->-r requirements.txt (line 1))
+#10 1.844   Downloading typing_extensions-4.16.0-py3-none-any.whl.metadata (3.3 kB)
+#10 1.924 Collecting certifi (from httpx<1.0.0,>=0.27.0->-r requirements.txt (line 2))
+#10 1.932   Downloading certifi-2026.11.20-py3-none-any.whl.metadata (2.5 kB)
+#10 1.973 Collecting httpcore==1.* (from httpx<1.0.0,>=0.27.0->-r requirements.txt (line 2))
+#10 1.983   Downloading httpcore-1.0.9-py3-none-any.whl.metadata (21 kB)
+#10 2.001 Collecting idna (from httpx<1.0.0,>=0.27.0->-r requirements.txt (line 2))
+#10 2.011   Downloading idna-3.22-py3-none-any.whl.metadata (7.2 kB)
+#10 2.024 Collecting h11>=0.16 (from httpcore==1.*->httpx<1.0.0,>=0.27.0->-r requirements.txt (line 2))
+#10 2.032   Downloading h11-0.16.0-py3-none-any.whl.metadata (8.3 kB)
+#10 2.052 Collecting annotated-types>=0.6.0 (from pydantic<3,>=1.9.0->openai<3.0.0,>=1.55.0->-r requirements.txt (line 1))
+#10 2.064   Downloading annotated_types-0.9.0-py3-none-any.whl.metadata (15 kB)
+#10 2.557 Collecting pydantic-core==2.50.5 (from pydantic<3,>=1.9.0->openai<3.0.0,>=1.55.0->-r requirements.txt (line 1))
+#10 2.569   Downloading pydantic_core-2.50.5-cp312-cp312-manylinux2014_x86_64.manylinux_2_17_x86_64.whl.metadata (6.6 kB)
+#10 2.587 Collecting typing-inspection>=0.4.4 (from pydantic<3,>=1.9.0->openai<3.0.0,>=1.55.0->-r requirements.txt (line 1))
+#10 2.595   Downloading typing_inspection-0.4.5-py3-none-any.whl.metadata (2.6 kB)
+#10 2.611 Downloading openai-2.54.0-py3-none-any.whl (1.7 MB)
+#10 2.635    ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 1.7/1.7 MB 77.1 MB/s eta 0:00:00
+#10 2.644 Downloading httpx-0.29.0-py3-none-any.whl (73 kB)
+#10 2.653 Downloading httpcore-1.0.9-py3-none-any.whl (78 kB)
+#10 2.664 Downloading pyyaml-6.0.5-cp312-cp312-manylinux2014_x86_64.manylinux_2_17_x86_64.manylinux_2_28_x86_64.whl (848 kB)
+#10 2.671    ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 848.8/848.8 kB 122.5 MB/s eta 0:00:00
+#10 2.686 Downloading aiosqlite-0.22.1-py3-none-any.whl (17 kB)
+#10 2.696 Downloading anyio-4.17.0-py3-none-any.whl (134 kB)
+#10 2.705 Downloading distro-1.9.0-py3-none-any.whl (20 kB)
+#10 2.713 Downloading idna-3.22-py3-none-any.whl (70 kB)
+#10 2.721 Downloading jiter-0.21.0-cp312-cp312-manylinux2014_x86_64.manylinux_2_17_x86_64.whl (456 kB)
+#10 2.730 Downloading pydantic-2.14.4-py3-none-any.whl (494 kB)
+#10 2.739 Downloading pydantic_core-2.50.5-cp312-cp312-manylinux2014_x86_64.manylinux_2_17_x86_64.whl (2.3 MB)
+#10 2.747    ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 2.3/2.3 MB 345.0 MB/s eta 0:00:00
+#10 2.754 Downloading tqdm-4.70.2-py3-none-any.whl (80 kB)
+#10 2.762 Downloading typing_extensions-4.16.0-py3-none-any.whl (45 kB)
+#10 2.769 Downloading certifi-2026.11.20-py3-none-any.whl (127 kB)
+#10 2.778 Downloading sniffio-1.3.1-py3-none-any.whl (10 kB)
+#10 2.785 Downloading annotated_types-0.9.0-py3-none-any.whl (13 kB)
+#10 2.792 Downloading h11-0.16.0-py3-none-any.whl (37 kB)
+#10 2.809 Downloading typing_inspection-0.4.5-py3-none-any.whl (14 kB)
+#10 2.883 Installing collected packages: typing-extensions, tqdm, sniffio, PyYAML, jiter, idna, h11, distro, certifi, annotated-types, aiosqlite, typing-inspection, pydantic-core, httpcore, anyio, pydantic, httpx, openai
+#10 4.761 Successfully installed PyYAML-6.0.5 aiosqlite-0.22.1 annotated-types-0.9.0 anyio-4.17.0 certifi-2026.11.20 distro-1.9.0 h11-0.16.0 httpcore-1.0.9 httpx-0.29.0 idna-3.22 jiter-0.21.0 openai-2.54.0 pydantic-2.14.4 pydantic-core-2.50.5 sniffio-1.3.1 tqdm-4.70.2 typing-extensions-4.16.0 typing-inspection-0.4.5
+#10 4.761 WARNING: Running pip as the 'root' user can result in broken permissions and conflicting behaviour with the system package manager, possibly rendering your system unusable. It is recommended to use a virtual environment instead: https://pip.pypa.io/warnings/venv. Use the --root-user-action option if you know what you are doing and want to suppress this warning.
+#10 4.823 
+#10 4.823 [notice] A new release of pip is available: 25.0.1 -> 26.3.1
+#10 4.823 [notice] To update, run: pip install --upgrade pip
+#10 DONE 5.2s
+
+#11 [5/8] COPY personas/ ./personas/
+#11 DONE 0.0s
+
+#12 [6/8] COPY skins/ ./skins/
+#12 DONE 0.0s
+
+#13 [7/8] COPY src/ ./src/
+#13 DONE 0.0s
+
+#14 [8/8] RUN mkdir -p /data/ai-director && chmod 777 /data/ai-director
+#14 DONE 0.2s
+
+#15 exporting to image
+#15 exporting layers
+#15 exporting layers 1.3s done
+#15 exporting manifest sha256:db894a56ce279bcd988b6fb05704b617981145b0a45137499949fb9d82c096ec 0.0s done
+#15 exporting config sha256:d424b8ce4d5d86d7b8d47904b3866e8b93b94a350abe67158feee7797d963e4a done
+#15 exporting attestation manifest sha256:3acc1de04f7c9722c05c8ad167bf2819ff739726730cd0e3835a039d9c9b703d done
+#15 exporting manifest list sha256:6bc0f40323d9c932f756653b5c4ec9867b9bc97869ef11c52dc1c8f43bf6dc7a done
+#15 naming to docker.io/library/minecraft-server-ai-director:latest done
+#15 unpacking to docker.io/library/minecraft-server-ai-director:latest
+#15 unpacking to docker.io/library/minecraft-server-ai-director:latest 0.6s done
+#15 DONE 2.0s
+
+#16 resolving provenance for metadata file
+#16 DONE 0.0s
+ Image minecraft-server-ai-director Built 
+ Container minecraft-server-ai-director-1 Creating 
+ Container minecraft-server-ai-director-1 Created 
+ Container minecraft-server-ai-director-1 Starting 
+ Container minecraft-server-ai-director-1 Started 

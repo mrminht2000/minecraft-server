@@ -1,0 +1,42 @@
+   177.0 chat.type.advancement.challenge(Db003, chat.square_brackets(advancements.nether.netherite_armor.title()))
+   177.3 multiplayer.player.joined(🔨 [Raider] Talon)
+   177.4 ✦ Welcome to Valoria, Db003.
+   177.4 Call @god anywhere for blessings, dawn, clear skies, or guidance.
+   177.4 Look at any NPC or tag @name to speak, trade, or take errands.
+   177.4 Hang a Bell at home to ward off outlaw spawns, or type !afk when away.
+   177.4 Unsure where to begin? Type !next. For all words of power, type !guide.
+   179.1 multiplayer.player.joined(Db009)
+   179.1 chat.type.advancement.task(Db009, chat.square_brackets(advancements.story.enter_the_end.title()))
+   179.3 multiplayer.player.joined(Db006)
+   179.3 chat.type.advancement.task(Db006, chat.square_brackets(advancements.story.enter_the_nether.title()))
+   180.1 [bar] ✦ Talon crouches for a Mace leap. Shield up!
+   180.6 chat.type.advancement.challenge(Db009, chat.square_brackets(advancements.nether.netherite_armor.title()))
+   180.8 multiplayer.player.joined(👁 [Boss] Malrec)
+   180.8 chat.type.advancement.challenge(Db006, chat.square_brackets(advancements.nether.netherite_armor.title()))
+   181.1 multiplayer.player.joined(🌋 [Boss] Ignis)
+   181.3 [🔨 Talon of the High Crags → @Db003] Small thing, you stand where I land. Move your feet, or I shall come down on them.
+   183.7 [bar] ✦ Talon crouches for a Mace leap. Shield up!
+   184.7 multiplayer.player.joined(Rowan)
+   187.9 [✦ Talon → @Db003] Catch!
+   187.9 [bar] ✦ Talon will throw the axe. Dodge, don't block!
+   194.3 [bar] ✦ Talon crouches for a Mace leap. Shield up!
+   198.5 [✦ Talon → @Db003] I leap. You break.
+   198.5 [bar] ✦ Talon leaps for the sky. Shield up or run!
+   210.2 [✦ Talon → @Db003] Catch!
+   210.2 [bar] ✦ Talon will throw the axe. Dodge, don't block!
+   212.7 [Valoria] ⚔ Talon of the High Crags drew steel against Db003.
+   214.1 [✦ Talon → @Db003] Catch!
+   214.1 [bar] ✦ Talon will throw the axe. Dodge, don't block!
+   218.0 [✦ Talon → @Db003] Catch!
+   218.0 [bar] ✦ Talon will throw the axe. Dodge, don't block!
+   219.0 [🔨 Talon of the High Crags → @Db003] Hold your ground and cross steel like a warrior!
+   221.9 [✦ Talon → @Db003] Catch!
+   221.9 [bar] ✦ Talon will throw the axe. Dodge, don't block!
+   226.3 [✦ Talon → @Db003] Catch!
+   226.3 [bar] ✦ Talon will throw the axe. Dodge, don't block!
+   230.2 [bar] ✦ Talon crouches for a Mace leap. Shield up!
+   238.1 [✦ Talon → @Db003] I leap. You break.
+   238.1 [bar] ✦ Talon leaps for the sky. Shield up or run!
+   250.0 [bar] ✦ Talon crouches for a Mace leap. Shield up!
+   254.0 [✦ Talon → @Db003] Catch!
+   254.0 [bar] ✦ Talon will throw the axe. Dodge, don't block!

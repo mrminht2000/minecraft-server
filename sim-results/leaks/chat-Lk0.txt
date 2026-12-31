@@ -1,0 +1,14 @@
+     5.5 chat.type.advancement.challenge(Lk0, chat.square_brackets(advancements.nether.netherite_armor.title()))
+     5.7 [Valoria] Valoria enters Era IV: Ascendant Endgame (Mythic Trials). Stronger foes stir beyond the walls.
+     5.8 ✦ Welcome to Valoria, Lk0.
+     5.8 Call @god anywhere for blessings, dawn, clear skies, or guidance.
+     5.8 Look at any NPC or tag @name to speak, trade, or take errands.
+     5.8 Hang a Bell at home to ward off outlaw spawns, or type !afk when away.
+     5.8 Unsure where to begin? Type !next. For all words of power, type !guide.
+     6.3 multiplayer.player.joined(Corvus)
+     9.6 [🔱 Corvus the Stormreaver → @Lk0] The tide claims this road, landlubber — turn back or taste my storm-forged Trident! There's a gale in my bones today!
+    13.6 [bar] ✦ Corvus kindles a Fire Charge!
+    17.6 [✦ Corvus → @Lk0] Hear that? The storm is on my side!
+    17.6 [bar] ✦ Corvus calls down the storm!
+    21.8 [bar] ✦ Corvus kindles a Fire Charge!
+    26.8 multiplayer.player.left(🔱 [Outlaw] Corvus)

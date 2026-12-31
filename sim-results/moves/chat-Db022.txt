@@ -1,0 +1,38 @@
+   130.5 multiplayer.player.left(Db005)
+   131.3 multiplayer.player.joined(🔥 [Outlaw] Malakor)
+   132.0 chat.type.advancement.challenge(Db022, chat.square_brackets(advancements.nether.netherite_armor.title()))
+   132.2 multiplayer.player.joined(❄ [Outlaw] Bjorn)
+   132.4 ✦ Welcome to Valoria, Db022.
+   132.4 Call @god anywhere for blessings, dawn, clear skies, or guidance.
+   132.4 Look at any NPC or tag @name to speak, trade, or take errands.
+   132.4 Hang a Bell at home to ward off outlaw spawns, or type !afk when away.
+   132.4 Unsure where to begin? Type !next. For all words of power, type !guide.
+   137.0 [❄ Bjorn the Frostborn → @Db022] Only the bold cross these peaks — clash axes with Bjorn or turn back to the hearth!
+   139.2 multiplayer.player.left(🔱 [Outlaw] Corvus)
+   142.0 multiplayer.player.left(👁 [Boss] Malrec)
+   143.0 multiplayer.player.joined(Db023)
+   143.0 multiplayer.player.left(Db017)
+   144.5 chat.type.advancement.challenge(Db023, chat.square_brackets(advancements.nether.netherite_armor.title()))
+   144.7 multiplayer.player.joined(♛ [Boss] Kaelen)
+   145.5 [✦ Bjorn → @Db022] Sky-father, throw me a hammer!
+   145.5 [bar] ✦ Bjorn calls lightning on you. Keep moving!
+   145.9 multiplayer.player.joined(Db024)
+   145.9 multiplayer.player.left(Db010)
+   145.9 chat.type.advancement.task(Db024, chat.square_brackets(advancements.story.enter_the_end.title()))
+   147.4 chat.type.advancement.challenge(Db024, chat.square_brackets(advancements.nether.netherite_armor.title()))
+   147.6 multiplayer.player.joined(👁 [Boss] Malrec)
+   150.3 multiplayer.player.joined(Acolyte)
+   150.8 multiplayer.player.left(🔨 [Raider] Talon)
+   154.7 multiplayer.player.joined(Db025)
+   154.7 multiplayer.player.left(Db019)
+   156.2 chat.type.advancement.challenge(Db025, chat.square_brackets(advancements.nether.netherite_armor.title()))
+   156.5 multiplayer.player.joined(🕸 [Witch] Morrigan)
+   157.7 [✦ Bjorn → @Db022] Ha! Dig yourself out of this!
+   157.7 [bar] ✦ Bjorn calls an avalanche. Run from the ring!
+   167.3 [Valoria] ⚔ Bjorn the Frostborn drew steel against Db022.
+   168.2 [✦ Bjorn → @Db022] Catch!
+   168.2 [bar] ✦ Bjorn will throw the axe. Dodge, don't block!
+   173.8 multiplayer.player.left(🌊 [Outlaw] Thalassa)
+   174.2 multiplayer.player.left(❄ [Outlaw] Bjorn)
+   177.6 multiplayer.player.joined(Db026)
+   177.7 multiplayer.player.left(Db018)

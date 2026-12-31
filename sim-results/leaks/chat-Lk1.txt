@@ -1,0 +1,14 @@
+    28.5 multiplayer.player.left(Lk0)
+    29.7 chat.type.advancement.challenge(Lk1, chat.square_brackets(advancements.nether.netherite_armor.title()))
+    30.0 multiplayer.player.joined(Thalassa)
+    30.2 ✦ Welcome to Valoria, Lk1.
+    30.2 Call @god anywhere for blessings, dawn, clear skies, or guidance.
+    30.2 Look at any NPC or tag @name to speak, trade, or take errands.
+    30.2 Hang a Bell at home to ward off outlaw spawns, or type !afk when away.
+    30.2 Unsure where to begin? Type !next. For all words of power, type !guide.
+    33.7 [🌊 Captain Thalassa the Tidebreaker → @Lk1] Ahoy, landlubber! These tides belong to Captain Thalassa — sail wide or feed the deep!
+    38.7 [✦ Thalassa → @Lk1] The sea has no shore tonight. It comes to you!
+    38.7 [bar] ✦ Thalassa calls down the storm!
+    42.9 [✦ Thalassa → @Lk1] Light them up!
+    42.9 [bar] ✦ Thalassa points at the clouds. Leave the sparks!
+    47.8 multiplayer.player.left(🌊 [Outlaw] Thalassa)

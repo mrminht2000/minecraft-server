@@ -1,0 +1,23 @@
+    14.1 ✦ Welcome to Valoria, Gil.
+    14.1 Call @god anywhere for blessings, dawn, clear skies, or guidance.
+    14.1 Look at any NPC or tag @name to speak, trade, or take errands.
+    14.1 Hang a Bell at home to ward off outlaw spawns, or type !afk when away.
+    14.1 Unsure where to begin? Type !next. For all words of power, type !guide.
+   186.9 multiplayer.player.joined(Pip)
+   191.1 multiplayer.player.joined(Rowan)
+   222.5 multiplayer.player.left(🗡 [Outlaw] Pip)
+   249.3 multiplayer.player.joined(Garrett)
+   286.6 multiplayer.player.left(🗡 [Rogue] Garrett)
+   310.6 multiplayer.player.joined(🗡 [Outlaw] Pip)
+   344.7 multiplayer.player.left(🗡 [Outlaw] Pip)
+   371.7 multiplayer.player.joined(🗡 [Outlaw] Pip)
+   408.8 multiplayer.player.left(🗡 [Outlaw] Pip)
+   432.8 multiplayer.player.joined(🗡 [Outlaw] Pip)
+   472.9 multiplayer.player.left(🗡 [Outlaw] Pip)
+   494.0 multiplayer.player.joined(🗡 [Outlaw] Pip)
+   537.5 multiplayer.player.left(🗡 [Outlaw] Pip)
+   555.1 multiplayer.player.joined(🗡 [Outlaw] Pip)
+   604.4 multiplayer.player.joined(Lyra)
+   604.5 multiplayer.player.left(🗡 [Outlaw] Pip)
+   605.4 multiplayer.player.joined(🗡 [Rogue] Garrett)
+   606.2 [Valoria] ⚠ Lyra Starweaver is under attack to the East, 29 blocks away!

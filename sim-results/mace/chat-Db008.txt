@@ -1,0 +1,37 @@
+    94.7 chat.type.advancement.task(Db008, chat.square_brackets(advancements.story.enter_the_end.title()))
+    95.1 multiplayer.player.joined(Db005)
+    95.1 chat.type.advancement.task(Db005, chat.square_brackets(advancements.story.enter_the_nether.title()))
+    96.2 chat.type.advancement.challenge(Db008, chat.square_brackets(advancements.nether.netherite_armor.title()))
+    96.4 multiplayer.player.joined(👁 [Boss] Malrec)
+    96.7 chat.type.advancement.challenge(Db005, chat.square_brackets(advancements.nether.netherite_armor.title()))
+    96.7 ✦ Welcome to Valoria, Db008.
+    96.7 Call @god anywhere for blessings, dawn, clear skies, or guidance.
+    96.7 Look at any NPC or tag @name to speak, trade, or take errands.
+    96.7 Hang a Bell at home to ward off outlaw spawns, or type !afk when away.
+    96.7 Unsure where to begin? Type !next. For all words of power, type !guide.
+    96.9 multiplayer.player.joined(🌋 [Boss] Ignis)
+    99.3 [bar] ✦ Malrec crouches for a Mace leap. Shield up!
+   100.1 [👁 Lord Malrec of the Outer Isles → @Db008] Thy footsteps stir old echoes across the pale stone. Draw steel and face the Void Sovereign!
+   104.2 [bar] ✦ Malrec crouches for a Mace leap. Shield up!
+   109.1 [✦ Malrec → @Db008] Kneel, or be pulled to your knees!
+   109.1 [bar] ✦ Malrec opens a rift. Run from its heart!
+   116.8 [bar] ✦ Malrec crouches for a Mace leap. Shield up!
+   120.8 [✦ Malrec → @Db008] I part the dark, and you with it!
+   120.8 [bar] ✦ Malrec gathers light. Step off the line!
+   127.2 [Valoria] ⚔ Lord Malrec of the Outer Isles drew steel against Db008.
+   127.4 [bar] ✦ Malrec crouches for a Mace leap. Shield up!
+   133.2 [bar] ✦ Malrec bends the ground beneath you: step away!
+   134.2 [👁 Lord Malrec of the Outer Isles → @Db008] Witness the Collapse of the Outer Isles! Gravity itself obeys Lord Malrec!
+   137.2 [✦ Malrec → @Db008] Even the sky serves me!
+   137.2 [bar] ✦ Malrec leaps for the sky. Shield up or run!
+   141.8 [👁 Lord Malrec of the Outer Isles → @Db008] Shatter beneath my relentless tide!
+   146.5 [✦ Malrec → @Db008] The islands fell this way too.
+   146.5 [bar] ✦ Malrec opens a rift. Run from its heart!
+   150.5 [bar] ✦ Malrec crouches for a Mace leap. Shield up!
+   157.4 [✦ Malrec → @Db008] The void has an edge. This is it!
+   157.4 [bar] ✦ Malrec gathers light. Step off the line!
+   162.0 [bar] ✦ Malrec crouches for a Mace leap. Shield up!
+   168.1 [✦ Malrec → @Db008] I shall write your end from above!
+   168.1 [bar] ✦ Malrec leaps for the sky. Shield up or run!
+   170.9 multiplayer.player.left(🔨 [Raider] Talon)
+   170.9 multiplayer.player.left(Db002)
