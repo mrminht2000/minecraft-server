@@ -1,0 +1,256 @@
+[
+ {
+  "id": "hire",
+  "ok": true,
+  "detail": {
+   "say": "@thorne hire Sera",
+   "read": [
+    "multiplayer.player.joined(Sera)",
+    "[⚔ Captain Thorne → @SimAnna] A sturdy choice, SimAnna! Sera the Shieldmaiden shall guard your flank — let her step forth!",
+    "[Valoria] Hired Sera the Shieldmaiden for 20m (-16 Emeralds) • Say '@sera extend 1 hour' to pay ahead, or '@sera status'.",
+    "[🛡 Sera the Shieldmaiden → @SimAnna] Steel polished and strap tightened! Point the way, commander — Sera holds the front!",
+    "[🛡 Sera the Shieldmaiden → @SimBen] Sera the Shieldmaiden reporting! Lead on — my shield stands between you and Valoria's perils!",
+    "[🛡 Sera the Shieldmaiden → @SimOp] Steel polished and strap tightened! Point the way, commander — Sera holds the front!"
+   ],
+   "sec": 0.4
+  },
+  "t": 21.9
+ },
+ {
+  "id": "sera-is-here",
+  "ok": true,
+  "detail": "",
+  "t": 22.4
+ },
+ {
+  "id": "valen-opens-it",
+  "ok": true,
+  "detail": "[Valoria] SimAnna calls a brawl! Say 'join' within 45 seconds.\nAs many foes come as you are. The caller says 'go' to begin early, or 'cancel'.",
+  "t": 25.7
+ },
+ {
+  "id": "win-called",
+  "ok": true,
+  "detail": [
+   "[Valoria] SimAnna calls a brawl! Say 'join' within 45 seconds.\nAs many foes come as you are. The caller says 'go' to begin early, or 'cancel'."
+  ],
+  "t": 32.0
+ },
+ {
+  "id": "win-joined",
+  "ok": true,
+  "detail": [
+   "[Valoria] SimAnna calls a brawl! Say 'join' within 45 seconds.\nAs many foes come as you are. The caller says 'go' to begin early, or 'cancel'.",
+   "[Valoria] SimBen joins the brawl. 2 signed up so far."
+  ],
+  "t": 32.2
+ },
+ {
+  "id": "win-as-many-foes",
+  "ok": true,
+  "detail": [
+   "[Valoria] The brawl begins: 3 of you against 3!\nAgainst you: Valkyr, Kiana and Acolyte.\nEach of you wins 10x Emerald, 1x Golden Apple, 1x Diamond.",
+   [
+    "Valkyr",
+    "Kiana",
+    "Acolyte"
+   ]
+  ],
+  "t": 35.7
+ },
+ {
+  "id": "mixed-team",
+  "ok": true,
+  "detail": [
+   [
+    "Valkyr",
+    "Kiana",
+    "Acolyte"
+   ],
+   [
+    "boss",
+    "healer",
+    "ranged"
+   ]
+  ],
+  "t": 35.7
+ },
+ {
+  "id": "beaten",
+  "ok": true,
+  "detail": [],
+  "t": 48.4
+ },
+ {
+  "id": "nobody-grows-by-company",
+  "ok": true,
+  "detail": [],
+  "t": 48.4
+ },
+ {
+  "id": "won",
+  "ok": true,
+  "detail": [
+   "chat.type.advancement.task(SimAnna, chat.square_brackets(advancements.story.mine_diamond.title()))",
+   "chat.type.advancement.task(SimBen, chat.square_brackets(advancements.story.mine_diamond.title()))",
+   "[Valoria] ✦ SimAnna and 1 more won a brawl against 3 foes!",
+   "[Valoria] Spoils from Acolyte of Dawn: only battered scraps."
+  ],
+  "t": 48.4
+ },
+ {
+  "id": "both-told",
+  "ok": true,
+  "detail": "",
+  "t": 48.4
+ },
+ {
+  "id": "both-paid",
+  "ok": true,
+  "detail": [
+   10,
+   10
+  ],
+  "t": 52.4
+ },
+ {
+  "id": "again-called",
+  "ok": true,
+  "detail": [
+   "[Valoria] SimAnna calls a brawl! Say 'join' within 45 seconds.\nAs many foes come as you are. The caller says 'go' to begin early, or 'cancel'."
+  ],
+  "t": 52.7
+ },
+ {
+  "id": "again-joined",
+  "ok": true,
+  "detail": [
+   "[Valoria] SimAnna calls a brawl! Say 'join' within 45 seconds.\nAs many foes come as you are. The caller says 'go' to begin early, or 'cancel'.",
+   "[Valoria] SimBen joins the brawl. 2 signed up so far."
+  ],
+  "t": 52.9
+ },
+ {
+  "id": "again-as-many-foes",
+  "ok": true,
+  "detail": [
+   "[Valoria] The brawl begins: 3 of you against 3!\nAgainst you: Kaelen, Kiana and Doc.\nYour brawl prize rests for 24h 0m. This one is for honour.",
+   [
+    "Kaelen",
+    "Kiana",
+    "Doc"
+   ]
+  ],
+  "t": 56.4
+ },
+ {
+  "id": "rest-told-first",
+  "ok": true,
+  "detail": [
+   "[♛ Sir Kaelen the Fallen → @SimBen] Stay thy step, traveler. Sir Kaelen grants thee the honor of steel — fight well, or turn aside in peace.",
+   "[🌿 Kiana the Canopy Stalker → @SimAnna] Every vine hides a watchful eye... tread softly away or dance with my bolts!",
+   "[🌿 Kiana the Canopy Stalker → @SimBen] Shhh... you stepped beneath my canopy! Slip away quietly, or feel venom-tipped bolts!",
+   "[Valoria] The brawl begins: 3 of you against 3!\nAgainst you: Kaelen, Kiana and Doc.\nYour brawl prize rests for 24h 0m. This one is for honour."
+  ],
+  "t": 56.4
+ },
+ {
+  "id": "rest-told-after",
+  "ok": true,
+  "detail": [
+   "[bar] Doc will remember how you fight.",
+   "[⚗ Doc → @SimAnna] My diagnosis... is poor...",
+   "[Valoria] You won the brawl again. Your prize rests for 24h 0m.",
+   "[Valoria] ✦ SimAnna and 1 more won a brawl against 3 foes!"
+  ],
+  "t": 59.5
+ },
+ {
+  "id": "nothing-paid",
+  "ok": true,
+  "detail": [
+   0,
+   0
+  ],
+  "t": 64.5
+ },
+ {
+  "id": "lose-called",
+  "ok": true,
+  "detail": [
+   "[Valoria] SimAnna calls a brawl! Say 'join' within 45 seconds.\nAs many foes come as you are. The caller says 'go' to begin early, or 'cancel'."
+  ],
+  "t": 64.7
+ },
+ {
+  "id": "lose-joined",
+  "ok": true,
+  "detail": [
+   "[Valoria] SimAnna calls a brawl! Say 'join' within 45 seconds.\nAs many foes come as you are. The caller says 'go' to begin early, or 'cancel'.",
+   "[Valoria] SimBen joins the brawl. 2 signed up so far."
+  ],
+  "t": 65.0
+ },
+ {
+  "id": "lose-as-many-foes",
+  "ok": true,
+  "detail": [
+   "[Valoria] The brawl begins: 3 of you against 3!\nAgainst you: Malrec, Kiana and Acolyte.\nYour brawl prize rests for 24h 0m. This one is for honour.",
+   [
+    "Malrec",
+    "Kiana",
+    "Acolyte"
+   ]
+  ],
+  "t": 68.5
+ },
+ {
+  "id": "one-down",
+  "ok": true,
+  "detail": [
+   "[Valoria] The brawl begins: 3 of you against 3!\nAgainst you: Malrec, Kiana and Acolyte.\nYour brawl prize rests for 24h 0m. This one is for honour.",
+   "death.attack.genericKill(SimBen)",
+   "[Valoria] SimBen is down. Still standing: 1."
+  ],
+  "t": 68.7
+ },
+ {
+  "id": "goes-on",
+  "ok": true,
+  "detail": [
+   "Malrec",
+   "Kiana",
+   "Acolyte"
+  ],
+  "t": 68.7
+ },
+ {
+  "id": "lost",
+  "ok": true,
+  "detail": [
+   "multiplayer.player.left(✚ [Raider] Acolyte)",
+   "multiplayer.player.left(👁 [Boss] Malrec)",
+   "multiplayer.player.left(🌿 [Outlaw] Kiana)"
+  ],
+  "t": 69.2
+ },
+ {
+  "id": "foes-gone",
+  "ok": true,
+  "detail": [],
+  "t": 69.2
+ },
+ {
+  "id": "restart-sends-them-away",
+  "ok": true,
+  "detail": [
+   [
+    "Kaelen",
+    "Duskshot",
+    "Doc"
+   ],
+   []
+  ],
+  "t": 78.6
+ }
+]
