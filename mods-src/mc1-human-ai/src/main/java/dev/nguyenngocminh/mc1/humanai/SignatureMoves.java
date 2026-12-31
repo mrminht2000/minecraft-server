@@ -766,8 +766,12 @@ final class SignatureMoves {
         Entity thing = source.getDirectEntity();
         if (thing == null || !thing.entityTags().contains(TAG)) return true;
         if (thing instanceof EvokerFangs) return false; // only for the eyes, see run()
-        return victim instanceof ServerPlayer p && source.getEntity() instanceof ServerPlayer bot
+        boolean meets = victim instanceof ServerPlayer p && source.getEntity() instanceof ServerPlayer bot
                 && manager.getState(bot.getScoreboardName()) != null && isFoe(bot, manager.getState(bot.getScoreboardName()), p);
+        if (meets) {
+            HumanAiManager.LOGGER.info("[MC1-HUMAN-AI] PVP_SKILL {} ARROWS target={}", source.getEntity().getScoreboardName(), victim.getScoreboardName());
+        }
+        return meets;
     }
 
     Arrow arrow(ServerPlayer bot, Vec3 at, double damage) {

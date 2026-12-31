@@ -677,6 +677,7 @@ final class WeaponMoves {
                 if (beast == null) continue;
                 beast.setPos(at.x, at.y + 0.2, at.z);
                 beast.addTag("mc1_minion");
+                beast.addTag("mc1_beast");
                 beast.addTag("mc1_from_spawner"); // nobody earns anything from it
                 beast.setTarget(e.target);
                 level.addFreshEntity(beast);

@@ -384,7 +384,6 @@ public final class HumanAiController {
     // 1. PATROL STANCE (Friendly Wayfarers: Greet, Torch at Night, Fight Mobs!)
     // =========================================================================
     private static void tickPatrol(ServerPlayer bot, EntityPlayerActionPack pack, HumanAiState state, HumanAiManager manager) {
-        stopActiveCombatItems(bot, pack, state);
         syncNightTorch(bot, state);
 
         // Friendly patrollers (e.g. Rowan) defend themselves & nearby players from ANY attacking mob or Monster!
@@ -398,6 +397,7 @@ public final class HumanAiController {
             tickFightMob(bot, pack, state, nearbyMob, manager);
             return;
         }
+        stopActiveCombatItems(bot, pack, state); // only now: before the fight it let him lower his bow every tick
 
         selectPrimarySlot(bot, state.style.prefersBow);
 
