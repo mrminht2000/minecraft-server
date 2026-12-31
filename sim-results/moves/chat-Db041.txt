@@ -1,0 +1,29 @@
+   351.6 multiplayer.player.left(Db035)
+   353.1 chat.type.advancement.challenge(Db041, chat.square_brackets(advancements.nether.netherite_armor.title()))
+   353.4 multiplayer.player.joined(🔨 [Raider] Talon)
+   353.5 ✦ Welcome to Valoria, Db041.
+   353.5 Call @god anywhere for blessings, dawn, clear skies, or guidance.
+   353.5 Look at any NPC or tag @name to speak, trade, or take errands.
+   353.5 Hang a Bell at home to ward off outlaw spawns, or type !afk when away.
+   353.5 Unsure where to begin? Type !next. For all words of power, type !guide.
+   357.9 [🔨 Talon of the High Crags → @Db041] Small thing, you stand where I land. Move your feet, or I shall come down on them. My knees ache. The rock was harder last night.
+   360.6 [bar] ✦ Talon crouches for a Mace leap. Shield up!
+   364.0 [bar] ✦ Talon crouches for a Mace leap. Shield up!
+   368.0 [✦ Talon → @Db041] Look up.
+   368.0 [bar] ✦ Talon leaps for the sky. Shield up or run!
+   371.3 multiplayer.player.left(♛ [Boss] Kaelen)
+   372.2 multiplayer.player.left(🏹 [Outlaw] Vexia)
+   373.0 [Valoria] ⚔ Talon of the High Crags drew steel against Db041.
+   375.0 multiplayer.player.left(Db038)
+   375.8 multiplayer.player.left(Db039)
+   378.2 multiplayer.player.left(🏹 [Raider] Duskshot)
+   379.3 [bar] ✦ Talon crouches for a Mace leap. Shield up!
+   381.7 multiplayer.player.left(Db040)
+   383.7 multiplayer.player.left(🛡 [Raider] Vanguard)
+   385.3 chat.type.advancement.task(Db041, chat.square_brackets(advancements.story.deflect_arrow.title()))
+   387.3 multiplayer.player.left(Db031)
+   388.0 [🔨 Talon of the High Crags → @Db041] Hiding behind oak? Lower it and strike!
+   404.4 [✦ Talon → @Db041] Hide behind that shield. Go on!
+   404.4 [bar] ✦ Talon will throw the axe. Dodge, don't block!
+   408.6 [bar] ✦ Talon crouches for a Mace leap. Shield up!
+   410.5 multiplayer.player.left(🔨 [Raider] Talon)

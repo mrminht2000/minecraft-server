@@ -1,0 +1,42 @@
+   120.6 chat.type.advancement.challenge(Db017, chat.square_brackets(advancements.nether.netherite_armor.title()))
+   120.8 ✦ Welcome to Valoria, Db017.
+   120.8 Call @god anywhere for blessings, dawn, clear skies, or guidance.
+   120.8 Look at any NPC or tag @name to speak, trade, or take errands.
+   120.8 Hang a Bell at home to ward off outlaw spawns, or type !afk when away.
+   120.8 Unsure where to begin? Type !next. For all words of power, type !guide.
+   121.5 multiplayer.player.joined(Corvus)
+   121.6 multiplayer.player.left(Db006)
+   121.7 multiplayer.player.joined(Db018)
+   123.4 chat.type.advancement.challenge(Db018, chat.square_brackets(advancements.nether.netherite_armor.title()))
+   124.2 multiplayer.player.joined(Thalassa)
+   127.2 [🔱 Corvus the Stormreaver → @Db017] The tide claims this road, landlubber — turn back or taste my storm-forged Trident!
+   128.8 multiplayer.player.left(🔥 [Outlaw] Malakor)
+   132.3 [bar] ✦ Corvus kindles a Fire Charge!
+   132.6 multiplayer.player.joined(Db019)
+   132.6 multiplayer.player.left(Db011)
+   132.8 chat.type.advancement.task(Db019, chat.square_brackets(advancements.story.enter_the_nether.title()))
+   134.3 chat.type.advancement.challenge(Db019, chat.square_brackets(advancements.nether.netherite_armor.title()))
+   134.4 multiplayer.player.left(🧪 [Outlaw] Sylas)
+   134.6 multiplayer.player.joined(🔥 [Outlaw] Malakor)
+   136.3 [✦ Corvus → @Db017] Hear that? The storm is on my side!
+   136.3 [bar] ✦ Corvus calls down the storm!
+   138.0 multiplayer.player.left(Db014)
+   138.5 multiplayer.player.joined(Db020)
+   140.1 chat.type.advancement.challenge(Db020, chat.square_brackets(advancements.nether.netherite_armor.title()))
+   140.5 multiplayer.player.joined(Talon)
+   140.7 [✦ Corvus → @Db017] Light them up!
+   140.7 [bar] ✦ Corvus points at the clouds. Leave the sparks!
+   143.0 [Valoria] ⚔ Corvus the Stormreaver drew steel against Db017.
+   144.8 [bar] ✦ Corvus kindles a Fire Charge!
+   150.2 [bar] ✦ Corvus marked you for the lightning. Move!
+   151.7 multiplayer.player.left(✚ [Raider] Acolyte)
+   151.8 multiplayer.player.joined(🌌 [Boss] Valkyr)
+   152.8 [bar] ✦ Corvus kindles a Fire Charge!
+   155.5 multiplayer.player.joined(Db021)
+   155.5 multiplayer.player.left(Db015)
+   157.0 chat.type.advancement.challenge(Db021, chat.square_brackets(advancements.nether.netherite_armor.title()))
+   157.1 [✦ Corvus → @Db017] Out of my way, or through you!
+   157.1 [bar] ✦ Corvus will ride the rain at you. Sidestep!
+   157.5 multiplayer.player.joined(Riven)
+   163.3 multiplayer.player.left(🔱 [Outlaw] Corvus)
+   164.0 multiplayer.player.left(♛ [Boss] Kaelen)

@@ -1,0 +1,38 @@
+   333.5 chat.type.advancement.challenge(Db040, chat.square_brackets(advancements.nether.netherite_armor.title()))
+   333.8 multiplayer.player.joined(🏹 [Raider] Duskshot)
+   333.9 ✦ Welcome to Valoria, Db040.
+   333.9 Call @god anywhere for blessings, dawn, clear skies, or guidance.
+   333.9 Look at any NPC or tag @name to speak, trade, or take errands.
+   333.9 Hang a Bell at home to ward off outlaw spawns, or type !afk when away.
+   333.9 Unsure where to begin? Type !next. For all words of power, type !guide.
+   334.9 multiplayer.player.left(❄ [Outlaw] Bjorn)
+   336.8 [🏹 Duskshot Marksman → @Db040] Eyes on the target! Keep moving or catch my arrows!
+   338.4 multiplayer.player.left(Db037)
+   340.0 [bar] ✦ Duskshot kneels to reload!
+   340.7 [✦ Duskshot → @Db040] We fight in the shade!
+   340.7 [bar] ✦ Duskshot darkens the sky. Get out or shield!
+   343.2 chat.type.advancement.task(Db040, chat.square_brackets(advancements.story.deflect_arrow.title()))
+   344.0 multiplayer.player.left(⚔ [Outlaw] Riven)
+   345.3 [bar] ✦ Duskshot kneels to reload!
+   345.5 [🏹 Duskshot Marksman → @Db040] Lower that shield and smile for the fletch.
+   347.5 [✦ Duskshot → @Db040] We fight in the shade!
+   347.5 [bar] ✦ Duskshot darkens the sky. Get out or shield!
+   347.5 multiplayer.player.left(Db036)
+   347.8 multiplayer.player.left(🔨 [Raider] Talon)
+   351.6 multiplayer.player.joined(Db041)
+   351.6 multiplayer.player.left(Db035)
+   353.1 chat.type.advancement.challenge(Db041, chat.square_brackets(advancements.nether.netherite_armor.title()))
+   353.4 multiplayer.player.joined(🔨 [Raider] Talon)
+   356.9 [bar] ✦ Duskshot kneels to reload!
+   360.8 [✦ Duskshot → @Db040] Shield, or grave. Choose.
+   360.8 [bar] ✦ Duskshot never misses this shot. Shield up!
+   362.0 [bar] ✦ Duskshot lets go. SHIELD UP!
+   364.8 [bar] ✦ Duskshot kneels to reload!
+   370.1 [bar] ✦ Duskshot kneels to reload!
+   371.3 multiplayer.player.left(♛ [Boss] Kaelen)
+   371.8 [✦ Duskshot → @Db040] Left, right, everywhere!
+   371.8 [bar] ✦ Duskshot loads a wide volley. Between the bolts!
+   372.2 multiplayer.player.left(🏹 [Outlaw] Vexia)
+   375.0 multiplayer.player.left(Db038)
+   375.8 multiplayer.player.left(Db039)
+   378.2 multiplayer.player.left(🏹 [Raider] Duskshot)

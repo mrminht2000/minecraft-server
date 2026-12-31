@@ -1,0 +1,442 @@
+[
+ {
+  "id": "all",
+  "ok": true,
+  "detail": {
+   "say": "@thorne thông tin các NPC có thể thuê",
+   "read": [
+    "[⚔ Captain Thorne → @SimAnna] Four blades stand under my banner. Hear what each is good for.",
+    "[Valoria] Sera the Shieldmaiden fights with sword and shield and draws the blows. Free now.\nFinn the Pathfinder shoots from afar. Free now.\nElara the Dawnmender heals her companions and speeds them up in a fight. Free now.\nSir Garrick the Lancer rides a warhorse with a lance. Free now.\nRecruit 8, veteran 16, elite 32 Emeralds for 20 minutes.\nAsk about one by name, or say 'catalogue' for a book about everybody for hire.\nAsk Barnaby for storage, Freya for farming, Orin for tunnels, Aldric for scouting, Cedric for building."
+   ],
+   "sec": 0.2
+  },
+  "t": 27.2
+ },
+ {
+  "id": "one",
+  "ok": true,
+  "detail": {
+   "say": "@thorne tell me about Elara",
+   "read": [
+    "[⚔ Captain Thorne → @SimAnna] Here is what you should know.",
+    "[Valoria] Elara the Dawnmender heals her companions and speeds them up in a fight.\nHealing and speed potions, a sword or a mace. Heals you when you are badly hurt.\nRecruit 8, veteran 16, elite 32 Emeralds for 20 minutes.\nLevel 1 of 5 with you.\nFree now."
+   ],
+   "sec": 1.4
+  },
+  "t": 31.2
+ },
+ {
+  "id": "one-vi",
+  "ok": true,
+  "detail": {
+   "say": "@thorne Finn làm được gì?",
+   "read": [
+    "[⚔ Captain Thorne → @SimAnna] Here is what you should know.",
+    "[Valoria] Finn the Pathfinder shoots from afar.\nBow, arrows, a short sword. Keeps ten to sixteen paces away and shoots.\nRecruit 8, veteran 16, elite 32 Emeralds for 20 minutes.\nLevel 1 of 5 with you.\nFree now."
+   ],
+   "sec": 1.5
+  },
+  "t": 35.3
+ },
+ {
+  "id": "other-merchant",
+  "ok": true,
+  "detail": {
+   "say": "@barnaby who is Garrick?",
+   "read": [
+    "[⚖ Barnaby the Peddler → @SimAnna] Hire through Thorne. Thorne: 0 blocks south.",
+    "[Valoria] Sir Garrick the Lancer rides a warhorse with a lance.\nSpear, trident, shield, a warhorse. Rides down what stands before you.\nRecruit 8, veteran 16, elite 32 Emeralds for 20 minutes.\nLevel 1 of 5 with you.\nFree now."
+   ],
+   "sec": 1.4
+  },
+  "t": 39.2
+ },
+ {
+  "id": "book",
+  "ok": true,
+  "detail": {
+   "say": "@thorne catalogue",
+   "read": [
+    "[⚔ Captain Thorne → @SimAnna] Take this book. It tells of everybody you can hire. Use it to open it."
+   ],
+   "sec": 1.4
+  },
+  "t": 43.2
+ },
+ {
+  "id": "book-pages",
+  "ok": true,
+  "detail": "SimAnna has the following entity data: {Slot: 0b, id: \"minecraft:written_book\", count: 1, components: {\"minecraft:written_book_content\": {pages: [{raw: {bold: 1b, extra: [{bold: 0b, color: \"black\", text: \"\\n\"}, {click_event: {command: \"/catalog open\", action: \"run_command\"}, bold: 0b, color: \"dark_blue\", hover_event: {action: \"show_text\", value: \"Bram's designs\"}, text: \"[Buildings]\"}, {bold: 0b, color: \"black\", text: \"\\n\"}, {bold: 0b, color: \"black\", text: \"\\n\"}, {click_event: {page: 2, action: \"change_page\"}, bold: 0b, color: \"dark_blue\", text: \"Sera\"}, {bold: 0b, color: \"black\", text: \"\\n\"}, {click_event: {page: 3, action: \"change_page\"}, bold: 0b, color: \"dark_blue\", text: \"Finn\"}, {bold: 0b, color: \"black\", text: \"\\n\"}, {click_event: {page: 4, action: \"change_page\"}, bold: 0b, color: \"dark_blue\", text: \"Elara\"}, {bold: 0b, color: \"black\", text: \"\\n\"}, {click_event: {page: 5, action: \"change_page\"}, bold: 0b, color: \"dark_blue\", text: \"Garrick\"}, {bold: 0b, color: \"black\", text: \"\\n\"}, {click_event: {page: 6, action: \"change_page\"}, bold: 0b, color: \"dark_blue\", text: \"Mira\"}, {bold: 0b, color: \"black\", text: \"\\n\"}, {click_event: {page: 7, action: \"change_page\"}, bold: 0b, color: \"dark_blue\", text: \"Tomas\"}, {bold: 0b, color: \"black\", text: \"\\n\"}, {click_event: {page: 8, action: \"change_page\"}, bold: 0b, color: \"dark_blue\", text: \"Dorin\"}, {bold: 0b, color: \"black\", text: \"\\n\"}, {click_event: {page: 9, action: \"change_page\"}, bold: 0b, color: \"dark_blue\", text: \"Odette\"},",
+  "t": 43.7
+ },
+ {
+  "id": "book-opens-again",
+  "ok": true,
+  "detail": 1,
+  "t": 44.1
+ },
+ {
+  "id": "hire-Elara",
+  "ok": true,
+  "detail": {
+   "say": "@thorne hire elite Elara",
+   "read": [
+    "multiplayer.player.joined(Elara)",
+    "[⚔ Captain Thorne → @SimAnna] Dawn's grace upon you, SimAnna! Elara the Dawnmender joins to heal and hasten you!",
+    "[Valoria] Hired Elara the Dawnmender for 20m (-32 Emeralds) • Say '@elara extend 1 hour' to pay ahead, or '@elara status'."
+   ],
+   "sec": 0.9
+  },
+  "t": 48.6
+ },
+ {
+  "id": "hired-elara",
+  "ok": true,
+  "detail": "There are 13 of a max of 40 players online: SimAnna, SimBert, SimOp, ⚖ [Merchant] Barnaby, ⚒ [Smith] Orin, ⚗ [Alchemist] Lyra, 📜 [Lore] Aldric, 🏛 [Architect] Cedric, ✨ [Enchanter] Eldrin, ⚔ [Captain] Thorne, 🌾 [Harvest] Freya, 🏆 [Herald] Valen, ✚ [Ally] Elara",
+  "t": 49.1
+ },
+ {
+  "id": "where-none",
+  "ok": true,
+  "detail": {
+   "say": "@elara where is your pay chest?",
+   "read": [
+    "[✚ Elara the Dawnmender → @SimAnna] I have no such chest. Say 'show me your chests' and add one there."
+   ],
+   "sec": 0.2
+  },
+  "t": 51.8
+ },
+ {
+  "id": "extend-poor",
+  "ok": true,
+  "detail": {
+   "say": "@elara extend 1 turn",
+   "read": [
+    "[Valoria] Elara the Dawnmender: need 32 Emeralds (or Emerald Blocks) for 1 prepaid turn(s) (20m)."
+   ],
+   "sec": 0.1
+  },
+  "t": 54.5
+ },
+ {
+  "id": "set",
+  "ok": true,
+  "detail": {
+   "say": "@elara this is your pay chest",
+   "read": [
+    "[✚ Elara the Dawnmender → @SimAnna] I take my pay from the chest at 30, 64, 30. It holds 113 Emeralds."
+   ],
+   "sec": 0.0
+  },
+  "t": 57.6
+ },
+ {
+  "id": "is-it",
+  "ok": true,
+  "detail": {
+   "say": "@elara is this your pay chest?",
+   "read": [
+    "[✚ Elara the Dawnmender → @SimAnna] Yes, that is the pay chest."
+   ],
+   "sec": 0.1
+  },
+  "t": 60.4
+ },
+ {
+  "id": "extend",
+  "ok": true,
+  "detail": {
+   "say": "@elara gia hạn 1 lượt",
+   "read": [
+    "[Valoria] Elara the Dawnmender: prepaid 1 turn(s) from your pay chest (32E, balance 32E)."
+   ],
+   "sec": 0.1
+  },
+  "t": 63.0
+ },
+ {
+  "id": "exactly-paid",
+  "ok": true,
+  "detail": {
+   "left": 81,
+   "chest": {
+    "emerald_block": 9
+   }
+  },
+  "t": 63.5
+ },
+ {
+  "id": "status",
+  "ok": true,
+  "detail": {
+   "say": "@elara status",
+   "read": [
+    "[Valoria] Elara the Dawnmender is unhurt.\nGolden apples left: 2. Potions left: 10.\nPaid for 40m more. 32 Emeralds paid ahead, 32 for each 20 minutes.\nThe pay chest holds 81 Emeralds.\nLevel 1 of 5. Fights and marches at your side raise it.\nI attack every monster in sight now."
+   ],
+   "sec": 0.0
+  },
+  "t": 65.6
+ },
+ {
+  "id": "panel",
+  "ok": true,
+  "detail": [
+   "Elara: 1 chest",
+   "1 ■ Pay [Find][Change][X]",
+   "Add: [All NPCs]"
+  ],
+  "t": 67.1
+ },
+ {
+  "id": "a-friend-may-click",
+  "ok": true,
+  "detail": [
+   "Elara: [▶ Avoid] [Defend] [Aggressive] [Counter] [Pay chest]",
+   "[✚ Elara the Dawnmender → @SimBert] I keep out of every fight and stay close to you."
+  ],
+  "t": 68.1
+ },
+ {
+  "id": "defend",
+  "ok": true,
+  "detail": {
+   "say": "@elara be defensive",
+   "read": [
+    "[✚ Elara the Dawnmender → @SimAnna] I guard you: what comes near or hunts you meets me, and I do not stray."
+   ],
+   "sec": 0.1
+  },
+  "t": 70.2
+ },
+ {
+  "id": "potions-find-the-runner",
+  "ok": true,
+  "detail": [
+   {
+    "after": 1.5,
+    "dist": "3.0",
+    "from": 11.0,
+    "to": 20.0,
+    "speed": false
+   },
+   {
+    "after": 25.8,
+    "dist": "6.5",
+    "from": 11.0,
+    "to": 14.5,
+    "speed": true
+   },
+   {
+    "after": 1.5,
+    "dist": "4.5",
+    "from": 5.5,
+    "to": 13.5,
+    "speed": true
+   },
+   {
+    "after": 7.0,
+    "dist": "4.6",
+    "from": 4.5,
+    "to": 12.5,
+    "speed": true
+   },
+   {
+    "after": 7.0,
+    "dist": "5.1",
+    "from": 3.5,
+    "to": 11.5,
+    "speed": true
+   },
+   {
+    "after": 7.0,
+    "dist": "5.5",
+    "from": 2.5,
+    "to": 10.5,
+    "speed": true
+   },
+   {
+    "after": 7.0,
+    "dist": "5.9",
+    "from": 10.5,
+    "to": 18.5,
+    "speed": true
+   },
+   {
+    "after": 7.0,
+    "dist": "6.0",
+    "from": 9.5,
+    "to": 17.5,
+    "speed": true
+   }
+  ],
+  "t": 136.5
+ },
+ {
+  "id": "enemies-get-nothing",
+  "ok": true,
+  "detail": [
+   0,
+   0
+  ],
+  "t": 136.5
+ },
+ {
+  "id": "hire-Sera",
+  "ok": true,
+  "detail": {
+   "say": "@thorne hire elite Sera",
+   "read": [
+    "multiplayer.player.joined(Sera)",
+    "[⚔ Captain Thorne → @SimBert] A sturdy choice, SimBert! Sera the Shieldmaiden shall guard your flank — let her step forth!",
+    "[Valoria] Hired Sera the Shieldmaiden for 20m (-32 Emeralds) • Say '@sera extend 1 hour' to pay ahead, or '@sera status'.",
+    "[🛡 Sera the Shieldmaiden → @SimAnna] Sera the Shieldmaiden reporting! Lead on — my shield stands between you and Valoria's perils!",
+    "[🛡 Sera the Shieldmaiden → @SimBert] Steel polished and strap tightened! Point the way, commander — Sera holds the front!"
+   ],
+   "sec": 0.5
+  },
+  "t": 141.6
+ },
+ {
+  "id": "hired-sera",
+  "ok": true,
+  "detail": "There are 14 of a max of 40 players online: SimAnna, SimBert, SimOp, ⚖ [Merchant] Barnaby, ⚒ [Smith] Orin, ⚗ [Alchemist] Lyra, 📜 [Lore] Aldric, 🏛 [Architect] Cedric, ✨ [Enchanter] Eldrin, ⚔ [Captain] Thorne, 🌾 [Harvest] Freya, 🏆 [Herald] Valen, ✚ [Ally] Elara, 🛡 [Ally] Sera",
+  "t": 142.1
+ },
+ {
+  "id": "t-aggressive",
+  "ok": true,
+  "detail": {
+   "say": "@sera attack everything",
+   "read": [
+    "[🛡 Sera the Shieldmaiden → @SimBert] I attack every monster I see."
+   ],
+   "sec": 0.0
+  },
+  "t": 144.2
+ },
+ {
+  "id": "aggressive-goes-for-it",
+  "ok": true,
+  "detail": 0,
+  "t": 149.5
+ },
+ {
+  "id": "t-defend",
+  "ok": true,
+  "detail": {
+   "say": "@sera phòng thủ",
+   "read": [
+    "[🛡 Sera the Shieldmaiden → @SimBert] I guard you: what comes near or hunts you meets me, and I do not stray."
+   ],
+   "sec": 0.1
+  },
+  "t": 151.8
+ },
+ {
+  "id": "defend-leaves-the-far-one",
+  "ok": true,
+  "detail": [
+   1,
+   [
+    61.5,
+    64.0,
+    1.5
+   ]
+  ],
+  "t": 162.1
+ },
+ {
+  "id": "defend-takes-the-near-one",
+  "ok": true,
+  "detail": 0,
+  "t": 164.4
+ },
+ {
+  "id": "t-counter",
+  "ok": true,
+  "detail": {
+   "say": "@sera chỉ phản công",
+   "read": [
+    "[🛡 Sera the Shieldmaiden → @SimBert] I strike only those who struck us first."
+   ],
+   "sec": 0.0
+  },
+  "t": 166.5
+ },
+ {
+  "id": "counter-waits",
+  "ok": true,
+  "detail": 1,
+  "t": 175.8
+ },
+ {
+  "id": "counter-strikes-back",
+  "ok": true,
+  "detail": 0,
+  "t": 179.5
+ },
+ {
+  "id": "t-evade",
+  "ok": true,
+  "detail": {
+   "say": "@sera avoid fights",
+   "read": [
+    "[🛡 Sera the Shieldmaiden → @SimBert] I keep out of every fight and stay close to you."
+   ],
+   "sec": 0.1
+  },
+  "t": 181.6
+ },
+ {
+  "id": "evade-fights-nobody",
+  "ok": true,
+  "detail": 2,
+  "t": 198.1
+ },
+ {
+  "id": "evade-keeps-away",
+  "ok": null,
+  "detail": {
+   "closest": 5.1,
+   "life": [
+    26.8368,
+    26.8368
+   ]
+  },
+  "t": 198.1
+ },
+ {
+  "id": "t-back",
+  "ok": true,
+  "detail": {
+   "say": "@sera counter",
+   "read": [
+    "[🛡 Sera the Shieldmaiden → @SimBert] I strike only those who struck us first."
+   ],
+   "sec": 0.1
+  },
+  "t": 200.2
+ },
+ {
+  "id": "ask-tactic",
+  "ok": true,
+  "detail": {
+   "say": "@sera chiến thuật hiện tại là gì?",
+   "read": [
+    "[🛡 Sera the Shieldmaiden → @SimBert] I only strike back now. Say avoid, defend, aggressive or counter, or click below.",
+    "Tactics of your fighters",
+    "Sera: [Avoid] [Defend] [Aggressive] [▶ Counter] [Pay chest]",
+    "Elara: [Avoid] [▶ Defend] [Aggressive] [Counter] [Pay chest]"
+   ],
+   "sec": 0.0
+  },
+  "t": 202.8
+ },
+ {
+  "id": "errors",
+  "ok": true,
+  "detail": [],
+  "t": 203.4
+ }
+]

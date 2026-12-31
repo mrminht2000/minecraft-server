@@ -1,0 +1,40 @@
+    20.2 chat.type.advancement.task(Db008, chat.square_brackets(advancements.story.enter_the_end.title()))
+    21.0 multiplayer.player.joined(Zahir)
+    21.2 multiplayer.player.joined(Vexia)
+    21.4 multiplayer.player.joined(Kiana)
+    22.9 multiplayer.player.joined(Db009)
+    23.2 chat.type.advancement.challenge(Db008, chat.square_brackets(advancements.nether.netherite_armor.title()))
+    23.2 ✦ Welcome to Valoria, Db008.
+    23.3 chat.type.advancement.task(Db009, chat.square_brackets(advancements.story.enter_the_end.title()))
+    23.3 Call @god anywhere for blessings, dawn, clear skies, or guidance.
+    23.4 Look at any NPC or tag @name to speak, trade, or take errands.
+    23.5 Hang a Bell at home to ward off outlaw spawns, or type !afk when away.
+    23.5 Unsure where to begin? Type !next. For all words of power, type !guide.
+    23.6 multiplayer.player.joined(Db010)
+    23.8 chat.type.advancement.task(Db010, chat.square_brackets(advancements.story.enter_the_nether.title()))
+    25.1 chat.type.advancement.challenge(Db009, chat.square_brackets(advancements.nether.netherite_armor.title()))
+    25.4 chat.type.advancement.challenge(Db010, chat.square_brackets(advancements.nether.netherite_armor.title()))
+    25.4 multiplayer.player.joined(Db011)
+    25.6 chat.type.advancement.task(Db011, chat.square_brackets(advancements.story.enter_the_nether.title()))
+    25.9 chat.type.advancement.task(Db010, chat.square_brackets(advancements.nether.find_bastion.title()))
+    26.3 multiplayer.player.joined(Valkyr)
+    27.1 multiplayer.player.joined(Malrec)
+    27.2 multiplayer.player.joined(Ignis)
+    27.2 chat.type.advancement.challenge(Db011, chat.square_brackets(advancements.nether.netherite_armor.title()))
+    28.4 multiplayer.player.joined(Malakor)
+    30.2 [🌌 Valkyr the Voidwalker → @Db008] A mortal drifts among the pale islands... The Void claims all interlopers, traveler — test your wings against Valkyr! The Void pours strength into this blade.
+    42.4 [Valoria] ⚔ Valkyr the Voidwalker drew steel against Db008.
+    46.0 [🌌 Valkyr the Voidwalker → @Db008] The Void bends around my blade! Watch your back, traveler!
+    46.1 [✦ Valkyr → @Db008] My blade reaches further than you think!
+    46.1 [bar] ✦ Valkyr charges the blade. Dodge the arc!
+    48.5 [🌌 Valkyr the Voidwalker → @Db008] Wave upon wave, Db008!
+    61.3 [✦ Valkyr → @Db008] Fall toward me!
+    61.3 [bar] ✦ Valkyr opens a rift. Run from its heart!
+    68.7 multiplayer.player.joined(Morrigan)
+    76.2 multiplayer.player.joined(Duskshot)
+    76.3 [✦ Valkyr → @Db008] Now you will see what I can do!
+    76.3 [bar] ✦ Valkyr never misses this shot. Shield up!
+    78.3 [bar] ✦ Valkyr lets go. SHIELD UP!
+    84.6 multiplayer.player.left(🌌 [Boss] Valkyr)
+    84.9 multiplayer.player.left(🌿 [Outlaw] Kiana)
+    86.2 multiplayer.player.left(🏹 [Outlaw] Vexia)

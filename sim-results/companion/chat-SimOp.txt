@@ -1,0 +1,52 @@
+     8.5 ✦ Welcome to Valoria, SimOp.
+     8.5 Call @god anywhere for blessings, dawn, clear skies, or guidance.
+     8.5 Look at any NPC or tag @name to speak, trade, or take errands.
+     8.5 Hang a Bell at home to ward off outlaw spawns, or type !afk when away.
+     8.5 Unsure where to begin? Type !next. For all words of power, type !guide.
+    10.1 multiplayer.player.joined(Barnaby)
+    11.1 multiplayer.player.joined(Orin)
+    12.2 multiplayer.player.joined(Lyra)
+    13.2 multiplayer.player.joined(Aldric)
+    14.2 [⚖ Barnaby the Peddler] Bright sun over Valoria today, Orin Ironforge — perfect weather to dry the caravan canvases and count SimAnna's coin.
+    14.2 multiplayer.player.joined(Cedric)
+    15.4 multiplayer.player.joined(Eldrin)
+    16.4 multiplayer.player.joined(Thorne)
+    16.4 [⚒ Orin Ironforge] Indeed, Barnaby the Peddler! Fair skies bring bold travelers out from their halls.
+    17.4 multiplayer.player.joined(Freya)
+    18.5 multiplayer.player.joined(Valen)
+    19.3 [Valoria] Guild traders have arrived. Walk close to talk or right-click to browse.
+    21.6 chat.type.advancement.task(SimAnna, chat.square_brackets(advancements.story.obtain_armor.title()))
+    38.0 multiplayer.player.joined(Sera)
+   166.5 multiplayer.player.left(SimAnna)
+   166.6 multiplayer.player.left(🛡 [Ally] Sera)
+   179.7 multiplayer.player.joined(SimAnna)
+   180.0 multiplayer.player.joined(🛡 [Ally] Sera)
+   187.5 multiplayer.player.left(SimAnna)
+   187.5 multiplayer.player.left(🛡 [Ally] Sera)
+   188.5 multiplayer.player.joined(Pip)
+   195.4 [🗡 Pip the Runaway Squire → @SimOp] En garde! My master says I leap too far and breathe too hard. Prove him wrong with me!
+   200.1 multiplayer.player.joined(🛡 [Ally] Sera)
+   201.0 [⚔ Captain Thorne → @SimOp] A sturdy choice, SimOp! Sera the Shieldmaiden shall guard your flank — let her step forth!
+   201.0 [Valoria] Hired Sera the Shieldmaiden for 20m (-16 Emeralds) • Say '@sera extend 1 hour' to pay ahead, or '@sera status'.
+   201.4 [🛡 Sera the Shieldmaiden → @SimOp] Steel polished and strap tightened! Point the way, commander — Sera holds the front!
+   201.4 [⚖ Barnaby the Peddler] Word travels fast down the trail, Orin Ironforge — the brigands grow bolder since SimOp honed their steel.
+   203.6 [⚒ Orin Ironforge] Let them try, Barnaby the Peddler! Valoria's Guild stands firm behind our heroes.
+   205.2 multiplayer.player.joined(SimAnna)
+   206.6 [🛡 Sera the Shieldmaiden → @SimAnna] Sera the Shieldmaiden reporting! Lead on — my shield stands between you and Valoria's perils!
+   226.4 [🛡 Sera the Shieldmaiden → @SimOp] It has been an honor fighting beside you, SimOp. Call upon the Mercenary Guild whenever you need Sera again!
+   226.4 multiplayer.player.left(🛡 [Ally] Sera)
+   226.4 [bar] Sera the Shieldmaiden returned to the guildhall.
+   236.9 multiplayer.player.joined(🛡 [Ally] Sera)
+   241.4 [🛡 Sera the Shieldmaiden → @SimOp] Steel polished and strap tightened! Point the way, commander — Sera holds the front!
+   241.4 [🛡 Sera the Shieldmaiden → @SimAnna] Glad to march at your side! Just give the word to follow or hold guard!
+   243.2 chat.type.advancement.task(SimAnna, chat.square_brackets(advancements.story.enter_the_nether.title()))
+   244.5 multiplayer.player.left(🛡 [Ally] Sera)
+   244.7 multiplayer.player.joined(🛡 [Ally] Sera)
+   248.7 multiplayer.player.left(🛡 [Ally] Sera)
+   249.0 multiplayer.player.joined(🛡 [Ally] Sera)
+   252.9 [🛡 Sera the Shieldmaiden → @SimOp] Sera the Shieldmaiden reporting! Lead on — my shield stands between you and Valoria's perils!
+   252.9 [🛡 Sera the Shieldmaiden → @SimAnna] Steel polished and strap tightened! Point the way, commander — Sera holds the front!
+   255.3 [🛡 Sera the Shieldmaiden → @SimAnna] I am not sure what you mean, SimAnna. Name the thing or the person, and I will tell you what I know.
+   255.9 multiplayer.player.left(🗡 [Outlaw] Pip)
+   259.3 [🛡 Sera the Shieldmaiden → @SimAnna] It has been an honor fighting beside you, SimAnna. Call upon the Mercenary Guild whenever you need Sera again!
+   259.3 multiplayer.player.left(🛡 [Ally] Sera)

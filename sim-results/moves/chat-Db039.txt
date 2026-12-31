@@ -1,0 +1,49 @@
+   314.3 chat.type.advancement.challenge(Db039, chat.square_brackets(advancements.nether.netherite_armor.title()))
+   314.5 multiplayer.player.joined(🏹 [Outlaw] Vexia)
+   314.6 ✦ Welcome to Valoria, Db039.
+   314.6 Call @god anywhere for blessings, dawn, clear skies, or guidance.
+   314.6 Look at any NPC or tag @name to speak, trade, or take errands.
+   314.6 Hang a Bell at home to ward off outlaw spawns, or type !afk when away.
+   314.6 Unsure where to begin? Type !next. For all words of power, type !guide.
+   317.9 multiplayer.player.left(🌋 [Boss] Ignis)
+   318.7 [🏹 Vexia Duskbow → @Db039] Keep walking, darling — my string's already drawn and the wind favors my aim! Steady hands today, darling. Pity for you.
+   321.5 multiplayer.player.left(Db016)
+   325.6 chat.type.advancement.task(Db039, chat.square_brackets(advancements.story.deflect_arrow.title()))
+   327.0 [bar] ✦ Vexia kneels to reload!
+   327.9 [✦ Vexia → @Db039] Pretty stars, aren't they? They fall.
+   327.9 [bar] ✦ Vexia shoots at the sky. Leave the ring!
+   328.3 multiplayer.player.left(🌊 [Outlaw] Thalassa)
+   332.0 multiplayer.player.left(Db034)
+   332.0 multiplayer.player.joined(Db040)
+   333.1 [bar] ✦ Vexia kneels to reload!
+   333.5 chat.type.advancement.challenge(Db040, chat.square_brackets(advancements.nether.netherite_armor.title()))
+   333.8 multiplayer.player.joined(🏹 [Raider] Duskshot)
+   334.9 multiplayer.player.left(❄ [Outlaw] Bjorn)
+   337.2 [✦ Vexia → @Db039] Hold still. Or don't. No matter.
+   337.2 [bar] ✦ Vexia never misses this shot. Shield up!
+   338.4 multiplayer.player.left(Db037)
+   338.4 [bar] ✦ Vexia lets go. SHIELD UP!
+   339.8 [Valoria] ⚔ Vexia Duskbow drew steel against Db039.
+   340.0 [bar] ✦ Vexia kneels to reload!
+   343.2 chat.type.advancement.task(Db040, chat.square_brackets(advancements.story.deflect_arrow.title()))
+   344.0 multiplayer.player.left(⚔ [Outlaw] Riven)
+   346.2 [bar] ✦ Vexia kneels to reload!
+   347.5 multiplayer.player.left(Db036)
+   347.8 multiplayer.player.left(🔨 [Raider] Talon)
+   349.2 [✦ Vexia → @Db039] Count them, if you can!
+   349.2 [bar] ✦ Vexia loads every bolt. Take cover!
+   351.1 [🏹 Vexia Duskbow → @Db039] Keep weaving, Db039 — my quiver waits.
+   351.6 multiplayer.player.joined(Db041)
+   351.6 multiplayer.player.left(Db035)
+   353.1 chat.type.advancement.challenge(Db041, chat.square_brackets(advancements.nether.netherite_armor.title()))
+   353.4 multiplayer.player.joined(🔨 [Raider] Talon)
+   354.8 [bar] ✦ Vexia kneels to reload!
+   357.8 [✦ Vexia → @Db039] Count them, if you can!
+   357.8 [bar] ✦ Vexia loads every bolt. Take cover!
+   363.3 [bar] ✦ Vexia kneels to reload!
+   365.6 [✦ Vexia → @Db039] Count them, if you can!
+   365.6 [bar] ✦ Vexia loads every bolt. Take cover!
+   371.3 multiplayer.player.left(♛ [Boss] Kaelen)
+   371.4 [bar] ✦ Vexia kneels to reload!
+   372.2 multiplayer.player.left(🏹 [Outlaw] Vexia)
+   375.0 multiplayer.player.left(Db038)

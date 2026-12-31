@@ -1,0 +1,35 @@
+   186.5 multiplayer.player.left(Db018)
+   187.7 multiplayer.player.left(Db019)
+   188.0 chat.type.advancement.challenge(Db026, chat.square_brackets(advancements.nether.netherite_armor.title()))
+   188.3 multiplayer.player.joined(🏹 [Outlaw] Vexia)
+   188.3 ✦ Welcome to Valoria, Db026.
+   188.3 Call @god anywhere for blessings, dawn, clear skies, or guidance.
+   188.3 Look at any NPC or tag @name to speak, trade, or take errands.
+   188.3 Hang a Bell at home to ward off outlaw spawns, or type !afk when away.
+   188.3 Unsure where to begin? Type !next. For all words of power, type !guide.
+   191.7 [🏹 Vexia Duskbow → @Db026] Well, well — a fresh target wandered into range. Let us see if you can outrun Vexia Duskbow's arrows.
+   198.8 [bar] ✦ Vexia kneels to reload!
+   201.6 [✦ Vexia → @Db026] Pretty stars, aren't they? They fall.
+   201.6 [bar] ✦ Vexia shoots at the sky. Leave the ring!
+   204.8 [bar] ✦ Vexia kneels to reload!
+   212.6 [bar] ✦ Vexia kneels to reload!
+   213.1 [✦ Vexia → @Db026] Hold still. Or don't. No matter.
+   213.1 [bar] ✦ Vexia never misses this shot. Shield up!
+   213.8 multiplayer.player.left(🔨 [Raider] Talon)
+   214.4 [bar] ✦ Vexia lets go. SHIELD UP!
+   215.3 multiplayer.player.left(⚔ [Outlaw] Riven)
+   215.9 [Valoria] ⚔ Vexia Duskbow drew steel against Db026.
+   217.9 multiplayer.player.joined(Db027)
+   218.0 multiplayer.player.left(Db020)
+   219.2 multiplayer.player.joined(Db028)
+   219.2 multiplayer.player.left(Db021)
+   219.5 chat.type.advancement.challenge(Db027, chat.square_brackets(advancements.nether.netherite_armor.title()))
+   219.8 multiplayer.player.joined(🌿 [Outlaw] Kiana)
+   220.4 [bar] ✦ Vexia kneels to reload!
+   220.7 chat.type.advancement.challenge(Db028, chat.square_brackets(advancements.nether.netherite_armor.title()))
+   221.0 multiplayer.player.joined(🏹 [Raider] Duskshot)
+   223.2 [✦ Vexia → @Db026] Count them, if you can!
+   223.2 [bar] ✦ Vexia loads every bolt. Take cover!
+   229.1 [🏹 Vexia Duskbow → @Db026] Stay in the open, let the wind guide my shot.
+   229.6 multiplayer.player.left(🏹 [Outlaw] Vexia)
+   231.8 multiplayer.player.left(❄ [Outlaw] Bjorn)

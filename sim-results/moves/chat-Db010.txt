@@ -1,0 +1,59 @@
+    23.8 chat.type.advancement.task(Db010, chat.square_brackets(advancements.story.enter_the_nether.title()))
+    25.1 chat.type.advancement.challenge(Db009, chat.square_brackets(advancements.nether.netherite_armor.title()))
+    25.4 chat.type.advancement.challenge(Db010, chat.square_brackets(advancements.nether.netherite_armor.title()))
+    25.4 multiplayer.player.joined(Db011)
+    25.6 chat.type.advancement.task(Db011, chat.square_brackets(advancements.story.enter_the_nether.title()))
+    25.9 chat.type.advancement.task(Db010, chat.square_brackets(advancements.nether.find_bastion.title()))
+    26.3 multiplayer.player.joined(Valkyr)
+    27.1 multiplayer.player.joined(Malrec)
+    27.2 multiplayer.player.joined(Ignis)
+    27.2 ✦ Welcome to Valoria, Db010.
+    27.2 Call @god anywhere for blessings, dawn, clear skies, or guidance.
+    27.2 Look at any NPC or tag @name to speak, trade, or take errands.
+    27.2 chat.type.advancement.challenge(Db011, chat.square_brackets(advancements.nether.netherite_armor.title()))
+    27.3 Hang a Bell at home to ward off outlaw spawns, or type !afk when away.
+    27.3 Unsure where to begin? Type !next. For all words of power, type !guide.
+    28.4 multiplayer.player.joined(Malakor)
+    34.6 [🌋 Ignis the Cinder Lord → @Db010] Ash-walker... thou treadest upon the Throne of Embers. Face Ignis the Cinder Lord in trial by flame, or flee back to thy green world! The furnace roars within me. Tremble!
+    34.7 [bar] ✦ Ignis crouches for a Mace leap. Shield up!
+    41.1 [bar] ✦ Ignis kindles a Fire Charge!
+    50.9 [✦ Ignis → @Db010] A star dies for you tonight!
+    50.9 [bar] ✦ Ignis pulls a star down. Leave the ring!
+    58.7 [bar] ✦ Ignis kindles a Fire Charge!
+    68.6 [✦ Ignis → @Db010] Look up, ash-to-be!
+    68.6 [bar] ✦ Ignis pulls lava from above. Leave the flames!
+    68.7 multiplayer.player.joined(Morrigan)
+    76.2 multiplayer.player.joined(Duskshot)
+    79.9 [bar] ✦ Ignis kindles a Fire Charge!
+    82.8 [Valoria] ⚔ Ignis the Cinder Lord drew steel against Db010.
+    84.6 multiplayer.player.left(🌌 [Boss] Valkyr)
+    84.9 multiplayer.player.left(🌿 [Outlaw] Kiana)
+    85.2 [bar] ✦ Ignis crouches for a Mace leap. Shield up!
+    86.2 multiplayer.player.left(🏹 [Outlaw] Vexia)
+    88.9 multiplayer.player.joined(Db012)
+    89.1 chat.type.advancement.task(Db012, chat.square_brackets(advancements.story.enter_the_end.title()))
+    89.2 multiplayer.player.joined(Db013)
+    89.6 multiplayer.player.left(Db005)
+    89.7 multiplayer.player.left(Db008)
+    90.3 multiplayer.player.joined(Db014)
+    90.8 multiplayer.player.left(Db004)
+    91.0 chat.type.advancement.challenge(Db012, chat.square_brackets(advancements.nether.netherite_armor.title()))
+    91.2 chat.type.advancement.challenge(Db013, chat.square_brackets(advancements.nether.netherite_armor.title()))
+    92.0 [✦ Ignis → @Db010] The sky itself will burn for me!
+    92.0 [bar] ✦ Ignis pulls lava from above. Leave the flames!
+    92.3 chat.type.advancement.challenge(Db014, chat.square_brackets(advancements.nether.netherite_armor.title()))
+    92.6 multiplayer.player.left(🏜 [Outlaw] Zahir)
+    93.1 multiplayer.player.joined(Vanguard)
+    93.7 multiplayer.player.joined(Sylas)
+    98.0 [bar] ✦ Ignis kindles a Fire Charge!
+   101.5 [bar] ✦ Ignis crouches for a Mace leap. Shield up!
+   103.2 multiplayer.player.left(❄ [Outlaw] Bjorn)
+   104.9 [✦ Ignis → @Db010] One cut. One river of fire.
+   104.9 [bar] ✦ Ignis gathers light. Step off the line!
+   107.3 multiplayer.player.joined(Db015)
+   107.4 multiplayer.player.left(Db001)
+   109.1 chat.type.advancement.challenge(Db015, chat.square_brackets(advancements.nether.netherite_armor.title()))
+   109.6 multiplayer.player.joined(Acolyte)
+   109.7 [bar] ✦ Ignis kindles a Fire Charge!
+   112.5 multiplayer.player.left(🌋 [Boss] Ignis)
+   114.4 multiplayer.player.left(🕸 [Witch] Morrigan)

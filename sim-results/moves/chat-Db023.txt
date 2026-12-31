@@ -1,0 +1,86 @@
+   168.6 chat.type.advancement.challenge(Db022, chat.square_brackets(advancements.nether.netherite_armor.title()))
+   168.9 multiplayer.player.joined(❄ [Outlaw] Bjorn)
+   169.4 chat.type.advancement.challenge(Db023, chat.square_brackets(advancements.nether.netherite_armor.title()))
+   169.6 multiplayer.player.joined(♛ [Boss] Kaelen)
+   169.7 ✦ Welcome to Valoria, Db023.
+   169.7 Call @god anywhere for blessings, dawn, clear skies, or guidance.
+   169.7 Look at any NPC or tag @name to speak, trade, or take errands.
+   169.7 Hang a Bell at home to ward off outlaw spawns, or type !afk when away.
+   169.7 Unsure where to begin? Type !next. For all words of power, type !guide.
+   170.1 multiplayer.player.left(👁 [Boss] Malrec)
+   170.2 multiplayer.player.left(Db007)
+   170.3 multiplayer.player.joined(Db024)
+   172.0 chat.type.advancement.challenge(Db024, chat.square_brackets(advancements.nether.netherite_armor.title()))
+   172.3 multiplayer.player.joined(🕸 [Witch] Morrigan)
+   173.9 multiplayer.player.joined(Db025)
+   174.0 multiplayer.player.left(Db009)
+   174.0 chat.type.advancement.task(Db025, chat.square_brackets(advancements.story.enter_the_end.title()))
+   174.8 [♛ Sir Kaelen the Fallen → @Db023] Halt, mortal warrior! I am Sir Kaelen, bound to a shattered oath. Draw thy blade for an honorable duel — or yield the road!
+   175.5 chat.type.advancement.challenge(Db025, chat.square_brackets(advancements.nether.netherite_armor.title()))
+   175.8 multiplayer.player.joined(👁 [Boss] Malrec)
+   177.0 [bar] ✦ Kaelen lowers their Spear to charge!
+   178.6 multiplayer.player.joined(🌋 [Boss] Ignis)
+   182.6 multiplayer.player.left(🌊 [Outlaw] Thalassa)
+   183.0 [✦ Kaelen → @Db023] My blade reaches further than you think!
+   183.0 [bar] ✦ Kaelen charges the blade. Dodge the arc!
+   184.1 multiplayer.player.left(🔥 [Outlaw] Malakor)
+   184.5 multiplayer.player.joined(Rowan)
+   186.4 multiplayer.player.joined(Db026)
+   186.5 multiplayer.player.left(Db018)
+   186.9 [bar] ✦ Kaelen lowers their Spear to charge!
+   187.7 multiplayer.player.left(Db019)
+   188.0 chat.type.advancement.challenge(Db026, chat.square_brackets(advancements.nether.netherite_armor.title()))
+   188.3 multiplayer.player.joined(🏹 [Outlaw] Vexia)
+   213.0 [✦ Kaelen → @Db023] Cut the wind, cut the foe!
+   213.0 [bar] ✦ Kaelen charges the blade. Dodge the arc!
+   213.8 multiplayer.player.left(🔨 [Raider] Talon)
+   215.3 multiplayer.player.left(⚔ [Outlaw] Riven)
+   215.9 [Valoria] ⚔ Sir Kaelen the Fallen drew steel against Db023.
+   217.0 [bar] ✦ Kaelen lowers their Spear to charge!
+   217.9 multiplayer.player.joined(Db027)
+   218.0 multiplayer.player.left(Db020)
+   219.2 multiplayer.player.joined(Db028)
+   219.2 multiplayer.player.left(Db021)
+   219.5 chat.type.advancement.challenge(Db027, chat.square_brackets(advancements.nether.netherite_armor.title()))
+   219.8 multiplayer.player.joined(🌿 [Outlaw] Kiana)
+   220.7 chat.type.advancement.challenge(Db028, chat.square_brackets(advancements.nether.netherite_armor.title()))
+   221.0 multiplayer.player.joined(🏹 [Raider] Duskshot)
+   221.9 [bar] ✦ Kaelen calls a wraith!
+   223.1 [♛ Sir Kaelen the Fallen → @Db023] Thou hast earned the full fury of my broken oath! Rise, Oathbound Wraith — test this warrior's mettle!
+   225.9 [✦ Kaelen → @Db023] Light of my broken oath, cut one last time!
+   225.9 [bar] ✦ Kaelen gathers light. Step off the line!
+   229.6 multiplayer.player.left(🏹 [Outlaw] Vexia)
+   231.8 multiplayer.player.left(❄ [Outlaw] Bjorn)
+   232.3 [bar] ✦ Kaelen lowers their Spear to charge!
+   233.3 multiplayer.player.joined(Db029)
+   233.4 multiplayer.player.left(Db026)
+   234.8 chat.type.advancement.challenge(Db029, chat.square_brackets(advancements.nether.netherite_armor.title()))
+   235.2 multiplayer.player.joined(🏜 [Outlaw] Zahir)
+   235.6 multiplayer.player.left(Db022)
+   235.6 multiplayer.player.left(🛡 [Raider] Vanguard)
+   235.7 multiplayer.player.joined(Db030)
+   237.2 chat.type.advancement.challenge(Db030, chat.square_brackets(advancements.nether.netherite_armor.title()))
+   237.3 [✦ Kaelen → @Db023] My lance remembers glory!
+   237.3 [bar] ✦ Kaelen whistles for a horse. Shield up!
+   237.4 multiplayer.player.joined(🧪 [Outlaw] Sylas)
+   239.2 [bar] ✦ Kaelen charges! SHIELD UP!
+   239.3 multiplayer.player.left(Db013)
+   239.4 multiplayer.player.joined(Db031)
+   240.4 multiplayer.player.left(🕸 [Witch] Morrigan)
+   240.9 chat.type.advancement.challenge(Db031, chat.square_brackets(advancements.nether.netherite_armor.title()))
+   241.2 multiplayer.player.joined(🛡 [Raider] Vanguard)
+   244.2 multiplayer.player.joined(Db032)
+   244.2 multiplayer.player.left(Db024)
+   244.9 multiplayer.player.left(🌌 [Boss] Valkyr)
+   245.4 [♛ Sir Kaelen the Fallen → @Db023] Too slow to parry, Db023!
+   245.7 chat.type.advancement.challenge(Db032, chat.square_brackets(advancements.nether.netherite_armor.title()))
+   245.9 multiplayer.player.joined(✚ [Raider] Acolyte)
+   248.5 multiplayer.player.left(Db012)
+   249.4 [✦ Kaelen → @Db023] My blade reaches further than you think!
+   249.4 [bar] ✦ Kaelen charges the blade. Dodge the arc!
+   254.5 [bar] ✦ Kaelen lowers their Spear to charge!
+   259.6 [✦ Kaelen → @Db023] Rise and bite, old promises!
+   259.6 [bar] ✦ Kaelen wakes the fangs. Step off the line!
+   265.6 multiplayer.player.left(♛ [Boss] Kaelen)
+   267.4 multiplayer.player.left(🌿 [Outlaw] Kiana)
+   267.9 multiplayer.player.left(👁 [Boss] Malrec)

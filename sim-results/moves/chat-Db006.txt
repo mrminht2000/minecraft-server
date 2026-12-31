@@ -1,0 +1,80 @@
+    11.3 multiplayer.player.joined(Db007)
+    11.4 chat.type.advancement.challenge(Db005, chat.square_brackets(advancements.nether.netherite_armor.title()))
+    14.9 chat.type.advancement.challenge(Db006, chat.square_brackets(advancements.nether.netherite_armor.title()))
+    15.0 chat.type.advancement.challenge(Db004, chat.square_brackets(advancements.nether.netherite_armor.title()))
+    17.2 multiplayer.player.joined(Kaelen)
+    17.4 multiplayer.player.joined(Bjorn)
+    17.5 chat.type.advancement.challenge(Db007, chat.square_brackets(advancements.nether.netherite_armor.title()))
+    19.9 ✦ Welcome to Valoria, Db006.
+    19.9 Call @god anywhere for blessings, dawn, clear skies, or guidance.
+    20.0 Look at any NPC or tag @name to speak, trade, or take errands.
+    20.1 multiplayer.player.joined(Db008)
+    20.2 Hang a Bell at home to ward off outlaw spawns, or type !afk when away.
+    20.2 chat.type.advancement.task(Db008, chat.square_brackets(advancements.story.enter_the_end.title()))
+    20.3 Unsure where to begin? Type !next. For all words of power, type !guide.
+    21.0 multiplayer.player.joined(Zahir)
+    21.2 multiplayer.player.joined(Vexia)
+    21.4 multiplayer.player.joined(Kiana)
+    22.9 multiplayer.player.joined(Db009)
+    23.2 chat.type.advancement.challenge(Db008, chat.square_brackets(advancements.nether.netherite_armor.title()))
+    23.3 chat.type.advancement.task(Db009, chat.square_brackets(advancements.story.enter_the_end.title()))
+    23.6 multiplayer.player.joined(Db010)
+    23.8 chat.type.advancement.task(Db010, chat.square_brackets(advancements.story.enter_the_nether.title()))
+    25.1 chat.type.advancement.challenge(Db009, chat.square_brackets(advancements.nether.netherite_armor.title()))
+    25.4 chat.type.advancement.challenge(Db010, chat.square_brackets(advancements.nether.netherite_armor.title()))
+    25.4 multiplayer.player.joined(Db011)
+    25.6 chat.type.advancement.task(Db011, chat.square_brackets(advancements.story.enter_the_nether.title()))
+    25.9 chat.type.advancement.task(Db010, chat.square_brackets(advancements.nether.find_bastion.title()))
+    26.3 multiplayer.player.joined(Valkyr)
+    27.1 multiplayer.player.joined(Malrec)
+    27.2 multiplayer.player.joined(Ignis)
+    27.2 chat.type.advancement.challenge(Db011, chat.square_brackets(advancements.nether.netherite_armor.title()))
+    28.4 multiplayer.player.joined(Malakor)
+    68.7 multiplayer.player.joined(Morrigan)
+    76.2 multiplayer.player.joined(Duskshot)
+    82.6 [bar] ✦ Duskshot kneels to reload!
+    83.1 [🏹 Duskshot Marksman → @Db006] Eyes on the target! Keep moving or catch my arrows!
+    84.6 multiplayer.player.left(🌌 [Boss] Valkyr)
+    84.9 multiplayer.player.left(🌿 [Outlaw] Kiana)
+    85.1 [✦ Duskshot → @Db006] We fight in the shade!
+    85.1 [bar] ✦ Duskshot darkens the sky. Get out or shield!
+    86.2 multiplayer.player.left(🏹 [Outlaw] Vexia)
+    88.9 multiplayer.player.joined(Db012)
+    89.1 chat.type.advancement.task(Db012, chat.square_brackets(advancements.story.enter_the_end.title()))
+    89.2 multiplayer.player.joined(Db013)
+    89.6 multiplayer.player.left(Db005)
+    89.7 multiplayer.player.left(Db008)
+    90.2 [bar] ✦ Duskshot kneels to reload!
+    90.3 multiplayer.player.joined(Db014)
+    90.8 multiplayer.player.left(Db004)
+    91.0 chat.type.advancement.challenge(Db012, chat.square_brackets(advancements.nether.netherite_armor.title()))
+    91.2 chat.type.advancement.challenge(Db013, chat.square_brackets(advancements.nether.netherite_armor.title()))
+    92.3 chat.type.advancement.challenge(Db014, chat.square_brackets(advancements.nether.netherite_armor.title()))
+    92.6 multiplayer.player.left(🏜 [Outlaw] Zahir)
+    93.1 multiplayer.player.joined(Vanguard)
+    93.7 multiplayer.player.joined(Sylas)
+    97.1 [🏹 Duskshot Marksman → @Db006] Keep weaving, Db006 — my quiver waits.
+   100.4 [bar] ✦ Duskshot kneels to reload!
+   100.4 [✦ Duskshot → @Db006] Shield, or grave. Choose.
+   100.4 [bar] ✦ Duskshot never misses this shot. Shield up!
+   101.4 [bar] ✦ Duskshot lets go. SHIELD UP!
+   103.2 multiplayer.player.left(❄ [Outlaw] Bjorn)
+   105.8 [bar] ✦ Duskshot kneels to reload!
+   107.3 multiplayer.player.joined(Db015)
+   107.3 multiplayer.player.left(Db001)
+   109.1 chat.type.advancement.challenge(Db015, chat.square_brackets(advancements.nether.netherite_armor.title()))
+   109.6 multiplayer.player.joined(Acolyte)
+   110.9 [bar] ✦ Duskshot kneels to reload!
+   110.9 [✦ Duskshot → @Db006] Left, right, everywhere!
+   110.9 [bar] ✦ Duskshot loads a wide volley. Between the bolts!
+   112.5 multiplayer.player.left(🌋 [Boss] Ignis)
+   114.4 multiplayer.player.left(🕸 [Witch] Morrigan)
+   116.4 multiplayer.player.left(Db010)
+   116.6 multiplayer.player.joined(Db016)
+   116.7 chat.type.advancement.task(Db016, chat.square_brackets(advancements.story.enter_the_nether.title()))
+   117.6 multiplayer.player.left(🏹 [Raider] Duskshot)
+   118.1 chat.type.advancement.task(Db016, chat.square_brackets(advancements.nether.find_bastion.title()))
+   118.3 chat.type.advancement.challenge(Db016, chat.square_brackets(advancements.nether.netherite_armor.title()))
+   118.6 multiplayer.player.left(Db003)
+   118.8 multiplayer.player.joined(Db017)
+   120.6 chat.type.advancement.challenge(Db017, chat.square_brackets(advancements.nether.netherite_armor.title()))

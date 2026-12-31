@@ -1,0 +1,88 @@
+     6.3 multiplayer.player.joined(SimBert)
+     6.4 ✦ Welcome to Valoria, SimAnna.
+     6.4 Call @god anywhere for blessings, dawn, clear skies, or guidance.
+     6.4 Look at any NPC or tag @name to speak, trade, or take errands.
+     6.4 Hang a Bell at home to ward off outlaw spawns, or type !afk when away.
+     6.4 Unsure where to begin? Type !next. For all words of power, type !guide.
+     7.9 multiplayer.player.joined(SimOp)
+    11.3 multiplayer.player.joined(Barnaby)
+    12.4 multiplayer.player.joined(Orin)
+    13.5 multiplayer.player.joined(Lyra)
+    13.7 [⚖ Barnaby the Peddler] Say, Orin Ironforge, have emeralds felt heavier since SimBert started delving deeper?
+    14.6 multiplayer.player.joined(Aldric)
+    15.6 multiplayer.player.joined(Cedric)
+    15.9 [⚒ Orin Ironforge] Never complain about crisp coin, Barnaby the Peddler — our guild ledgers have rarely looked finer.
+    16.7 multiplayer.player.joined(Eldrin)
+    17.8 multiplayer.player.joined(Thorne)
+    18.9 multiplayer.player.joined(Freya)
+    20.0 multiplayer.player.joined(Valen)
+    20.8 [Valoria] Guild traders have arrived. Walk close to talk or right-click to browse.
+    25.2 [⚔ Captain Thorne → @SimAnna] Four blades stand under my banner. Hear what each is good for.
+    25.2 [Valoria] Sera the Shieldmaiden fights with sword and shield and draws the blows. Free now.
+Finn the Pathfinder shoots from afar. Free now.
+Elara the Dawnmender heals her companions and speeds them up in a fight. Free now.
+Sir Garrick the Lancer rides a warhorse with a lance. Free now.
+Recruit 8, veteran 16, elite 32 Emeralds for 20 minutes.
+Ask about one by name, or say 'catalogue' for a book about everybody for hire.
+Ask Barnaby for storage, Freya for farming, Orin for tunnels, Aldric for scouting, Cedric for building.
+    29.2 [⚔ Captain Thorne → @SimAnna] Here is what you should know.
+    29.2 [Valoria] Elara the Dawnmender heals her companions and speeds them up in a fight.
+Healing and speed potions, a sword or a mace. Heals you when you are badly hurt.
+Recruit 8, veteran 16, elite 32 Emeralds for 20 minutes.
+Level 1 of 5 with you.
+Free now.
+    33.1 [⚔ Captain Thorne → @SimAnna] Here is what you should know.
+    33.1 [Valoria] Finn the Pathfinder shoots from afar.
+Bow, arrows, a short sword. Keeps ten to sixteen paces away and shoots.
+Recruit 8, veteran 16, elite 32 Emeralds for 20 minutes.
+Level 1 of 5 with you.
+Free now.
+    37.1 [⚖ Barnaby the Peddler → @SimAnna] Hire through Thorne. Thorne: 0 blocks south.
+    37.1 [Valoria] Sir Garrick the Lancer rides a warhorse with a lance.
+Spear, trident, shield, a warhorse. Rides down what stands before you.
+Recruit 8, veteran 16, elite 32 Emeralds for 20 minutes.
+Level 1 of 5 with you.
+Free now.
+    41.2 [⚔ Captain Thorne → @SimAnna] Take this book. It tells of everybody you can hire. Use it to open it.
+    45.6 multiplayer.player.joined(Elara)
+    46.5 [⚔ Captain Thorne → @SimAnna] Dawn's grace upon you, SimAnna! Elara the Dawnmender joins to heal and hasten you!
+    46.5 [Valoria] Hired Elara the Dawnmender for 20m (-32 Emeralds) • Say '@elara extend 1 hour' to pay ahead, or '@elara status'.
+    49.0 [✚ Elara the Dawnmender → @SimAnna] Elara reporting for duty! Keep within sight of my satchel and I'll keep your feet swift and wounds closed!
+    49.0 [✚ Elara the Dawnmender → @SimBert] Dawn's grace upon you! Stay close — I carry 6 Healing draughts and 4 Battle Buffs for our expedition!
+    49.7 [✚ Elara the Dawnmender → @SimAnna] I have no such chest. Say 'show me your chests' and add one there.
+    52.4 [Valoria] Elara the Dawnmender: need 32 Emeralds (or Emerald Blocks) for 1 prepaid turn(s) (20m).
+    55.5 [✚ Elara the Dawnmender → @SimAnna] I take my pay from the chest at 30, 64, 30. It holds 113 Emeralds.
+    58.2 [✚ Elara the Dawnmender → @SimAnna] Yes, that is the pay chest.
+    61.0 [Valoria] Elara the Dawnmender: prepaid 1 turn(s) from your pay chest (32E, balance 32E).
+    63.5 [Valoria] Elara the Dawnmender is unhurt.
+Golden apples left: 2. Potions left: 10.
+Paid for 40m more. 32 Emeralds paid ahead, 32 for each 20 minutes.
+The pay chest holds 81 Emeralds.
+Level 1 of 5. Fights and marches at your side raise it.
+I attack every monster in sight now.
+    66.1 Elara: 1 chest
+    66.1 1 ■ Pay [Find][Change][X]
+    66.1 Add: [All NPCs]
+    67.1 [✚ Elara the Dawnmender → @SimBert] I keep out of every fight and stay close to you.
+    68.2 [✚ Elara the Dawnmender → @SimAnna] I guard you: what comes near or hunts you meets me, and I do not stray.
+    72.7 [bar] ✦ Elara tossed a Healing Draught at you!
+    98.6 [bar] ✦ Elara blessed you with a Battle Buff!
+   100.1 [bar] ✦ Elara tossed a Healing Draught at you!
+   107.1 [bar] ✦ Elara tossed a Healing Draught at you!
+   114.1 [bar] ✦ Elara tossed a Healing Draught at you!
+   121.1 [bar] ✦ Elara tossed a Healing Draught at you!
+   128.1 [bar] ✦ Elara tossed a Healing Draught at you!
+   135.1 [bar] ✦ Elara tossed a Healing Draught at you!
+   137.6 multiplayer.player.joined(Sera)
+   138.5 [⚔ Captain Thorne → @SimBert] A sturdy choice, SimBert! Sera the Shieldmaiden shall guard your flank — let her step forth!
+   139.5 [🛡 Sera the Shieldmaiden → @SimAnna] Sera the Shieldmaiden reporting! Lead on — my shield stands between you and Valoria's perils!
+   139.5 [🛡 Sera the Shieldmaiden → @SimBert] Steel polished and strap tightened! Point the way, commander — Sera holds the front!
+   142.2 [🛡 Sera the Shieldmaiden → @SimBert] I attack every monster I see.
+   185.1 multiplayer.player.joined(Pip)
+   195.1 [🗡 Pip the Runaway Squire → @SimAnna] Aha, a real opponent! I warn thee, I always shout before I strike. Wait, should I have told thee that?
+   195.1 [⚖ Barnaby the Peddler] Did you hear the herald's word, Orin Ironforge? SimOp entered the realm of Valoria.
+   197.3 [⚒ Orin Ironforge] Aye, Barnaby the Peddler! Aldric's ink is scarcely dry and the whole market already whispers of it.
+   203.5 [✚ Elara the Dawnmender → @SimAnna] It has been an honor fighting beside you, SimAnna. Call upon the Mercenary Guild whenever you need Elara again!
+   203.6 multiplayer.player.left(✚ [Ally] Elara)
+   203.6 [bar] Elara the Dawnmender returned to the guildhall.
+   207.5 multiplayer.player.left(🛡 [Ally] Sera)

@@ -1,0 +1,20 @@
+2026-12-31 12:00:28,459 [INFO] mc1.llm: 9Router-Style Dual-Combo Router initialized | chat_combo=[OFFLINE] | reasoning_combo=[OFFLINE]
+2026-12-31 12:00:28,755 [INFO] mc1.main: MC1 Living World AI Director started | model=qwen4-35b-npc | roaming_max=2 | personas=41
+2026-12-31 12:00:28,766 [INFO] mc1.rcon: Connected & authenticated to RCON mc:25575
+2026-12-31 12:00:28,799 [INFO] mc1.director: Synced Offline v3 UUID ops (1 entries): SimOp
+2026-12-31 12:00:28,933 [INFO] mc1.director: Startup cleanup completed (no orphaned NPC entities or Fake Players).
+2026-12-31 12:00:28,934 [INFO] mc1.logwatch: Starting real-time log watcher on /mc-data/logs/latest.log
+2026-12-31 12:00:28,934 [INFO] mc1.director: Starting World Director + Tactical Combat loop (tick=3.0s)
+2026-12-31 12:00:47,130 [INFO] mc1.director: Synced players_sleeping_percentage=100% (real Overworld players=1)
+2026-12-31 12:00:56,167 [INFO] mc1.director: Synced players_sleeping_percentage=50% (real Overworld players=3)
+2026-12-31 12:01:01,434 [INFO] mc1.director: Synced players_sleeping_percentage=27% (real Overworld players=3)
+2026-12-31 12:01:04,450 [INFO] mc1.director: Synced players_sleeping_percentage=25% (real Overworld players=3)
+2026-12-31 12:01:28,555 [INFO] mc1.director: Synced players_sleeping_percentage=23% (real Overworld players=3)
+2026-12-31 12:01:29,010 [INFO] mc1.director: Spawned adaptive NPC 'Elara the Dawnmender' (FakePlayer=Elara, style=cleric, minecraft:overworld, gearTier=1, power=0, form=+0.000, tune=+0.000, player=SimAnna, adapt=Lv.0, nemesis=0, squad=none) at 10, 64, 6
+2026-12-31 12:03:01,044 [INFO] mc1.director: Spawned adaptive NPC 'Sera the Shieldmaiden' (FakePlayer=Sera, style=knight, minecraft:overworld, gearTier=1, power=0, form=+0.000, tune=+0.000, player=SimBert, adapt=Lv.0, nemesis=0, squad=none) at 6, 64, 6
+2026-12-31 12:03:02,008 [INFO] mc1.director: Synced players_sleeping_percentage=21% (real Overworld players=3)
+2026-12-31 12:03:48,587 [INFO] mc1.director: Spawned adaptive NPC 'Pip the Runaway Squire' (FakePlayer=Pip, style=squire, minecraft:overworld, gearTier=1, power=45, form=-0.017, tune=-0.363, player=SimAnna, adapt=Lv.0, nemesis=0, squad=none) at 62, 64, 18
+2026-12-31 12:03:48,588 [INFO] mc1.director: Fair-spawn selected 'pip' in biome=minecraft:plains (nemesis=False)
+2026-12-31 12:03:51,589 [INFO] mc1.director: Synced players_sleeping_percentage=20% (real Overworld players=3)
+2026-12-31 12:04:08,844 [INFO] mc1.director: Synced players_sleeping_percentage=21% (real Overworld players=3)
+2026-12-31 12:04:11,853 [INFO] mc1.director: Synced players_sleeping_percentage=23% (real Overworld players=3)

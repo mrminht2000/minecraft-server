@@ -1,0 +1,63 @@
+   123.4 chat.type.advancement.challenge(Db018, chat.square_brackets(advancements.nether.netherite_armor.title()))
+   123.7 ✦ Welcome to Valoria, Db018.
+   123.7 Call @god anywhere for blessings, dawn, clear skies, or guidance.
+   123.7 Look at any NPC or tag @name to speak, trade, or take errands.
+   123.7 Hang a Bell at home to ward off outlaw spawns, or type !afk when away.
+   123.7 Unsure where to begin? Type !next. For all words of power, type !guide.
+   124.2 multiplayer.player.joined(Thalassa)
+   127.2 [🌊 Captain Thalassa the Tidebreaker → @Db018] No ship sails these waters unchallenged — let's see if you swim faster than my trident! No wind, no luck, no rum. Make it quick.
+   128.7 multiplayer.player.left(🔥 [Outlaw] Malakor)
+   132.6 multiplayer.player.joined(Db019)
+   132.6 multiplayer.player.left(Db011)
+   132.8 chat.type.advancement.task(Db019, chat.square_brackets(advancements.story.enter_the_nether.title()))
+   134.3 chat.type.advancement.challenge(Db019, chat.square_brackets(advancements.nether.netherite_armor.title()))
+   134.4 multiplayer.player.left(🧪 [Outlaw] Sylas)
+   134.6 multiplayer.player.joined(🔥 [Outlaw] Malakor)
+   137.7 [✦ Thalassa → @Db018] The sea has no shore tonight. It comes to you!
+   137.7 [bar] ✦ Thalassa calls down the storm!
+   138.0 multiplayer.player.left(Db014)
+   138.5 multiplayer.player.joined(Db020)
+   140.1 chat.type.advancement.challenge(Db020, chat.square_brackets(advancements.nether.netherite_armor.title()))
+   140.5 multiplayer.player.joined(Talon)
+   141.9 [✦ Thalassa → @Db018] Chase me, then!
+   141.9 [bar] ✦ Thalassa shoots on the run. Cut the way off!
+   149.3 [bar] ✦ Thalassa marked you for the lightning. Move!
+   151.7 multiplayer.player.left(✚ [Raider] Acolyte)
+   151.8 multiplayer.player.joined(🌌 [Boss] Valkyr)
+   152.3 [✦ Thalassa → @Db018] Out of my way, or through you!
+   152.3 [bar] ✦ Thalassa will ride the rain at you. Sidestep!
+   152.7 [Valoria] ⚔ Captain Thalassa the Tidebreaker drew steel against Db018.
+   155.5 multiplayer.player.joined(Db021)
+   155.5 multiplayer.player.left(Db015)
+   157.0 chat.type.advancement.challenge(Db021, chat.square_brackets(advancements.nether.netherite_armor.title()))
+   157.5 multiplayer.player.joined(Riven)
+   160.3 [bar] ✦ Thalassa marked you for the lightning. Move!
+   163.3 multiplayer.player.left(🔱 [Outlaw] Corvus)
+   164.0 multiplayer.player.left(♛ [Boss] Kaelen)
+   165.0 [✦ Thalassa → @Db018] Strike them down!
+   165.0 [bar] ✦ Thalassa points at the clouds. Leave the sparks!
+   167.0 multiplayer.player.left(Db017)
+   167.1 multiplayer.player.joined(Db022)
+   167.8 multiplayer.player.left(Db002)
+   167.8 multiplayer.player.joined(Db023)
+   168.6 chat.type.advancement.challenge(Db022, chat.square_brackets(advancements.nether.netherite_armor.title()))
+   168.9 multiplayer.player.joined(❄ [Outlaw] Bjorn)
+   169.4 chat.type.advancement.challenge(Db023, chat.square_brackets(advancements.nether.netherite_armor.title()))
+   169.6 multiplayer.player.joined(♛ [Boss] Kaelen)
+   170.1 multiplayer.player.left(👁 [Boss] Malrec)
+   170.2 multiplayer.player.left(Db007)
+   170.3 multiplayer.player.joined(Db024)
+   171.7 [bar] ✦ Thalassa marked you for the lightning. Move!
+   172.0 chat.type.advancement.challenge(Db024, chat.square_brackets(advancements.nether.netherite_armor.title()))
+   172.3 multiplayer.player.joined(🕸 [Witch] Morrigan)
+   173.9 multiplayer.player.joined(Db025)
+   174.0 multiplayer.player.left(Db009)
+   174.0 chat.type.advancement.task(Db025, chat.square_brackets(advancements.story.enter_the_end.title()))
+   175.5 chat.type.advancement.challenge(Db025, chat.square_brackets(advancements.nether.netherite_armor.title()))
+   175.8 multiplayer.player.joined(👁 [Boss] Malrec)
+   176.3 [✦ Thalassa → @Db018] The sea takes what it wants!
+   176.3 [bar] ✦ Thalassa raises the sea. Run to the side!
+   178.6 multiplayer.player.joined(🌋 [Boss] Ignis)
+   182.6 multiplayer.player.left(🌊 [Outlaw] Thalassa)
+   184.1 multiplayer.player.left(🔥 [Outlaw] Malakor)
+   184.5 multiplayer.player.joined(Rowan)
