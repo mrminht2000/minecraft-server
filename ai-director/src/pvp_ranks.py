@@ -14,6 +14,7 @@ from dataclasses import dataclass, field
 from typing import TYPE_CHECKING, Any
 
 from .guardrails import sanitize_player
+from .rcon_client import is_player_name
 from .combat_power import Item, armor_grade
 from .loot_and_combat import Standing, holds_back, pvp_defeat_xp, roll_loot_drops
 from .worker_chat import is_consent, is_refusal
@@ -86,8 +87,8 @@ def kill_verdicts(
     last first. Without shares (an older mod), or when the last or most blows were nobody's, the mod's MODE decides."""
     own, ally, total = {}, {}, 0.0
     if shares and shares.get("last"):
-        own = {str(p): float(v) for p, v in (shares.get("own") or {}).items()}
-        ally = {str(p): float(v) for p, v in (shares.get("ally") or {}).items()}
+        own = {str(p): float(v) for p, v in (shares.get("own") or {}).items() if is_player_name(p)}
+        ally = {str(p): float(v) for p, v in (shares.get("ally") or {}).items() if is_player_name(p)}
         total = float(shares.get("total") or 0.0)
     fought = sum(own.values()) + sum(ally.values())
     if total <= 0.0 or fought <= total / 2:

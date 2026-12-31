@@ -15,7 +15,7 @@ from dataclasses import dataclass
 from typing import Any, Callable
 
 from .memory_store import MemoryStore
-from .rcon_client import AsyncRconClient
+from .rcon_client import AsyncRconClient, is_player_name
 from .spawn_toggle import npc_accounting
 from .purchase_ledger import npc_purchase
 
@@ -82,9 +82,6 @@ def compass_direction(dx: float, dz: float) -> str:
     dirs = ["North", "Northeast", "East", "Southeast", "South", "Southwest", "West", "Northwest"]
     return dirs[int((ang + 22.5) // 45.0) % 8]
 
-# Safe player name pattern to prevent command injection
-SAFE_PLAYER_RE = re.compile(r"^[A-Za-z0-9_]{2,20}$")
-
 
 @dataclass
 class GuardedResult:
@@ -107,7 +104,8 @@ class SkyVoteState:
 
 
 def sanitize_player(name: str) -> str:
-    if not SAFE_PLAYER_RE.match(name):
+    """Every name goes through here before it becomes part of a command."""
+    if not is_player_name(name):
         raise ValueError(f"Unsafe player identifier: {name!r}")
     return name
 

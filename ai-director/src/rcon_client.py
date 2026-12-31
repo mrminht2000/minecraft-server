@@ -5,6 +5,7 @@ from __future__ import annotations
 import asyncio
 import json
 import logging
+import re
 import struct
 import time
 from collections import deque
@@ -31,6 +32,15 @@ def _snbt_esc(text: str) -> str:
 
 MAX_RCON_CMD_BYTES = 1446
 
+# Every name that can stand in a command as one bare word: the signs of Brigadier's unquoted string, at most 16 as the server
+# demands. Floodgate puts a dot in front. A server without accounts lets in "@a" or "x;y" too: never one of those.
+PLAYER_NAME = r"(?=[.+-]*[A-Za-z0-9_])[A-Za-z0-9_.+-]{1,16}"
+
+
+def is_player_name(name: str) -> bool:
+    return re.fullmatch(PLAYER_NAME, name) is not None
+
+
 _READONLY_PREFIXES = (
     "list",
     "data get ",
@@ -42,6 +52,7 @@ _READONLY_PREFIXES = (
     "humanai biome ",
     "humanai combatcheck ",
     "humanai snapshot",
+    "humanai eventkey",
     "humanai builder list",
     "humanai builder status ",
     "humanai builder audit ",
@@ -57,7 +68,8 @@ _READONLY_PREFIXES = (
 
 def listed_names(reply: str | None) -> set[str]:
     """Account names in the answer to `list`, without what a team or a mod puts in front ("[AFK] Anna", "✦ [God] Aetherion")."""
-    return {entry.split()[-1] for entry in (reply or "").partition("online:")[2].split(",") if entry.strip()}
+    names = {entry.split()[-1] for entry in (reply or "").partition("online:")[2].split(",") if entry.strip()}
+    return {n for n in names if is_player_name(n)}
 
 
 def is_readonly_command(cmd: str) -> bool:

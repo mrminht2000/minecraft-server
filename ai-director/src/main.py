@@ -43,7 +43,7 @@ async def run() -> None:
     )
     brain = LLMBrain(settings)
     director = WorldDirector(settings, rcon, memory, brain)
-    watcher = MinecraftLogWatcher(settings.mc_log_path, director.handle_log_event)
+    watcher = MinecraftLogWatcher(settings.mc_log_path, director.handle_log_event, rcon)
 
     loop = asyncio.get_running_loop()
 

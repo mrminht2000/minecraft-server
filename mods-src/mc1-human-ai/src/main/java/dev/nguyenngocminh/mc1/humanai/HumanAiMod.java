@@ -51,6 +51,7 @@ public final class HumanAiMod implements DedicatedServerModInitializer {
         ServerPlayConnectionEvents.DISCONNECT.register((handler, server) ->
                 MANAGER.onPlayerDisconnect(handler.getPlayer())
         );
+        PlayerEvents.register();
 
         String version = FabricLoader.getInstance()
                 .getModContainer("mc1-human-ai")

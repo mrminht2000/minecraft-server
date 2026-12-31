@@ -17,6 +17,8 @@ from typing import Any
 
 import aiosqlite
 
+from .rcon_client import PLAYER_NAME
+
 FTS_TOKEN_RE = re.compile(r"[a-z0-9_]{2,28}")
 FTS_STOPWORDS = {
     "the", "and", "for", "with", "that", "this", "from", "you", "your", "have",
@@ -1278,7 +1280,7 @@ class MemoryStore:
                     owner = str(meta.get("owner", ""))
                     amount = int(meta.get("prepaid_emeralds", 0))
                     if amount > 0:
-                        if not re.fullmatch(r"[A-Za-z0-9_]{1,16}", owner):
+                        if not re.fullmatch(PLAYER_NAME, owner):
                             raise ValueError("Invalid companion refund owner")
                         blocks, loose = divmod(amount, 9)
                         await self._insert_owed(owner, [("minecraft:emerald_block", blocks), ("minecraft:emerald", loose)])
@@ -1292,7 +1294,7 @@ class MemoryStore:
                 fees[str(letter["player"])] = fees.get(str(letter["player"]), 0) + int(letter["fee"])
             for owner, amount in fees.items():
                 if amount > 0:
-                    if not re.fullmatch(r"[A-Za-z0-9_]{1,16}", owner):
+                    if not re.fullmatch(PLAYER_NAME, owner):
                         raise ValueError("Invalid refund owner")
                     blocks, loose = divmod(amount, 9)
                     await self._insert_owed(owner, [("minecraft:emerald_block", blocks), ("minecraft:emerald", loose)])

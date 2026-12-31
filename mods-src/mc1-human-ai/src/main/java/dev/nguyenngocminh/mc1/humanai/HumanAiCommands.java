@@ -118,6 +118,8 @@ public final class HumanAiCommands {
                                             PlayTogether.set(BooleanArgument.getBool(ctx, "on"));
                                             return doReply(ctx.getSource(), "TOGETHER " + PlayTogether.on());
                                         })))
+                        .then(Commands.literal("eventkey")
+                                .executes(ctx -> doReply(ctx.getSource(), "EVENTKEY " + PlayerEvents.KEY)))
                         .then(Commands.literal("people")
                                 .then(Commands.literal("open").then(Commands.argument("player", StringArgument.word())
                                         .executes(ctx -> reply(ctx.getSource(), manager.getBuilderManager().catalog.openPeople(

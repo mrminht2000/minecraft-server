@@ -80,6 +80,7 @@ Tất cả lệnh được đăng ký tại [HumanAiCommands.java](../../mods-sr
 | `warn` | `<bot> <ticks 10..60> <kind>` | Báo trước một đòn mạnh (tư thế, âm thanh, hạt). Trả `WARN_OK <bot> <kind> AT <player>` hoặc lý do từ chối. Hủy khi NPC mất mục tiêu hoặc mất `>= 25%` máu tối đa (ít nhất `8`) trong lúc lấy đà; không có hai đòn mạnh liên tiếp |
 | `wary` | `<bot> <STATE-STATE-...>` | NPC đã biết các mẹo này của người chơi (xem `pvp_tricks`): nhận ra sau `3s` thay vì `8s`. Jar cũ không có lệnh này, Python bỏ qua lỗi |
 | `status` / `list` | `[<bot>]` | Kiểm tra trạng thái live của bot |
+| `eventkey` | | Trả `EVENTKEY <32 ký tự hex>`: khóa của các dòng `PLAYER` (mục 3.1), mới sau mỗi lần server khởi động |
 
 ---
 
@@ -120,6 +121,21 @@ Thay vì mở socket phụ, `mc1-human-ai` ghi các dòng log có tiền tố c�
 | `COMBAT_SNAPSHOT <json>` | HT.4: telemetry thuần của trận (không có chat text), ghi lúc bắt đầu trận và mỗi `60s` | Python dùng để gọi LLM soạn sẵn câu thoại (tối đa `4` lần/trận, cách `>=90s`, dùng chung theo squad) |
 
 Các trường tùy chọn của `MATCH_REPORT`/`MATCH_DRAW` (jar cũ không có, Python coi như không biết): `states` (số giây NPC ở từng trạng thái), `dmgByState` (sát thương NPC nhận theo `"TRẠNG_THÁI:nguyên nhân"`, gồm cả đòn kết liễu), `pitSec`, `kill` (`type`, `state`, `dmg`). Trạng thái: `CAN_HIT`, `CHASING`, `NO_PATH`, `NO_LINE`, `HELD`, `TOO_FAR`, `BUSY_WITH_MOB`.
+
+### 3.1 Người chơi nói, vào, ra và chết (`PLAYER`)
+
+Mod tự ghi một dòng cho mỗi sự kiện của người chơi thật, nên director chạy được cạnh mod chat, mod rank, cầu nối Discord và Floodgate (tên có dấu chấm ở đầu):
+
+```
+[MC1-HUMAN-AI] PLAYER <khóa> {"kind":"chat","name":".Anna","text":"!guide"}
+```
+
+- **`kind`**: `chat`, `join`, `leave`, `death`. Fake player của Carpet không bao giờ có các loại này; khi nó chết thì là `npc_death` (để biết thương nhân đã chết). `name` là tên trong profile, không có rank hay biệt danh.
+- **`text`**: chat đúng như người chơi gõ, tối đa `256` ký tự; mọi ký tự ngoài ASCII in được đều viết dạng `\uXXXX` nên không thể xuống dòng hay thoát khỏi JSON. Với `death` là câu của game (`Anna was slain by Zombie`), dùng loại quái thay cho tên riêng và không có tên vũ khí.
+- **Không ghi**: `/me`, `/say`, `/msg`, lệnh, và tin mà mod khác đã chặn (bị cấm chat, kênh riêng). Mod chat nào chặn tin gốc rồi tự phát lại thì NPC không nghe được.
+- **Khóa**: director hỏi `humanai eventkey` qua RCON, hỏi lại sau mỗi kết nối mới và khi gặp khóa lạ. Dòng sai khóa bị bỏ, kể cả khi ai đó đưa được ký tự xuống dòng vào log (tin Discord nhiều dòng, vật phẩm từ creative). Khóa nằm trong `latest.log`: đừng cho người chơi đọc log của server đang chạy.
+- **Không xử lý hai lần**: mod có khóa thì director bỏ qua dòng gốc của game (`<Anna> hi`, `joined the game`, ...). Mod cũ không có lệnh này thì director đọc dòng gốc như trước.
+- **Tên**: 1 đến 16 ký tự trong `A-Z a-z 0-9 _ . + -`, có ít nhất một chữ, số hoặc `_` (`PLAYER_NAME` trong `rcon_client.py`): đó là những tên đứng được trong lệnh như một từ. Người có tên khác (`@a`, `*Anna`) vẫn chơi bình thường nhưng NPC không nghe; director ghi một cảnh báo khi họ vào.
 
 ### Ví dụ payload `MATCH_REPORT` thực tế từ server
 ```json

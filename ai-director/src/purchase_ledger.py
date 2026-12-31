@@ -12,11 +12,11 @@ import functools
 import re
 
 from .memory_store import await_owned_write
-from .rcon_client import RconError
+from .rcon_client import PLAYER_NAME, RconError
 from .spawn_toggle import npc_maintenance, npc_operation
 
 _current = contextvars.ContextVar("npc_purchase", default=None)
-_ITEM = re.compile(r"^(clear|give) ([A-Za-z0-9_]{1,16}) (\S+) ([0-9]+)$")
+_ITEM = re.compile(rf"^(clear|give) ({PLAYER_NAME}) (\S+) ([0-9]+)$")
 _PREFIX = "npc_purchase:"
 
 

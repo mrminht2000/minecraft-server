@@ -233,7 +233,7 @@ from .personality import (
     is_guild_traitor,
     scale_trust_and_rep,
 )
-from .rcon_client import QUIET_TAG, AsyncRconClient, listed_names, snbt_text
+from .rcon_client import QUIET_TAG, AsyncRconClient, is_player_name, listed_names, snbt_text
 
 log = logging.getLogger("mc1.director")
 
@@ -1536,7 +1536,7 @@ class WorldDirector(
                         cols = tok[2:].split(",")
                         if len(cols) >= 7:
                             name = cols[0]
-                            if name.lower() in self._managed_bot_names:
+                            if name.lower() in self._managed_bot_names or not is_player_name(name):
                                 continue
                             x, y, z = float(cols[1]), float(cols[2]), float(cols[3])
                             dim = cols[4]
@@ -2093,6 +2093,8 @@ class WorldDirector(
         if ev.kind == "match_report":
             try:
                 report = json.loads(ev.text)
+                if not is_player_name(str(report.get("player", ""))):
+                    report["player"] = "unknown"
                 bot_name = str(report.get("bot", ""))
                 npc_id, cfg = self._find_roaming_cfg_by_bot(bot_name)
                 if self._trial_fights.get(npc_id or "") == str(report.get("player", "")).lower():
@@ -2249,8 +2251,8 @@ class WorldDirector(
                 await self._trial_player_fell(victim)
             return
 
-        if ev.player.lower() in self._managed_bot_names:
-            if ev.kind == "death":
+        if ev.kind == "npc_death" or ev.player.lower() in self._managed_bot_names:
+            if ev.kind in {"death", "npc_death"}:
                 await self._note_merchant_death(ev.player)
             return
 
@@ -3101,7 +3103,8 @@ class WorldDirector(
 
     def _speaks_to_a_player(self, player: str, message: str) -> bool:
         """ "Steve ơi đi đào không", "Steve, wait", "brb nha Steve": meant for him, whatever NPC stands in sight."""
-        names = "|".join(re.escape(op) for op in self.online_players if op.lower() != player.lower())
+        # Nobody types the sign which Floodgate puts in front of a name
+        names = "|".join(re.escape(op.lstrip(".+-")) for op in self.online_players if op.lower() != player.lower())
         return bool(names) and bool(re.search(
             rf"^(?:(?:ê|hey|này|ok|yo|hi|hello)\s+)?(?:{names})(?:\s*[,:]|\s+(?!is\b|was\b|đâu|ở\b|là\b)\w|$)|\b(?:{names})\s+ơi\b|(?:,|\bnha|\bnhé|\bơi)\s*(?:{names})[.!?]*$",
             message.strip(), re.IGNORECASE,
