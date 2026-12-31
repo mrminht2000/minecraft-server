@@ -9,10 +9,15 @@ Quests, reputation, ranks and Kestrel's trips are always each player's own.
 from __future__ import annotations
 
 import logging
+import re
+import struct
+import uuid
 from dataclasses import replace
 from typing import TYPE_CHECKING, Any
 
+from .guardrails import sanitize_player
 from .log_watcher import LogEvent
+from .server_files import operator_uuids
 
 if TYPE_CHECKING:
     from .world_director import WorldDirector
@@ -35,8 +40,22 @@ class TogetherMixin:
         if chosen is not None:
             self.together = bool(chosen)
 
-    def _is_op(self: WorldDirector, player: str) -> bool:
-        return player.lower() in {u.lower() for u in self.settings.ops_users}
+    async def _is_op(self: WorldDirector, player: str) -> bool:
+        """Named in OPS_USERS, or operator on the server under the UUID he plays with right now. In doubt he is none."""
+        if player.lower() in {u.lower() for u in self.settings.ops_users}:
+            return True
+        ops = operator_uuids(self.settings.mc_data_dir)
+        if not ops:
+            return False
+        try:
+            p = sanitize_player(player)
+            reply = await self.rcon.command(f"data get entity {p} UUID") or ""
+            # With his name in it: the server sometimes hands out the reply to another command
+            got = re.fullmatch(rf"(?i:.*\b{p}\b.*) has the following entity data: \[I; (-?\d+), (-?\d+), (-?\d+), (-?\d+)\]", reply.strip())
+            return bool(got) and uuid.UUID(bytes=struct.pack(">4i", *map(int, got.groups()))) in ops
+        except Exception as exc:  # noqa: BLE001
+            log.info("Nobody could say whether %r is an operator: %s", player, exc)
+            return False
 
     async def _handle_together(self: WorldDirector, player: str, lower: str) -> bool:
         """`!npc together [on|off]`: everybody may ask, operators change it, at once and for good."""
@@ -44,7 +63,7 @@ class TogetherMixin:
         if words[:2] != ["!npc", "together"]:
             return False
         if words[2:] in (["on"], ["off"]):
-            if not self._is_op(player):
+            if not await self._is_op(player):
                 await self.rcon.system_notice(player, self._msg("together_ops_only"), "red")
                 return True
             wanted = words[2] == "on"
@@ -57,8 +76,8 @@ class TogetherMixin:
         await self.rcon.system_notice(player, self._msg("together_on" if self.together else "together_off"), "gold")
         return True
 
-    def _may_end(self: WorldDirector, hirer: str, player: str) -> bool:
-        return hirer.lower() == player.lower() or self._is_op(player)
+    async def _may_end(self: WorldDirector, hirer: str, player: str) -> bool:
+        return hirer.lower() == player.lower() or await self._is_op(player)
 
     # ------------------------------------------------------------------ Bram
 

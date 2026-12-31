@@ -65,6 +65,10 @@ class Settings:
         u.strip() for u in os.environ.get("OPS_USERS", "").split(",") if u.strip()
     )
 
+    # Both change how the server itself works, so they are off unless asked for (docker-compose.yml asks)
+    sync_whitelist_ops: bool = _env_bool("AI_SYNC_WHITELIST_OPS", False)  # the two lists above go into whitelist.json and ops.json
+    sync_sleep_percentage: bool = _env_bool("AI_SYNC_SLEEP_PERCENTAGE", False)  # NPCs do not count for skipping the night
+
     # 9Router-Style Dual-Combo Failover Routing:
     #   - chat_combo:      Fast low-latency models for real-time in-game NPC dialogue (~1-2s)
     #   - reasoning_combo: Strongest reasoning models for Combat Harness & Memory Consolidation

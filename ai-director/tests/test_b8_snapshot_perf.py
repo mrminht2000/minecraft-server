@@ -21,7 +21,8 @@ class TestB8SnapshotPerformance(unittest.IsolatedAsyncioTestCase):
             }
         )
         with tempfile.TemporaryDirectory() as tmp:
-            director, _rcon, _brain, _mem = await make_director(pathlib.Path(tmp), rcon=rcon)
+            director, _rcon, _brain, _mem = await make_director(
+                pathlib.Path(tmp), rcon=rcon, settings_overrides={"sync_sleep_percentage": True})
             try:
                 rcon.log.clear()
                 used = await director.refresh_world_snapshot()

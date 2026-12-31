@@ -127,6 +127,8 @@ class GuildDeskMixin:
 
     def _merchant_whereabouts(self, player: str, npc_id: str) -> str:
         """Where he is right now, or how to call him."""
+        if npc_id not in self.role_cfgs:
+            return self._msg("merchant_unknown", npc=npc_id.capitalize())
         if any(x["npc_id"] == npc_id for x in self._letters.values()):
             return self._msg("letter_on_the_way", npc=self._short_npc_name(npc_id))
         where, dist, _ = self._npc_location_hint(player, npc_id)
@@ -280,7 +282,7 @@ class GuildDeskMixin:
                 reason = self._msg("letter_already_here", npc=npc, where=self._npc_location_hint(player, npc_id)[0])
         elif player and not pos and now < float(letter["arrive_at"]) + _LETTER_PATIENCE_SEC:
             return  # the server did not answer; ask again
-        elif not pos or pos[3] != self.role_cfgs[npc_id].get("dimension", _OVERWORLD):
+        elif not pos or npc_id not in self.role_cfgs or pos[3] != self.role_cfgs[npc_id].get("dimension", _OVERWORLD):
             reason = self._msg("letter_not_found", npc=npc)
         elif is_guild_traitor(await self.memory.get_reputation(player)):
             reason = self._msg("letter_traitor")

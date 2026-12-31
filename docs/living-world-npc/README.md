@@ -19,6 +19,7 @@
 | **[03. Combat PvP 26.4.1 & Harness](./combat-pvp-and-harness.md)** | Bộ kỹ năng PvP 26.4.1 (Mace, Spear, Trident, Fire Charge, Multishot Crossbow), Thú cưỡi 20 TPS, Harness v4.6 tự học, Dynamic Elo, Chống Cheese 3 tầng & Bảo hộ AFK/Auto-Farm/Sanctuary Bell 4 lớp |
 | **[04. NPC Catalog, Spawn & Economy](./npc-catalog-and-economy.md)** | Đặc tả đủ 36 NPC (gồm 5 NPC theo Biome, Thợ xây `Bram` giao tiếp tự nhiên), cơ chế Spawn độc lập từng NPC chống Nemesis nuốt sóng, Loot Guard `FULL/BASIC_ONLY/NONE`, Nemesis, Trials & Mythic Trade |
 | **[05. Deployment, Testing & Maintenance](./deployment-and-reproduction.md)** | Hướng dẫn dựng lại từ con số 0 (Docker Compose, biến môi trường, build Java mod), Live Bot-vs-Bot PvP Arena Test, vận hành CodeGraph |
+| **[Configuration](./CONFIG.md)** (English) | Mọi thiết lập của mod và director, cách thêm, bớt, đổi tên NPC bằng YAML |
 | **[06. Game QA Test Plan (28 Cases)](./qa-test-plan.md)** | Kế hoạch & kịch bản Game QA đầy đủ cho toàn bộ 36 NPC (PvP Anti-Cheese, Nemesis, Grudge, Biome Spawn, God, Guild Builder, Kinh tế & MSPT) |
 | **[07. Live Game QA Execution Report](./qa-test-report.md)** | Kết quả kiểm thử thực tế 19/28 ca live (19/19 PASS) + bộ test tự động `unittest` cho `v4.3.0` |
 

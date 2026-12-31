@@ -66,10 +66,12 @@ def parse_spar(message: str, names: dict[str, str]) -> tuple[str, str, int] | No
 class SparMixin:
     def _spar_names(self: Any) -> dict[str, str]:
         out: dict[str, str] = {}
-        for nid, cfg in self.roaming_cfgs.items():
-            if cfg.get("is_bandit", True):
-                out[nid] = out[str(cfg.get("mc_name", nid)).lower()] = nid
+        for cfg in self._foes():
+            out[cfg["id"]] = out[str(cfg["mc_name"]).lower()] = cfg["id"]
         return out
+
+    def _foes(self: Any) -> list[dict[str, Any]]:
+        return [cfg for cfg in self.roaming_cfgs.values() if cfg.get("is_bandit", True)]
 
     def _spar_of(self: Any, player: str) -> ActiveRoamingNpc | None:
         low = player.lower()
@@ -100,7 +102,7 @@ class SparMixin:
         host = str(cfg.get("mc_name", cfg["id"]))
         await self.rcon.npc_say(
             player, cfg["display_name"], cfg["title"], cfg["chat_color"],
-            self._msg("spar_explained", npc=self.roaming_cfgs.get(default_npc, {}).get("mc_name", "Garrett")), cfg["icon"],
+            self._msg("spar_explained", npc=(self.roaming_cfgs.get(default_npc) or next(iter(self._foes()), {})).get("mc_name", "Garrett")), cfg["icon"],
             to_player=player, origin=host, bubble_host=host,
         )
         return True

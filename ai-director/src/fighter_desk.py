@@ -342,7 +342,7 @@ class FighterDeskMixin:
         ]
 
     async def _fighter_roster(self: WorldDirector, player: str) -> list[str]:
-        lines = [self._msg("fighter_line", npc=self._companion_name(cid), does=self.lore.about(cid), state=await self._fighter_state(player, cid)) for cid in FIGHTERS]
+        lines = [self._msg("fighter_line", npc=self._companion_name(cid), does=self.lore.about(cid), state=await self._fighter_state(player, cid)) for cid in FIGHTERS if cid in self.roaming_cfgs]
         return [*lines, await self._fighter_prices(player), self._msg("fighter_ask_one"), self._for_hire_line("thorne", own=False)]
 
     async def _fighter_question(self: WorldDirector, player: str, npc_id: str, message: str) -> tuple[str, list[str]]:
@@ -350,7 +350,7 @@ class FighterDeskMixin:
 
         Answered from what is true now and not by the language model: it only ever repeated all four names."""
         text = strip_tags(message)
-        named = [f for f in fighters_named(text) if f != npc_id]
+        named = [f for f in fighters_named(text) if f != npc_id and f in self.roaming_cfgs]
         if npc_id == "thorne" and mentions(text, *_BOOK) and not self.lore.rule(npc_id, message):
             line = await self._give_people_book(player)
             return (line, []) if line else ("", [])
@@ -391,7 +391,9 @@ class FighterDeskMixin:
     async def _people_pages(self: WorldDirector, player: str) -> list[tuple[str, str, str, str]]:
         out = []
         prices = await self._fighter_prices(player)
-        for cid in FIGHTERS:
+        for cid in FIGHTERS if self._takes_work("companion") else ():
+            if cid not in self.roaming_cfgs:
+                continue
             act = self.active_roaming.get(cid)
             mine = bool(act and self._is_companion_of(act, player))
             does = self.lore.about(cid)
@@ -414,7 +416,7 @@ class FighterDeskMixin:
             bond = await self._bond(player, wtype)
             lines = [line, self._msg("people_bond", level=self._wmsg(f"bond_level_{bond['level']}")) if "level" in bond else "",
                      (self._msg("people_yours") if hirer.lower() == player.lower() else self._msg("people_busy", owner=hirer)) if hirer else self._msg("people_free"),
-                     self._msg("people_through", merchant=merchant.capitalize()) if merchant else ""]
+                     self._msg("people_through", merchant=self._short_npc_name(merchant)) if merchant else ""]
             has_chests = wtype in ("mira", "tomas", "dorin", "odette", "bram") and bool(hirer) and (self.together or hirer.lower() == player.lower())
             out.append((self._worker_first_name(wtype), "Chests" if has_chests else "", f"/chests {wtype}" if has_chests else "", "\n".join(ln for ln in lines if ln)))
         return out

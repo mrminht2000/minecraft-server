@@ -249,6 +249,9 @@ services:
       MC_DATA_DIR: "/mc-data"
       WHITELIST_USERS: "${WHITELIST_USERS:-}"
       OPS_USERS: "${OPS_USERS:-}"
+      # Off without these two lines: they write whitelist.json/ops.json and a gamerule of the server
+      AI_SYNC_WHITELIST_OPS: "${AI_SYNC_WHITELIST_OPS:-true}"
+      AI_SYNC_SLEEP_PERCENTAGE: "${AI_SYNC_SLEEP_PERCENTAGE:-true}"
       AI_DB_PATH: "/data/ai-director/memory.db"
       # 9Router-Style Dual-Combo Failover Router (Fast Chat Combo + Best-Reasoning Harness Combo)
       LLM_CHAT_COMBO: "${LLM_CHAT_COMBO:-qwen4,9router_chat,gemini,openai,claude}"

@@ -88,17 +88,17 @@ class NextStepsMixin:
         if any(c.get("cave") == "0" for c in contracts) and not await self.memory.get_kv(f"cave_went:{p_key}"):
             add("caving")
         gear = (await inspect_player_gear(self.rcon, p)).gear_tier
-        free = next((c for c in _COMPANIONS if c not in self.active_roaming and not self._companion_rests(c)), "")
+        free = next((c for c in _COMPANIONS if c in self.roaming_cfgs and c not in self.active_roaming and not self._companion_rests(c)), "")
         if (
             free and "thorne" in near and not traitor and gear <= 3 and p_key not in self.paused_companions
             and not any(a.is_companion and a.owner_player.lower() == p_key for a in self.active_roaming.values())
         ):
             add("companion", "thorne", name=free.capitalize())
-        trial = int((await self.memory.get_ascension(p))["highest_tier"]) + 1
+        trial = self._next_trial(int((await self.memory.get_ascension(p))["highest_tier"]))
         if self._waiting_trial(p):
             add("trial_waits")
         elif (
-            trial <= 5 and gear >= 5 and not self.active_trials
+            trial and gear >= 5 and not self.active_trials
             and (await self.memory.check_cooldown(f"trial:{p_key}:{trial}"))[0]
         ):
             add("trial" if trial <= 2 else "trial_hard", tier="I" * trial if trial <= 3 else ("IV", "V")[trial - 4])

@@ -355,8 +355,8 @@ class WorkerDeskMixin:
         wanted_here = looks_for_someone(message) and hireling in hiring_topics(message)  # "is there anyone to sort my chests?"
         if not own or (tool != own and not (tool == "none" and (wanted_here or (wtype and asks_about_hiring(message))))):
             return tool, args, ""
-        if wtype and not self._is_worker_enabled(wtype):
-            return "none", args, ""
+        if not self._takes_work(hireling):
+            return "none", args, "" if wtype else await self._hireling_line(hireling, player)
         args = dict(args)
         if own == "hire_companion":
             # "Finn instead of Sera": trust the model between several names, else take the first one said
@@ -364,6 +364,8 @@ class WorkerDeskMixin:
             wanted = str(args.get("companion_id", "")).strip().lower()
             choice = wanted if wanted in named else next(iter(named), "")
             args["companion_id"] = choice or self._companion_choice(args, message.lower())
+            if args["companion_id"] not in self.roaming_cfgs:
+                args["companion_id"] = next(c for c in _COMPANIONS if c in self.roaming_cfgs)
             names: tuple[str, ...] = (args["companion_id"],)
         else:
             names = (self._worker_first_name(wtype),) if wtype else _BUILDER_NAMES
@@ -381,7 +383,12 @@ class WorkerDeskMixin:
     # ------------------------------------------------------------------ who hires out whom
 
     def _takes_work(self, hireling: str) -> bool:
-        return hireling in {"bram", "companion"} or self._is_worker_enabled(hireling)
+        """He is here, his flag is on, and so is the merchant who hires him out."""
+        if _HIRED_THROUGH.get(hireling, "") not in {"", *self.role_cfgs}:
+            return False
+        if hireling == "companion":
+            return any(c in self.roaming_cfgs for c in _COMPANIONS)
+        return "bram" in self.roaming_cfgs if hireling == "bram" else self._is_worker_enabled(hireling)
 
     def _companion_price(self, tier: str, ranger_rep: int) -> int:
         return self._companion_v2_unit_cost(tier, ranger_rep) if self.settings.companion_v2 else (8 if ranger_rep >= 15 else 12)
@@ -389,7 +396,7 @@ class WorkerDeskMixin:
     def _for_hire_line(self, npc_id: str, *, own: bool) -> str:
         items = [
             self._wmsg("guide_item", skill=self._wmsg(f"skill_{h}"),
-                       merchant=self._wmsg("guide_me") if m == npc_id else m.capitalize())
+                       merchant=self._wmsg("guide_me") if m == npc_id else self._short_npc_name(m))
             for h, m in _HIRED_THROUGH.items() if self._takes_work(h) and (own or m != npc_id)
         ]
         return self._wmsg("guide_list", items=", ".join(items))
@@ -421,7 +428,7 @@ class WorkerDeskMixin:
         if not merchant or merchant == asked:
             return line
         where = self._merchant_whereabouts(player, merchant)
-        return f"{line} {self._wmsg('guide_where', merchant=merchant.capitalize(), where=where)}"
+        return f"{line} {self._wmsg('guide_where', merchant=self._short_npc_name(merchant), where=where)}"
 
     async def _guild_directory(self, npc_id: str, player: str, message: str) -> tuple[str, str]:
         """What a Guild merchant knows about hirelings and other NPCs, when the message is about them.
@@ -438,7 +445,7 @@ class WorkerDeskMixin:
         if not topics and not hiring and not others:
             return "", ""
 
-        named = [c for c in _COMPANIONS if c != npc_id and mentions(text, c)] if npc_id not in self.role_cfgs and not hiring else []
+        named = [c for c in _COMPANIONS if c != npc_id and c in self.roaming_cfgs and mentions(text, c)] if npc_id not in self.role_cfgs and not hiring else []
 
         async def about() -> list[str]:
             lines = [await self._hireling_line(h, player, npc_id) for h in topics[:2] if h != "companion" or not named]
@@ -533,7 +540,8 @@ class WorkerDeskMixin:
         """ "Barnaby sells: Saddle (6 Emeralds). 40 blocks north.", from the real trades; "" when nobody was asked for."""
         lines = []
         for seller, tid in list(who_sells(message).items())[:2]:
-            cfg = self.role_cfgs[seller]
+            if not (cfg := self.role_cfgs.get(seller)):
+                continue
             trades = [t for kind in ("trades", "mythic_trades", "vip_trades") for t in cfg.get(kind) or []]
             wares = [str(t["label"]) for t in trades if (str(t["id"]).startswith(tid[:-1]) if tid.endswith("*") else t["id"] == tid)]
             label = re.sub(r"\[\w+\] ", "", ", ".join(wares))
@@ -1052,7 +1060,7 @@ class WorkerDeskMixin:
             await self._bring_worker(p, contract)
             return await self._at_work_line(p, contract, "resumed")
         if intent == "stop":
-            if not self._may_end(contract.get("owner", p), p):
+            if not await self._may_end(contract.get("owner", p), p):
                 return self._wmsg("only_employer", owner=contract["owner"])
             self._arm_worker_confirm(p, wtype, "stop")
             return self._wmsg("ask_stop", items=contract.get("escrow", "0"), emeralds=contract.get("credit", "0"))

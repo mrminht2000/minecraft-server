@@ -67,8 +67,19 @@ _REAL_WORD = {"insult": ("ngủ", "ngũ", "ngự", "xấu hổ"), "comfort": ("c
 
 
 class Lore:
-    def __init__(self, data: dict[str, Any], cfgs: dict[str, dict[str, Any]], facts: dict[str, Any]) -> None:
-        self.npcs: dict[str, dict[str, str]] = data["npcs"]
+    def __init__(self, data: dict[str, Any], cfgs: dict[str, dict[str, Any]], facts: dict[str, Any], also: Any) -> None:
+        here = {"god_aetherion", *cfgs, *also}
+        self.npcs: dict[str, dict[str, str]] = {n: me for n, me in data["npcs"].items() if n in here}
+        for n, cfg in cfgs.items():
+            if n not in self.npcs:  # one the owner added; a `lore` of its own in the same entry says it better
+                self.npcs[n] = {
+                    "voice": "rogue" if "tier" in cfg and cfg.get("is_bandit", True) else "warm", "does": f"is known as {cfg['title']}",
+                    "job": f"I am {cfg['display_name']}, {cfg['title']}.", "past": "That is a long story, and not one for today.",
+                    **(cfg.get("lore") or {}),
+                }
+        named = {str(c.get("mc_name", "")) for c in cfgs.values()}
+        gone = [n.capitalize() for n in data["npcs"] if n not in here and n.capitalize() not in named]
+        self._gone = re.compile(rf"\b(?:{'|'.join(gone)})\b") if gone else None
         self.realm: dict[str, dict[str, Any]] = data["realm"]
         self.voices: dict[str, dict[str, list[str]]] = data["voices"]
         self._passage: dict[str, str] = data["passage"]
@@ -78,10 +89,13 @@ class Lore:
         self._facts = facts
 
     @classmethod
-    def load(cls, path: Path, cfgs: dict[str, dict[str, Any]], facts: dict[str, Any]) -> Lore:
-        return cls(yaml.safe_load(path.read_text(encoding="utf-8")), cfgs, facts)
+    def load(cls, path: Path, cfgs: dict[str, dict[str, Any]], facts: dict[str, Any], also: Any = ()) -> Lore:
+        """`also`: ids of NPCs that are there and have no entry in `cfgs`."""
+        return cls(yaml.safe_load(path.read_text(encoding="utf-8")), cfgs, facts, also)
 
     def _say(self, text: str, **more: Any) -> str:
+        if self._gone:  # nobody is sent to somebody who is not there
+            text = " ".join(s for s in re.split(r"(?<=[.!?]) ", text) if not self._gone.search(s))
         return text.format_map({**self._facts, **more})
 
     def struck(self, npc_id: str) -> str:

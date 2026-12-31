@@ -146,7 +146,6 @@ COMPANION_REST_SEC = 600.0  # a fallen companion comes back after this
 # Experience for level 1..5: 1 per minute served, 5 per monster, 50 per hostile PvP NPC (counted by the mod)
 COMPANION_LEVEL_XP = (0, 300, 800, 1500, 2500)
 COMPANION_DAILY_XP = 500  # so neither a mob farm nor idling makes a master in a day
-RAIDING_SQUAD = ("vanguard", "duskshot", "acolyte")
 SQUAD_SHARE = 0.6  # of its power alone, for each NPC that fights in a group
 STANDOFF_SEC = 120.0  # a warning NPC nobody answers or fights leaves after this
 _BUILDER_QUOTE_SEC = 1200.0  # long enough to fetch the materials; the mod remembers a bridge start as long (QUOTE_TICKS)
@@ -234,6 +233,8 @@ from .personality import (
     scale_trust_and_rep,
 )
 from .rcon_client import QUIET_TAG, AsyncRconClient, listed_names, snbt_text
+from .roster import AMBUSHERS, CARAVAN, CARAVAN_GUARD, CRIMSON_HUNT, HUNTERS, LAWFUL, OUTLAWS, RAIDING_SQUAD, load_cast, what_is_off
+from .server_files import is_offline_server, world_dir
 
 log = logging.getLogger("mc1.director")
 
@@ -422,10 +423,8 @@ class WorldDirector(
         # Load YAML personas
         self.god_cfg: dict[str, Any] = self._load_yaml("god_aetherion.yaml")
         roaming_raw = self._load_yaml("roaming_npcs.yaml")
-        self.roaming_cfgs: dict[str, dict[str, Any]] = {
-            item["id"]: item for item in roaming_raw["npcs"]
-        }
-        self.combat_bark_archetypes: dict[str, Any] = dict(roaming_raw.get("combat_bark_archetypes") or {})
+        self.roaming_cfgs: dict[str, dict[str, Any]] = load_cast(roaming_raw, roaming=True)
+        self.combat_bark_archetypes: dict[str, Any] = dict((roaming_raw or {}).get("combat_bark_archetypes") or {})
         self._trick_wins: dict[str, int] = {}  # NPC name -> wins by the same trick this week, from the report until the loot
         self.combat_barks = CombatBarkManager(
             rcon=rcon,
@@ -434,9 +433,9 @@ class WorldDirector(
             enabled=self.settings.combat_barks,
             llm_enabled=self.settings.combat_bark_llm,
         )
-        self.role_cfgs: dict[str, dict[str, Any]] = {
-            item["id"]: item for item in self._load_yaml("special_roles.yaml")["npcs"]
-        }
+        self.role_cfgs: dict[str, dict[str, Any]] = load_cast(
+            self._load_yaml("special_roles.yaml"), roaming=False, taken=self.roaming_cfgs
+        )
         try:
             banter_raw = self._load_yaml("ambient_banter.yaml") or {}
             self.ambient_banter_templates: list[dict[str, Any]] = list(banter_raw.get("templates", []))
@@ -458,12 +457,14 @@ class WorldDirector(
 
         self.worker_catalog = WorkerConfigCatalog(self.settings.personas_dir / "workers.yaml")
         self.lore = Lore.load(self.settings.personas_dir / "lore.yaml", {**self.roaming_cfgs, **self.role_cfgs}, {
-            "bell": next(t["buy_count"] for t in self.role_cfgs["cedric"]["trades"] if t["id"] == "sanctuary_bell"),
+            "bell": next((t["buy_count"] for c in self.role_cfgs.values() for t in c.get("trades") or [] if t["id"] == "sanctuary_bell"), "some"),
             "bell_radius": BELL_SPAWN_RADIUS, "letter": LETTER_FEE, "levels": len(COMPANION_LEVEL_XP),
             "cave": self.worker_catalog.get_price("dorin", "caving_emeralds", 6), "ores": self._ore_rates(),
             "fighter_ranks": self._companion_price_text(), "standing": "the reputation given below",
             "odette_cuts": ", then ".join(dict.fromkeys(str(t["fee_pct"]) for t in self.worker_catalog.get_odette_tiers())),
-        })
+        }, also=self.worker_catalog.characters)
+        if off := what_is_off(self):
+            log.info("Off, because their NPCs are not in personas/*.yaml: %s", "; ".join(off))
 
         # Track all Carpet Fake Player names (God + Roaming + Custom-Skinned Merchants + Workers)
         self._managed_bot_names: set[str] = (
@@ -1140,8 +1141,14 @@ class WorldDirector(
     async def sync_offline_whitelist_and_ops(self) -> None:
         """Sync WHITELIST_USERS & OPS_USERS using exact Minecraft Offline v3 UUIDs so
         players behind Velocity offline-mode never fail whitelist with Mojang v4 UUIDs.
+        Only when asked for, and never where Mojang's UUIDs are the right ones.
         """
         data_dir = self.settings.mc_data_dir
+        if not self.settings.sync_whitelist_ops:
+            return
+        if not is_offline_server(data_dir):
+            log.warning("AI_SYNC_WHITELIST_OPS does nothing: server.properties in %s does not say online-mode=false.", data_dir)
+            return
         if self.settings.whitelist_users:
             wl_path = data_dir / "whitelist.json"
             existing: dict[str, dict[str, str]] = {}
@@ -2287,8 +2294,7 @@ class WorldDirector(
                 await self._trial_player_fell(ev.player)
                 await self.memory.log_world_event("player_death", ev.text, ev.player)
                 # Lyra Starweaver naturally visits sooner after a player suffers a tragic death
-                if "lyra" not in self.active_roles and "lyra" not in self.priority_special_queue:
-                    self.priority_special_queue.append("lyra")
+                self._visit_soon("lyra")
             return
 
         if ev.kind == "chat":
@@ -2903,13 +2909,13 @@ class WorldDirector(
             await self.rcon.system_notice(player, await self._outlaw_report(player), "aqua")
             return
         if lower == "!npc spawn_traders":
-            if player.lower() not in {u.lower() for u in self.settings.ops_users}:
+            if not await self._is_op(player):
                 await self.rcon.system_notice(player, self._msg("ops_only_summon"), "red")
                 return
             await self.spawn_special_traders_at_player(player)
             return
         if lower.startswith("!npc spawn_roaming"):
-            if player.lower() not in {u.lower() for u in self.settings.ops_users}:
+            if not await self._is_op(player):
                 await self.rcon.system_notice(player, self._msg("ops_only_summon"), "red")
                 return
             parts = lower.split()
@@ -4966,10 +4972,9 @@ class WorldDirector(
                             # Merchant quest-ready notice is delivered by Aldric's crow letter (HT.6), never here!
                             self._raven_bandit_ready_queue.append((killer, int(q["id"]), str(q["npc_name"])))
                 # Orin Ironforge naturally visits soon after a bandit is slain to pay bounties!
-                if "orin" not in self.active_roles and "orin" not in self.priority_special_queue:
-                    self.priority_special_queue.append("orin")
-                if active.tier >= 3 and "aldric" not in self.active_roles and "aldric" not in self.priority_special_queue:
-                    self.priority_special_queue.append("aldric")
+                self._visit_soon("orin")
+                if active.tier >= 3:
+                    self._visit_soon("aldric")
                 rep_gain = 3 * active.tier
                 if not paid:
                     await self.memory.adjust_reputation(killer, rep_gain)
@@ -5198,7 +5203,7 @@ class WorldDirector(
             decision.speech = lore_line or cfg["fallback_speech"]
         elif decision.tool in {"companion_follow", "companion_guard"} and is_question(message) and not is_polite_request(message):
             decision.tool = "none"
-        if decision.tool == "companion_dismiss" and self._is_companion_of(active, player) and not self._may_end(active.owner_player, player):
+        if decision.tool == "companion_dismiss" and self._is_companion_of(active, player) and not await self._may_end(active.owner_player, player):
             decision.tool = "none"
             decision.speech = self._msg("only_employer", owner=active.owner_player)
         elif decision.tool == "companion_dismiss" and self._is_companion_of(active, player) and not ends_companion_contract(message):
@@ -5738,6 +5743,10 @@ class WorldDirector(
         )
         log.info("Natural visit: spawned human-skinned %s (FakePlayer=%s, %s) at %.0f, %.0f, %.0f near %s", cfg["display_name"], mc_name, dim, epos[0], epos[1], epos[2], player)
         return True
+
+    def _visit_soon(self, npc_id: str) -> None:
+        if npc_id in self.role_cfgs and npc_id not in self.active_roles and npc_id not in self.priority_special_queue:
+            self.priority_special_queue.append(npc_id)
 
     async def _maybe_spawn_natural_role_npc(self, now: float) -> bool:
         """The merchants of a base visit bases; the others come wherever somebody is."""
@@ -6827,7 +6836,7 @@ class WorldDirector(
         own_job = not job[0] or payer == boss or abandoned or (self.together and tool != "dismiss_builder")
         taken = self._bram_is_taken(p_key, job)
         busy = taken or payer == boss or abandoned or (self.together and bool(job[0]))
-        if tool == "dismiss_builder" and not self._may_end(str(info.get("owner") or boss), p):
+        if tool == "dismiss_builder" and not await self._may_end(str(info.get("owner") or boss), p):
             tool = "none"
             speech = self._msg("only_employer", owner=info.get("owner") or boss)
         elif (taken and not own_job and tool in _BUILDER_STARTS) or (
@@ -6999,7 +7008,7 @@ class WorldDirector(
             return *self._builder_estimate_error_speech(p, mode, what, est), []
         ops = int(fields["ops"])
         # An operator hears the price and pays nothing, unless that is switched off in the mod
-        free = fields.get("op_free") == "true" and p.lower() in {u.lower() for u in self.settings.ops_users}
+        free = fields.get("op_free") == "true" and await self._is_op(p)
         if free:
             fields["free"] = "true"
         sods = safe_int(fields.get("sods"), 0)  # grass turned into dirt is his own wish: it takes time, no Emeralds
@@ -7740,7 +7749,7 @@ class WorldDirector(
     async def _order_distant_companion(self, player: str, act: ActiveRoamingNpc, message: str) -> bool:
         """ "@sera follow" and "@sera dismiss" reach the owner's companion from anywhere."""
         order = parse_companion_order(message) if self._is_companion_of(act, player) else ""
-        if order == "dismiss" and not self._may_end(act.owner_player, player):
+        if order == "dismiss" and not await self._may_end(act.owner_player, player):
             await self.rcon.system_notice(player, self._msg("only_employer", owner=act.owner_player), "yellow")
             return True
         if order == "dismiss" and not ends_companion_contract(message):
@@ -8552,7 +8561,7 @@ class WorldDirector(
             "version": 1,
         }
         try:
-            path = self.settings.mc_data_dir / "world" / "skinrestorer" / f"{self._offline_uuid_str(mc_name)}.json"
+            path = world_dir(self.settings.mc_data_dir) / "skinrestorer" / f"{self._offline_uuid_str(mc_name)}.json"
             path.parent.mkdir(parents=True, exist_ok=True)
             path.write_text(json.dumps(entry, indent=2), encoding="utf-8")
             os.chmod(path, 0o666)
@@ -8615,7 +8624,7 @@ class WorldDirector(
         await self.rcon.send_lines(p, guide[:8])
         if p == "MoonGrumKnight":
             await self.rcon.system_notice(p, "!airsupport [status|cancel] — client companion + resource pack required; hold LEFT mouse.", "gold")
-        if p.lower() in {u.lower() for u in self.settings.ops_users}:
+        if await self._is_op(p):
             await self.rcon.system_notice(p, "!spawntoggle [on|off|status] — ON removes NPCs; OFF allows future spawns.", "gold")
             await self.rcon.system_notice(p, self._msg("together_help"), "gold")
 
@@ -9271,7 +9280,7 @@ class WorldDirector(
     async def _maybe_run_db_maintenance(self, now: float, backup_dir: Path | None = None) -> None:
         if (now - self._last_db_backup_at) >= 21600.0:
             try:
-                target_dir = backup_dir if backup_dir is not None else Path("/mc-data/ai-director-backup")
+                target_dir = backup_dir if backup_dir is not None else self.settings.mc_data_dir / "ai-director-backup"
                 await self.memory.backup_to(target_dir)
                 self._last_db_backup_at = now
             except Exception as exc:  # noqa: BLE001
@@ -9292,8 +9301,8 @@ class WorldDirector(
     ) -> bool:
         """Dispatch a fair, coordinated 2-NPC Syndicate Hunter Pair against undefeated Hard/Hardcore masters!"""
         cur_now = float(now) if now is not None else time.time()
-        melee_pool = [n for n in await self._may_ambush(player, ("vanguard", "riven", "kaelen")) if n not in self.active_roaming]
-        support_pool = [n for n in await self._may_ambush(player, ("duskshot", "vexia", "acolyte")) if n not in self.active_roaming]
+        melee_pool = [n for n in await self._may_ambush(player, HUNTERS[0]) if n not in self.active_roaming]
+        support_pool = [n for n in await self._may_ambush(player, HUNTERS[1]) if n not in self.active_roaming]
         if not melee_pool or not support_pool:
             return False
         pair_ids = [random.choice(melee_pool), random.choice(support_pool)]
@@ -9399,15 +9408,12 @@ class WorldDirector(
 
     async def _maybe_faction_skirmish(self, now: float) -> None:
         """When rival-faction NPCs meet within 24m near a player, launch live banter + real NPC-vs-NPC combat!"""
-        # No PvP NPC here: Vanguard hunts players in the same squad as Duskshot, Riven, Vexia or Kaelen
-        lawful_ids = {"rowan", "sera", "garrick", "elara", "finn"}
-        outlaw_ids = {"garrett", "riven", "vexia", "kaelen", "corvus", "duskshot", "malrec"}
         roaming = [a for a in self.active_roaming.values() if a.is_fake_player and not a.trial_id]
         for a in roaming:
-            if a.npc_id not in lawful_ids:
+            if a.npc_id not in LAWFUL:
                 continue
             for b in roaming:
-                if b.npc_id not in outlaw_ids or a.dimension != b.dimension:
+                if b.npc_id not in OUTLAWS or a.dimension != b.dimension:
                     continue
                 if b.stance == "hostile" or any(
                     s.get("npc_id") == b.npc_id and now <= float(s.get("expires_at", 0.0)) for s in self._chat_sessions.values()
@@ -9490,7 +9496,7 @@ class WorldDirector(
         # Nighttime World Event: CRIMSON HUNT (2-NPC nocturnal Syndicate Pack!)
         if is_night:
             night_pool = [
-                nid for nid in await self._may_ambush(target_p, ("vexia", "kaelen", "corvus", "duskshot", "riven"))
+                nid for nid in await self._may_ambush(target_p, CRIMSON_HUNT)
                 if nid not in self.active_roaming
             ]
             if len(night_pool) >= 2:
@@ -9552,7 +9558,7 @@ class WorldDirector(
 
         # Daytime World Event A (50%): GRAND VALORIA CARAVAN (2 Merchants + Escort Knight!)
         merch_pool = [
-            mid for mid in ("lyra", "freya", "barnaby", "cedric", "aldric")
+            mid for mid in CARAVAN
             if mid in self.role_cfgs and mid not in self._merchants_taken()
         ]
         if not is_night and len(merch_pool) >= 2 and (near_bell or random.random() < 0.50):
@@ -9562,10 +9568,10 @@ class WorldDirector(
                 m1 = self.active_roles[pair_m[0]]
                 await self.spawn_single_role_npc_near(target_p, pair_m[1], permanent=False)
                 # Spawn a friendly Knight Escort alongside the Grand Caravan if available
-                if "rowan" in self.roaming_cfgs and "rowan" not in self.active_roaming:
+                if CARAVAN_GUARD in self.roaming_cfgs and CARAVAN_GUARD not in self.active_roaming:
                     await self._spawn_adaptive_fake_player(
                         player=target_p,
-                        cfg=self.roaming_cfgs["rowan"],
+                        cfg=self.roaming_cfgs[CARAVAN_GUARD],
                         dim=dim,
                         anchor=(m1.x, m1.y, m1.z),
                         min_d=4,
@@ -9598,7 +9604,7 @@ class WorldDirector(
             return
 
         # Daytime/Default World Event B: MERCHANT AMBUSH RESCUE
-        bandit_pool = [bid for bid in await self._may_ambush(target_p, ("garrett", "riven")) if bid not in self.active_roaming]
+        bandit_pool = [bid for bid in await self._may_ambush(target_p, AMBUSHERS) if bid not in self.active_roaming]
         if not merch_pool or len(bandit_pool) < 1:
             return
 
@@ -9660,6 +9666,8 @@ class WorldDirector(
         """Dynamically tune MC 26.4.1 `players_sleeping_percentage` so sleeping to skip night
         counts ONLY real online Overworld players and NEVER blocks on Fake Player NPCs!
         """
+        if not self.settings.sync_sleep_percentage:
+            return
         try:
             real_ow = sum(
                 1 for p, (_, _, _, dim) in self.player_positions.items()

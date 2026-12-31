@@ -10,7 +10,7 @@ class AirSupportHelpTest(IsolatedAsyncioTestCase):
         director = SimpleNamespace(
             messages=SimpleNamespace(lines=lambda _: ["NPC guide"]),
             rcon=SimpleNamespace(send_lines=AsyncMock(), system_notice=AsyncMock()),
-            settings=SimpleNamespace(ops_users=[]),
+            _is_op=AsyncMock(return_value=False),
         )
         await WorldDirector._send_help(director, "MoonGrumKnight")
         director.rcon.system_notice.assert_awaited_once()
@@ -23,7 +23,7 @@ class AirSupportHelpTest(IsolatedAsyncioTestCase):
             director = SimpleNamespace(
                 messages=SimpleNamespace(lines=lambda _: ["NPC guide"]),
                 rcon=SimpleNamespace(send_lines=AsyncMock(), system_notice=AsyncMock()),
-                settings=SimpleNamespace(ops_users=[]),
+                _is_op=AsyncMock(return_value=False),
             )
             await WorldDirector._send_help(director, player)
             director.rcon.send_lines.assert_awaited_once_with(player, ["NPC guide"])

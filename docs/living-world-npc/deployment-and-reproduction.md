@@ -23,6 +23,10 @@ See [Air Support](air-support.md) for the isolated client/server build commands,
 
 ## 2. Cấu hình Biến Môi trường Mẫu (`.env` — KHÔNG commit bí mật)
 
+Danh sách đầy đủ mọi thiết lập của mod và director, cùng cách thêm, bớt, đổi tên NPC: [CONFIG.md](CONFIG.md) (tiếng Anh). Mod tự ghi `config/mc1-human-ai.properties` ở lần khởi động đầu; biến môi trường cùng tên luôn được ưu tiên hơn file này.
+
+Ba thiết lập dưới đây đổi cách server hoạt động nên mặc định tắt trong mã nguồn; `docker-compose.yml` của repo này bật sẵn cả ba: `AI_SYNC_WHITELIST_OPS` (ghi `whitelist.json`/`ops.json`, chỉ khi `server.properties` có `online-mode=false`), `AI_SYNC_SLEEP_PERCENTAGE` (đổi gamerule ngủ) và `MC1_PLAYER_MOB_CAPS`.
+
 ```env
 # --- Core Minecraft & Proxy ---
 RCON_PASSWORD=<strong-random-rcon-password>
@@ -30,6 +34,8 @@ VELOCITY_SECRET=<strong-random-forwarding-secret>
 MC_MAX_PLAYERS=20
 WHITELIST_USERS=PlayerOne,PlayerTwo
 OPS_USERS=PlayerOne
+AI_SYNC_WHITELIST_OPS=true
+AI_SYNC_SLEEP_PERCENTAGE=true
 
 # --- Living World Director Tuning ---
 AI_ROAMING_MAX_ACTIVE=2
@@ -136,6 +142,7 @@ Kỳ vọng:
 - `MC1 Human AI 4.3.0 initialized (...)`
 - `MC1 Living World AI Director started | ... | personas=36`
 - `Connected & authenticated to RCON mc:25575`
+- Nếu `personas/*.yaml` thiếu NPC: đúng một dòng `Off, because their NPCs are not in personas/*.yaml: ...` liệt kê tính năng bị tắt. Đủ NPC thì không có dòng này.
 - Khi có người online, mỗi **5 phút** `ai-director` ghi một dòng số liệu `METRICS {json}` gồm `reply_ms_p50`, `reply_ms_p95`, `llm_ms_p50`, `llm_ms_p95`, `fallback_rate`, `rcon_cmds_per_min`, `rcon_ms_p95`, `players`, `npcs`, `mspt`, `bark_llm`, `bark_static`, `bark_llm_dropped` (dùng `deque(maxlen=500)` trong RAM, **không** lưu DB, **không** chứa nội dung chat hay tên người chơi). Khi không có người online, dòng này không được ghi.
 - Dữ liệu hợp đồng thợ làm thuê được lưu nguyên tử tại `<world>/mc1-worker-contracts.nbt` cùng cơ chế `SaveGuard` với `mc1-builder-jobs.nbt` (tự động đi kèm backup world).
 
