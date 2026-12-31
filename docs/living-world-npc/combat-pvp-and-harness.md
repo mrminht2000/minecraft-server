@@ -53,6 +53,8 @@ Chiêu đầu tiên sớm nhất sau `6s` giao tranh, sau đó cách nhau khoả
 
 - Chiêu vũ khí chỉ dùng khi NPC có vũ khí đó, và mạnh yếu theo vũ khí thật đang cầm. Học được vũ khí mới thì có thêm chiêu: Mace có Trời giáng, giáo có Lao theo giáo, nỏ có Bắn liên thanh.
 - Phép: NPC cầm que phép và sách phù phép, chỉ là hình ảnh, đồ thật không đổi.
+- **Không theo lối mòn**: NPC không ra cùng một chiêu hai lần liền khi còn chiêu khác. Nó thử chiêu chưa dùng với bạn trước, sau đó dùng nhiều hơn chiêu từng trúng bạn, ít hơn chiêu bạn hay né được, nhưng không bỏ hẳn chiêu nào. Nhớ riêng cho từng người chơi tới khi server khởi động lại.
+- **Học thêm**: thua bạn tới mức thích ứng `3`, `6`, `9` thì mỗi mức có thêm một chiêu hợp với vũ khí đang mang; ai biết phép thì có thể học thêm phép. Mỗi NPC học theo thứ tự riêng.
 - Đối thủ cho người mới: Garrett và Pip không có chiêu; Riven, Rosalind và Sylas chỉ dùng từ `55%` máu.
 
 | Chiêu | NPC | Diễn ra | Cách đối phó |
