@@ -1,0 +1,50 @@
+    80.9 chat.type.advancement.task(Db019, chat.square_brackets(advancements.story.enter_the_nether.title()))
+    81.1 multiplayer.player.left(Db009)
+    81.8 chat.type.advancement.task(Db019, chat.square_brackets(advancements.nether.find_bastion.title()))
+    82.4 chat.type.advancement.challenge(Db019, chat.square_brackets(advancements.nether.netherite_armor.title()))
+    82.7 ✦ Welcome to Valoria, Db019.
+    82.7 Call @god anywhere for blessings, dawn, clear skies, or guidance.
+    82.7 Look at any NPC or tag @name to speak, trade, or take errands.
+    82.7 Hang a Bell at home to ward off outlaw spawns, or type !afk when away.
+    82.7 Unsure where to begin? Type !next. For all words of power, type !guide.
+    82.7 multiplayer.player.joined(🔥 [Outlaw] Malakor)
+    87.8 [🔥 Malakor the Ashblade → @Db019] Hear that crackling heat? Four gold ingots keeps your hide cool in Malakor's domain! Fresh from the forge! The ash sings in me!
+    96.0 [✦ Malakor → @Db019] Eat brimstone!
+    96.0 [bar] ✦ Malakor pulls a star down. Leave the ring!
+    96.9 [Valoria] ⚔ Malakor the Ashblade drew steel against Db019.
+    98.6 [🔥 Malakor the Ashblade → @Db019] Steel meets steel — stop dancing away.
+    99.9 [🔥 Malakor the Ashblade → @Db019] Blood and brimstone! Malakor's ashblade thirsts!
+   106.8 [✦ Malakor → @Db019] Hide behind that shield. Go on!
+   106.8 [bar] ✦ Malakor will throw the axe. Dodge, don't block!
+   111.2 multiplayer.player.left(🔨 [Raider] Talon)
+   113.8 multiplayer.player.left(✚ [Raider] Acolyte)
+   115.5 multiplayer.player.joined(Db020)
+   116.1 multiplayer.player.left(Db018)
+   117.0 chat.type.advancement.challenge(Db020, chat.square_brackets(advancements.nether.netherite_armor.title()))
+   117.4 multiplayer.player.joined(Riven)
+   117.5 multiplayer.player.left(🔱 [Outlaw] Corvus)
+   117.7 multiplayer.player.joined(Db021)
+   117.8 multiplayer.player.left(Db015)
+   118.1 multiplayer.player.left(🌌 [Boss] Valkyr)
+   118.6 [✦ Malakor → @Db019] I bring the Nether to your doorstep!
+   118.6 [bar] ✦ Malakor pulls lava from above. Leave the flames!
+   119.2 chat.type.advancement.challenge(Db021, chat.square_brackets(advancements.nether.netherite_armor.title()))
+   119.4 multiplayer.player.joined(❄ [Outlaw] Bjorn)
+   119.4 multiplayer.player.left(🛡 [Raider] Vanguard)
+   119.6 multiplayer.player.left(🌋 [Boss] Ignis)
+   121.2 multiplayer.player.joined(Db022)
+   121.3 multiplayer.player.left(Db016)
+   122.3 multiplayer.player.left(Db014)
+   122.8 chat.type.advancement.challenge(Db022, chat.square_brackets(advancements.nether.netherite_armor.title()))
+   123.1 multiplayer.player.joined(🕸 [Witch] Morrigan)
+   123.3 multiplayer.player.joined(Db023)
+   123.3 multiplayer.player.left(Db012)
+   123.6 multiplayer.player.joined(Db024)
+   123.6 multiplayer.player.left(Db008)
+   123.6 chat.type.advancement.task(Db024, chat.square_brackets(advancements.story.enter_the_nether.title()))
+   124.8 chat.type.advancement.challenge(Db023, chat.square_brackets(advancements.nether.netherite_armor.title()))
+   124.9 multiplayer.player.left(🔥 [Outlaw] Malakor)
+   125.0 multiplayer.player.joined(🏹 [Outlaw] Vexia)
+   125.1 chat.type.advancement.challenge(Db024, chat.square_brackets(advancements.nether.netherite_armor.title()))
+   125.3 multiplayer.player.joined(🌋 [Boss] Ignis)
+   125.9 multiplayer.player.left(♛ [Boss] Kaelen)

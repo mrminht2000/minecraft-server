@@ -1,0 +1,20 @@
+2026-12-31 15:05:58,762 [INFO] mc1.llm: 9Router-Style Dual-Combo Router initialized | chat_combo=[OFFLINE] | reasoning_combo=[OFFLINE]
+2026-12-31 15:05:59,138 [INFO] mc1.main: MC1 Living World AI Director started | model=qwen4-35b-npc | roaming_max=2 | personas=41
+2026-12-31 15:05:59,150 [INFO] mc1.rcon: Connected & authenticated to RCON mc:25575
+2026-12-31 15:05:59,204 [INFO] mc1.director: Synced Offline v3 UUID ops (1 entries): SimOp
+2026-12-31 15:05:59,358 [INFO] mc1.director: Startup cleanup completed (no orphaned NPC entities or Fake Players).
+2026-12-31 15:05:59,358 [INFO] mc1.logwatch: Starting real-time log watcher on /mc-data/logs/latest.log
+2026-12-31 15:05:59,358 [INFO] mc1.director: Starting World Director + Tactical Combat loop (tick=3.0s)
+2026-12-31 15:06:14,197 [INFO] mc1.llm: 9Router-Style Dual-Combo Router initialized | chat_combo=[OFFLINE] | reasoning_combo=[OFFLINE]
+2026-12-31 15:06:14,553 [INFO] mc1.main: MC1 Living World AI Director started | model=qwen4-35b-npc | roaming_max=2 | personas=41
+2026-12-31 15:06:14,565 [INFO] mc1.rcon: Connected & authenticated to RCON mc:25575
+2026-12-31 15:06:14,604 [INFO] mc1.director: Synced Offline v3 UUID ops (1 entries): SimOp
+2026-12-31 15:06:14,697 [INFO] mc1.director: Startup cleanup completed (no orphaned NPC entities or Fake Players).
+2026-12-31 15:06:14,697 [INFO] mc1.logwatch: Starting real-time log watcher on /mc-data/logs/latest.log
+2026-12-31 15:06:14,698 [INFO] mc1.director: Starting World Director + Tactical Combat loop (tick=3.0s)
+2026-12-31 15:06:29,719 [INFO] mc1.director: Synced players_sleeping_percentage=100% (real Overworld players=1)
+2026-12-31 15:06:38,786 [INFO] mc1.director: Synced players_sleeping_percentage=50% (real Overworld players=1)
+2026-12-31 15:06:38,855 [INFO] mc1.director: Spawned adaptive NPC 'Captain Thalassa the Tidebreaker' (FakePlayer=Thalassa, style=knight, minecraft:overworld, gearTier=1, power=39, form=+0.034, tune=-0.400, player=SimOp, adapt=Lv.0, nemesis=0, squad=none) at 5, 63, -9
+2026-12-31 15:06:38,856 [INFO] mc1.director: Fair-spawn selected 'thalassa' in biome=minecraft:plains (nemesis=False)
+2026-12-31 15:06:41,420 [INFO] mc1.director: Roaming NPC Thalassa died without majority player damage (MODE=NONE -> no loot).
+2026-12-31 15:06:41,789 [INFO] mc1.director: Synced players_sleeping_percentage=100% (real Overworld players=1)

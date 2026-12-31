@@ -1,0 +1,34 @@
+     5.9 [⚖ Odette the Broker → @SimAnna] I take my pay from the chest at 10, 64, -6. Which chest holds the goods to sell? Look at one and say 'this one', or say 'place a chest here'.
+     6.7 ✦ Welcome to Valoria, SimAnna.
+     6.7 Call @god anywhere for blessings, dawn, clear skies, or guidance.
+     6.7 Look at any NPC or tag @name to speak, trade, or take errands.
+     6.7 Hang a Bell at home to ward off outlaw spawns, or type !afk when away.
+     6.7 Unsure where to begin? Type !next. For all words of power, type !guide.
+     9.4 [⚖ Odette the Broker → @SimAnna] 5 Emeralds for each villager, and 1 more for every 100 blocks of way. Ten at a time. Say 'move villagers' and I show you how.
+    12.0 [⚖ Odette the Broker → @SimAnna] Take this Surveyor's Wand. Right-click each villager with the Surveyor's Wand, then the ground where he shall stand. For a cage click its wall from outside.
+    12.0 [⚖ Odette the Broker → @SimAnna] Then say 'ready', or 'cancel'.
+    15.5 [bar] ✦ 1 villager, 0 places. Now click where number 1 shall stand.
+    16.5 [bar] ✦ 2 villagers, 0 places. Now click where number 1 shall stand.
+    17.5 [bar] ✦ 3 villagers, 0 places. Now click where number 1 shall stand.
+    19.5 [bar] ✦ 3 villagers, 1 place. Now click where number 2 shall stand.
+    20.5 [bar] ✦ 3 villagers, 2 places. Now click where number 3 shall stand.
+    21.5 [bar] ✦ 3 villagers, 3 places, 15 Emeralds. Tell Odette 'ready'.
+    24.0 [bar] ✦ 4 villagers, 3 places. Now click where number 4 shall stand.
+    25.0 [bar] ✦ 4 villagers, 4 places, 20 Emeralds. Tell Odette 'ready'.
+    26.0 [bar] ✦ 4 villagers, 3 places. Now click where number 4 shall stand.
+    27.0 [bar] ✦ Nobody can stand there.
+    28.0 [bar] ✦ Left where he is.
+    28.7 [⚖ Odette the Broker → @SimAnna] Villagers to move: 3, for 15 Emeralds. Shall I? Mind: who has never traded may take up other work away from his table.
+    31.2 [⚖ Odette the Broker → @SimAnna] I am on my way. Leave their places free until they stand there.
+    31.6 multiplayer.player.joined(Odette)
+    34.8 [⚖ Odette the Broker → @SimAnna] Villagers in their new places: 3. That is all of them.
+    35.1 [⚖ Odette the Broker → @SimAnna] Right-click each villager with the Surveyor's Wand, then the ground where he shall stand. For a cage click its wall from outside. Then say 'ready', or 'cancel'.
+    38.1 [bar] ✦ 1 villager, 0 places. Now click where number 1 shall stand.
+    39.1 [bar] ✦ 2 villagers, 0 places. Now click where number 1 shall stand.
+    40.2 [bar] ✦ 2 villagers, 1 place. Now click where number 2 shall stand.
+    41.1 [bar] ✦ 2 villagers, 2 places, 12 Emeralds. Tell Odette 'ready'.
+    42.2 [⚖ Odette the Broker → @SimAnna] Villagers to move: 2, for 12 Emeralds. Shall I?
+    44.8 [⚖ Odette the Broker → @SimAnna] I am on my way. Leave their places free until they stand there.
+    79.6 Welcome back to Valoria, SimAnna.
+    81.5 [⚖ Odette the Broker → @SimAnna] Villagers in their new places: 1. Not possible: 1. I returned 6 Emeralds for those.
+    87.1 multiplayer.player.joined(SimBob)

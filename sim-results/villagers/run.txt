@@ -1,0 +1,36 @@
+PASS contract | CREATED id=odette-simanna worker=odette extra=false mult=1.00
+PASS pay | {'say': '@odette this is the pay chest', 'read': ["[⚖ Odette the Broker → @SimAnna] I take my pay from the chest at 10, 64, -6. Which chest holds the goods to sell? Look at one and say 'this one', or say 'place a chest here'.", '✦ Welcome to Valoria, SimAnna.', 'Call @god anywhere for blessings, dawn, clear skies, or guidance.', 'Look at any NPC or tag @name to speak, trade, or take errands.', 'Hang a Bell at home to ward off outlaw spawns, or type !afk when away.', 'Unsure where to begin? Type !next. For all words of power, type !guide.'], 'sec': 0.2}
+PASS price | {'say': '@odette how much does it cost to move villagers?', 'read': ["[⚖ Odette the Broker → @SimAnna] 5 Emeralds for each villager, and 1 more for every 100 blocks of way. Ten at a time. Say 'move villagers' and I show you how."], 'sec': 0.1}
+PASS begin | {'say': '@odette di chuyển villager giúp tôi', 'read': ["[⚖ Odette the Broker → @SimAnna] Take this Surveyor's Wand. Right-click each villager with the Surveyor's Wand, then the ground where he shall stand. For a cage click its wall from outside.", "[⚖ Odette the Broker → @SimAnna] Then say 'ready', or 'cancel'."], 'sec': 0.1}
+PASS picked | {'n': '3', 'placed': '0', 'fee': '0', 'untraded': '1'}
+PASS numbers-shown | 18
+PASS placed | {'n': '3', 'placed': '3', 'fee': '15', 'untraded': '1'}
+PASS the-place-in-the-cage-glows | 448
+PASS tells-how-far | ['[bar] ✦ 3 villagers, 1 place. Now click where number 2 shall stand.', '[bar] ✦ 3 villagers, 2 places. Now click where number 3 shall stand.', "[bar] ✦ 3 villagers, 3 places, 15 Emeralds. Tell Odette 'ready'."]
+PASS in-front-of-the-rock | {'n': '4', 'placed': '4', 'fee': '20', 'untraded': '1'}
+PASS no-place-without-headroom | {'n': '4', 'placed': '3', 'fee': '15', 'untraded': '1'}
+PASS taken-back | {'n': '3', 'placed': '3', 'fee': '15', 'untraded': '1'}
+PASS ready | {'say': '@odette ready', 'read': ['[⚖ Odette the Broker → @SimAnna] Villagers to move: 3, for 15 Emeralds. Shall I? Mind: who has never traded may take up other work away from his table.'], 'sec': 0.1}
+PASS nothing-before-the-yes | 
+PASS yes | {'say': '@odette yes', 'read': ['[⚖ Odette the Broker → @SimAnna] I am on my way. Leave their places free until they stand there.', 'multiplayer.player.joined(Odette)'], 'sec': 0.0}
+PASS paid | 25
+PASS in-the-open | [(35.25422953675772, 64.0, 2.7457704632422817), (41.5, 64.0, 1.5), (45.5, 64.5, 1.5)]
+PASS in-the-cage | [(35.25422953675772, 64.0, 2.7457704632422817), (41.5, 64.0, 1.5), (45.5, 64.5, 1.5)]
+PASS on-the-slab | [(35.25422953675772, 64.0, 2.7457704632422817), (41.5, 64.0, 1.5), (45.5, 64.5, 1.5)]
+PASS she-says-so | ['[⚖ Odette the Broker → @SimAnna] Villagers in their new places: 3. That is all of them.']
+PASS keeps-his-trades | Farmer has the following entity data: [{xp: 2, buy: {id: "minecraft:wheat", count: 20}, sell: {id: "minecraft:emerald", count: 1}, priceMultiplier: 0.05f, maxUses: 16}]
+PASS no-double | 
+PASS signs-are-gone | [18, []]
+PASS again | {'say': '@odette move villagers', 'read': ["[⚖ Odette the Broker → @SimAnna] Right-click each villager with the Surveyor's Wand, then the ground where he shall stand. For a cage click its wall from outside. Then say 'ready', or 'cancel'."], 'sec': 0.0}
+FAIL farther-is-dearer | {'n': '2', 'placed': '2', 'fee': '12', 'untraded': '0'}
+FAIL ready-2 | {'say': '@odette ready', 'read': ['[⚖ Odette the Broker → @SimAnna] Villagers to move: 2, for 12 Emeralds. Shall I?'], 'sec': 0.1}
+PASS yes-2 | {'say': '@odette yes', 'read': ['[⚖ Odette the Broker → @SimAnna] I am on my way. Leave their places free until they stand there.'], 'sec': 0.1}
+PASS goes-on-after-the-crash | [(136.31945857211852, 64.0, 5.470455332521829), (28.859698410190248, 64.0, 9.22868993594536)]
+PASS the-blocked-one-stays | [(136.31945857211852, 64.0, 5.470455332521829), (28.859698410190248, 64.0, 9.22868993594536)]
+PASS his-fee-comes-back | [25, 19]
+PASS tells-both | [['Welcome back to Valoria, SimAnna.', '[⚖ Odette the Broker → @SimAnna] Villagers in their new places: 1. Not possible: 1. I returned 6 Emeralds for those.'], ['[15:06:39] [Server thread/INFO]: [MC1-HUMAN-AI] ODETTE_MOVED_ONE odette SimAnna (11,64,4) -> (130,64,1)', '[15:06:43] [Server thread/INFO]: [MC1-HUMAN-AI] ODETTE_MOVE_FAILED odette SimAnna blocked (28,64,9)', '[15:06:43] [Server thread/INFO]: [MC1-HUMAN-AI] ODETTE_MOVE odette SimAnna moved=1 failed=1 refund=6']]
+PASS nobody-lost | 
+PASS no-chunk-kept | None
+PASS not-out-of-a-neighbours-hall | [{'n': '0', 'placed': '0', 'fee': '0', 'untraded': '0'}, (41.5, 64.0, 1.5), ['[bar] ✦ That villager trades for SimAnna.']]
+PASS no-errors | []
+== villagers: 33 pass, 2 fail

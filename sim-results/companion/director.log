@@ -1,0 +1,35 @@
+2026-12-31 14:59:45,085 [INFO] mc1.llm: 9Router-Style Dual-Combo Router initialized | chat_combo=[OFFLINE] | reasoning_combo=[OFFLINE]
+2026-12-31 14:59:45,437 [INFO] mc1.main: MC1 Living World AI Director started | model=qwen4-35b-npc | roaming_max=2 | personas=41
+2026-12-31 14:59:45,447 [INFO] mc1.rcon: Connected & authenticated to RCON mc:25575
+2026-12-31 14:59:45,481 [INFO] mc1.director: Synced Offline v3 UUID ops (1 entries): SimOp
+2026-12-31 14:59:45,610 [INFO] mc1.director: Startup cleanup completed (no orphaned NPC entities or Fake Players).
+2026-12-31 14:59:45,610 [INFO] mc1.logwatch: Starting real-time log watcher on /mc-data/logs/latest.log
+2026-12-31 14:59:45,611 [INFO] mc1.director: Starting World Director + Tactical Combat loop (tick=3.0s)
+2026-12-31 15:00:03,798 [INFO] mc1.director: Synced players_sleeping_percentage=100% (real Overworld players=1)
+2026-12-31 15:00:09,849 [INFO] mc1.director: Synced players_sleeping_percentage=40% (real Overworld players=2)
+2026-12-31 15:00:15,087 [INFO] mc1.director: Synced players_sleeping_percentage=20% (real Overworld players=2)
+2026-12-31 15:00:18,098 [INFO] mc1.director: Synced players_sleeping_percentage=18% (real Overworld players=2)
+2026-12-31 15:00:36,166 [INFO] mc1.director: Synced players_sleeping_percentage=16% (real Overworld players=2)
+2026-12-31 15:00:36,461 [INFO] mc1.director: Spawned adaptive NPC 'Sera the Shieldmaiden' (FakePlayer=Sera, style=knight, minecraft:overworld, gearTier=2, power=0, form=+0.000, tune=+0.000, player=SimAnna, adapt=Lv.0, nemesis=0, squad=none) at 6, 64, 6
+2026-12-31 15:02:48,558 [INFO] mc1.director: Synced players_sleeping_percentage=10% (real Overworld players=1)
+2026-12-31 15:02:59,984 [INFO] mc1.director: Spawned adaptive NPC 'Sera the Shieldmaiden' (FakePlayer=Sera, style=knight, minecraft:overworld, gearTier=2, power=0, form=+0.000, tune=+0.000, player=SimAnna, adapt=Lv.0, nemesis=0, squad=none) at 30, 64, -4
+2026-12-31 15:03:00,583 [INFO] mc1.director: Synced players_sleeping_percentage=16% (real Overworld players=2)
+2026-12-31 15:03:06,603 [INFO] mc1.director: Synced players_sleeping_percentage=10% (real Overworld players=1)
+2026-12-31 15:03:07,760 [INFO] mc1.director: Spawned adaptive NPC 'Pip the Runaway Squire' (FakePlayer=Pip, style=squire, minecraft:overworld, gearTier=1, power=44, form=-0.032, tune=-0.369, player=SimOp, adapt=Lv.0, nemesis=0, squad=none) at 22, 64, 26
+2026-12-31 15:03:07,761 [INFO] mc1.director: Fair-spawn selected 'pip' in biome=minecraft:plains (nemesis=False)
+2026-12-31 15:03:10,763 [INFO] mc1.director: Synced players_sleeping_percentage=9% (real Overworld players=1)
+2026-12-31 15:03:19,589 [INFO] mc1.director: Spawned adaptive NPC 'Sera the Shieldmaiden' (FakePlayer=Sera, style=knight, minecraft:overworld, gearTier=1, power=0, form=+0.000, tune=+0.000, player=SimOp, adapt=Lv.0, nemesis=0, squad=none) at 10, 64, 6
+2026-12-31 15:03:19,785 [INFO] mc1.director: Synced players_sleeping_percentage=8% (real Overworld players=1)
+2026-12-31 15:03:25,008 [INFO] mc1.director: Synced players_sleeping_percentage=15% (real Overworld players=2)
+2026-12-31 15:03:43,092 [INFO] mc1.director: Escalated human-AI roaming NPC pip to HOSTILE combat against SimOp
+2026-12-31 15:03:49,115 [INFO] mc1.director: Synced players_sleeping_percentage=16% (real Overworld players=2)
+2026-12-31 15:03:56,639 [INFO] mc1.director: Spawned adaptive NPC 'Sera the Shieldmaiden' (FakePlayer=Sera, style=knight, minecraft:overworld, gearTier=2, power=0, form=+0.000, tune=+0.000, player=SimAnna, adapt=Lv.0, nemesis=0, squad=none) at -0, 64, 4
+2026-12-31 15:03:59,685 [INFO] mc1.director: Synced players_sleeping_percentage=15% (real Overworld players=2)
+2026-12-31 15:03:59,714 [INFO] mc1.harness: Combat Harness updated pip vs SimAnna: won=False fitness=40.3 adapt=Lv.1 policy={'gapple_hp': 0.45, 'crit_chance': 0.39, 'strafe_flip': 22, 'axe_shield_break': False, 'use_ender_pearl': False, 'anti_pillar_bow': False, 'use_cobweb_trap': False, 'use_water_mlg': False, 'use_wind_charge': False, 'use_crossbow_burst': False, 'bait_and_retreat': False, 'flank_aggression': 0.25}
+2026-12-31 15:04:02,713 [INFO] mc1.director: Synced players_sleeping_percentage=8% (real Overworld players=1)
+2026-12-31 15:04:03,972 [INFO] mc1.director: Spawned adaptive NPC 'Sera the Shieldmaiden' (FakePlayer=Sera, style=knight, minecraft:the_nether, gearTier=2, power=0, form=+0.000, tune=+0.000, player=SimAnna, adapt=Lv.0, nemesis=0, squad=none) at 4, 61, 4
+2026-12-31 15:04:05,660 [INFO] mc1.director: Roaming NPC Pip withdrew neutrally (surrender) from SimAnna.
+2026-12-31 15:04:07,067 [INFO] mc1.director: Synced players_sleeping_percentage=18% (real Overworld players=2)
+2026-12-31 15:04:08,208 [INFO] mc1.director: Spawned adaptive NPC 'Sera the Shieldmaiden' (FakePlayer=Sera, style=knight, minecraft:overworld, gearTier=2, power=0, form=+0.000, tune=+0.000, player=SimAnna, adapt=Lv.0, nemesis=0, squad=none) at 2, 64, 4
+2026-12-31 15:04:11,230 [INFO] mc1.director: Synced players_sleeping_percentage=16% (real Overworld players=2)
+2026-12-31 15:04:20,267 [INFO] mc1.director: Synced players_sleeping_percentage=18% (real Overworld players=2)

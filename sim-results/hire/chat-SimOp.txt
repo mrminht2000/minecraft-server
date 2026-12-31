@@ -1,0 +1,27 @@
+     8.8 ✦ Welcome to Valoria, SimOp.
+     8.8 Call @god anywhere for blessings, dawn, clear skies, or guidance.
+     8.8 Look at any NPC or tag @name to speak, trade, or take errands.
+     8.8 Hang a Bell at home to ward off outlaw spawns, or type !afk when away.
+     8.9 Unsure where to begin? Type !next. For all words of power, type !guide.
+    10.5 multiplayer.player.joined(Barnaby)
+    11.6 multiplayer.player.joined(Orin)
+    12.7 multiplayer.player.joined(Lyra)
+    13.8 multiplayer.player.joined(Aldric)
+    13.9 [⚖ Barnaby the Peddler] Did you hear the herald's word, Orin Ironforge? SimOp entered the realm of Valoria.
+    14.9 multiplayer.player.joined(Cedric)
+    15.9 multiplayer.player.joined(Eldrin)
+    16.1 [⚒ Orin Ironforge] Aye, Barnaby the Peddler! Aldric's ink is scarcely dry and the whole market already whispers of it.
+    17.0 multiplayer.player.joined(Thorne)
+    18.0 multiplayer.player.joined(Freya)
+    19.2 multiplayer.player.joined(Valen)
+    19.9 [Valoria] Guild traders have arrived. Walk close to talk or right-click to browse.
+    39.5 multiplayer.player.joined(Dorin)
+    87.8 multiplayer.player.joined(Mira)
+   114.5 multiplayer.player.joined(Tomas)
+   188.3 multiplayer.player.joined(Pip)
+   192.5 multiplayer.player.joined(Rowan)
+   196.4 [🗡 Pip the Runaway Squire → @SimOp] Halt! I am Sir... well, just Pip. But I shall be a knight, and thou shalt be my first foe! Watch my sword! I practised on a fence post all morning. I won!
+   227.9 multiplayer.player.left(⛏ [Miner] Dorin)
+   230.6 multiplayer.player.left(SimAnna)
+   248.0 multiplayer.player.joined(SimAnna)
+   258.8 multiplayer.player.left(🗡 [Outlaw] Pip)

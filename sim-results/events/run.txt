@@ -1,0 +1,3 @@
+INFO who counts as away from the keyboard | ['There are 5 of a max of 40 players online: [AFK] Solo, np00, NP01, NP02, NP03', ['[15:04:24] [main/INFO]: MC1 Human AI 4.3.0 initialized (PvP 26.4.1 + Celestial God + Master Builder + AFK/Auto-Farm & Sanctuary Bell Guard)', '[15:05:15] [Server thread/INFO]: System chat: Solo is now AFK.']]
+INFO events | {'days': 68.0, 'pillager near Solo': 42, 'wandering_trader near Solo': 8}
+== events: 0 pass, 0 fail

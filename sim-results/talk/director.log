@@ -1,0 +1,30 @@
+2026-12-31 14:59:56,600 [INFO] mc1.llm: 9Router-Style Dual-Combo Router initialized | chat_combo=[OFFLINE] | reasoning_combo=[OFFLINE]
+2026-12-31 14:59:56,938 [INFO] mc1.main: MC1 Living World AI Director started | model=qwen4-35b-npc | roaming_max=2 | personas=41
+2026-12-31 14:59:56,947 [INFO] mc1.rcon: Connected & authenticated to RCON mc:25575
+2026-12-31 14:59:57,112 [INFO] mc1.director: Startup cleanup completed (no orphaned NPC entities or Fake Players).
+2026-12-31 14:59:57,112 [INFO] mc1.logwatch: Starting real-time log watcher on /mc-data/logs/latest.log
+2026-12-31 14:59:57,112 [INFO] mc1.director: Starting World Director + Tactical Combat loop (tick=3.0s)
+2026-12-31 15:00:15,161 [INFO] mc1.director: Synced players_sleeping_percentage=100% (real Overworld players=2)
+2026-12-31 15:00:41,740 [INFO] mc1.director: Summoned Seraph Aetherion hovering near SimAnna at 4.5 79.7 10.5 (minecraft:overworld)
+2026-12-31 15:00:42,359 [INFO] mc1.director: Synced players_sleeping_percentage=75% (real Overworld players=3)
+2026-12-31 15:02:46,905 [INFO] mc1.director: Natural visit: spawned human-skinned Archon Valen (FakePlayer=Valen, minecraft:overworld) at 22, 74, 26 near SimAnna
+2026-12-31 15:02:49,907 [INFO] mc1.director: Synced players_sleeping_percentage=60% (real Overworld players=3)
+2026-12-31 15:03:00,169 [INFO] mc1.director: Natural visit: spawned human-skinned Captain Thorne (FakePlayer=Thorne, minecraft:overworld) at 26, 78, 10 near SimCara
+2026-12-31 15:03:03,177 [INFO] mc1.director: Synced players_sleeping_percentage=50% (real Overworld players=3)
+2026-12-31 15:03:16,545 [INFO] mc1.director: Spawned adaptive NPC 'Garrett the Cutpurse' (FakePlayer=Garrett, style=rogue, minecraft:overworld, gearTier=1, power=24, form=+0.054, tune=-0.388, player=SimAnna, adapt=Lv.0, nemesis=0, squad=none) at 16, 71, -52
+2026-12-31 15:03:16,552 [INFO] mc1.director: Fair-spawn selected 'garrett' in biome=minecraft:old_growth_pine_taiga (nemesis=False)
+2026-12-31 15:03:19,556 [INFO] mc1.director: Synced players_sleeping_percentage=42% (real Overworld players=3)
+2026-12-31 15:03:20,727 [INFO] mc1.director: Spawned adaptive NPC 'Rowan the Ranger' (FakePlayer=Rowan, style=archer, minecraft:overworld, gearTier=1, power=0, form=+0.000, tune=+0.000, player=SimAnna, adapt=Lv.0, nemesis=0, squad=none) at -2, 63, 44
+2026-12-31 15:03:20,728 [INFO] mc1.director: Fair-spawn selected 'rowan' in biome=minecraft:old_growth_pine_taiga (nemesis=False)
+2026-12-31 15:03:23,734 [INFO] mc1.director: Synced players_sleeping_percentage=37% (real Overworld players=3)
+2026-12-31 15:03:32,774 [INFO] mc1.director: Synced players_sleeping_percentage=42% (real Overworld players=3)
+2026-12-31 15:03:56,820 [INFO] mc1.director: Escalated human-AI roaming NPC garrett to HOSTILE combat against SimAnna
+2026-12-31 15:04:15,999 [INFO] mc1.director: Natural visit: spawned human-skinned Orin Ironforge (FakePlayer=Orin, minecraft:overworld) at 24, 83, -26 near SimAnna
+2026-12-31 15:04:19,006 [INFO] mc1.director: Synced players_sleeping_percentage=37% (real Overworld players=3)
+2026-12-31 15:04:47,464 [INFO] mc1.director: Natural visit: spawned human-skinned Barnaby the Peddler (FakePlayer=Barnaby, minecraft:overworld) at -32, 64, 12 near SimBen
+2026-12-31 15:04:50,470 [INFO] mc1.director: Synced players_sleeping_percentage=33% (real Overworld players=3)
+2026-12-31 15:04:59,495 [INFO] mc1.director: METRICS {"reply_ms_p50":27.79,"reply_ms_p95":588.05,"llm_ms_p50":null,"llm_ms_p95":null,"fallback_rate":1.0,"rcon_cmds_per_min":197.83,"rcon_ms_p95":2.93,"players":3,"npcs":6,"mspt":2.29,"bark_llm":0,"bark_static":1,"bark_llm_dropped":1}
+2026-12-31 15:05:21,813 [INFO] mc1.harness: Combat Harness updated garrett vs SimAnna: won=True fitness=324.3 adapt=Lv.0 policy={'gapple_hp': 0.45, 'crit_chance': 0.34, 'strafe_flip': 18, 'axe_shield_break': False, 'use_ender_pearl': False, 'anti_pillar_bow': False, 'use_cobweb_trap': False, 'use_water_mlg': False, 'use_wind_charge': False, 'use_crossbow_burst': False, 'bait_and_retreat': True, 'flank_aggression': 0.7}
+2026-12-31 15:05:26,328 [INFO] mc1.director: Roaming NPC Garrett withdrew neutrally (mercy) from SimAnna.
+2026-12-31 15:05:26,562 [INFO] mc1.director: Synced players_sleeping_percentage=37% (real Overworld players=3)
+2026-12-31 15:06:28,019 [INFO] mc1.director: Summoned Seraph Aetherion hovering near SimAnna at -0.3 78.7 0.0 (minecraft:overworld)

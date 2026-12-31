@@ -1,0 +1,30 @@
+     7.7 ✦ Welcome to Valoria, SimOp.
+     7.7 Call @god anywhere for blessings, dawn, clear skies, or guidance.
+     7.7 Look at any NPC or tag @name to speak, trade, or take errands.
+     7.7 Hang a Bell at home to ward off outlaw spawns, or type !afk when away.
+     7.7 Unsure where to begin? Type !next. For all words of power, type !guide.
+     9.3 multiplayer.player.joined(Barnaby)
+    10.3 multiplayer.player.joined(Orin)
+    11.4 multiplayer.player.joined(Lyra)
+    12.5 multiplayer.player.joined(Aldric)
+    13.6 multiplayer.player.joined(Cedric)
+    13.6 [⚖ Barnaby the Peddler] Have you glimpsed SimAnna's settlement in the daylight, Orin Ironforge? Fresh timbers go up every sunrise.
+    14.7 multiplayer.player.joined(Eldrin)
+    15.7 multiplayer.player.joined(Thorne)
+    15.8 [⚒ Orin Ironforge] Aye, Barnaby the Peddler — good stonework draws good coin, and I mean to be here when the roofs are finished!
+    16.8 multiplayer.player.joined(Freya)
+    17.9 multiplayer.player.joined(Valen)
+    18.7 [Valoria] Guild traders have arrived. Walk close to talk or right-click to browse.
+    29.3 multiplayer.player.joined(Bram)
+    41.4 [⚒ Bram the Guild Builder → @SimAnna] A cottage, a watchtower, a storage barn, walls and bridges, and every design you save or have in the folio. Say 'show me your blueprints'.
+    45.4 [⚒ Bram the Guild Builder → @SimAnna] Here is my catalogue, 15 designs in it. Click a name for size, price and pictures.
+    49.4 [⚒ Bram the Guild Builder → @SimAnna] Oh, you're too kind, SimAnna! You made my day.
+    53.4 [⚒ Bram the Guild Builder → @SimAnna] Cottage: 169 blocks for 8 Emeralds, about 2 min. Put the materials in a chest within 12 blocks of 46 64 16. Shall I start?
+    57.4 [⚒ Bram the Guild Builder → @SimAnna] I could not start yet.
+    61.4 [⚒ Bram the Guild Builder → @SimAnna] Cottage: 169 blocks for 8 Emeralds, about 2 min. Shall I start?
+    65.4 [⚒ Bram the Guild Builder → @SimAnna] Agreed! I take up my hammer at once.
+   125.8 multiplayer.player.joined(Dorin)
+   156.6 multiplayer.player.left(⛏ [Miner] Dorin)
+   187.6 multiplayer.player.joined(Pip)
+   191.8 multiplayer.player.joined(Rowan)
+   229.1 multiplayer.player.left(🗡 [Outlaw] Pip)

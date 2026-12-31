@@ -1,0 +1,5 @@
+     2.1 multiplayer.player.joined(np00)
+     2.7 multiplayer.player.joined(NP01)
+     3.3 multiplayer.player.joined(NP02)
+     3.6 multiplayer.player.joined(NP03)
+    36.5 player.afk.enter(Solo)

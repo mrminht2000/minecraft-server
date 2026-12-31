@@ -1,0 +1,11 @@
+PASS floor | Test failed
+PASS bed-is-read | Stan has the following entity data: {pos: [I; 5, 62, 3005], pitch: 0.0f, forced: 1b, yaw: 0.0f, dimension: "minecraft:overworld"}
+INFO walker | {'track': [[1, [3, 62, 0], (2.9694802461742524, 62.0, 0.5), 'ACTIVITY state=ACTIVE idle_sec=0 stationary_sec=10 in_combat=false hostile_near=false sanctuary=false bell=none responded=false'], [41, [196, 62, 17], (196.48027531538384, 62.0, 16.719515054176934), 'ACTIVITY state=ACTIVE idle_sec=0 stationary_sec=0 in_combat=false hostile_near=false sanctuary=false bell=none responded=false'], [81, [321, 62, 161], (320.6000886700612, 62.0, 160.88845611057363), 'ACTIVITY state=ACTIVE idle_sec=0 stationary_sec=0 in_combat=false hostile_near=false sanctuary=false bell=none responded=false'], [121, [304
+PASS outlaws-came | [{'bot': 'Pip', 'met': 'Wanda', 'after': 10.3, 'said': 'breathe too hard. Prove him wrong with me! I practised on a fence post all morning. I won!', 'fight': True, 'end': True, 't': 173}, {'bot': 'Garrett', 'met': 'Stan', 'after': 9.0, 'said': 's for safe passage, or taste cold stone! Slept well, ate better. My knife fair hums today!', 'fight': True, 'end': True, 't': 236}, {'bot': 'Pip', 'met': 'Stan', 'after': 9.0, 'said': 'trike. Wait, should I have told thee that? I practised on a fence post all morning. I won!', 'fight': True, 'end': True, 't': 297}, {'bot': 'Pip', 'met': 'Stan', 'after':
+PASS nearly-all-meet-somebody | {'came': 7, 'met': 7, 'seconds': [10.3, 9.0, 9.0, 9.0, 8.9, 6.0, 9.0]}
+PASS the-walker-meets-some | ['Wanda', 'Stan', 'Stan', 'Stan', 'Stan', 'Wanda', 'Stan']
+PASS the-one-who-stays-too | ['Wanda', 'Stan', 'Stan', 'Stan', 'Stan', 'Wanda', 'Stan']
+PASS nobody-comes-for-the-glider | ['Wanda', 'Stan', 'Stan', 'Stan', 'Stan', 'Wanda', 'Stan', 'Wanda']
+PASS who-stays-close-is-fought | [('Pip', True), ('Garrett', True), ('Pip', True), ('Pip', True), ('Pip', True), ('Pip', True), ('Pip', True)]
+PASS errors | []
+== meet: 9 pass, 0 fail

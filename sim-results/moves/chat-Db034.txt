@@ -1,0 +1,80 @@
+   203.9 multiplayer.player.left(Db028)
+   205.3 chat.type.advancement.challenge(Db034, chat.square_brackets(advancements.nether.netherite_armor.title()))
+   205.4 multiplayer.player.left(🌋 [Boss] Ignis)
+   205.6 multiplayer.player.joined(🌊 [Outlaw] Thalassa)
+   205.7 ✦ Welcome to Valoria, Db034.
+   205.7 Call @god anywhere for blessings, dawn, clear skies, or guidance.
+   205.7 Look at any NPC or tag @name to speak, trade, or take errands.
+   205.7 Hang a Bell at home to ward off outlaw spawns, or type !afk when away.
+   205.7 Unsure where to begin? Type !next. For all words of power, type !guide.
+   207.4 multiplayer.player.joined(Db035)
+   207.4 multiplayer.player.left(Db021)
+   208.9 chat.type.advancement.challenge(Db035, chat.square_brackets(advancements.nether.netherite_armor.title()))
+   209.0 multiplayer.player.left(Db024)
+   209.2 multiplayer.player.joined(🔨 [Raider] Talon)
+   210.0 [🌊 Captain Thalassa the Tidebreaker → @Db034] No ship sails these waters unchallenged — let's see if you swim faster than my trident!
+   220.5 [✦ Thalassa → @Db034] The sea has no shore tonight. It comes to you!
+   220.5 [bar] ✦ Thalassa calls down the storm!
+   224.7 [✦ Thalassa → @Db034] Here comes the tide!
+   224.7 [bar] ✦ Thalassa will ride the rain at you. Sidestep!
+   225.1 [Valoria] ⚔ Captain Thalassa the Tidebreaker drew steel against Db034.
+   231.5 [bar] ✦ Thalassa marked you for the lightning. Move!
+   232.2 multiplayer.player.left(🏜 [Outlaw] Zahir)
+   235.0 multiplayer.player.left(👁 [Boss] Malrec)
+   235.4 [✦ Thalassa → @Db034] The sea takes what it wants!
+   235.4 [bar] ✦ Thalassa raises the sea. Run to the side!
+   235.9 multiplayer.player.joined(Db036)
+   235.9 multiplayer.player.left(Db029)
+   237.4 chat.type.advancement.challenge(Db036, chat.square_brackets(advancements.nether.netherite_armor.title()))
+   237.7 multiplayer.player.joined(⚔ [Outlaw] Riven)
+   238.6 multiplayer.player.left(Db026)
+   242.0 multiplayer.player.left(🔱 [Outlaw] Corvus)
+   243.2 multiplayer.player.left(🧪 [Outlaw] Sylas)
+   245.9 multiplayer.player.joined(Db037)
+   246.0 multiplayer.player.left(Db033)
+   246.5 [✦ Thalassa → @Db034] Chase me, then!
+   246.5 [bar] ✦ Thalassa shoots on the run. Cut the way off!
+   246.9 multiplayer.player.joined(Db038)
+   247.0 multiplayer.player.left(Db031)
+   247.1 multiplayer.player.left(✚ [Raider] Acolyte)
+   247.5 chat.type.advancement.challenge(Db037, chat.square_brackets(advancements.nether.netherite_armor.title()))
+   247.8 multiplayer.player.joined(❄ [Outlaw] Bjorn)
+   248.5 chat.type.advancement.challenge(Db038, chat.square_brackets(advancements.nether.netherite_armor.title()))
+   248.7 multiplayer.player.joined(♛ [Boss] Kaelen)
+   250.9 multiplayer.player.joined(Db039)
+   251.3 multiplayer.player.left(Db032)
+   252.5 chat.type.advancement.challenge(Db039, chat.square_brackets(advancements.nether.netherite_armor.title()))
+   252.8 multiplayer.player.joined(🏹 [Outlaw] Vexia)
+   256.7 [✦ Thalassa → @Db034] The sea takes what it wants!
+   256.7 [bar] ✦ Thalassa raises the sea. Run to the side!
+   259.5 multiplayer.player.left(🔨 [Raider] Talon)
+   260.9 chat.type.advancement.task(Db039, chat.square_brackets(advancements.story.deflect_arrow.title()))
+   261.9 [bar] ✦ Thalassa marked you for the lightning. Move!
+   262.0 chat.type.advancement.task(Db038, chat.square_brackets(advancements.story.deflect_arrow.title()))
+   263.1 [🌊 Captain Thalassa the Tidebreaker → @Db034] The abyss claims its rhythm!
+   263.2 multiplayer.player.joined(Db040)
+   263.3 multiplayer.player.left(Db035)
+   264.8 chat.type.advancement.challenge(Db040, chat.square_brackets(advancements.nether.netherite_armor.title()))
+   264.9 multiplayer.player.joined(🏹 [Raider] Duskshot)
+   268.7 [✦ Thalassa → @Db034] Rise, waves! Fall, sky!
+   268.7 [bar] ✦ Thalassa calls down the storm!
+   273.0 [✦ Thalassa → @Db034] Too slow! Over here!
+   273.0 [bar] ✦ Thalassa shoots on the run. Cut the way off!
+   274.3 chat.type.advancement.task(Db040, chat.square_brackets(advancements.story.deflect_arrow.title()))
+   283.4 [✦ Thalassa → @Db034] Brace, landling!
+   283.4 [bar] ✦ Thalassa raises the sea. Run to the side!
+   289.2 multiplayer.player.left(❄ [Outlaw] Bjorn)
+   289.3 [🌊 Captain Thalassa the Tidebreaker → @Db034] The Void folds distance into nothing.
+   293.2 multiplayer.player.joined(Db041)
+   293.2 multiplayer.player.left(Db037)
+   294.0 [✦ Thalassa → @Db034] Too slow! Over here!
+   294.0 [bar] ✦ Thalassa shoots on the run. Cut the way off!
+   294.7 chat.type.advancement.challenge(Db041, chat.square_brackets(advancements.nether.netherite_armor.title()))
+   294.9 multiplayer.player.joined(🔨 [Raider] Talon)
+   298.8 multiplayer.player.left(⚔ [Outlaw] Riven)
+   301.5 [bar] ✦ Thalassa marked you for the lightning. Move!
+   302.4 multiplayer.player.left(Db036)
+   304.6 [✦ Thalassa → @Db034] Strike them down!
+   304.6 [bar] ✦ Thalassa points at the clouds. Leave the sparks!
+   305.5 chat.type.advancement.task(Db041, chat.square_brackets(advancements.story.deflect_arrow.title()))
+   310.5 multiplayer.player.left(🌊 [Outlaw] Thalassa)

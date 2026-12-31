@@ -1,0 +1,19 @@
+PASS she-comes | (-26.32, 61.779242185308334, -13.29)
+PASS she-dares-him | ['multiplayer.player.joined(Thalassa)', "[🌊 Captain Thalassa the Tidebreaker → @SimOp] No ship sails these waters unchallenged — let's see if you swim faster than my trident!", "[Valoria] Thalassa dares you to a boat race past five floating lights.\nSay 'yes' to row, or 'no'."]
+PASS five-marks-no-blocks | [(-15.5, -7.5), (-39.5, -18.5), (-57.5, -0.5), (-81.5, 8.5), (-98.5, -11.5)]
+PASS she-sits-in-her-boat | 🌊 [Outlaw] Thalassa has the following entity data: {Entity: {Tags: ["mc1_race", "mc1_mount", "mc1_spawn_epoch_0"], OnGround: 0b, Air: 300s, UUID: [I; 145434324, -151892466, -1229372416, 557270528], In
+PASS full-speed-wins | ['Thalassa VS SimOp WON', ["[Valoria] Thalassa dares you to a boat race past five floating lights.\nSay 'yes' to row, or 'no'.", '[🌊 Captain Thalassa the Tidebreaker → @SimOp] Five lights on the water, SimOp. Last one there scrubs my deck! Ready...', '[🌊 Captain Thalassa the Tidebreaker → @SimOp] Beaten in my own waters! Hold out your hands, SimOp. You earned this.', '[Valoria] Won from the captain: 6 Emeralds, prismarine crystals and a nautilus shell.']]
+PASS prize | {'emerald': 6, 'prismarine_crystals': 4, 'nautilus_shell': 1}
+PASS nothing-left | 0
+PASS she-ends-beside-him | [(-97.33804186688009, 62.49672502885615, -10.288744547029854), (-95.5691489479524, 62.1875, -8.955884615012582)]
+PASS again | {'say': "@thalassa let's race again", 'read': ['[🌊 Captain Thalassa the Tidebreaker → @SimOp] Five lights on the water, SimOp. Last one there scrubs my deck! Ready...'], 'sec': 0.1}
+PASS second-win-pays-nothing | ['Thalassa VS SimOp WON', ['[🌊 Captain Thalassa the Tidebreaker → @SimOp] Five lights on the water, SimOp. Last one there scrubs my deck! Ready...', '[🌊 Captain Thalassa the Tidebreaker → @SimOp] Beaten in my own waters! Hold out your hands, SimOp. You earned this.', '[Valoria] The captain pays only for the first race you win in a day.']]
+PASS third | {'say': '@thalassa race me', 'read': ['[🌊 Captain Thalassa the Tidebreaker → @SimOp] Five lights on the water, SimOp. Last one there scrubs my deck! Ready...'], 'sec': 0.1}
+PASS slow-loses | Thalassa VS SimOp LOST
+PASS fourth | {'say': '@thalassa đua thuyền đi', 'read': ['[🌊 Captain Thalassa the Tidebreaker → @SimOp] Five lights on the water, SimOp. Last one there scrubs my deck! Ready...'], 'sec': 0.1}
+PASS leaving-the-boat-ends-it | 0
+PASS no-boat | {'say': '@thalassa race!', 'read': ['[🌊 Captain Thalassa the Tidebreaker → @SimOp] Race me on what, your knees? Take the oars of a boat first, SimOp.'], 'sec': 0.1}
+PASS before-the-crash | {'say': '@thalassa race!', 'read': ['[🌊 Captain Thalassa the Tidebreaker → @SimOp] Five lights on the water, SimOp. Last one there scrubs my deck! Ready...'], 'sec': 0.1}
+PASS a-crash-leaves-nothing | [6, 0]
+INFO ledger | []
+== race: 17 pass, 0 fail

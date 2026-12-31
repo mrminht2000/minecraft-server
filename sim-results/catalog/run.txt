@@ -1,0 +1,41 @@
+PASS anna-ask | {'say': '@cedric I would like to hire Bram', 'read': ['multiplayer.player.joined(Bram)', "[🔨 Bram the Guild Builder → @SimAnna] Which chest shall hold my pay? Look at one and say 'this one', or say 'place a chest here' and I set one down where you look.", "[🏛 Master Cedric → @SimAnna] Splendid choice, SimAnna! Summoning Bram the Guild Builder (Journeyman) with a Surveyor's Wand — remember, my friends earn up to -30% off labor!", "[Valoria] Bram (Journeyman, 1.7 blk/s) arrived! Right-click corners with Surveyor's Wand, then say '@bram flatten', '@bram blueprints', '@bram build watchtower', or '
+PASS all-designs-read | CATALOG held n=15 shown=15
+PASS ask | {'say': '@bram cho tôi xem các bản vẽ', 'read': ['[⚒ Bram the Guild Builder → @SimAnna] You have my catalogue already. It now shows all 15 designs, the newest too.'], 'sec': 0.1}
+PASS opens | 1
+PASS list | pages: [{raw: {bold: 1b, extra: [{bold: 0b, color: "black", text: "\n15 designs\n"}, {click_event: {command: "/catalog people", action: "run_command"}, bold: 0b, color: "dark_blue", hover_event: {action: "show_text", value: "What they do, what they cost, how well you know them"}, text: "[NPCs for hire]"}, {bold: 0b, color: "black", text: "\n"}, {click_event: {command: "/catalog open black_pearl_ship", action: "run_command"}, bold: 0b, color: "dark_blue", hover_event: {action: "show_text", value: "Black Pearl Ship: 51 by 152, 154 high"}, text: "Black Pearl Ship"}, {bold: 0b, color: "black", tex
+PASS signed | 
+PASS design | pages: [{raw: {bold: 1b, extra: [{bold: 0b, color: "black", text: "\n"}, {click_event: {command: "/catalog pictures old_trading_hall", action: "run_command"}, bold: 0b, color: "dark_blue", hover_event: {action: "show_text", value: "From all four corners, for a minute"}, text: "[Show pictures]"}, {bold: 0b, color: "black", text: "\n"}, {click_event: {command: "/catalog price old_trading_hall", action: "run_command"}, bold: 0b, color: "dark_blue", hover_event: {action: "show_text", value: "Bram names the price first and waits for your yes"}, text: "[Build it here]"}, {bold: 0b, color: "black", t
+PASS buttons-before-the-numbers | pages: [{raw: {bold: 1b, extra: [{bold: 0b, color: "black", text: "\n"}, {click_event: {command: "/catalog pictures colosseum", action: "run_command"}, bold: 0b, color: "dark_blue", hover_event: {action: "show_text", value: "From all four corners, for a minute"}, text: "[Show pictures]"}, {bold: 0b, color: "black", text: "\n"}, {click_event: {command: "/catalog price colosseum", action: "run_command"}, bold: 0b, color: "dark_blue", hover_event: {action: "show_text", value: "Bram names the price first and waits for your yes"}, text: "[Build it here]"}, {bold: 0b, color: "black", text: "\n"}, {c
+PASS three-prices | [143, 229, 409]
+PASS one-price | [[143, 229, 409], '[⚒ Bram the Guild Builder → @SimAnna] Old trading hall: 5176 blocks for 208 Emeralds, about 58 min. Put the materials in a chest within 12 blocks of 20 63 20. Shall I start? [Valoria] Still missing: 657 stripped spruce log, 317 lime stained glass, 282 spruce stairs, 241 oak leaves, 231 spruce planks, 155 vine, 131 spruce shelf, 130 stripped oak wood, 124 spruce trapdoor, 105 andesite, 100 stone, 9']
+INFO no | {'say': '@bram no', 'read': ['[⚒ Bram the Guild Builder → @SimAnna] As you wish. My hammer waits.'], 'sec': 3.6}
+PASS four-pictures | [(2000000000, 16384, 33), (2000000001, 16384, 31), (2000000002, 16384, 32), (2000000003, 16384, 35)]
+PASS four-frames | {57: 76, 58: 76, 59: 76, 60: 76}
+PASS nothing-in-the-world | 
+PICTURES black_pearl_ship [17, 17, 17, 18] [43, 41, 42, 43]
+PICTURES bridge [31, 31, 31, 31] [10, 10, 10, 10]
+PICTURES colosseum [35, 32, 32, 35] [4, 4, 4, 4]
+PICTURES cottage [56, 56, 56, 56] [10, 10, 10, 10]
+PICTURES japanese_medium_house [36, 38, 35, 35] [47, 48, 48, 47]
+PICTURES large_spruce_house [20, 21, 21, 20] [25, 31, 28, 27]
+PICTURES medium_house [33, 33, 33, 33] [37, 37, 36, 37]
+PICTURES medium_house_2 [30, 30, 30, 30] [24, 24, 24, 24]
+PICTURES mega_house [34, 30, 30, 35] [38, 37, 37, 36]
+PICTURES old_mansion [34, 33, 33, 34] [27, 30, 30, 27]
+PICTURES old_trading_hall [30, 30, 31, 31] [33, 31, 32, 35]
+PICTURES simple_house [31, 29, 31, 29] [26, 25, 25, 25]
+PICTURES storage_barn [56, 56, 56, 56] [8, 8, 8, 8]
+PICTURES wall_segment [53, 53, 53, 53] [4, 4, 4, 4]
+PICTURES watchtower [43, 43, 43, 43] [12, 12, 12, 12]
+PASS every-design-has-pictures | [15, {}]
+PASS gone-after-a-minute | [[117, 118, 119, 120], [45, 53, 117, 118, 119, 120]]
+PASS filter | {'say': '@bram catalog house', 'read': ["[⚒ Bram the Guild Builder → @SimAnna] I turned my catalogue to 'house': 6 designs. Ask for 'catalog' to see them all."], 'sec': 0.2}
+PASS filtered | pages: [{raw: {bold: 1b, extra: [{bold: 0b, color: "black", text: "\n6 for 'house'\n"}, {click_event: {command: "/catalog people", action: "run_command"}, bold: 0b, color: "dark_blue", hover_event: {action: "show_text", value: "What they do, what they cost, how well you know them"}, text: "[NPCs for hire]"}, {bold: 0b, color: "black", text: "\n"}, {click_event: {command: "/catalog open japanese_medium_house", action: "run_command"}, bold: 0b, color: "dark_blue", hover_event: {action: "show_text", value: "Japanese Medium House: 51 by 57, 42 high"}, text: "Japanese Medium Hous."}, {bold: 0b, col
+PASS no-such | {'say': '@bram catalog spaceship', 'read': ["[⚒ Bram the Guild Builder → @SimAnna] I have 15 designs, but no 'spaceship' among them. Say 'catalog' to see them all."], 'sec': 0.4}
+PASS saved | ['SAVED brick_shed size=4x4x4 blocks=64', 'SEL dim=minecraft:overworld pos1=40,63,40 pos2=43,66,43']
+PASS all-again | {'say': '@bram catalog', 'read': ['[⚒ Bram the Guild Builder → @SimAnna] You have my catalogue already. It now shows all 15 designs, the newest too.'], 'sec': 0.1}
+PASS new-one-is-in | pages: [{raw: {bold: 1b, extra: [{bold: 0b, color: "black", text: "\n16 designs\n"}, {click_event: {command: "/catalog people", action: "run_command"}, bold: 0b, color: "dark_blue", hover_event: {action: "show_text", value: "What they do, what they cost, how well you know them"}, text: "[NPCs for hire]"}, {bold: 0b, color: "black", text: "\n"}, {click_event: {command: "/catalog open black_pearl_sh
+PASS odd-clicks-do-no-harm | 1
+PASS needs-the-book-in-hand | ['command.expected.separator()', '...og open ../../secretcommand.context.here()', "✦ Hold Bram's catalogue in your hand for that."]
+PASS no-errors | []
+== catalog: 24 pass, 0 fail

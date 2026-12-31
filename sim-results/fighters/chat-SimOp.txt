@@ -1,0 +1,24 @@
+     9.4 ✦ Welcome to Valoria, SimOp.
+     9.4 Call @god anywhere for blessings, dawn, clear skies, or guidance.
+     9.4 Look at any NPC or tag @name to speak, trade, or take errands.
+     9.4 Hang a Bell at home to ward off outlaw spawns, or type !afk when away.
+     9.4 Unsure where to begin? Type !next. For all words of power, type !guide.
+    11.0 multiplayer.player.joined(Barnaby)
+    12.0 multiplayer.player.joined(Orin)
+    13.1 multiplayer.player.joined(Lyra)
+    13.7 [⚖ Barnaby the Peddler] Say, Orin Ironforge, have emeralds felt heavier since SimBert started delving deeper?
+    14.3 multiplayer.player.joined(Aldric)
+    15.4 multiplayer.player.joined(Cedric)
+    15.9 [⚒ Orin Ironforge] Never complain about crisp coin, Barnaby the Peddler — our guild ledgers have rarely looked finer.
+    16.5 multiplayer.player.joined(Eldrin)
+    17.7 multiplayer.player.joined(Thorne)
+    18.9 multiplayer.player.joined(Freya)
+    20.1 multiplayer.player.joined(Valen)
+    20.9 [Valoria] Guild traders have arrived. Walk close to talk or right-click to browse.
+    45.8 multiplayer.player.joined(Elara)
+   144.0 multiplayer.player.joined(Sera)
+   188.0 multiplayer.player.joined(Pip)
+   200.1 [🗡 Pip the Runaway Squire → @SimAnna] En garde! My master says I leap too far and breathe too hard. Prove him wrong with me! I practised on a fence post all morning. I won!
+   209.7 [✚ Elara the Dawnmender → @SimAnna] It has been an honor fighting beside you, SimAnna. Call upon the Mercenary Guild whenever you need Elara again!
+   209.7 multiplayer.player.left(✚ [Ally] Elara)
+   213.7 multiplayer.player.left(🛡 [Ally] Sera)

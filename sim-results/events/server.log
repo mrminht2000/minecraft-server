@@ -1,0 +1,1332 @@
+[15:04:14] [main/INFO]: Loading Minecraft 26.4.1 with Fabric Loader 0.20.1
+[15:04:14] [main/INFO]: Mappings not present!
+[15:04:14] [main/WARN]: Warnings were found!
+ - Mod 'Inventory Sorter' (inventorysorter) 3.0.3 recommends version 22.0.0-rc.1 or later of modmenu, which is missing!
+	 - You should install version 22.0.0-rc.1 or later of modmenu for the optimal experience.
+ - Mod 'Quick Leaf Decay' (quickleafdecay) 1.1.1 recommends any version of modmenu, which is missing!
+	 - You should install any version of modmenu for the optimal experience.
+[15:04:14] [main/INFO]: Loading 133 mods:
+	- alternate-current 1.9.0
+	- balm 26.4.0.3
+	   \-- kuma_api 26.4.0.3
+	- carpet 26.4.1+v261219
+	- chunky 1.5.123
+	- cloth-config 26.4.173
+	   \-- cloth-basic-math 0.6.1
+	- clumps 26.4.1.1
+	- craftingtweaks 26.4.0.1
+	- distanthorizons 3.5.0
+	- easywhitelist 1.2.1
+	- essential_commands 0.43.0-mc26.4
+	   |-- ec-core 1.3.0-mc26.4
+	   |-- placeholder-api 3.3.0+26.4
+	   |-- playerabilitylib 1.16.0
+	   \-- server_translations_api 3.2.0+26.3
+	- fabric-api 0.170.1+26.4.1
+	   |-- fabric-advancement-api-v1 1.0.12+d014d2f6ed
+	   |-- fabric-api-base 2.2.0+d014d2f6ed
+	   |-- fabric-api-lookup-api-v1 2.0.32+d014d2f6ed
+	   |-- fabric-biome-api-v1 20.2.12+d014d2f6ed
+	   |-- fabric-block-api-v1 3.2.1+d014d2f6ed
+	   |-- fabric-block-getter-api-v2 2.0.16+d014d2f6ed
+	   |-- fabric-command-api-v2 4.0.6+d014d2f6ed
+	   |-- fabric-content-registries-v0 16.0.3+d014d2f6ed
+	   |-- fabric-convention-tags-v2 4.12.6+a5185b5eed
+	   |-- fabric-crash-report-info-v1 1.0.12+d014d2f6ed
+	   |-- fabric-creative-tab-api-v1 5.0.33+d014d2f6ed
+	   |-- fabric-data-attachment-api-v1 2.2.56+d014d2f6ed
+	   |-- fabric-data-generation-api-v1 28.0.18+a5185b5eed
+	   |-- fabric-debug-api-v1 1.0.13+d014d2f6ed
+	   |-- fabric-dimensions-v1 5.1.30+d014d2f6ed
+	   |-- fabric-entity-events-v1 6.0.12+d014d2f6ed
+	   |-- fabric-events-interaction-v0 5.3.24+d014d2f6ed
+	   |-- fabric-game-rule-api-v1 5.0.5+d014d2f6ed
+	   |-- fabric-item-api-v1 15.0.7+d014d2f6ed
+	   |-- fabric-lifecycle-events-v1 4.1.16+d014d2f6ed
+	   |-- fabric-loot-api-v3 4.0.20+d014d2f6ed
+	   |-- fabric-menu-api-v1 2.0.51+d014d2f6ed
+	   |-- fabric-message-api-v1 7.1.5+d014d2f6ed
+	   |-- fabric-mod-protocol-api-v1 1.0.7+d014d2f6ed
+	   |-- fabric-networking-api-v1 6.4.11+d014d2f6ed
+	   |-- fabric-object-builder-api-v1 25.0.21+d014d2f6ed
+	   |-- fabric-particles-v1 5.0.43+d014d2f6ed
+	   |-- fabric-permission-api-v1 2.0.7+d014d2f6ed
+	   |-- fabric-recipe-api-v1 10.0.26+d014d2f6ed
+	   |-- fabric-registry-sync-v0 8.1.17+67194773ed
+	   |-- fabric-rendering-fluids-v1 7.0.3+d014d2f6ed
+	   |-- fabric-resource-conditions-api-v1 7.0.4+d014d2f6ed
+	   |-- fabric-resource-loader-v0 3.3.37+4fc5413fed
+	   |-- fabric-resource-loader-v1 3.1.9+d014d2f6ed
+	   |-- fabric-serialization-api-v1 2.0.14+d014d2f6ed
+	   |-- fabric-tag-api-v1 2.1.21+d014d2f6ed
+	   |-- fabric-transfer-api-v1 8.0.41+d014d2f6ed
+	   \-- fabric-transitive-access-wideners-v1 9.0.9+d014d2f6ed
+	- fabric-language-kotlin 1.14.4+kotlin.2.5.0
+	   |-- org_jetbrains_kotlin_kotlin-reflect 2.5.0
+	   |-- org_jetbrains_kotlin_kotlin-stdlib 2.5.0
+	   |-- org_jetbrains_kotlin_kotlin-stdlib-jdk7 2.5.0
+	   |-- org_jetbrains_kotlin_kotlin-stdlib-jdk8 2.5.0
+	   |-- org_jetbrains_kotlinx_atomicfu-jvm 0.33.0
+	   |-- org_jetbrains_kotlinx_kotlinx-coroutines-core-jvm 1.11.0
+	   |-- org_jetbrains_kotlinx_kotlinx-coroutines-jdk8 1.11.0
+	   |-- org_jetbrains_kotlinx_kotlinx-datetime-jvm 0.8.0
+	   |-- org_jetbrains_kotlinx_kotlinx-io-bytestring-jvm 0.9.3
+	   |-- org_jetbrains_kotlinx_kotlinx-io-core-jvm 0.9.3
+	   |-- org_jetbrains_kotlinx_kotlinx-serialization-cbor-jvm 1.13.0
+	   |-- org_jetbrains_kotlinx_kotlinx-serialization-core-jvm 1.13.0
+	   \-- org_jetbrains_kotlinx_kotlinx-serialization-json-jvm 1.13.0
+	- fabricloader 0.20.1
+	   \-- mixinextras 0.5.5
+	- ferritecore 9.0.0
+	- inventorysorter 3.0.3
+	   |-- com_github_erosb_everit-json-schema 1.14.4
+	   |-- fabric-permissions-api-v0 0.7.2
+	   \-- org_json_json 20231013
+	- jamlib 2.3.3+26.4.x
+	- java 25
+	- jei 32.5.0.18
+	- krypton 0.3.3
+	   \-- com_velocitypowered_velocity-native 4.3.2-SNAPSHOT
+	- ledger 1.3.26
+	   |-- com_fasterxml_jackson_core_jackson-annotations 2.12.2
+	   |-- com_fasterxml_jackson_core_jackson-core 2.12.2
+	   |-- com_fasterxml_jackson_core_jackson-databind 2.12.2
+	   |-- com_fasterxml_jackson_datatype_jackson-datatype-jsr310 2.12.2
+	   |-- com_fasterxml_jackson_module_jackson-module-kotlin 2.12.2
+	   |-- com_moandjiezana_toml_toml4j 0.7.2
+	   |-- com_uchuhimo_konf-core 1.1.2
+	   |-- com_uchuhimo_konf-toml 1.1.2
+	   |-- fabric-permissions-api-v0 0.7.2
+	   |-- org_apache_commons_commons-text 1.9
+	   |-- org_javassist_javassist 3.26.0-GA
+	   |-- org_jetbrains_exposed_exposed-core 1.0.0-rc-2
+	   |-- org_jetbrains_exposed_exposed-dao 1.0.0-rc-2
+	   |-- org_jetbrains_exposed_exposed-java-time 1.0.0-rc-2
+	   |-- org_jetbrains_exposed_exposed-jdbc 1.0.0-rc-2
+	   |-- org_reflections_reflections 0.9.12
+	   |-- org_xerial_sqlite-jdbc 3.50.3.0
+	   \-- server_translations_api 3.2.0+26.3
+	- lithium 0.27.1+mc26.4
+	- mc1-human-ai 4.3.0
+	- mezz_config 0.7.6
+	- minecraft 26.4.1
+	- polymer-bundled 0.19.1+26.4.1
+	   |-- polymer-autohost 0.19.1+26.4.1
+	   |-- polymer-blocks 0.19.1+26.4.1
+	   |-- polymer-common 0.19.1+26.4.1
+	   |-- polymer-core 0.19.1+26.4.1
+	   |    |-- polymer-networking 0.19.1+26.4.1
+	   |    |    \-- polymer-common 0.19.1+26.4.1
+	   |    \-- polymer-registry-sync-manipulator 0.19.1+26.4.1
+	   |-- polymer-resource-pack 0.19.1+26.4.1
+	   |    \-- polymer-common 0.19.1+26.4.1
+	   |-- polymer-resource-pack-extras 0.19.1+26.4.1
+	   |-- polymer-sound-patcher 0.19.1+26.4.1
+	   \-- polymer-virtual-entity 0.19.1+26.4.1
+	        \-- polymer-common 0.19.1+26.4.1
+	- quickleafdecay 1.1.1
+	   \-- mixinextras 0.5.5
+	- rightclickharvest 4.7.2+26.4.x
+	- scalablelux 0.3.0-alpha.0.11+26.4.1
+	- servercore 1.6.2+26.4.1
+	   |-- org_yaml_snakeyaml 2.7
+	   |-- placeholder-api 3.3.0+26.4
+	   |-- space_arim_dazzleconf_dazzleconf-core 1.3.0-M2
+	   \-- space_arim_dazzleconf_dazzleconf-ext-snakeyaml 1.3.0-M2
+	- servux 0.13.1
+	- skinrestorer 2.11.1+26.4-fabric
+	   \-- org_mineskin_java-client 3.4.0
+	- spark 1.10.201
+	   \-- fabric-permissions-api-v0 0.7.2
+	- universal-graves 3.14.1+26.4.1
+	   |-- common-protection-api 2.0.0
+	   |-- placeholder-api 3.3.0+26.4
+	   |-- predicate-api 0.11.0+26.4
+	   |-- server_translations_api 3.2.0+26.3
+	   \-- sgui 2.3.0+26.4
+	- veinminer 2.14.1
+	   |-- de_miraculixx_core 2.14.1
+	   \-- de_miraculixx_veinminer-common 2.14.1
+	- voicechat 2.6.28+26.4.1
+	   \-- voicechat_api 2.6.27
+[15:04:14] [main/INFO]: SpongePowered MIXIN Subsystem Version=0.8.7 Source=file:/data/libraries/net/fabricmc/sponge-mixin/0.17.5+mixin.0.8.7/sponge-mixin-0.17.5+mixin.0.8.7.jar Service=Knot/Fabric Env=SERVER
+[15:04:14] [main/WARN]: Reference map 'clumps.refmap.json' for clumps.mixins.json could not be read. If this is a development environment you can ignore this message
+[15:04:15] [main/INFO]: Loaded configuration file for Lithium: 169 options available, 0 override(s) found.
+[15:04:15] [main/WARN]: Reference map 'skinrestorer.refmap.json' for skinrestorer.mixins.json could not be read. If this is a development environment you can ignore this message
+[15:04:15] [main/WARN]: Reference map 'skinrestorer.refmap.json' for skinrestorer.fabric.mixins.json could not be read. If this is a development environment you can ignore this message
+[15:04:15] [main/INFO]: Apply DH mixin [com.seibel.distanthorizons.fabric.mixins.server.MixinChunkGenerator] -> [net.minecraft.world.level.chunk.ChunkGenerator]...
+[15:04:15] [main/INFO]: Apply DH mixin [com.seibel.distanthorizons.fabric.mixins.server.MixinChunkMap] -> [net.minecraft.server.level.ChunkMap]...
+[15:04:15] [main/INFO]: Apply DH mixin [com.seibel.distanthorizons.fabric.mixins.server.MixinEntity] -> [net.minecraft.world.entity.Entity]...
+[15:04:15] [main/INFO]: Apply DH mixin [com.seibel.distanthorizons.fabric.mixins.server.MixinServerPlayer] -> [net.minecraft.server.level.ServerPlayer]...
+[15:04:15] [main/INFO]: Apply DH mixin [com.seibel.distanthorizons.fabric.mixins.server.MixinTracingExecutor] -> [net.minecraft.TracingExecutor]...
+[15:04:15] [main/INFO]: Apply DH mixin [com.seibel.distanthorizons.fabric.mixins.server.MixinUtilBackgroundThread] -> [net.minecraft.util.Util]...
+[15:04:15] [main/INFO]: Apply DH mixin [com.seibel.distanthorizons.fabric.mixins.server.MixinLevelTicks] -> [net.minecraft.world.ticks.LevelTicks]...
+[15:04:15] [main/INFO]: Apply DH mixin [com.seibel.distanthorizons.fabric.mixins.server.MixinServerLevelStructureManager] -> [net.minecraft.server.level.ServerLevel]...
+[15:04:15] [main/WARN]: Error loading class: net/minecraft/network/protocol/game/ClientboundCommandsPacket$ArgumentNodeStub (java.lang.ClassNotFoundException: net/minecraft/network/protocol/game/ClientboundCommandsPacket$ArgumentNodeStub)
+[15:04:15] [main/WARN]: @Mixin target net/minecraft/network/protocol/game/ClientboundCommandsPacket$ArgumentNodeStub was not found polymer-core.mixins.json:command.ArgumentNodeStubMixin from mod polymer-core
+[15:04:15] [main/WARN]: Error loading class: com/simibubi/create/content/kinetics/base/BlockBreakingKineticBlockEntity (java.lang.ClassNotFoundException: com/simibubi/create/content/kinetics/base/BlockBreakingKineticBlockEntity)
+[15:04:16] [main/INFO]: Initializing MixinExtras via com.llamalad7.mixinextras.service.MixinExtrasServiceImpl(version=0.5.5).
+[15:04:22] [main/INFO]: Mod proxy balm:permissions resolved as net.blay09.mods.balm.platform.permissions.internal.CommonBalmPermissions@6f942d3a
+[15:04:22] [main/INFO]: [EasyWhitelist] Whitelist is now name-based.
+[15:04:22] [main/INFO]: [EssentialCommands]: Mod Load Initiated.
+[15:04:22] [main/INFO]: [EssentialCommands]: Mod Load Complete.
+[15:04:22] [main/INFO]: Initializing JamLib on Fabric
+[15:04:22] [ForkJoinPool.commonPool-worker-1/INFO]: No Essential Commands release found for Minecraft 26.4.1.
+[15:04:22] [main/INFO]: Compression will use libdeflate (Linux x86_64), encryption will use OpenSSL 3.x.x (Linux x86_64)
+[15:04:22] [main/INFO]: Updated config file at /data/./config/rightclickharvest.json5
+[15:04:22] [main/INFO]: Initializing Right Click Harvest on FABRIC
+[15:04:22] [main/INFO]: [ServerCore] Loaded V1.6.2+26.4.1!
+[15:04:22] [main/INFO]: Environment: Environment[discoveryUrl=https://discovery.minecraftservices.com/minecraft/client, name=PROD]
+[15:04:23] [main/INFO]: Veinminer Version: 2.14.1 (fabric)
+[15:04:23] [main/INFO]: Created settings.json default config
+[15:04:23] [main/INFO]: [voicechat] Compatibility version 20
+[15:04:23] [main/INFO]: [voicechat] Loading plugins
+[15:04:23] [main/INFO]: [voicechat] Loaded 0 plugin(s)
+[15:04:23] [main/INFO]: [voicechat] Initializing plugins
+[15:04:23] [main/INFO]: [voicechat] Initialized 0 plugin(s)
+[15:04:23] [DefaultDispatcher-worker-1/INFO]: veinminer is up to date
+[15:04:23] [main/INFO]: Initializing Distant Horizons server, firing DhApiBeforeDhInitEvent event...
+[15:04:23] [main/INFO]: Running library validation...
+[15:04:23] [main/INFO]: Distant Horizons, Version: 3.5.0
+[15:04:23] [main/INFO]: Registering Fabric Server Events
+[15:04:23] [main/INFO]: Registered mod compatibility accessor for: [Starlight-Fabric-1.18.X].
+[15:04:23] [main/INFO]: Skipping mod compatibility accessor for: [optifine]
+[15:04:23] [main/INFO]: Skipping mod compatibility accessor for: [bclib]
+[15:04:23] [main/INFO]: Skipping mod compatibility accessor for: [c2me]
+[15:04:23] [main/INFO]: Skipping mod compatibility accessor for: [imm_ptl_core, immersive_portals, immersive_portals_core]
+[15:04:23] [main/INFO]: Registered mod compatibility accessor for: [chunky].
+[15:04:23] [main/INFO]: Skipping mod compatibility accessor for: [iris]
+[15:04:23] [main/INFO]: Initialising config for [DistantHorizons]
+[15:04:23] [main/INFO]: [DistantHorizons] Config initialised
+[15:04:23] [main/INFO]: Dimension ignoring disabled, DH will render all dimensions.
+[15:04:23] [main/INFO]: Applying config to loggers
+[15:04:23] [main/INFO]: Distant Horizons server Initialized, adding event subscribers...
+[15:04:23] [main/INFO]: Krypton is now accelerating your Minecraft server's networking stack 🚀
+[15:04:23] [main/INFO]: Initializing Ledger 1.3.26
+[15:04:23] [main/INFO]: No config file, Creating
+[15:04:24] [main/INFO]: MC1 Human AI 4.3.0 initialized (PvP 26.4.1 + Celestial God + Master Builder + AFK/Auto-Farm & Sanctuary Bell Guard)
+[15:04:24] [main/INFO]: Environment: Environment[discoveryUrl=https://discovery.minecraftservices.com/minecraft/client, name=PROD]
+[15:04:24] [Worker-Main-2/INFO]: No existing world data, creating new world
+[15:04:24] [Worker-Main-2/ERROR]: No key layers in MapLike[{}]
+[15:04:25] [Worker-Main-3/INFO]: Loaded 1919 advancements
+[15:04:25] [ForkJoinPool.commonPool-worker-1/INFO]: Loaded 355 translation keys
+[15:04:25] [main/INFO]: Applied 0 biome modifications to 0 of 68 new biomes in 1.421 ms
+[15:04:25] [main/INFO]: i18nLang#load: File: '/assets/servux/lang/en_us.json' has been loaded successfully
+[15:04:25] [main/WARN]: i18nOptionManager#buildLanguageOptions(servux): Detected [3] available options.
+[15:04:25] [main/WARN]: getTransmitDir(): Created schematic transmit directory '/data/schematics'
+[15:04:25] [Server thread/INFO]: Garbage collectors: [G1 Young Generation, G1 Concurrent GC, G1 Old Generation]
+[15:04:25] [Server thread/WARN]: Distant Horizons: G1 Garbage collector detected.
+This can cause FPS stuttering. 
+It's recommended to use a concurrent garbage collector 
+like ZGC (Java 21+) or Shenandoah (Java 8 through 17) 
+for a smoother experience. 
+This warning can be disabled in the DH config.
+[15:04:25] [Server thread/INFO]: Explicit Garbage Collection: [Disabled]
+[15:04:25] [Server thread/INFO]: Running Delayed setup...
+[15:04:25] [Server thread/INFO]: Delayed setup complete, firing DhApiAfterDhInitEvent event...
+[15:04:25] [Server thread/INFO]: Checking for Distant Horizons [STABLE] update for MC [26.4.1]...
+[15:04:26] [Server thread/INFO]: Distant Horizons already up to date.
+[15:04:26] [Server thread/INFO]: Distant Horizons server Initialized at 
+[15:04:26] [Server thread/INFO]: [EssentialCommands]: Saving world_data.dat (Spawn/Warps)...
+[15:04:26] [Server thread/INFO]: [EssentialCommands]: world_data.dat saved.
+[15:04:26] [Server thread/INFO]: Created rules file at path: config/essentialcommands/rules.txt
+[15:04:26] [Server thread/INFO]: Starting background profiler...
+[15:04:26] [Server thread/INFO]: Created blocks.json default config
+[15:04:26] [Server thread/INFO]: Created groups.json default config
+[15:04:26] [Server thread/WARN]: No player list available!
+[15:04:26] [Server thread/INFO]: Started [DhServerWorld] of type [SERVER_ONLY].
+[15:04:26] [Server thread/INFO]: SQL: CREATE TABLE IF NOT EXISTS players (id INTEGER PRIMARY KEY AUTOINCREMENT, player_id BINARY(16) NOT NULL, player_name VARCHAR(16) NOT NULL, first_join TEXT NOT NULL, last_join TEXT NOT NULL, CONSTRAINT chk_players_signed_integer_id CHECK (id BETWEEN -2147483648 AND 2147483647))
+[15:04:26] [Server thread/INFO]: SQL: CREATE UNIQUE INDEX players_player_id ON players (player_id)
+[15:04:26] [Server thread/INFO]: SQL: CREATE TABLE IF NOT EXISTS ActionIdentifiers (id INTEGER PRIMARY KEY AUTOINCREMENT, action_identifier VARCHAR(16) NOT NULL, CONSTRAINT chk_ActionIdentifiers_signed_integer_id CHECK (id BETWEEN -2147483648 AND 2147483647))
+[15:04:26] [Server thread/INFO]: SQL: CREATE UNIQUE INDEX ActionIdentifiers_action_identifier ON ActionIdentifiers (action_identifier)
+[15:04:26] [Server thread/INFO]: SQL: CREATE TABLE IF NOT EXISTS worlds (id INTEGER PRIMARY KEY AUTOINCREMENT, identifier VARCHAR(191) NOT NULL, CONSTRAINT chk_worlds_signed_integer_id CHECK (id BETWEEN -2147483648 AND 2147483647))
+[15:04:26] [Server thread/INFO]: SQL: CREATE UNIQUE INDEX worlds_identifier ON worlds (identifier)
+[15:04:26] [Server thread/INFO]: SQL: CREATE TABLE IF NOT EXISTS ObjectIdentifiers (id INTEGER PRIMARY KEY AUTOINCREMENT, identifier VARCHAR(191) NOT NULL, CONSTRAINT chk_ObjectIdentifiers_signed_integer_id CHECK (id BETWEEN -2147483648 AND 2147483647))
+[15:04:26] [Server thread/INFO]: SQL: CREATE UNIQUE INDEX ObjectIdentifiers_identifier ON ObjectIdentifiers (identifier)
+[15:04:26] [Server thread/INFO]: SQL: CREATE TABLE IF NOT EXISTS sources (id INTEGER PRIMARY KEY AUTOINCREMENT, "name" VARCHAR(30) NOT NULL, CONSTRAINT chk_sources_signed_integer_id CHECK (id BETWEEN -2147483648 AND 2147483647))
+[15:04:26] [Server thread/INFO]: SQL: CREATE UNIQUE INDEX sources_name ON sources ("name")
+[15:04:26] [Server thread/INFO]: SQL: CREATE TABLE IF NOT EXISTS actions (id INTEGER PRIMARY KEY AUTOINCREMENT, action_id INT NOT NULL, "time" TEXT NOT NULL, x INT NOT NULL, y INT NOT NULL, z INT NOT NULL, world_id INT NOT NULL, object_id INT NOT NULL, old_object_id INT NOT NULL, block_state TEXT NULL, old_block_state TEXT NULL, "source" INT NOT NULL, player_id INT NULL, extra_data TEXT NULL, rolled_back BOOLEAN NOT NULL, CONSTRAINT fk_actions_action_id__id FOREIGN KEY (action_id) REFERENCES ActionIdentifiers(id) ON DELETE RESTRICT ON UPDATE RESTRICT, CONSTRAINT fk_actions_world_id__id FOREIGN KEY (world_id) REFERENCES worlds(id) ON DELETE RESTRICT ON UPDATE RESTRICT, CONSTRAINT fk_actions_object_id__id FOREIGN KEY (object_id) REFERENCES ObjectIdentifiers(id) ON DELETE RESTRICT ON UPDATE RESTRICT, CONSTRAINT fk_actions_old_object_id__id FOREIGN KEY (old_object_id) REFERENCES ObjectIdentifiers(id) ON DELETE RESTRICT ON UPDATE RESTRICT, CONSTRAINT fk_actions_source__id FOREIGN KEY ("source") REFERENCES sources(id) ON DELETE RESTRICT ON UPDATE RESTRICT, CONSTRAINT fk_actions_player_id__id FOREIGN KEY (player_id) REFERENCES players(id) ON DELETE RESTRICT ON UPDATE RESTRICT, CONSTRAINT chk_actions_signed_integer_id CHECK (id BETWEEN -2147483648 AND 2147483647), CONSTRAINT chk_actions_signed_integer_x CHECK (x BETWEEN -2147483648 AND 2147483647), CONSTRAINT chk_actions_signed_integer_y CHECK (y BETWEEN -2147483648 AND 2147483647), CONSTRAINT chk_actions_signed_integer_z CHECK (z BETWEEN -2147483648 AND 2147483647))
+[15:04:26] [Server thread/INFO]: SQL: CREATE INDEX actions_action_id ON actions (action_id)
+[15:04:26] [Server thread/INFO]: SQL: CREATE INDEX actions_time ON actions ("time")
+[15:04:26] [Server thread/INFO]: SQL: CREATE INDEX actions_object_id ON actions (object_id)
+[15:04:26] [Server thread/INFO]: SQL: CREATE INDEX actions_old_object_id ON actions (old_object_id)
+[15:04:26] [Server thread/INFO]: SQL: CREATE INDEX actions_source ON actions ("source")
+[15:04:26] [Server thread/INFO]: SQL: CREATE INDEX actions_player_id ON actions (player_id)
+[15:04:26] [Server thread/INFO]: SQL: CREATE INDEX actions_by_location ON actions (x, y, z, world_id)
+[15:04:26] [Server thread/INFO]: Tables created
+[15:04:26] [DefaultDispatcher-worker-3/INFO]: Inserting 1961 registry keys into the database...
+[15:04:26] [Server thread/INFO]: Starting minecraft server version 26.4.1
+[15:04:26] [Server thread/INFO]: Loading properties
+[15:04:26] [Server thread/INFO]: Default game type: SURVIVAL
+[15:04:26] [Server thread/INFO]: Starting Minecraft server on *:25565
+[15:04:26] [Server thread/WARN]: **** SERVER IS RUNNING IN OFFLINE/INSECURE MODE!
+[15:04:26] [Server thread/WARN]: The server will make no attempt to authenticate usernames. Beware.
+[15:04:26] [Server thread/WARN]: While this makes the game possible to play without internet access, it also opens up the ability for hackers to connect with any username they choose.
+[15:04:26] [Server thread/WARN]: To change this, set "online-mode" to "true" in the server.properties file.
+[15:04:26] [Server thread/INFO]: Preparing level "world"
+[15:04:27] [Server thread/INFO]: [STDOUT]: [ScalableLux] Lighting scaling is disabled (due to low parallelism in the settings)
+[15:04:27] [Server thread/INFO]: Running SQL update script: [sqlScripts/0010-sqlite-createInitialDataTables.sql], for repo: [./world/dimensions/minecraft/overworld/data/DistantHorizons.sqlite]
+[15:04:27] [Server thread/INFO]: Running SQL update script: [sqlScripts/0020-sqlite-createFullDataSourceV2Tables.sql], for repo: [./world/dimensions/minecraft/overworld/data/DistantHorizons.sqlite]
+[15:04:27] [Server thread/INFO]: Running SQL update script: [sqlScripts/0030-sqlite-changeTableJournaling.sql], for repo: [./world/dimensions/minecraft/overworld/data/DistantHorizons.sqlite]
+[15:04:27] [Server thread/INFO]: Running SQL update script: [sqlScripts/0031-sqlite-useSqliteWalJournaling.sql], for repo: [./world/dimensions/minecraft/overworld/data/DistantHorizons.sqlite]
+[15:04:27] [Server thread/INFO]: Running SQL update script: [sqlScripts/0040-sqlite-removeRenderCache.sql], for repo: [./world/dimensions/minecraft/overworld/data/DistantHorizons.sqlite]
+[15:04:27] [Server thread/INFO]: Running SQL update script: [sqlScripts/0050-sqlite-addApplyToParentIndex.sql], for repo: [./world/dimensions/minecraft/overworld/data/DistantHorizons.sqlite]
+[15:04:27] [Server thread/INFO]: Running SQL update script: [sqlScripts/0060-sqlite-createChunkHashTable.sql], for repo: [./world/dimensions/minecraft/overworld/data/DistantHorizons.sqlite]
+[15:04:27] [Server thread/INFO]: Running SQL update script: [sqlScripts/0070-sqlite-createBeaconBeamTable.sql], for repo: [./world/dimensions/minecraft/overworld/data/DistantHorizons.sqlite]
+[15:04:27] [Server thread/INFO]: Running SQL update script: [sqlScripts/0080-sqlite-addApplyToChildrenColumn.sql], for repo: [./world/dimensions/minecraft/overworld/data/DistantHorizons.sqlite]
+[15:04:27] [Server thread/INFO]: Running SQL update script: [sqlScripts/0090-sqlite-addAdjacentFullDataColumns.sql], for repo: [./world/dimensions/minecraft/overworld/data/DistantHorizons.sqlite]
+[15:04:27] [Server thread/INFO]: Running SQL update script: [sqlScripts/0100-sqlite-deleteLowDetailDataForRegen.sql], for repo: [./world/dimensions/minecraft/overworld/data/DistantHorizons.sqlite]
+[15:04:27] [Server thread/INFO]: Running SQL update script: [sqlScripts/0110-sqlite-addApplyToParentIndex.sql], for repo: [./world/dimensions/minecraft/overworld/data/DistantHorizons.sqlite]
+[15:04:27] [Server thread/INFO]: Running SQL update script: [sqlScripts/0120-sqlite-clearChunkHashes.sql], for repo: [./world/dimensions/minecraft/overworld/data/DistantHorizons.sqlite]
+[15:04:27] [Server thread/INFO]: Running SQL update script: [sqlScripts/0130-sqlite-regenerateOldLods.sql], for repo: [./world/dimensions/minecraft/overworld/data/DistantHorizons.sqlite]
+[15:04:27] [Server thread/INFO]: Started DhServerLevel for [Wrapped{ServerLevel[world]@minecraft:overworld}] at [[LocalSaveStructure@(./world/dimensions/minecraft/overworld/data)]].
+[15:04:27] [DH-Full Data Migration Thread[0]/INFO]: No migration necessary.
+[15:04:27] [Server thread/INFO]: Selecting global world spawn...
+[15:04:27] [DH-Request Module Ticker [minecraft:overworld] Thread[0]/INFO]: No caveless density candidates found, using final density.
+[15:04:27] [DH-Request Module Ticker [minecraft:overworld] Thread[0]/INFO]: Creating world gen queue
+[15:04:27] [DH-Request Module Ticker [minecraft:overworld] Thread[0]/INFO]: Created world gen queue
+[15:04:27] [DH-Request Module Ticker [minecraft:overworld] Thread[0]/INFO]: Set world gen queue for level [minecraft:overworld].
+[15:04:27] [Server thread/INFO]: Running SQL update script: [sqlScripts/0010-sqlite-createInitialDataTables.sql], for repo: [./world/dimensions/minecraft/the_end/data/DistantHorizons.sqlite]
+[15:04:27] [Server thread/INFO]: Running SQL update script: [sqlScripts/0020-sqlite-createFullDataSourceV2Tables.sql], for repo: [./world/dimensions/minecraft/the_end/data/DistantHorizons.sqlite]
+[15:04:27] [Server thread/INFO]: Running SQL update script: [sqlScripts/0030-sqlite-changeTableJournaling.sql], for repo: [./world/dimensions/minecraft/the_end/data/DistantHorizons.sqlite]
+[15:04:27] [Server thread/INFO]: Running SQL update script: [sqlScripts/0031-sqlite-useSqliteWalJournaling.sql], for repo: [./world/dimensions/minecraft/the_end/data/DistantHorizons.sqlite]
+[15:04:27] [Server thread/INFO]: Running SQL update script: [sqlScripts/0040-sqlite-removeRenderCache.sql], for repo: [./world/dimensions/minecraft/the_end/data/DistantHorizons.sqlite]
+[15:04:27] [Server thread/INFO]: Running SQL update script: [sqlScripts/0050-sqlite-addApplyToParentIndex.sql], for repo: [./world/dimensions/minecraft/the_end/data/DistantHorizons.sqlite]
+[15:04:27] [Server thread/INFO]: Running SQL update script: [sqlScripts/0060-sqlite-createChunkHashTable.sql], for repo: [./world/dimensions/minecraft/the_end/data/DistantHorizons.sqlite]
+[15:04:27] [Server thread/INFO]: Running SQL update script: [sqlScripts/0070-sqlite-createBeaconBeamTable.sql], for repo: [./world/dimensions/minecraft/the_end/data/DistantHorizons.sqlite]
+[15:04:27] [Server thread/INFO]: Running SQL update script: [sqlScripts/0080-sqlite-addApplyToChildrenColumn.sql], for repo: [./world/dimensions/minecraft/the_end/data/DistantHorizons.sqlite]
+[15:04:27] [Server thread/INFO]: Running SQL update script: [sqlScripts/0090-sqlite-addAdjacentFullDataColumns.sql], for repo: [./world/dimensions/minecraft/the_end/data/DistantHorizons.sqlite]
+[15:04:27] [Server thread/INFO]: Running SQL update script: [sqlScripts/0100-sqlite-deleteLowDetailDataForRegen.sql], for repo: [./world/dimensions/minecraft/the_end/data/DistantHorizons.sqlite]
+[15:04:27] [Server thread/INFO]: Running SQL update script: [sqlScripts/0110-sqlite-addApplyToParentIndex.sql], for repo: [./world/dimensions/minecraft/the_end/data/DistantHorizons.sqlite]
+[15:04:27] [Server thread/INFO]: Running SQL update script: [sqlScripts/0120-sqlite-clearChunkHashes.sql], for repo: [./world/dimensions/minecraft/the_end/data/DistantHorizons.sqlite]
+[15:04:27] [Server thread/INFO]: Running SQL update script: [sqlScripts/0130-sqlite-regenerateOldLods.sql], for repo: [./world/dimensions/minecraft/the_end/data/DistantHorizons.sqlite]
+[15:04:27] [DH-Full Data Migration Thread[0]/INFO]: No migration necessary.
+[15:04:27] [Server thread/INFO]: Started DhServerLevel for [Wrapped{ServerLevel[world]@minecraft:the_end}] at [[LocalSaveStructure@(./world/dimensions/minecraft/the_end/data;./world/dimensions/minecraft/overworld/data)]].
+[15:04:27] [Server thread/INFO]: Running SQL update script: [sqlScripts/0010-sqlite-createInitialDataTables.sql], for repo: [./world/dimensions/minecraft/the_nether/data/DistantHorizons.sqlite]
+[15:04:27] [Server thread/INFO]: Running SQL update script: [sqlScripts/0020-sqlite-createFullDataSourceV2Tables.sql], for repo: [./world/dimensions/minecraft/the_nether/data/DistantHorizons.sqlite]
+[15:04:27] [Server thread/INFO]: Running SQL update script: [sqlScripts/0030-sqlite-changeTableJournaling.sql], for repo: [./world/dimensions/minecraft/the_nether/data/DistantHorizons.sqlite]
+[15:04:27] [Server thread/INFO]: Running SQL update script: [sqlScripts/0031-sqlite-useSqliteWalJournaling.sql], for repo: [./world/dimensions/minecraft/the_nether/data/DistantHorizons.sqlite]
+[15:04:27] [Server thread/INFO]: Running SQL update script: [sqlScripts/0040-sqlite-removeRenderCache.sql], for repo: [./world/dimensions/minecraft/the_nether/data/DistantHorizons.sqlite]
+[15:04:27] [Server thread/INFO]: Running SQL update script: [sqlScripts/0050-sqlite-addApplyToParentIndex.sql], for repo: [./world/dimensions/minecraft/the_nether/data/DistantHorizons.sqlite]
+[15:04:27] [Server thread/INFO]: Running SQL update script: [sqlScripts/0060-sqlite-createChunkHashTable.sql], for repo: [./world/dimensions/minecraft/the_nether/data/DistantHorizons.sqlite]
+[15:04:27] [Server thread/INFO]: Running SQL update script: [sqlScripts/0070-sqlite-createBeaconBeamTable.sql], for repo: [./world/dimensions/minecraft/the_nether/data/DistantHorizons.sqlite]
+[15:04:27] [Server thread/INFO]: Running SQL update script: [sqlScripts/0080-sqlite-addApplyToChildrenColumn.sql], for repo: [./world/dimensions/minecraft/the_nether/data/DistantHorizons.sqlite]
+[15:04:27] [Server thread/INFO]: Running SQL update script: [sqlScripts/0090-sqlite-addAdjacentFullDataColumns.sql], for repo: [./world/dimensions/minecraft/the_nether/data/DistantHorizons.sqlite]
+[15:04:27] [Server thread/INFO]: Running SQL update script: [sqlScripts/0100-sqlite-deleteLowDetailDataForRegen.sql], for repo: [./world/dimensions/minecraft/the_nether/data/DistantHorizons.sqlite]
+[15:04:27] [Server thread/INFO]: Running SQL update script: [sqlScripts/0110-sqlite-addApplyToParentIndex.sql], for repo: [./world/dimensions/minecraft/the_nether/data/DistantHorizons.sqlite]
+[15:04:27] [Server thread/INFO]: Running SQL update script: [sqlScripts/0120-sqlite-clearChunkHashes.sql], for repo: [./world/dimensions/minecraft/the_nether/data/DistantHorizons.sqlite]
+[15:04:27] [Server thread/INFO]: Running SQL update script: [sqlScripts/0130-sqlite-regenerateOldLods.sql], for repo: [./world/dimensions/minecraft/the_nether/data/DistantHorizons.sqlite]
+[15:04:27] [DH-Full Data Migration Thread[0]/INFO]: No migration necessary.
+[15:04:27] [Server thread/INFO]: Started DhServerLevel for [Wrapped{ServerLevel[world]@minecraft:the_nether}] at [[LocalSaveStructure@(./world/dimensions/minecraft/the_nether/data;./world/dimensions/minecraft/the_end/data;./world/dimensions/minecraft/overworld/data)]].
+[15:04:27] [Server thread/INFO]: Loading 0 persistent chunks...
+[15:04:27] [Server thread/INFO]: Preparing spawn area: 100%
+[15:04:27] [Server thread/INFO]: Time elapsed: 689 ms
+[15:04:27] [Server thread/INFO]: Done (0.980s)! For help, type "help"
+[15:04:27] [Server thread/INFO]: Starting remote control listener
+[15:04:27] [Server thread/INFO]: saving Alternate Current config
+[15:04:27] [Server thread/INFO]: Saving chunks for level 'ServerLevel[world]'/minecraft:overworld
+[15:04:27] [DefaultDispatcher-worker-3/INFO]: Registry insert complete
+[15:04:28] [Server thread/INFO]: Saving chunks for level 'ServerLevel[world]'/minecraft:the_end
+[15:04:28] [Server thread/INFO]: Saving chunks for level 'ServerLevel[world]'/minecraft:the_nether
+[15:04:28] [Server thread/INFO]: Veinminer sends anonymous usage statistics once a day (versions, settings, amounts). Opt out with "metrics": false in config/Veinminer/settings.json
+[15:04:28] [Server thread/WARN]: [voicechat] Running in offline mode - Voice chat encryption is not secure!
+[15:04:28] [VoiceChatServerThread/INFO]: [voicechat] Voice chat server started at port 24454
+[15:04:28] [Server thread/INFO]: Possible world ids: minecraft:overworld,minecraft:the_end,minecraft:the_nether
+[15:04:28] [Server thread/INFO]: Configured `rtp_enabled_worlds` world ids: minecraft:overworld
+[15:04:28] [Server thread/INFO]: All configured `rtp_enabled_worlds` world ids are valid.
+[15:04:28] [DH-Request Module Ticker [minecraft:the_nether] Thread[0]/INFO]: No caveless density candidates found, using final density.
+[15:04:28] [DH-Request Module Ticker [minecraft:the_nether] Thread[0]/INFO]: Creating world gen queue
+[15:04:28] [DH-Request Module Ticker [minecraft:the_nether] Thread[0]/INFO]: Created world gen queue
+[15:04:28] [DH-Request Module Ticker [minecraft:the_nether] Thread[0]/INFO]: Set world gen queue for level [minecraft:the_nether].
+[15:04:28] [DH-Request Module Ticker [minecraft:the_end] Thread[0]/INFO]: Caveless density doesn't match the world's terrain, using slower final density.
+[15:04:28] [DH-Request Module Ticker [minecraft:the_end] Thread[0]/INFO]: Creating world gen queue
+[15:04:28] [DH-Request Module Ticker [minecraft:the_end] Thread[0]/INFO]: Created world gen queue
+[15:04:28] [DH-Request Module Ticker [minecraft:the_end] Thread[0]/INFO]: Set world gen queue for level [minecraft:the_end].
+[15:04:29] [mc1-blueprint-catalog/WARN]: Unable to read property: facing with value: "undefined" for blockstate: {id:"minecraft:birch_door",properties:{facing:"undefined",half:"upper",hinge:"right",open:"false",powered:"false"}}
+[15:04:40] [Server thread/INFO]: Solo[/172.18.0.1:47552] logged in with entity id 1 at (9.5, -60.0, 9.5)
+[15:04:40] [Server thread/INFO]: Player [Solo] joined.
+[15:04:40] [Server thread/INFO]: [MC1-HUMAN-AI] PLAYER 2bb96e5402e8f0fd5db3111968f7efec {"kind":"join","name":"Solo","text":""}
+[15:04:41] [Server thread/INFO]: [Essential Commands] Loading PlayerData for player with uuid '50f2f36e-60c2-365b-baf8-f37a55dad782'.
+[15:04:41] [Server thread/INFO]: System chat: Solo joined the game
+[15:04:41] [Server thread/INFO]: [Essential Commands] Loading PlayerProfile for player with uuid '50f2f36e-60c2-365b-baf8-f37a55dad782'.
+[15:04:41] [Server thread/INFO]: Not sending network capabilities to Solo as JamLib is not installed
+[15:04:41] [Server thread/WARN]: Solo moved too quickly! 9.5,-60.0,9.5
+[15:04:41] [Server thread/INFO]: np00[local] logged in with entity id 2 at (700.5, -60.0, 0.5)
+[15:04:41] [Server thread/INFO]: Player [np00] joined.
+[15:04:41] [Server thread/INFO]: [Essential Commands] Loading PlayerData for player with uuid 'c522a5ce-8239-410f-b863-79610bdc0b23'.
+[15:04:41] [Server thread/INFO]: System chat: np00 joined the game
+[15:04:41] [Server thread/INFO]: [Essential Commands] Loading PlayerProfile for player with uuid 'c522a5ce-8239-410f-b863-79610bdc0b23'.
+[15:04:41] [Server thread/INFO]: Not sending network capabilities to np00 as JamLib is not installed
+[15:04:41] [Server thread/INFO]: [MC1-HUMAN-AI] ATTACHED np00 style=SWORDSMAN stance=PATROL home=(701,-60,1) #2bb96e5402e8f0fd5db3111968f7efec
+[15:04:42] [Server thread/INFO]: NP01[local] logged in with entity id 4 at (1400.5, -60.0, 0.5)
+[15:04:42] [Server thread/INFO]: Player [NP01] joined.
+[15:04:42] [Server thread/INFO]: [Essential Commands] Loading PlayerData for player with uuid '2309c36b-483a-4925-bc18-3418b3f1e9f1'.
+[15:04:42] [Server thread/INFO]: System chat: NP01 joined the game
+[15:04:42] [Server thread/INFO]: [Essential Commands] Loading PlayerProfile for player with uuid '2309c36b-483a-4925-bc18-3418b3f1e9f1'.
+[15:04:42] [Server thread/INFO]: Not sending network capabilities to NP01 as JamLib is not installed
+[15:04:42] [Server thread/INFO]: [MC1-HUMAN-AI] ATTACHED NP01 style=SWORDSMAN stance=PATROL home=(1401,-60,1) #2bb96e5402e8f0fd5db3111968f7efec
+[15:04:42] [Server thread/INFO]: NP02[local] logged in with entity id 5 at (2100.5, -60.0, 0.5)
+[15:04:42] [Server thread/INFO]: Player [NP02] joined.
+[15:04:42] [Server thread/INFO]: [Essential Commands] Loading PlayerData for player with uuid '7c2eb5ad-15c4-420c-9d97-ca2fae44a0ff'.
+[15:04:42] [Server thread/INFO]: System chat: NP02 joined the game
+[15:04:42] [Server thread/INFO]: [Essential Commands] Loading PlayerProfile for player with uuid '7c2eb5ad-15c4-420c-9d97-ca2fae44a0ff'.
+[15:04:42] [Server thread/INFO]: Not sending network capabilities to NP02 as JamLib is not installed
+[15:04:42] [Server thread/INFO]: [MC1-HUMAN-AI] ATTACHED NP02 style=SWORDSMAN stance=PATROL home=(2101,-60,1) #2bb96e5402e8f0fd5db3111968f7efec
+[15:04:43] [Server thread/INFO]: NP03[local] logged in with entity id 6 at (2800.5, -60.0, 0.5)
+[15:04:43] [Server thread/INFO]: Player [NP03] joined.
+[15:04:43] [Server thread/INFO]: [Essential Commands] Loading PlayerData for player with uuid '2a3c351a-cb32-415b-a106-8a8d3fc8b96c'.
+[15:04:43] [Server thread/INFO]: System chat: NP03 joined the game
+[15:04:43] [Server thread/INFO]: [Essential Commands] Loading PlayerProfile for player with uuid '2a3c351a-cb32-415b-a106-8a8d3fc8b96c'.
+[15:04:43] [Server thread/INFO]: Not sending network capabilities to NP03 as JamLib is not installed
+[15:04:43] [Server thread/INFO]: [MC1-HUMAN-AI] ATTACHED NP03 style=SWORDSMAN stance=PATROL home=(2801,-60,1) #2bb96e5402e8f0fd5db3111968f7efec
+[15:04:57] [Server thread/INFO]: Player Solo standing on air - force-sending blocks below
+[15:04:57] [Server thread/INFO]: System chat: Sprint completed with 420 ticks per second, or 2.38 ms per tick
+[15:04:57] [Server thread/INFO]: Player Solo standing on air - force-sending blocks below
+[15:04:58] [Server thread/INFO]: Player Solo standing on air - force-sending blocks below
+[15:04:59] [Server thread/INFO]: Player Solo standing on air - force-sending blocks below
+[15:04:59] [Server thread/INFO]: Player Solo standing on air - force-sending blocks below
+[15:04:59] [Server thread/INFO]: Player Solo standing on air - force-sending blocks below
+[15:05:00] [Server thread/INFO]: Player Solo standing on air - force-sending blocks below
+[15:05:00] [Server thread/INFO]: Player Solo standing on air - force-sending blocks below
+[15:05:00] [Server thread/INFO]: Player Solo standing on air - force-sending blocks below
+[15:05:01] [Server thread/INFO]: Player Solo standing on air - force-sending blocks below
+[15:05:01] [Server thread/INFO]: Player Solo standing on air - force-sending blocks below
+[15:05:01] [Server thread/INFO]: Player Solo standing on air - force-sending blocks below
+[15:05:02] [Server thread/INFO]: Player Solo standing on air - force-sending blocks below
+[15:05:02] [Server thread/INFO]: Player Solo standing on air - force-sending blocks below
+[15:05:02] [Server thread/INFO]: Player Solo standing on air - force-sending blocks below
+[15:05:03] [Server thread/INFO]: Player Solo standing on air - force-sending blocks below
+[15:05:03] [Server thread/INFO]: Player Solo standing on air - force-sending blocks below
+[15:05:03] [Server thread/INFO]: Player Solo standing on air - force-sending blocks below
+[15:05:04] [Server thread/INFO]: Player Solo standing on air - force-sending blocks below
+[15:05:04] [Server thread/INFO]: Player Solo standing on air - force-sending blocks below
+[15:05:05] [Server thread/INFO]: Player Solo standing on air - force-sending blocks below
+[15:05:05] [Server thread/INFO]: Player Solo standing on air - force-sending blocks below
+[15:05:05] [Server thread/INFO]: Player Solo standing on air - force-sending blocks below
+[15:05:06] [Server thread/INFO]: Player Solo standing on air - force-sending blocks below
+[15:05:06] [Server thread/INFO]: Player Solo standing on air - force-sending blocks below
+[15:05:06] [Server thread/INFO]: Player Solo standing on air - force-sending blocks below
+[15:05:06] [Server thread/INFO]: System chat: Sprint completed with 654 ticks per second, or 1.53 ms per tick
+[15:05:07] [Server thread/INFO]: Player Solo standing on air - force-sending blocks below
+[15:05:08] [Server thread/INFO]: Player Solo standing on air - force-sending blocks below
+[15:05:08] [Server thread/INFO]: Player Solo standing on air - force-sending blocks below
+[15:05:09] [Server thread/INFO]: Player Solo standing on air - force-sending blocks below
+[15:05:09] [Server thread/INFO]: Player Solo standing on air - force-sending blocks below
+[15:05:09] [Server thread/INFO]: Player Solo standing on air - force-sending blocks below
+[15:05:10] [Server thread/INFO]: Player Solo standing on air - force-sending blocks below
+[15:05:10] [Server thread/INFO]: Player Solo standing on air - force-sending blocks below
+[15:05:10] [Server thread/INFO]: Player Solo standing on air - force-sending blocks below
+[15:05:11] [Server thread/INFO]: Player Solo standing on air - force-sending blocks below
+[15:05:11] [Server thread/INFO]: Player Solo standing on air - force-sending blocks below
+[15:05:11] [Server thread/INFO]: Player Solo standing on air - force-sending blocks below
+[15:05:12] [Server thread/INFO]: Player Solo standing on air - force-sending blocks below
+[15:05:12] [Server thread/INFO]: Player Solo standing on air - force-sending blocks below
+[15:05:12] [Server thread/INFO]: Player Solo standing on air - force-sending blocks below
+[15:05:13] [Server thread/INFO]: Player Solo standing on air - force-sending blocks below
+[15:05:13] [Server thread/INFO]: Player Solo standing on air - force-sending blocks below
+[15:05:13] [Server thread/INFO]: Player Solo standing on air - force-sending blocks below
+[15:05:14] [Server thread/INFO]: Player Solo standing on air - force-sending blocks below
+[15:05:14] [Server thread/INFO]: Player Solo standing on air - force-sending blocks below
+[15:05:14] [Server thread/INFO]: Player Solo standing on air - force-sending blocks below
+[15:05:15] [Server thread/INFO]: Player Solo standing on air - force-sending blocks below
+[15:05:15] [Server thread/INFO]: Player Solo standing on air - force-sending blocks below
+[15:05:15] [Server thread/INFO]: Player Solo standing on air - force-sending blocks below
+[15:05:15] [Server thread/INFO]: System chat: Solo is now AFK.
+[15:05:16] [Server thread/INFO]: System chat: Sprint completed with 664 ticks per second, or 1.50 ms per tick
+[15:05:20] [Server thread/INFO]: Player Solo standing on air - force-sending blocks below
+[15:05:24] [Server thread/INFO]: System chat: Sprint completed with 729 ticks per second, or 1.37 ms per tick
+[15:05:28] [Server thread/INFO]: Player Solo standing on air - force-sending blocks below
+[15:05:28] [Server thread/INFO]: Player Solo standing on air - force-sending blocks below
+[15:05:28] [Server thread/INFO]: Player Solo standing on air - force-sending blocks below
+[15:05:29] [Server thread/INFO]: Player Solo standing on air - force-sending blocks below
+[15:05:29] [Server thread/INFO]: Player Solo standing on air - force-sending blocks below
+[15:05:30] [Server thread/INFO]: Player Solo standing on air - force-sending blocks below
+[15:05:30] [Server thread/INFO]: Player Solo standing on air - force-sending blocks below
+[15:05:31] [Server thread/INFO]: Player Solo standing on air - force-sending blocks below
+[15:05:31] [Server thread/INFO]: Player Solo standing on air - force-sending blocks below
+[15:05:31] [Server thread/INFO]: Player Solo standing on air - force-sending blocks below
+[15:05:32] [Server thread/INFO]: Player Solo standing on air - force-sending blocks below
+[15:05:32] [Server thread/INFO]: Player Solo standing on air - force-sending blocks below
+[15:05:32] [Server thread/INFO]: System chat: Sprint completed with 748 ticks per second, or 1.34 ms per tick
+[15:05:33] [Server thread/INFO]: Player Solo standing on air - force-sending blocks below
+[15:05:33] [Server thread/INFO]: Player Solo standing on air - force-sending blocks below
+[15:05:33] [Server thread/INFO]: Player Solo standing on air - force-sending blocks below
+[15:05:34] [Server thread/INFO]: Player Solo standing on air - force-sending blocks below
+[15:05:34] [Server thread/INFO]: Player Solo standing on air - force-sending blocks below
+[15:05:34] [Server thread/INFO]: Player Solo standing on air - force-sending blocks below
+[15:05:35] [Server thread/INFO]: Player Solo standing on air - force-sending blocks below
+[15:05:35] [Server thread/INFO]: Player Solo standing on air - force-sending blocks below
+[15:05:35] [Server thread/INFO]: Player Solo standing on air - force-sending blocks below
+[15:05:36] [Server thread/INFO]: Player Solo standing on air - force-sending blocks below
+[15:05:36] [Server thread/INFO]: Player Solo standing on air - force-sending blocks below
+[15:05:36] [Server thread/INFO]: Player Solo standing on air - force-sending blocks below
+[15:05:37] [Server thread/INFO]: Player Solo standing on air - force-sending blocks below
+[15:05:37] [Server thread/INFO]: Player Solo standing on air - force-sending blocks below
+[15:05:37] [Server thread/INFO]: Player Solo standing on air - force-sending blocks below
+[15:05:38] [Server thread/INFO]: Player Solo standing on air - force-sending blocks below
+[15:05:38] [Server thread/INFO]: Player Solo standing on air - force-sending blocks below
+[15:05:38] [Server thread/INFO]: Player Solo standing on air - force-sending blocks below
+[15:05:39] [Server thread/INFO]: Player Solo standing on air - force-sending blocks below
+[15:05:39] [Server thread/INFO]: Player Solo standing on air - force-sending blocks below
+[15:05:39] [Server thread/INFO]: Player Solo standing on air - force-sending blocks below
+[15:05:40] [Server thread/INFO]: Player Solo standing on air - force-sending blocks below
+[15:05:40] [Server thread/INFO]: Player Solo standing on air - force-sending blocks below
+[15:05:40] [Server thread/INFO]: System chat: Sprint completed with 743 ticks per second, or 1.35 ms per tick
+[15:05:48] [Server thread/INFO]: System chat: Sprint completed with 779 ticks per second, or 1.28 ms per tick
+[15:05:49] [Server thread/INFO]: Player Solo standing on air - force-sending blocks below
+[15:05:50] [Server thread/INFO]: Player Solo standing on air - force-sending blocks below
+[15:05:50] [Server thread/INFO]: Player Solo standing on air - force-sending blocks below
+[15:05:51] [Server thread/INFO]: Player Solo standing on air - force-sending blocks below
+[15:05:51] [Server thread/INFO]: Player Solo standing on air - force-sending blocks below
+[15:05:52] [Server thread/INFO]: Player Solo standing on air - force-sending blocks below
+[15:05:52] [Server thread/INFO]: Player Solo standing on air - force-sending blocks below
+[15:05:53] [Server thread/INFO]: Player Solo standing on air - force-sending blocks below
+[15:05:53] [Server thread/INFO]: Player Solo standing on air - force-sending blocks below
+[15:05:54] [Server thread/INFO]: Player Solo standing on air - force-sending blocks below
+[15:05:55] [Server thread/INFO]: Player Solo standing on air - force-sending blocks below
+[15:05:55] [Server thread/INFO]: Player Solo standing on air - force-sending blocks below
+[15:05:55] [Server thread/INFO]: Player Solo standing on air - force-sending blocks below
+[15:05:56] [Server thread/INFO]: Player Solo standing on air - force-sending blocks below
+[15:05:57] [Server thread/INFO]: System chat: Sprint completed with 762 ticks per second, or 1.31 ms per tick
+[15:05:58] [Server thread/INFO]: Player Solo standing on air - force-sending blocks below
+[15:05:59] [Server thread/INFO]: Player Solo standing on air - force-sending blocks below
+[15:05:59] [Server thread/INFO]: Player Solo standing on air - force-sending blocks below
+[15:05:59] [Server thread/INFO]: Player Solo standing on air - force-sending blocks below
+[15:06:00] [Server thread/INFO]: Player Solo standing on air - force-sending blocks below
+[15:06:00] [Server thread/INFO]: Player Solo standing on air - force-sending blocks below
+[15:06:00] [Server thread/INFO]: Player Solo standing on air - force-sending blocks below
+[15:06:01] [Server thread/INFO]: Player Solo standing on air - force-sending blocks below
+[15:06:01] [Server thread/INFO]: Player Solo standing on air - force-sending blocks below
+[15:06:01] [Server thread/INFO]: Player Solo standing on air - force-sending blocks below
+[15:06:02] [Server thread/INFO]: Player Solo standing on air - force-sending blocks below
+[15:06:02] [Server thread/INFO]: Player Solo standing on air - force-sending blocks below
+[15:06:02] [Server thread/INFO]: Player Solo standing on air - force-sending blocks below
+[15:06:02] [Server thread/INFO]: Player Solo standing on air - force-sending blocks below
+[15:06:03] [Server thread/INFO]: Player Solo standing on air - force-sending blocks below
+[15:06:03] [Server thread/INFO]: Player Solo standing on air - force-sending blocks below
+[15:06:03] [Server thread/INFO]: Player Solo standing on air - force-sending blocks below
+[15:06:04] [Server thread/INFO]: Player Solo standing on air - force-sending blocks below
+[15:06:04] [Server thread/INFO]: System chat: Sprint completed with 783 ticks per second, or 1.28 ms per tick
+[15:06:04] [Server thread/INFO]: Player Solo standing on air - force-sending blocks below
+[15:06:12] [Server thread/INFO]: Player Solo standing on air - force-sending blocks below
+[15:06:12] [Server thread/INFO]: System chat: Sprint completed with 817 ticks per second, or 1.22 ms per tick
+[15:06:13] [Server thread/INFO]: Player Solo standing on air - force-sending blocks below
+[15:06:13] [Server thread/INFO]: Player Solo standing on air - force-sending blocks below
+[15:06:14] [Server thread/INFO]: Player Solo standing on air - force-sending blocks below
+[15:06:14] [Server thread/INFO]: Player Solo standing on air - force-sending blocks below
+[15:06:14] [Server thread/INFO]: Player Solo standing on air - force-sending blocks below
+[15:06:14] [Server thread/INFO]: Player Solo standing on air - force-sending blocks below
+[15:06:15] [Server thread/INFO]: Player Solo standing on air - force-sending blocks below
+[15:06:15] [Server thread/INFO]: Player Solo standing on air - force-sending blocks below
+[15:06:15] [Server thread/INFO]: Player Solo standing on air - force-sending blocks below
+[15:06:16] [Server thread/INFO]: Player Solo standing on air - force-sending blocks below
+[15:06:16] [Server thread/INFO]: Player Solo standing on air - force-sending blocks below
+[15:06:16] [Server thread/INFO]: Player Solo standing on air - force-sending blocks below
+[15:06:16] [Server thread/INFO]: Player Solo standing on air - force-sending blocks below
+[15:06:17] [Server thread/INFO]: Player Solo standing on air - force-sending blocks below
+[15:06:17] [Server thread/INFO]: Player Solo standing on air - force-sending blocks below
+[15:06:18] [Server thread/INFO]: Player Solo standing on air - force-sending blocks below
+[15:06:18] [Server thread/INFO]: Player Solo standing on air - force-sending blocks below
+[15:06:19] [Server thread/INFO]: Player Solo standing on air - force-sending blocks below
+[15:06:19] [Server thread/INFO]: Player Solo standing on air - force-sending blocks below
+[15:06:19] [Server thread/INFO]: Player Solo standing on air - force-sending blocks below
+[15:06:20] [Server thread/INFO]: Player Solo standing on air - force-sending blocks below
+[15:06:20] [Server thread/INFO]: Player Solo standing on air - force-sending blocks below
+[15:06:20] [Server thread/INFO]: System chat: Sprint completed with 766 ticks per second, or 1.30 ms per tick
+[15:06:28] [Server thread/INFO]: System chat: Sprint completed with 797 ticks per second, or 1.25 ms per tick
+[15:06:30] [Server thread/INFO]: Player Solo standing on air - force-sending blocks below
+[15:06:30] [Server thread/INFO]: Player Solo standing on air - force-sending blocks below
+[15:06:31] [Server thread/INFO]: Player Solo standing on air - force-sending blocks below
+[15:06:31] [Server thread/INFO]: Player Solo standing on air - force-sending blocks below
+[15:06:31] [Server thread/INFO]: Player Solo standing on air - force-sending blocks below
+[15:06:32] [Server thread/INFO]: Player Solo standing on air - force-sending blocks below
+[15:06:32] [Server thread/INFO]: Player Solo standing on air - force-sending blocks below
+[15:06:32] [Server thread/INFO]: Player Solo standing on air - force-sending blocks below
+[15:06:33] [Server thread/INFO]: Player Solo standing on air - force-sending blocks below
+[15:06:33] [Server thread/INFO]: Player Solo standing on air - force-sending blocks below
+[15:06:33] [Server thread/INFO]: Player Solo standing on air - force-sending blocks below
+[15:06:33] [Server thread/INFO]: Player Solo standing on air - force-sending blocks below
+[15:06:34] [Server thread/INFO]: Player Solo standing on air - force-sending blocks below
+[15:06:34] [Server thread/INFO]: Player Solo standing on air - force-sending blocks below
+[15:06:34] [Server thread/INFO]: Player Solo standing on air - force-sending blocks below
+[15:06:35] [Server thread/INFO]: Player Solo standing on air - force-sending blocks below
+[15:06:35] [Server thread/INFO]: Player Solo standing on air - force-sending blocks below
+[15:06:35] [Server thread/INFO]: Player Solo standing on air - force-sending blocks below
+[15:06:35] [Server thread/INFO]: System chat: Sprint completed with 807 ticks per second, or 1.24 ms per tick
+[15:06:40] [Server thread/INFO]: Player Solo standing on air - force-sending blocks below
+[15:06:40] [Server thread/INFO]: Player Solo standing on air - force-sending blocks below
+[15:06:41] [Server thread/INFO]: Player Solo standing on air - force-sending blocks below
+[15:06:41] [Server thread/INFO]: Player Solo standing on air - force-sending blocks below
+[15:06:41] [Server thread/INFO]: Player Solo standing on air - force-sending blocks below
+[15:06:42] [Server thread/INFO]: Player Solo standing on air - force-sending blocks below
+[15:06:42] [Server thread/INFO]: Player Solo standing on air - force-sending blocks below
+[15:06:43] [Server thread/INFO]: Player Solo standing on air - force-sending blocks below
+[15:06:43] [Server thread/INFO]: System chat: Sprint completed with 825 ticks per second, or 1.21 ms per tick
+[15:06:50] [Server thread/INFO]: System chat: Sprint completed with 892 ticks per second, or 1.12 ms per tick
+[15:06:51] [Server thread/INFO]: Player Solo standing on air - force-sending blocks below
+[15:06:51] [Server thread/INFO]: Player Solo standing on air - force-sending blocks below
+[15:06:54] [Server thread/INFO]: Player Solo standing on air - force-sending blocks below
+[15:06:54] [Server thread/INFO]: Player Solo standing on air - force-sending blocks below
+[15:06:55] [Server thread/INFO]: Player Solo standing on air - force-sending blocks below
+[15:06:55] [Server thread/INFO]: Player Solo standing on air - force-sending blocks below
+[15:06:56] [Server thread/INFO]: Player Solo standing on air - force-sending blocks below
+[15:06:56] [Server thread/INFO]: Player Solo standing on air - force-sending blocks below
+[15:06:57] [Server thread/INFO]: System chat: Sprint completed with 811 ticks per second, or 1.23 ms per tick
+[15:07:04] [Server thread/INFO]: System chat: Sprint completed with 903 ticks per second, or 1.11 ms per tick
+[15:07:11] [Server thread/INFO]: System chat: Sprint completed with 942 ticks per second, or 1.06 ms per tick
+[15:07:17] [Server thread/INFO]: System chat: Sprint completed with 1008 ticks per second, or 0.99 ms per tick
+[15:07:22] [Server thread/INFO]: System chat: Sprint completed with 1078 ticks per second, or 0.93 ms per tick
+[15:07:29] [Server thread/INFO]: System chat: Sprint completed with 992 ticks per second, or 1.01 ms per tick
+[15:07:35] [Server thread/INFO]: Player Solo standing on air - force-sending blocks below
+[15:07:35] [Server thread/INFO]: System chat: Sprint completed with 984 ticks per second, or 1.02 ms per tick
+[15:07:38] [Server thread/INFO]: Player Solo standing on air - force-sending blocks below
+[15:07:38] [Server thread/INFO]: Player Solo standing on air - force-sending blocks below
+[15:07:40] [Server thread/INFO]: System chat: Sprint completed with 1040 ticks per second, or 0.96 ms per tick
+[15:07:46] [Server thread/INFO]: System chat: Sprint completed with 1073 ticks per second, or 0.93 ms per tick
+[15:07:51] [Server thread/INFO]: Player Solo standing on air - force-sending blocks below
+[15:07:51] [Server thread/INFO]: Player Solo standing on air - force-sending blocks below
+[15:07:52] [Server thread/INFO]: Player Solo standing on air - force-sending blocks below
+[15:07:52] [Server thread/INFO]: Player Solo standing on air - force-sending blocks below
+[15:07:52] [Server thread/INFO]: System chat: Sprint completed with 1013 ticks per second, or 0.99 ms per tick
+[15:07:58] [Server thread/INFO]: System chat: Sprint completed with 1046 ticks per second, or 0.96 ms per tick
+[15:08:03] [Server thread/INFO]: Player Solo standing on air - force-sending blocks below
+[15:08:04] [Server thread/INFO]: Player Solo standing on air - force-sending blocks below
+[15:08:04] [Server thread/INFO]: System chat: Sprint completed with 1057 ticks per second, or 0.95 ms per tick
+[15:08:09] [Server thread/INFO]: Player Solo standing on air - force-sending blocks below
+[15:08:10] [Server thread/INFO]: Player Solo standing on air - force-sending blocks below
+[15:08:10] [Server thread/INFO]: System chat: Sprint completed with 1033 ticks per second, or 0.97 ms per tick
+[15:08:16] [Server thread/INFO]: System chat: Sprint completed with 1013 ticks per second, or 0.99 ms per tick
+[15:08:22] [Server thread/INFO]: System chat: Sprint completed with 1032 ticks per second, or 0.97 ms per tick
+[15:08:28] [Server thread/INFO]: System chat: Sprint completed with 1123 ticks per second, or 0.89 ms per tick
+[15:08:33] [Server thread/INFO]: System chat: Sprint completed with 1134 ticks per second, or 0.88 ms per tick
+[15:08:39] [Server thread/INFO]: Player Solo standing on air - force-sending blocks below
+[15:08:39] [Server thread/INFO]: System chat: Sprint completed with 1065 ticks per second, or 0.94 ms per tick
+[15:08:45] [Server thread/INFO]: System chat: Sprint completed with 1061 ticks per second, or 0.94 ms per tick
+[15:08:50] [Server thread/INFO]: System chat: Sprint completed with 1196 ticks per second, or 0.84 ms per tick
+[15:08:55] [Server thread/INFO]: System chat: Sprint completed with 1221 ticks per second, or 0.82 ms per tick
+[15:09:00] [Server thread/INFO]: System chat: Sprint completed with 1205 ticks per second, or 0.83 ms per tick
+[15:09:06] [Server thread/INFO]: System chat: Sprint completed with 1190 ticks per second, or 0.84 ms per tick
+[15:09:11] [Server thread/INFO]: System chat: Sprint completed with 1198 ticks per second, or 0.83 ms per tick
+[15:09:16] [Server thread/INFO]: System chat: Sprint completed with 1160 ticks per second, or 0.86 ms per tick
+[15:09:21] [Server thread/INFO]: System chat: Sprint completed with 1154 ticks per second, or 0.87 ms per tick
+[15:09:27] [Server thread/INFO]: System chat: Sprint completed with 1178 ticks per second, or 0.85 ms per tick
+[15:09:28] [Server thread/INFO]: Player Solo standing on air - force-sending blocks below
+[15:09:29] [Server thread/INFO]: Player Solo standing on air - force-sending blocks below
+[15:09:29] [Server thread/INFO]: Player Solo standing on air - force-sending blocks below
+[15:09:30] [Server thread/INFO]: Player Solo standing on air - force-sending blocks below
+[15:09:30] [Server thread/INFO]: Player Solo standing on air - force-sending blocks below
+[15:09:31] [Server thread/INFO]: Player Solo standing on air - force-sending blocks below
+[15:09:32] [Server thread/INFO]: System chat: Sprint completed with 1117 ticks per second, or 0.90 ms per tick
+[15:09:33] [Server thread/INFO]: Player Solo standing on air - force-sending blocks below
+[15:09:34] [Server thread/INFO]: Player Solo standing on air - force-sending blocks below
+[15:09:36] [Server thread/INFO]: Player Solo standing on air - force-sending blocks below
+[15:09:36] [Server thread/INFO]: Player Solo standing on air - force-sending blocks below
+[15:09:38] [Server thread/INFO]: System chat: Sprint completed with 1132 ticks per second, or 0.88 ms per tick
+[15:09:43] [Server thread/INFO]: System chat: Sprint completed with 1126 ticks per second, or 0.89 ms per tick
+[15:09:48] [Server thread/INFO]: System chat: Sprint completed with 1207 ticks per second, or 0.83 ms per tick
+[15:09:53] [Server thread/INFO]: System chat: Sprint completed with 1243 ticks per second, or 0.80 ms per tick
+[15:09:55] [Server thread/INFO]: Player Solo standing on air - force-sending blocks below
+[15:09:56] [Server thread/INFO]: Player Solo standing on air - force-sending blocks below
+[15:09:57] [Server thread/INFO]: Player Solo standing on air - force-sending blocks below
+[15:09:57] [Server thread/INFO]: Player Solo standing on air - force-sending blocks below
+[15:09:59] [Server thread/INFO]: System chat: Sprint completed with 1104 ticks per second, or 0.91 ms per tick
+[15:10:04] [Server thread/INFO]: System chat: Sprint completed with 1157 ticks per second, or 0.86 ms per tick
+[15:10:09] [Server thread/INFO]: System chat: Sprint completed with 1132 ticks per second, or 0.88 ms per tick
+[15:10:11] [Server thread/INFO]: Player Solo standing on air - force-sending blocks below
+[15:10:13] [Server thread/INFO]: Player Solo standing on air - force-sending blocks below
+[15:10:15] [Server thread/INFO]: Player Solo standing on air - force-sending blocks below
+[15:10:15] [Server thread/INFO]: System chat: Sprint completed with 1122 ticks per second, or 0.89 ms per tick
+[15:10:17] [Server thread/INFO]: Player Solo standing on air - force-sending blocks below
+[15:10:17] [Server thread/INFO]: Player Solo standing on air - force-sending blocks below
+[15:10:19] [Server thread/INFO]: Player Solo standing on air - force-sending blocks below
+[15:10:20] [Server thread/INFO]: Player Solo standing on air - force-sending blocks below
+[15:10:20] [Server thread/INFO]: System chat: Sprint completed with 1126 ticks per second, or 0.89 ms per tick
+[15:10:26] [Server thread/INFO]: System chat: Sprint completed with 1201 ticks per second, or 0.83 ms per tick
+[15:10:31] [Server thread/INFO]: System chat: Sprint completed with 1243 ticks per second, or 0.80 ms per tick
+[15:10:35] [Server thread/INFO]: System chat: Sprint completed with 1294 ticks per second, or 0.77 ms per tick
+[15:10:37] [Server thread/INFO]: Player Solo standing on air - force-sending blocks below
+[15:10:38] [Server thread/INFO]: Player Solo standing on air - force-sending blocks below
+[15:10:39] [Server thread/INFO]: Player Solo standing on air - force-sending blocks below
+[15:10:39] [Server thread/INFO]: Player Solo standing on air - force-sending blocks below
+[15:10:41] [Server thread/INFO]: System chat: Sprint completed with 1192 ticks per second, or 0.84 ms per tick
+[15:10:46] [Server thread/INFO]: System chat: Sprint completed with 1217 ticks per second, or 0.82 ms per tick
+[15:10:51] [Server thread/INFO]: System chat: Sprint completed with 1262 ticks per second, or 0.79 ms per tick
+[15:10:52] [Server thread/INFO]: Player Solo standing on air - force-sending blocks below
+[15:10:54] [Server thread/INFO]: Player Solo standing on air - force-sending blocks below
+[15:10:54] [Server thread/INFO]: Player Solo standing on air - force-sending blocks below
+[15:10:54] [Server thread/INFO]: Player Solo standing on air - force-sending blocks below
+[15:10:56] [Server thread/INFO]: System chat: Sprint completed with 1207 ticks per second, or 0.83 ms per tick
+[15:10:56] [Server thread/INFO]: Player Solo standing on air - force-sending blocks below
+[15:10:57] [Server thread/INFO]: Player Solo standing on air - force-sending blocks below
+[15:10:58] [Server thread/INFO]: Player Solo standing on air - force-sending blocks below
+[15:10:58] [Server thread/INFO]: Player Solo standing on air - force-sending blocks below
+[15:10:59] [Server thread/INFO]: Player Solo standing on air - force-sending blocks below
+[15:11:01] [Server thread/INFO]: System chat: Sprint completed with 1176 ticks per second, or 0.85 ms per tick
+[15:11:06] [Server thread/INFO]: System chat: Sprint completed with 1245 ticks per second, or 0.80 ms per tick
+[15:11:11] [Server thread/INFO]: System chat: Sprint completed with 1287 ticks per second, or 0.78 ms per tick
+[15:11:13] [Server thread/INFO]: Player Solo standing on air - force-sending blocks below
+[15:11:13] [Server thread/INFO]: Player Solo standing on air - force-sending blocks below
+[15:11:14] [Server thread/INFO]: Player Solo standing on air - force-sending blocks below
+[15:11:14] [Server thread/INFO]: Player Solo standing on air - force-sending blocks below
+[15:11:14] [Server thread/INFO]: Player Solo standing on air - force-sending blocks below
+[15:11:15] [Server thread/INFO]: Player Solo standing on air - force-sending blocks below
+[15:11:16] [Server thread/INFO]: System chat: Sprint completed with 1209 ticks per second, or 0.83 ms per tick
+[15:11:20] [Server thread/INFO]: System chat: Sprint completed with 1336 ticks per second, or 0.75 ms per tick
+[15:11:25] [Server thread/INFO]: System chat: Sprint completed with 1270 ticks per second, or 0.79 ms per tick
+[15:11:30] [Server thread/INFO]: System chat: Sprint completed with 1256 ticks per second, or 0.80 ms per tick
+[15:11:32] [Server thread/INFO]: Player Solo standing on air - force-sending blocks below
+[15:11:32] [Server thread/INFO]: Player Solo standing on air - force-sending blocks below
+[15:11:33] [Server thread/INFO]: Player Solo standing on air - force-sending blocks below
+[15:11:34] [Server thread/INFO]: Player Solo standing on air - force-sending blocks below
+[15:11:34] [Server thread/INFO]: Player Solo standing on air - force-sending blocks below
+[15:11:35] [Server thread/INFO]: Player Solo standing on air - force-sending blocks below
+[15:11:35] [Server thread/INFO]: Player Solo standing on air - force-sending blocks below
+[15:11:35] [Server thread/INFO]: System chat: Sprint completed with 1204 ticks per second, or 0.83 ms per tick
+[15:11:38] [Server thread/INFO]: Player Solo standing on air - force-sending blocks below
+[15:11:39] [Server thread/INFO]: Player Solo standing on air - force-sending blocks below
+[15:11:39] [Server thread/INFO]: Player Solo standing on air - force-sending blocks below
+[15:11:40] [Server thread/INFO]: System chat: Sprint completed with 1210 ticks per second, or 0.83 ms per tick
+[15:11:46] [Server thread/INFO]: System chat: Sprint completed with 1209 ticks per second, or 0.83 ms per tick
+[15:11:51] [Server thread/INFO]: System chat: Sprint completed with 1212 ticks per second, or 0.82 ms per tick
+[15:11:52] [Server thread/INFO]: Player Solo standing on air - force-sending blocks below
+[15:11:54] [Server thread/INFO]: Player Solo standing on air - force-sending blocks below
+[15:11:54] [Server thread/INFO]: Player Solo standing on air - force-sending blocks below
+[15:11:55] [Server thread/INFO]: Player Solo standing on air - force-sending blocks below
+[15:11:56] [Server thread/INFO]: Player Solo standing on air - force-sending blocks below
+[15:11:56] [Server thread/INFO]: System chat: Sprint completed with 1218 ticks per second, or 0.82 ms per tick
+[15:11:57] [Server thread/INFO]: Player Solo standing on air - force-sending blocks below
+[15:11:57] [Server thread/INFO]: Player Solo standing on air - force-sending blocks below
+[15:11:58] [Server thread/INFO]: Player Solo standing on air - force-sending blocks below
+[15:11:59] [Server thread/INFO]: Player Solo standing on air - force-sending blocks below
+[15:11:59] [Server thread/INFO]: Player Solo standing on air - force-sending blocks below
+[15:12:00] [Server thread/INFO]: Player Solo standing on air - force-sending blocks below
+[15:12:01] [Server thread/INFO]: System chat: Sprint completed with 1183 ticks per second, or 0.85 ms per tick
+[15:12:06] [Server thread/INFO]: System chat: Sprint completed with 1261 ticks per second, or 0.79 ms per tick
+[15:12:11] [Server thread/INFO]: System chat: Sprint completed with 1249 ticks per second, or 0.80 ms per tick
+[15:12:12] [Server thread/INFO]: Player Solo standing on air - force-sending blocks below
+[15:12:12] [Server thread/INFO]: Player Solo standing on air - force-sending blocks below
+[15:12:13] [Server thread/INFO]: Player Solo standing on air - force-sending blocks below
+[15:12:14] [Server thread/INFO]: Player Solo standing on air - force-sending blocks below
+[15:12:14] [Server thread/INFO]: Player Solo standing on air - force-sending blocks below
+[15:12:15] [Server thread/INFO]: Player Solo standing on air - force-sending blocks below
+[15:12:16] [Server thread/INFO]: Player Solo standing on air - force-sending blocks below
+[15:12:16] [Server thread/INFO]: Player Solo standing on air - force-sending blocks below
+[15:12:16] [Server thread/INFO]: System chat: Sprint completed with 1170 ticks per second, or 0.85 ms per tick
+[15:12:16] [Server thread/INFO]: Player Solo standing on air - force-sending blocks below
+[15:12:21] [Server thread/INFO]: System chat: Sprint completed with 1267 ticks per second, or 0.79 ms per tick
+[15:12:26] [Server thread/INFO]: System chat: Sprint completed with 1202 ticks per second, or 0.83 ms per tick
+[15:12:31] [Server thread/INFO]: System chat: Sprint completed with 1221 ticks per second, or 0.82 ms per tick
+[15:12:36] [Server thread/INFO]: System chat: Sprint completed with 1312 ticks per second, or 0.76 ms per tick
+[15:12:38] [Server thread/INFO]: Player Solo standing on air - force-sending blocks below
+[15:12:38] [Server thread/INFO]: Player Solo standing on air - force-sending blocks below
+[15:12:40] [Server thread/INFO]: Player Solo standing on air - force-sending blocks below
+[15:12:40] [Server thread/INFO]: Player Solo standing on air - force-sending blocks below
+[15:12:41] [Server thread/INFO]: System chat: Sprint completed with 1205 ticks per second, or 0.83 ms per tick
+[15:12:46] [Server thread/INFO]: System chat: Sprint completed with 1221 ticks per second, or 0.82 ms per tick
+[15:12:51] [Server thread/INFO]: System chat: Sprint completed with 1240 ticks per second, or 0.81 ms per tick
+[15:12:56] [Server thread/INFO]: System chat: Sprint completed with 1286 ticks per second, or 0.78 ms per tick
+[15:12:59] [Server thread/INFO]: Player Solo standing on air - force-sending blocks below
+[15:13:01] [Server thread/INFO]: Player Solo standing on air - force-sending blocks below
+[15:13:01] [Server thread/INFO]: System chat: Sprint completed with 1239 ticks per second, or 0.81 ms per tick
+[15:13:01] [Server thread/INFO]: Player Solo standing on air - force-sending blocks below
+[15:13:06] [Server thread/INFO]: System chat: Sprint completed with 1231 ticks per second, or 0.81 ms per tick
+[15:13:12] [Server thread/INFO]: System chat: Sprint completed with 1225 ticks per second, or 0.82 ms per tick
+[15:13:14] [Server thread/INFO]: Player Solo standing on air - force-sending blocks below
+[15:13:15] [Server thread/INFO]: Player Solo standing on air - force-sending blocks below
+[15:13:15] [Server thread/INFO]: Player Solo standing on air - force-sending blocks below
+[15:13:16] [Server thread/INFO]: Player Solo standing on air - force-sending blocks below
+[15:13:16] [Server thread/INFO]: Player Solo standing on air - force-sending blocks below
+[15:13:17] [Server thread/INFO]: Player Solo standing on air - force-sending blocks below
+[15:13:17] [Server thread/INFO]: System chat: Sprint completed with 1181 ticks per second, or 0.85 ms per tick
+[15:13:18] [Server thread/INFO]: Player Solo standing on air - force-sending blocks below
+[15:13:18] [Server thread/INFO]: Player Solo standing on air - force-sending blocks below
+[15:13:19] [Server thread/INFO]: Player Solo standing on air - force-sending blocks below
+[15:13:19] [Server thread/INFO]: Player Solo standing on air - force-sending blocks below
+[15:13:19] [Server thread/INFO]: Player Solo standing on air - force-sending blocks below
+[15:13:20] [Server thread/INFO]: Player Solo standing on air - force-sending blocks below
+[15:13:20] [Server thread/INFO]: Player Solo standing on air - force-sending blocks below
+[15:13:21] [Server thread/INFO]: Player Solo standing on air - force-sending blocks below
+[15:13:22] [Server thread/INFO]: System chat: Sprint completed with 1186 ticks per second, or 0.84 ms per tick
+[15:13:27] [Server thread/INFO]: System chat: Sprint completed with 1259 ticks per second, or 0.79 ms per tick
+[15:13:32] [Server thread/INFO]: System chat: Sprint completed with 1246 ticks per second, or 0.80 ms per tick
+[15:13:34] [Server thread/INFO]: Player Solo standing on air - force-sending blocks below
+[15:13:34] [Server thread/INFO]: Player Solo standing on air - force-sending blocks below
+[15:13:36] [Server thread/INFO]: Player Solo standing on air - force-sending blocks below
+[15:13:37] [Server thread/INFO]: System chat: Sprint completed with 1278 ticks per second, or 0.78 ms per tick
+[15:13:38] [Server thread/INFO]: Player Solo standing on air - force-sending blocks below
+[15:13:39] [Server thread/INFO]: Player Solo standing on air - force-sending blocks below
+[15:13:39] [Server thread/INFO]: Player Solo standing on air - force-sending blocks below
+[15:13:40] [Server thread/INFO]: Player Solo standing on air - force-sending blocks below
+[15:13:42] [Server thread/INFO]: System chat: Sprint completed with 1247 ticks per second, or 0.80 ms per tick
+[15:13:46] [Server thread/INFO]: System chat: Sprint completed with 1263 ticks per second, or 0.79 ms per tick
+[15:13:51] [Server thread/INFO]: System chat: Sprint completed with 1257 ticks per second, or 0.80 ms per tick
+[15:13:52] [Server thread/INFO]: Player Solo standing on air - force-sending blocks below
+[15:13:53] [Server thread/INFO]: Player Solo standing on air - force-sending blocks below
+[15:13:53] [Server thread/INFO]: Player Solo standing on air - force-sending blocks below
+[15:13:54] [Server thread/INFO]: Player Solo standing on air - force-sending blocks below
+[15:13:54] [Server thread/INFO]: Player Solo standing on air - force-sending blocks below
+[15:13:55] [Server thread/INFO]: Player Solo standing on air - force-sending blocks below
+[15:13:56] [Server thread/INFO]: System chat: Sprint completed with 1217 ticks per second, or 0.82 ms per tick
+[15:14:00] [Server thread/INFO]: Player Solo standing on air - force-sending blocks below
+[15:14:00] [Server thread/INFO]: Player Solo standing on air - force-sending blocks below
+[15:14:01] [Server thread/INFO]: System chat: Sprint completed with 1268 ticks per second, or 0.79 ms per tick
+[15:14:06] [Server thread/INFO]: System chat: Sprint completed with 1211 ticks per second, or 0.83 ms per tick
+[15:14:11] [Server thread/INFO]: System chat: Sprint completed with 1237 ticks per second, or 0.81 ms per tick
+[15:14:14] [Server thread/INFO]: Player Solo standing on air - force-sending blocks below
+[15:14:14] [Server thread/INFO]: Player Solo standing on air - force-sending blocks below
+[15:14:14] [Server thread/INFO]: Player Solo standing on air - force-sending blocks below
+[15:14:15] [Server thread/INFO]: Player Solo standing on air - force-sending blocks below
+[15:14:15] [Server thread/INFO]: Player Solo standing on air - force-sending blocks below
+[15:14:16] [Server thread/INFO]: Player Solo standing on air - force-sending blocks below
+[15:14:16] [Server thread/INFO]: Player Solo standing on air - force-sending blocks below
+[15:14:17] [Server thread/INFO]: System chat: Sprint completed with 1172 ticks per second, or 0.85 ms per tick
+[15:14:19] [Server thread/INFO]: Player Solo standing on air - force-sending blocks below
+[15:14:20] [Server thread/INFO]: Player Solo standing on air - force-sending blocks below
+[15:14:20] [Server thread/INFO]: Player Solo standing on air - force-sending blocks below
+[15:14:21] [Server thread/INFO]: Player Solo standing on air - force-sending blocks below
+[15:14:22] [Server thread/INFO]: System chat: Sprint completed with 1198 ticks per second, or 0.83 ms per tick
+[15:14:27] [Server thread/INFO]: System chat: Sprint completed with 1201 ticks per second, or 0.83 ms per tick
+[15:14:32] [Server thread/INFO]: System chat: Sprint completed with 1280 ticks per second, or 0.78 ms per tick
+[15:14:35] [Server thread/INFO]: Player Solo standing on air - force-sending blocks below
+[15:14:36] [Server thread/INFO]: Player Solo standing on air - force-sending blocks below
+[15:14:36] [Server thread/INFO]: Player Solo standing on air - force-sending blocks below
+[15:14:37] [Server thread/INFO]: System chat: Sprint completed with 1305 ticks per second, or 0.77 ms per tick
+[15:14:41] [Server thread/INFO]: Player Solo standing on air - force-sending blocks below
+[15:14:42] [Server thread/INFO]: System chat: Sprint completed with 1300 ticks per second, or 0.77 ms per tick
+[15:14:47] [Server thread/INFO]: System chat: Sprint completed with 1286 ticks per second, or 0.78 ms per tick
+[15:14:51] [Server thread/INFO]: System chat: Sprint completed with 1269 ticks per second, or 0.79 ms per tick
+[15:14:56] [Server thread/INFO]: Player Solo standing on air - force-sending blocks below
+[15:14:56] [Server thread/INFO]: Player Solo standing on air - force-sending blocks below
+[15:14:57] [Server thread/INFO]: System chat: Sprint completed with 1197 ticks per second, or 0.84 ms per tick
+[15:14:57] [Server thread/INFO]: Player Solo standing on air - force-sending blocks below
+[15:14:58] [Server thread/INFO]: Player Solo standing on air - force-sending blocks below
+[15:14:59] [Server thread/INFO]: Player Solo standing on air - force-sending blocks below
+[15:14:59] [Server thread/INFO]: Player Solo standing on air - force-sending blocks below
+[15:15:00] [Server thread/INFO]: Player Solo standing on air - force-sending blocks below
+[15:15:00] [Server thread/INFO]: Player Solo standing on air - force-sending blocks below
+[15:15:02] [Server thread/INFO]: System chat: Sprint completed with 1193 ticks per second, or 0.84 ms per tick
+[15:15:07] [Server thread/INFO]: System chat: Sprint completed with 1257 ticks per second, or 0.80 ms per tick
+[15:15:12] [Server thread/INFO]: System chat: Sprint completed with 1262 ticks per second, or 0.79 ms per tick
+[15:15:14] [Server thread/INFO]: Player Solo standing on air - force-sending blocks below
+[15:15:15] [Server thread/INFO]: Player Solo standing on air - force-sending blocks below
+[15:15:15] [Server thread/INFO]: Player Solo standing on air - force-sending blocks below
+[15:15:16] [Server thread/INFO]: Player Solo standing on air - force-sending blocks below
+[15:15:16] [Server thread/INFO]: Player Solo standing on air - force-sending blocks below
+[15:15:17] [Server thread/INFO]: Player Solo standing on air - force-sending blocks below
+[15:15:17] [Server thread/INFO]: System chat: Sprint completed with 1234 ticks per second, or 0.81 ms per tick
+[15:15:19] [Server thread/INFO]: Player Solo standing on air - force-sending blocks below
+[15:15:21] [Server thread/INFO]: System chat: Sprint completed with 1273 ticks per second, or 0.79 ms per tick
+[15:15:26] [Server thread/INFO]: System chat: Sprint completed with 1201 ticks per second, or 0.83 ms per tick
+[15:15:31] [Server thread/INFO]: System chat: Sprint completed with 1274 ticks per second, or 0.78 ms per tick
+[15:15:36] [Server thread/INFO]: Player Solo standing on air - force-sending blocks below
+[15:15:36] [Server thread/INFO]: Player Solo standing on air - force-sending blocks below
+[15:15:36] [Server thread/INFO]: System chat: Sprint completed with 1283 ticks per second, or 0.78 ms per tick
+[15:15:38] [Server thread/INFO]: Player Solo standing on air - force-sending blocks below
+[15:15:38] [Server thread/INFO]: Player Solo standing on air - force-sending blocks below
+[15:15:39] [Server thread/INFO]: Player Solo standing on air - force-sending blocks below
+[15:15:39] [Server thread/INFO]: Player Solo standing on air - force-sending blocks below
+[15:15:40] [Server thread/INFO]: Player Solo standing on air - force-sending blocks below
+[15:15:41] [Server thread/INFO]: System chat: Sprint completed with 1228 ticks per second, or 0.81 ms per tick
+[15:15:46] [Server thread/INFO]: System chat: Sprint completed with 1213 ticks per second, or 0.82 ms per tick
+[15:15:52] [Server thread/INFO]: System chat: Sprint completed with 1230 ticks per second, or 0.81 ms per tick
+[15:15:53] [Server thread/INFO]: Player Solo standing on air - force-sending blocks below
+[15:15:54] [Server thread/INFO]: Player Solo standing on air - force-sending blocks below
+[15:15:54] [Server thread/INFO]: Player Solo standing on air - force-sending blocks below
+[15:15:56] [Server thread/INFO]: Player Solo standing on air - force-sending blocks below
+[15:15:57] [Server thread/INFO]: System chat: Sprint completed with 1194 ticks per second, or 0.84 ms per tick
+[15:16:02] [Server thread/INFO]: System chat: Sprint completed with 1304 ticks per second, or 0.77 ms per tick
+[15:16:06] [Server thread/INFO]: System chat: Sprint completed with 1299 ticks per second, or 0.77 ms per tick
+[15:16:11] [Server thread/INFO]: System chat: Sprint completed with 1287 ticks per second, or 0.78 ms per tick
+[15:16:14] [Server thread/INFO]: Player Solo standing on air - force-sending blocks below
+[15:16:15] [Server thread/INFO]: Player Solo standing on air - force-sending blocks below
+[15:16:15] [Server thread/INFO]: Player Solo standing on air - force-sending blocks below
+[15:16:16] [Server thread/INFO]: Player Solo standing on air - force-sending blocks below
+[15:16:16] [Server thread/INFO]: Player Solo standing on air - force-sending blocks below
+[15:16:16] [Server thread/INFO]: Player Solo standing on air - force-sending blocks below
+[15:16:17] [Server thread/INFO]: Player Solo standing on air - force-sending blocks below
+[15:16:17] [Server thread/INFO]: System chat: Sprint completed with 1219 ticks per second, or 0.82 ms per tick
+[15:16:19] [Server thread/INFO]: Player Solo standing on air - force-sending blocks below
+[15:16:19] [Server thread/INFO]: Player Solo standing on air - force-sending blocks below
+[15:16:20] [Server thread/INFO]: Player Solo standing on air - force-sending blocks below
+[15:16:21] [Server thread/INFO]: Player Solo standing on air - force-sending blocks below
+[15:16:21] [Server thread/INFO]: Player Solo standing on air - force-sending blocks below
+[15:16:22] [Server thread/INFO]: System chat: Sprint completed with 1231 ticks per second, or 0.81 ms per tick
+[15:16:27] [Server thread/INFO]: System chat: Sprint completed with 1254 ticks per second, or 0.80 ms per tick
+[15:16:32] [Server thread/INFO]: System chat: Sprint completed with 1269 ticks per second, or 0.79 ms per tick
+[15:16:34] [Server thread/INFO]: Player Solo standing on air - force-sending blocks below
+[15:16:36] [Server thread/INFO]: System chat: Sprint completed with 1242 ticks per second, or 0.81 ms per tick
+[15:16:38] [Server thread/INFO]: Player Solo standing on air - force-sending blocks below
+[15:16:38] [Server thread/INFO]: Player Solo standing on air - force-sending blocks below
+[15:16:39] [Server thread/INFO]: Player Solo standing on air - force-sending blocks below
+[15:16:40] [Server thread/INFO]: Player Solo standing on air - force-sending blocks below
+[15:16:41] [Server thread/INFO]: System chat: Sprint completed with 1210 ticks per second, or 0.83 ms per tick
+[15:16:47] [Server thread/INFO]: System chat: Sprint completed with 1218 ticks per second, or 0.82 ms per tick
+[15:16:52] [Server thread/INFO]: System chat: Sprint completed with 1212 ticks per second, or 0.82 ms per tick
+[15:16:56] [Server thread/INFO]: Player Solo standing on air - force-sending blocks below
+[15:16:56] [Server thread/INFO]: Player Solo standing on air - force-sending blocks below
+[15:16:57] [Server thread/INFO]: Player Solo standing on air - force-sending blocks below
+[15:16:57] [Server thread/INFO]: Player Solo standing on air - force-sending blocks below
+[15:16:57] [Server thread/INFO]: System chat: Sprint completed with 1216 ticks per second, or 0.82 ms per tick
+[15:16:59] [Server thread/INFO]: Player Solo standing on air - force-sending blocks below
+[15:17:00] [Server thread/INFO]: Player Solo standing on air - force-sending blocks below
+[15:17:01] [Server thread/INFO]: Player Solo standing on air - force-sending blocks below
+[15:17:01] [Server thread/INFO]: Player Solo standing on air - force-sending blocks below
+[15:17:02] [Server thread/INFO]: System chat: Sprint completed with 1167 ticks per second, or 0.86 ms per tick
+[15:17:07] [Server thread/INFO]: System chat: Sprint completed with 1223 ticks per second, or 0.82 ms per tick
+[15:17:12] [Server thread/INFO]: System chat: Sprint completed with 1222 ticks per second, or 0.82 ms per tick
+[15:17:14] [Server thread/INFO]: Player Solo standing on air - force-sending blocks below
+[15:17:16] [Server thread/INFO]: Player Solo standing on air - force-sending blocks below
+[15:17:17] [Server thread/INFO]: Player Solo standing on air - force-sending blocks below
+[15:17:17] [Server thread/INFO]: Player Solo standing on air - force-sending blocks below
+[15:17:18] [Server thread/INFO]: Player Solo standing on air - force-sending blocks below
+[15:17:18] [Server thread/INFO]: Player Solo standing on air - force-sending blocks below
+[15:17:18] [Server thread/INFO]: System chat: Sprint completed with 1107 ticks per second, or 0.90 ms per tick
+[15:17:20] [Server thread/INFO]: Player Solo standing on air - force-sending blocks below
+[15:17:21] [Server thread/INFO]: Player Solo standing on air - force-sending blocks below
+[15:17:21] [Server thread/INFO]: Player Solo standing on air - force-sending blocks below
+[15:17:22] [Server thread/INFO]: Player Solo standing on air - force-sending blocks below
+[15:17:22] [Server thread/INFO]: Player Solo standing on air - force-sending blocks below
+[15:17:22] [Server thread/INFO]: Player Solo standing on air - force-sending blocks below
+[15:17:23] [Server thread/INFO]: Player Solo standing on air - force-sending blocks below
+[15:17:23] [Server thread/INFO]: Player Solo standing on air - force-sending blocks below
+[15:17:24] [Server thread/INFO]: Player Solo standing on air - force-sending blocks below
+[15:17:24] [Server thread/INFO]: System chat: Sprint completed with 1105 ticks per second, or 0.90 ms per tick
+[15:17:24] [Server thread/INFO]: Player Solo standing on air - force-sending blocks below
+[15:17:25] [Server thread/INFO]: Player Solo standing on air - force-sending blocks below
+[15:17:25] [Server thread/INFO]: Player Solo standing on air - force-sending blocks below
+[15:17:26] [Server thread/INFO]: Player Solo standing on air - force-sending blocks below
+[15:17:28] [Server thread/INFO]: Player Solo standing on air - force-sending blocks below
+[15:17:28] [Server thread/INFO]: Player Solo standing on air - force-sending blocks below
+[15:17:29] [Server thread/INFO]: System chat: Sprint completed with 1103 ticks per second, or 0.91 ms per tick
+[15:17:34] [Server thread/INFO]: System chat: Sprint completed with 1216 ticks per second, or 0.82 ms per tick
+[15:17:37] [Server thread/INFO]: Player Solo standing on air - force-sending blocks below
+[15:17:38] [Server thread/INFO]: Player Solo standing on air - force-sending blocks below
+[15:17:38] [Server thread/INFO]: Player Solo standing on air - force-sending blocks below
+[15:17:39] [Server thread/INFO]: Player Solo standing on air - force-sending blocks below
+[15:17:39] [Server thread/INFO]: Player Solo standing on air - force-sending blocks below
+[15:17:39] [Server thread/INFO]: System chat: Sprint completed with 1175 ticks per second, or 0.85 ms per tick
+[15:17:40] [Server thread/INFO]: Player Solo standing on air - force-sending blocks below
+[15:17:42] [Server thread/INFO]: Player Solo standing on air - force-sending blocks below
+[15:17:42] [Server thread/INFO]: Player Solo standing on air - force-sending blocks below
+[15:17:43] [Server thread/INFO]: Player Solo standing on air - force-sending blocks below
+[15:17:44] [Server thread/INFO]: System chat: Sprint completed with 1262 ticks per second, or 0.79 ms per tick
+[15:17:49] [Server thread/INFO]: System chat: Sprint completed with 1278 ticks per second, or 0.78 ms per tick
+[15:17:54] [Server thread/INFO]: System chat: Sprint completed with 1290 ticks per second, or 0.78 ms per tick
+[15:17:57] [Server thread/INFO]: Player Solo standing on air - force-sending blocks below
+[15:17:57] [Server thread/INFO]: Player Solo standing on air - force-sending blocks below
+[15:17:58] [Server thread/INFO]: Player Solo standing on air - force-sending blocks below
+[15:17:59] [Server thread/INFO]: System chat: Sprint completed with 1260 ticks per second, or 0.79 ms per tick
+[15:17:59] [Server thread/INFO]: Player Solo standing on air - force-sending blocks below
+[15:18:01] [Server thread/INFO]: Player Solo standing on air - force-sending blocks below
+[15:18:02] [Server thread/INFO]: Player Solo standing on air - force-sending blocks below
+[15:18:04] [Server thread/INFO]: System chat: Sprint completed with 1252 ticks per second, or 0.80 ms per tick
+[15:18:09] [Server thread/INFO]: System chat: Sprint completed with 1276 ticks per second, or 0.78 ms per tick
+[15:18:13] [Server thread/INFO]: System chat: Sprint completed with 1298 ticks per second, or 0.77 ms per tick
+[15:18:17] [Server thread/INFO]: Player Solo standing on air - force-sending blocks below
+[15:18:18] [Server thread/INFO]: System chat: Sprint completed with 1305 ticks per second, or 0.77 ms per tick
+[15:18:20] [Server thread/INFO]: Player Solo standing on air - force-sending blocks below
+[15:18:21] [Server thread/INFO]: Player Solo standing on air - force-sending blocks below
+[15:18:21] [Server thread/INFO]: Player Solo standing on air - force-sending blocks below
+[15:18:23] [Server thread/INFO]: System chat: Sprint completed with 1238 ticks per second, or 0.81 ms per tick
+[15:18:28] [Server thread/INFO]: System chat: Sprint completed with 1293 ticks per second, or 0.77 ms per tick
+[15:18:33] [Server thread/INFO]: System chat: Sprint completed with 1295 ticks per second, or 0.77 ms per tick
+[15:18:35] [Server thread/INFO]: Player Solo standing on air - force-sending blocks below
+[15:18:35] [Server thread/INFO]: Player Solo standing on air - force-sending blocks below
+[15:18:36] [Server thread/INFO]: Player Solo standing on air - force-sending blocks below
+[15:18:36] [Server thread/INFO]: Player Solo standing on air - force-sending blocks below
+[15:18:38] [Server thread/INFO]: Player Solo standing on air - force-sending blocks below
+[15:18:38] [Server thread/INFO]: Player Solo standing on air - force-sending blocks below
+[15:18:38] [Server thread/INFO]: System chat: Sprint completed with 1267 ticks per second, or 0.79 ms per tick
+[15:18:40] [Server thread/INFO]: Player Solo standing on air - force-sending blocks below
+[15:18:41] [Server thread/INFO]: Player Solo standing on air - force-sending blocks below
+[15:18:43] [Server thread/INFO]: System chat: Sprint completed with 1268 ticks per second, or 0.79 ms per tick
+[15:18:48] [Server thread/INFO]: System chat: Sprint completed with 1300 ticks per second, or 0.77 ms per tick
+[15:18:53] [Server thread/INFO]: System chat: Sprint completed with 1290 ticks per second, or 0.78 ms per tick
+[15:18:54] [Server thread/INFO]: Player Solo standing on air - force-sending blocks below
+[15:18:54] [Server thread/INFO]: Player Solo standing on air - force-sending blocks below
+[15:18:57] [Server thread/INFO]: Player Solo standing on air - force-sending blocks below
+[15:18:57] [Server thread/INFO]: Player Solo standing on air - force-sending blocks below
+[15:18:57] [Server thread/INFO]: Player Solo standing on air - force-sending blocks below
+[15:18:58] [Server thread/INFO]: Player Solo standing on air - force-sending blocks below
+[15:18:58] [Server thread/INFO]: System chat: Sprint completed with 1225 ticks per second, or 0.82 ms per tick
+[15:19:00] [Server thread/INFO]: Player Solo standing on air - force-sending blocks below
+[15:19:00] [Server thread/INFO]: Player Solo standing on air - force-sending blocks below
+[15:19:01] [Server thread/INFO]: Player Solo standing on air - force-sending blocks below
+[15:19:03] [Server thread/INFO]: System chat: Sprint completed with 1255 ticks per second, or 0.80 ms per tick
+[15:19:07] [Server thread/INFO]: System chat: Sprint completed with 1278 ticks per second, or 0.78 ms per tick
+[15:19:12] [Server thread/INFO]: System chat: Sprint completed with 1265 ticks per second, or 0.79 ms per tick
+[15:19:17] [Server thread/INFO]: System chat: Sprint completed with 1331 ticks per second, or 0.75 ms per tick
+[15:19:19] [Server thread/INFO]: Player Solo standing on air - force-sending blocks below
+[15:19:20] [Server thread/INFO]: Player Solo standing on air - force-sending blocks below
+[15:19:20] [Server thread/INFO]: Player Solo standing on air - force-sending blocks below
+[15:19:22] [Server thread/INFO]: System chat: Sprint completed with 1280 ticks per second, or 0.78 ms per tick
+[15:19:27] [Server thread/INFO]: System chat: Sprint completed with 1286 ticks per second, or 0.78 ms per tick
+[15:19:31] [Server thread/INFO]: System chat: Sprint completed with 1286 ticks per second, or 0.78 ms per tick
+[15:19:36] [Server thread/INFO]: Player Solo standing on air - force-sending blocks below
+[15:19:36] [Server thread/INFO]: Player Solo standing on air - force-sending blocks below
+[15:19:36] [Server thread/INFO]: Player Solo standing on air - force-sending blocks below
+[15:19:36] [Server thread/INFO]: System chat: Sprint completed with 1329 ticks per second, or 0.75 ms per tick
+[15:19:39] [Server thread/INFO]: Player Solo standing on air - force-sending blocks below
+[15:19:39] [Server thread/INFO]: Player Solo standing on air - force-sending blocks below
+[15:19:40] [Server thread/INFO]: Player Solo standing on air - force-sending blocks below
+[15:19:40] [Server thread/INFO]: Player Solo standing on air - force-sending blocks below
+[15:19:41] [Server thread/INFO]: System chat: Sprint completed with 1281 ticks per second, or 0.78 ms per tick
+[15:19:46] [Server thread/INFO]: System chat: Sprint completed with 1253 ticks per second, or 0.80 ms per tick
+[15:19:51] [Server thread/INFO]: System chat: Sprint completed with 1276 ticks per second, or 0.78 ms per tick
+[15:19:52] [Server thread/INFO]: Player Solo standing on air - force-sending blocks below
+[15:19:53] [Server thread/INFO]: Player Solo standing on air - force-sending blocks below
+[15:19:55] [Server thread/INFO]: Player Solo standing on air - force-sending blocks below
+[15:19:55] [Server thread/INFO]: Player Solo standing on air - force-sending blocks below
+[15:19:55] [Server thread/INFO]: Player Solo standing on air - force-sending blocks below
+[15:19:56] [Server thread/INFO]: Player Solo standing on air - force-sending blocks below
+[15:19:56] [Server thread/INFO]: System chat: Sprint completed with 1212 ticks per second, or 0.82 ms per tick
+[15:19:57] [Server thread/INFO]: Player Solo standing on air - force-sending blocks below
+[15:19:58] [Server thread/INFO]: Player Solo standing on air - force-sending blocks below
+[15:20:00] [Server thread/INFO]: Player Solo standing on air - force-sending blocks below
+[15:20:01] [Server thread/INFO]: System chat: Sprint completed with 1235 ticks per second, or 0.81 ms per tick
+[15:20:06] [Server thread/INFO]: System chat: Sprint completed with 1301 ticks per second, or 0.77 ms per tick
+[15:20:11] [Server thread/INFO]: System chat: Sprint completed with 1291 ticks per second, or 0.77 ms per tick
+[15:20:12] [Server thread/INFO]: Player Solo standing on air - force-sending blocks below
+[15:20:13] [Server thread/INFO]: Player Solo standing on air - force-sending blocks below
+[15:20:13] [Server thread/INFO]: Player Solo standing on air - force-sending blocks below
+[15:20:14] [Server thread/INFO]: Player Solo standing on air - force-sending blocks below
+[15:20:15] [Server thread/INFO]: Player Solo standing on air - force-sending blocks below
+[15:20:15] [Server thread/INFO]: Player Solo standing on air - force-sending blocks below
+[15:20:16] [Server thread/INFO]: Player Solo standing on air - force-sending blocks below
+[15:20:16] [Server thread/INFO]: System chat: Sprint completed with 1227 ticks per second, or 0.81 ms per tick
+[15:20:18] [Server thread/INFO]: Player Solo standing on air - force-sending blocks below
+[15:20:19] [Server thread/INFO]: Player Solo standing on air - force-sending blocks below
+[15:20:21] [Server thread/INFO]: System chat: Sprint completed with 1248 ticks per second, or 0.80 ms per tick
+[15:20:26] [Server thread/INFO]: System chat: Sprint completed with 1272 ticks per second, or 0.79 ms per tick
+[15:20:31] [Server thread/INFO]: System chat: Sprint completed with 1272 ticks per second, or 0.79 ms per tick
+[15:20:32] [Server thread/INFO]: Player Solo standing on air - force-sending blocks below
+[15:20:32] [Server thread/INFO]: Player Solo standing on air - force-sending blocks below
+[15:20:33] [Server thread/INFO]: Player Solo standing on air - force-sending blocks below
+[15:20:34] [Server thread/INFO]: Player Solo standing on air - force-sending blocks below
+[15:20:34] [Server thread/INFO]: Player Solo standing on air - force-sending blocks below
+[15:20:35] [Server thread/INFO]: Player Solo standing on air - force-sending blocks below
+[15:20:36] [Server thread/INFO]: Player Solo standing on air - force-sending blocks below
+[15:20:36] [Server thread/INFO]: System chat: Sprint completed with 1230 ticks per second, or 0.81 ms per tick
+[15:20:39] [Server thread/INFO]: Player Solo standing on air - force-sending blocks below
+[15:20:41] [Server thread/INFO]: System chat: Sprint completed with 1292 ticks per second, or 0.77 ms per tick
+[15:20:46] [Server thread/INFO]: System chat: Sprint completed with 1285 ticks per second, or 0.78 ms per tick
+[15:20:51] [Server thread/INFO]: System chat: Sprint completed with 1286 ticks per second, or 0.78 ms per tick
+[15:20:55] [Server thread/INFO]: System chat: Sprint completed with 1308 ticks per second, or 0.76 ms per tick
+[15:20:57] [Server thread/INFO]: Player Solo standing on air - force-sending blocks below
+[15:20:58] [Server thread/INFO]: Player Solo standing on air - force-sending blocks below
+[15:20:59] [Server thread/INFO]: Player Solo standing on air - force-sending blocks below
+[15:20:59] [Server thread/INFO]: Player Solo standing on air - force-sending blocks below
+[15:21:01] [Server thread/INFO]: System chat: Sprint completed with 1201 ticks per second, or 0.83 ms per tick
+[15:21:06] [Server thread/INFO]: System chat: Sprint completed with 1269 ticks per second, or 0.79 ms per tick
+[15:21:10] [Server thread/INFO]: System chat: Sprint completed with 1266 ticks per second, or 0.79 ms per tick
+[15:21:14] [Server thread/INFO]: Player Solo standing on air - force-sending blocks below
+[15:21:15] [Server thread/INFO]: Player Solo standing on air - force-sending blocks below
+[15:21:15] [Server thread/INFO]: System chat: Sprint completed with 1242 ticks per second, or 0.81 ms per tick
+[15:21:17] [Server thread/INFO]: Player Solo standing on air - force-sending blocks below
+[15:21:18] [Server thread/INFO]: Player Solo standing on air - force-sending blocks below
+[15:21:19] [Server thread/INFO]: Player Solo standing on air - force-sending blocks below
+[15:21:20] [Server thread/INFO]: System chat: Sprint completed with 1258 ticks per second, or 0.79 ms per tick
+[15:21:25] [Server thread/INFO]: System chat: Sprint completed with 1285 ticks per second, or 0.78 ms per tick
+[15:21:30] [Server thread/INFO]: System chat: Sprint completed with 1240 ticks per second, or 0.81 ms per tick
+[15:21:32] [Server thread/INFO]: Player Solo standing on air - force-sending blocks below
+[15:21:33] [Server thread/INFO]: Player Solo standing on air - force-sending blocks below
+[15:21:34] [Server thread/INFO]: Player Solo standing on air - force-sending blocks below
+[15:21:35] [Server thread/INFO]: Player Solo standing on air - force-sending blocks below
+[15:21:35] [Server thread/INFO]: Player Solo standing on air - force-sending blocks below
+[15:21:35] [Server thread/INFO]: Player Solo standing on air - force-sending blocks below
+[15:21:35] [Server thread/INFO]: System chat: Sprint completed with 1206 ticks per second, or 0.83 ms per tick
+[15:21:40] [Server thread/INFO]: Player Solo standing on air - force-sending blocks below
+[15:21:40] [Server thread/INFO]: System chat: Sprint completed with 1190 ticks per second, or 0.84 ms per tick
+[15:21:45] [Server thread/INFO]: System chat: Sprint completed with 1255 ticks per second, or 0.80 ms per tick
+[15:21:50] [Server thread/INFO]: System chat: Sprint completed with 1274 ticks per second, or 0.78 ms per tick
+[15:21:51] [Server thread/INFO]: Player Solo standing on air - force-sending blocks below
+[15:21:52] [Server thread/INFO]: Player Solo standing on air - force-sending blocks below
+[15:21:52] [Server thread/INFO]: Player Solo standing on air - force-sending blocks below
+[15:21:53] [Server thread/INFO]: Player Solo standing on air - force-sending blocks below
+[15:21:53] [Server thread/INFO]: Player Solo standing on air - force-sending blocks below
+[15:21:53] [Server thread/INFO]: Player Solo standing on air - force-sending blocks below
+[15:21:54] [Server thread/INFO]: Player Solo standing on air - force-sending blocks below
+[15:21:55] [Server thread/INFO]: Player Solo standing on air - force-sending blocks below
+[15:21:55] [Server thread/INFO]: System chat: Sprint completed with 1218 ticks per second, or 0.82 ms per tick
+[15:21:57] [Server thread/INFO]: Player Solo standing on air - force-sending blocks below
+[15:21:57] [Server thread/INFO]: Player Solo standing on air - force-sending blocks below
+[15:21:58] [Server thread/INFO]: Player Solo standing on air - force-sending blocks below
+[15:21:58] [Server thread/INFO]: Player Solo standing on air - force-sending blocks below
+[15:21:58] [Server thread/INFO]: Player Solo standing on air - force-sending blocks below
+[15:21:59] [Server thread/INFO]: Player Solo standing on air - force-sending blocks below
+[15:22:00] [Server thread/INFO]: System chat: Sprint completed with 1247 ticks per second, or 0.80 ms per tick
+[15:22:05] [Server thread/INFO]: System chat: Sprint completed with 1285 ticks per second, or 0.78 ms per tick
+[15:22:10] [Server thread/INFO]: System chat: Sprint completed with 1278 ticks per second, or 0.78 ms per tick
+[15:22:12] [Server thread/INFO]: Player Solo standing on air - force-sending blocks below
+[15:22:14] [Server thread/INFO]: Player Solo standing on air - force-sending blocks below
+[15:22:14] [Server thread/INFO]: Player Solo standing on air - force-sending blocks below
+[15:22:14] [Server thread/INFO]: Player Solo standing on air - force-sending blocks below
+[15:22:14] [Server thread/INFO]: Player Solo standing on air - force-sending blocks below
+[15:22:15] [Server thread/INFO]: Player Solo standing on air - force-sending blocks below
+[15:22:15] [Server thread/INFO]: System chat: Sprint completed with 1246 ticks per second, or 0.80 ms per tick
+[15:22:16] [Server thread/INFO]: Player Solo standing on air - force-sending blocks below
+[15:22:17] [Server thread/INFO]: Player Solo standing on air - force-sending blocks below
+[15:22:17] [Server thread/INFO]: Player Solo standing on air - force-sending blocks below
+[15:22:17] [Server thread/INFO]: Player Solo standing on air - force-sending blocks below
+[15:22:17] [Server thread/INFO]: Player Solo standing on air - force-sending blocks below
+[15:22:18] [Server thread/INFO]: Player Solo standing on air - force-sending blocks below
+[15:22:18] [Server thread/INFO]: Player Solo standing on air - force-sending blocks below
+[15:22:18] [Server thread/INFO]: Player Solo standing on air - force-sending blocks below
+[15:22:19] [Server thread/INFO]: Player Solo standing on air - force-sending blocks below
+[15:22:20] [Server thread/INFO]: System chat: Sprint completed with 1199 ticks per second, or 0.83 ms per tick
+[15:22:25] [Server thread/INFO]: System chat: Sprint completed with 1278 ticks per second, or 0.78 ms per tick
+[15:22:30] [Server thread/INFO]: System chat: Sprint completed with 1281 ticks per second, or 0.78 ms per tick
+[15:22:31] [Server thread/INFO]: Player Solo standing on air - force-sending blocks below
+[15:22:32] [Server thread/INFO]: Player Solo standing on air - force-sending blocks below
+[15:22:34] [Server thread/INFO]: Player Solo standing on air - force-sending blocks below
+[15:22:35] [Server thread/INFO]: Player Solo standing on air - force-sending blocks below
+[15:22:35] [Server thread/INFO]: System chat: Sprint completed with 1227 ticks per second, or 0.81 ms per tick
+[15:22:36] [Server thread/INFO]: Player Solo standing on air - force-sending blocks below
+[15:22:37] [Server thread/INFO]: Player Solo standing on air - force-sending blocks below
+[15:22:37] [Server thread/INFO]: Player Solo standing on air - force-sending blocks below
+[15:22:38] [Server thread/INFO]: Player Solo standing on air - force-sending blocks below
+[15:22:40] [Server thread/INFO]: System chat: Sprint completed with 1218 ticks per second, or 0.82 ms per tick
+[15:22:45] [Server thread/INFO]: System chat: Sprint completed with 1270 ticks per second, or 0.79 ms per tick
+[15:22:50] [Server thread/INFO]: Player Solo standing on air - force-sending blocks below
+[15:22:50] [Server thread/INFO]: System chat: Sprint completed with 1221 ticks per second, or 0.82 ms per tick
+[15:22:52] [Server thread/INFO]: Player Solo standing on air - force-sending blocks below
+[15:22:54] [Server thread/INFO]: Player Solo standing on air - force-sending blocks below
+[15:22:55] [Server thread/INFO]: Player Solo standing on air - force-sending blocks below
+[15:22:55] [Server thread/INFO]: System chat: Sprint completed with 1209 ticks per second, or 0.83 ms per tick
+[15:22:58] [Server thread/INFO]: Player Solo standing on air - force-sending blocks below
+[15:22:59] [Server thread/INFO]: Player Solo standing on air - force-sending blocks below
+[15:23:00] [Server thread/INFO]: System chat: Sprint completed with 1224 ticks per second, or 0.82 ms per tick
+[15:23:05] [Server thread/INFO]: System chat: Sprint completed with 1249 ticks per second, or 0.80 ms per tick
+[15:23:10] [Server thread/INFO]: System chat: Sprint completed with 1248 ticks per second, or 0.80 ms per tick
+[15:23:13] [Server thread/INFO]: Player Solo standing on air - force-sending blocks below
+[15:23:14] [Server thread/INFO]: Player Solo standing on air - force-sending blocks below
+[15:23:14] [Server thread/INFO]: Player Solo standing on air - force-sending blocks below
+[15:23:15] [Server thread/INFO]: Player Solo standing on air - force-sending blocks below
+[15:23:15] [Server thread/INFO]: System chat: Sprint completed with 1179 ticks per second, or 0.85 ms per tick
+[15:23:15] [Server thread/INFO]: Player Solo standing on air - force-sending blocks below
+[15:23:17] [Server thread/INFO]: Player Solo standing on air - force-sending blocks below
+[15:23:18] [Server thread/INFO]: Player Solo standing on air - force-sending blocks below
+[15:23:19] [Server thread/INFO]: Player Solo standing on air - force-sending blocks below
+[15:23:21] [Server thread/INFO]: System chat: Sprint completed with 1167 ticks per second, or 0.86 ms per tick
+[15:23:26] [Server thread/INFO]: System chat: Sprint completed with 1208 ticks per second, or 0.83 ms per tick
+[15:23:31] [Server thread/INFO]: System chat: Sprint completed with 1252 ticks per second, or 0.80 ms per tick
+[15:23:33] [Server thread/INFO]: Player Solo standing on air - force-sending blocks below
+[15:23:34] [Server thread/INFO]: Player Solo standing on air - force-sending blocks below
+[15:23:35] [Server thread/INFO]: Player Solo standing on air - force-sending blocks below
+[15:23:35] [Server thread/INFO]: Player Solo standing on air - force-sending blocks below
+[15:23:36] [Server thread/INFO]: System chat: Sprint completed with 1221 ticks per second, or 0.82 ms per tick
+[15:23:38] [Server thread/INFO]: Player Solo standing on air - force-sending blocks below
+[15:23:38] [Server thread/INFO]: Player Solo standing on air - force-sending blocks below
+[15:23:41] [Server thread/INFO]: System chat: Sprint completed with 1228 ticks per second, or 0.81 ms per tick
+[15:23:46] [Server thread/INFO]: System chat: Sprint completed with 1241 ticks per second, or 0.81 ms per tick
+[15:23:51] [Server thread/INFO]: System chat: Sprint completed with 1285 ticks per second, or 0.78 ms per tick
+[15:23:51] [Server thread/INFO]: Player Solo standing on air - force-sending blocks below
+[15:23:53] [Server thread/INFO]: Player Solo standing on air - force-sending blocks below
+[15:23:54] [Server thread/INFO]: Player Solo standing on air - force-sending blocks below
+[15:23:54] [Server thread/INFO]: Player Solo standing on air - force-sending blocks below
+[15:23:54] [Server thread/INFO]: Player Solo standing on air - force-sending blocks below
+[15:23:54] [Server thread/INFO]: Player Solo standing on air - force-sending blocks below
+[15:23:55] [Server thread/INFO]: Player Solo standing on air - force-sending blocks below
+[15:23:55] [Server thread/INFO]: Player Solo standing on air - force-sending blocks below
+[15:23:56] [Server thread/INFO]: System chat: Sprint completed with 1214 ticks per second, or 0.82 ms per tick
+[15:23:56] [Server thread/INFO]: Player Solo standing on air - force-sending blocks below
+[15:23:57] [Server thread/INFO]: Player Solo standing on air - force-sending blocks below
+[15:23:58] [Server thread/INFO]: Player Solo standing on air - force-sending blocks below
+[15:23:58] [Server thread/INFO]: Player Solo standing on air - force-sending blocks below
+[15:24:00] [Server thread/INFO]: Player Solo standing on air - force-sending blocks below
+[15:24:01] [Server thread/INFO]: System chat: Sprint completed with 1168 ticks per second, or 0.86 ms per tick
+[15:24:06] [Server thread/INFO]: System chat: Sprint completed with 1249 ticks per second, or 0.80 ms per tick
+[15:24:11] [Server thread/INFO]: System chat: Sprint completed with 1229 ticks per second, or 0.81 ms per tick
+[15:24:14] [Server thread/INFO]: Player Solo standing on air - force-sending blocks below
+[15:24:14] [Server thread/INFO]: Player Solo standing on air - force-sending blocks below
+[15:24:15] [Server thread/INFO]: Player Solo standing on air - force-sending blocks below
+[15:24:15] [Server thread/INFO]: Player Solo standing on air - force-sending blocks below
+[15:24:16] [Server thread/INFO]: Player Solo standing on air - force-sending blocks below
+[15:24:16] [Server thread/INFO]: System chat: Sprint completed with 1199 ticks per second, or 0.83 ms per tick
+[15:24:17] [Server thread/INFO]: Player Solo standing on air - force-sending blocks below
+[15:24:17] [Server thread/INFO]: Player Solo standing on air - force-sending blocks below
+[15:24:18] [Server thread/INFO]: Player Solo standing on air - force-sending blocks below
+[15:24:20] [Server thread/INFO]: Player Solo standing on air - force-sending blocks below
+[15:24:20] [Server thread/INFO]: Player Solo standing on air - force-sending blocks below
+[15:24:20] [Server thread/INFO]: Player Solo standing on air - force-sending blocks below
+[15:24:21] [Server thread/INFO]: Player Solo standing on air - force-sending blocks below
+[15:24:21] [Server thread/INFO]: Player Solo standing on air - force-sending blocks below
+[15:24:22] [Server thread/INFO]: System chat: Sprint completed with 1121 ticks per second, or 0.89 ms per tick
+[15:24:27] [Server thread/INFO]: System chat: Sprint completed with 1249 ticks per second, or 0.80 ms per tick
+[15:24:32] [Server thread/INFO]: System chat: Sprint completed with 1227 ticks per second, or 0.81 ms per tick
+[15:24:34] [Server thread/INFO]: Player Solo standing on air - force-sending blocks below
+[15:24:35] [Server thread/INFO]: Player Solo standing on air - force-sending blocks below
+[15:24:35] [Server thread/INFO]: Player Solo standing on air - force-sending blocks below
+[15:24:35] [Server thread/INFO]: Player Solo standing on air - force-sending blocks below
+[15:24:36] [Server thread/INFO]: Player Solo standing on air - force-sending blocks below
+[15:24:36] [Server thread/INFO]: Player Solo standing on air - force-sending blocks below
+[15:24:37] [Server thread/INFO]: Player Solo standing on air - force-sending blocks below
+[15:24:37] [Server thread/INFO]: Player Solo standing on air - force-sending blocks below
+[15:24:37] [Server thread/INFO]: System chat: Sprint completed with 1146 ticks per second, or 0.87 ms per tick
+[15:24:37] [Server thread/INFO]: Player Solo standing on air - force-sending blocks below
+[15:24:38] [Server thread/INFO]: Player Solo standing on air - force-sending blocks below
+[15:24:39] [Server thread/INFO]: Player Solo standing on air - force-sending blocks below
+[15:24:39] [Server thread/INFO]: Player Solo standing on air - force-sending blocks below
+[15:24:40] [Server thread/INFO]: Player Solo standing on air - force-sending blocks below
+[15:24:40] [Server thread/INFO]: Player Solo standing on air - force-sending blocks below
+[15:24:41] [Server thread/INFO]: Player Solo standing on air - force-sending blocks below
+[15:24:42] [Server thread/INFO]: System chat: Sprint completed with 1195 ticks per second, or 0.84 ms per tick
+[15:24:47] [Server thread/INFO]: System chat: Sprint completed with 1251 ticks per second, or 0.80 ms per tick
+[15:24:52] [Server thread/INFO]: System chat: Sprint completed with 1251 ticks per second, or 0.80 ms per tick
+[15:24:53] [Server thread/INFO]: Player Solo standing on air - force-sending blocks below
+[15:24:53] [Server thread/INFO]: Player Solo standing on air - force-sending blocks below
+[15:24:55] [Server thread/INFO]: Player Solo standing on air - force-sending blocks below
+[15:24:57] [Server thread/INFO]: Player Solo standing on air - force-sending blocks below
+[15:24:57] [Server thread/INFO]: System chat: Sprint completed with 1194 ticks per second, or 0.84 ms per tick
+[15:24:59] [Server thread/INFO]: Player Solo standing on air - force-sending blocks below
+[15:25:01] [Server thread/INFO]: Player Solo standing on air - force-sending blocks below
+[15:25:01] [Server thread/INFO]: Player Solo standing on air - force-sending blocks below
+[15:25:02] [Server thread/INFO]: System chat: Sprint completed with 1184 ticks per second, or 0.84 ms per tick
+[15:25:07] [Server thread/INFO]: System chat: Sprint completed with 1222 ticks per second, or 0.82 ms per tick
+[15:25:13] [Server thread/INFO]: System chat: Sprint completed with 1168 ticks per second, or 0.86 ms per tick
+[15:25:14] [Server thread/INFO]: Player Solo standing on air - force-sending blocks below
+[15:25:15] [Server thread/INFO]: Player Solo standing on air - force-sending blocks below
+[15:25:16] [Server thread/INFO]: Player Solo standing on air - force-sending blocks below
+[15:25:17] [Server thread/INFO]: Player Solo standing on air - force-sending blocks below
+[15:25:18] [Server thread/INFO]: Player Solo standing on air - force-sending blocks below
+[15:25:18] [Server thread/INFO]: Player Solo standing on air - force-sending blocks below
+[15:25:18] [Server thread/INFO]: System chat: Sprint completed with 1157 ticks per second, or 0.86 ms per tick
+[15:25:20] [Server thread/INFO]: Player Solo standing on air - force-sending blocks below
+[15:25:21] [Server thread/INFO]: Player Solo standing on air - force-sending blocks below
+[15:25:21] [Server thread/INFO]: Player Solo standing on air - force-sending blocks below
+[15:25:22] [Server thread/INFO]: Player Solo standing on air - force-sending blocks below
+[15:25:22] [Server thread/INFO]: Player Solo standing on air - force-sending blocks below
+[15:25:24] [Server thread/INFO]: System chat: Sprint completed with 1151 ticks per second, or 0.87 ms per tick
+[15:25:29] [Server thread/INFO]: System chat: Sprint completed with 1210 ticks per second, or 0.83 ms per tick
+[15:25:34] [Server thread/INFO]: System chat: Sprint completed with 1216 ticks per second, or 0.82 ms per tick
+[15:25:38] [Server thread/INFO]: Player Solo standing on air - force-sending blocks below
+[15:25:39] [Server thread/INFO]: Player Solo standing on air - force-sending blocks below
+[15:25:39] [Server thread/INFO]: System chat: Sprint completed with 1245 ticks per second, or 0.80 ms per tick
+[15:25:41] [Server thread/INFO]: Player Solo standing on air - force-sending blocks below
+[15:25:41] [Server thread/INFO]: Player Solo standing on air - force-sending blocks below
+[15:25:42] [Server thread/INFO]: Player Solo standing on air - force-sending blocks below
+[15:25:42] [Server thread/INFO]: Player Solo standing on air - force-sending blocks below
+[15:25:42] [Server thread/INFO]: Player Solo standing on air - force-sending blocks below
+[15:25:43] [Server thread/INFO]: Player Solo standing on air - force-sending blocks below
+[15:25:44] [Server thread/INFO]: System chat: Sprint completed with 1164 ticks per second, or 0.86 ms per tick
+[15:25:49] [Server thread/INFO]: System chat: Sprint completed with 1257 ticks per second, or 0.80 ms per tick
+[15:25:54] [Server thread/INFO]: System chat: Sprint completed with 1252 ticks per second, or 0.80 ms per tick
+[15:25:54] [Server thread/INFO]: Player Solo standing on air - force-sending blocks below
+[15:25:55] [Server thread/INFO]: Player Solo standing on air - force-sending blocks below
+[15:25:55] [Server thread/INFO]: Player Solo standing on air - force-sending blocks below
+[15:25:56] [Server thread/INFO]: Player Solo standing on air - force-sending blocks below
+[15:25:57] [Server thread/INFO]: Player Solo standing on air - force-sending blocks below
+[15:25:57] [Server thread/INFO]: Player Solo standing on air - force-sending blocks below
+[15:25:57] [Server thread/INFO]: Player Solo standing on air - force-sending blocks below
+[15:25:57] [Server thread/INFO]: Player Solo standing on air - force-sending blocks below
+[15:25:58] [Server thread/INFO]: Player Solo standing on air - force-sending blocks below
+[15:25:58] [Server thread/INFO]: Player Solo standing on air - force-sending blocks below
+[15:25:59] [Server thread/INFO]: Player Solo standing on air - force-sending blocks below
+[15:25:59] [Server thread/INFO]: Player Solo standing on air - force-sending blocks below
+[15:25:59] [Server thread/INFO]: System chat: Sprint completed with 1118 ticks per second, or 0.89 ms per tick
+[15:26:01] [Server thread/INFO]: Player Solo standing on air - force-sending blocks below
+[15:26:01] [Server thread/INFO]: Player Solo standing on air - force-sending blocks below
+[15:26:02] [Server thread/INFO]: Player Solo standing on air - force-sending blocks below
+[15:26:02] [Server thread/INFO]: Player Solo standing on air - force-sending blocks below
+[15:26:03] [Server thread/INFO]: Player Solo standing on air - force-sending blocks below
+[15:26:04] [Server thread/INFO]: System chat: Sprint completed with 1189 ticks per second, or 0.84 ms per tick
+[15:26:09] [Server thread/INFO]: System chat: Sprint completed with 1240 ticks per second, or 0.81 ms per tick
+[15:26:14] [Server thread/INFO]: System chat: Sprint completed with 1257 ticks per second, or 0.80 ms per tick
+[15:26:16] [Server thread/INFO]: Player Solo standing on air - force-sending blocks below
+[15:26:16] [Server thread/INFO]: Player Solo standing on air - force-sending blocks below
+[15:26:17] [Server thread/INFO]: Player Solo standing on air - force-sending blocks below
+[15:26:19] [Server thread/INFO]: Player Solo standing on air - force-sending blocks below
+[15:26:19] [Server thread/INFO]: Player Solo standing on air - force-sending blocks below
+[15:26:19] [Server thread/INFO]: System chat: Sprint completed with 1202 ticks per second, or 0.83 ms per tick
+[15:26:21] [Server thread/INFO]: Player Solo standing on air - force-sending blocks below
+[15:26:22] [Server thread/INFO]: Player Solo standing on air - force-sending blocks below
+[15:26:23] [Server thread/INFO]: Player Solo standing on air - force-sending blocks below
+[15:26:25] [Server thread/INFO]: System chat: Sprint completed with 1199 ticks per second, or 0.83 ms per tick
+[15:26:29] [Server thread/INFO]: System chat: Sprint completed with 1267 ticks per second, or 0.79 ms per tick
+[15:26:34] [Server thread/INFO]: System chat: Sprint completed with 1242 ticks per second, or 0.81 ms per tick
+[15:26:36] [Server thread/INFO]: Player Solo standing on air - force-sending blocks below
+[15:26:37] [Server thread/INFO]: Player Solo standing on air - force-sending blocks below
+[15:26:39] [Server thread/INFO]: Player Solo standing on air - force-sending blocks below
+[15:26:39] [Server thread/INFO]: System chat: Sprint completed with 1208 ticks per second, or 0.83 ms per tick
+[15:26:44] [Server thread/INFO]: Player Solo standing on air - force-sending blocks below
+[15:26:44] [Server thread/INFO]: System chat: Sprint completed with 1252 ticks per second, or 0.80 ms per tick
+[15:26:49] [Server thread/INFO]: System chat: Sprint completed with 1238 ticks per second, or 0.81 ms per tick
+[15:26:54] [Server thread/INFO]: System chat: Sprint completed with 1275 ticks per second, or 0.78 ms per tick
+[15:26:56] [Server thread/INFO]: Player Solo standing on air - force-sending blocks below
+[15:26:56] [Server thread/INFO]: Player Solo standing on air - force-sending blocks below
+[15:26:57] [Server thread/INFO]: Player Solo standing on air - force-sending blocks below
+[15:26:57] [Server thread/INFO]: Player Solo standing on air - force-sending blocks below
+[15:26:57] [Server thread/INFO]: Player Solo standing on air - force-sending blocks below
+[15:26:58] [Server thread/INFO]: Player Solo standing on air - force-sending blocks below
+[15:26:59] [Server thread/INFO]: Player Solo standing on air - force-sending blocks below
+[15:26:59] [Server thread/INFO]: System chat: Sprint completed with 1234 ticks per second, or 0.81 ms per tick
+[15:27:00] [Server thread/INFO]: Player Solo standing on air - force-sending blocks below
+[15:27:01] [Server thread/INFO]: Player Solo standing on air - force-sending blocks below
+[15:27:01] [Server thread/INFO]: Player Solo standing on air - force-sending blocks below
+[15:27:02] [Server thread/INFO]: Player Solo standing on air - force-sending blocks below
+[15:27:02] [Server thread/INFO]: Player Solo standing on air - force-sending blocks below
+[15:27:03] [Server thread/INFO]: Player Solo standing on air - force-sending blocks below
+[15:27:04] [Server thread/INFO]: System chat: Sprint completed with 1200 ticks per second, or 0.83 ms per tick
+[15:27:09] [Server thread/INFO]: System chat: Sprint completed with 1284 ticks per second, or 0.78 ms per tick
+[15:27:14] [Server thread/INFO]: System chat: Sprint completed with 1283 ticks per second, or 0.78 ms per tick
+[15:27:15] [Server thread/INFO]: Player Solo standing on air - force-sending blocks below
+[15:27:15] [Server thread/INFO]: Player Solo standing on air - force-sending blocks below
+[15:27:16] [Server thread/INFO]: Player Solo standing on air - force-sending blocks below
+[15:27:17] [Server thread/INFO]: Player Solo standing on air - force-sending blocks below
+[15:27:17] [Server thread/INFO]: Player Solo standing on air - force-sending blocks below
+[15:27:18] [Server thread/INFO]: Player Solo standing on air - force-sending blocks below
+[15:27:18] [Server thread/INFO]: Player Solo standing on air - force-sending blocks below
+[15:27:19] [Server thread/INFO]: Player Solo standing on air - force-sending blocks below
+[15:27:19] [Server thread/INFO]: System chat: Sprint completed with 1191 ticks per second, or 0.84 ms per tick
+[15:27:22] [Server thread/INFO]: Player Solo standing on air - force-sending blocks below
+[15:27:23] [Server thread/INFO]: Player Solo standing on air - force-sending blocks below
+[15:27:24] [Server thread/INFO]: System chat: Sprint completed with 1206 ticks per second, or 0.83 ms per tick
+[15:27:29] [Server thread/INFO]: System chat: Sprint completed with 1247 ticks per second, or 0.80 ms per tick
+[15:27:34] [Server thread/INFO]: System chat: Sprint completed with 1290 ticks per second, or 0.77 ms per tick
+[15:27:37] [Server thread/INFO]: Player Solo standing on air - force-sending blocks below
+[15:27:37] [Server thread/INFO]: Player Solo standing on air - force-sending blocks below
+[15:27:37] [Server thread/INFO]: Player Solo standing on air - force-sending blocks below
+[15:27:38] [Server thread/INFO]: Player Solo standing on air - force-sending blocks below
+[15:27:38] [Server thread/INFO]: Player Solo standing on air - force-sending blocks below
+[15:27:39] [Server thread/INFO]: Player Solo standing on air - force-sending blocks below
+[15:27:39] [Server thread/INFO]: System chat: Sprint completed with 1249 ticks per second, or 0.80 ms per tick
+[15:27:42] [Server thread/INFO]: Player Solo standing on air - force-sending blocks below
+[15:27:44] [Server thread/INFO]: System chat: Sprint completed with 1275 ticks per second, or 0.78 ms per tick
+[15:27:49] [Server thread/INFO]: System chat: Sprint completed with 1296 ticks per second, or 0.77 ms per tick
+[15:27:54] [Server thread/INFO]: System chat: Sprint completed with 1290 ticks per second, or 0.77 ms per tick
+[15:27:58] [Server thread/INFO]: Player Solo standing on air - force-sending blocks below
+[15:27:58] [Server thread/INFO]: Player Solo standing on air - force-sending blocks below
+[15:27:58] [Server thread/INFO]: System chat: Sprint completed with 1266 ticks per second, or 0.79 ms per tick
+[15:28:02] [Server thread/INFO]: Player Solo standing on air - force-sending blocks below
+[15:28:02] [Server thread/INFO]: Player Solo standing on air - force-sending blocks below
+[15:28:03] [Server thread/INFO]: System chat: Sprint completed with 1239 ticks per second, or 0.81 ms per tick
+[15:28:08] [Server thread/INFO]: System chat: Sprint completed with 1304 ticks per second, or 0.77 ms per tick
+[15:28:13] [Server thread/INFO]: System chat: Sprint completed with 1292 ticks per second, or 0.77 ms per tick
+[15:28:14] [Server thread/INFO]: Player Solo standing on air - force-sending blocks below
+[15:28:14] [Server thread/INFO]: Player Solo standing on air - force-sending blocks below
+[15:28:15] [Server thread/INFO]: Player Solo standing on air - force-sending blocks below
+[15:28:16] [Server thread/INFO]: Player Solo standing on air - force-sending blocks below
+[15:28:18] [Server thread/INFO]: Player Solo standing on air - force-sending blocks below
+[15:28:18] [Server thread/INFO]: System chat: Sprint completed with 1219 ticks per second, or 0.82 ms per tick
+[15:28:20] [Server thread/INFO]: Player Solo standing on air - force-sending blocks below
+[15:28:20] [Server thread/INFO]: Player Solo standing on air - force-sending blocks below
+[15:28:23] [Server thread/INFO]: System chat: Sprint completed with 1243 ticks per second, or 0.80 ms per tick
+[15:28:28] [Server thread/INFO]: System chat: Sprint completed with 1278 ticks per second, or 0.78 ms per tick
+[15:28:33] [Server thread/INFO]: System chat: Sprint completed with 1268 ticks per second, or 0.79 ms per tick
+[15:28:36] [Server thread/INFO]: Player Solo standing on air - force-sending blocks below
+[15:28:36] [Server thread/INFO]: Player Solo standing on air - force-sending blocks below
+[15:28:37] [Server thread/INFO]: Player Solo standing on air - force-sending blocks below
+[15:28:37] [Server thread/INFO]: Player Solo standing on air - force-sending blocks below
+[15:28:38] [Server thread/INFO]: Player Solo standing on air - force-sending blocks below
+[15:28:38] [Server thread/INFO]: System chat: Sprint completed with 1237 ticks per second, or 0.81 ms per tick
+[15:28:39] [Server thread/INFO]: Player Solo standing on air - force-sending blocks below
+[15:28:40] [Server thread/INFO]: Player Solo standing on air - force-sending blocks below
+[15:28:40] [Server thread/INFO]: Player Solo standing on air - force-sending blocks below
+[15:28:41] [Server thread/INFO]: Player Solo standing on air - force-sending blocks below
+[15:28:41] [Server thread/INFO]: Player Solo standing on air - force-sending blocks below
+[15:28:43] [Server thread/INFO]: System chat: Sprint completed with 1216 ticks per second, or 0.82 ms per tick
+[15:28:43] [Netty Epoll IO #3/INFO]: Player [Solo] disconnected.
+[15:28:43] [Netty Epoll IO #3/INFO]: [MC1-HUMAN-AI] PLAYER 2bb96e5402e8f0fd5db3111968f7efec {"kind":"leave","name":"Solo","text":""}
+[15:28:43] [Server thread/INFO]: Solo lost connection: Disconnected
+[15:28:43] [Server thread/INFO]: System chat: [AFK] Solo left the game
+[15:28:43] [Server thread/INFO]: [voicechat] Disconnecting client Solo

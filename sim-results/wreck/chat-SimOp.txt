@@ -1,0 +1,9 @@
+    18.7 ✦ Welcome to Valoria, SimOp.
+    18.7 Call @god anywhere for blessings, dawn, clear skies, or guidance.
+    18.7 Look at any NPC or tag @name to speak, trade, or take errands.
+    18.7 Hang a Bell at home to ward off outlaw spawns, or type !afk when away.
+    18.7 Unsure where to begin? Type !next. For all words of power, type !guide.
+    25.3 multiplayer.player.joined(Thalassa)
+    28.7 death.fell.accident.generic(🌊 [Outlaw] Thalassa)
+    28.7 multiplayer.player.left(🌊 [Outlaw] Thalassa)
+    30.4 [Valoria] Your voice fades — Captain Thalassa the Tidebreaker is not within earshot.

@@ -1,0 +1,91 @@
+     7.2 ✦ Welcome to Valoria, Wanda.
+     7.2 Call @god anywhere for blessings, dawn, clear skies, or guidance.
+     7.2 Look at any NPC or tag @name to speak, trade, or take errands.
+     7.3 Hang a Bell at home to ward off outlaw spawns, or type !afk when away.
+     7.3 Unsure where to begin? Type !next. For all words of power, type !guide.
+     9.1 multiplayer.player.joined(Stan)
+    13.2 multiplayer.player.joined(Gil)
+    15.4 [Valoria] The next outlaw may come any moment.
+Now they leave you alone: join grace.
+They judge your kit at 36. A shield and golden apples in your hotbar count too.
+    55.4 [Valoria] The next outlaw may come any moment.
+Now they leave you alone: join grace.
+They judge your kit at 36. A shield and golden apples in your hotbar count too.
+    95.6 [Valoria] The next outlaw may come any moment.
+Now they leave you alone: join grace.
+They judge your kit at 36. A shield and golden apples in your hotbar count too.
+   135.6 [Valoria] The next outlaw may come any moment.
+Now they leave you alone: join grace.
+They judge your kit at 36. A shield and golden apples in your hotbar count too.
+   175.6 [Valoria] The next outlaw may come any moment.
+Now they leave you alone: join grace.
+They judge your kit at 36. A shield and golden apples in your hotbar count too.
+   186.7 multiplayer.player.joined(Pip)
+   191.2 multiplayer.player.joined(Rowan)
+   198.2 [🗡 Pip the Runaway Squire → @Wanda] En garde! My master says I leap too far and breathe too hard. Prove him wrong with me! I practised on a fence post all morning. I won!
+   215.8 [Valoria] The next outlaw may come in 1m.
+Nothing keeps outlaws away from you now.
+They judge your kit at 36. A shield and golden apples in your hotbar count too.
+On the prowl: Pip the Runaway Squire (5 blocks).
+   225.2 [Valoria] ⚔ Pip the Runaway Squire drew steel against Wanda.
+   225.2 [bar] ✦ Pip raises the weapon high. Step aside!
+   225.3 multiplayer.player.left(🗡 [Outlaw] Pip)
+   249.5 multiplayer.player.joined(Garrett)
+   255.9 [Valoria] The next outlaw may come any moment.
+Nothing keeps outlaws away from you now.
+They judge your kit at 36. A shield and golden apples in your hotbar count too.
+On the prowl: Garrett the Cutpurse (2601 blocks).
+   277.8 [bar] 🔔 Bell zone: no new outlaws here.
+   286.9 multiplayer.player.left(🗡 [Rogue] Garrett)
+   295.9 [Valoria] The next outlaw may come any moment.
+Now they leave you alone: sanctuary bell.
+They judge your kit at 36. A shield and golden apples in your hotbar count too.
+   310.7 multiplayer.player.joined(🗡 [Outlaw] Pip)
+   336.1 [Valoria] The next outlaw may come any moment.
+Now they leave you alone: sanctuary bell.
+They judge your kit at 36. A shield and golden apples in your hotbar count too.
+On the prowl: Pip the Runaway Squire (2813 blocks).
+   348.0 multiplayer.player.left(🗡 [Outlaw] Pip)
+   371.9 multiplayer.player.joined(🗡 [Outlaw] Pip)
+   376.1 [Valoria] The next outlaw may come any moment.
+Now they leave you alone: sanctuary bell.
+They judge your kit at 36. A shield and golden apples in your hotbar count too.
+On the prowl: Pip the Runaway Squire (2767 blocks).
+   409.1 multiplayer.player.left(🗡 [Outlaw] Pip)
+   416.3 [Valoria] The next outlaw may come any moment.
+Now they leave you alone: sanctuary bell.
+They judge your kit at 36. A shield and golden apples in your hotbar count too.
+   433.0 multiplayer.player.joined(🗡 [Outlaw] Pip)
+   448.8 [bar] You left the Bell zone.
+   456.3 [Valoria] The next outlaw may come any moment.
+Nothing keeps outlaws away from you now.
+They judge your kit at 36. A shield and golden apples in your hotbar count too.
+On the prowl: Pip the Runaway Squire (2735 blocks).
+   470.2 multiplayer.player.left(🗡 [Outlaw] Pip)
+   494.2 multiplayer.player.joined(🗡 [Outlaw] Pip)
+   496.3 [Valoria] The next outlaw may come in 1m.
+Nothing keeps outlaws away from you now.
+They judge your kit at 36. A shield and golden apples in your hotbar count too.
+On the prowl: Pip the Runaway Squire (85 blocks).
+   501.1 [🗡 Pip the Runaway Squire → @Wanda] En garde! My master says I leap too far and breathe too hard. Prove him wrong with me! I ate a whole pie before this. Bad idea.
+   528.2 [Valoria] ⚔ Pip the Runaway Squire drew steel against Wanda.
+   528.3 multiplayer.player.left(🗡 [Outlaw] Pip)
+   536.4 [Valoria] The next outlaw may come in 1m.
+Nothing keeps outlaws away from you now.
+They judge your kit at 36. A shield and golden apples in your hotbar count too.
+   555.4 multiplayer.player.joined(🗡 [Outlaw] Pip)
+   576.4 [Valoria] The next outlaw may come any moment.
+Nothing keeps outlaws away from you now.
+They judge your kit at 36. A shield and golden apples in your hotbar count too.
+On the prowl: Pip the Runaway Squire (2805 blocks).
+   592.4 multiplayer.player.left(🗡 [Outlaw] Pip)
+   604.6 multiplayer.player.joined(Freya)
+   605.6 multiplayer.player.joined(Aldric)
+   615.7 multiplayer.player.joined(🗡 [Outlaw] Pip)
+   616.6 [Valoria] The next outlaw may come in 1m.
+Nothing keeps outlaws away from you now.
+They judge your kit at 36. A shield and golden apples in your hotbar count too.
+On the prowl: Pip the Runaway Squire (73 blocks).
+   622.6 [🗡 Pip the Runaway Squire → @Wanda] Aha, a real opponent! I warn thee, I always shout before I strike. Wait, should I have told thee that?
+   649.6 [Valoria] ⚔ Pip the Runaway Squire drew steel against Wanda.
+   650.0 multiplayer.player.left(🗡 [Outlaw] Pip)

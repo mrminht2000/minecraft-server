@@ -1,0 +1,57 @@
+     5.1 [Valoria] Valoria enters Era IV: Ascendant Endgame (Mythic Trials). Stronger foes stir beyond the walls.
+     6.0 multiplayer.player.joined(Kaelen)
+     6.1 multiplayer.player.joined(Db005)
+     6.3 multiplayer.player.joined(Bjorn)
+     6.3 chat.type.advancement.challenge(Db003, chat.square_brackets(advancements.nether.netherite_armor.title()))
+     6.4 multiplayer.player.joined(Db006)
+     7.2 chat.type.advancement.challenge(Db004, chat.square_brackets(advancements.nether.netherite_armor.title()))
+     7.2 ✦ Welcome to Valoria, Db004.
+     7.2 Call @god anywhere for blessings, dawn, clear skies, or guidance.
+     7.3 Look at any NPC or tag @name to speak, trade, or take errands.
+     7.3 Hang a Bell at home to ward off outlaw spawns, or type !afk when away.
+     7.4 Unsure where to begin? Type !next. For all words of power, type !guide.
+     7.6 multiplayer.player.joined(Db007)
+    10.2 multiplayer.player.joined(Morrigan)
+    10.2 chat.type.advancement.challenge(Db006, chat.square_brackets(advancements.nether.netherite_armor.title()))
+    13.0 chat.type.advancement.challenge(Db005, chat.square_brackets(advancements.nether.netherite_armor.title()))
+    13.0 chat.type.advancement.challenge(Db007, chat.square_brackets(advancements.nether.netherite_armor.title()))
+    13.4 multiplayer.player.joined(Vexia)
+    15.1 multiplayer.player.joined(Duskshot)
+    15.3 multiplayer.player.joined(Zahir)
+    15.8 multiplayer.player.joined(Kiana)
+    17.1 multiplayer.player.joined(Db008)
+    17.5 chat.type.advancement.task(Db008, chat.square_brackets(advancements.story.enter_the_nether.title()))
+    17.8 multiplayer.player.joined(Db009)
+    17.8 chat.type.advancement.task(Db009, chat.square_brackets(advancements.story.enter_the_nether.title()))
+    18.0 multiplayer.player.joined(Db010)
+    18.1 chat.type.advancement.task(Db010, chat.square_brackets(advancements.story.enter_the_end.title()))
+    19.1 chat.type.advancement.challenge(Db008, chat.square_brackets(advancements.nether.netherite_armor.title()))
+    19.1 multiplayer.player.joined(Db011)
+    19.2 chat.type.advancement.task(Db011, chat.square_brackets(advancements.story.enter_the_end.title()))
+    19.3 chat.type.advancement.challenge(Db009, chat.square_brackets(advancements.nether.netherite_armor.title()))
+    19.5 chat.type.advancement.task(Db009, chat.square_brackets(advancements.nether.find_bastion.title()))
+    19.5 [🏹 Vexia Duskbow → @Db004] Well, well — a fresh target wandered into range. Let us see if you can outrun Vexia Duskbow's arrows. The string bites my fingers today... count yourself lucky.
+    19.8 chat.type.advancement.challenge(Db010, chat.square_brackets(advancements.nether.netherite_armor.title()))
+    20.2 multiplayer.player.joined(Ignis)
+    20.4 multiplayer.player.joined(Malakor)
+    20.6 multiplayer.player.joined(Valkyr)
+    20.9 chat.type.advancement.challenge(Db011, chat.square_brackets(advancements.nether.netherite_armor.title()))
+    21.6 multiplayer.player.joined(Malrec)
+    25.4 [bar] ✦ Vexia kneels to reload!
+    29.5 [✦ Vexia → @Db004] One arrow, darling. Just one.
+    29.5 [bar] ✦ Vexia never misses this shot. Shield up!
+    31.3 [bar] ✦ Vexia lets go. SHIELD UP!
+    35.3 [✦ Vexia → @Db004] Count them, if you can!
+    35.3 [bar] ✦ Vexia loads every bolt. Take cover!
+    38.0 [Valoria] ⚔ Vexia Duskbow drew steel against Db004.
+    40.3 [bar] ✦ Vexia kneels to reload!
+    46.4 [bar] ✦ Vexia kneels to reload!
+    46.8 [✦ Vexia → @Db004] Dance for me, darling!
+    46.8 [bar] ✦ Vexia shoots at the sky. Leave the ring!
+    51.3 [bar] ✦ Vexia kneels to reload!
+    55.3 [✦ Vexia → @Db004] One arrow, darling. Just one.
+    55.3 [bar] ✦ Vexia never misses this shot. Shield up!
+    56.6 [bar] ✦ Vexia lets go. SHIELD UP!
+    59.1 [bar] ✦ Vexia kneels to reload!
+    62.5 multiplayer.player.left(🏹 [Outlaw] Vexia)
+    62.7 multiplayer.player.left(🏜 [Outlaw] Zahir)

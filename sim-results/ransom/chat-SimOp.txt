@@ -1,0 +1,76 @@
+     6.4 ✦ Welcome to Valoria, SimOp.
+     6.4 Call @god anywhere for blessings, dawn, clear skies, or guidance.
+     6.4 Look at any NPC or tag @name to speak, trade, or take errands.
+     6.4 Hang a Bell at home to ward off outlaw spawns, or type !afk when away.
+     6.4 Unsure where to begin? Type !next. For all words of power, type !guide.
+    10.6 multiplayer.player.joined(Garrett)
+    15.5 [Valoria] ⚔ Garrett the Cutpurse drew steel against SimOp.
+    16.7 [🗡 Garrett the Cutpurse → @SimOp] Well look who wandered off the king's road — 3 iron ingots keeps my blade sheathed!
+    24.7 [🗡 Garrett the Cutpurse → @SimOp] Left, right, cutpurse delight!
+    29.5 [🗡 Garrett the Cutpurse → @SimOp] Stay down, SimOp. There is no sport in this. For your diamond pickaxe thou mayest live another day.
+    29.5 [Valoria] Say 'give' to hand over your diamond pickaxe, or 'refuse' to fight on:
+but then even a win brings you nothing. You have 15 seconds.
+    31.6 [🗡 Garrett the Cutpurse → @SimOp] Wise. If thou wilt have it back, SimOp, learn to fight and come find me.
+    31.8 [🗡 Garrett the Cutpurse → @SimOp] You hardly raised a shield, SimOp. Lift it between your blows, and you will last longer.
+    60.9 Welcome back to Valoria, SimOp.
+    88.1 multiplayer.player.joined(Riven)
+    92.8 [Valoria] ⚔ Riven Nightstalker drew steel against SimOp.
+    93.4 [⚔ Riven Nightstalker → @SimOp] Riven claims this ridge. Turn back alive, or settle it in steel.
+   103.6 [⚔ Riven Nightstalker → @SimOp] Feel the weight of true steel!
+   105.0 [⚔ Riven Nightstalker → @SimOp] Step out of my woods, SimOp, before my steel drinks crimson. One more step and we fight.
+   109.2 [⚔ Riven Nightstalker → @SimOp] Is that all, SimOp? Pitiful. Thy life is worth your diamond pickaxe to me. Pay and crawl home.
+   109.2 [Valoria] Say 'give' to hand over your diamond pickaxe, or 'refuse' to fight on:
+but then even a win brings you nothing. You have 15 seconds.
+   111.2 [⚔ Riven Nightstalker → @SimOp] Wise. If thou wilt have it back, SimOp, learn to fight and come find me.
+   111.2 [Valoria] Two defeats in a row. No foe will seek you for an hour,
+and the next will be an easier one.
+   142.7 Welcome back to Valoria, SimOp.
+   169.8 multiplayer.player.joined(⚔ [Outlaw] Riven)
+   174.6 death.attack.player(⚔ [Outlaw] Riven, SimOp)
+   174.7 multiplayer.player.left(⚔ [Outlaw] Riven)
+   174.7 [bar] Riven Nightstalker will remember how you fight.
+   174.7 [Valoria] ✦ You take back what Riven Nightstalker took from you: diamond pickaxe.
+   174.8 [⚔ Riven Nightstalker → @SimOp] Damn you... next time I won't leave an opening...
+   174.8 [Valoria] Riven Nightstalker falls. Orin Ironforge will pay for this deed.
+   174.8 [Valoria] Spoils from Riven Nightstalker: iron axe (44% dur; unbreaking 1, sharpness 2).
+   203.6 Welcome back to Valoria, SimOp.
+   258.0 Welcome back to Valoria, SimOp.
+   285.1 multiplayer.player.joined(Sylas)
+   290.0 [Valoria] ⚔ Sylas the Bog Alchemist drew steel against SimOp.
+   290.6 [🧪 Sylas the Bog Alchemist → @SimOp] Hehehe... fresh test subject wading into my mire! Wade back out or sample my finest venom!
+   304.9 [🧪 Sylas the Bog Alchemist → @SimOp] Look at thee, SimOp, barely standing. I do not butcher beginners. Hand over your diamond pickaxe, and I walk away.
+   304.9 [Valoria] Say 'give' to hand over your diamond pickaxe, or 'refuse' to fight on:
+but then even a win brings you nothing. You have 15 seconds.
+   308.6 [🧪 Sylas the Bog Alchemist → @SimOp] Hehehe... fresh test subject wading into my mire! Wade back out or sample my finest venom!
+   308.8 multiplayer.player.joined(Valen)
+   324.7 [Valoria] ⚔ Sylas the Bog Alchemist drew steel against SimOp.
+   330.7 multiplayer.player.left(🧪 [Outlaw] Sylas)
+   345.1 multiplayer.player.joined(Garrett)
+   349.8 [Valoria] ⚔ Garrett the Cutpurse drew steel against SimOp.
+   351.7 [🗡 Garrett the Cutpurse → @SimOp] Back for another lesson, SimOp? You fell to my blade once — and I still remember every flaw in your guard! Ugh... slept in a ditch again. Mind my bad knee.
+   362.0 [🗡 Garrett the Cutpurse → @SimOp] Quit stalling, SimOp! Just say you'll pay the 3 iron ingots and walk free — or draw steel!
+   362.3 [🗡 Garrett the Cutpurse → @SimOp] Is that all, SimOp? Pitiful. Thy life is worth your diamond pickaxe to me. Pay and crawl home.
+   362.3 [Valoria] Say 'give' to hand over your diamond pickaxe, or 'refuse' to fight on:
+but then even a win brings you nothing. You have 15 seconds.
+   364.5 [🗡 Garrett the Cutpurse → @SimOp] Wise. If thou wilt have it back, SimOp, learn to fight and come find me.
+   366.3 [🗡 Garrett the Cutpurse → @SimOp] Well look who wandered off the king's road — 3 iron ingots keeps my blade sheathed!
+   370.5 multiplayer.player.left(🗡 [Rogue] Garrett)
+   402.7 multiplayer.player.joined(Morrigan)
+   407.5 [Valoria] ⚔ Morrigan the Hexblade drew steel against SimOp.
+   408.3 [🕸 Morrigan the Hexblade → @SimOp] Silken snares and violet smoke — yield the road or face the Witch-Knight!
+   413.5 [✦ Morrigan → @SimOp] Come, my pretty ones. Supper!
+   413.5 [bar] ✦ Morrigan calls the beasts. Strike now!
+   416.7 [🕸 Morrigan the Hexblade → @SimOp] No breather for you, SimOp!
+   418.3 [🕸 Morrigan the Hexblade → @SimOp] Stay down, SimOp. There is no sport in this. For your diamond pickaxe thou mayest live another day.
+   418.3 [Valoria] Say 'give' to hand over your diamond pickaxe, or 'refuse' to fight on:
+but then even a win brings you nothing. You have 15 seconds.
+   420.1 death.attack.mob(SimOp, entity.minecraft.vex())
+   420.4 [Valoria] Two defeats in a row. No foe will seek you for an hour,
+and the next will be an easier one.
+   420.4 [🕸 Morrigan the Hexblade, Bane of SimOp → @SimOp] Fall before me, SimOp! I claim 'Bane of SimOp' — return when thy blade is sharper!
+   420.4 [Valoria] Morrigan the Hexblade grows stronger from your fall, yet still dreads open daylight.
+   420.4 [Valoria] Morrigan the Hexblade holds the field for two minutes.
+Come back, alone or with friends: strike first, and the fight is on again.
+   420.4 multiplayer.player.left(🕸 [Witch] Morrigan)
+   431.8 multiplayer.player.joined(Aldric)
+   432.6 [📜 Aldric the Chronicler → @SimOp] Fresh parchment and full inkwell! Aldric is camped close by — tell me what tales deserve the royal ledger. (near X=1, Z=23)

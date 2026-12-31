@@ -1,0 +1,64 @@
+2026-12-31 15:03:52,793 [INFO] mc1.llm: 9Router-Style Dual-Combo Router initialized | chat_combo=[OFFLINE] | reasoning_combo=[OFFLINE]
+2026-12-31 15:03:53,294 [INFO] mc1.main: MC1 Living World AI Director started | model=qwen4-35b-npc | roaming_max=2 | personas=41
+2026-12-31 15:03:53,308 [INFO] mc1.rcon: Connected & authenticated to RCON mc:25575
+2026-12-31 15:03:53,346 [INFO] mc1.director: Synced Offline v3 UUID ops (1 entries): Watcher
+2026-12-31 15:03:53,549 [INFO] mc1.director: Startup cleanup completed (no orphaned NPC entities or Fake Players).
+2026-12-31 15:03:53,549 [INFO] mc1.logwatch: Starting real-time log watcher on /mc-data/logs/latest.log
+2026-12-31 15:03:53,549 [INFO] mc1.director: Starting World Director + Tactical Combat loop (tick=3.0s)
+2026-12-31 15:04:09,281 [INFO] mc1.director: Synced players_sleeping_percentage=100% (real Overworld players=1)
+2026-12-31 15:07:14,370 [INFO] mc1.director: Spawned adaptive NPC 'Pip the Runaway Squire' (FakePlayer=Pip, style=squire, minecraft:overworld, gearTier=1, power=48, form=+0.044, tune=-0.341, player=Wanda, adapt=Lv.0, nemesis=0, squad=none) at 2, 62, 472
+2026-12-31 15:07:14,391 [INFO] mc1.director: Fair-spawn selected 'pip' in biome=minecraft:plains (nemesis=False)
+2026-12-31 15:07:17,393 [INFO] mc1.director: Synced players_sleeping_percentage=80% (real Overworld players=4)
+2026-12-31 15:07:18,543 [INFO] mc1.director: Spawned adaptive NPC 'Rowan the Ranger' (FakePlayer=Rowan, style=archer, minecraft:overworld, gearTier=1, power=0, form=+0.000, tune=+0.000, player=Stan, adapt=Lv.0, nemesis=0, squad=none) at -6, 62, 2956
+2026-12-31 15:07:18,544 [INFO] mc1.director: Fair-spawn selected 'rowan' in biome=minecraft:plains (nemesis=False)
+2026-12-31 15:07:21,547 [INFO] mc1.director: Synced players_sleeping_percentage=66% (real Overworld players=4)
+2026-12-31 15:07:51,624 [INFO] mc1.director: Escalated human-AI roaming NPC pip to HOSTILE combat against Wanda
+2026-12-31 15:07:54,628 [INFO] mc1.director: Synced players_sleeping_percentage=80% (real Overworld players=4)
+2026-12-31 15:07:57,632 [INFO] mc1.director: Roaming NPC pip despawned or vanished (no loot).
+2026-12-31 15:08:16,799 [INFO] mc1.director: Spawned adaptive NPC 'Garrett the Cutpurse' (FakePlayer=Garrett, style=rogue, minecraft:overworld, gearTier=1, power=25, form=+0.067, tune=-0.384, player=Stan, adapt=Lv.0, nemesis=0, squad=none) at -28, 62, 2946
+2026-12-31 15:08:16,800 [INFO] mc1.director: Fair-spawn selected 'garrett' in biome=minecraft:plains (nemesis=False)
+2026-12-31 15:08:19,802 [INFO] mc1.director: Synced players_sleeping_percentage=66% (real Overworld players=4)
+2026-12-31 15:08:52,875 [INFO] mc1.director: Escalated human-AI roaming NPC garrett to HOSTILE combat against Stan
+2026-12-31 15:08:55,878 [INFO] mc1.director: METRICS {"reply_ms_p50":null,"reply_ms_p95":null,"llm_ms_p50":null,"llm_ms_p95":null,"fallback_rate":null,"rcon_cmds_per_min":106.77,"rcon_ms_p95":9.78,"players":4,"npcs":2,"mspt":5.38,"bark_llm":0,"bark_static":0,"bark_llm_dropped":2}
+2026-12-31 15:08:55,878 [INFO] mc1.director: Synced players_sleeping_percentage=80% (real Overworld players=4)
+2026-12-31 15:08:58,884 [INFO] mc1.director: Roaming NPC garrett despawned or vanished (no loot).
+2026-12-31 15:09:18,003 [INFO] mc1.director: Spawned adaptive NPC 'Pip the Runaway Squire' (FakePlayer=Pip, style=squire, minecraft:overworld, gearTier=1, power=48, form=+0.056, tune=-0.337, player=Stan, adapt=Lv.0, nemesis=0, squad=none) at -2, 62, 2948
+2026-12-31 15:09:18,004 [INFO] mc1.director: Fair-spawn selected 'pip' in biome=minecraft:plains (nemesis=False)
+2026-12-31 15:09:21,006 [INFO] mc1.director: Synced players_sleeping_percentage=66% (real Overworld players=4)
+2026-12-31 15:09:54,065 [INFO] mc1.director: Escalated human-AI roaming NPC pip to HOSTILE combat against Stan
+2026-12-31 15:09:57,067 [INFO] mc1.director: Synced players_sleeping_percentage=80% (real Overworld players=4)
+2026-12-31 15:10:00,071 [INFO] mc1.director: Roaming NPC pip despawned or vanished (no loot).
+2026-12-31 15:10:19,171 [INFO] mc1.director: Spawned adaptive NPC 'Pip the Runaway Squire' (FakePlayer=Pip, style=squire, minecraft:overworld, gearTier=1, power=46, form=+0.010, tune=-0.353, player=Stan, adapt=Lv.0, nemesis=0, squad=none) at 8, 62, 2936
+2026-12-31 15:10:19,172 [INFO] mc1.director: Fair-spawn selected 'pip' in biome=minecraft:plains (nemesis=False)
+2026-12-31 15:10:22,174 [INFO] mc1.director: Synced players_sleeping_percentage=66% (real Overworld players=4)
+2026-12-31 15:10:55,222 [INFO] mc1.director: Escalated human-AI roaming NPC pip to HOSTILE combat against Stan
+2026-12-31 15:10:58,224 [INFO] mc1.director: Synced players_sleeping_percentage=80% (real Overworld players=4)
+2026-12-31 15:11:01,229 [INFO] mc1.director: Roaming NPC pip despawned or vanished (no loot).
+2026-12-31 15:11:20,337 [INFO] mc1.director: Spawned adaptive NPC 'Pip the Runaway Squire' (FakePlayer=Pip, style=squire, minecraft:overworld, gearTier=1, power=48, form=+0.044, tune=-0.341, player=Stan, adapt=Lv.0, nemesis=0, squad=none) at -28, 62, 3040
+2026-12-31 15:11:20,338 [INFO] mc1.director: Fair-spawn selected 'pip' in biome=minecraft:plains (nemesis=False)
+2026-12-31 15:11:23,345 [INFO] mc1.director: Synced players_sleeping_percentage=66% (real Overworld players=4)
+2026-12-31 15:11:56,406 [INFO] mc1.director: Escalated human-AI roaming NPC pip to HOSTILE combat against Stan
+2026-12-31 15:11:59,408 [INFO] mc1.director: Synced players_sleeping_percentage=80% (real Overworld players=4)
+2026-12-31 15:12:02,412 [INFO] mc1.director: Roaming NPC pip despawned or vanished (no loot).
+2026-12-31 15:12:21,517 [INFO] mc1.director: Spawned adaptive NPC 'Pip the Runaway Squire' (FakePlayer=Pip, style=squire, minecraft:overworld, gearTier=1, power=42, form=-0.070, tune=-0.383, player=Wanda, adapt=Lv.0, nemesis=0, squad=none) at -274, 62, 426
+2026-12-31 15:12:21,518 [INFO] mc1.director: Fair-spawn selected 'pip' in biome=minecraft:plains (nemesis=False)
+2026-12-31 15:12:24,521 [INFO] mc1.director: Synced players_sleeping_percentage=66% (real Overworld players=4)
+2026-12-31 15:12:54,586 [INFO] mc1.director: Escalated human-AI roaming NPC pip to HOSTILE combat against Wanda
+2026-12-31 15:12:57,592 [INFO] mc1.director: Synced players_sleeping_percentage=80% (real Overworld players=4)
+2026-12-31 15:13:00,597 [INFO] mc1.director: Roaming NPC pip despawned or vanished (no loot).
+2026-12-31 15:13:22,707 [INFO] mc1.director: Spawned adaptive NPC 'Pip the Runaway Squire' (FakePlayer=Pip, style=squire, minecraft:overworld, gearTier=1, power=47, form=+0.033, tune=-0.345, player=Stan, adapt=Lv.0, nemesis=0, squad=none) at -48, 62, 2972
+2026-12-31 15:13:22,707 [INFO] mc1.director: Fair-spawn selected 'pip' in biome=minecraft:plains (nemesis=False)
+2026-12-31 15:13:25,709 [INFO] mc1.director: Synced players_sleeping_percentage=66% (real Overworld players=4)
+2026-12-31 15:13:58,760 [INFO] mc1.director: METRICS {"reply_ms_p50":null,"reply_ms_p95":null,"llm_ms_p50":null,"llm_ms_p95":null,"fallback_rate":null,"rcon_cmds_per_min":131.54,"rcon_ms_p95":1.82,"players":4,"npcs":2,"mspt":4.71,"bark_llm":0,"bark_static":0,"bark_llm_dropped":5}
+2026-12-31 15:13:58,765 [INFO] mc1.director: Escalated human-AI roaming NPC pip to HOSTILE combat against Stan
+2026-12-31 15:14:01,768 [INFO] mc1.director: Synced players_sleeping_percentage=80% (real Overworld players=4)
+2026-12-31 15:14:04,771 [INFO] mc1.director: Roaming NPC pip despawned or vanished (no loot).
+2026-12-31 15:14:11,847 [INFO] mc1.director: Natural visit: spawned human-skinned Freya the Harvestkeeper (FakePlayer=Freya, minecraft:overworld) at 17792, 62, -16 near Gil
+2026-12-31 15:14:12,836 [INFO] mc1.director: Natural visit: spawned human-skinned Aldric the Chronicler (FakePlayer=Aldric, minecraft:overworld) at 17766, 62, -44 near Gil
+2026-12-31 15:14:12,845 [INFO] mc1.director: Started World Event 'grand_caravan' (['freya', 'aldric']) near Gil
+2026-12-31 15:14:15,851 [INFO] mc1.director: Synced players_sleeping_percentage=57% (real Overworld players=4)
+2026-12-31 15:14:22,974 [INFO] mc1.director: Spawned adaptive NPC 'Pip the Runaway Squire' (FakePlayer=Pip, style=squire, minecraft:overworld, gearTier=1, power=46, form=-0.001, tune=-0.357, player=Wanda, adapt=Lv.0, nemesis=0, squad=none) at -278, 62, -28
+2026-12-31 15:14:22,975 [INFO] mc1.director: Fair-spawn selected 'pip' in biome=minecraft:plains (nemesis=False)
+2026-12-31 15:14:25,977 [INFO] mc1.director: Synced players_sleeping_percentage=50% (real Overworld players=4)
+2026-12-31 15:14:56,025 [INFO] mc1.director: Escalated human-AI roaming NPC pip to HOSTILE combat against Wanda
+2026-12-31 15:14:59,028 [INFO] mc1.director: Synced players_sleeping_percentage=57% (real Overworld players=4)

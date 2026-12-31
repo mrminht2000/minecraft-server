@@ -1,0 +1,53 @@
+   263.3 multiplayer.player.left(Db035)
+   264.8 chat.type.advancement.challenge(Db040, chat.square_brackets(advancements.nether.netherite_armor.title()))
+   264.9 multiplayer.player.joined(🏹 [Raider] Duskshot)
+   265.1 ✦ Welcome to Valoria, Db040.
+   265.1 Call @god anywhere for blessings, dawn, clear skies, or guidance.
+   265.1 Look at any NPC or tag @name to speak, trade, or take errands.
+   265.1 Hang a Bell at home to ward off outlaw spawns, or type !afk when away.
+   265.1 Unsure where to begin? Type !next. For all words of power, type !guide.
+   270.2 [🏹 Duskshot Marksman → @Db040] Quiver full, wind steady — challenger spotted! Dust in my eye... typical.
+   271.1 [bar] ✦ Duskshot kneels to reload!
+   271.9 [✦ Duskshot → @Db040] Left, right, everywhere!
+   271.9 [bar] ✦ Duskshot loads a wide volley. Between the bolts!
+   274.3 chat.type.advancement.task(Db040, chat.square_brackets(advancements.story.deflect_arrow.title()))
+   276.5 [bar] ✦ Duskshot kneels to reload!
+   276.8 [🏹 Duskshot Marksman → @Db040] Lower that shield and smile for the fletch.
+   278.7 [✦ Duskshot → @Db040] Target set. No wind.
+   278.7 [bar] ✦ Duskshot never misses this shot. Shield up!
+   279.9 [bar] ✦ Duskshot lets go. SHIELD UP!
+   283.7 [bar] ✦ Duskshot kneels to reload!
+   289.2 multiplayer.player.left(❄ [Outlaw] Bjorn)
+   289.9 [bar] ✦ Duskshot kneels to reload!
+   291.1 [✦ Duskshot → @Db040] Try to dodge a wall!
+   291.1 [bar] ✦ Duskshot loads a wide volley. Between the bolts!
+   293.2 multiplayer.player.joined(Db041)
+   293.2 multiplayer.player.left(Db037)
+   294.7 chat.type.advancement.challenge(Db041, chat.square_brackets(advancements.nether.netherite_armor.title()))
+   294.9 multiplayer.player.joined(🔨 [Raider] Talon)
+   298.3 [bar] ✦ Duskshot kneels to reload!
+   298.8 multiplayer.player.left(⚔ [Outlaw] Riven)
+   302.4 multiplayer.player.left(Db036)
+   303.4 [bar] ✦ Duskshot kneels to reload!
+   303.4 [✦ Duskshot → @Db040] Target set. No wind.
+   303.4 [bar] ✦ Duskshot never misses this shot. Shield up!
+   304.6 [bar] ✦ Duskshot lets go. SHIELD UP!
+   305.5 chat.type.advancement.task(Db041, chat.square_brackets(advancements.story.deflect_arrow.title()))
+   310.5 multiplayer.player.left(🌊 [Outlaw] Thalassa)
+   311.5 [bar] ✦ Duskshot kneels to reload!
+   314.0 multiplayer.player.left(Db034)
+   315.6 multiplayer.player.left(🏹 [Outlaw] Vexia)
+   316.5 [✦ Duskshot → @Db040] Try to dodge a wall!
+   316.5 [bar] ✦ Duskshot loads a wide volley. Between the bolts!
+   319.2 multiplayer.player.left(Db039)
+   320.8 [bar] ✦ Duskshot kneels to reload!
+   322.0 multiplayer.player.left(♛ [Boss] Kaelen)
+   323.6 multiplayer.player.left(🛡 [Raider] Vanguard)
+   325.1 [🏹 Duskshot Marksman → @Db040] Keep weaving, Db040 — my quiver waits.
+   325.5 multiplayer.player.left(Db038)
+   327.1 multiplayer.player.left(Db030)
+   327.1 [bar] ✦ Duskshot kneels to reload!
+   330.2 [✦ Duskshot → @Db040] We fight in the shade!
+   330.2 [bar] ✦ Duskshot darkens the sky. Get out or shield!
+   336.2 [bar] ✦ Duskshot kneels to reload!
+   336.2 multiplayer.player.left(🏹 [Raider] Duskshot)

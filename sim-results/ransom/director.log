@@ -1,0 +1,112 @@
+2026-12-31 15:06:52,702 [INFO] mc1.llm: 9Router-Style Dual-Combo Router initialized | chat_combo=[OFFLINE] | reasoning_combo=[OFFLINE]
+2026-12-31 15:06:53,053 [INFO] mc1.main: MC1 Living World AI Director started | model=qwen4-35b-npc | roaming_max=2 | personas=41
+2026-12-31 15:06:53,064 [INFO] mc1.rcon: Connected & authenticated to RCON mc:25575
+2026-12-31 15:06:53,098 [INFO] mc1.director: Synced Offline v3 UUID ops (1 entries): SimOp
+2026-12-31 15:06:53,250 [INFO] mc1.director: Startup cleanup completed (no orphaned NPC entities or Fake Players).
+2026-12-31 15:06:53,250 [INFO] mc1.logwatch: Starting real-time log watcher on /mc-data/logs/latest.log
+2026-12-31 15:06:53,250 [INFO] mc1.director: Starting World Director + Tactical Combat loop (tick=3.0s)
+2026-12-31 15:07:11,374 [INFO] mc1.director: Synced players_sleeping_percentage=100% (real Overworld players=1)
+2026-12-31 15:07:18,330 [INFO] mc1.director: Spawned adaptive NPC 'Garrett the Cutpurse' (FakePlayer=Garrett, style=rogue, minecraft:overworld, gearTier=1, power=24, form=+0.006, tune=-0.400, player=SimOp, adapt=Lv.0, nemesis=0, squad=none) at 44, 64, -2
+2026-12-31 15:07:18,336 [INFO] mc1.director: Fair-spawn selected 'garrett' in biome=minecraft:plains (nemesis=False)
+2026-12-31 15:07:22,253 [INFO] mc1.director: Escalated human-AI roaming NPC garrett to HOSTILE combat against SimOp
+2026-12-31 15:07:38,518 [INFO] mc1.harness: Combat Harness updated garrett vs SimOp: won=True fitness=107.7 adapt=Lv.0 policy={'gapple_hp': 0.45, 'crit_chance': 0.34, 'strafe_flip': 18, 'axe_shield_break': False, 'use_ender_pearl': False, 'anti_pillar_bow': False, 'use_cobweb_trap': False, 'use_water_mlg': False, 'use_wind_charge': False, 'use_crossbow_burst': False, 'bait_and_retreat': True, 'flank_aggression': 0.7}
+2026-12-31 15:07:41,529 [WARNING] mc1.director: World Director tick error: RCON command failed (humanai spawntoggle status): 0 bytes read on a total of 4 expected bytes
+2026-12-31 15:07:44,784 [WARNING] mc1.director: World Director tick error: RCON command failed (humanai spawntoggle status): [Errno 111] Connect call failed ('172.18.0.2', 25575)
+2026-12-31 15:07:48,039 [WARNING] mc1.director: World Director tick error: RCON command failed (humanai spawntoggle status): [Errno 111] Connect call failed ('172.18.0.2', 25575)
+2026-12-31 15:07:49,506 [INFO] mc1.logwatch: Detected latest.log rotation/truncation; reopening.
+2026-12-31 15:07:51,297 [WARNING] mc1.director: World Director tick error: RCON command failed (humanai spawntoggle status): [Errno 111] Connect call failed ('172.18.0.2', 25575)
+2026-12-31 15:07:54,552 [WARNING] mc1.director: World Director tick error: RCON command failed (humanai spawntoggle status): [Errno 111] Connect call failed ('172.18.0.2', 25575)
+2026-12-31 15:07:57,806 [WARNING] mc1.director: World Director tick error: RCON command failed (humanai spawntoggle status): [Errno 111] Connect call failed ('172.18.0.2', 25575)
+2026-12-31 15:08:01,061 [WARNING] mc1.director: World Director tick error: RCON command failed (humanai spawntoggle status): [Errno 111] Connect call failed ('172.18.0.2', 25575)
+2026-12-31 15:08:04,064 [INFO] mc1.rcon: Connected & authenticated to RCON mc:25575
+2026-12-31 15:08:07,101 [INFO] mc1.director: Roaming NPC garrett despawned or vanished (no loot).
+2026-12-31 15:08:35,870 [INFO] mc1.director: Spawned adaptive NPC 'Riven Nightstalker' (FakePlayer=Riven, style=swordsman, minecraft:overworld, gearTier=1, power=24, form=+0.025, tune=-0.398, player=SimOp, adapt=Lv.1, nemesis=0, squad=none) at 46, 64, -50
+2026-12-31 15:08:35,896 [INFO] mc1.director: Fair-spawn selected 'riven' in biome=minecraft:plains (nemesis=False)
+2026-12-31 15:08:37,138 [INFO] mc1.director: Synced players_sleeping_percentage=50% (real Overworld players=1)
+2026-12-31 15:08:39,550 [INFO] mc1.director: Escalated human-AI roaming NPC riven to HOSTILE combat against SimOp
+2026-12-31 15:08:58,071 [INFO] mc1.harness: Combat Harness updated riven vs SimOp: won=True fitness=112.4 adapt=Lv.0 policy={'gapple_hp': 0.45, 'crit_chance': 0.34, 'strafe_flip': 24, 'axe_shield_break': False, 'use_ender_pearl': False, 'anti_pillar_bow': False, 'use_cobweb_trap': False, 'use_water_mlg': False, 'use_wind_charge': False, 'use_crossbow_burst': False, 'bait_and_retreat': False, 'flank_aggression': 0.25}
+2026-12-31 15:09:04,198 [WARNING] mc1.director: World Director tick error: RCON command failed (humanai spawntoggle status): 0 bytes read on a total of 4 expected bytes
+2026-12-31 15:09:07,453 [WARNING] mc1.director: World Director tick error: RCON command failed (humanai spawntoggle status): [Errno 111] Connect call failed ('172.18.0.2', 25575)
+2026-12-31 15:09:10,707 [WARNING] mc1.director: World Director tick error: RCON command failed (humanai spawntoggle status): [Errno 111] Connect call failed ('172.18.0.2', 25575)
+2026-12-31 15:09:11,162 [INFO] mc1.logwatch: Detected latest.log rotation/truncation; reopening.
+2026-12-31 15:09:13,965 [WARNING] mc1.director: World Director tick error: RCON command failed (humanai spawntoggle status): [Errno 111] Connect call failed ('172.18.0.2', 25575)
+2026-12-31 15:09:17,221 [WARNING] mc1.director: World Director tick error: RCON command failed (humanai spawntoggle status): [Errno 111] Connect call failed ('172.18.0.2', 25575)
+2026-12-31 15:09:20,476 [WARNING] mc1.director: World Director tick error: RCON command failed (humanai spawntoggle status): [Errno 111] Connect call failed ('172.18.0.2', 25575)
+2026-12-31 15:09:23,732 [WARNING] mc1.director: World Director tick error: RCON command failed (humanai spawntoggle status): [Errno 111] Connect call failed ('172.18.0.2', 25575)
+2026-12-31 15:09:26,736 [INFO] mc1.rcon: Connected & authenticated to RCON mc:25575
+2026-12-31 15:09:26,769 [INFO] mc1.director: Despawned active Roaming Fake Players (server empty).
+2026-12-31 15:09:29,773 [INFO] mc1.director: Synced players_sleeping_percentage=100% (real Overworld players=1)
+2026-12-31 15:09:56,819 [INFO] mc1.director: Synced players_sleeping_percentage=50% (real Overworld players=1)
+2026-12-31 15:09:57,678 [INFO] mc1.director: Spawned adaptive NPC 'Riven Nightstalker' (FakePlayer=Riven, style=swordsman, minecraft:overworld, gearTier=1, power=24, form=-0.040, tune=-0.400, player=SimOp, adapt=Lv.1, nemesis=0, squad=none) at -52, 64, 70
+2026-12-31 15:09:57,680 [INFO] mc1.director: Fair-spawn selected 'riven' in biome=minecraft:plains (nemesis=False)
+2026-12-31 15:10:01,494 [INFO] mc1.harness: Combat Harness updated riven vs SimOp: won=False fitness=0.5 adapt=Lv.1 policy={'gapple_hp': 0.45, 'crit_chance': 0.39, 'strafe_flip': 22, 'axe_shield_break': False, 'use_ender_pearl': False, 'anti_pillar_bow': False, 'use_cobweb_trap': False, 'use_water_mlg': False, 'use_wind_charge': False, 'use_crossbow_burst': False, 'bait_and_retreat': False, 'flank_aggression': 0.25}
+2026-12-31 15:10:02,828 [WARNING] mc1.director: World Director tick error: RCON command failed (humanai spawntoggle status): 0 bytes read on a total of 4 expected bytes
+2026-12-31 15:10:06,084 [WARNING] mc1.director: World Director tick error: RCON command failed (humanai spawntoggle status): [Errno 111] Connect call failed ('172.18.0.2', 25575)
+2026-12-31 15:10:09,337 [WARNING] mc1.director: World Director tick error: RCON command failed (humanai spawntoggle status): [Errno 111] Connect call failed ('172.18.0.2', 25575)
+2026-12-31 15:10:12,521 [INFO] mc1.logwatch: Detected latest.log rotation/truncation; reopening.
+2026-12-31 15:10:12,596 [WARNING] mc1.director: World Director tick error: RCON command failed (humanai spawntoggle status): [Errno 111] Connect call failed ('172.18.0.2', 25575)
+2026-12-31 15:10:15,851 [WARNING] mc1.director: World Director tick error: RCON command failed (humanai spawntoggle status): [Errno 111] Connect call failed ('172.18.0.2', 25575)
+2026-12-31 15:10:19,106 [WARNING] mc1.director: World Director tick error: RCON command failed (humanai spawntoggle status): [Errno 111] Connect call failed ('172.18.0.2', 25575)
+2026-12-31 15:10:22,365 [WARNING] mc1.director: World Director tick error: RCON command failed (humanai spawntoggle status): [Errno 111] Connect call failed ('172.18.0.2', 25575)
+2026-12-31 15:10:25,369 [INFO] mc1.rcon: Connected & authenticated to RCON mc:25575
+2026-12-31 15:10:28,656 [INFO] mc1.director: Synced players_sleeping_percentage=100% (real Overworld players=1)
+2026-12-31 15:10:58,743 [WARNING] mc1.director: World Director tick error: RCON command failed (humanai spawntoggle status): 0 bytes read on a total of 4 expected bytes
+2026-12-31 15:11:01,998 [WARNING] mc1.director: World Director tick error: RCON command failed (humanai spawntoggle status): [Errno 111] Connect call failed ('172.18.0.2', 25575)
+2026-12-31 15:11:05,252 [WARNING] mc1.director: World Director tick error: RCON command failed (humanai spawntoggle status): [Errno 111] Connect call failed ('172.18.0.2', 25575)
+2026-12-31 15:11:06,349 [INFO] mc1.logwatch: Detected latest.log rotation/truncation; reopening.
+2026-12-31 15:11:08,507 [WARNING] mc1.director: World Director tick error: RCON command failed (humanai spawntoggle status): [Errno 111] Connect call failed ('172.18.0.2', 25575)
+2026-12-31 15:11:11,762 [WARNING] mc1.director: World Director tick error: RCON command failed (humanai spawntoggle status): [Errno 111] Connect call failed ('172.18.0.2', 25575)
+2026-12-31 15:11:15,017 [WARNING] mc1.director: World Director tick error: RCON command failed (humanai spawntoggle status): [Errno 111] Connect call failed ('172.18.0.2', 25575)
+2026-12-31 15:11:18,271 [WARNING] mc1.director: World Director tick error: RCON command failed (humanai spawntoggle status): [Errno 111] Connect call failed ('172.18.0.2', 25575)
+2026-12-31 15:11:21,273 [INFO] mc1.rcon: Connected & authenticated to RCON mc:25575
+2026-12-31 15:11:52,900 [INFO] mc1.director: Spawned adaptive NPC 'Sylas the Bog Alchemist' (FakePlayer=Sylas, style=hexblade, minecraft:overworld, gearTier=1, power=31, form=+0.014, tune=-0.400, player=SimOp, adapt=Lv.0, nemesis=0, squad=none) at 12, 64, 70
+2026-12-31 15:11:52,902 [INFO] mc1.director: Fair-spawn selected 'sylas' in biome=minecraft:plains (nemesis=False)
+2026-12-31 15:11:54,338 [INFO] mc1.director: METRICS {"reply_ms_p50":26.44,"reply_ms_p95":26.44,"llm_ms_p50":null,"llm_ms_p95":null,"fallback_rate":1.0,"rcon_cmds_per_min":134.71,"rcon_ms_p95":54.57,"players":1,"npcs":1,"mspt":5.85,"bark_llm":0,"bark_static":2,"bark_llm_dropped":2}
+2026-12-31 15:11:54,341 [INFO] mc1.director: Synced players_sleeping_percentage=50% (real Overworld players=1)
+2026-12-31 15:11:56,733 [INFO] mc1.director: Escalated human-AI roaming NPC sylas to HOSTILE combat against SimOp
+2026-12-31 15:12:14,904 [INFO] mc1.llm: 9Router-Style Dual-Combo Router initialized | chat_combo=[OFFLINE] | reasoning_combo=[OFFLINE]
+2026-12-31 15:12:15,253 [INFO] mc1.main: MC1 Living World AI Director started | model=qwen4-35b-npc | roaming_max=2 | personas=41
+2026-12-31 15:12:15,263 [INFO] mc1.rcon: Connected & authenticated to RCON mc:25575
+2026-12-31 15:12:15,288 [INFO] mc1.director: Synced Offline v3 UUID ops (1 entries): SimOp
+2026-12-31 15:12:15,378 [INFO] mc1.director: Zero-downtime AI soft-reload: adopted live NPCs seamlessly (god=False, merchants=0, roaming=1, players=1).
+2026-12-31 15:12:15,378 [INFO] mc1.logwatch: Starting real-time log watcher on /mc-data/logs/latest.log
+2026-12-31 15:12:15,378 [INFO] mc1.director: Starting World Director + Tactical Combat loop (tick=3.0s)
+2026-12-31 15:12:15,380 [INFO] mc1.director: Synced players_sleeping_percentage=50% (real Overworld players=1)
+2026-12-31 15:12:16,398 [INFO] mc1.director: Natural visit: spawned human-skinned Archon Valen (FakePlayer=Valen, minecraft:overworld) at 34, 64, 8 near SimOp
+2026-12-31 15:12:19,404 [INFO] mc1.director: Synced players_sleeping_percentage=33% (real Overworld players=1)
+2026-12-31 15:12:31,421 [INFO] mc1.director: Escalated human-AI roaming NPC sylas to HOSTILE combat against SimOp
+2026-12-31 15:12:31,478 [INFO] mc1.harness: Combat Harness updated sylas vs SimOp: won=True fitness=106.1 adapt=Lv.0 policy={'gapple_hp': 0.45, 'crit_chance': 0.34, 'strafe_flip': 24, 'axe_shield_break': False, 'use_ender_pearl': False, 'anti_pillar_bow': False, 'use_cobweb_trap': True, 'use_water_mlg': False, 'use_wind_charge': False, 'use_crossbow_burst': False, 'bait_and_retreat': True, 'flank_aggression': 0.7}
+2026-12-31 15:12:37,501 [INFO] mc1.director: Roaming NPC Sylas withdrew neutrally (mercy) from SimOp.
+2026-12-31 15:12:40,432 [INFO] mc1.director: Synced players_sleeping_percentage=50% (real Overworld players=1)
+2026-12-31 15:12:52,444 [INFO] mc1.director: Synced players_sleeping_percentage=33% (real Overworld players=1)
+2026-12-31 15:12:52,730 [INFO] mc1.director: Spawned adaptive NPC 'Garrett the Cutpurse' (FakePlayer=Garrett, style=rogue, minecraft:overworld, gearTier=1, power=24, form=-0.045, tune=-0.400, player=SimOp, adapt=Lv.1, nemesis=0, squad=none) at 44, 64, -42
+2026-12-31 15:12:52,732 [INFO] mc1.director: Fair-spawn selected 'garrett' in biome=minecraft:plains (nemesis=False)
+2026-12-31 15:12:56,603 [INFO] mc1.director: Escalated human-AI roaming NPC garrett to HOSTILE combat against SimOp
+2026-12-31 15:13:12,575 [INFO] mc1.llm: 9Router-Style Dual-Combo Router initialized | chat_combo=[OFFLINE] | reasoning_combo=[OFFLINE]
+2026-12-31 15:13:12,938 [INFO] mc1.main: MC1 Living World AI Director started | model=qwen4-35b-npc | roaming_max=2 | personas=41
+2026-12-31 15:13:12,949 [INFO] mc1.rcon: Connected & authenticated to RCON mc:25575
+2026-12-31 15:13:12,966 [INFO] mc1.director: Synced Offline v3 UUID ops (1 entries): SimOp
+2026-12-31 15:13:13,024 [INFO] mc1.director: Zero-downtime AI soft-reload: adopted live NPCs seamlessly (god=False, merchants=1, roaming=1, players=1).
+2026-12-31 15:13:13,024 [INFO] mc1.logwatch: Starting real-time log watcher on /mc-data/logs/latest.log
+2026-12-31 15:13:13,025 [INFO] mc1.director: Starting World Director + Tactical Combat loop (tick=3.0s)
+2026-12-31 15:13:13,027 [INFO] mc1.director: Synced players_sleeping_percentage=33% (real Overworld players=1)
+2026-12-31 15:13:17,242 [INFO] mc1.director: Roaming NPC Garrett withdrew neutrally (mercy) from SimOp.
+2026-12-31 15:13:19,047 [INFO] mc1.director: Synced players_sleeping_percentage=50% (real Overworld players=1)
+2026-12-31 15:13:50,398 [INFO] mc1.director: Spawned adaptive NPC 'Morrigan the Hexblade' (FakePlayer=Morrigan, style=hexblade, minecraft:overworld, gearTier=1, power=32, form=+0.002, tune=-0.340, player=SimOp, adapt=Lv.1, nemesis=0, squad=none) at -70, 64, 40
+2026-12-31 15:13:50,399 [INFO] mc1.director: Fair-spawn selected 'morrigan' in biome=minecraft:plains (nemesis=False)
+2026-12-31 15:13:52,080 [INFO] mc1.director: Synced players_sleeping_percentage=33% (real Overworld players=1)
+2026-12-31 15:13:54,244 [INFO] mc1.director: Escalated human-AI roaming NPC morrigan to HOSTILE combat against SimOp
+2026-12-31 15:14:06,888 [INFO] mc1.harness: Combat Harness updated morrigan vs SimOp: won=True fitness=98.7 adapt=Lv.0 policy={'gapple_hp': 0.45, 'crit_chance': 0.34, 'strafe_flip': 24, 'axe_shield_break': False, 'use_ender_pearl': False, 'anti_pillar_bow': False, 'use_cobweb_trap': True, 'use_water_mlg': False, 'use_wind_charge': False, 'use_crossbow_burst': False, 'bait_and_retreat': True, 'flank_aggression': 0.7}
+2026-12-31 15:14:06,897 [INFO] mc1.harness: Combat Harness updated morrigan vs SimOp: won=True fitness=98.7 adapt=Lv.0 policy={'gapple_hp': 0.45, 'crit_chance': 0.34, 'strafe_flip': 24, 'axe_shield_break': False, 'use_ender_pearl': False, 'anti_pillar_bow': False, 'use_cobweb_trap': True, 'use_water_mlg': False, 'use_wind_charge': False, 'use_crossbow_burst': False, 'bait_and_retreat': True, 'flank_aggression': 0.7}
+2026-12-31 15:14:06,900 [INFO] mc1.director: Roaming NPC Morrigan withdrew neutrally (mercy) from SimOp.
+2026-12-31 15:14:07,105 [INFO] mc1.director: Synced players_sleeping_percentage=50% (real Overworld players=1)
+2026-12-31 15:14:08,925 [INFO] mc1.llm: 9Router-Style Dual-Combo Router initialized | chat_combo=[OFFLINE] | reasoning_combo=[OFFLINE]
+2026-12-31 15:14:09,277 [INFO] mc1.main: MC1 Living World AI Director started | model=qwen4-35b-npc | roaming_max=2 | personas=41
+2026-12-31 15:14:09,287 [INFO] mc1.rcon: Connected & authenticated to RCON mc:25575
+2026-12-31 15:14:09,305 [INFO] mc1.director: Synced Offline v3 UUID ops (1 entries): SimOp
+2026-12-31 15:14:09,354 [INFO] mc1.director: Zero-downtime AI soft-reload: adopted live NPCs seamlessly (god=False, merchants=1, roaming=0, players=1).
+2026-12-31 15:14:09,354 [INFO] mc1.logwatch: Starting real-time log watcher on /mc-data/logs/latest.log
+2026-12-31 15:14:09,354 [INFO] mc1.director: Starting World Director + Tactical Combat loop (tick=3.0s)
+2026-12-31 15:14:09,356 [INFO] mc1.director: Synced players_sleeping_percentage=50% (real Overworld players=1)
+2026-12-31 15:14:19,415 [INFO] mc1.director: Natural visit: spawned human-skinned Aldric the Chronicler (FakePlayer=Aldric, minecraft:overworld) at 2, 64, 24 near SimOp
+2026-12-31 15:14:22,417 [INFO] mc1.director: Synced players_sleeping_percentage=33% (real Overworld players=1)

@@ -1,0 +1,202 @@
+[
+ {
+  "id": "she-comes",
+  "ok": true,
+  "detail": [
+   -26.32,
+   61.779242185308334,
+   -13.29
+  ],
+  "t": 9.6
+ },
+ {
+  "id": "she-dares-him",
+  "ok": true,
+  "detail": [
+   "multiplayer.player.joined(Thalassa)",
+   "[🌊 Captain Thalassa the Tidebreaker → @SimOp] No ship sails these waters unchallenged — let's see if you swim faster than my trident!",
+   "[Valoria] Thalassa dares you to a boat race past five floating lights.\nSay 'yes' to row, or 'no'."
+  ],
+  "t": 16.1
+ },
+ {
+  "id": "five-marks-no-blocks",
+  "ok": true,
+  "detail": [
+   [
+    -15.5,
+    -7.5
+   ],
+   [
+    -39.5,
+    -18.5
+   ],
+   [
+    -57.5,
+    -0.5
+   ],
+   [
+    -81.5,
+    8.5
+   ],
+   [
+    -98.5,
+    -11.5
+   ]
+  ],
+  "t": 17.6
+ },
+ {
+  "id": "she-sits-in-her-boat",
+  "ok": true,
+  "detail": "🌊 [Outlaw] Thalassa has the following entity data: {Entity: {Tags: [\"mc1_race\", \"mc1_mount\", \"mc1_spawn_epoch_0\"], OnGround: 0b, Air: 300s, UUID: [I; 145434324, -151892466, -1229372416, 557270528], In",
+  "t": 17.6
+ },
+ {
+  "id": "full-speed-wins",
+  "ok": true,
+  "detail": [
+   "Thalassa VS SimOp WON",
+   [
+    "[Valoria] Thalassa dares you to a boat race past five floating lights.\nSay 'yes' to row, or 'no'.",
+    "[🌊 Captain Thalassa the Tidebreaker → @SimOp] Five lights on the water, SimOp. Last one there scrubs my deck! Ready...",
+    "[🌊 Captain Thalassa the Tidebreaker → @SimOp] Beaten in my own waters! Hold out your hands, SimOp. You earned this.",
+    "[Valoria] Won from the captain: 6 Emeralds, prismarine crystals and a nautilus shell."
+   ]
+  ],
+  "t": 35.8
+ },
+ {
+  "id": "prize",
+  "ok": true,
+  "detail": {
+   "emerald": 6,
+   "prismarine_crystals": 4,
+   "nautilus_shell": 1
+  },
+  "t": 35.8
+ },
+ {
+  "id": "nothing-left",
+  "ok": true,
+  "detail": 0,
+  "t": 37.1
+ },
+ {
+  "id": "she-ends-beside-him",
+  "ok": true,
+  "detail": [
+   [
+    -97.33804186688009,
+    62.49672502885615,
+    -10.288744547029854
+   ],
+   [
+    -95.5691489479524,
+    62.1875,
+    -8.955884615012582
+   ]
+  ],
+  "t": 37.1
+ },
+ {
+  "id": "again",
+  "ok": true,
+  "detail": {
+   "say": "@thalassa let's race again",
+   "read": [
+    "[🌊 Captain Thalassa the Tidebreaker → @SimOp] Five lights on the water, SimOp. Last one there scrubs my deck! Ready..."
+   ],
+   "sec": 0.1
+  },
+  "t": 39.3
+ },
+ {
+  "id": "second-win-pays-nothing",
+  "ok": true,
+  "detail": [
+   "Thalassa VS SimOp WON",
+   [
+    "[🌊 Captain Thalassa the Tidebreaker → @SimOp] Five lights on the water, SimOp. Last one there scrubs my deck! Ready...",
+    "[🌊 Captain Thalassa the Tidebreaker → @SimOp] Beaten in my own waters! Hold out your hands, SimOp. You earned this.",
+    "[Valoria] The captain pays only for the first race you win in a day."
+   ]
+  ],
+  "t": 58.8
+ },
+ {
+  "id": "third",
+  "ok": true,
+  "detail": {
+   "say": "@thalassa race me",
+   "read": [
+    "[🌊 Captain Thalassa the Tidebreaker → @SimOp] Five lights on the water, SimOp. Last one there scrubs my deck! Ready..."
+   ],
+   "sec": 0.1
+  },
+  "t": 60.9
+ },
+ {
+  "id": "slow-loses",
+  "ok": true,
+  "detail": "Thalassa VS SimOp LOST",
+  "t": 80.7
+ },
+ {
+  "id": "fourth",
+  "ok": true,
+  "detail": {
+   "say": "@thalassa đua thuyền đi",
+   "read": [
+    "[🌊 Captain Thalassa the Tidebreaker → @SimOp] Five lights on the water, SimOp. Last one there scrubs my deck! Ready..."
+   ],
+   "sec": 0.1
+  },
+  "t": 84.8
+ },
+ {
+  "id": "leaving-the-boat-ends-it",
+  "ok": true,
+  "detail": 0,
+  "t": 95.3
+ },
+ {
+  "id": "no-boat",
+  "ok": true,
+  "detail": {
+   "say": "@thalassa race!",
+   "read": [
+    "[🌊 Captain Thalassa the Tidebreaker → @SimOp] Race me on what, your knees? Take the oars of a boat first, SimOp."
+   ],
+   "sec": 0.1
+  },
+  "t": 98.6
+ },
+ {
+  "id": "before-the-crash",
+  "ok": true,
+  "detail": {
+   "say": "@thalassa race!",
+   "read": [
+    "[🌊 Captain Thalassa the Tidebreaker → @SimOp] Five lights on the water, SimOp. Last one there scrubs my deck! Ready..."
+   ],
+   "sec": 0.1
+  },
+  "t": 102.7
+ },
+ {
+  "id": "a-crash-leaves-nothing",
+  "ok": true,
+  "detail": [
+   6,
+   0
+  ],
+  "t": 149.0
+ },
+ {
+  "id": "ledger",
+  "ok": null,
+  "detail": "[]",
+  "t": 149.1
+ }
+]

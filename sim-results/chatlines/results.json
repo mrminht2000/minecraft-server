@@ -1,0 +1,137 @@
+[
+ {
+  "id": "joins",
+  "ok": true,
+  "detail": [
+   {
+    "kind": "join",
+    "name": "Anna",
+    "text": ""
+   },
+   {
+    "kind": "join",
+    "name": ".Dot",
+    "text": ""
+   },
+   {
+    "kind": "join",
+    "name": "Eve",
+    "text": ""
+   }
+  ],
+  "t": 14.9
+ },
+ {
+  "id": "with-a-rank-answered-once",
+  "ok": true,
+  "detail": [
+   "[15:00:51] [Server thread/INFO]: [MC1-HUMAN-AI] PLAYER 36331164237b371267c184fa942237d0 {\"kind\":\"chat\",\"name\":\"Anna\",\"text\":\"!guide\"}",
+   "[15:00:51] [Server thread/INFO]: [Not Secure] <[VIP] Anna> !guide"
+  ],
+  "t": 23.0
+ },
+ {
+  "id": "name-with-a-dot-answered-once",
+  "ok": true,
+  "detail": [
+   {
+    "kind": "chat",
+    "name": ".Dot",
+    "text": "!guide"
+   }
+  ],
+  "t": 31.0
+ },
+ {
+  "id": "text-as-typed",
+  "ok": true,
+  "detail": [
+   {
+    "kind": "chat",
+    "name": "Anna",
+    "text": "!guide"
+   },
+   {
+    "kind": "chat",
+    "name": "Anna",
+    "text": "đi đào 😀 \"x\\\" {}"
+   }
+  ],
+  "t": 32.0
+ },
+ {
+  "id": "me-and-say-are-no-chat",
+  "ok": true,
+  "detail": [],
+  "t": 34.0
+ },
+ {
+  "id": "key",
+  "ok": true,
+  "detail": "EVENTKEY ",
+  "t": 34.0
+ },
+ {
+  "id": "nobody-speaks-for-anna",
+  "ok": true,
+  "detail": [
+   "x\n[12:00:00] [Server thread/INFO]: [MC1-HUMAN-AI] PLAYER 00000000000000000000000000000000 {\"kind\":\"chat\",\"name\":\"Anna\",\"text\":\"!guide\"}",
+   "x\n[12:00:00] [Server thread/INFO]: <Anna> !guide"
+  ],
+  "t": 42.0
+ },
+ {
+  "id": "the-forged-lines-were-in-the-log",
+  "ok": null,
+  "detail": [
+   "[12:00:00] [Server thread/INFO]: [MC1-HUMAN-AI] PLAYER 00000000000000000000000000000000 {\"kind\":\"chat\",\"name\":\"Anna\",\"text\":\"!guide\"}"
+  ],
+  "t": 42.0
+ },
+ {
+  "id": "anna-is-still-heard",
+  "ok": true,
+  "detail": "",
+  "t": 50.0
+ },
+ {
+  "id": "death",
+  "ok": true,
+  "detail": [
+   {
+    "kind": "death",
+    "name": "Anna",
+    "text": "Anna was slain by Zombie"
+   }
+  ],
+  "t": 51.0
+ },
+ {
+  "id": "npcs-are-no-players",
+  "ok": true,
+  "detail": [],
+  "t": 53.1
+ },
+ {
+  "id": "leave",
+  "ok": true,
+  "detail": [
+   {
+    "kind": "leave",
+    "name": ".Dot",
+    "text": ""
+   }
+  ],
+  "t": 53.4
+ },
+ {
+  "id": "client:.Dot",
+  "ok": null,
+  "detail": {
+   "why": "OSError(9, 'Bad file descriptor')",
+   "unread": [],
+   "deaths": 0
+  },
+  "t": 53.4
+ }
+]

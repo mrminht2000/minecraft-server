@@ -1,0 +1,36 @@
+    11.4 ✦ Welcome to Valoria, Stan.
+    11.4 Call @god anywhere for blessings, dawn, clear skies, or guidance.
+    11.4 Look at any NPC or tag @name to speak, trade, or take errands.
+    11.4 Hang a Bell at home to ward off outlaw spawns, or type !afk when away.
+    11.4 Unsure where to begin? Type !next. For all words of power, type !guide.
+    13.2 multiplayer.player.joined(Gil)
+   186.7 multiplayer.player.joined(Pip)
+   191.2 multiplayer.player.joined(Rowan)
+   225.3 multiplayer.player.left(🗡 [Outlaw] Pip)
+   249.5 multiplayer.player.joined(Garrett)
+   259.4 [🗡 Garrett the Cutpurse → @Stan] Hold it right there, traveler! These woods belong to Garrett — hand over 3 iron ingots for safe passage, or taste cold stone! Slept well, ate better. My knife fair hums today!
+   286.5 [Valoria] ⚔ Garrett the Cutpurse drew steel against Stan.
+   286.9 multiplayer.player.left(🗡 [Rogue] Garrett)
+   310.7 multiplayer.player.joined(🗡 [Outlaw] Pip)
+   320.6 [🗡 Pip the Runaway Squire → @Stan] Aha, a real opponent! I warn thee, I always shout before I strike. Wait, should I have told thee that? I practised on a fence post all morning. I won!
+   347.7 [Valoria] ⚔ Pip the Runaway Squire drew steel against Stan.
+   348.0 multiplayer.player.left(🗡 [Outlaw] Pip)
+   371.9 multiplayer.player.joined(🗡 [Outlaw] Pip)
+   381.8 [🗡 Pip the Runaway Squire → @Stan] Halt! I am Sir... well, just Pip. But I shall be a knight, and thou shalt be my first foe! Watch my sword!
+   408.8 [Valoria] ⚔ Pip the Runaway Squire drew steel against Stan.
+   408.8 [bar] ✦ Pip raises the weapon high. Step aside!
+   409.1 multiplayer.player.left(🗡 [Outlaw] Pip)
+   433.0 multiplayer.player.joined(🗡 [Outlaw] Pip)
+   442.9 [🗡 Pip the Runaway Squire → @Stan] Aha, a real opponent! I warn thee, I always shout before I strike. Wait, should I have told thee that? I practised on a fence post all morning. I won!
+   470.0 [Valoria] ⚔ Pip the Runaway Squire drew steel against Stan.
+   470.2 multiplayer.player.left(🗡 [Outlaw] Pip)
+   494.2 multiplayer.player.joined(🗡 [Outlaw] Pip)
+   528.3 multiplayer.player.left(🗡 [Outlaw] Pip)
+   555.4 multiplayer.player.joined(🗡 [Outlaw] Pip)
+   565.3 [🗡 Pip the Runaway Squire → @Stan] Halt! I am Sir... well, just Pip. But I shall be a knight, and thou shalt be my first foe! Watch my sword! I practised on a fence post all morning. I won!
+   592.4 [Valoria] ⚔ Pip the Runaway Squire drew steel against Stan.
+   592.4 multiplayer.player.left(🗡 [Outlaw] Pip)
+   604.6 multiplayer.player.joined(Freya)
+   605.6 multiplayer.player.joined(Aldric)
+   615.7 multiplayer.player.joined(🗡 [Outlaw] Pip)
+   650.0 multiplayer.player.left(🗡 [Outlaw] Pip)

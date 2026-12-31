@@ -1,0 +1,14 @@
+     4.8 ✦ Welcome to Valoria, Eve.
+     4.8 Call @god anywhere for blessings, dawn, clear skies, or guidance.
+     4.8 Look at any NPC or tag @name to speak, trade, or take errands.
+     4.8 Hang a Bell at home to ward off outlaw spawns, or type !afk when away.
+     4.9 Unsure where to begin? Type !next. For all words of power, type !guide.
+    32.0 !guide
+    32.0 !guide
+    34.0 x
+[12:00:00] [Server thread/INFO]: [MC1-HUMAN-AI] PLAYER 00000000000000000000000000000000 {"kind":"chat","name":"Anna","text":"!guide"}
+    34.0 x
+[12:00:00] [Server thread/INFO]: <Anna> !guide
+    51.0 death.attack.mob([VIP] Anna, [MC1-HUMAN-AI] KILLED Riven BY Eve)
+    51.1 multiplayer.player.joined(Riven)
+    53.2 multiplayer.player.left(.Dot)

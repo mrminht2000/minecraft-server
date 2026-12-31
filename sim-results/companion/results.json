@@ -1,0 +1,527 @@
+[
+ {
+  "id": "who",
+  "ok": true,
+  "detail": {
+   "say": "@thorne who can fight at my side?",
+   "read": [
+    "[⚔ Captain Thorne → @SimAnna] Four blades stand under my banner. Hear what each is good for.",
+    "[Valoria] Sera the Shieldmaiden fights with sword and shield and draws the blows. Free now.\nFinn the Pathfinder shoots from afar. Free now.\nElara the Dawnmender heals her companions and speeds them up in a fight. Free now.\nSir Garrick the Lancer rides a warhorse with a lance. Free now.\nRecruit 8, veteran 16, elite 32 Emeralds for 20 minutes.\nAsk about one by name, or say 'catalogue' for a book about everybody for hire.\nAsk Barnaby for storage, Freya for farming, Orin for tunnels, Aldric for scouting, Cedric for building."
+   ],
+   "sec": 0.1
+  },
+  "t": 22.4
+ },
+ {
+  "id": "offer",
+  "ok": true,
+  "detail": {
+   "say": "@thorne I need a healer",
+   "read": [
+    "[⚔ Captain Thorne → @SimAnna] Elara the Dawnmender would march with you for 20 minutes at 16 Emeralds. Do we have a deal? Thy ally's blows count half toward thy spoils; only thine own raise thy rank."
+   ],
+   "sec": 1.4
+  },
+  "t": 26.3
+ },
+ {
+  "id": "offer-no",
+  "ok": null,
+  "detail": {
+   "say": "@thorne no",
+   "read": [
+    "[⚔ Captain Thorne → @SimAnna] As you wish. The offer stands whenever you need it."
+   ],
+   "sec": 1.4
+  },
+  "t": 30.3
+ },
+ {
+  "id": "poor",
+  "ok": true,
+  "detail": {
+   "say": "@thorne hire Sera",
+   "read": [
+    "[⚔ Captain Thorne → @SimAnna] Hold fast, SimAnna — hiring Sera the Shieldmaiden costs 16 Emeralds."
+   ],
+   "sec": 1.5
+  },
+  "t": 34.4
+ },
+ {
+  "id": "hire",
+  "ok": true,
+  "detail": {
+   "say": "@thorne thuê Sera",
+   "read": [
+    "multiplayer.player.joined(Sera)",
+    "[⚔ Captain Thorne → @SimAnna] A sturdy choice, SimAnna! Sera the Shieldmaiden shall guard your flank — let her step forth!",
+    "[Valoria] Hired Sera the Shieldmaiden for 20m (-16 Emeralds) • Say '@sera extend 1 hour' to pay ahead, or '@sera status'."
+   ],
+   "sec": 1.6
+  },
+  "t": 39.5
+ },
+ {
+  "id": "hired",
+  "ok": true,
+  "detail": {
+   "cost": 16,
+   "near": 3.9
+  },
+  "t": 40.0
+ },
+ {
+  "id": "status",
+  "ok": true,
+  "detail": {
+   "say": "@sera status",
+   "read": [
+    "[🛡 Sera the Shieldmaiden → @SimAnna] Glad to march at your side! Just give the word to follow or hold guard!",
+    "[Valoria] Sera the Shieldmaiden is unhurt.\nGolden apples left: 2. Potions left: 0.\nPaid for 20m more. 0 Emeralds paid ahead, 16 for each 20 minutes.\nLevel 1 of 5. Fights and marches at your side raise it.\nI attack every monster in sight now."
+   ],
+   "sec": 0.1
+  },
+  "t": 42.1
+ },
+ {
+  "id": "ask-extend",
+  "ok": true,
+  "detail": {
+   "say": "@sera how much to extend 1 hour?",
+   "read": [
+    "[Valoria] Sera the Shieldmaiden is unhurt.\nGolden apples left: 2. Potions left: 0.\nPaid for 20m more. 0 Emeralds paid ahead, 16 for each 20 minutes.\nLevel 1 of 5. Fights and marches at your side raise it.\nI attack every monster in sight now."
+   ],
+   "sec": 0.0
+  },
+  "t": 44.7
+ },
+ {
+  "id": "asking-is-free",
+  "ok": true,
+  "detail": 48,
+  "t": 45.2
+ },
+ {
+  "id": "extend",
+  "ok": true,
+  "detail": {
+   "say": "@sera gia hạn 1 tiếng",
+   "read": [
+    "[Valoria] Sera the Shieldmaiden: prepaid 3 turn(s) (48E, balance 48E)."
+   ],
+   "sec": 0.1
+  },
+  "t": 47.5
+ },
+ {
+  "id": "extend-cost",
+  "ok": true,
+  "detail": [
+   48,
+   16
+  ],
+  "t": 48.0
+ },
+ {
+  "id": "follows",
+  "ok": true,
+  "detail": [
+   [
+    0.7,
+    4.3,
+    4.5,
+    4.7,
+    5.2,
+    5.3,
+    5.3,
+    5.4,
+    5.4,
+    5.3,
+    5.4,
+    5.5
+   ],
+   3.9
+  ],
+  "t": 64.1
+ },
+ {
+  "id": "wait-here",
+  "ok": true,
+  "detail": {
+   "say": "@sera wait here",
+   "read": [
+    "[🛡 Sera the Shieldmaiden → @SimAnna] Understood, SimAnna! Sera will hold this post and strike down any foe who dares approach."
+   ],
+   "sec": 0.1
+  },
+  "t": 66.2
+ },
+ {
+  "id": "waits",
+  "ok": true,
+  "detail": 25.2,
+  "t": 73.1
+ },
+ {
+  "id": "follow-far",
+  "ok": null,
+  "detail": {
+   "say": "@sera follow me",
+   "read": [],
+   "sec": 0.0
+  },
+  "t": 88.1
+ },
+ {
+  "id": "follows-again",
+  "ok": true,
+  "detail": 3.6,
+  "t": 88.6
+ },
+ {
+  "id": "survives-24-zombies",
+  "ok": true,
+  "detail": [
+   [
+    6.5,
+    31.800001,
+    18.860003,
+    true
+   ],
+   [
+    6.5,
+    29.000002,
+    16.573334,
+    true
+   ],
+   [
+    6.5,
+    27.200003,
+    18.62,
+    true
+   ],
+   [
+    6.5,
+    26.300003,
+    17.62,
+    true
+   ],
+   [
+    6.5,
+    23.500004,
+    17.240002,
+    true
+   ],
+   [
+    6.5,
+    22.600004,
+    18.62,
+    true
+   ],
+   [
+    6.0,
+    20.800005,
+    15.740002,
+    true
+   ],
+   [
+    7.0,
+    19.900005,
+    20.0,
+    true
+   ]
+  ],
+  "t": 140.8
+ },
+ {
+  "id": "guards",
+  "ok": true,
+  "detail": {
+   "kills": 24,
+   "of": 24,
+   "waves": [
+    [
+     6.5,
+     31.800001,
+     18.860003,
+     true
+    ],
+    [
+     6.5,
+     29.000002,
+     16.573334,
+     true
+    ],
+    [
+     6.5,
+     27.200003,
+     18.62,
+     true
+    ],
+    [
+     6.5,
+     26.300003,
+     17.62,
+     true
+    ],
+    [
+     6.5,
+     23.500004,
+     17.240002,
+     true
+    ],
+    [
+     6.5,
+     22.600004,
+     18.62,
+     true
+    ],
+    [
+     6.0,
+     20.800005,
+     15.740002,
+     true
+    ],
+    [
+     7.0,
+     19.900005,
+     20.0,
+     true
+    ]
+   ],
+   "said": []
+  },
+  "t": 140.8
+ },
+ {
+  "id": "calm-mobs-track",
+  "ok": null,
+  "detail": [
+   [
+    0.0,
+    40.0,
+    20.0,
+    "Found no elements matching angry_at",
+    "Found no elements matching angry_at"
+   ]
+  ],
+  "t": 161.0
+ },
+ {
+  "id": "leaves-calm-mobs",
+  "ok": true,
+  "detail": [
+   40.0,
+   20.0,
+   2.6
+  ],
+  "t": 161.0
+ },
+ {
+  "id": "status-after",
+  "ok": null,
+  "detail": {
+   "say": "@sera how are you?",
+   "read": [
+    "[Valoria] Sera the Shieldmaiden is lightly hurt.\nGolden apples left: 2. Potions left: 0.\nPaid for 1h 18m more. 48 Emeralds paid ahead, 16 for each 20 minutes.\nLevel 1 of 5. Fights and marches at your side raise it.\nI attack every monster in sight now."
+   ],
+   "sec": 0.2
+  },
+  "t": 163.3
+ },
+ {
+  "id": "time-left",
+  "ok": true,
+  "detail": {
+   "say": "@sera còn bao lâu",
+   "read": [
+    "[Valoria] Sera the Shieldmaiden is lightly hurt.\nGolden apples left: 2. Potions left: 0.\nPaid for 1h 18m more. 48 Emeralds paid ahead, 16 for each 20 minutes.\nLevel 1 of 5. Fights and marches at your side raise it.\nI attack every monster in sight now."
+   ],
+   "sec": 0.1
+  },
+  "t": 166.0
+ },
+ {
+  "id": "owner-away-and-back",
+  "ok": true,
+  "detail": {
+   "left_with_owner": true,
+   "sec": 2,
+   "said": [
+    "multiplayer.player.joined(🛡 [Ally] Sera)"
+   ]
+  },
+  "t": 180.8
+ },
+ {
+  "id": "field-go-home",
+  "ok": true,
+  "detail": {
+   "say": "@sera về nhà đi",
+   "read": [
+    "[🛡 Sera the Shieldmaiden → @SimAnna] Shall Sera the Shieldmaiden leave for good? 18m of paid time would be lost. Say '@sera yes' to end the contract.",
+    "[🛡 Sera the Shieldmaiden → @SimAnna] Steel polished and strap tightened! Point the way, commander — Sera holds the front!",
+    "Welcome back to Valoria, SimAnna."
+   ],
+   "sec": 0.1
+  },
+  "t": 183.8
+ },
+ {
+  "id": "field-no",
+  "ok": true,
+  "detail": {
+   "say": "@sera no",
+   "read": [
+    "[Valoria] Sera the Shieldmaiden stays at your side."
+   ],
+   "sec": 0.1
+  },
+  "t": 186.4
+ },
+ {
+  "id": "other-hires-her",
+  "ok": true,
+  "detail": {
+   "say": "@thorne hire Sera",
+   "read": [
+    "multiplayer.player.joined(🛡 [Ally] Sera)",
+    "[⚔ Captain Thorne → @SimOp] A sturdy choice, SimOp! Sera the Shieldmaiden shall guard your flank — let her step forth!",
+    "[Valoria] Hired Sera the Shieldmaiden for 20m (-16 Emeralds) • Say '@sera extend 1 hour' to pay ahead, or '@sera status'.",
+    "[🛡 Sera the Shieldmaiden → @SimOp] Sera the Shieldmaiden reporting! Lead on — my shield stands between you and Valoria's perils!",
+    "[⚖ Barnaby the Peddler] I tell every builder I meet, Orin Ironforge: hang a Bell at your camp before wandering far."
+   ],
+   "sec": 0.3
+  },
+  "t": 202.7
+ },
+ {
+  "id": "told-she-is-taken",
+  "ok": true,
+  "detail": [
+   "[Valoria] Sera the Shieldmaiden will join you when free. Say '@sera dismiss' to end the contract.",
+   "[🛡 Sera the Shieldmaiden → @SimAnna] Glad to march at your side! Just give the word to follow or hold guard!",
+   "Welcome back to Valoria, SimAnna.",
+   "[🗡 Pip the Runaway Squire → @SimAnna] Halt! I am Sir... well, just Pip. But I shall be a knight, and thou shalt be my first foe! Watch my sword! I ate a whole pie before this. Bad idea."
+  ],
+  "t": 217.4
+ },
+ {
+  "id": "waiting-go-home",
+  "ok": true,
+  "detail": {
+   "say": "@sera về nhà đi",
+   "read": [
+    "[Valoria] Shall Sera the Shieldmaiden leave for good? 18m of paid time would be lost.\nSay '@sera yes' to end the contract."
+   ],
+   "sec": 0.1
+  },
+  "t": 219.5
+ },
+ {
+  "id": "waiting-no",
+  "ok": true,
+  "detail": {
+   "say": "@sera không",
+   "read": [
+    "[Valoria] Sera the Shieldmaiden stays at your side."
+   ],
+   "sec": 0.2
+  },
+  "t": 222.3
+ },
+ {
+  "id": "waiting-kept",
+  "ok": true,
+  "detail": {
+   "say": "@sera status",
+   "read": [
+    "[Valoria] Sera the Shieldmaiden will join you when free. Say '@sera dismiss' to end the contract.\nPaid for 1h 18m more. 48 Emeralds paid ahead, 16 for each 20 minutes.\nLevel 1 of 5. Fights and marches at your side raise it.",
+    "[Valoria] ⚔ Pip the Runaway Squire drew steel against SimOp.",
+    "[✦ Pip → @SimOp] You bring company? Then I hold nothing back!"
+   ],
+   "sec": 0.1
+  },
+  "t": 227.4
+ },
+ {
+  "id": "other-dismisses",
+  "ok": null,
+  "detail": {
+   "say": "@sera dismiss",
+   "read": [
+    "[🛡 Sera the Shieldmaiden → @SimOp] It has been an honor fighting beside you, SimOp. Call upon the Mercenary Guild whenever you need Sera again!",
+    "multiplayer.player.left(🛡 [Ally] Sera)"
+   ],
+   "sec": 0.1
+  },
+  "t": 230.0
+ },
+ {
+  "id": "nether",
+  "ok": true,
+  "detail": [
+   "🛡 [Ally] Sera has the following entity data: \"minecraft:the_nether\"",
+   [
+    "chat.type.advancement.task(SimAnna, chat.square_brackets(advancements.story.enter_the_nether.title()))",
+    "multiplayer.player.left(🛡 [Ally] Sera)",
+    "multiplayer.player.joined(🛡 [Ally] Sera)"
+   ]
+  ],
+  "t": 244.5
+ },
+ {
+  "id": "dont-leave",
+  "ok": true,
+  "detail": {
+   "say": "@sera don't leave me",
+   "read": [
+    "[🛡 Sera the Shieldmaiden → @SimAnna] I did not catch your meaning, SimAnna. Say it another way?"
+   ],
+   "sec": 0.0
+  },
+  "t": 256.7
+ },
+ {
+  "id": "dismiss",
+  "ok": true,
+  "detail": {
+   "say": "@sera dismiss",
+   "read": [
+    "[🛡 Sera the Shieldmaiden → @SimAnna] It has been an honor fighting beside you, SimAnna. Call upon the Mercenary Guild whenever you need Sera again!",
+    "multiplayer.player.left(🛡 [Ally] Sera)"
+   ],
+   "sec": 1.4
+  },
+  "t": 260.6
+ },
+ {
+  "id": "dismiss-again",
+  "ok": true,
+  "detail": {
+   "say": "@sera dismiss",
+   "read": [
+    "[Valoria] Your voice fades — Sera the Shieldmaiden is not within earshot."
+   ],
+   "sec": 0.1
+  },
+  "t": 267.4
+ },
+ {
+  "id": "refund-once",
+  "ok": true,
+  "detail": {
+   "refund": 48,
+   "prepaid": 48,
+   "after_second": 48
+  },
+  "t": 270.9
+ },
+ {
+  "id": "gone",
+  "ok": true,
+  "detail": "There are 11 of a max of 40 players online: SimOp, ⚖ [Merchant] Barnaby, ⚒ [Smith] Orin, ⚗ [Alchemist] Lyra, 📜 [Lore] Aldric, 🏛 [Architect] Cedric, ✨ [Enchanter] Eldrin, ⚔ [Captain] Thorne, 🌾 [Harvest] Freya, 🏆 [Herald] Valen, SimAnna",
+  "t": 270.9
+ }
+]

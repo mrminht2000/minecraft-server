@@ -1,0 +1,326 @@
+[
+ {
+  "id": "spared",
+  "ok": true,
+  "detail": {
+   "end": "spared",
+   "health": 4.0,
+   "said": [
+    "multiplayer.player.joined(Garrett)",
+    "[Valoria] ⚔ Garrett the Cutpurse drew steel against SimOp.",
+    "[🗡 Garrett the Cutpurse → @SimOp] Easy now, friend! Pay Garrett 3 iron ingots to cross clean, or we both spill good daylight! Slept well, ate better. My knife fair hums today!",
+    "[🗡 Garrett the Cutpurse → @SimOp] Keep up, SimOp!"
+   ]
+  },
+  "t": 27.7
+ },
+ {
+  "id": "asks",
+  "ok": true,
+  "detail": [
+   "[🗡 Garrett the Cutpurse → @SimOp] Easy now, friend! Pay Garrett 3 iron ingots to cross clean, or we both spill good daylight! Slept well, ate better. My knife fair hums today!",
+   "[🗡 Garrett the Cutpurse → @SimOp] Keep up, SimOp!",
+   "[🗡 Garrett the Cutpurse → @SimOp] Look at thee, SimOp, barely standing. I do not butcher beginners. Hand over 8 Emeralds, and I walk away.",
+   "[Valoria] Say 'give' to hand over 8 Emeralds, or 'refuse' to fight on:\nbut then even a win brings you nothing. You have 15 seconds."
+  ],
+  "t": 29.7
+ },
+ {
+  "id": "pays-8-of-12",
+  "ok": true,
+  "detail": 4,
+  "t": 30.0
+ },
+ {
+  "id": "npc-holds-still",
+  "ok": true,
+  "detail": [
+   4.0,
+   4.0
+  ],
+  "t": 30.0
+ },
+ {
+  "id": "npc-leaves",
+  "ok": true,
+  "detail": [
+   "[15:03:45] [Server thread/INFO]: [MC1-HUMAN-AI] DISENGAGE_NEUTRAL Garrett FROM SimOp REASON mercy"
+  ],
+  "t": 36.0
+ },
+ {
+  "id": "nobody-died",
+  "ok": true,
+  "detail": 0,
+  "t": 36.0
+ },
+ {
+  "id": "rank",
+  "ok": true,
+  "detail": {
+   "say": "!rep",
+   "read": [
+    "[Valoria] Reputation (SimOp) — Guild: 0 (Neutral) | Wild Rangers: 0 | Shadow Syndicate: 0 | Bounties: 0 | Active Quests: 0",
+    "[Valoria] PvP Rank (SimOp): Recruit, 0 of 2 wins against easy foes to become Warrior"
+   ],
+   "sec": 0.1
+  },
+  "t": 38.2
+ },
+ {
+  "id": "silence-takes-emeralds",
+  "ok": true,
+  "detail": {
+   "end": "spared",
+   "sec": 15.1,
+   "said": [
+    "[Valoria] Say 'give' to hand over 3 Emeralds, or 'refuse' to fight on:\nbut then even a win brings you nothing. You have 15 seconds.",
+    "[⚔ Riven Nightstalker → @SimOp] Lost thy tongue, SimOp? I help myself, then. Farewell.",
+    "[Valoria] Two defeats in a row. No foe will seek you for an hour,\nand the next will be an easier one."
+   ]
+  },
+  "t": 73.6
+ },
+ {
+  "id": "silence-npc-leaves",
+  "ok": true,
+  "detail": 0,
+  "t": 80.2
+ },
+ {
+  "id": "nothing-to-give",
+  "ok": true,
+  "detail": [
+   "[🔱 Corvus the Stormreaver → @SimOp] Not a coin on thee, SimOp? Go home. There is no honour in finishing thee.",
+   "[Valoria] Two defeats in a row. No foe will seek you for an hour,\nand the next will be an easier one.",
+   "multiplayer.player.left(🔱 [Outlaw] Corvus)"
+  ],
+  "t": 112.2
+ },
+ {
+  "id": "refusing-means-fighting",
+  "ok": true,
+  "detail": {
+   "end": "spared",
+   "said": [
+    "[Valoria] Two defeats in a row. No foe will seek you for an hour,\nand the next will be an easier one.",
+    "[❄ Bjorn the Frostborn, Bane of SimOp → @SimOp] Fall before me, SimOp! I claim 'Bane of SimOp' — return when thy blade is sharper!",
+    "[Valoria] Bjorn the Frostborn grows stronger from your fall, yet still dreads fire.",
+    "[Valoria] Bjorn the Frostborn holds the field for two minutes.\nCome back, alone or with friends: strike first, and the fight is on again."
+   ]
+  },
+  "t": 133.2
+ },
+ {
+  "id": "no-second-mercy",
+  "ok": true,
+  "detail": [
+   "[15:05:22] [Server thread/INFO]: [MC1-HUMAN-AI] NPC_VICTORY Bjorn OVER SimOp"
+  ],
+  "t": 133.2
+ },
+ {
+  "id": "a-blow-is-a-refusal",
+  "ok": true,
+  "detail": {
+   "end": "spared",
+   "said": [
+    "[🏜 Zahir the Mirage Blade → @SimOp] Stay down, SimOp. There is no sport in this. For 5 Emeralds thou mayest live another day.",
+    "[Valoria] Say 'give' to hand over 5 Emeralds, or 'refuse' to fight on:\nbut then even a win brings you nothing. You have 15 seconds.",
+    "[🏜 Zahir the Mirage Blade → @SimOp] Pride, at last! Then stand up and die like a warrior, SimOp!"
+   ]
+  },
+  "t": 207.9
+ },
+ {
+  "id": "spared-then-won-pays-nothing",
+  "ok": true,
+  "detail": {
+   "line": "[15:06:39] [Server thread/INFO]: [MC1-HUMAN-AI] KILLED Zahir BY SimOp MODE FULL AT -19.09 64.00 49.06 DIM minecraft:overworld",
+   "left": {},
+   "said": [
+    "death.attack.player(🏜 [Outlaw] Zahir, SimOp)",
+    "multiplayer.player.left(🏜 [Outlaw] Zahir)",
+    "[Valoria] Zahir the Mirage Blade had spared your life in this fight.\nIt brings you no spoils and no honour."
+   ]
+  },
+  "t": 213.7
+ },
+ {
+  "id": "betrayed",
+  "ok": true,
+  "detail": {
+   "end": "spared",
+   "said": [
+    "[🏹 Vexia Duskbow → @SimOp] Wise. That buys thee this day, SimOp. Learn to fight before we meet again.",
+    "[Valoria] Two defeats in a row. No foe will seek you for an hour,\nand the next will be an easier one.",
+    "[✦ Vexia → @SimOp] Pretty stars, aren't they? They fall.",
+    "[🏹 Vexia Duskbow → @SimOp] A blade in my back, after I let thee live? Never again, SimOp!"
+   ]
+  },
+  "t": 228.7
+ },
+ {
+  "id": "she-comes-back",
+  "ok": true,
+  "detail": [
+   10.0,
+   2.8333337,
+   1
+  ],
+  "t": 230.5
+ },
+ {
+  "id": "never-again-for-days",
+  "ok": true,
+  "detail": "[('vexia', 1798963618.1579883)]",
+  "t": 230.7
+ },
+ {
+  "id": "no-mercy-after-treachery",
+  "ok": true,
+  "detail": {
+   "end": "killed",
+   "said": [
+    "[🏹 Vexia Duskbow → @SimOp] Trying to out-range a ranger? Cute.",
+    "[🏹 Vexia Duskbow → @SimOp] Don't blink, SimOp — you're standing squarely at the tip of my bow. Yield the trail or draw steel!",
+    "death.attack.arrow(SimOp, 🏹 [Outlaw] Vexia)"
+   ]
+  },
+  "t": 309.4
+ },
+ {
+  "id": "a-boss-never-spares",
+  "ok": true,
+  "detail": {
+   "end": "killed",
+   "coins": 9,
+   "said": [
+    "[♛ Sir Kaelen the Fallen → @SimOp] Make thy choice, SimOp: accept an honorable duel with Sir Kaelen, or yield the road in peace?",
+    "multiplayer.player.left(🗡 [Outlaw] Pip)",
+    "death.attack.player(SimOp, ♛ [Boss] Kaelen)"
+   ]
+  },
+  "t": 363.6
+ },
+ {
+  "id": "who-dies-pays-nothing",
+  "ok": true,
+  "detail": {
+   "end": "spared",
+   "coins": 5,
+   "said": [
+    "death.attack.lava.player(SimOp, 🧪 [Outlaw] Sylas)",
+    "[Valoria] Two defeats in a row. No foe will seek you for an hour,\nand the next will be an easier one.",
+    "[Valoria] Bjorn the Frostborn holds the field for two minutes.\nCome back, alone or with friends: strike first, and the fight is on again.",
+    "multiplayer.player.left(🧪 [Outlaw] Sylas)"
+   ]
+  },
+  "t": 437.5
+ },
+ {
+  "id": "npc-goes-when-he-dies",
+  "ok": true,
+  "detail": [
+   "[15:10:08] [Server thread/INFO]: [MC1-HUMAN-AI] DISENGAGE_NEUTRAL Sylas FROM SimOp REASON mercy"
+  ],
+  "t": 437.5
+ },
+ {
+  "id": "who-leaves-pays-nothing",
+  "ok": true,
+  "detail": {
+   "end": "spared",
+   "coins": 5,
+   "said": [
+    "[🌿 Kiana the Canopy Stalker → @SimOp] Is that all, SimOp? Pitiful. Thy life is worth 5 Emeralds to me. Pay and crawl home.",
+    "[Valoria] Say 'give' to hand over 5 Emeralds, or 'refuse' to fight on:\nbut then even a win brings you nothing. You have 15 seconds.",
+    "Welcome back to Valoria, SimOp.",
+    "☠ Sir Kaelen the Fallen still hunts you — their bane: water and rain."
+   ]
+  },
+  "t": 473.6
+ },
+ {
+  "id": "npc-goes-when-he-leaves",
+  "ok": true,
+  "detail": [
+   "[15:10:41] [Server thread/INFO]: [MC1-HUMAN-AI] DISENGAGE_NEUTRAL Kiana FROM SimOp REASON mercy"
+  ],
+  "t": 473.6
+ },
+ {
+  "id": "hidden-kit-wins-no-credit",
+  "ok": true,
+  "detail": [
+   "[(0, 0.0)]",
+   "[(0, 0.0)]",
+   [
+    "[Valoria] Garrett the Cutpurse was sent for a far weaker fighter than you turned out to be.\nLess spoils, and less honour.",
+    "[Valoria] Spoils from Garrett the Cutpurse: 1x cooked beef.",
+    "multiplayer.player.joined(Orin)",
+    "[⚒ Orin Ironforge → @SimOp] By stone and cinder! Orin's traveling anvil is set — show me bent blades or bandit heads to claim! (near X=-51, Z=4)"
+   ]
+  ],
+  "t": 483.3
+ },
+ {
+  "id": "win-1",
+  "ok": true,
+  "detail": {
+   "line": "[15:11:18] [Server thread/INFO]: [MC1-HUMAN-AI] KILLED Garrett BY SimOp MODE FULL AT -8.56 64.00 51.42 DIM minecraft:overworld",
+   "shares": [
+    "[15:11:18] [Server thread/INFO]: [MC1-HUMAN-AI] FIGHT_SHARES {\"bot\":\"Garrett\",\"total\":71.0,\"last\":\"SimOp\",\"lastAlly\":false,\"own\":{\"SimOp\":71.0},\"ally\":{}}"
+   ],
+   "said": [
+    "multiplayer.player.left(🗡 [Rogue] Garrett)",
+    "[🗡 Garrett the Cutpurse → @SimOp] Fine, keep your iron... Garrett knows when to leg it...",
+    "[Valoria] Garrett the Cutpurse falls. Orin Ironforge will pay for this deed.",
+    "[Valoria] Spoils from Garrett the Cutpurse: leather chestplate (22% dur), 1x iron ingot, 2x emerald."
+   ]
+  },
+  "t": 492.9
+ },
+ {
+  "id": "win-2",
+  "ok": true,
+  "detail": {
+   "line": "[15:11:27] [Server thread/INFO]: [MC1-HUMAN-AI] KILLED Garrett BY SimOp MODE FULL AT -23.76 64.00 51.50 DIM minecraft:overworld",
+   "shares": [
+    "[15:11:27] [Server thread/INFO]: [MC1-HUMAN-AI] FIGHT_SHARES {\"bot\":\"Garrett\",\"total\":71.0,\"last\":\"SimOp\",\"lastAlly\":false,\"own\":{\"SimOp\":71.0},\"ally\":{}}"
+   ],
+   "said": [
+    "[Valoria] ⚔ You are a Warrior now. From here on medium foes may seek you out.",
+    "[🗡 Garrett the Cutpurse → @SimOp] Blast it... I should've robbed a softer traveler today...",
+    "[Valoria] Garrett the Cutpurse falls. Orin Ironforge will pay for this deed.",
+    "[Valoria] Spoils from Garrett the Cutpurse: stone sword (37% dur), 3x iron ingot."
+   ]
+  },
+  "t": 502.3
+ },
+ {
+  "id": "rank-announced",
+  "ok": true,
+  "detail": [
+   "multiplayer.player.left(🗡 [Rogue] Garrett)",
+   "[Valoria] ⚔ You are a Warrior now. From here on medium foes may seek you out.",
+   "[🗡 Garrett the Cutpurse → @SimOp] Blast it... I should've robbed a softer traveler today...",
+   "[Valoria] Garrett the Cutpurse falls. Orin Ironforge will pay for this deed.",
+   "[Valoria] Spoils from Garrett the Cutpurse: stone sword (37% dur), 3x iron ingot."
+  ],
+  "t": 502.3
+ },
+ {
+  "id": "rank-after",
+  "ok": true,
+  "detail": {
+   "say": "!rep",
+   "read": [
+    "[Valoria] Reputation (SimOp) — Guild: 9 (Neutral) | Wild Rangers: 6 | Shadow Syndicate: 0 | Bounties: 3 | Active Quests: 0",
+    "[Valoria] PvP Rank (SimOp): Warrior, 0 of 3 wins against medium foes to become Veteran"
+   ],
+   "sec": 0.0
+  },
+  "t": 504.4
+ }
+]

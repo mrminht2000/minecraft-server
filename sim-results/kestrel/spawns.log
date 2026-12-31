@@ -1,0 +1,2 @@
+2026-12-31 15:03:23,283 [INFO] mc1.director: Spawned adaptive NPC 'Garrett the Cutpurse' (FakePlayer=Garrett, style=rogue, minecraft:overworld, gearTier=1, power=24, form=-0.050, tune=-0.400, player=SimOp, adapt=Lv.0, nemesis=0, squad=none) at 44, 65, 80
+2026-12-31 15:03:27,720 [INFO] mc1.director: Spawned adaptive NPC 'Rowan the Ranger' (FakePlayer=Rowan, style=archer, minecraft:overworld, gearTier=1, power=0, form=+0.000, tune=+0.000, player=SimAnna, adapt=Lv.0, nemesis=0, squad=none) at 88, 78, 40

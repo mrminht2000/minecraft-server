@@ -1,0 +1,31 @@
+2026-12-31 14:59:47,393 [INFO] mc1.llm: 9Router-Style Dual-Combo Router initialized | chat_combo=[OFFLINE] | reasoning_combo=[OFFLINE]
+2026-12-31 14:59:47,977 [INFO] mc1.main: MC1 Living World AI Director started | model=qwen4-35b-npc | roaming_max=2 | personas=41
+2026-12-31 14:59:47,991 [INFO] mc1.rcon: Connected & authenticated to RCON mc:25575
+2026-12-31 14:59:48,032 [INFO] mc1.director: Synced Offline v3 UUID ops (1 entries): SimOp
+2026-12-31 14:59:48,219 [INFO] mc1.director: Startup cleanup completed (no orphaned NPC entities or Fake Players).
+2026-12-31 14:59:48,219 [INFO] mc1.logwatch: Starting real-time log watcher on /mc-data/logs/latest.log
+2026-12-31 14:59:48,219 [INFO] mc1.director: Starting World Director + Tactical Combat loop (tick=3.0s)
+2026-12-31 15:00:09,256 [INFO] mc1.director: Synced players_sleeping_percentage=100% (real Overworld players=2)
+2026-12-31 15:00:12,300 [INFO] mc1.director: Synced players_sleeping_percentage=50% (real Overworld players=2)
+2026-12-31 15:00:15,379 [INFO] mc1.director: Synced players_sleeping_percentage=28% (real Overworld players=2)
+2026-12-31 15:00:20,624 [INFO] mc1.director: Synced players_sleeping_percentage=18% (real Overworld players=2)
+2026-12-31 15:03:10,517 [INFO] mc1.director: Spawned adaptive NPC 'Pip the Runaway Squire' (FakePlayer=Pip, style=squire, minecraft:overworld, gearTier=1, power=49, form=+0.065, tune=-0.333, player=SimAnna, adapt=Lv.0, nemesis=0, squad=none) at 28, 64, -68
+2026-12-31 15:03:10,520 [INFO] mc1.director: Fair-spawn selected 'pip' in biome=minecraft:plains (nemesis=False)
+2026-12-31 15:03:13,523 [INFO] mc1.director: Synced players_sleeping_percentage=16% (real Overworld players=2)
+2026-12-31 15:03:14,644 [INFO] mc1.director: Spawned adaptive NPC 'Rowan the Ranger' (FakePlayer=Rowan, style=archer, minecraft:overworld, gearTier=1, power=0, form=+0.000, tune=+0.000, player=SimAnna, adapt=Lv.0, nemesis=0, squad=none) at -58, 64, -42
+2026-12-31 15:03:14,644 [INFO] mc1.director: Fair-spawn selected 'rowan' in biome=minecraft:plains (nemesis=False)
+2026-12-31 15:03:17,650 [INFO] mc1.director: Synced players_sleeping_percentage=15% (real Overworld players=2)
+2026-12-31 15:03:34,933 [INFO] mc1.director: Synced players_sleeping_percentage=16% (real Overworld players=2)
+2026-12-31 15:03:50,011 [INFO] mc1.director: Escalated human-AI roaming NPC pip to HOSTILE combat against SimAnna
+2026-12-31 15:04:17,123 [INFO] mc1.director: Synced players_sleeping_percentage=15% (real Overworld players=2)
+2026-12-31 15:04:17,408 [INFO] mc1.director: Summoned Seraph Aetherion hovering near SimAnna at 0.5 65.7 1.5 (minecraft:overworld)
+2026-12-31 15:04:24,062 [INFO] mc1.harness: Combat Harness updated pip vs SimAnna: won=True fitness=97.7 adapt=Lv.0 policy={'gapple_hp': 0.45, 'crit_chance': 0.34, 'strafe_flip': 24, 'axe_shield_break': False, 'use_ender_pearl': False, 'anti_pillar_bow': False, 'use_cobweb_trap': False, 'use_water_mlg': False, 'use_wind_charge': False, 'use_crossbow_burst': False, 'bait_and_retreat': False, 'flank_aggression': 0.25}
+2026-12-31 15:04:30,087 [INFO] mc1.director: Roaming NPC Pip withdrew neutrally (mercy) from SimAnna.
+2026-12-31 15:04:32,187 [INFO] mc1.director: Synced players_sleeping_percentage=16% (real Overworld players=2)
+2026-12-31 15:04:50,250 [INFO] mc1.director: METRICS {"reply_ms_p50":1327.26,"reply_ms_p95":1446.1,"llm_ms_p50":null,"llm_ms_p95":null,"fallback_rate":1.0,"rcon_cmds_per_min":485.12,"rcon_ms_p95":1.18,"players":2,"npcs":10,"mspt":0.97,"bark_llm":0,"bark_static":1,"bark_llm_dropped":1}
+2026-12-31 15:04:59,299 [INFO] mc1.director: Synced players_sleeping_percentage=15% (real Overworld players=2)
+2026-12-31 15:04:59,956 [INFO] mc1.director: Spawned adaptive NPC 'Garrett the Cutpurse' (FakePlayer=Garrett, style=rogue, minecraft:overworld, gearTier=1, power=0, form=+0.000, tune=+0.000, player=SimAnna, adapt=Lv.0, nemesis=0, squad=none) at -6, 64, 54
+2026-12-31 15:05:02,308 [INFO] mc1.director: Synced players_sleeping_percentage=16% (real Overworld players=2)
+2026-12-31 15:06:11,368 [INFO] mc1.director: Spawned adaptive NPC 'Bjorn the Frostborn' (FakePlayer=Bjorn, style=knight, minecraft:overworld, gearTier=2, power=0, form=+0.000, tune=+0.000, player=SimAnna, adapt=Lv.2, nemesis=0, squad=none) at 0, 64, 56
+2026-12-31 15:06:11,468 [INFO] mc1.director: Synced players_sleeping_percentage=15% (real Overworld players=2)
+2026-12-31 15:06:14,478 [INFO] mc1.director: Synced players_sleeping_percentage=16% (real Overworld players=2)

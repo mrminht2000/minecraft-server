@@ -1,0 +1,193 @@
+     6.7 ✦ Welcome to Valoria, SimOp.
+     6.7 Call @god anywhere for blessings, dawn, clear skies, or guidance.
+     6.7 Look at any NPC or tag @name to speak, trade, or take errands.
+     6.7 Hang a Bell at home to ward off outlaw spawns, or type !afk when away.
+     6.7 Unsure where to begin? Type !next. For all words of power, type !guide.
+     8.6 multiplayer.player.joined(Garrett)
+    13.5 [Valoria] ⚔ Garrett the Cutpurse drew steel against SimOp.
+    14.1 [🗡 Garrett the Cutpurse → @SimOp] Easy now, friend! Pay Garrett 3 iron ingots to cross clean, or we both spill good daylight! Slept well, ate better. My knife fair hums today!
+    20.0 [🗡 Garrett the Cutpurse → @SimOp] Keep up, SimOp!
+    27.8 [🗡 Garrett the Cutpurse → @SimOp] Look at thee, SimOp, barely standing. I do not butcher beginners. Hand over 8 Emeralds, and I walk away.
+    27.8 [Valoria] Say 'give' to hand over 8 Emeralds, or 'refuse' to fight on:
+but then even a win brings you nothing. You have 15 seconds.
+    29.8 [🗡 Garrett the Cutpurse → @SimOp] Wise. That buys thee this day, SimOp. Learn to fight before we meet again.
+    29.9 [🗡 Garrett the Cutpurse → @SimOp] You hardly raised a shield, SimOp. Lift it between your blows, and you will last longer.
+    35.8 multiplayer.player.left(🗡 [Rogue] Garrett)
+    36.1 [Valoria] Reputation (SimOp) — Guild: 0 (Neutral) | Wild Rangers: 0 | Shadow Syndicate: 0 | Bounties: 0 | Active Quests: 0
+    36.1 [Valoria] PvP Rank (SimOp): Recruit, 0 of 2 wins against easy foes to become Warrior
+    39.5 multiplayer.player.joined(Riven)
+    44.1 [⚔ Riven Nightstalker → @SimOp] Another fool walking into my ambush. Ready your sword or bleed on the trail.
+    44.4 [Valoria] ⚔ Riven Nightstalker drew steel against SimOp.
+    58.5 [⚔ Riven Nightstalker → @SimOp] Is that all, SimOp? Pitiful. Thy life is worth 3 Emeralds to me. Pay and crawl home.
+    58.5 [Valoria] Say 'give' to hand over 3 Emeralds, or 'refuse' to fight on:
+but then even a win brings you nothing. You have 15 seconds.
+    73.5 [⚔ Riven Nightstalker → @SimOp] Lost thy tongue, SimOp? I help myself, then. Farewell.
+    73.5 [Valoria] Two defeats in a row. No foe will seek you for an hour,
+and the next will be an easier one.
+    79.7 multiplayer.player.left(⚔ [Outlaw] Riven)
+    81.0 multiplayer.player.joined(Corvus)
+    85.8 [Valoria] ⚔ Corvus the Stormreaver drew steel against SimOp.
+    86.2 [🔱 Corvus the Stormreaver → @SimOp] Salt in the air and steel in hand — give the Stormreaver room! Salt in every joint... curse this damp.
+    91.3 [🔱 Corvus the Stormreaver → @SimOp] Pressing forward! Guard up, SimOp!
+    91.7 [✦ Corvus → @SimOp] Hear that? The storm is on my side!
+    91.7 [bar] ✦ Corvus calls down the storm!
+    95.9 [✦ Corvus → @SimOp] Here comes the tide!
+    95.9 [bar] ✦ Corvus will ride the rain at you. Sidestep!
+   106.1 [🔱 Corvus the Stormreaver → @SimOp] Not a coin on thee, SimOp? Go home. There is no honour in finishing thee.
+   106.1 [Valoria] Two defeats in a row. No foe will seek you for an hour,
+and the next will be an easier one.
+   112.1 multiplayer.player.left(🔱 [Outlaw] Corvus)
+   112.9 multiplayer.player.joined(Bjorn)
+   117.8 [Valoria] ⚔ Bjorn the Frostborn drew steel against SimOp.
+   119.2 [❄ Bjorn the Frostborn → @SimOp] Snow crunches under Rimehoof! Raise your steel and show a northern Jarl your worth! Hah! I wrestled a bear this morning and won!
+   127.1 [✦ Bjorn → @SimOp] Sky-father, throw me a hammer!
+   127.1 [bar] ✦ Bjorn calls lightning on you. Keep moving!
+   128.3 [❄ Bjorn the Frostborn → @SimOp] Feel the weight of true steel!
+   129.5 [❄ Bjorn the Frostborn → @SimOp] Look at thee, SimOp, barely standing. I do not butcher beginners. Hand over 5 Emeralds, and I walk away.
+   129.5 [Valoria] Say 'give' to hand over 5 Emeralds, or 'refuse' to fight on:
+but then even a win brings you nothing. You have 15 seconds.
+   131.1 [❄ Bjorn the Frostborn → @SimOp] Pride, at last! Then stand up and die like a warrior, SimOp!
+   133.0 death.attack.player(SimOp, ❄ [Outlaw] Bjorn)
+   133.0 [Valoria] Two defeats in a row. No foe will seek you for an hour,
+and the next will be an easier one.
+   133.0 [❄ Bjorn the Frostborn, Bane of SimOp → @SimOp] Fall before me, SimOp! I claim 'Bane of SimOp' — return when thy blade is sharper!
+   133.0 [Valoria] Bjorn the Frostborn grows stronger from your fall, yet still dreads fire.
+   133.0 [Valoria] Bjorn the Frostborn holds the field for two minutes.
+Come back, alone or with friends: strike first, and the fight is on again.
+   155.5 multiplayer.player.joined(Lyra)
+   156.2 [⚗ Lyra Starweaver → @SimOp] The twilight stars have guided Lyra Starweaver near your camp. Seek me out beneath the moon should you need elixirs or arcane herbs. (near X=14, Z=-26)
+   167.0 multiplayer.player.joined(Zahir)
+   172.0 [Valoria] ⚔ Zahir the Mirage Blade drew steel against SimOp.
+   174.3 [🏜 Zahir the Mirage Blade → @SimOp] Out of the heat haze rides Zahir! Ride around him, or face my camel-mounted lance! My waterskin ran dry two dunes ago...
+   177.8 [✦ Zahir → @SimOp] The dunes ride with me!
+   177.8 [bar] ✦ Zahir whistles for a horse. Shield up!
+   180.3 [bar] ✦ Zahir charges! SHIELD UP!
+   182.6 [bar] ✦ Zahir lowers their Spear to charge!
+   184.2 [🏜 Zahir the Mirage Blade → @SimOp] Feel the weight of true steel!
+   192.5 [✦ Zahir → @SimOp] Eat my dust, stranger!
+   192.5 [bar] ✦ Zahir whistles for a horse. Shield up!
+   194.9 [bar] ✦ Zahir charges! SHIELD UP!
+   197.3 [bar] ✦ Zahir lowers their Spear to charge!
+   205.2 [🏜 Zahir the Mirage Blade → @SimOp] Stay down, SimOp. There is no sport in this. For 5 Emeralds thou mayest live another day.
+   205.2 [Valoria] Say 'give' to hand over 5 Emeralds, or 'refuse' to fight on:
+but then even a win brings you nothing. You have 15 seconds.
+   207.8 [🏜 Zahir the Mirage Blade → @SimOp] Pride, at last! Then stand up and die like a warrior, SimOp!
+   208.7 [✦ Zahir → @SimOp] The dunes ride with me!
+   208.7 [bar] ✦ Zahir whistles for a horse. Shield up!
+   209.8 death.attack.player(🏜 [Outlaw] Zahir, SimOp)
+   209.8 multiplayer.player.left(🏜 [Outlaw] Zahir)
+   209.9 [bar] Zahir the Mirage Blade will remember how you fight.
+   209.9 [Valoria] Zahir the Mirage Blade had spared your life in this fight.
+It brings you no spoils and no honour.
+   214.5 multiplayer.player.joined(Vexia)
+   219.3 [🏹 Vexia Duskbow → @SimOp] Oh, how polite of you to stand in the open. Care to dance with Vexia's arrows?
+   219.4 [Valoria] ⚔ Vexia Duskbow drew steel against SimOp.
+   224.8 [bar] ✦ Vexia kneels to reload!
+   225.1 [🏹 Vexia Duskbow → @SimOp] Is that all, SimOp? Pitiful. Thy life is worth 8 Emeralds to me. Pay and crawl home.
+   225.1 [Valoria] Say 'give' to hand over 8 Emeralds, or 'refuse' to fight on:
+but then even a win brings you nothing. You have 15 seconds.
+   226.6 [🏹 Vexia Duskbow → @SimOp] Wise. That buys thee this day, SimOp. Learn to fight before we meet again.
+   226.6 [Valoria] Two defeats in a row. No foe will seek you for an hour,
+and the next will be an easier one.
+   228.6 [✦ Vexia → @SimOp] Pretty stars, aren't they? They fall.
+   228.6 [bar] ✦ Vexia shoots at the sky. Leave the ring!
+   228.7 [🏹 Vexia Duskbow → @SimOp] A blade in my back, after I let thee live? Never again, SimOp!
+   231.5 death.attack.arrow(SimOp, 🏹 [Outlaw] Vexia)
+   231.8 [Valoria] Two defeats in a row. No foe will seek you for an hour,
+and the next will be an easier one.
+   231.8 [🏹 Vexia Duskbow, Bane of SimOp → @SimOp] Fall before me, SimOp! I claim 'Bane of SimOp' — return when thy blade is sharper!
+   231.8 [Valoria] Vexia Duskbow grows stronger from your fall, yet still dreads water and rain.
+   231.8 [Valoria] Vexia Duskbow holds the field for two minutes.
+Come back, alone or with friends: strike first, and the fight is on again.
+   276.7 multiplayer.player.joined(Freya)
+   277.5 [🌾 Freya the Harvestkeeper → @SimOp] Fresh loaves and golden harvest! Freya the Harvestkeeper has set up basket nearby — come trade fine rations, Honeycomb, or ask for a harvest errand! (near X=-15, Z=29)
+   291.6 multiplayer.player.joined(Pip)
+   295.5 [bar] ✦ Vexia weaves a shadow snare: step away!
+   297.4 [bar] ✦ Vexia kneels to reload!
+   298.5 [✦ Vexia → @SimOp] Hold still. Or don't. No matter.
+   298.5 [bar] ✦ Vexia never misses this shot. Shield up!
+   299.7 [bar] ✦ Vexia lets go. SHIELD UP!
+   301.5 [🗡 Pip the Runaway Squire → @SimOp] Halt! I am Sir... well, just Pip. But I shall be a knight, and thou shalt be my first foe! Watch my sword! I practised on a fence post all morning. I won!
+   302.9 [bar] ✦ Vexia kneels to reload!
+   307.2 [🏹 Vexia Duskbow → @SimOp] Trying to out-range a ranger? Cute.
+   308.1 [🏹 Vexia Duskbow → @SimOp] Don't blink, SimOp — you're standing squarely at the tip of my bow. Yield the trail or draw steel!
+   309.3 death.attack.arrow(SimOp, 🏹 [Outlaw] Vexia)
+   309.6 [Valoria] Two defeats in a row. No foe will seek you for an hour,
+and the next will be an easier one.
+   309.6 [🏹 Vexia Duskbow, Bane of SimOp → @SimOp] Fall before me, SimOp! I claim 'Bane of SimOp' — return when thy blade is sharper!
+   309.6 [Valoria] Vexia Duskbow holds the field for two minutes.
+Come back, alone or with friends: strike first, and the fight is on again.
+   340.2 multiplayer.player.joined(Kaelen)
+   345.1 [Valoria] ⚔ Sir Kaelen the Fallen drew steel against SimOp.
+   346.6 [♛ Sir Kaelen the Fallen → @SimOp] Stay thy step, traveler. Sir Kaelen grants thee the honor of steel — fight well, or turn aside in peace. Tonight mine oath burns bright. Guard thyself well.
+   351.0 [✦ Kaelen → @SimOp] To me, old friend! One more charge!
+   351.0 [bar] ✦ Kaelen whistles for a horse. Shield up!
+   353.4 [bar] ✦ Kaelen charges! SHIELD UP!
+   355.8 [bar] ✦ Kaelen lowers their Spear to charge!
+   355.9 [♛ Sir Kaelen the Fallen → @SimOp] Kneel beneath the champion's rhythm!
+   357.3 [♛ Sir Kaelen the Fallen → @SimOp] Make thy choice, SimOp: accept an honorable duel with Sir Kaelen, or yield the road in peace?
+   361.6 multiplayer.player.left(🗡 [Outlaw] Pip)
+   363.5 death.attack.player(SimOp, ♛ [Boss] Kaelen)
+   363.8 [Valoria] Two defeats in a row. No foe will seek you for an hour,
+and the next will be an easier one.
+   363.8 [♛ Sir Kaelen the Fallen, Bane of SimOp → @SimOp] Fall before me, SimOp! I claim 'Bane of SimOp' — return when thy blade is sharper!
+   363.8 [Valoria] Sir Kaelen the Fallen grows stronger from your fall, yet still dreads water and rain.
+   363.8 [Valoria] Sir Kaelen the Fallen holds the field for two minutes.
+Come back, alone or with friends: strike first, and the fight is on again.
+   394.5 multiplayer.player.joined(Sylas)
+   399.4 [Valoria] ⚔ Sylas the Bog Alchemist drew steel against SimOp.
+   400.7 [🧪 Sylas the Bog Alchemist → @SimOp] Don't step in the bubbles — Sylas hates muddy boots! Dry land or flasks, traveler?
+   404.8 [🧪 Sylas the Bog Alchemist → @SimOp] Feel the sting of brewed shadow!
+   411.4 [🧪 Sylas the Bog Alchemist → @SimOp] Step lightly out of my swamp, wanderer — or stay and test my flasks!
+   416.5 [🧪 Sylas the Bog Alchemist → @SimOp] Stay down, SimOp. There is no sport in this. For 5 Emeralds thou mayest live another day.
+   416.5 [Valoria] Say 'give' to hand over 5 Emeralds, or 'refuse' to fight on:
+but then even a win brings you nothing. You have 15 seconds.
+   418.5 death.attack.lava.player(SimOp, 🧪 [Outlaw] Sylas)
+   418.8 [Valoria] Two defeats in a row. No foe will seek you for an hour,
+and the next will be an easier one.
+   418.8 [Valoria] Bjorn the Frostborn holds the field for two minutes.
+Come back, alone or with friends: strike first, and the fight is on again.
+   418.8 multiplayer.player.left(🧪 [Outlaw] Sylas)
+   438.3 multiplayer.player.joined(Kiana)
+   442.7 [🌿 Kiana the Canopy Stalker → @SimOp] Every vine hides a watchful eye... tread softly away or dance with my bolts! The jungle whispers every step you take.
+   443.2 [Valoria] ⚔ Kiana the Canopy Stalker drew steel against SimOp.
+   449.0 [bar] ✦ Kiana kneels to reload!
+   449.1 [✦ Kiana → @SimOp] Too slow! Over here!
+   449.1 [bar] ✦ Kiana shoots on the run. Cut the way off!
+   449.8 [🌿 Kiana the Canopy Stalker → @SimOp] Every draw finds its home!
+   450.2 [🌿 Kiana the Canopy Stalker → @SimOp] Is that all, SimOp? Pitiful. Thy life is worth 5 Emeralds to me. Pay and crawl home.
+   450.2 [Valoria] Say 'give' to hand over 5 Emeralds, or 'refuse' to fight on:
+but then even a win brings you nothing. You have 15 seconds.
+   472.4 Welcome back to Valoria, SimOp.
+   472.4 ☠ Sir Kaelen the Fallen still hunts you — their bane: water and rain.
+   474.5 multiplayer.player.joined(🗡 [Rogue] Garrett)
+   478.8 chat.type.advancement.challenge(SimOp, chat.square_brackets(advancements.nether.netherite_armor.title()))
+   478.8 [🗡 Garrett the Cutpurse → @SimOp] Back for another lesson, SimOp? You fell to my blade once — and I still remember every flaw in your guard! Slept well, ate better. My knife fair hums today!
+   479.3 death.attack.player(🗡 [Rogue] Garrett, SimOp)
+   479.3 multiplayer.player.left(🗡 [Rogue] Garrett)
+   479.3 [bar] Garrett the Cutpurse will remember how you fight.
+   479.3 [🗡 Garrett the Cutpurse → @SimOp] Blast it... I should've robbed a softer traveler today...
+   479.3 [Valoria] Garrett the Cutpurse was sent for a far weaker fighter than you turned out to be.
+Less spoils, and less honour.
+   479.3 [Valoria] Spoils from Garrett the Cutpurse: 1x cooked beef.
+   482.0 multiplayer.player.joined(Orin)
+   482.8 [⚒ Orin Ironforge → @SimOp] By stone and cinder! Orin's traveling anvil is set — show me bent blades or bandit heads to claim! (near X=-51, Z=4)
+   484.1 [Valoria] Valoria enters Era IV: Ascendant Endgame (Mythic Trials). Stronger foes stir beyond the walls.
+   484.3 multiplayer.player.joined(🗡 [Rogue] Garrett)
+   488.9 [🗡 Garrett the Cutpurse → @SimOp] You beat me before, SimOp, yet I studied every swing. Let us see if your steel holds now!
+   489.0 death.attack.player(🗡 [Rogue] Garrett, SimOp)
+   489.0 multiplayer.player.left(🗡 [Rogue] Garrett)
+   489.1 [bar] Garrett the Cutpurse will remember how you fight.
+   489.1 [🗡 Garrett the Cutpurse → @SimOp] Fine, keep your iron... Garrett knows when to leg it...
+   489.1 [Valoria] Garrett the Cutpurse falls. Orin Ironforge will pay for this deed.
+   489.1 [Valoria] Spoils from Garrett the Cutpurse: leather chestplate (22% dur), 1x iron ingot, 2x emerald.
+   493.6 multiplayer.player.joined(🗡 [Rogue] Garrett)
+   498.4 death.attack.player(🗡 [Rogue] Garrett, SimOp)
+   498.4 multiplayer.player.left(🗡 [Rogue] Garrett)
+   498.6 [bar] Garrett the Cutpurse will remember how you fight.
+   498.6 [Valoria] ⚔ You are a Warrior now. From here on medium foes may seek you out.
+   498.6 [🗡 Garrett the Cutpurse → @SimOp] Blast it... I should've robbed a softer traveler today...
+   498.6 [Valoria] Garrett the Cutpurse falls. Orin Ironforge will pay for this deed.
+   498.6 [Valoria] Spoils from Garrett the Cutpurse: stone sword (37% dur), 3x iron ingot.
+   502.4 [Valoria] Reputation (SimOp) — Guild: 9 (Neutral) | Wild Rangers: 6 | Shadow Syndicate: 0 | Bounties: 3 | Active Quests: 0
+   502.4 [Valoria] PvP Rank (SimOp): Warrior, 0 of 3 wins against medium foes to become Veteran

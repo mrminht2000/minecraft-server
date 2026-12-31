@@ -1,0 +1,41 @@
+    20.3 multiplayer.player.joined(Bram)
+    20.8 [🔨 Bram the Guild Builder → @SimAnna] Which chest shall hold my pay? Look at one and say 'this one', or say 'place a chest here' and I set one down where you look.
+    20.9 [🏛 Master Cedric → @SimAnna] Splendid choice, SimAnna! Summoning Bram the Guild Builder (Journeyman) with a Surveyor's Wand — remember, my friends earn up to -30% off labor!
+    20.9 [Valoria] Bram (Journeyman, 1.7 blk/s) arrived! Right-click corners with Surveyor's Wand, then say '@bram flatten', '@bram blueprints', '@bram build watchtower', or '@bram move here'!
+    21.6 ✦ Welcome to Valoria, SimAnna.
+    21.6 Call @god anywhere for blessings, dawn, clear skies, or guidance.
+    21.6 Look at any NPC or tag @name to speak, trade, or take errands.
+    21.6 Hang a Bell at home to ward off outlaw spawns, or type !afk when away.
+    21.6 Unsure where to begin? Type !next. For all words of power, type !guide.
+    28.3 [⚒ Bram the Guild Builder → @SimAnna] You have my catalogue already. It now shows all 15 designs, the newest too.
+    36.1 [⚒ Bram the Guild Builder → @SimAnna] Old trading hall: 5176 blocks for 208 Emeralds, about 58 min. Put the materials in a chest within 12 blocks of 20 63 20. Shall I start?
+    36.1 [Valoria] Still missing: 657 stripped spruce log, 317 lime stained glass, 282 spruce stairs, 241 oak leaves, 231 spruce planks, 155 vine, 131 spruce shelf, 130 stripped oak wood, 124 spruce trapdoor, 105 andesite, 100 stone, 98 deepslate brick stairs. And 64 more kinds.
+    36.1 [Valoria] I see no chest within 12 blocks of 20 63 20, 1 block right beside you.
+Look at your chest and say 'this is the material chest'.
+    36.1 [Valoria] 1 chest, barrels and the like are left out. Set them yourself.
+    36.1 [Valoria] Its edges glow for you now. Say 'show me' to see them again.
+    39.9 [⚒ Bram the Guild Builder → @SimAnna] As you wish. My hammer waits.
+    43.1 ✦ Old Trading Hall from its four corners, for a minute.
+    44.6 ✦ Black Pearl Ship from its four corners, for a minute.
+    45.3 ✦ Bridge from its four corners, for a minute.
+    46.0 ✦ Colosseum from its four corners, for a minute.
+    46.8 ✦ Cottage from its four corners, for a minute.
+    47.5 ✦ Japanese Medium House from its four corners, for a minute.
+    48.3 ✦ Large Spruce House from its four corners, for a minute.
+    49.0 ✦ Medium House from its four corners, for a minute.
+    49.8 ✦ Medium House 2 from its four corners, for a minute.
+    50.5 ✦ Mega House from its four corners, for a minute.
+    51.3 ✦ Old Mansion from its four corners, for a minute.
+    52.1 ✦ Old Trading Hall from its four corners, for a minute.
+    52.8 ✦ Simple House from its four corners, for a minute.
+    53.6 ✦ Storage Barn from its four corners, for a minute.
+    54.3 ✦ Wall Segment from its four corners, for a minute.
+    55.1 ✦ Watchtower from its four corners, for a minute.
+    74.0 [⚒ Bram the Guild Builder → @SimAnna] I turned my catalogue to 'house': 6 designs. Ask for 'catalog' to see them all.
+    78.0 [⚒ Bram the Guild Builder → @SimAnna] I have 15 designs, but no 'spaceship' among them. Say 'catalog' to see them all.
+    81.0 [bar] ✦ Corner 1 set (40,63,40). Mark the opposite corner next.
+    82.1 [bar] ✦ Corner 2 set (43,66,43) — 64 blocks marked.
+    83.0 [⚒ Bram the Guild Builder → @SimAnna] You have my catalogue already. It now shows all 15 designs, the newest too.
+    87.2 command.expected.separator()
+    87.2 ...og open ../../secretcommand.context.here()
+    89.7 ✦ Hold Bram's catalogue in your hand for that.

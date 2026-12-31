@@ -1,0 +1,37 @@
+PASS weather-predicate | Test failed
+PASS invite orin | [['[Valoria] A letter to Orin costs 3 Emeralds, a visit in a few minutes. Send it? (yes)'], ['[Valoria] Your letter flies to Orin. Expect a visit in 2 to 5 minutes.']]
+PASS invite barnaby | [['[Valoria] A letter to Barnaby costs 3 Emeralds, a visit in a few minutes. Send it? (yes)'], ['[Valoria] Your letter flies to Barnaby. Expect a visit in 2 to 5 minutes.']]
+PASS invite thorne | [['[Valoria] A letter to Thorne costs 3 Emeralds, a visit in a few minutes. Send it? (yes)'], ['[Valoria] Your letter flies to Thorne. Expect a visit in 2 to 5 minutes.']]
+PASS god: chào ngài | [2.4, ['[✦ Seraph Aetherion → @SimAnna] Well met, SimAnna. Speak, and be heard.']]
+PASS god: ngài là ai vậy? | [1.6, ['[✦ Seraph Aetherion → @SimAnna] I am Seraph Aetherion, warden of Valoria. I heal, guide, part storms, carry thee home and take offerings. Ask plainly.']]
+PASS god: how do I get home? | [1.6, ["[✦ Seraph Aetherion → @SimAnna] Say 'recall me' and I bear thee to thy bed for 4 Emeralds or 8 Gold. Or ask 'where is the nearest village?', and my light points the way."]]
+PASS god: trời hôm nay thế nào | [1.8, ['[✦ Seraph Aetherion → @SimAnna] The sky is clear. Let the sky do as it will. Keep thy cloak near.']]
+PASS god: ai bán sách phép? | [1.8, ["[✦ Seraph Aetherion → @SimAnna] Eldrin sells: Unbreaking III Tome (14 Emeralds), Efficiency IV Tome (14 Emeralds), Protection III Tome (16 Emeralds), Feather Falling IV Tome (14 Emeralds). Eldrin: Away on the road. Say 'invite Eldrin' to send a letter."]]
+PASS god: tôi buồn quá | [1.8, ['[✦ Seraph Aetherion → @SimAnna] Even long nights end, SimAnna. Sit a while; there is no shame in it.']]
+PASS god: who can build me a house? | [1.8, ["[✦ Seraph Aetherion → @SimAnna] Bram builds and names a price for each project. Hire through Cedric. Cedric: Away on the road. Say 'invite Cedric' to send a letter."]]
+PASS god: cho xin decree | [1.8, ['[✦ Seraph Aetherion → @SimAnna] A Celestial Decree is set before thee, SimAnna — prove thy valor!']]
+PASS god: mua yên ngựa ở đâu | [1.6, ['[✦ Seraph Aetherion → @SimAnna] Barnaby sells: Saddle (6 Emeralds). Barnaby: Barnaby has a letter already and is on the road.']]
+PASS orin walks up to SimAnna | 2.1
+PASS barnaby walks up to SimBen | 2.3
+PASS thorne walks up to SimCara | 2.2
+PASS orin: bạn bán gì vậy | [1.8, ['[⚒ Orin Ironforge → @SimAnna] I sell: Forge Anvil (12 Emeralds), Sentry Armor Trim (14 Emeralds), Dune Armor Trim (14 Emeralds), 8x Forged Iron Ingots (4 Emeralds), 16x Forge Coal (2 Emeralds).']]
+PASS orin: who is Dorin? | [1.8, ['[⚒ Orin Ironforge → @SimAnna] Dorin digs tunnels, 128 blocks per Emerald. You choose the way and his pay chest. He also goes caving with you. Shall I send for him?']]
+PASS orin: thuê thợ đào bao nhiêu tiền | [1.8, ['[⚒ Orin Ironforge → @SimAnna] Dorin digs tunnels, 128 blocks per Emerald. You choose the way and his pay chest. He also goes caving with you. Shall I send for him?']]
+PASS orin: kể chuyện cười đi | [1.8, ['[⚒ Orin Ironforge → @SimAnna] What does a dwarf call a short tunnel? A good start. Hah!']]
+PASS orin: có bounty ko | [1.8, ["[⚒ Orin Ironforge → @SimAnna] I pay 3 Emeralds for a petty outlaw and up to 15 for the mightiest. Say 'I claim my bounty' and I count it out."]]
+PASS orin: tạm biệt | [1.6, ['[⚒ Orin Ironforge → @SimAnna] Off you go, SimAnna. Keep your edge sharp.']]
+PASS barnaby: có ai xếp kho không | [1.6, ['[⚖ Barnaby the Peddler → @SimBen] I know Mira: she sorts a storehouse, 54 stacks per Emerald. You mark the zone and choose her pay chest. Shall I send for her?']]
+PASS barnaby: bạn quê ở đâu | [1.8, ['[⚖ Barnaby the Peddler → @SimBen] I began with one mule and a cracked teapot. I sold the teapot twice.']]
+PASS barnaby: how do I earn a discount? | [1.8, ['[⚖ Barnaby the Peddler → @SimBen] At 10 standing with the Guild I open my secret stock: cheap name tags, a Heart of the Sea, a sniffer egg. Friends pay less, too.']]
+PASS barnaby: cảm ơn nha | [1.6, ["[⚖ Barnaby the Peddler → @SimBen] Thanks don't jingle, SimBen, but I'll take them."]]
+PASS thorne: Sera khác Finn chỗ nào | [1.6, ['[⚔ Captain Thorne → @SimCara] Sera holds the line with a shield, Finn shoots, Elara heals, and Garrick rides with a lance. Alone against monsters, take Sera or Elara.']]
+PASS thorne: thuê Sera giá bn | [1.8, ["[⚔ Captain Thorne → @SimCara] Sera the Shieldmaiden would march with you for 20 minutes at 16 Emeralds. Do we have a deal? Thy ally's blows count half toward thy spoils; only thine own raise thy rank."]]
+PASS thorne: bạn có sợ God không | [1.8, ['[⚔ Captain Thorne → @SimCara] Good steel, honest stone, and folk who pay on time.']]
+PASS talk-between-players-stays-theirs | []
+INFO afk-player | 
+PASS while AFK: !help | ['✦ Valoria Quick Guide', '@god <request> — call Seraph Aetherion for dawn, weather, heal, or trail.', 'Chat near NPCs: look at one or tag @name to talk, trade, hire.', "invite Cedric — a letter calls a Guild merchant. 'Live here' asks one to stay.", 'Bell — hang one at home to block new outlaw spawns (active fights continue).', "!next — what is worth doing now • !quests — Aldric's ledger of your tasks.", '!afk / !afk off — rest safely • !rep • !bond • !nemesis • !era • !safe — standings.', '!trial — foes in waves for a prize, where you stand • !spar — practice • !quiet — hush.']
+PASS while AFK: !next | ["✦ Aldric's counsel", "Your task for Seraph Aetherion is unfinished. '!quests' shows what is left.", "No Bell guards you here. Hang one at home, then check it with '!safe'.", "Orin has paid work, 2 blocks northeast.\nSay '@orin do you have a task?'"]
+PASS while AFK: @god hello | ['multiplayer.player.joined(✦ [God] Aetherion)', '[✦ Seraph Aetherion → @SimAnna] Peace upon thy road, SimAnna.']
+PASS no-npc-afk-or-advancements | ['player.afk.enter(SimAnna)', 'player.afk.enter(SimAnna)', 'player.afk.enter(SimAnna)']
+PASS director-errors | ['[15:02:46] [Server thread/ERROR]: Some mod tried to create a chunk update packet, without the packet context present! This will cause issues!', '[15:02:46] [Server thread/ERROR]: Please report this to mods in the stack-trace below!']
+== talk: 35 pass, 0 fail

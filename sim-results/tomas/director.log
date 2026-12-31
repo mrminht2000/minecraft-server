@@ -1,0 +1,24 @@
+2026-12-31 14:59:32,072 [INFO] mc1.llm: 9Router-Style Dual-Combo Router initialized | chat_combo=[OFFLINE] | reasoning_combo=[OFFLINE]
+2026-12-31 14:59:32,353 [INFO] mc1.main: MC1 Living World AI Director started | model=qwen4-35b-npc | roaming_max=2 | personas=41
+2026-12-31 14:59:32,362 [INFO] mc1.rcon: Connected & authenticated to RCON mc:25575
+2026-12-31 14:59:32,395 [INFO] mc1.director: Synced Offline v3 UUID ops (1 entries): SimOp
+2026-12-31 14:59:32,496 [INFO] mc1.director: Startup cleanup completed (no orphaned NPC entities or Fake Players).
+2026-12-31 14:59:32,496 [INFO] mc1.logwatch: Starting real-time log watcher on /mc-data/logs/latest.log
+2026-12-31 14:59:32,496 [INFO] mc1.director: Starting World Director + Tactical Combat loop (tick=3.0s)
+2026-12-31 14:59:50,592 [INFO] mc1.director: Synced players_sleeping_percentage=100% (real Overworld players=1)
+2026-12-31 14:59:56,652 [INFO] mc1.director: Synced players_sleeping_percentage=40% (real Overworld players=2)
+2026-12-31 15:00:01,886 [INFO] mc1.director: Synced players_sleeping_percentage=20% (real Overworld players=2)
+2026-12-31 15:00:04,895 [INFO] mc1.director: Synced players_sleeping_percentage=18% (real Overworld players=2)
+2026-12-31 15:00:16,935 [INFO] mc1.director: Synced players_sleeping_percentage=16% (real Overworld players=2)
+2026-12-31 15:02:51,485 [INFO] mc1.director: Spawned adaptive NPC 'Pip the Runaway Squire' (FakePlayer=Pip, style=squire, minecraft:overworld, gearTier=1, power=44, form=-0.031, tune=-0.369, player=SimAnna, adapt=Lv.0, nemesis=0, squad=none) at -46, 64, 36
+2026-12-31 15:02:51,485 [INFO] mc1.director: Fair-spawn selected 'pip' in biome=minecraft:plains (nemesis=False)
+2026-12-31 15:02:54,489 [INFO] mc1.director: Synced players_sleeping_percentage=15% (real Overworld players=2)
+2026-12-31 15:02:55,599 [INFO] mc1.director: Spawned adaptive NPC 'Rowan the Ranger' (FakePlayer=Rowan, style=archer, minecraft:overworld, gearTier=1, power=0, form=+0.000, tune=+0.000, player=SimAnna, adapt=Lv.0, nemesis=0, squad=none) at 46, 64, 10
+2026-12-31 15:02:55,599 [INFO] mc1.director: Fair-spawn selected 'rowan' in biome=minecraft:plains (nemesis=False)
+2026-12-31 15:02:58,601 [INFO] mc1.director: Synced players_sleeping_percentage=14% (real Overworld players=2)
+2026-12-31 15:03:28,656 [INFO] mc1.director: Escalated human-AI roaming NPC pip to HOSTILE combat against SimAnna
+2026-12-31 15:03:52,538 [INFO] mc1.harness: Combat Harness updated pip vs SimAnna: won=True fitness=95.0 adapt=Lv.0 policy={'gapple_hp': 0.45, 'crit_chance': 0.34, 'strafe_flip': 24, 'axe_shield_break': False, 'use_ender_pearl': False, 'anti_pillar_bow': False, 'use_cobweb_trap': False, 'use_water_mlg': False, 'use_wind_charge': False, 'use_crossbow_burst': False, 'bait_and_retreat': False, 'flank_aggression': 0.25}
+2026-12-31 15:03:58,557 [INFO] mc1.director: Roaming NPC Pip withdrew neutrally (mercy) from SimAnna.
+2026-12-31 15:03:58,704 [INFO] mc1.director: Synced players_sleeping_percentage=15% (real Overworld players=2)
+2026-12-31 15:04:34,758 [INFO] mc1.director: METRICS {"reply_ms_p50":53.12,"reply_ms_p95":1329.74,"llm_ms_p50":null,"llm_ms_p95":null,"fallback_rate":1.0,"rcon_cmds_per_min":314.43,"rcon_ms_p95":0.75,"players":2,"npcs":10,"mspt":0.51,"bark_llm":0,"bark_static":1,"bark_llm_dropped":1}
+2026-12-31 15:05:13,034 [INFO] mc1.director: Synced players_sleeping_percentage=16% (real Overworld players=2)

@@ -1,0 +1,4 @@
+PASS she-comes | (5.35, 62.76636799395752, -9.24)
+FAIL asks | {'say': '@thalassa do you know a shipwreck near here?', 'read': ['[Valoria] Your voice fades — Captain Thalassa the Tidebreaker is not within earshot.'], 'sec': 0.0}
+FAIL the-same-answer-from-the-cache | ERR not_found
+== wreck: 1 pass, 2 fail

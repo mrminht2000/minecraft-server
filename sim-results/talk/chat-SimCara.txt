@@ -1,0 +1,57 @@
+     7.2 ✦ Welcome to Valoria, SimCara.
+     7.2 Call @god anywhere for blessings, dawn, clear skies, or guidance.
+     7.2 Look at any NPC or tag @name to speak, trade, or take errands.
+     7.2 Hang a Bell at home to ward off outlaw spawns, or type !afk when away.
+     7.2 Unsure where to begin? Type !next. For all words of power, type !guide.
+    24.1 [Valoria] A letter to Thorne costs 3 Emeralds, a visit in a few minutes. Send it? (yes)
+    27.3 [Valoria] Your letter flies to Thorne. Expect a visit in 2 to 5 minutes.
+    30.8 multiplayer.player.joined(Aetherion)
+    31.2 [✦ Seraph Aetherion → @SimAnna] Well met, SimAnna. Speak, and be heard.
+    37.1 [✦ Seraph Aetherion → @SimAnna] I am Seraph Aetherion, warden of Valoria. I heal, guide, part storms, carry thee home and take offerings. Ask plainly.
+    43.0 [✦ Seraph Aetherion → @SimAnna] Say 'recall me' and I bear thee to thy bed for 4 Emeralds or 8 Gold. Or ask 'where is the nearest village?', and my light points the way.
+    48.8 [✦ Seraph Aetherion → @SimAnna] The sky is clear. Let the sky do as it will. Keep thy cloak near.
+    54.8 [✦ Seraph Aetherion → @SimAnna] Eldrin sells: Unbreaking III Tome (14 Emeralds), Efficiency IV Tome (14 Emeralds), Protection III Tome (16 Emeralds), Feather Falling IV Tome (14 Emeralds). Eldrin: Away on the road. Say 'invite Eldrin' to send a letter.
+    60.8 [✦ Seraph Aetherion → @SimAnna] Even long nights end, SimAnna. Sit a while; there is no shame in it.
+    66.9 [✦ Seraph Aetherion → @SimAnna] Bram builds and names a price for each project. Hire through Cedric. Cedric: Away on the road. Say 'invite Cedric' to send a letter.
+    72.9 [✦ Seraph Aetherion → @SimAnna] A Celestial Decree is set before thee, SimAnna — prove thy valor!
+    78.7 [✦ Seraph Aetherion → @SimAnna] Barnaby sells: Saddle (6 Emeralds). Barnaby: Barnaby has a letter already and is on the road.
+   155.5 multiplayer.player.joined(Valen)
+   156.3 [🏆 Archon Valen → @SimAnna] A golden horn echoes across the hills! Archon Valen, Herald of the Ascension Trials, has raised a radiant shrine nearby — speak to him to accept a Trial of Valor! (near X=22, Z=26)
+   168.8 multiplayer.player.joined(Thorne)
+   169.6 [⚔ Captain Thorne → @SimCara] Need reliable steel at your back? Thorne's Guild Roster is open — pick your companion and march! (near X=25, Z=9)
+   169.6 [Valoria] Thorne has answered your letter. 27 blocks east.
+   184.9 multiplayer.player.joined(Garrett)
+   189.2 multiplayer.player.joined(Rowan)
+   199.2 [Valoria] Seraph Aetherion's light fades back into the skies.
+   199.2 multiplayer.player.left(✦ [God] Aetherion)
+   199.2 [🗡 Garrett the Cutpurse → @SimAnna] Well look who wandered off the king's road — 3 iron ingots keeps my blade sheathed! Slept well, ate better. My knife fair hums today!
+   199.2 [🗡 Garrett the Cutpurse → @SimBen] Hold it right there, traveler! These woods belong to Garrett — hand over 3 iron ingots for safe passage, or taste cold stone! Slept well, ate better. My knife fair hums today!
+   199.2 [🗡 Garrett the Cutpurse → @SimCara] Easy now, friend! Pay Garrett 3 iron ingots to cross clean, or we both spill good daylight! Slept well, ate better. My knife fair hums today!
+   226.2 [Valoria] ⚔ Garrett the Cutpurse drew steel against SimAnna.
+   230.4 [🗡 Garrett the Cutpurse → @SimAnna] A cage? You'll need thicker walls!
+   244.6 multiplayer.player.joined(Orin)
+   245.4 [⚒ Orin Ironforge → @SimAnna] By stone and cinder! Orin's traveling anvil is set — show me bent blades or bandit heads to claim! (near X=24, Z=-25)
+   251.4 [⚔ Captain Thorne] Say, Orin Ironforge, have emeralds felt heavier since SimAnna started delving deeper?
+   253.6 [⚒ Orin Ironforge] Never complain about crisp coin, Captain Thorne — our guild ledgers have rarely looked finer.
+   276.1 multiplayer.player.joined(Barnaby)
+   276.9 [⚖ Barnaby the Peddler → @SimBen] Step right up to Barnaby's stall! Honest bargains, tall tales, and shinier wares than the last town saw! (near X=-31, Z=11)
+   288.2 [⚒ Orin Ironforge → @SimAnna] I sell: Forge Anvil (12 Emeralds), Sentry Armor Trim (14 Emeralds), Dune Armor Trim (14 Emeralds), 8x Forged Iron Ingots (4 Emeralds), 16x Forge Coal (2 Emeralds).
+   294.2 [⚒ Orin Ironforge → @SimAnna] Dorin digs tunnels, 128 blocks per Emerald. You choose the way and his pay chest. He also goes caving with you. Shall I send for him?
+   296.2 [🗡 Garrett the Cutpurse → @SimAnna] Is that all, SimAnna? Pitiful. Thy life is worth 8 Emeralds to me. Pay and crawl home.
+   300.3 [⚒ Orin Ironforge → @SimAnna] Dorin digs tunnels, 128 blocks per Emerald. You choose the way and his pay chest. He also goes caving with you. Shall I send for him?
+   306.3 [⚒ Orin Ironforge → @SimAnna] What does a dwarf call a short tunnel? A good start. Hah!
+   311.2 [🗡 Garrett the Cutpurse → @SimAnna] Lost thy tongue, SimAnna? I help myself, then. Farewell.
+   311.2 [🗡 Garrett the Cutpurse → @SimAnna] You hardly raised a shield, SimAnna. Lift it between your blows, and you will last longer.
+   312.3 [⚒ Orin Ironforge → @SimAnna] I pay 3 Emeralds for a petty outlaw and up to 15 for the mightiest. Say 'I claim my bounty' and I count it out.
+   315.7 multiplayer.player.left(🗡 [Rogue] Garrett)
+   318.2 [⚒ Orin Ironforge → @SimAnna] Off you go, SimAnna. Keep your edge sharp.
+   324.0 [⚖ Barnaby the Peddler → @SimBen] I know Mira: she sorts a storehouse, 54 stacks per Emerald. You mark the zone and choose her pay chest. Shall I send for her?
+   329.9 [⚖ Barnaby the Peddler → @SimBen] I began with one mule and a cracked teapot. I sold the teapot twice.
+   335.9 [⚖ Barnaby the Peddler → @SimBen] At 10 standing with the Guild I open my secret stock: cheap name tags, a Heart of the Sea, a sniffer egg. Friends pay less, too.
+   341.8 [⚖ Barnaby the Peddler → @SimBen] Thanks don't jingle, SimBen, but I'll take them.
+   347.6 [⚔ Captain Thorne → @SimCara] Sera holds the line with a shield, Finn shoots, Elara heals, and Garrick rides with a lance. Alone against monsters, take Sera or Elara.
+   353.5 [⚔ Captain Thorne → @SimCara] Sera the Shieldmaiden would march with you for 20 minutes at 16 Emeralds. Do we have a deal? Thy ally's blows count half toward thy spoils; only thine own raise thy rank.
+   359.5 [⚔ Captain Thorne → @SimCara] Good steel, honest stone, and folk who pay on time.
+   371.4 player.afk.enter(SimAnna)
+   377.1 multiplayer.player.joined(✦ [God] Aetherion)
+   377.4 [✦ Seraph Aetherion → @SimAnna] Peace upon thy road, SimAnna.

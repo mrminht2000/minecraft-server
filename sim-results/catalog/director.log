@@ -1,0 +1,12 @@
+2026-12-31 15:05:38,986 [INFO] mc1.llm: 9Router-Style Dual-Combo Router initialized | chat_combo=[OFFLINE] | reasoning_combo=[OFFLINE]
+2026-12-31 15:05:39,394 [INFO] mc1.main: MC1 Living World AI Director started | model=qwen4-35b-npc | roaming_max=2 | personas=41
+2026-12-31 15:05:39,405 [INFO] mc1.rcon: Connected & authenticated to RCON mc:25575
+2026-12-31 15:05:39,440 [INFO] mc1.director: Synced Offline v3 UUID ops (1 entries): SimOp
+2026-12-31 15:05:39,591 [INFO] mc1.director: Startup cleanup completed (no orphaned NPC entities or Fake Players).
+2026-12-31 15:05:39,591 [INFO] mc1.logwatch: Starting real-time log watcher on /mc-data/logs/latest.log
+2026-12-31 15:05:39,592 [INFO] mc1.director: Starting World Director + Tactical Combat loop (tick=3.0s)
+2026-12-31 15:05:57,620 [INFO] mc1.director: Synced players_sleeping_percentage=100% (real Overworld players=1)
+2026-12-31 15:06:00,766 [INFO] mc1.director: Synced players_sleeping_percentage=50% (real Overworld players=1)
+2026-12-31 15:06:03,768 [INFO] mc1.director: Synced players_sleeping_percentage=20% (real Overworld players=1)
+2026-12-31 15:06:08,995 [INFO] mc1.director: Synced players_sleeping_percentage=10% (real Overworld players=1)
+2026-12-31 15:06:15,015 [INFO] mc1.director: Synced players_sleeping_percentage=16% (real Overworld players=2)

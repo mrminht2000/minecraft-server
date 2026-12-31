@@ -1,0 +1,1003 @@
+[
+ {
+  "id": "help",
+  "ok": true,
+  "detail": {
+   "say": "!guide",
+   "read": [
+    "✦ Valoria Quick Guide",
+    "@god <request> — call Seraph Aetherion for dawn, weather, heal, or trail.",
+    "Chat near NPCs: look at one or tag @name to talk, trade, hire.",
+    "invite Cedric — a letter calls a Guild merchant. 'Live here' asks one to stay.",
+    "Bell — hang one at home to block new outlaw spawns (active fights continue).",
+    "!next — what is worth doing now • !quests — Aldric's ledger of your tasks.",
+    "!afk / !afk off — rest safely • !rep • !bond • !nemesis • !era • !safe — standings.",
+    "!trial — foes in waves for a prize, where you stand • !spar — practice • !quiet — hush."
+   ],
+   "sec": 0.0
+  },
+  "t": 24.0
+ },
+ {
+  "id": "help-word",
+  "ok": null,
+  "detail": {
+   "say": "!help",
+   "read": [
+    "✦ Valoria Quick Guide",
+    "@god <request> — call Seraph Aetherion for dawn, weather, heal, or trail.",
+    "Chat near NPCs: look at one or tag @name to talk, trade, hire.",
+    "invite Cedric — a letter calls a Guild merchant. 'Live here' asks one to stay.",
+    "Bell — hang one at home to block new outlaw spawns (active fights continue).",
+    "!next — what is worth doing now • !quests — Aldric's ledger of your tasks.",
+    "!afk / !afk off — rest safely • !rep • !bond • !nemesis • !era • !safe — standings.",
+    "!trial — foes in waves for a prize, where you stand • !spar — practice • !quiet — hush."
+   ],
+   "sec": 0.1
+  },
+  "t": 26.8
+ },
+ {
+  "id": "next-new",
+  "ok": true,
+  "detail": {
+   "say": "!next",
+   "read": [
+    "✦ Aldric's counsel",
+    "No Bell guards you here. Cedric sells one, 7 blocks east.\nAsk '@cedric how much is a bell?'",
+    "Orin has paid work, 4 blocks west.\nSay '@orin do you have a task?'",
+    "Mira would do your storage. See Barnaby, 3 blocks east.\nAsk '@barnaby can I hire Mira?'"
+   ],
+   "sec": 0.1
+  },
+  "t": 29.5
+ },
+ {
+  "id": "aldric-next",
+  "ok": true,
+  "detail": {
+   "say": "@aldric giờ nên làm gì",
+   "read": [
+    "[📜 Aldric the Chronicler → @SimAnna] I have read your page in the Chronicle, SimAnna. This would serve you now.",
+    "✦ Aldric's counsel",
+    "No Bell guards you here. Cedric sells one, 7 blocks east.\nAsk '@cedric how much is a bell?'",
+    "Orin has paid work, 4 blocks west.\nSay '@orin do you have a task?'",
+    "Mira would do your storage. See Barnaby, 3 blocks east.\nAsk '@barnaby can I hire Mira?'"
+   ],
+   "sec": 0.1
+  },
+  "t": 32.1
+ },
+ {
+  "id": "rep",
+  "ok": true,
+  "detail": {
+   "say": "!rep",
+   "read": [
+    "[Valoria] Reputation (SimAnna) — Guild: 0 (Neutral) | Wild Rangers: 0 | Shadow Syndicate: 0 | Bounties: 0 | Active Quests: 0",
+    "[Valoria] PvP Rank (SimAnna): Recruit, 0 of 2 wins against easy foes to become Warrior"
+   ],
+   "sec": 0.1
+  },
+  "t": 34.9
+ },
+ {
+  "id": "quests-none",
+  "ok": true,
+  "detail": {
+   "say": "!quests",
+   "read": [
+    "✦ Aldric's Ledger",
+    "• No active tasks right now.",
+    "Completed: 0."
+   ],
+   "sec": 0.1
+  },
+  "t": 37.5
+ },
+ {
+  "id": "hello-barnaby",
+  "ok": true,
+  "detail": {
+   "say": "@barnaby hello, who are you?",
+   "read": [
+    "[⚖ Barnaby the Peddler → @SimAnna] Barnaby the Peddler! Name a ware and I name the price. If your chests are a mess, ask me to hire Mira."
+   ],
+   "sec": 0.1
+  },
+  "t": 40.1
+ },
+ {
+  "id": "sell-barnaby",
+  "ok": true,
+  "detail": {
+   "say": "@barnaby bạn bán gì vậy?",
+   "read": [
+    "[⚖ Barnaby the Peddler → @SimAnna] I sell: Saddle (6 Emeralds), Name Tag (5 Emeralds), 4x Slimeball (4 Emeralds), Nautilus Shell (10 Emeralds), 8x Moss Block (2 Emeralds)."
+   ],
+   "sec": 1.5
+  },
+  "t": 44.2
+ },
+ {
+  "id": "chat-barnaby",
+  "ok": true,
+  "detail": {
+   "say": "@barnaby how is your day going?",
+   "read": [
+    "[⚖ Barnaby the Peddler → @SimAnna] Lively! A day with nobody chasing me is a good day."
+   ],
+   "sec": 1.4
+  },
+  "t": 48.1
+ },
+ {
+  "id": "hello-orin",
+  "ok": true,
+  "detail": {
+   "say": "@orin hello, who are you?",
+   "read": [
+    "[⚒ Orin Ironforge → @SimAnna] Orin Ironforge, smith. I sell steel, pay bounties for outlaws, open Ascension Trials, and lend you Dorin if you need a tunnel."
+   ],
+   "sec": 1.4
+  },
+  "t": 52.1
+ },
+ {
+  "id": "sell-orin",
+  "ok": true,
+  "detail": {
+   "say": "@orin bạn bán gì vậy?",
+   "read": [
+    "[⚒ Orin Ironforge → @SimAnna] I sell: Forge Anvil (12 Emeralds), Sentry Armor Trim (14 Emeralds), Dune Armor Trim (14 Emeralds), 8x Forged Iron Ingots (4 Emeralds), 16x Forge Coal (2 Emeralds)."
+   ],
+   "sec": 1.5
+  },
+  "t": 56.2
+ },
+ {
+  "id": "chat-orin",
+  "ok": true,
+  "detail": {
+   "say": "@orin how is your day going?",
+   "read": [
+    "[⚒ Orin Ironforge → @SimAnna] My back aches and my beard itches. So, fine."
+   ],
+   "sec": 1.4
+  },
+  "t": 60.1
+ },
+ {
+  "id": "hello-lyra",
+  "ok": true,
+  "detail": {
+   "say": "@lyra hello, who are you?",
+   "read": [
+    "[⚗ Lyra Starweaver → @SimAnna] I am Lyra, alchemist. I sell brewing herbs and bottled experience, and now and then I have an errand for thee."
+   ],
+   "sec": 1.4
+  },
+  "t": 64.1
+ },
+ {
+  "id": "sell-lyra",
+  "ok": true,
+  "detail": {
+   "say": "@lyra bạn bán gì vậy?",
+   "read": [
+    "[⚗ Lyra Starweaver → @SimAnna] I sell: 6x Bottle o' Enchanting (4 Emeralds), 4x Nether Wart (5 Emeralds), 2x Blaze Powder (6 Emeralds), 8x Glowstone Dust (3 Emeralds), 6x Golden Carrot (3 Emeralds)."
+   ],
+   "sec": 1.5
+  },
+  "t": 68.2
+ },
+ {
+  "id": "chat-lyra",
+  "ok": true,
+  "detail": {
+   "say": "@lyra how is your day going?",
+   "read": [
+    "[⚗ Lyra Starweaver → @SimAnna] Well enough, SimAnna, and better for being asked. And you?"
+   ],
+   "sec": 1.4
+  },
+  "t": 72.2
+ },
+ {
+  "id": "hello-aldric",
+  "ok": true,
+  "detail": {
+   "say": "@aldric hello, who are you?",
+   "read": [
+    "[📜 Aldric the Chronicler → @SimAnna] I am Aldric, chronicler. Ask me for your tasks, what to do next, or who fell and how. I also sell maps and send for Kestrel the scout."
+   ],
+   "sec": 1.4
+  },
+  "t": 76.1
+ },
+ {
+  "id": "sell-aldric",
+  "ok": true,
+  "detail": {
+   "say": "@aldric bạn bán gì vậy?",
+   "read": [
+    "[📜 Aldric the Chronicler → @SimAnna] I sell: Book and Quill (2 Emeralds), 2x Empty Map (3 Emeralds), 2x Glow Item Frame (3 Emeralds), Rare Shulker Shell (22 Emeralds)."
+   ],
+   "sec": 1.5
+  },
+  "t": 80.2
+ },
+ {
+  "id": "chat-aldric",
+  "ok": true,
+  "detail": {
+   "say": "@aldric how is your day going?",
+   "read": [
+    "[📜 Aldric the Chronicler → @SimAnna] Busy, SimAnna, which is how I like it."
+   ],
+   "sec": 1.4
+  },
+  "t": 84.2
+ },
+ {
+  "id": "hello-cedric",
+  "ok": true,
+  "detail": {
+   "say": "@cedric hello, who are you?",
+   "read": [
+    "[🏛 Master Cedric → @SimAnna] Master Cedric, architect. I sell fine stone and Bells, give building errands, and send you Bram when you need a builder."
+   ],
+   "sec": 1.4
+  },
+  "t": 88.1
+ },
+ {
+  "id": "sell-cedric",
+  "ok": true,
+  "detail": {
+   "say": "@cedric bạn bán gì vậy?",
+   "read": [
+    "[🏛 Master Cedric → @SimAnna] I sell: Sanctuary Bell — 64m Anti-Spawn Zone (10 Emeralds), 32x Deepslate Bricks (3 Emeralds), 32x Terracotta (3 Emeralds), 8x Copper Block (4 Emeralds), 16x Scaffolding (2 Emeralds), 4x Ochre Froglight (6 Emeralds)."
+   ],
+   "sec": 1.4
+  },
+  "t": 92.1
+ },
+ {
+  "id": "chat-cedric",
+  "ok": true,
+  "detail": {
+   "say": "@cedric how is your day going?",
+   "read": [
+    "[🏛 Master Cedric → @SimAnna] Quite well, thank you, SimAnna. Everything is where it should be."
+   ],
+   "sec": 1.5
+  },
+  "t": 96.2
+ },
+ {
+  "id": "hello-eldrin",
+  "ok": true,
+  "detail": {
+   "say": "@eldrin hello, who are you?",
+   "read": [
+    "[✨ Eldrin the Enchanter → @SimAnna] I am Eldrin, runesmith. I sell enchanted tomes, and for 8 Emeralds I lift a curse from the item in thy hand."
+   ],
+   "sec": 1.4
+  },
+  "t": 100.1
+ },
+ {
+  "id": "sell-eldrin",
+  "ok": true,
+  "detail": {
+   "say": "@eldrin bạn bán gì vậy?",
+   "read": [
+    "[✨ Eldrin the Enchanter → @SimAnna] I sell: Unbreaking III Tome (14 Emeralds), Efficiency IV Tome (14 Emeralds), Protection III Tome (16 Emeralds), Feather Falling IV Tome (14 Emeralds), 16x Lapis Lazuli (3 Emeralds)."
+   ],
+   "sec": 1.4
+  },
+  "t": 104.1
+ },
+ {
+  "id": "chat-eldrin",
+  "ok": true,
+  "detail": {
+   "say": "@eldrin how is your day going?",
+   "read": [
+    "[✨ Eldrin the Enchanter → @SimAnna] Calm, as deep water is calm. Kind of thee to ask."
+   ],
+   "sec": 1.5
+  },
+  "t": 108.2
+ },
+ {
+  "id": "hello-thorne",
+  "ok": true,
+  "detail": {
+   "say": "@thorne hello, who are you?",
+   "read": [
+    "[⚔ Captain Thorne → @SimAnna] Captain Thorne. I hire out four blades: Sera, Finn, Elara and Garrick. Name one and I name the price. I sell shields and arrows too."
+   ],
+   "sec": 1.4
+  },
+  "t": 112.1
+ },
+ {
+  "id": "sell-thorne",
+  "ok": true,
+  "detail": {
+   "say": "@thorne bạn bán gì vậy?",
+   "read": [
+    "[⚔ Captain Thorne → @SimAnna] I sell: Guild Heater Shield (4 Emeralds), 32x War Arrows (2 Emeralds), 8x Wind Charge (6 Emeralds)."
+   ],
+   "sec": 1.4
+  },
+  "t": 116.1
+ },
+ {
+  "id": "chat-thorne",
+  "ok": true,
+  "detail": {
+   "say": "@thorne how is your day going?",
+   "read": [
+    "[⚔ Captain Thorne → @SimAnna] My back aches and my beard itches. So, fine."
+   ],
+   "sec": 1.5
+  },
+  "t": 120.2
+ },
+ {
+  "id": "hello-freya",
+  "ok": true,
+  "detail": {
+   "say": "@freya hello, who are you?",
+   "read": [
+    "[🌾 Freya the Harvestkeeper → @SimAnna] I'm Freya! I sell good food and saplings, I always need a hand with the harvest, and Tomas can tend your fields for a wage."
+   ],
+   "sec": 1.4
+  },
+  "t": 124.1
+ },
+ {
+  "id": "sell-freya",
+  "ok": true,
+  "detail": {
+   "say": "@freya bạn bán gì vậy?",
+   "read": [
+    "[🌾 Freya the Harvestkeeper → @SimAnna] I sell: 12x Golden Carrot (4 Emeralds), 8x Honeycomb (3 Emeralds), 4x Lead (3 Emeralds), Celebration Cake (3 Emeralds), 4x Cherry Sapling (4 Emeralds)."
+   ],
+   "sec": 1.4
+  },
+  "t": 128.1
+ },
+ {
+  "id": "chat-freya",
+  "ok": true,
+  "detail": {
+   "say": "@freya how is your day going?",
+   "read": [
+    "[🌾 Freya the Harvestkeeper → @SimAnna] Well enough, SimAnna, and better for being asked. And you?"
+   ],
+   "sec": 1.5
+  },
+  "t": 132.2
+ },
+ {
+  "id": "hello-valen",
+  "ok": true,
+  "detail": {
+   "say": "@valen hello, who are you?",
+   "read": [
+    "[🏆 Archon Valen → @SimAnna] I am Valen, herald of the Ascension Trials. Say 'start trial' and I call foes to test thee; there are five, each harder."
+   ],
+   "sec": 1.4
+  },
+  "t": 136.2
+ },
+ {
+  "id": "sell-valen",
+  "ok": true,
+  "detail": {
+   "say": "@valen bạn bán gì vậy?",
+   "read": [
+    "[🏆 Archon Valen → @SimAnna] I sell: 2x Golden Apple (6 Emeralds), 4x Ender Pearl (5 Emeralds), 16x Spectral Arrow (3 Emeralds)."
+   ],
+   "sec": 1.4
+  },
+  "t": 140.1
+ },
+ {
+  "id": "chat-valen",
+  "ok": true,
+  "detail": {
+   "say": "@valen how is your day going?",
+   "read": [
+    "[🏆 Archon Valen → @SimAnna] I endure, SimAnna, and that is no small thing. How fares thy own heart?"
+   ],
+   "sec": 1.5
+  },
+  "t": 144.2
+ },
+ {
+  "id": "saddle-ask",
+  "ok": true,
+  "detail": {
+   "say": "@barnaby mua yên bao nhiêu?",
+   "read": [
+    "[⚖ Barnaby the Peddler → @SimAnna] Saddle: 6 Emeralds. Say 'yes' and it is yours."
+   ],
+   "sec": 1.4
+  },
+  "t": 148.2
+ },
+ {
+  "id": "saddle-no-money",
+  "ok": true,
+  "detail": {
+   "say": "@barnaby yes",
+   "read": [
+    "[⚖ Barnaby the Peddler → @SimAnna] Easy there, SimAnna — you need 6 emerald(s)."
+   ],
+   "sec": 1.4
+  },
+  "t": 152.1
+ },
+ {
+  "id": "saddle-ask2",
+  "ok": true,
+  "detail": {
+   "say": "@barnaby how much is a saddle?",
+   "read": [
+    "[⚖ Barnaby the Peddler → @SimAnna] Saddle: 6 Emeralds. Say 'yes' and it is yours."
+   ],
+   "sec": 1.5
+  },
+  "t": 156.2
+ },
+ {
+  "id": "saddle-yes",
+  "ok": true,
+  "detail": {
+   "say": "yes",
+   "read": [
+    "[⚖ Barnaby the Peddler → @SimAnna] Done, SimAnna! Use it well.",
+    "[Valoria] Received Saddle (6 Emeralds) • +1 Reputation"
+   ],
+   "sec": 1.4
+  },
+  "t": 160.2
+ },
+ {
+  "id": "saddle-bought-once",
+  "ok": true,
+  "detail": [
+   {
+    "emerald": 58,
+    "saddle": 1
+   },
+   64
+  ],
+  "t": 160.7
+ },
+ {
+  "id": "no-buy",
+  "ok": true,
+  "detail": {
+   "say": "@barnaby không mua đâu",
+   "read": [
+    "[⚖ Barnaby the Peddler → @SimAnna] As you wish, SimAnna. My wares can wait."
+   ],
+   "sec": 1.4
+  },
+  "t": 164.1
+ },
+ {
+  "id": "window-trade",
+  "ok": true,
+  "detail": {
+   "window": [
+    1,
+    1
+   ],
+   "bag": {
+    "saddle": 1,
+    "moss_block": 232
+   },
+   "paid": 58,
+   "why": ""
+  },
+  "t": 167.6
+ },
+ {
+  "id": "task",
+  "ok": true,
+  "detail": {
+   "say": "@cedric do you have a task for me?",
+   "read": [
+    "[🏛 Master Cedric → @SimAnna] Splendid initiative, SimAnna! I have an urgent Guild errand for you — complete it and fine Emeralds are yours!",
+    "[Valoria] New Quest: Deliver 16 Raw Copper to Master Cedric (Reward: 9 Emeralds)"
+   ],
+   "sec": 0.1
+  },
+  "t": 170.3
+ },
+ {
+  "id": "task-yes",
+  "ok": true,
+  "detail": {
+   "say": "@cedric yes",
+   "read": [
+    "[🏛 Master Cedric → @SimAnna] Yes to what, SimAnna? Name it, and we shall see."
+   ],
+   "sec": 1.4
+  },
+  "t": 174.3
+ },
+ {
+  "id": "quests",
+  "ok": true,
+  "detail": {
+   "say": "!quests",
+   "read": [
+    "✦ Aldric's Ledger",
+    "• Cedric: 16 raw copper (0/16). 9 emeralds. 6 blocks northeast.",
+    "Completed: 0."
+   ],
+   "sec": 0.1
+  },
+  "t": 177.0
+ },
+ {
+  "id": "task-too-early",
+  "ok": true,
+  "detail": {
+   "say": "@cedric here it is, task done",
+   "read": [
+    "[🏛 Master Cedric → @SimAnna] Not enough yet, SimAnna. Bring 16 more raw copper to finish the task.",
+    "[Valoria] You need 16 raw copper in your inventory (missing 16)!"
+   ],
+   "sec": 0.1
+  },
+  "t": 179.8
+ },
+ {
+  "id": "task-done",
+  "ok": true,
+  "detail": {
+   "say": "@cedric xong nhiệm vụ rồi",
+   "read": [
+    "[🏛 Master Cedric → @SimAnna] Let us inspect what you brought, SimAnna!",
+    "[Valoria] Quest Complete! +9 Emeralds & +5 Rep"
+   ],
+   "sec": 1.4
+  },
+  "t": 183.7
+ },
+ {
+  "id": "task-reward",
+  "ok": true,
+  "detail": {
+   "reward": 9,
+   "item": "raw_copper",
+   "left": 0
+  },
+  "t": 184.2
+ },
+ {
+  "id": "task-freya",
+  "ok": true,
+  "detail": {
+   "say": "@freya any work for me?",
+   "read": [
+    "[🌾 Freya the Harvestkeeper → @SimAnna] Splendid initiative, SimAnna! I have an urgent Guild errand for you — complete it and fine Emeralds are yours!",
+    "[Valoria] New Quest: Deliver 8 Pumpkins to Freya the Harvestkeeper (Reward: 7 Emeralds)"
+   ],
+   "sec": 1.4
+  },
+  "t": 187.7
+ },
+ {
+  "id": "how-to-do",
+  "ok": true,
+  "detail": {
+   "say": "@freya how do I do your task?",
+   "read": [
+    "multiplayer.player.joined(Pip)",
+    "[🌾 Freya the Harvestkeeper → @SimAnna] Pumpkins grow wild in grassy plains and meadows. Keep the stem and it will fruit again."
+   ],
+   "sec": 0.5
+  },
+  "t": 191.8
+ },
+ {
+  "id": "drop",
+  "ok": true,
+  "detail": {
+   "say": "!quests drop freya",
+   "read": [
+    "[Valoria] Drop your task from Freya the Harvestkeeper? Say 'yes' within 30s to confirm (no rep loss, 30m wait for them).",
+    "multiplayer.player.joined(Rowan)"
+   ],
+   "sec": 0.1
+  },
+  "t": 195.0
+ },
+ {
+  "id": "drop-yes",
+  "ok": true,
+  "detail": {
+   "say": "yes",
+   "read": [
+    "[Valoria] Dropped your task from Freya the Harvestkeeper. Wait 30m before taking another from them.",
+    "[⚖ Barnaby the Peddler] Look how lively the noon road is, Orin Ironforge — even the couriers ride faster when SimAnna keeps the wilds in check."
+   ],
+   "sec": 0.0
+  },
+  "t": 198.8
+ },
+ {
+  "id": "rep-after",
+  "ok": true,
+  "detail": {
+   "say": "!rep",
+   "read": [
+    "[Valoria] Reputation (SimAnna) — Guild: 6 (Neutral) | Wild Rangers: 0 | Shadow Syndicate: 0 | Bounties: 0 | Active Quests: 0",
+    "[Valoria] PvP Rank (SimAnna): Recruit, 0 of 2 wins against easy foes to become Warrior"
+   ],
+   "sec": 0.1
+  },
+  "t": 201.5
+ },
+ {
+  "id": "bond",
+  "ok": true,
+  "detail": {
+   "say": "!bond cedric",
+   "read": [
+    "[Valoria] Bond with Cedric (Passionate Perfectionist Architect): Familiar | Trust: +8 | Mood: neutral | Talks: 8"
+   ],
+   "sec": 0.1
+  },
+  "t": 204.1
+ },
+ {
+  "id": "next-later",
+  "ok": true,
+  "detail": {
+   "say": "!next",
+   "read": [
+    "✦ Aldric's counsel",
+    "No Bell guards you here. Cedric sells one, 6 blocks northeast.\nAsk '@cedric how much is a bell?'",
+    "Lyra has paid work, 5 blocks north.\nSay '@lyra do you have a task?'",
+    "Mira would do your storage. See Barnaby, 3 blocks east.\nAsk '@barnaby can I hire Mira?'"
+   ],
+   "sec": 0.0
+  },
+  "t": 206.7
+ },
+ {
+  "id": "settle-low",
+  "ok": true,
+  "detail": {
+   "say": "@freya ở lại đây luôn đi",
+   "read": [
+    "[🌾 Freya the Harvestkeeper → @SimAnna] I settle only among trusted friends. Raise your standing with the Guild."
+   ],
+   "sec": 0.1
+  },
+  "t": 209.5
+ },
+ {
+  "id": "letter-here",
+  "ok": true,
+  "detail": {
+   "say": "invite Cedric",
+   "read": [
+    "[Valoria] Cedric is already in the land. 6 blocks northeast."
+   ],
+   "sec": 0.1
+  },
+  "t": 212.1
+ },
+ {
+  "id": "absent",
+  "ok": true,
+  "detail": {
+   "say": "@eldrin hello",
+   "read": [
+    "[Valoria] Eldrin does not hear you. Away on the road. Say 'invite Eldrin' to send a letter.",
+    "[🗡 Pip the Runaway Squire → @SimAnna] Is that all, SimAnna? Pitiful. Thy life is worth 8 Emeralds to me. Pay and crawl home.",
+    "[Valoria] Say 'give' to hand over 8 Emeralds, or 'refuse' to fight on:\nbut then even a win brings you nothing. You have 15 seconds."
+   ],
+   "sec": 0.1
+  },
+  "t": 250.2
+ },
+ {
+  "id": "letter",
+  "ok": true,
+  "detail": {
+   "say": "mời Eldrin tới",
+   "read": [
+    "[Valoria] A letter to Eldrin costs 3 Emeralds, a visit in a few minutes. Send it? (yes)"
+   ],
+   "sec": 0.0
+  },
+  "t": 252.8
+ },
+ {
+  "id": "letter-no",
+  "ok": true,
+  "detail": {
+   "say": "no",
+   "read": [
+    "[Valoria] The letter stays unwritten."
+   ],
+   "sec": 0.1
+  },
+  "t": 255.5
+ },
+ {
+  "id": "q0",
+  "ok": true,
+  "detail": {
+   "say": "@god what does recall cost?",
+   "read": [
+    "multiplayer.player.joined(Aetherion)",
+    "[✦ Seraph Aetherion → @SimAnna] Astral Recall bears thee to thy bed for 4 Emeralds or 8 Gold. Say 'recall me' if thou wish it, SimAnna."
+   ],
+   "sec": 0.2
+  },
+  "t": 258.6
+ },
+ {
+  "id": "q1",
+  "ok": true,
+  "detail": {
+   "say": "@god where is Barnaby?",
+   "read": [
+    "[✦ Seraph Aetherion → @SimAnna] Barnaby the Peddler lingers 3 blocks East. Follow my light!",
+    "[Valoria] Guidance of Grace cast East toward Barnaby the Peddler (3m, X=3, Z=1)."
+   ],
+   "sec": 1.1
+  },
+  "t": 262.2
+ },
+ {
+  "id": "q2",
+  "ok": true,
+  "detail": {
+   "say": "@god tìm làng gần nhất",
+   "read": [
+    "[🗡 Pip the Runaway Squire → @SimAnna] Lost thy tongue, SimAnna? I help myself, then. Farewell.",
+    "[🗡 Pip the Runaway Squire → @SimAnna] You hardly raised a shield, SimAnna. Lift it between your blows, and you will last longer.",
+    "[✦ Seraph Aetherion → @SimAnna] I cast my celestial gaze toward the horizon, SimAnna...",
+    "[Valoria] Village Plains lies ~191 blocks South (X≈16, Z≈192) — follow the Golden Guidance of Grace!"
+   ],
+   "sec": 0.4
+  },
+  "t": 266.2
+ },
+ {
+  "id": "q3",
+  "ok": true,
+  "detail": {
+   "say": "@valen thử thách là gì?",
+   "read": [
+    "[🏆 Archon Valen → @SimAnna] Five trials, each harder, each with a finer prize. Stand where you want to fight and say 'start trial'. You choose: in waves, one on one, or all at once.",
+    "multiplayer.player.left(🗡 [Outlaw] Pip)"
+   ],
+   "sec": 1.5
+  },
+  "t": 271.3
+ },
+ {
+  "id": "q4",
+  "ok": true,
+  "detail": {
+   "say": "@orin tôi buồn quá",
+   "read": [
+    "[⚒ Orin Ironforge → @SimAnna] Hmph. Eat something, hit something, sleep. Works every time, SimAnna."
+   ],
+   "sec": 0.3
+  },
+  "t": 274.2
+ },
+ {
+  "id": "q5",
+  "ok": true,
+  "detail": {
+   "say": "@aldric tell me a story",
+   "read": [
+    "[📜 Aldric the Chronicler → @SimAnna] The Chronicle holds every rise and fall in Valoria. Ask 'who died the most?' or 'what is new?', and I read to you."
+   ],
+   "sec": 1.4
+  },
+  "t": 278.2
+ },
+ {
+  "id": "q6",
+  "ok": true,
+  "detail": {
+   "say": "@lyra bạn nghĩ gì về Orin?",
+   "read": [
+    "[⚗ Lyra Starweaver → @SimAnna] Oh, one of us, SimAnna! Orin Ironforge is the smith who pays bounties for outlaws, sells anvils and armor trims, and hires out Dorin the miner. 7 blocks northwest."
+   ],
+   "sec": 1.4
+  },
+  "t": 282.1
+ },
+ {
+  "id": "q7",
+  "ok": true,
+  "detail": {
+   "say": "@freya what do you know about Tomas?",
+   "read": [
+    "[🌾 Freya the Harvestkeeper → @SimAnna] Tomas tends fields and herds, 128 crops per Emerald."
+   ],
+   "sec": 1.5
+  },
+  "t": 286.2
+ },
+ {
+  "id": "q8",
+  "ok": true,
+  "detail": {
+   "say": "@thorne which companion is best against skeletons?",
+   "read": [
+    "[⚔ Captain Thorne → @SimAnna] Sera holds the line with a shield, Finn shoots, Elara heals, and Garrick rides with a lance. Alone against monsters, take Sera or Elara."
+   ],
+   "sec": 1.4
+  },
+  "t": 290.2
+ },
+ {
+  "id": "q9",
+  "ok": true,
+  "detail": {
+   "say": "@cedric how does the Bell work?",
+   "read": [
+    "[🏛 Master Cedric → @SimAnna] A Bell keeps new outlaws from appearing within 64 blocks, though it ends no fight already begun. I sell one for 10 Emeralds."
+   ],
+   "sec": 1.4
+  },
+  "t": 294.2
+ },
+ {
+  "id": "spar-list",
+  "ok": true,
+  "detail": {
+   "say": "!spar",
+   "read": [
+    "!spar <name> <1-5> — a practice duel, 1 gentle, 5 merciless. You lose nothing.",
+    "Acolyte, Bjorn, Brute, Corvus, Doc, Duskshot, Garrett, Ignis, Kaelen, Kiana, Malakor,",
+    "Malrec, Morrigan, Pip, Riven, Rosalind, Sylas, Talon, Thalassa, Valkyr, Vanguard, Vexia,",
+    "Zahir"
+   ],
+   "sec": 0.2
+  },
+  "t": 297.3
+ },
+ {
+  "id": "spar-lost",
+  "ok": true,
+  "detail": {
+   "sec": 7,
+   "said": [
+    "multiplayer.player.joined(Garrett)",
+    "[🗡 Garrett the Cutpurse → @SimAnna] Practice steel, SimAnna. No blood, no prize. Come at me!",
+    "[🗡 Garrett the Cutpurse → @SimAnna] Down you go, SimAnna. Dust yourself off and try me again.",
+    "multiplayer.player.left(🗡 [Rogue] Garrett)"
+   ],
+   "hp": 6.0
+  },
+  "t": 304.3
+ },
+ {
+  "id": "spar-keeps-things",
+  "ok": true,
+  "detail": [
+   {
+    "iron_sword": 1,
+    "saddle": 1,
+    "moss_block": 232
+   },
+   {
+    "iron_sword": 1,
+    "saddle": 1,
+    "moss_block": 232
+   }
+  ],
+  "t": 304.3
+ },
+ {
+  "id": "spar-gone",
+  "ok": true,
+  "detail": "There are 12 of a max of 40 players online: SimAnna, SimOp, ⚖ [Merchant] Barnaby, ⚒ [Smith] Orin, ⚗ [Alchemist] Lyra, 📜 [Lore] Aldric, 🏛 [Architect] Cedric, ⚔ [Captain] Thorne, 🌾 [Harvest] Freya, 🏆 [Herald] Valen, 🌿 [Ranger] Rowan, ✦ [God] Aetherion",
+  "t": 304.3
+ },
+ {
+  "id": "spar-too-soon",
+  "ok": true,
+  "detail": {
+   "say": "!spar garrett 1",
+   "read": [
+    "[Valoria] Catch your breath first. The next practice duel can begin in 56 seconds."
+   ],
+   "sec": 0.1
+  },
+  "t": 306.4
+ },
+ {
+  "id": "spar-stop",
+  "ok": true,
+  "detail": [
+   [
+    "multiplayer.player.joined(Bjorn)",
+    "[❄ Bjorn the Frostborn → @SimAnna] Practice steel, SimAnna. No blood, no prize. Come at me!",
+    "[❄ Bjorn the Frostborn → @SimAnna] Enough for today, SimAnna. We call it even.",
+    "multiplayer.player.left(❄ [Outlaw] Bjorn)"
+   ],
+   "There are 12 of a max of 40 players online: SimAnna, SimOp, ⚖ [Merchant] Barnaby, ⚒ [Smith] Orin, ⚗ [Alchemist] Lyra, 📜 [Lore] Aldric, 🏛 [Architect] Cedric, ⚔ [Captain] Thorne, 🌾 [Harvest] Freya, 🏆 [Herald] Valen, 🌿 [Ranger] Rowan, ✦ [God] Aetherion"
+  ],
+  "t": 375.5
+ },
+ {
+  "id": "llm",
+  "ok": null,
+  "detail": {
+   "say": "!llm",
+   "read": [
+    "[Valoria] Multi-LLM Router: CHAT[none] || REASONING[none] | last 49 talks: 0% by the model | Queued reflections: 20"
+   ],
+   "sec": 0.1
+  },
+  "t": 377.8
+ },
+ {
+  "id": "safe",
+  "ok": true,
+  "detail": {
+   "say": "!safe",
+   "read": [
+    "[Valoria] 🔔 Sanctuary & Protection (SimAnna) — Activity: ACTIVE | Sanctuary: NONE (Place a Bell / minecraft:bell — sold by Master Cedric — to block outlaw PvP spawns within 64m; does not stop active fights!) | Post-Death Grace: 13m04s"
+   ],
+   "sec": 0.1
+  },
+  "t": 380.4
+ },
+ {
+  "id": "quiet",
+  "ok": true,
+  "detail": {
+   "say": "!quiet",
+   "read": [
+    "[Valoria] Idle talk and tidings fall silent for you. Type !quiet again to hear them."
+   ],
+   "sec": 0.1
+  },
+  "t": 383.0
+ },
+ {
+  "id": "loud",
+  "ok": true,
+  "detail": {
+   "say": "!im lặng",
+   "read": [
+    "[Valoria] The realm speaks freely to you once more."
+   ],
+   "sec": 0.0
+  },
+  "t": 385.6
+ },
+ {
+  "id": "mspt",
+  "ok": null,
+  "detail": [
+   1.1,
+   "There are 11 of a max of 40 players online: SimAnna, SimOp, ⚖ [Merchant] Barnaby, ⚒ [Smith] Orin, ⚗ [Alchemist] Lyra, 📜 [Lore] Aldric, 🏛 [Architect] Cedric, ⚔ [Captain] Thorne, 🌾 [Harvest] Freya, 🏆 [Herald] Valen, 🌿 [Ranger] Rowan"
+  ],
+  "t": 386.1
+ }
+]

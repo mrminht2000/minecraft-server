@@ -1,0 +1,93 @@
+2026-12-31 15:02:55,637 [INFO] mc1.llm: 9Router-Style Dual-Combo Router initialized | chat_combo=[OFFLINE] | reasoning_combo=[OFFLINE]
+2026-12-31 15:02:56,073 [INFO] mc1.main: MC1 Living World AI Director started | model=qwen4-35b-npc | roaming_max=2 | personas=41
+2026-12-31 15:02:56,085 [INFO] mc1.rcon: Connected & authenticated to RCON mc:25575
+2026-12-31 15:02:56,125 [INFO] mc1.director: Synced Offline v3 UUID ops (1 entries): SimOp
+2026-12-31 15:02:56,284 [INFO] mc1.director: Startup cleanup completed (no orphaned NPC entities or Fake Players).
+2026-12-31 15:02:56,285 [INFO] mc1.logwatch: Starting real-time log watcher on /mc-data/logs/latest.log
+2026-12-31 15:02:56,285 [INFO] mc1.director: Starting World Director + Tactical Combat loop (tick=3.0s)
+2026-12-31 15:03:14,457 [INFO] mc1.director: Synced players_sleeping_percentage=100% (real Overworld players=1)
+2026-12-31 15:03:19,055 [INFO] mc1.director: Spawned adaptive NPC 'Garrett the Cutpurse' (FakePlayer=Garrett, style=rogue, minecraft:overworld, gearTier=1, power=25, form=+0.068, tune=-0.384, player=SimOp, adapt=Lv.0, nemesis=0, squad=none) at -20, 64, -42
+2026-12-31 15:03:19,068 [INFO] mc1.director: Fair-spawn selected 'garrett' in biome=minecraft:plains (nemesis=False)
+2026-12-31 15:03:20,521 [INFO] mc1.director: Synced players_sleeping_percentage=50% (real Overworld players=1)
+2026-12-31 15:03:22,994 [INFO] mc1.director: Escalated human-AI roaming NPC garrett to HOSTILE combat against SimOp
+2026-12-31 15:03:39,397 [INFO] mc1.harness: Combat Harness updated garrett vs SimOp: won=True fitness=108.6 adapt=Lv.0 policy={'gapple_hp': 0.45, 'crit_chance': 0.34, 'strafe_flip': 18, 'axe_shield_break': False, 'use_ender_pearl': False, 'anti_pillar_bow': False, 'use_cobweb_trap': False, 'use_water_mlg': False, 'use_wind_charge': False, 'use_crossbow_burst': False, 'bait_and_retreat': True, 'flank_aggression': 0.7}
+2026-12-31 15:03:45,276 [INFO] mc1.director: Roaming NPC Garrett withdrew neutrally (mercy) from SimOp.
+2026-12-31 15:03:47,566 [INFO] mc1.director: Synced players_sleeping_percentage=100% (real Overworld players=1)
+2026-12-31 15:03:49,845 [INFO] mc1.director: Spawned adaptive NPC 'Riven Nightstalker' (FakePlayer=Riven, style=swordsman, minecraft:overworld, gearTier=1, power=24, form=+0.013, tune=-0.400, player=SimOp, adapt=Lv.1, nemesis=0, squad=none) at 42, 64, 58
+2026-12-31 15:03:49,847 [INFO] mc1.director: Fair-spawn selected 'riven' in biome=minecraft:plains (nemesis=False)
+2026-12-31 15:03:50,570 [INFO] mc1.director: Synced players_sleeping_percentage=50% (real Overworld players=1)
+2026-12-31 15:03:53,855 [INFO] mc1.director: Escalated human-AI roaming NPC riven to HOSTILE combat against SimOp
+2026-12-31 15:04:23,036 [INFO] mc1.harness: Combat Harness updated riven vs SimOp: won=True fitness=106.4 adapt=Lv.0 policy={'gapple_hp': 0.45, 'crit_chance': 0.34, 'strafe_flip': 24, 'axe_shield_break': False, 'use_ender_pearl': False, 'anti_pillar_bow': False, 'use_cobweb_trap': False, 'use_water_mlg': False, 'use_wind_charge': False, 'use_crossbow_burst': False, 'bait_and_retreat': False, 'flank_aggression': 0.25}
+2026-12-31 15:04:29,204 [INFO] mc1.director: Roaming NPC Riven withdrew neutrally (mercy) from SimOp.
+2026-12-31 15:04:29,615 [INFO] mc1.director: Synced players_sleeping_percentage=100% (real Overworld players=1)
+2026-12-31 15:04:31,394 [INFO] mc1.director: Spawned adaptive NPC 'Corvus the Stormreaver' (FakePlayer=Corvus, style=knight, minecraft:overworld, gearTier=1, power=29, form=-0.038, tune=-0.400, player=SimOp, adapt=Lv.0, nemesis=0, squad=none) at -44, 64, 38
+2026-12-31 15:04:31,394 [INFO] mc1.director: Fair-spawn selected 'corvus' in biome=minecraft:plains (nemesis=False)
+2026-12-31 15:04:32,617 [INFO] mc1.director: Synced players_sleeping_percentage=50% (real Overworld players=1)
+2026-12-31 15:04:35,225 [INFO] mc1.director: Escalated human-AI roaming NPC corvus to HOSTILE combat against SimOp
+2026-12-31 15:04:55,538 [INFO] mc1.harness: Combat Harness updated corvus vs SimOp: won=True fitness=113.5 adapt=Lv.0 policy={'gapple_hp': 0.45, 'crit_chance': 0.38, 'strafe_flip': 24, 'axe_shield_break': True, 'use_ender_pearl': False, 'anti_pillar_bow': False, 'use_cobweb_trap': False, 'use_water_mlg': True, 'use_wind_charge': False, 'use_crossbow_burst': False, 'bait_and_retreat': False, 'flank_aggression': 0.25}
+2026-12-31 15:05:01,559 [INFO] mc1.director: Roaming NPC Corvus withdrew neutrally (mercy) from SimOp.
+2026-12-31 15:05:03,276 [INFO] mc1.director: Spawned adaptive NPC 'Bjorn the Frostborn' (FakePlayer=Bjorn, style=knight, minecraft:overworld, gearTier=1, power=29, form=+0.069, tune=-0.400, player=SimOp, adapt=Lv.0, nemesis=0, squad=none) at 10, 64, 56
+2026-12-31 15:05:03,277 [INFO] mc1.director: Fair-spawn selected 'bjorn' in biome=minecraft:plains (nemesis=False)
+2026-12-31 15:05:07,278 [INFO] mc1.director: Escalated human-AI roaming NPC bjorn to HOSTILE combat against SimOp
+2026-12-31 15:05:22,476 [INFO] mc1.harness: Combat Harness updated bjorn vs SimOp: won=True fitness=127.8 adapt=Lv.0 policy={'gapple_hp': 0.45, 'crit_chance': 0.38, 'strafe_flip': 24, 'axe_shield_break': True, 'use_ender_pearl': False, 'anti_pillar_bow': False, 'use_cobweb_trap': False, 'use_water_mlg': True, 'use_wind_charge': False, 'use_crossbow_burst': False, 'bait_and_retreat': False, 'flank_aggression': 0.25}
+2026-12-31 15:05:45,719 [INFO] mc1.director: Natural visit: spawned human-skinned Lyra Starweaver (FakePlayer=Lyra, minecraft:overworld) at 14, 64, -26 near SimOp
+2026-12-31 15:05:48,722 [INFO] mc1.director: Synced players_sleeping_percentage=33% (real Overworld players=1)
+2026-12-31 15:05:57,432 [INFO] mc1.director: Spawned adaptive NPC 'Zahir the Mirage Blade' (FakePlayer=Zahir, style=lancer, minecraft:overworld, gearTier=1, power=30, form=-0.065, tune=-0.340, player=SimOp, adapt=Lv.0, nemesis=0, squad=none) at -20, 64, 74
+2026-12-31 15:05:57,433 [INFO] mc1.director: Fair-spawn selected 'zahir' in biome=minecraft:plains (nemesis=False)
+2026-12-31 15:05:57,737 [INFO] mc1.director: Synced players_sleeping_percentage=25% (real Overworld players=1)
+2026-12-31 15:06:01,434 [INFO] mc1.director: Escalated human-AI roaming NPC zahir to HOSTILE combat against SimOp
+2026-12-31 15:06:39,343 [INFO] mc1.harness: Combat Harness updated zahir vs SimOp: won=False fitness=68.1 adapt=Lv.1 policy={'gapple_hp': 0.45, 'crit_chance': 0.39, 'strafe_flip': 22, 'axe_shield_break': False, 'use_ender_pearl': False, 'anti_pillar_bow': False, 'use_cobweb_trap': False, 'use_water_mlg': False, 'use_wind_charge': False, 'use_crossbow_burst': False, 'bait_and_retreat': False, 'flank_aggression': 0.25}
+2026-12-31 15:06:39,345 [INFO] mc1.director: Roaming NPC Zahir died without majority player damage (MODE=NONE -> no loot).
+2026-12-31 15:06:39,797 [INFO] mc1.director: Synced players_sleeping_percentage=33% (real Overworld players=1)
+2026-12-31 15:06:44,818 [INFO] mc1.director: Spawned adaptive NPC 'Vexia Duskbow' (FakePlayer=Vexia, style=archer, minecraft:overworld, gearTier=1, power=37, form=+0.020, tune=-0.330, player=SimOp, adapt=Lv.1, nemesis=0, squad=none) at 50, 64, 22
+2026-12-31 15:06:44,818 [INFO] mc1.director: Fair-spawn selected 'vexia' in biome=minecraft:plains (nemesis=False)
+2026-12-31 15:06:45,803 [INFO] mc1.director: Synced players_sleeping_percentage=25% (real Overworld players=1)
+2026-12-31 15:06:48,824 [INFO] mc1.director: Escalated human-AI roaming NPC vexia to HOSTILE combat against SimOp
+2026-12-31 15:06:56,203 [INFO] mc1.harness: Combat Harness updated vexia vs SimOp: won=True fitness=86.0 adapt=Lv.0 policy={'gapple_hp': 0.45, 'crit_chance': 0.18, 'strafe_flip': 24, 'axe_shield_break': False, 'use_ender_pearl': False, 'anti_pillar_bow': True, 'use_cobweb_trap': False, 'use_water_mlg': False, 'use_wind_charge': False, 'use_crossbow_burst': True, 'bait_and_retreat': False, 'flank_aggression': 0.7}
+2026-12-31 15:07:01,020 [INFO] mc1.harness: Combat Harness updated vexia vs SimOp: won=True fitness=119.0 adapt=Lv.0 policy={'gapple_hp': 0.45, 'crit_chance': 0.18, 'strafe_flip': 24, 'axe_shield_break': False, 'use_ender_pearl': False, 'anti_pillar_bow': True, 'use_cobweb_trap': False, 'use_water_mlg': False, 'use_wind_charge': False, 'use_crossbow_burst': True, 'bait_and_retreat': False, 'flank_aggression': 0.7}
+2026-12-31 15:07:46,942 [INFO] mc1.director: Natural visit: spawned human-skinned Freya the Harvestkeeper (FakePlayer=Freya, minecraft:overworld) at -16, 64, 30 near SimOp
+2026-12-31 15:07:49,945 [INFO] mc1.director: Synced players_sleeping_percentage=20% (real Overworld players=1)
+2026-12-31 15:07:58,964 [INFO] mc1.director: METRICS {"reply_ms_p50":null,"reply_ms_p95":null,"llm_ms_p50":null,"llm_ms_p95":null,"fallback_rate":null,"rcon_cmds_per_min":211.12,"rcon_ms_p95":1.12,"players":1,"npcs":4,"mspt":0.76,"bark_llm":0,"bark_static":4,"bark_llm_dropped":6}
+2026-12-31 15:08:01,966 [INFO] mc1.director: Spawned adaptive NPC 'Pip the Runaway Squire' (FakePlayer=Pip, style=squire, minecraft:overworld, gearTier=1, power=40, form=+0.047, tune=-0.400, player=SimOp, adapt=Lv.0, nemesis=0, squad=none) at 28, 64, 38
+2026-12-31 15:08:01,967 [INFO] mc1.director: Fair-spawn selected 'pip' in biome=minecraft:plains (nemesis=False)
+2026-12-31 15:08:01,969 [INFO] mc1.director: Synced players_sleeping_percentage=16% (real Overworld players=1)
+2026-12-31 15:08:18,767 [INFO] mc1.harness: Combat Harness updated vexia vs SimOp: won=True fitness=209.3 adapt=Lv.0 policy={'gapple_hp': 0.45, 'crit_chance': 0.18, 'strafe_flip': 24, 'axe_shield_break': False, 'use_ender_pearl': False, 'anti_pillar_bow': True, 'use_cobweb_trap': False, 'use_water_mlg': False, 'use_wind_charge': False, 'use_crossbow_burst': True, 'bait_and_retreat': False, 'flank_aggression': 0.7}
+2026-12-31 15:08:50,047 [INFO] mc1.director: Synced players_sleeping_percentage=14% (real Overworld players=1)
+2026-12-31 15:08:50,553 [INFO] mc1.director: Spawned adaptive NPC 'Sir Kaelen the Fallen' (FakePlayer=Kaelen, style=knight, minecraft:overworld, gearTier=1, power=39, form=+0.045, tune=-0.400, player=SimOp, adapt=Lv.0, nemesis=0, squad=none) at 68, 64, 6
+2026-12-31 15:08:50,554 [INFO] mc1.director: Fair-spawn selected 'kaelen' in biome=minecraft:plains (nemesis=False)
+2026-12-31 15:08:54,563 [INFO] mc1.director: Escalated human-AI roaming NPC kaelen to HOSTILE combat against SimOp
+2026-12-31 15:09:13,061 [INFO] mc1.harness: Combat Harness updated kaelen vs SimOp: won=True fitness=110.0 adapt=Lv.0 policy={'gapple_hp': 0.45, 'crit_chance': 0.38, 'strafe_flip': 24, 'axe_shield_break': True, 'use_ender_pearl': False, 'anti_pillar_bow': False, 'use_cobweb_trap': False, 'use_water_mlg': True, 'use_wind_charge': False, 'use_crossbow_burst': False, 'bait_and_retreat': False, 'flank_aggression': 0.25}
+2026-12-31 15:09:14,107 [INFO] mc1.director: Synced players_sleeping_percentage=16% (real Overworld players=1)
+2026-12-31 15:09:44,150 [INFO] mc1.director: Synced players_sleeping_percentage=14% (real Overworld players=1)
+2026-12-31 15:09:44,854 [INFO] mc1.director: Spawned adaptive NPC 'Sylas the Bog Alchemist' (FakePlayer=Sylas, style=hexblade, minecraft:overworld, gearTier=1, power=31, form=+0.005, tune=-0.400, player=SimOp, adapt=Lv.0, nemesis=0, squad=none) at -16, 64, -46
+2026-12-31 15:09:44,855 [INFO] mc1.director: Fair-spawn selected 'sylas' in biome=minecraft:plains (nemesis=False)
+2026-12-31 15:09:48,860 [INFO] mc1.director: Escalated human-AI roaming NPC sylas to HOSTILE combat against SimOp
+2026-12-31 15:10:08,115 [INFO] mc1.harness: Combat Harness updated bjorn vs SimOp: won=True fitness=127.8 adapt=Lv.0 policy={'gapple_hp': 0.45, 'crit_chance': 0.38, 'strafe_flip': 24, 'axe_shield_break': True, 'use_ender_pearl': False, 'anti_pillar_bow': False, 'use_cobweb_trap': False, 'use_water_mlg': True, 'use_wind_charge': False, 'use_crossbow_burst': False, 'bait_and_retreat': False, 'flank_aggression': 0.25}
+2026-12-31 15:10:08,122 [INFO] mc1.harness: Combat Harness updated sylas vs SimOp: won=True fitness=111.6 adapt=Lv.0 policy={'gapple_hp': 0.45, 'crit_chance': 0.34, 'strafe_flip': 24, 'axe_shield_break': False, 'use_ender_pearl': False, 'anti_pillar_bow': False, 'use_cobweb_trap': True, 'use_water_mlg': False, 'use_wind_charge': False, 'use_crossbow_burst': False, 'bait_and_retreat': True, 'flank_aggression': 0.7}
+2026-12-31 15:10:08,125 [INFO] mc1.director: Roaming NPC Sylas withdrew neutrally (mercy) from SimOp.
+2026-12-31 15:10:08,189 [INFO] mc1.director: Synced players_sleeping_percentage=16% (real Overworld players=1)
+2026-12-31 15:10:28,626 [INFO] mc1.director: Spawned adaptive NPC 'Kiana the Canopy Stalker' (FakePlayer=Kiana, style=archer, minecraft:overworld, gearTier=1, power=31, form=+0.038, tune=-0.363, player=SimOp, adapt=Lv.0, nemesis=0, squad=none) at -26, 64, -52
+2026-12-31 15:10:28,627 [INFO] mc1.director: Fair-spawn selected 'kiana' in biome=minecraft:plains (nemesis=False)
+2026-12-31 15:10:29,212 [INFO] mc1.director: Synced players_sleeping_percentage=14% (real Overworld players=1)
+2026-12-31 15:10:32,639 [INFO] mc1.director: Escalated human-AI roaming NPC kiana to HOSTILE combat against SimOp
+2026-12-31 15:10:41,971 [INFO] mc1.harness: Combat Harness updated kiana vs SimOp: won=True fitness=88.7 adapt=Lv.0 policy={'gapple_hp': 0.45, 'crit_chance': 0.18, 'strafe_flip': 24, 'axe_shield_break': False, 'use_ender_pearl': False, 'anti_pillar_bow': True, 'use_cobweb_trap': False, 'use_water_mlg': False, 'use_wind_charge': False, 'use_crossbow_burst': True, 'bait_and_retreat': False, 'flank_aggression': 0.7}
+2026-12-31 15:10:41,974 [INFO] mc1.director: Roaming NPC Kiana withdrew neutrally (mercy) from SimOp.
+2026-12-31 15:10:44,246 [INFO] mc1.director: Despawned active Roaming Fake Players (server empty).
+2026-12-31 15:10:44,282 [INFO] mc1.director: Despawned active Merchant Fake Players (server empty).
+2026-12-31 15:11:02,293 [INFO] mc1.director: Synced players_sleeping_percentage=100% (real Overworld players=1)
+2026-12-31 15:11:04,877 [INFO] mc1.director: Spawned adaptive NPC 'Garrett the Cutpurse' (FakePlayer=Garrett, style=rogue, minecraft:overworld, gearTier=1, power=24, form=+0.050, tune=-0.400, player=SimOp, adapt=Lv.1, nemesis=0, squad=none) at -50, 64, 12
+2026-12-31 15:11:04,878 [INFO] mc1.director: Fair-spawn selected 'garrett' in biome=minecraft:plains (nemesis=False)
+2026-12-31 15:11:05,297 [INFO] mc1.director: Synced players_sleeping_percentage=50% (real Overworld players=1)
+2026-12-31 15:11:08,773 [INFO] mc1.harness: Combat Harness updated garrett vs SimOp: won=False fitness=0.5 adapt=Lv.1 policy={'gapple_hp': 0.45, 'crit_chance': 0.39, 'strafe_flip': 16, 'axe_shield_break': False, 'use_ender_pearl': False, 'anti_pillar_bow': False, 'use_cobweb_trap': False, 'use_water_mlg': False, 'use_wind_charge': False, 'use_crossbow_burst': False, 'bait_and_retreat': True, 'flank_aggression': 0.7}
+2026-12-31 15:11:11,306 [INFO] mc1.director: Synced players_sleeping_percentage=100% (real Overworld players=1)
+2026-12-31 15:11:12,317 [INFO] mc1.director: Natural visit: spawned human-skinned Orin Ironforge (FakePlayer=Orin, minecraft:overworld) at -52, 64, 4 near SimOp
+2026-12-31 15:11:14,669 [INFO] mc1.director: Spawned adaptive NPC 'Garrett the Cutpurse' (FakePlayer=Garrett, style=rogue, minecraft:overworld, gearTier=5, power=114, form=+0.024, tune=-0.246, player=SimOp, adapt=Lv.1, nemesis=0, squad=none) at -8, 64, 72
+2026-12-31 15:11:14,670 [INFO] mc1.director: Fair-spawn selected 'garrett' in biome=minecraft:plains (nemesis=False)
+2026-12-31 15:11:15,319 [INFO] mc1.director: Synced players_sleeping_percentage=33% (real Overworld players=1)
+2026-12-31 15:11:18,560 [INFO] mc1.harness: Combat Harness updated garrett vs SimOp: won=False fitness=-7.0 adapt=Lv.2 policy={'gapple_hp': 0.52, 'crit_chance': 0.39, 'strafe_flip': 16, 'axe_shield_break': False, 'use_ender_pearl': False, 'anti_pillar_bow': False, 'use_cobweb_trap': False, 'use_water_mlg': False, 'use_wind_charge': False, 'use_crossbow_burst': False, 'bait_and_retreat': True, 'flank_aggression': 0.7}
+2026-12-31 15:11:21,328 [INFO] mc1.director: Synced players_sleeping_percentage=50% (real Overworld players=1)
+2026-12-31 15:11:24,008 [INFO] mc1.director: Spawned adaptive NPC 'Garrett the Cutpurse' (FakePlayer=Garrett, style=rogue, minecraft:overworld, gearTier=5, power=120, form=+0.076, tune=-0.222, player=SimOp, adapt=Lv.2, nemesis=0, squad=none) at -32, 64, 70
+2026-12-31 15:11:24,009 [INFO] mc1.director: Fair-spawn selected 'garrett' in biome=minecraft:plains (nemesis=False)
+2026-12-31 15:11:24,330 [INFO] mc1.director: Synced players_sleeping_percentage=33% (real Overworld players=1)
+2026-12-31 15:11:28,049 [INFO] mc1.harness: Combat Harness updated garrett vs SimOp: won=False fitness=-7.0 adapt=Lv.3 policy={'gapple_hp': 0.52, 'crit_chance': 0.44, 'strafe_flip': 14, 'axe_shield_break': False, 'use_ender_pearl': False, 'anti_pillar_bow': False, 'use_cobweb_trap': False, 'use_water_mlg': False, 'use_wind_charge': False, 'use_crossbow_burst': False, 'bait_and_retreat': True, 'flank_aggression': 0.7}
+2026-12-31 15:11:30,336 [INFO] mc1.director: Synced players_sleeping_percentage=50% (real Overworld players=1)

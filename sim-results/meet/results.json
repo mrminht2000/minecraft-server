@@ -1,0 +1,448 @@
+[
+ {
+  "id": "floor",
+  "ok": true,
+  "detail": "Test failed",
+  "t": 0.5
+ },
+ {
+  "id": "bed-is-read",
+  "ok": true,
+  "detail": "Stan has the following entity data: {pos: [I; 5, 62, 3005], pitch: 0.0f, forced: 1b, yaw: 0.0f, dimension: \"minecraft:overworld\"}",
+  "t": 14.8
+ },
+ {
+  "id": "walker",
+  "ok": null,
+  "detail": {
+   "track": [
+    [
+     1,
+     [
+      3,
+      62,
+      0
+     ],
+     [
+      2.9694802461742524,
+      62.0,
+      0.5
+     ],
+     "ACTIVITY state=ACTIVE idle_sec=0 stationary_sec=10 in_combat=false hostile_near=false sanctuary=false bell=none responded=false"
+    ],
+    [
+     41,
+     [
+      196,
+      62,
+      17
+     ],
+     [
+      196.48027531538384,
+      62.0,
+      16.719515054176934
+     ],
+     "ACTIVITY state=ACTIVE idle_sec=0 stationary_sec=0 in_combat=false hostile_near=false sanctuary=false bell=none responded=false"
+    ],
+    [
+     81,
+     [
+      321,
+      62,
+      161
+     ],
+     [
+      320.6000886700612,
+      62.0,
+      160.88845611057363
+     ],
+     "ACTIVITY state=ACTIVE idle_sec=0 stationary_sec=0 in_combat=false hostile_near=false sanctuary=false bell=none responded=false"
+    ],
+    [
+     121,
+     [
+      304,
+      62,
+      348
+     ],
+     [
+      303.53022645803117,
+      62.0,
+      347.6505553115048
+     ],
+     "ACTIVITY state=ACTIVE idle_sec=0 stationary_sec=0 in_combat=false hostile_near=false sanctuary=false bell=none responded=false"
+    ],
+    [
+     161,
+     [
+      157,
+      62,
+      465
+     ],
+     [
+      157.49838145885525,
+      62.0,
+      464.6203869405171
+     ],
+     "ACTIVITY state=ACTIVE idle_sec=0 stationary_sec=0 in_combat=false hostile_near=false sanctuary=false bell=none responded=false"
+    ],
+    [
+     201,
+     [
+      50,
+      62,
+      475
+     ],
+     [
+      50.1110250805237,
+      62.0,
+      474.6105900852804
+     ],
+     "ACTIVITY state=ACTIVE idle_sec=16 stationary_sec=17 in_combat=false hostile_near=true sanctuary=false bell=none responded=false"
+    ],
+    [
+     241,
+     [
+      -21,
+      62,
+      347
+     ],
+     [
+      -21.432049044537546,
+      62.0,
+      347.42275989956585
+     ],
+     "ACTIVITY state=ACTIVE idle_sec=0 stationary_sec=0 in_combat=false hostile_near=false sanctuary=false bell=none responded=false"
+    ],
+    [
+     281,
+     [
+      -5,
+      62,
+      185
+     ],
+     [
+      -5.241307000513741,
+      62.0,
+      185.37048727935235
+     ],
+     "ACTIVITY state=ACTIVE idle_sec=1 stationary_sec=7 in_combat=false hostile_near=false sanctuary=true bell=21,63,202 responded=false"
+    ],
+    [
+     321,
+     [
+      -4,
+      62,
+      185
+     ],
+     [
+      -4.333128345562291,
+      62.0,
+      185.32261720444254
+     ],
+     "ACTIVITY state=ACTIVE idle_sec=6 stationary_sec=40 in_combat=false hostile_near=false sanctuary=true bell=21,63,202 responded=false"
+    ],
+    [
+     361,
+     [
+      -4,
+      62,
+      185
+     ],
+     [
+      -4.333128345562291,
+      62.0,
+      185.32261720444254
+     ],
+     "ACTIVITY state=ACTIVE idle_sec=11 stationary_sec=39 in_combat=false hostile_near=false sanctuary=true bell=21,63,202 responded=false"
+    ],
+    [
+     401,
+     [
+      -4,
+      62,
+      185
+     ],
+     [
+      -4.313588515538667,
+      62.0,
+      185.44850983743848
+     ],
+     "ACTIVITY state=ACTIVE idle_sec=16 stationary_sec=40 in_combat=false hostile_near=false sanctuary=true bell=21,63,202 responded=false"
+    ],
+    [
+     441,
+     [
+      -60,
+      62,
+      277
+     ],
+     [
+      -59.92709660974633,
+      62.0,
+      276.97225663123953
+     ],
+     "ACTIVITY state=ACTIVE idle_sec=0 stationary_sec=0 in_combat=false hostile_near=false sanctuary=false bell=none responded=false"
+    ],
+    [
+     481,
+     [
+      -219,
+      62,
+      378
+     ],
+     [
+      -218.4501147692053,
+      62.0,
+      377.8678691103601
+     ],
+     "ACTIVITY state=ACTIVE idle_sec=0 stationary_sec=0 in_combat=false hostile_near=false sanctuary=false bell=none responded=false"
+    ],
+    [
+     522,
+     [
+      -279,
+      62,
+      374
+     ],
+     [
+      -279.3791717305213,
+      62.0,
+      373.7265296926676
+     ],
+     "ACTIVITY state=ACTIVE idle_sec=0 stationary_sec=0 in_combat=false hostile_near=false sanctuary=false bell=none responded=false"
+    ],
+    [
+     562,
+     [
+      -376,
+      62,
+      208
+     ],
+     [
+      -376.4934212088366,
+      62.0,
+      208.37170741869613
+     ],
+     "ACTIVITY state=ACTIVE idle_sec=1 stationary_sec=9 in_combat=true hostile_near=false sanctuary=false bell=none responded=false"
+    ],
+    [
+     602,
+     [
+      -319,
+      62,
+      27
+     ],
+     [
+      -318.97580210577746,
+      62.0,
+      27.64322493859027
+     ],
+     "ACTIVITY state=ACTIVE idle_sec=6 stationary_sec=40 in_combat=true hostile_near=false sanctuary=false bell=none responded=false"
+    ]
+   ],
+   "told": [
+    "Hang a Bell at home to ward off outlaw spawns, or type !afk when away.",
+    "[Valoria] The next outlaw may come any moment.\nNow they leave you alone: join grace.\nThey judge your kit at 36. A shield and golden apples in your hotbar count too.",
+    "[Valoria] The next outlaw may come any moment.\nNow they leave you alone: join grace.\nThey judge your kit at 36. A shield and golden apples in your hotbar count too.",
+    "[Valoria] The next outlaw may come any moment.\nNow they leave you alone: join grace.\nThey judge your kit at 36. A shield and golden apples in your hotbar count too.",
+    "[Valoria] The next outlaw may come any moment.\nNow they leave you alone: join grace.\nThey judge your kit at 36. A shield and golden apples in your hotbar count too.",
+    "[Valoria] The next outlaw may come any moment.\nNow they leave you alone: join grace.\nThey judge your kit at 36. A shield and golden apples in your hotbar count too.",
+    "[Valoria] The next outlaw may come in 1m.\nNothing keeps outlaws away from you now.\nThey judge your kit at 36. A shield and golden apples in your hotbar count too.\nOn the prowl: Pip the Runaway Squire (5 blocks).",
+    "[Valoria] The next outlaw may come any moment.\nNothing keeps outlaws away from you now.\nThey judge your kit at 36. A shield and golden apples in your hotbar count too.\nOn the prowl: Garrett the Cutpurse (2601 blocks).",
+    "[bar] 🔔 Bell zone: no new outlaws here.",
+    "[Valoria] The next outlaw may come any moment.\nNow they leave you alone: sanctuary bell.\nThey judge your kit at 36. A shield and golden apples in your hotbar count too.",
+    "[Valoria] The next outlaw may come any moment.\nNow they leave you alone: sanctuary bell.\nThey judge your kit at 36. A shield and golden apples in your hotbar count too.\nOn the prowl: Pip the Runaway Squire (2813 blocks).",
+    "[Valoria] The next outlaw may come any moment.\nNow they leave you alone: sanctuary bell.\nThey judge your kit at 36. A shield and golden apples in your hotbar count too.\nOn the prowl: Pip the Runaway Squire (2767 blocks).",
+    "[Valoria] The next outlaw may come any moment.\nNow they leave you alone: sanctuary bell.\nThey judge your kit at 36. A shield and golden apples in your hotbar count too.",
+    "[Valoria] The next outlaw may come any moment.\nNothing keeps outlaws away from you now.\nThey judge your kit at 36. A shield and golden apples in your hotbar count too.\nOn the prowl: Pip the Runaway Squire (2735 blocks).",
+    "[Valoria] The next outlaw may come in 1m.\nNothing keeps outlaws away from you now.\nThey judge your kit at 36. A shield and golden apples in your hotbar count too.\nOn the prowl: Pip the Runaway Squire (85 blocks).",
+    "[Valoria] The next outlaw may come in 1m.\nNothing keeps outlaws away from you now.\nThey judge your kit at 36. A shield and golden apples in your hotbar count too.",
+    "[Valoria] The next outlaw may come any moment.\nNothing keeps outlaws away from you now.\nThey judge your kit at 36. A shield and golden apples in your hotbar count too.\nOn the prowl: Pip the Runaway Squire (2805 blocks).",
+    "[Valoria] The next outlaw may come in 1m.\nNothing keeps outlaws away from you now.\nThey judge your kit at 36. A shield and golden apples in your hotbar count too.\nOn the prowl: Pip the Runaway Squire (73 blocks)."
+   ]
+  },
+  "t": 655.1
+ },
+ {
+  "id": "outlaws-came",
+  "ok": true,
+  "detail": [
+   {
+    "bot": "Pip",
+    "met": "Wanda",
+    "after": 10.3,
+    "said": "breathe too hard. Prove him wrong with me! I practised on a fence post all morning. I won!",
+    "fight": true,
+    "end": true,
+    "t": 173
+   },
+   {
+    "bot": "Garrett",
+    "met": "Stan",
+    "after": 9.0,
+    "said": "s for safe passage, or taste cold stone! Slept well, ate better. My knife fair hums today!",
+    "fight": true,
+    "end": true,
+    "t": 236
+   },
+   {
+    "bot": "Pip",
+    "met": "Stan",
+    "after": 9.0,
+    "said": "trike. Wait, should I have told thee that? I practised on a fence post all morning. I won!",
+    "fight": true,
+    "end": true,
+    "t": 297
+   },
+   {
+    "bot": "Pip",
+    "met": "Stan",
+    "after": 9.0,
+    "said": ". well, just Pip. But I shall be a knight, and thou shalt be my first foe! Watch my sword!",
+    "fight": true,
+    "end": true,
+    "t": 358
+   },
+   {
+    "bot": "Pip",
+    "met": "Stan",
+    "after": 8.9,
+    "said": "trike. Wait, should I have told thee that? I practised on a fence post all morning. I won!",
+    "fight": true,
+    "end": true,
+    "t": 419
+   },
+   {
+    "bot": "Pip",
+    "met": "Wanda",
+    "after": 6.0,
+    "said": "ar and breathe too hard. Prove him wrong with me! I ate a whole pie before this. Bad idea.",
+    "fight": true,
+    "end": true,
+    "t": 480
+   },
+   {
+    "bot": "Pip",
+    "met": "Stan",
+    "after": 9.0,
+    "said": "hou shalt be my first foe! Watch my sword! I practised on a fence post all morning. I won!",
+    "fight": true,
+    "end": true,
+    "t": 542
+   },
+   {
+    "bot": "Pip",
+    "met": "Wanda",
+    "after": 5.9,
+    "said": "opponent! I warn thee, I always shout before I strike. Wait, should I have told thee that?",
+    "fight": true,
+    "end": true,
+    "t": 602
+   }
+  ],
+  "t": 655.1
+ },
+ {
+  "id": "nearly-all-meet-somebody",
+  "ok": true,
+  "detail": {
+   "came": 7,
+   "met": 7,
+   "seconds": [
+    10.3,
+    9.0,
+    9.0,
+    9.0,
+    8.9,
+    6.0,
+    9.0
+   ]
+  },
+  "t": 655.1
+ },
+ {
+  "id": "the-walker-meets-some",
+  "ok": true,
+  "detail": [
+   "Wanda",
+   "Stan",
+   "Stan",
+   "Stan",
+   "Stan",
+   "Wanda",
+   "Stan"
+  ],
+  "t": 655.1
+ },
+ {
+  "id": "the-one-who-stays-too",
+  "ok": true,
+  "detail": [
+   "Wanda",
+   "Stan",
+   "Stan",
+   "Stan",
+   "Stan",
+   "Wanda",
+   "Stan"
+  ],
+  "t": 655.1
+ },
+ {
+  "id": "nobody-comes-for-the-glider",
+  "ok": true,
+  "detail": [
+   "Wanda",
+   "Stan",
+   "Stan",
+   "Stan",
+   "Stan",
+   "Wanda",
+   "Stan",
+   "Wanda"
+  ],
+  "t": 655.1
+ },
+ {
+  "id": "who-stays-close-is-fought",
+  "ok": true,
+  "detail": [
+   [
+    "Pip",
+    true
+   ],
+   [
+    "Garrett",
+    true
+   ],
+   [
+    "Pip",
+    true
+   ],
+   [
+    "Pip",
+    true
+   ],
+   [
+    "Pip",
+    true
+   ],
+   [
+    "Pip",
+    true
+   ],
+   [
+    "Pip",
+    true
+   ]
+  ],
+  "t": 655.1
+ },
+ {
+  "id": "errors",
+  "ok": true,
+  "detail": [],
+  "t": 655.1
+ }
+]

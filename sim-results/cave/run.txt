@@ -1,0 +1,43 @@
+PASS offer | {'say': '@orin I want to go caving, who comes with me?', 'read': ['[⚒ Orin Ironforge → @SimAnna] Dorin digs tunnels, 128 blocks per Emerald. You choose the way and his pay chest. He also goes caving with you. Shall I send for him?'], 'sec': 0.2}
+PASS hire | {'say': '@orin hire Dorin', 'read': ['multiplayer.player.joined(Dorin)', '[⚒ Orin Ironforge → @SimAnna] Done. Dorin is on the way to you.', "[⛏ Dorin Deepdelve → @SimAnna] Dorin at your service; ask me for 'status' at any time. Which chest shall hold my pay? Look at one and say 'this one', or say 'place a chest here' and I set one down where you look."], 'sec': 1.5}
+PASS pay | {'say': '@dorin this one', 'read': ["[⛏ Dorin Deepdelve → @SimAnna] I take my pay from the chest at 47, 78, 33. Which chest takes what I dig? Look at one and say 'this one', or 'the same chest' for my pay chest, or 'place a chest here'."], 'sec': 0.2}
+PASS how | {'say': '@dorin how does caving work?', 'read': ["[⛏ Dorin Deepdelve → @SimAnna] I come along: 6 Emeralds for 20 minutes, torches and all ore included. The rarest I mark, and dig when you say 'dig it'. Say 'come caving with me'."], 'sec': 0.1}
+PASS ask-1h | {'say': '@dorin đi hang với ta 1 tiếng', 'read': ["[⛏ Dorin Deepdelve → @SimAnna] Caving with you, 60 minutes for 18 Emeralds: torches and all ore included. Say 'yes' and I come."], 'sec': 0.1}
+PASS ask-no | {'say': 'no', 'read': ['[⛏ Dorin Deepdelve → @SimAnna] Very well, nothing changes.'], 'sec': 0.0}
+PASS no-money | {'say': '@dorin come caving with me', 'read': ["[⛏ Dorin Deepdelve → @SimAnna] Caving with you, 20 minutes for 6 Emeralds: torches and all ore included. Say 'yes' and I come."], 'sec': 0.1}
+PASS no-money-yes | {'say': 'yes', 'read': ['[⛏ Dorin Deepdelve → @SimAnna] That costs 6 Emeralds, and neither my pay chest nor your pack holds them.'], 'sec': 0.1}
+PASS go | {'say': '@dorin come caving with me', 'read': ["[⛏ Dorin Deepdelve → @SimAnna] Caving with you, 20 minutes for 6 Emeralds: torches and all ore included. Say 'yes' and I come."], 'sec': 0.0}
+PASS go-yes | {'say': '@dorin yes', 'read': ["[⛏ Dorin Deepdelve → @SimAnna] Lead on! 20 minutes, I light the way and dig what shines. Say 'take me up', 'wait here' or 'that's enough' at any time."], 'sec': 0.1}
+PASS paid-6 | 1
+PASS cave-found | (76, 31, 4)
+PASS cave-path | [51, (76, 31, 4), (70, 38, -20)]
+PASS comes-down | [0.0, (75.5, 31.05, 3.5), (76.5, 31.0, 4.5)]
+PASS follows | {'max': 12.7, 'gaps': [1.4, 5.0, 12.7, 7.6, 7.5, 6.1, 6.7, 10.1]}
+PASS near-at-end | [(69.89268857477431, 38.0, -17.4905129927525), (70.5, 38.0, -19.5)]
+PASS lit | {'dark': [], 'of': 26, 'status': {'id': 'dorin-simanna', 'minutes': '20', 'torches': '123', 'ore': '3', 'bond': '0', 'need': '60', 'free': 'true'}, 'raw': 'Test passed'}
+PASS digs-coal-vein | [4.0, {'id': 'dorin-simanna', 'minutes': '20', 'torches': '123', 'ore': '7', 'bond': '0', 'need': '60', 'free': 'true'}, (69.89268857477431, 38.0, -17.4905129927525), []]
+PASS rare-ore-told-once | ["[⛏ Dorin Deepdelve → @SimAnna] I hear rich stone: diamond at 68, 39, -20, 2 blocks west. I marked it. Say 'dig it' and I do."]
+PASS rare-ore-glows | Block Display has the following entity data: "minecraft:deepslate_diamond_ore"
+PASS rare-ore-left-alone | ["[⛏ Dorin Deepdelve → @SimAnna] I hear rich stone: diamond at 68, 39, -20, 2 blocks west. I marked it. Say 'dig it' and I do."]
+PASS dig-it | {'say': '@dorin đào giúp ta', 'read': ['[⛏ Dorin Deepdelve → @SimAnna] I am on it. Keep your feet off that rock.'], 'sec': 0.1}
+PASS digs-diamonds | [["[⛏ Dorin Deepdelve → @SimAnna] I hear rich stone: diamond at 68, 39, -20, 2 blocks west. I marked it. Say 'dig it' and I do.", '[⛏ Dorin Deepdelve → @SimAnna] I am on it. Keep your feet off that rock.', "[⛏ Dorin Deepdelve → @SimAnna] The vein is in my sack. Say 'give me the ore' when you want it."], {'id': 'dorin-simanna', 'minutes': '20', 'torches': '123', 'ore': '10', 'bond': '0', 'need': '60', 'free': 'true'}]
+PASS give | {'say': '@dorin give me the ore', 'read': ['[⛏ Dorin Deepdelve → @SimAnna] Here, 10 pieces for you.', 'chat.type.advancement.task(SimAnna, chat.square_brackets(advancements.story.mine_diamond.title()))'], 'sec': 0.1}
+PASS ore-given | {'raw_iron': 3, 'coal': 4, 'diamond': 3}
+PASS how-long | {'say': '@dorin how long left?', 'read': ['[⛏ Dorin Deepdelve → @SimAnna] I am at 69, 38, -18. 20 minutes left, 123 torches, 0 pieces in my sack. 60 more minutes in the deep together and I bring my finest pickaxe.'], 'sec': 0.1}
+PASS wait-here | {'say': '@dorin wait here', 'read': ["[⛏ Dorin Deepdelve → @SimAnna] I wait right here. Say 'follow me' when we go on."], 'sec': 0.0}
+PASS waits | [(69.89268857477431, 38.0, -17.4905129927525), (70.26664809840773, 38.0, -17.48147846274862), (61.5, 35.0, -4.5)]
+PASS follow | {'say': '@dorin đi theo ta', 'read': ['[⛏ Dorin Deepdelve → @SimAnna] Right behind you.'], 'sec': 0.0}
+PASS comes-again | [(62.45809482633938, 37.24918707874468, -9.8399171488206), (61.5, 35.0, -4.5)]
+PASS up | {'say': '@dorin take me up', 'read': ['[⛏ Dorin Deepdelve → @SimAnna] Up we go. Let me find the way; stay close behind me.', '[⛏ Dorin Deepdelve → @SimAnna] No path leads out, so I cut stairs. Stay a few steps behind me.'], 'sec': 0.1}
+PASS way-up | {'sec': 41, 'said': ['[⛏ Dorin Deepdelve → @SimAnna] Up we go. Let me find the way; stay close behind me.', '[⛏ Dorin Deepdelve → @SimAnna] No path leads out, so I cut stairs. Stay a few steps behind me.', '[⛏ Dorin Deepdelve → @SimAnna] Here we are. The way is yours.'], 'track': [[3, (67.5, 41.0, -19.5)], [15, (67.5, 51.0, -29.5)], [27, (67.5, 60.0, -38.5)], [39, (67.5, 66.0, -44.5)]], 'me': (67.5, 66.03, -44.53)}
+PASS after-death | [4.4, (39.5, 78.0, 42.5), (40.5, 78.0, 43.5), ['death.attack.generic(SimAnna)', 'text.graves.created_at(76, 31, 4, Overworld, ∞)']]
+PASS after-restart | [{'id': 'dorin-simanna', 'minutes': '18', 'torches': '119', 'ore': '0', 'bond': '2', 'need': '60', 'free': 'true'}, {'id': 'dorin-simanna', 'minutes': '18', 'torches': '119', 'ore': '0', 'bond': '2', 'need': '60', 'free': 'true'}, (39.5, 78.0, 43.5), (40.5, 78.0, 43.5)]
+PASS nether-follows | [14.1, '⛏ [Miner] Dorin has the following entity data: "minecraft:the_nether"', {'id': 'dorin-simanna', 'minutes': '18', 'torches': '119', 'ore': '0', 'bond': '2', 'need': '60', 'free': 'true'}, ['chat.type.advancement.task(SimAnna, chat.square_brackets(advancements.story.enter_the_nether.title()))', 'multiplayer.player.left(⛏ [Miner] Dorin)', 'multiplayer.player.joined(⛏ [Miner] Dorin)']]
+PASS enough | {'say': "@dorin that's enough", 'read': ['[⛏ Dorin Deepdelve → @SimAnna] Enough stone for today. Call me again when the deep calls you. The unused time is worth 5 Emeralds; I keep them for your next wages.'], 'sec': 0.1}
+PASS trip-over | {'c': {'id': 'dorin-simanna', 'type': 'dorin', 'worker': 'dorin', 'owner': 'SimAnna', 'extra': 'false', 'mult': '1.00', 'credit': '5', 'wages': '1', 'escrow': '82', 'paused': 'false', 'reason': 'none', 'unpaid': 'false', 'closing': 'false', 'enabled': 'true', 'units': '119', 'funds': '5', 'has': 'pay+supply', 'turn': 'true', 'online': 'true', 'held': 'false', 'dim': 'minecraft:overworld', 'at': '46,78,33', 'cave': '0'}, 'bag': {'grave_compass': 1}, 'pay': {}, 'ground': {'wheat_seeds': 16, 'spruce_sapling': 8, 'stick': 9, 'brown_mushroom': 12, 'flowering_azalea': 2, 'moss_carpet': 19, 'azalea':
+PASS after | {'say': '@dorin status', 'read': ["[⛏ Dorin Deepdelve → @SimAnna] I am at 39, 78, 43. So far 119 blocks dug; 5 Emeralds left for wages. Which chest takes what I dig? Look at one and say 'this one',", "[⛏ Dorin Deepdelve → @SimAnna] or 'the same chest' for my pay chest, or 'place a chest here'. You have paid me 1 Emerald so far: we are strangers still. 31 more and we are acquainted."], 'sec': 0.2}
+PASS end | {'say': "@dorin you're fired", 'read': ["[⛏ Dorin Deepdelve → @SimAnna] End our contract? You get back everything I hold: 82 items and 5 Emeralds. Say 'yes' to end it."], 'sec': 0.1}
+PASS end-yes | {'say': '@dorin yes', 'read': ['multiplayer.player.left(⛏ [Miner] Dorin)', '[⛏ Dorin Deepdelve → @SimAnna] Our contract is over. I returned 82 items and 5 Emeralds, to your chests first.'], 'sec': 0.1}
+INFO end-goods | [{'grave_compass': 1}, {'emerald': 5, 'andesite': 10, 'cobblestone': 45, 'diorite': 17, 'dirt': 10}]
+INFO client:SimOp | {'why': "ConnectionError('server closed the connection')", 'unread': [], 'deaths': 0}
+== cave: 40 pass, 0 fail

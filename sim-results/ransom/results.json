@@ -1,0 +1,139 @@
+[
+ {
+  "id": "garrett-took-it",
+  "ok": true,
+  "detail": {
+   "end": "spared",
+   "said": [
+    "[🗡 Garrett the Cutpurse → @SimOp] Stay down, SimOp. There is no sport in this. For your diamond pickaxe thou mayest live another day.",
+    "[Valoria] Say 'give' to hand over your diamond pickaxe, or 'refuse' to fight on:\nbut then even a win brings you nothing. You have 15 seconds.",
+    "[🗡 Garrett the Cutpurse → @SimOp] Wise. If thou wilt have it back, SimOp, learn to fight and come find me.",
+    "[🗡 Garrett the Cutpurse → @SimOp] You hardly raised a shield, SimOp. Lift it between your blows, and you will last longer."
+   ]
+  },
+  "t": 32.7
+ },
+ {
+  "id": "server-killed-before-saving: he still has it, once",
+  "ok": true,
+  "detail": [
+   [
+    1,
+    true
+   ],
+   "[('{}',)]"
+  ],
+  "t": 85.2
+ },
+ {
+  "id": "riven-took-it",
+  "ok": true,
+  "detail": {
+   "end": "spared",
+   "said": [
+    "[⚔ Riven Nightstalker → @SimOp] Is that all, SimOp? Pitiful. Thy life is worth your diamond pickaxe to me. Pay and crawl home.",
+    "[Valoria] Say 'give' to hand over your diamond pickaxe, or 'refuse' to fight on:\nbut then even a win brings you nothing. You have 15 seconds.",
+    "[⚔ Riven Nightstalker → @SimOp] Wise. If thou wilt have it back, SimOp, learn to fight and come find me.",
+    "[Valoria] Two defeats in a row. No foe will seek you for an hour,\nand the next will be an easier one."
+   ]
+  },
+  "t": 112.4
+ },
+ {
+  "id": "server-killed-after-saving: it stays away, written down",
+  "ok": true,
+  "detail": [
+   [
+    0,
+    false
+   ],
+   "[('{\"t6db40c923a20fd67\": {\"npc_id\": \"riven\", \"item\": \"minecraft:diamond_pickaxe[minecraft:enchantments={\\\\\"minecraft:efficiency\\\\\":4,\\\\\"minecraft:unbreaking\\\\\":3},minecraft:damage=120]\", \"label\": \"diamond pickaxe\", \"give\": \"\", \"at\": 1798704537.9313726}}',)]"
+  ],
+  "t": 166.9
+ },
+ {
+  "id": "beaten: it comes back as it was",
+  "ok": true,
+  "detail": {
+   "line": "[15:10:01] [Server thread/INFO]: [MC1-HUMAN-AI] KILLED Riven BY SimOp MODE FULL AT -39.30 64.00 56.30 DIM minecraft:overworld",
+   "said": [
+    "[Valoria] ✦ You take back what Riven Nightstalker took from you: diamond pickaxe.",
+    "[⚔ Riven Nightstalker → @SimOp] Damn you... next time I won't leave an opening...",
+    "[Valoria] Riven Nightstalker falls. Orin Ironforge will pay for this deed.",
+    "[Valoria] Spoils from Riven Nightstalker: iron axe (44% dur; unbreaking 1, sharpness 2)."
+   ],
+   "tags": "There are no tags on the 0 entities"
+  },
+  "t": 175.5
+ },
+ {
+  "id": "server-killed-after-return, not saved: given once more",
+  "ok": true,
+  "detail": [
+   [
+    1,
+    true
+   ],
+   "[('{\"t6db40c923a20fd67\": {\"npc_id\": \"riven\", \"item\": \"minecraft:diamond_pickaxe[minecraft:enchantments={\\\\\"minecraft:efficiency\\\\\":4,\\\\\"minecraft:unbreaking\\\\\":3},minecraft:damage=120]\", \"label\": \"diamond pickaxe\", \"give\": \"t5e2dfab49aabab06\", \"at\": 1798704601.4996414}}',)]",
+   "There are no tags on the 0 entities"
+  ],
+  "t": 227.8
+ },
+ {
+  "id": "server-killed-after-return, saved: still one",
+  "ok": true,
+  "detail": [
+   [
+    1,
+    true
+   ],
+   "[('{\"t6db40c923a20fd67\": {\"npc_id\": \"riven\", \"item\": \"minecraft:diamond_pickaxe[minecraft:enchantments={\\\\\"minecraft:efficiency\\\\\":4,\\\\\"minecraft:unbreaking\\\\\":3},minecraft:damage=120]\", \"label\": \"diamond pickaxe\", \"give\": \"t5e2dfab49aabab06\", \"at\": 1798704601.4996414}}',)]"
+  ],
+  "t": 282.2
+ },
+ {
+  "id": "director-killed-0.0s: he or the ledger has it",
+  "ok": true,
+  "detail": {
+   "has": 1,
+   "ledger": "[('{\"t6db40c923a20fd67\": {\"npc_id\": \"riven\", \"item\": \"minecraft:diamond_pickaxe[minecraft:enchantments={\\\\\"minecraft:efficiency\\\\\":4,\\\\\"minecraft:unbreaking\\\\\":3},minecraft:damage=120]\", \"label\": \"diamond pickaxe\", \"give\": \"t5e2dfab49aabab06\", \"at\": 1798704601.4996414}}',)]"
+  },
+  "t": 342.2
+ },
+ {
+  "id": "director-killed-0.0s: the NPC left",
+  "ok": true,
+  "detail": 0,
+  "t": 342.2
+ },
+ {
+  "id": "director-killed-0.25s: he or the ledger has it",
+  "ok": true,
+  "detail": {
+   "has": 0,
+   "ledger": "[('{\"t6db40c923a20fd67\": {\"npc_id\": \"riven\", \"item\": \"minecraft:diamond_pickaxe[minecraft:enchantments={\\\\\"minecraft:efficiency\\\\\":4,\\\\\"minecraft:unbreaking\\\\\":3},minecraft:damage=120]\", \"label\": \"diamond pickaxe\", \"give\": \"t5e2dfab49aabab06\", \"at\": 1798704601.4996414}, \"tac3642a79c92b221\": {\"npc_id\": \"garrett\", \"item\": \"minecraft:diamond_pickaxe[minecraft:enchantments={\\\\\"minecraft:efficiency\\\\\":4,\\\\\"minecraft:unbreaking\\\\\":3},minecraft:damage=120]\", \"label\": \"diamond pickaxe\", \"give\": \"\", \"at\": 1798704791.215763}}',)]"
+  },
+  "t": 399.9
+ },
+ {
+  "id": "director-killed-0.25s: the NPC left",
+  "ok": true,
+  "detail": 0,
+  "t": 399.9
+ },
+ {
+  "id": "director-killed-0.6s: he or the ledger has it",
+  "ok": true,
+  "detail": {
+   "has": 1,
+   "ledger": "[('{\"t6db40c923a20fd67\": {\"npc_id\": \"riven\", \"item\": \"minecraft:diamond_pickaxe[minecraft:enchantments={\\\\\"minecraft:efficiency\\\\\":4,\\\\\"minecraft:unbreaking\\\\\":3},minecraft:damage=120]\", \"label\": \"diamond pickaxe\", \"give\": \"t5e2dfab49aabab06\", \"at\": 1798704601.4996414}, \"tac3642a79c92b221\": {\"npc_id\": \"garrett\", \"item\": \"minecraft:diamond_pickaxe[minecraft:enchantments={\\\\\"minecraft:efficiency\\\\\":4,\\\\\"minecraft:unbreaking\\\\\":3},minecraft:damage=120]\", \"label\": \"diamond pickaxe\", \"give\": \"\", \"at\": 1798704791.215763}}',)]"
+  },
+  "t": 456.3
+ },
+ {
+  "id": "director-killed-0.6s: the NPC left",
+  "ok": true,
+  "detail": 1,
+  "t": 456.3
+ }
+]

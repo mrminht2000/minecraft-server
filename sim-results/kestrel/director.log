@@ -1,0 +1,24 @@
+2026-12-31 14:59:55,285 [INFO] mc1.llm: 9Router-Style Dual-Combo Router initialized | chat_combo=[OFFLINE] | reasoning_combo=[OFFLINE]
+2026-12-31 14:59:55,640 [INFO] mc1.main: MC1 Living World AI Director started | model=qwen4-35b-npc | roaming_max=2 | personas=41
+2026-12-31 14:59:55,651 [INFO] mc1.rcon: Connected & authenticated to RCON mc:25575
+2026-12-31 14:59:55,684 [INFO] mc1.director: Synced Offline v3 UUID ops (1 entries): SimOp
+2026-12-31 14:59:55,836 [INFO] mc1.director: Startup cleanup completed (no orphaned NPC entities or Fake Players).
+2026-12-31 14:59:55,836 [INFO] mc1.logwatch: Starting real-time log watcher on /mc-data/logs/latest.log
+2026-12-31 14:59:55,836 [INFO] mc1.director: Starting World Director + Tactical Combat loop (tick=3.0s)
+2026-12-31 15:00:21,431 [INFO] mc1.director: Synced players_sleeping_percentage=100% (real Overworld players=2)
+2026-12-31 15:00:24,474 [INFO] mc1.director: Synced players_sleeping_percentage=66% (real Overworld players=2)
+2026-12-31 15:00:27,495 [INFO] mc1.director: Synced players_sleeping_percentage=33% (real Overworld players=2)
+2026-12-31 15:00:32,931 [INFO] mc1.director: Synced players_sleeping_percentage=18% (real Overworld players=2)
+2026-12-31 15:00:45,026 [INFO] mc1.director: Synced players_sleeping_percentage=16% (real Overworld players=2)
+2026-12-31 15:01:06,123 [INFO] mc1.director: Synced players_sleeping_percentage=18% (real Overworld players=2)
+2026-12-31 15:03:23,283 [INFO] mc1.director: Spawned adaptive NPC 'Garrett the Cutpurse' (FakePlayer=Garrett, style=rogue, minecraft:overworld, gearTier=1, power=24, form=-0.050, tune=-0.400, player=SimOp, adapt=Lv.0, nemesis=0, squad=none) at 44, 65, 80
+2026-12-31 15:03:23,305 [INFO] mc1.director: Fair-spawn selected 'garrett' in biome=minecraft:old_growth_pine_taiga (nemesis=False)
+2026-12-31 15:03:26,308 [INFO] mc1.director: Synced players_sleeping_percentage=16% (real Overworld players=2)
+2026-12-31 15:03:27,720 [INFO] mc1.director: Spawned adaptive NPC 'Rowan the Ranger' (FakePlayer=Rowan, style=archer, minecraft:overworld, gearTier=1, power=0, form=+0.000, tune=+0.000, player=SimAnna, adapt=Lv.0, nemesis=0, squad=none) at 88, 78, 40
+2026-12-31 15:03:27,720 [INFO] mc1.director: Fair-spawn selected 'rowan' in biome=minecraft:taiga (nemesis=False)
+2026-12-31 15:03:30,722 [INFO] mc1.director: Synced players_sleeping_percentage=15% (real Overworld players=2)
+2026-12-31 15:04:03,098 [INFO] mc1.director: Synced players_sleeping_percentage=14% (real Overworld players=2)
+2026-12-31 15:04:57,445 [INFO] mc1.director: METRICS {"reply_ms_p50":39.19,"reply_ms_p95":1638.4,"llm_ms_p50":null,"llm_ms_p95":null,"fallback_rate":1.0,"rcon_cmds_per_min":323.47,"rcon_ms_p95":2.95,"players":2,"npcs":11,"mspt":3.33,"bark_llm":0,"bark_static":0,"bark_llm_dropped":0}
+2026-12-31 15:05:21,526 [INFO] mc1.director: Synced players_sleeping_percentage=15% (real Overworld players=2)
+2026-12-31 15:05:24,546 [INFO] mc1.director: Synced players_sleeping_percentage=16% (real Overworld players=2)
+2026-12-31 15:05:30,564 [INFO] mc1.director: Synced players_sleeping_percentage=15% (real Overworld players=2)

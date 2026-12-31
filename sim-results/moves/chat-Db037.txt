@@ -1,0 +1,34 @@
+   246.0 multiplayer.player.left(Db033)
+   246.9 multiplayer.player.joined(Db038)
+   247.0 multiplayer.player.left(Db031)
+   247.1 multiplayer.player.left(✚ [Raider] Acolyte)
+   247.5 chat.type.advancement.challenge(Db037, chat.square_brackets(advancements.nether.netherite_armor.title()))
+   247.8 multiplayer.player.joined(❄ [Outlaw] Bjorn)
+   247.9 ✦ Welcome to Valoria, Db037.
+   247.9 Call @god anywhere for blessings, dawn, clear skies, or guidance.
+   247.9 Look at any NPC or tag @name to speak, trade, or take errands.
+   247.9 Hang a Bell at home to ward off outlaw spawns, or type !afk when away.
+   247.9 Unsure where to begin? Type !next. For all words of power, type !guide.
+   248.5 chat.type.advancement.challenge(Db038, chat.square_brackets(advancements.nether.netherite_armor.title()))
+   248.7 multiplayer.player.joined(♛ [Boss] Kaelen)
+   250.9 multiplayer.player.joined(Db039)
+   251.3 multiplayer.player.left(Db032)
+   252.2 [❄ Bjorn the Frostborn → @Db037] Snow crunches under Rimehoof! Raise your steel and show a northern Jarl your worth! Too much mead last night... speak softly.
+   252.5 chat.type.advancement.challenge(Db039, chat.square_brackets(advancements.nether.netherite_armor.title()))
+   252.8 multiplayer.player.joined(🏹 [Outlaw] Vexia)
+   259.5 multiplayer.player.left(🔨 [Raider] Talon)
+   260.9 chat.type.advancement.task(Db039, chat.square_brackets(advancements.story.deflect_arrow.title()))
+   262.0 chat.type.advancement.task(Db038, chat.square_brackets(advancements.story.deflect_arrow.title()))
+   262.6 [✦ Bjorn → @Db037] Catch!
+   262.6 [bar] ✦ Bjorn will throw the axe. Dodge, don't block!
+   263.2 multiplayer.player.joined(Db040)
+   263.3 multiplayer.player.left(Db035)
+   264.8 chat.type.advancement.challenge(Db040, chat.square_brackets(advancements.nether.netherite_armor.title()))
+   264.9 multiplayer.player.joined(🏹 [Raider] Duskshot)
+   270.2 [Valoria] ⚔ Bjorn the Frostborn drew steel against Db037.
+   271.6 [✦ Bjorn → @Db037] Ha! Dance under the thunder!
+   271.6 [bar] ✦ Bjorn calls lightning on you. Keep moving!
+   274.3 chat.type.advancement.task(Db040, chat.square_brackets(advancements.story.deflect_arrow.title()))
+   282.8 [✦ Bjorn → @Db037] The mountain buries its guests!
+   282.8 [bar] ✦ Bjorn calls an avalanche. Run from the ring!
+   289.2 multiplayer.player.left(❄ [Outlaw] Bjorn)

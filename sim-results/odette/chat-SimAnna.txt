@@ -1,0 +1,33 @@
+     5.1 [⚖ Odette the Broker → @SimAnna] Trade with a real villager yourself first; then Odette will come to you.
+     6.8 ✦ Welcome to Valoria, SimAnna.
+     6.8 Call @god anywhere for blessings, dawn, clear skies, or guidance.
+     6.8 Look at any NPC or tag @name to speak, trade, or take errands.
+     6.8 Hang a Bell at home to ward off outlaw spawns, or type !afk when away.
+     6.8 Unsure where to begin? Type !next. For all words of power, type !guide.
+     9.8 [window] entity.minecraft.villager.farmer()
+    11.2 chat.type.advancement.task(SimAnna, chat.square_brackets(advancements.adventure.trade.title()))
+    15.6 multiplayer.player.joined(Odette)
+    15.6 [⚖ Odette the Broker → @SimAnna] I sell your goods to the villagers. My cut is 30%, up to 32 Emeralds a day. Shall we? Take your time, I will wait here for a day.
+    17.9 [⚖ Odette the Broker → @SimAnna] I take 30% of what the villagers pay, up to 32 Emeralds a day. The more we trade and the more errands you run, the smaller my cut. Shall we?
+    20.6 [⚖ Odette the Broker → @SimAnna] Odette at your service; ask me for 'status' at any time. Which chest shall hold my pay? Look at one and say 'this one',
+    20.6 [⚖ Odette the Broker → @SimAnna] or say 'place a chest here' and I set one down where you look.
+    24.1 [⚖ Odette the Broker → @SimAnna] I take my pay from the chest at 10, 64, -6. Which chest holds the goods to sell? Look at one and say 'this one', or say 'place a chest here'.
+    27.7 [⚖ Odette the Broker → @SimAnna] I will take goods from the chest at 12, 64, -6. Tell me what to sell, for example '@odette sell wheat, keep 2 stacks'.
+    30.4 [⚖ Odette the Broker → @SimAnna] If you want that done, give me a plain order and I will.
+    33.1 [⚖ Odette the Broker → @SimAnna] I will sell wheat and keep 128. Everything is in place.
+    35.7 [⚖ Odette the Broker → @SimAnna] I will sell all the paper and stick. Everything is in place.
+    38.4 [⚖ Odette the Broker → @SimAnna] I am at 0, 64, 6. I sold 20 wheat. 1196 goods are still to sell. Sold for 1 Emerald today, 31 more allowed today. My cut is 30%. I go on selling as long as the villagers buy.
+   115.4 [⚖ Odette the Broker → @SimAnna] Today's limit is reached. I sold 640 wheat. That earned you 23 Emeralds.
+   121.1 [⚖ Odette the Broker → @SimAnna] I am at 6, 64, 8. I sold 640 wheat. 576 goods are still to sell. Sold for 32 Emeralds today, 0 more allowed today. My cut is 30%. I am waiting: today's limit is reached.
+   123.7 [⚖ Odette the Broker → @SimAnna] I know no villager who buys that. Name goods like wheat or iron, or a kind: 'sell all crops', 'sell all meat'.
+   146.4 [⚖ Odette the Broker → @SimAnna] I am at 20, 64, -29. I sold 640 wheat. 576 goods are still to sell. Sold for 32 Emeralds today, 0 more allowed today. My cut is 30%. I am waiting: today's limit is reached.
+   149.1 [⚖ Odette the Broker → @SimAnna] I will not sell stick any more.
+   151.8 [⚖ Odette the Broker → @SimAnna] Say 'task today' and I give you one small errand a day. It brings us closer; it pays no Emeralds.
+   154.3 [⚖ Odette the Broker → @SimAnna] Then do this instead: bring me 32 bread.
+   157.0 [⚖ Odette the Broker → @SimAnna] Then do this instead: slay 8 monsters around the village.
+   158.0 multiplayer.player.joined(Valen)
+   158.8 [🏆 Archon Valen → @SimAnna] Steel rings in the sunlit sky — Archon Valen arrives with the Trial Banner! Step forward if you seek glory! (near X=56, Z=-10)
+   161.6 [⚖ Odette the Broker → @SimAnna] You owe me no delivery right now.
+   227.6 Welcome back to Valoria, SimAnna.
+   238.7 [⚖ Odette the Broker → @SimAnna] End our contract? You get back everything I hold: 0 items and 0 Emeralds. Say 'yes' to end it.
+   241.4 [⚖ Odette the Broker → @SimAnna] Our contract is over. Farewell, and thank you.

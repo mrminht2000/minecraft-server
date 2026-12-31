@@ -1,0 +1,3 @@
+2026-12-31 15:00:45,289 [INFO] mc1.director: Spawned adaptive NPC 'Elara the Dawnmender' (FakePlayer=Elara, style=cleric, minecraft:overworld, gearTier=1, power=0, form=+0.000, tune=+0.000, player=SimAnna, adapt=Lv.0, nemesis=0, squad=none) at 8, 64, 12
+2026-12-31 15:02:23,465 [INFO] mc1.director: Spawned adaptive NPC 'Sera the Shieldmaiden' (FakePlayer=Sera, style=knight, minecraft:overworld, gearTier=1, power=0, form=+0.000, tune=+0.000, player=SimBert, adapt=Lv.0, nemesis=0, squad=none) at -2, 64, 4
+2026-12-31 15:03:07,485 [INFO] mc1.director: Spawned adaptive NPC 'Pip the Runaway Squire' (FakePlayer=Pip, style=squire, minecraft:overworld, gearTier=1, power=48, form=+0.043, tune=-0.341, player=SimAnna, adapt=Lv.0, nemesis=0, squad=none) at 56, 64, 16

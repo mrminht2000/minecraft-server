@@ -1,0 +1,109 @@
+     6.2 multiplayer.player.joined(SimBinh)
+     6.9 multiplayer.player.joined(SimOp)
+     7.5 ✦ Welcome to Valoria, SimAnna.
+     7.5 Call @god anywhere for blessings, dawn, clear skies, or guidance.
+     7.5 Look at any NPC or tag @name to speak, trade, or take errands.
+     7.5 Hang a Bell at home to ward off outlaw spawns, or type !afk when away.
+     7.5 Unsure where to begin? Type !next. For all words of power, type !guide.
+    10.5 multiplayer.player.joined(Barnaby)
+    11.6 multiplayer.player.joined(Orin)
+    12.7 multiplayer.player.joined(Lyra)
+    13.8 multiplayer.player.joined(Aldric)
+    13.9 [⚖ Barnaby the Peddler] Did you hear the herald's word, Orin Ironforge? SimOp entered the realm of Valoria.
+    14.9 multiplayer.player.joined(Cedric)
+    15.9 multiplayer.player.joined(Eldrin)
+    16.1 [⚒ Orin Ironforge] Aye, Barnaby the Peddler! Aldric's ink is scarcely dry and the whole market already whispers of it.
+    17.0 multiplayer.player.joined(Thorne)
+    18.0 multiplayer.player.joined(Freya)
+    19.2 multiplayer.player.joined(Valen)
+    19.9 [Valoria] Guild traders have arrived. Walk close to talk or right-click to browse.
+    23.3 [⚖ Barnaby the Peddler → @SimAnna] Dorin digs tunnels, 128 blocks per Emerald. Hire through Orin. Orin: 4 blocks west.
+    27.2 [⚒ Orin Ironforge → @SimAnna] Dorin digs tunnels, 128 blocks per Emerald. You choose the way and his pay chest. He also goes caving with you. Shall I send for him?
+    31.2 [⚒ Orin Ironforge → @SimAnna] As you wish. The offer stands whenever you need it.
+    35.2 [⚒ Orin Ironforge → @SimAnna] Dorin digs tunnels, 128 blocks per Emerald. You choose the way and his pay chest. He also goes caving with you. Shall I send for him?
+    39.5 multiplayer.player.joined(Dorin)
+    39.5 [⚒ Orin Ironforge → @SimAnna] Done. Dorin is on the way to you.
+    39.5 [⛏ Dorin Deepdelve → @SimAnna] Dorin at your service; ask me for 'status' at any time. Which chest shall hold my pay? Look at one and say 'this one', or say 'place a chest here' and I set one down where you look.
+    43.4 [⛏ Dorin Deepdelve → @SimAnna] Look straight at the chest, or tap it with the Surveyor's Wand, then tell me again.
+    46.8 [⛏ Dorin Deepdelve → @SimAnna] No, I do not use that chest.
+    49.5 [⛏ Dorin Deepdelve → @SimAnna] I take my pay from the chest at 20, 64, 0. Which chest takes what I dig? Look at one and say 'this one', or 'the same chest' for my pay chest, or 'place a chest here'.
+    52.4 [⛏ Dorin Deepdelve → @SimAnna] Everything I dig goes into the chest at 20, 64, 0. Stand where the tunnel should begin and tell me the way. For example '@dorin dig north 100 blocks'.
+    55.1 [⛏ Dorin Deepdelve → @SimAnna] I am at 0, 64, 2. So far 0 blocks dug; 0 Emeralds left for wages. Stand where the tunnel should begin and tell me the way. For example '@dorin dig north 100 blocks'.
+    55.1 [⛏ Dorin Deepdelve → @SimAnna] You have paid me 0 Emeralds so far: we are strangers still. 32 more and we are acquainted.
+    58.3 [⚒ Orin Ironforge → @SimBinh] Dorin digs tunnels, 128 blocks per Emerald. You choose the way and his pay chest. He also goes caving with you. Shall I send for him?
+    62.3 [⚒ Orin Ironforge → @SimBinh] Done. Dorin is on the way to you.
+    78.4 [⚖ Barnaby the Peddler → @SimAnna] I know Mira: she sorts a storehouse, 54 stacks per Emerald. You mark the zone and choose her pay chest. Shall I send for her?
+    82.4 [⚖ Barnaby the Peddler → @SimAnna] Take this Surveyor's Wand. Right-click two opposite corners of your storehouse with the Surveyor's Wand. Then say '@mira start'. 128x64x128 blocks at most.
+    85.5 [bar] ✦ Corner 1 set (14,63,-6). Mark the opposite corner next.
+    86.7 [bar] ✦ Corner 2 set (34,63,12) — 399 blocks marked.
+    87.8 multiplayer.player.joined(Mira)
+    87.8 [🗝 Mira the Vaultkeeper → @SimAnna] Mira at your service; ask me for 'status' at any time. Which chest shall hold my pay? Look at one and say 'this one', or 'the same as Dorin' for 20, 64, 0, or 'place a chest here'.
+    90.6 [🗝 Mira the Vaultkeeper → @SimAnna] I take my pay from the chest at 20, 64, 0. I share it with Dorin. Which chest shall I sort goods from? It may stand anywhere, I walk there.
+    90.6 [🗝 Mira the Vaultkeeper → @SimAnna] Look at one and say 'this one', or say 'place a chest here'.
+    94.0 [🗝 Mira the Vaultkeeper → @SimAnna] I will empty the shared chest at 26, 64, 2 for you. Put Emeralds in the pay chest and I begin. Look at a chest, near or far, and say 'this chest is for wood',
+    94.0 [🗝 Mira the Vaultkeeper → @SimAnna] or say 'propose a layout' and I choose.
+    96.7 [🗝 Mira the Vaultkeeper → @SimAnna] Look straight at a chest that I put down for you, then tell me again.
+   100.2 [🗝 Mira the Vaultkeeper → @SimAnna] The chest is gone again, and its sign with it. Which chest shall I sort goods from? It may stand anywhere, I walk there. Look at one and say 'this one', or say 'place a chest here'.
+   103.7 [🗝 Mira the Vaultkeeper → @SimAnna] That is a pay chest. The Emeralds would be sorted away, so choose another.
+   107.1 [🗝 Mira the Vaultkeeper → @SimAnna] I will empty the shared chest at 22, 64, 0 for you. Put Emeralds in the pay chest and I begin. Look at a chest, near or far, and say 'this chest is for wood',
+   107.1 [🗝 Mira the Vaultkeeper → @SimAnna] or say 'propose a layout' and I choose.
+   110.3 [🌾 Freya the Harvestkeeper → @SimAnna] Tomas tends fields: 128 crops per Emerald, or 16 animals fed. You mark the field and choose his pay chest. Shall I send for him?
+   114.5 multiplayer.player.joined(Tomas)
+   114.5 [🌾 Freya the Harvestkeeper → @SimAnna] Done. Tomas is on the way to you.
+   114.5 [🌾 Tomas the Harvestwarden → @SimAnna] Tomas at your service; ask me for 'status' at any time. Which chest shall hold my pay? Look at one and say 'this one', or 'the same as Dorin' for 20, 64, 0, or 'place a chest here'.
+   117.6 [bar] ✦ Corner 1 set (-20,63,20). Mark the opposite corner next.
+   118.8 [bar] ✦ Corner 2 set (-10,63,30) — 121 blocks marked.
+   119.6 [🌾 Tomas the Harvestwarden → @SimAnna] Back to work. Which chest shall hold my pay? Look at one and say 'this one', or 'the same as Dorin' for 20, 64, 0, or 'place a chest here'.
+   147.3 [🌾 Tomas the Harvestwarden → @SimAnna] I am at 19, 64, -4. So far 0 crops harvested; 0 Emeralds left for wages. Which chest shall hold my pay? Look at one and say 'this one',
+   147.3 [🌾 Tomas the Harvestwarden → @SimAnna] or 'the same as Dorin' for 20, 64, 0, or 'place a chest here'. You have paid me 0 Emeralds so far: we are strangers still. 32 more and we are acquainted.
+   150.7 [🌾 Tomas the Harvestwarden → @SimAnna] I take my pay from the chest at 150, 64, 0. Another one pays Dorin and Mira. Say 'this is the pay chest for everyone' to change that. Which chest takes the harvest?
+   150.7 [🌾 Tomas the Harvestwarden → @SimAnna] Look at one and say 'this one', or 'the same chest' for my pay chest, or 'place a chest here'.
+   153.4 [🌾 Tomas the Harvestwarden → @SimAnna] The harvest goes into the chest at 22, 64, 0. I share it with Mira. Put Emeralds in the pay chest and I begin.
+   156.1 [🌾 Tomas the Harvestwarden → @SimAnna] I am at 19, 64, -4. So far 0 crops harvested; 0 Emeralds left for wages. Put Emeralds in the pay chest and I begin. You have paid me 0 Emeralds so far: we are strangers still.
+   156.1 [🌾 Tomas the Harvestwarden → @SimAnna] 32 more and we are acquainted.
+   159.2 [⛏ Dorin Deepdelve → @SimAnna] From where you stand: tunnel north 20 blocks, 2x3. About 120 blocks, 1 Emerald.
+   159.2 [⛏ Dorin Deepdelve → @SimAnna] Ores stay in the wall unless you say 'mine ores' (1 Emerald per 16 coal-like, 8 iron or gold, 1 diamond). Say 'yes' and I dig.
+   161.9 [⛏ Dorin Deepdelve → @SimAnna] The way is marked. Put Emeralds in the pay chest and I begin.
+   176.6 [⛏ Dorin Deepdelve → @SimAnna] I am at 40, 64, 30. Step 0 of 20 is dug, 0 blocks in all; 0 Emeralds left for wages. My pay chest is empty, so I stopped. Put Emeralds in the pay chest and I begin.
+   176.6 [⛏ Dorin Deepdelve → @SimAnna] You have paid me 0 Emeralds so far: we are strangers still. 32 more and we are acquainted.
+   187.4 [⛏ Dorin Deepdelve → @SimAnna] Wages are running low: about 9 Emeralds left.
+   188.3 multiplayer.player.joined(Pip)
+   188.3 [⛏ Dorin Deepdelve → @SimAnna] I will rest until you say 'continue'.
+   192.5 multiplayer.player.joined(Rowan)
+   201.0 [⛏ Dorin Deepdelve → @SimAnna] I am at 40, 64, 30. Step 0 of 20 is dug, 3 blocks in all; 9 Emeralds left for wages. I stopped: you told me to rest. Say 'continue' when I may go on.
+   201.0 [⛏ Dorin Deepdelve → @SimAnna] You have paid me 1 Emerald so far: we are strangers still. 31 more and we are acquainted.
+   203.7 [⛏ Dorin Deepdelve → @SimAnna] Back to work. Everything is in place.
+   205.5 [⛏ Dorin Deepdelve → @SimAnna] No torches in the supply chest. I dig on in the dark.
+   218.1 [🗝 Mira the Vaultkeeper → @SimAnna] I am at 32, 64, 12. So far 0 stacks sorted; 0 Emeralds left for wages. Which chest shall hold my pay? Look at one and say 'this one',
+   218.1 [🗝 Mira the Vaultkeeper → @SimAnna] or 'the same as Tomas' for 150, 64, 0, or 'place a chest here'. You have paid me 0 Emeralds so far: we are strangers still. 32 more and we are acquainted.
+   221.6 [⛏ Dorin Deepdelve → @SimAnna] From now on the chest at 20, 64, 0 pays Dorin, Mira and Tomas. Put Emeralds in the pay chest and I begin.
+   223.5 [⚖ Barnaby the Peddler] Look how lively the noon road is, Orin Ironforge — even the couriers ride faster when SimAnna keeps the wilds in check.
+   225.7 [⚒ Orin Ironforge] True enough, Barnaby the Peddler! Honest trade thrives beneath a clear midday sky.
+   226.2 [🗝 Mira the Vaultkeeper → @SimAnna] I am at 32, 64, 12. So far 0 stacks sorted; 0 Emeralds left for wages. Put Emeralds in the pay chest and I begin. Look at a chest, near or far, and say 'this chest is for wood',
+   226.2 [🗝 Mira the Vaultkeeper → @SimAnna] or say 'propose a layout' and I choose. You have paid me 0 Emeralds so far: we are strangers still. 32 more and we are acquainted.
+   227.9 [⛏ Dorin Deepdelve → @SimAnna] The tunnel is finished. Tell me where to dig next.
+   227.9 multiplayer.player.left(⛏ [Miner] Dorin)
+   250.0 Welcome back to Valoria, SimAnna.
+   258.8 multiplayer.player.left(🗡 [Outlaw] Pip)
+   264.2 [⚖ Barnaby the Peddler] Word travels fast down the trail, Orin Ironforge — the brigands grow bolder since SimAnna honed their steel.
+   277.5 [🌾 Tomas the Harvestwarden → @SimAnna] I am at 24, 64, 1. So far 0 crops harvested; 6 Emeralds left for wages. I harvest again as soon as enough crops are ripe. You have paid me 0 Emeralds so far: we are strangers still.
+   277.5 [🌾 Tomas the Harvestwarden → @SimAnna] 32 more and we are acquainted.
+   315.2 Welcome back to Valoria, SimAnna.
+   315.8 multiplayer.player.joined(SimBinh)
+   341.9 [⛏ Dorin Deepdelve → @SimAnna] I am resting and come back when there is work. Step 20 of 20 is dug, 120 blocks in all; 6 Emeralds left for wages. The tunnel is finished. Tell me where to dig next.
+   341.9 [⛏ Dorin Deepdelve → @SimAnna] You have paid me 1 Emerald so far: we are strangers still. 31 more and we are acquainted.
+   344.5 [🗝 Mira the Vaultkeeper → @SimAnna] I am resting and come back when there is work. So far 0 stacks sorted; 6 Emeralds left for wages. Next I sort whatever you put in the shared chest.
+   344.5 [🗝 Mira the Vaultkeeper → @SimAnna] You have paid me 0 Emeralds so far: we are strangers still. 32 more and we are acquainted.
+   347.2 [🌾 Tomas the Harvestwarden → @SimAnna] I am resting and come back when there is work. So far 0 crops harvested; 6 Emeralds left for wages. I harvest again as soon as enough crops are ripe.
+   347.2 [🌾 Tomas the Harvestwarden → @SimAnna] You have paid me 0 Emeralds so far: we are strangers still. 32 more and we are acquainted.
+   357.1 [⛏ Dorin Deepdelve → @SimAnna] End our contract? You get back everything I hold: 0 items and 0 Emeralds. Say 'yes' to end it.
+   360.8 [Valoria] If that was for Dorin, say '@dorin yes'.
+   363.6 [⛏ Dorin Deepdelve → @SimAnna] Very well, nothing changes.
+   372.6 [⛏ Dorin Deepdelve → @SimAnna] End our contract? You get back everything I hold: 0 items and 0 Emeralds. Say 'yes' to end it.
+   375.1 [⛏ Dorin Deepdelve → @SimAnna] Our contract is over. Farewell, and thank you.
+   377.8 [🗝 Mira the Vaultkeeper → @SimAnna] End our contract? You get back everything I hold: 0 items and 0 Emeralds. Say 'yes' to end it.
+   380.6 [🗝 Mira the Vaultkeeper → @SimAnna] Our contract is over. Farewell, and thank you.
+   383.1 [🌾 Tomas the Harvestwarden → @SimAnna] End our contract? You get back everything I hold: 0 items and 0 Emeralds. Say 'yes' to end it.
+   385.8 [🌾 Tomas the Harvestwarden → @SimAnna] Our contract is over. Farewell, and thank you.
+   391.5 [⛏ Dorin Deepdelve → @SimAnna] I hold no contract with you now. I dig 128 blocks per Emerald. Ores, if you want them: 1 Emerald per 16 coal-like, 8 iron or gold, 1 diamond.
+   391.5 [⛏ Dorin Deepdelve → @SimAnna] Caving with you: 6 Emeralds for 20 minutes, torches and all ore included. Say 'yes' and I start.

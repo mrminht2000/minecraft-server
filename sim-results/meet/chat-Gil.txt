@@ -1,0 +1,25 @@
+    15.0 ✦ Welcome to Valoria, Gil.
+    15.1 Call @god anywhere for blessings, dawn, clear skies, or guidance.
+    15.1 Look at any NPC or tag @name to speak, trade, or take errands.
+    15.1 Hang a Bell at home to ward off outlaw spawns, or type !afk when away.
+    15.1 Unsure where to begin? Type !next. For all words of power, type !guide.
+   186.7 multiplayer.player.joined(Pip)
+   191.2 multiplayer.player.joined(Rowan)
+   225.3 multiplayer.player.left(🗡 [Outlaw] Pip)
+   249.5 multiplayer.player.joined(Garrett)
+   286.9 multiplayer.player.left(🗡 [Rogue] Garrett)
+   310.7 multiplayer.player.joined(🗡 [Outlaw] Pip)
+   348.0 multiplayer.player.left(🗡 [Outlaw] Pip)
+   371.9 multiplayer.player.joined(🗡 [Outlaw] Pip)
+   409.1 multiplayer.player.left(🗡 [Outlaw] Pip)
+   433.0 multiplayer.player.joined(🗡 [Outlaw] Pip)
+   470.2 multiplayer.player.left(🗡 [Outlaw] Pip)
+   494.2 multiplayer.player.joined(🗡 [Outlaw] Pip)
+   528.3 multiplayer.player.left(🗡 [Outlaw] Pip)
+   555.4 multiplayer.player.joined(🗡 [Outlaw] Pip)
+   592.4 multiplayer.player.left(🗡 [Outlaw] Pip)
+   604.6 multiplayer.player.joined(Freya)
+   605.6 multiplayer.player.joined(Aldric)
+   606.4 [Valoria] ✦ A Grand Caravan sets stalls Northeast, 34 blocks away!
+   615.7 multiplayer.player.joined(🗡 [Outlaw] Pip)
+   650.0 multiplayer.player.left(🗡 [Outlaw] Pip)

@@ -1,0 +1,41 @@
+     8.7 ✦ Welcome to Valoria, SimOp.
+     8.7 Call @god anywhere for blessings, dawn, clear skies, or guidance.
+     8.7 Look at any NPC or tag @name to speak, trade, or take errands.
+     8.7 Hang a Bell at home to ward off outlaw spawns, or type !afk when away.
+     8.7 Unsure where to begin? Type !next. For all words of power, type !guide.
+    10.3 multiplayer.player.joined(Barnaby)
+    11.3 multiplayer.player.joined(Orin)
+    12.4 multiplayer.player.joined(Lyra)
+    13.4 multiplayer.player.joined(Aldric)
+    14.4 multiplayer.player.joined(Cedric)
+    14.5 [⚖ Barnaby the Peddler] Fine company to share the road with, Orin Ironforge — heard any strange rumors from the frontier?
+    15.4 multiplayer.player.joined(Eldrin)
+    16.4 multiplayer.player.joined(Thorne)
+    16.7 [⚒ Orin Ironforge] Only that SimAnna's name keeps climbing higher in the Guild's ledgers, Barnaby the Peddler!
+    17.4 multiplayer.player.joined(Freya)
+    18.4 multiplayer.player.joined(Valen)
+    19.2 [Valoria] Guild traders have arrived. Walk close to talk or right-click to browse.
+    62.1 [⚗ Lyra Starweaver → @SimAnna] I am Lyra, alchemist. I sell brewing herbs and bottled experience, and now and then I have an errand for thee.
+    66.1 [⚗ Lyra Starweaver → @SimAnna] I sell: 6x Bottle o' Enchanting (4 Emeralds), 4x Nether Wart (5 Emeralds), 2x Blaze Powder (6 Emeralds), 8x Glowstone Dust (3 Emeralds), 6x Golden Carrot (3 Emeralds).
+    70.1 [⚗ Lyra Starweaver → @SimAnna] Well enough, SimAnna, and better for being asked. And you?
+   166.7 chat.type.advancement.task(SimAnna, chat.square_brackets(advancements.adventure.trade.title()))
+   188.7 multiplayer.player.joined(Pip)
+   192.8 multiplayer.player.joined(Rowan)
+   196.8 [🗡 Pip the Runaway Squire → @SimOp] En garde! My master says I leap too far and breathe too hard. Prove him wrong with me! I practised on a fence post all morning. I won!
+   202.0 [🗡 Pip the Runaway Squire → @SimAnna] Aha, a real opponent! I warn thee, I always shout before I strike. Wait, should I have told thee that? I practised on a fence post all morning. I won!
+   212.6 multiplayer.player.left(✨ [Enchanter] Eldrin)
+   214.0 [Valoria] Eldrin the Enchanter is gone from this road. Another day may bring them back.
+   229.1 [Valoria] ⚔ Pip the Runaway Squire drew steel against SimAnna.
+   242.3 [🗡 Pip the Runaway Squire → @SimAnna] Feel the weight of true steel!
+   248.1 [🗡 Pip the Runaway Squire → @SimAnna] Is that all, SimAnna? Pitiful. Thy life is worth 8 Emeralds to me. Pay and crawl home.
+   256.2 multiplayer.player.joined(Aetherion)
+   263.1 [🗡 Pip the Runaway Squire → @SimAnna] Lost thy tongue, SimAnna? I help myself, then. Farewell.
+   269.2 multiplayer.player.left(🗡 [Outlaw] Pip)
+   272.1 [⚒ Orin Ironforge → @SimAnna] Hmph. Eat something, hit something, sleep. Works every time, SimAnna.
+   280.1 [⚗ Lyra Starweaver → @SimAnna] Oh, one of us, SimAnna! Orin Ironforge is the smith who pays bounties for outlaws, sells anvils and armor trims, and hires out Dorin the miner. 7 blocks northwest.
+   298.2 multiplayer.player.joined(Garrett)
+   300.8 multiplayer.player.left(🗡 [Rogue] Garrett)
+   369.6 multiplayer.player.joined(Bjorn)
+   370.7 multiplayer.player.left(❄ [Outlaw] Bjorn)
+   385.6 [Valoria] Seraph Aetherion's light fades back into the skies.
+   385.6 multiplayer.player.left(✦ [God] Aetherion)

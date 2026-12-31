@@ -1,0 +1,47 @@
+     3.9 ✦ Welcome to Valoria, SimOp.
+     3.9 Call @god anywhere for blessings, dawn, clear skies, or guidance.
+     3.9 Look at any NPC or tag @name to speak, trade, or take errands.
+     3.9 Hang a Bell at home to ward off outlaw spawns, or type !afk when away.
+     3.9 Unsure where to begin? Type !next. For all words of power, type !guide.
+     9.2 multiplayer.player.joined(Thalassa)
+    14.3 [🌊 Captain Thalassa the Tidebreaker → @SimOp] No ship sails these waters unchallenged — let's see if you swim faster than my trident!
+    14.3 [Valoria] Thalassa dares you to a boat race past five floating lights.
+Say 'yes' to row, or 'no'.
+    16.3 [🌊 Captain Thalassa the Tidebreaker → @SimOp] Five lights on the water, SimOp. Last one there scrubs my deck! Ready...
+    17.2 [bar] ✦ 2...
+    18.1 [bar] ✦ Row! 5 marks ahead
+    20.3 [bar] ✦ 4 marks left
+    23.6 [bar] ✦ 3 marks left
+    26.5 [bar] ✦ 2 marks left
+    29.7 [bar] ✦ 1 mark left
+    32.8 [🌊 Captain Thalassa the Tidebreaker → @SimOp] Beaten in my own waters! Hold out your hands, SimOp. You earned this.
+    32.8 [Valoria] Won from the captain: 6 Emeralds, prismarine crystals and a nautilus shell.
+    37.2 [🌊 Captain Thalassa the Tidebreaker → @SimOp] Five lights on the water, SimOp. Last one there scrubs my deck! Ready...
+    38.1 [bar] ✦ 2...
+    39.1 [bar] ✦ 1...
+    40.1 [bar] ✦ Row! 5 marks ahead
+    42.5 [bar] ✦ 4 marks left
+    45.4 [bar] ✦ 3 marks left
+    48.3 [bar] ✦ 2 marks left
+    51.6 [bar] ✦ 1 mark left
+    54.6 [🌊 Captain Thalassa the Tidebreaker → @SimOp] Beaten in my own waters! Hold out your hands, SimOp. You earned this.
+    54.6 [Valoria] The captain pays only for the first race you win in a day.
+    58.8 [🌊 Captain Thalassa the Tidebreaker → @SimOp] Five lights on the water, SimOp. Last one there scrubs my deck! Ready...
+    59.8 [bar] ✦ 2...
+    60.8 [bar] ✦ 1...
+    61.8 [bar] ✦ Row! 5 marks ahead
+    66.3 [bar] ✦ 4 marks left
+    72.2 [bar] ✦ 3 marks left
+    77.8 [bar] ✦ 2 marks left
+    80.8 [🌊 Captain Thalassa the Tidebreaker → @SimOp] Too slow, SimOp! The sea likes me better. Try me again.
+    82.8 [🌊 Captain Thalassa the Tidebreaker → @SimOp] Five lights on the water, SimOp. Last one there scrubs my deck! Ready...
+    83.7 [bar] ✦ 2...
+    84.7 [bar] ✦ 1...
+    85.7 [bar] ✦ Row! 5 marks ahead
+    95.4 [🌊 Captain Thalassa the Tidebreaker → @SimOp] Where are you off to, SimOp? Fine, no race then.
+    96.5 [🌊 Captain Thalassa the Tidebreaker → @SimOp] Race me on what, your knees? Take the oars of a boat first, SimOp.
+   100.7 [🌊 Captain Thalassa the Tidebreaker → @SimOp] Five lights on the water, SimOp. Last one there scrubs my deck! Ready...
+   101.6 [bar] ✦ 2...
+   102.6 [bar] ✦ 1...
+   103.6 [bar] ✦ Row! 5 marks ahead
+   138.0 Welcome back to Valoria, SimOp.

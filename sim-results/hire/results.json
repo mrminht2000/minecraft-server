@@ -1,0 +1,1167 @@
+[
+ {
+  "id": "who",
+  "ok": true,
+  "detail": {
+   "say": "@barnaby who can dig tunnels for me?",
+   "read": [
+    "[⚖ Barnaby the Peddler → @SimAnna] Dorin digs tunnels, 128 blocks per Emerald. Hire through Orin. Orin: 4 blocks west."
+   ],
+   "sec": 0.1
+  },
+  "t": 25.4
+ },
+ {
+  "id": "price",
+  "ok": true,
+  "detail": {
+   "say": "@orin how much does a miner cost?",
+   "read": [
+    "[⚒ Orin Ironforge → @SimAnna] Dorin digs tunnels, 128 blocks per Emerald. You choose the way and his pay chest. He also goes caving with you. Shall I send for him?"
+   ],
+   "sec": 0.9
+  },
+  "t": 29.3
+ },
+ {
+  "id": "no",
+  "ok": true,
+  "detail": {
+   "say": "@orin no thanks",
+   "read": [
+    "[⚒ Orin Ironforge → @SimAnna] As you wish. The offer stands whenever you need it."
+   ],
+   "sec": 1.4
+  },
+  "t": 33.3
+ },
+ {
+  "id": "no-contract-yet",
+  "ok": true,
+  "detail": "ERR not_found",
+  "t": 33.8
+ },
+ {
+  "id": "dorin-offer",
+  "ok": true,
+  "detail": {
+   "say": "@orin I would like to hire Dorin, what does it cost?",
+   "read": [
+    "[⚒ Orin Ironforge → @SimAnna] Dorin digs tunnels, 128 blocks per Emerald. You choose the way and his pay chest. He also goes caving with you. Shall I send for him?"
+   ],
+   "sec": 1.0
+  },
+  "t": 37.3
+ },
+ {
+  "id": "dorin-yes",
+  "ok": true,
+  "detail": {
+   "say": "@orin yes",
+   "read": [
+    "multiplayer.player.joined(Dorin)",
+    "[⚒ Orin Ironforge → @SimAnna] Done. Dorin is on the way to you.",
+    "[⛏ Dorin Deepdelve → @SimAnna] Dorin at your service; ask me for 'status' at any time. Which chest shall hold my pay? Look at one and say 'this one', or say 'place a chest here' and I set one down where you look."
+   ],
+   "sec": 1.7
+  },
+  "t": 41.6
+ },
+ {
+  "id": "dorin-hired",
+  "ok": true,
+  "detail": {
+   "id": "dorin-simanna",
+   "type": "dorin",
+   "worker": "dorin",
+   "owner": "SimAnna",
+   "extra": "false",
+   "mult": "1.00",
+   "credit": "0",
+   "wages": "0",
+   "escrow": "0",
+   "paused": "false",
+   "reason": "none",
+   "unpaid": "false",
+   "closing": "false",
+   "enabled": "true",
+   "units": "0",
+   "funds": "0",
+   "has": "none",
+   "turn": "true",
+   "online": "true",
+   "held": "false",
+   "dim": "minecraft:overworld",
+   "at": "none",
+   "cave": "0"
+  },
+  "t": 42.2
+ },
+ {
+  "id": "dorin-here",
+  "ok": true,
+  "detail": [
+   [
+    0.5,
+    64.0,
+    2.5
+   ],
+   [
+    -2.0,
+    64.0,
+    2.5
+   ]
+  ],
+  "t": 42.2
+ },
+ {
+  "id": "sky",
+  "ok": true,
+  "detail": {
+   "say": "@dorin this one",
+   "read": [
+    "[⛏ Dorin Deepdelve → @SimAnna] Look straight at the chest, or tap it with the Surveyor's Wand, then tell me again."
+   ],
+   "sec": 0.1
+  },
+  "t": 45.4
+ },
+ {
+  "id": "is-it-ok",
+  "ok": null,
+  "detail": {
+   "say": "@dorin is this chest ok?",
+   "read": [
+    "[⛏ Dorin Deepdelve → @SimAnna] No, I do not use that chest."
+   ],
+   "sec": 0.1
+  },
+  "t": 48.9
+ },
+ {
+  "id": "question-takes-nothing",
+  "ok": true,
+  "detail": {
+   "id": "dorin-simanna",
+   "type": "dorin",
+   "worker": "dorin",
+   "owner": "SimAnna",
+   "extra": "false",
+   "mult": "1.00",
+   "credit": "0",
+   "wages": "0",
+   "escrow": "0",
+   "paused": "false",
+   "reason": "none",
+   "unpaid": "false",
+   "closing": "false",
+   "enabled": "true",
+   "units": "0",
+   "funds": "0",
+   "has": "none",
+   "turn": "true",
+   "online": "true",
+   "held": "false",
+   "dim": "minecraft:overworld",
+   "at": "none",
+   "cave": "0"
+  },
+  "t": 49.4
+ },
+ {
+  "id": "this-one-untagged",
+  "ok": true,
+  "detail": {
+   "say": "this one",
+   "read": [
+    "[⛏ Dorin Deepdelve → @SimAnna] I take my pay from the chest at 20, 64, 0. Which chest takes what I dig? Look at one and say 'this one', or 'the same chest' for my pay chest, or 'place a chest here'."
+   ],
+   "sec": 0.1
+  },
+  "t": 51.7
+ },
+ {
+  "id": "same-chest",
+  "ok": true,
+  "detail": {
+   "say": "@dorin the same chest",
+   "read": [
+    "[⛏ Dorin Deepdelve → @SimAnna] Everything I dig goes into the chest at 20, 64, 0. Stand where the tunnel should begin and tell me the way. For example '@dorin dig north 100 blocks'."
+   ],
+   "sec": 0.2
+  },
+  "t": 54.4
+ },
+ {
+  "id": "status-no-plan",
+  "ok": true,
+  "detail": {
+   "say": "@dorin status",
+   "read": [
+    "[⛏ Dorin Deepdelve → @SimAnna] I am at 0, 64, 2. So far 0 blocks dug; 0 Emeralds left for wages. Stand where the tunnel should begin and tell me the way. For example '@dorin dig north 100 blocks'.",
+    "[⛏ Dorin Deepdelve → @SimAnna] You have paid me 0 Emeralds so far: we are strangers still. 32 more and we are acquainted."
+   ],
+   "sec": 0.1
+  },
+  "t": 57.2
+ },
+ {
+  "id": "vi-price",
+  "ok": true,
+  "detail": {
+   "say": "@orin thuê Dorin bao nhiêu tiền?",
+   "read": [
+    "[⚒ Orin Ironforge → @SimBinh] Dorin digs tunnels, 128 blocks per Emerald. You choose the way and his pay chest. He also goes caving with you. Shall I send for him?"
+   ],
+   "sec": 0.2
+  },
+  "t": 60.3
+ },
+ {
+  "id": "vi-yes",
+  "ok": true,
+  "detail": {
+   "say": "@orin đồng ý",
+   "read": [
+    "[⚒ Orin Ironforge → @SimBinh] Done. Dorin is on the way to you.",
+    "[⛏ Dorin Deepdelve → @SimBinh] Dorin at your service; ask me for 'status' at any time. Which chest shall hold my pay? Look at one and say 'this one', or say 'place a chest here' and I set one down where you look."
+   ],
+   "sec": 1.4
+  },
+  "t": 64.3
+ },
+ {
+  "id": "vi-other-chest",
+  "ok": true,
+  "detail": {
+   "say": "@dorin rương này",
+   "read": [
+    "[⛏ Dorin Deepdelve → @SimBinh] That belongs to someone else. I will not touch it."
+   ],
+   "sec": 0.2
+  },
+  "t": 67.8
+ },
+ {
+  "id": "vi-this",
+  "ok": true,
+  "detail": {
+   "say": "@dorin rương này",
+   "read": [
+    "[⛏ Dorin Deepdelve → @SimBinh] I take my pay from the chest at 20, 64, 20. Which chest takes what I dig? Look at one and say 'this one', or 'the same chest' for my pay chest, or 'place a chest here'."
+   ],
+   "sec": 0.1
+  },
+  "t": 71.2
+ },
+ {
+  "id": "vi-place",
+  "ok": true,
+  "detail": {
+   "say": "@dorin đặt rương ở đây",
+   "read": [
+    "[⛏ Dorin Deepdelve → @SimBinh] Everything I dig goes into the chest at 30, 64, 20. Stand where the tunnel should begin and tell me the way. For example '@dorin dig north 100 blocks'."
+   ],
+   "sec": 0.1
+  },
+  "t": 74.8
+ },
+ {
+  "id": "vi-placed",
+  "ok": true,
+  "detail": "30, 65, 20 has the following block data: {z: 20, x: 30, is_waxed: 0b, id: \"minecraft:sign\", y: 65, front_text: {color: \"black\", messages: [\"Mined Goods\", \"DORIN\", \"\", \"\"], has_glowing_text: 0b}, components: {}, back_text: {color: \"black\", messages: [\"\", \"\", \"\", \"\"], has_glowing_text: 0b}}",
+  "t": 75.3
+ },
+ {
+  "id": "vi-status",
+  "ok": true,
+  "detail": {
+   "say": "@dorin tới đâu rồi",
+   "read": [
+    "[⛏ Dorin Deepdelve → @SimBinh] I am at 0, 64, 2. So far 0 blocks dug; 0 Emeralds left for wages. Stand where the tunnel should begin and tell me the way. For example '@dorin dig north 100 blocks'.",
+    "[⛏ Dorin Deepdelve → @SimBinh] You have paid me 0 Emeralds so far: we are strangers still. 32 more and we are acquainted."
+   ],
+   "sec": 0.1
+  },
+  "t": 77.4
+ },
+ {
+  "id": "mira-offer",
+  "ok": true,
+  "detail": {
+   "say": "@barnaby I would like to hire Mira, what does it cost?",
+   "read": [
+    "[⚖ Barnaby the Peddler → @SimAnna] I know Mira: she sorts a storehouse, 54 stacks per Emerald. You mark the zone and choose her pay chest. Shall I send for her?"
+   ],
+   "sec": 0.1
+  },
+  "t": 80.6
+ },
+ {
+  "id": "mira-yes",
+  "ok": true,
+  "detail": {
+   "say": "@barnaby yes",
+   "read": [
+    "[⚖ Barnaby the Peddler → @SimAnna] Take this Surveyor's Wand. Right-click two opposite corners of your storehouse with the Surveyor's Wand. Then say '@mira start'. 128x64x128 blocks at most."
+   ],
+   "sec": 1.4
+  },
+  "t": 84.5
+ },
+ {
+  "id": "wand",
+  "ok": true,
+  "detail": {
+   "dim": "minecraft:overworld",
+   "pos1": "14,63,-6",
+   "pos2": "34,63,12"
+  },
+  "t": 87.4
+ },
+ {
+  "id": "mira-start",
+  "ok": true,
+  "detail": {
+   "say": "@mira start",
+   "read": [
+    "multiplayer.player.joined(Mira)",
+    "[🗝 Mira the Vaultkeeper → @SimAnna] Mira at your service; ask me for 'status' at any time. Which chest shall hold my pay? Look at one and say 'this one', or 'the same as Dorin' for 20, 64, 0, or 'place a chest here'."
+   ],
+   "sec": 0.4
+  },
+  "t": 90.0
+ },
+ {
+  "id": "mira-same",
+  "ok": true,
+  "detail": {
+   "say": "@mira the same as Dorin",
+   "read": [
+    "[🗝 Mira the Vaultkeeper → @SimAnna] I take my pay from the chest at 20, 64, 0. I share it with Dorin. Which chest shall I sort goods from? It may stand anywhere, I walk there.",
+    "[🗝 Mira the Vaultkeeper → @SimAnna] Look at one and say 'this one', or say 'place a chest here'."
+   ],
+   "sec": 0.1
+  },
+  "t": 92.6
+ },
+ {
+  "id": "mira-place",
+  "ok": true,
+  "detail": {
+   "say": "@mira place a chest here",
+   "read": [
+    "[🗝 Mira the Vaultkeeper → @SimAnna] I will empty the shared chest at 26, 64, 2 for you. Put Emeralds in the pay chest and I begin. Look at a chest, near or far, and say 'this chest is for wood',",
+    "[🗝 Mira the Vaultkeeper → @SimAnna] or say 'propose a layout' and I choose."
+   ],
+   "sec": 0.1
+  },
+  "t": 96.1
+ },
+ {
+  "id": "mira-away-look",
+  "ok": true,
+  "detail": {
+   "say": "@mira take your chest away",
+   "read": [
+    "[🗝 Mira the Vaultkeeper → @SimAnna] Look straight at a chest that I put down for you, then tell me again."
+   ],
+   "sec": 0.1
+  },
+  "t": 98.7
+ },
+ {
+  "id": "mira-away",
+  "ok": true,
+  "detail": {
+   "say": "@mira take your chest away",
+   "read": [
+    "[🗝 Mira the Vaultkeeper → @SimAnna] The chest is gone again, and its sign with it. Which chest shall I sort goods from? It may stand anywhere, I walk there. Look at one and say 'this one', or say 'place a chest here'."
+   ],
+   "sec": 0.2
+  },
+  "t": 102.3
+ },
+ {
+  "id": "mira-chest-gone",
+  "ok": true,
+  "detail": "",
+  "t": 102.8
+ },
+ {
+  "id": "mira-drop-is-pay",
+  "ok": true,
+  "detail": {
+   "say": "@mira this one",
+   "read": [
+    "[🗝 Mira the Vaultkeeper → @SimAnna] That is a pay chest. The Emeralds would be sorted away, so choose another."
+   ],
+   "sec": 0.1
+  },
+  "t": 105.7
+ },
+ {
+  "id": "mira-drop",
+  "ok": true,
+  "detail": {
+   "say": "@mira this one",
+   "read": [
+    "[🗝 Mira the Vaultkeeper → @SimAnna] I will empty the shared chest at 22, 64, 0 for you. Put Emeralds in the pay chest and I begin. Look at a chest, near or far, and say 'this chest is for wood',",
+    "[🗝 Mira the Vaultkeeper → @SimAnna] or say 'propose a layout' and I choose."
+   ],
+   "sec": 0.1
+  },
+  "t": 109.3
+ },
+ {
+  "id": "tomas-offer",
+  "ok": true,
+  "detail": {
+   "say": "@freya I would like to hire Tomas, what does it cost?",
+   "read": [
+    "[🌾 Freya the Harvestkeeper → @SimAnna] Tomas tends fields: 128 crops per Emerald, or 16 animals fed. You mark the field and choose his pay chest. Shall I send for him?"
+   ],
+   "sec": 0.2
+  },
+  "t": 112.4
+ },
+ {
+  "id": "tomas-yes",
+  "ok": true,
+  "detail": {
+   "say": "@freya yes",
+   "read": [
+    "multiplayer.player.joined(Tomas)",
+    "[🌾 Freya the Harvestkeeper → @SimAnna] Done. Tomas is on the way to you.",
+    "[🌾 Tomas the Harvestwarden → @SimAnna] Tomas at your service; ask me for 'status' at any time. Which chest shall hold my pay? Look at one and say 'this one', or 'the same as Dorin' for 20, 64, 0, or 'place a chest here'."
+   ],
+   "sec": 1.6
+  },
+  "t": 116.7
+ },
+ {
+  "id": "tomas-start",
+  "ok": true,
+  "detail": {
+   "say": "@tomas start",
+   "read": [
+    "[🌾 Tomas the Harvestwarden → @SimAnna] Back to work. Which chest shall hold my pay? Look at one and say 'this one', or 'the same as Dorin' for 20, 64, 0, or 'place a chest here'."
+   ],
+   "sec": 0.0
+  },
+  "t": 121.7
+ },
+ {
+  "id": "tomas-patience",
+  "ok": null,
+  "detail": {
+   "said while waiting 25 s": [],
+   "online": "There are 15 of a max of 40 players online: SimAnna, SimBinh, SimOp, ⚖ [Merchant] Barnaby, ⚒ [Smith] Orin, ⚗ [Alchemist] Lyra, 📜 [Lore] Aldric, 🏛 [Architect] Cedric, ✨ [Enchanter] Eldrin, ⚔ [Captain] Thorne, 🌾 [Harvest] Freya, 🏆 [Herald] Valen, ⛏ [Miner] Dorin, 🗝 [Clerk] Mira, 🌾 [Farmer] Tomas"
+  },
+  "t": 147.2
+ },
+ {
+  "id": "tomas-asks-again",
+  "ok": true,
+  "detail": {
+   "say": "@tomas status",
+   "read": [
+    "[🌾 Tomas the Harvestwarden → @SimAnna] I am at 19, 64, -4. So far 0 crops harvested; 0 Emeralds left for wages. Which chest shall hold my pay? Look at one and say 'this one',",
+    "[🌾 Tomas the Harvestwarden → @SimAnna] or 'the same as Dorin' for 20, 64, 0, or 'place a chest here'. You have paid me 0 Emeralds so far: we are strangers still. 32 more and we are acquainted."
+   ],
+   "sec": 0.1
+  },
+  "t": 149.3
+ },
+ {
+  "id": "far-chest",
+  "ok": true,
+  "detail": {
+   "say": "@tomas this one",
+   "read": [
+    "[🌾 Tomas the Harvestwarden → @SimAnna] I take my pay from the chest at 150, 64, 0. Another one pays Dorin and Mira. Say 'this is the pay chest for everyone' to change that. Which chest takes the harvest?",
+    "[🌾 Tomas the Harvestwarden → @SimAnna] Look at one and say 'this one', or 'the same chest' for my pay chest, or 'place a chest here'."
+   ],
+   "sec": 0.2
+  },
+  "t": 152.8
+ },
+ {
+  "id": "same-as-mira",
+  "ok": true,
+  "detail": {
+   "say": "@tomas use the same chest as Mira",
+   "read": [
+    "[🌾 Tomas the Harvestwarden → @SimAnna] The harvest goes into the chest at 22, 64, 0. I share it with Mira. Put Emeralds in the pay chest and I begin."
+   ],
+   "sec": 0.1
+  },
+  "t": 155.6
+ },
+ {
+  "id": "tomas-status",
+  "ok": null,
+  "detail": {
+   "say": "@tomas status",
+   "read": [
+    "[🌾 Tomas the Harvestwarden → @SimAnna] I am at 19, 64, -4. So far 0 crops harvested; 0 Emeralds left for wages. Put Emeralds in the pay chest and I begin. You have paid me 0 Emeralds so far: we are strangers still.",
+    "[🌾 Tomas the Harvestwarden → @SimAnna] 32 more and we are acquainted."
+   ],
+   "sec": 0.1
+  },
+  "t": 158.2
+ },
+ {
+  "id": "plan",
+  "ok": true,
+  "detail": {
+   "say": "@dorin dig north 20 blocks",
+   "read": [
+    "[⛏ Dorin Deepdelve → @SimAnna] From where you stand: tunnel north 20 blocks, 2x3. About 120 blocks, 1 Emerald.",
+    "[⛏ Dorin Deepdelve → @SimAnna] Ores stay in the wall unless you say 'mine ores' (1 Emerald per 16 coal-like, 8 iron or gold, 1 diamond). Say 'yes' and I dig."
+   ],
+   "sec": 0.1
+  },
+  "t": 161.2
+ },
+ {
+  "id": "plan-yes",
+  "ok": true,
+  "detail": {
+   "say": "@dorin yes",
+   "read": [
+    "[⛏ Dorin Deepdelve → @SimAnna] The way is marked. Put Emeralds in the pay chest and I begin."
+   ],
+   "sec": 0.2
+  },
+  "t": 163.9
+ },
+ {
+  "id": "unpaid",
+  "ok": true,
+  "detail": {
+   "say": "@dorin status",
+   "read": [
+    "[⛏ Dorin Deepdelve → @SimAnna] I am at 40, 64, 30. Step 0 of 20 is dug, 0 blocks in all; 0 Emeralds left for wages. My pay chest is empty, so I stopped. Put Emeralds in the pay chest and I begin.",
+    "[⛏ Dorin Deepdelve → @SimAnna] You have paid me 0 Emeralds so far: we are strangers still. 32 more and we are acquainted."
+   ],
+   "sec": 0.2
+  },
+  "t": 178.7
+ },
+ {
+  "id": "starts-after-pay",
+  "ok": true,
+  "detail": [
+   9.1,
+   {
+    "id": "dorin-simanna",
+    "type": "dorin",
+    "worker": "dorin",
+    "owner": "SimAnna",
+    "extra": "false",
+    "mult": "1.00",
+    "credit": "0",
+    "wages": "1",
+    "escrow": "2",
+    "paused": "false",
+    "reason": "none",
+    "unpaid": "false",
+    "closing": "false",
+    "enabled": "true",
+    "units": "2",
+    "funds": "9",
+    "has": "pay+supply+output+plan",
+    "turn": "true",
+    "online": "true",
+    "held": "false",
+    "dim": "minecraft:overworld",
+    "at": "39,64,30",
+    "endy": "64",
+    "cave": "0",
+    "need": "unpaid"
+   }
+  ],
+  "t": 188.3
+ },
+ {
+  "id": "stop",
+  "ok": true,
+  "detail": {
+   "say": "@dorin stop",
+   "read": [
+    "[⛏ Dorin Deepdelve → @SimAnna] I will rest until you say 'continue'."
+   ],
+   "sec": 0.1
+  },
+  "t": 190.4
+ },
+ {
+  "id": "stopped",
+  "ok": true,
+  "detail": [
+   "3",
+   {
+    "id": "dorin-simanna",
+    "type": "dorin",
+    "worker": "dorin",
+    "owner": "SimAnna",
+    "extra": "false",
+    "mult": "1.00",
+    "credit": "0",
+    "wages": "1",
+    "escrow": "3",
+    "paused": "true",
+    "reason": "owner",
+    "unpaid": "false",
+    "closing": "false",
+    "enabled": "true",
+    "units": "3",
+    "funds": "9",
+    "has": "pay+supply+output+plan",
+    "turn": "false",
+    "online": "true",
+    "held": "false",
+    "dim": "minecraft:overworld",
+    "at": "39,64,30",
+    "endy": "64",
+    "cave": "0",
+    "need": "unpaid"
+   }
+  ],
+  "t": 200.9
+ },
+ {
+  "id": "stop-status",
+  "ok": true,
+  "detail": {
+   "say": "@dorin status",
+   "read": [
+    "[⛏ Dorin Deepdelve → @SimAnna] I am at 40, 64, 30. Step 0 of 20 is dug, 3 blocks in all; 9 Emeralds left for wages. I stopped: you told me to rest. Say 'continue' when I may go on.",
+    "[⛏ Dorin Deepdelve → @SimAnna] You have paid me 1 Emerald so far: we are strangers still. 31 more and we are acquainted."
+   ],
+   "sec": 0.1
+  },
+  "t": 203.1
+ },
+ {
+  "id": "continue",
+  "ok": true,
+  "detail": {
+   "say": "@dorin continue",
+   "read": [
+    "[⛏ Dorin Deepdelve → @SimAnna] Back to work. Everything is in place.",
+    "[⛏ Dorin Deepdelve → @SimAnna] No torches in the supply chest. I dig on in the dark."
+   ],
+   "sec": 0.1
+  },
+  "t": 207.5
+ },
+ {
+  "id": "pay-chest-broken",
+  "ok": null,
+  "detail": [],
+  "t": 218.0
+ },
+ {
+  "id": "pay-chest-broken-status",
+  "ok": true,
+  "detail": {
+   "say": "@mira status",
+   "read": [
+    "[🗝 Mira the Vaultkeeper → @SimAnna] I am at 32, 64, 12. So far 0 stacks sorted; 0 Emeralds left for wages. Which chest shall hold my pay? Look at one and say 'this one',",
+    "[🗝 Mira the Vaultkeeper → @SimAnna] or 'the same as Tomas' for 150, 64, 0, or 'place a chest here'. You have paid me 0 Emeralds so far: we are strangers still. 32 more and we are acquainted."
+   ],
+   "sec": 0.1
+  },
+  "t": 220.1
+ },
+ {
+  "id": "for-everyone",
+  "ok": true,
+  "detail": {
+   "say": "@dorin this is the pay chest for everyone",
+   "read": [
+    "[⛏ Dorin Deepdelve → @SimAnna] From now on the chest at 20, 64, 0 pays Dorin, Mira and Tomas. Put Emeralds in the pay chest and I begin.",
+    "[⚖ Barnaby the Peddler] Look how lively the noon road is, Orin Ironforge — even the couriers ride faster when SimAnna keeps the wilds in check."
+   ],
+   "sec": 0.1
+  },
+  "t": 225.6
+ },
+ {
+  "id": "money-status",
+  "ok": null,
+  "detail": {
+   "say": "@mira status",
+   "read": [
+    "[🗝 Mira the Vaultkeeper → @SimAnna] I am at 32, 64, 12. So far 0 stacks sorted; 0 Emeralds left for wages. Put Emeralds in the pay chest and I begin. Look at a chest, near or far, and say 'this chest is for wood',",
+    "[🗝 Mira the Vaultkeeper → @SimAnna] or say 'propose a layout' and I choose. You have paid me 0 Emeralds so far: we are strangers still. 32 more and we are acquainted.",
+    "[⛏ Dorin Deepdelve → @SimAnna] The tunnel is finished. Tell me where to dig next.",
+    "multiplayer.player.left(⛏ [Miner] Dorin)"
+   ],
+   "sec": 0.1
+  },
+  "t": 230.0
+ },
+ {
+  "id": "money-1",
+  "ok": null,
+  "detail": [
+   {
+    "bags": 0,
+    "chests": 9,
+    "credit": 0,
+    "ground": 0
+   },
+   {
+    "bags": 0,
+    "chests": 0,
+    "credit": 0,
+    "ground": 9
+   }
+  ],
+  "t": 230.6
+ },
+ {
+  "id": "offline-works-on",
+  "ok": null,
+  "detail": [
+   "There are 15 of a max of 40 players online: SimBinh, SimOp, ⚖ [Merchant] Barnaby, ⚒ [Smith] Orin, ⚗ [Alchemist] Lyra, 📜 [Lore] Aldric, 🏛 [Architect] Cedric, ✨ [Enchanter] Eldrin, ⚔ [Captain] Thorne, 🌾 [Harvest] Freya, 🏆 [Herald] Valen, 🗝 [Clerk] Mira, 🌾 [Farmer] Tomas, 🗡 [Outlaw] Pip, 🌿 [Ranger] Rowan",
+   {
+    "id": "dorin-simanna",
+    "type": "dorin",
+    "worker": "dorin",
+    "owner": "SimAnna",
+    "extra": "false",
+    "mult": "1.00",
+    "credit": "0",
+    "wages": "1",
+    "escrow": "0",
+    "paused": "false",
+    "reason": "none",
+    "unpaid": "false",
+    "closing": "false",
+    "enabled": "true",
+    "units": "120",
+    "funds": "6",
+    "has": "pay+supply+output+plan",
+    "turn": "true",
+    "online": "false",
+    "held": "false",
+    "dim": "minecraft:overworld",
+    "at": "40,64,10",
+    "endy": "64",
+    "cave": "0",
+    "need": "done"
+   }
+  ],
+  "t": 238.6
+ },
+ {
+  "id": "welcome-back",
+  "ok": null,
+  "detail": [
+   "Welcome back to Valoria, SimAnna.",
+   "multiplayer.player.left(🗡 [Outlaw] Pip)"
+  ],
+  "t": 259.0
+ },
+ {
+  "id": "npcs-stay-over-director-restart",
+  "ok": true,
+  "detail": "There are 15 of a max of 40 players online: SimBinh, SimOp, ⚖ [Merchant] Barnaby, ⚒ [Smith] Orin, ⚗ [Alchemist] Lyra, 📜 [Lore] Aldric, 🏛 [Architect] Cedric, ✨ [Enchanter] Eldrin, ⚔ [Captain] Thorne, 🌾 [Harvest] Freya, 🏆 [Herald] Valen, 🗝 [Clerk] Mira, 🌾 [Farmer] Tomas, 🌿 [Ranger] Rowan, SimAnna",
+  "t": 277.4
+ },
+ {
+  "id": "after-director-restart",
+  "ok": true,
+  "detail": {
+   "say": "@tomas status",
+   "read": [
+    "[🌾 Tomas the Harvestwarden → @SimAnna] I am at 24, 64, 1. So far 0 crops harvested; 6 Emeralds left for wages. I harvest again as soon as enough crops are ripe. You have paid me 0 Emeralds so far: we are strangers still.",
+    "[🌾 Tomas the Harvestwarden → @SimAnna] 32 more and we are acquainted."
+   ],
+   "sec": 0.1
+  },
+  "t": 279.6
+ },
+ {
+  "id": "after-server-restart-dorin",
+  "ok": true,
+  "detail": {
+   "say": "@dorin status",
+   "read": [
+    "[⛏ Dorin Deepdelve → @SimAnna] I am resting and come back when there is work. Step 20 of 20 is dug, 120 blocks in all; 6 Emeralds left for wages. The tunnel is finished. Tell me where to dig next.",
+    "[⛏ Dorin Deepdelve → @SimAnna] You have paid me 1 Emerald so far: we are strangers still. 31 more and we are acquainted."
+   ],
+   "sec": 0.1
+  },
+  "t": 343.9
+ },
+ {
+  "id": "contract-after-restart-dorin",
+  "ok": true,
+  "detail": {
+   "id": "dorin-simanna",
+   "type": "dorin",
+   "worker": "dorin",
+   "owner": "SimAnna",
+   "extra": "false",
+   "mult": "1.00",
+   "credit": "0",
+   "wages": "1",
+   "escrow": "0",
+   "paused": "false",
+   "reason": "none",
+   "unpaid": "false",
+   "closing": "false",
+   "enabled": "true",
+   "units": "120",
+   "funds": "6",
+   "has": "pay+supply+output+plan",
+   "turn": "true",
+   "online": "false",
+   "held": "false",
+   "dim": "minecraft:overworld",
+   "at": "40,64,10",
+   "endy": "64",
+   "cave": "0"
+  },
+  "t": 344.4
+ },
+ {
+  "id": "after-server-restart-mira",
+  "ok": true,
+  "detail": {
+   "say": "@mira status",
+   "read": [
+    "[🗝 Mira the Vaultkeeper → @SimAnna] I am resting and come back when there is work. So far 0 stacks sorted; 6 Emeralds left for wages. Next I sort whatever you put in the shared chest.",
+    "[🗝 Mira the Vaultkeeper → @SimAnna] You have paid me 0 Emeralds so far: we are strangers still. 32 more and we are acquainted."
+   ],
+   "sec": 0.0
+  },
+  "t": 346.5
+ },
+ {
+  "id": "contract-after-restart-mira",
+  "ok": true,
+  "detail": {
+   "id": "mira-simanna",
+   "type": "mira",
+   "worker": "mira",
+   "owner": "SimAnna",
+   "extra": "false",
+   "mult": "1.00",
+   "credit": "0",
+   "wages": "0",
+   "escrow": "0",
+   "paused": "false",
+   "reason": "none",
+   "unpaid": "false",
+   "closing": "false",
+   "enabled": "true",
+   "units": "0",
+   "funds": "6",
+   "has": "pay+drop",
+   "turn": "true",
+   "online": "false",
+   "held": "false",
+   "dim": "minecraft:overworld",
+   "at": "19,64,0",
+   "labels": "-1"
+  },
+  "t": 347.0
+ },
+ {
+  "id": "after-server-restart-tomas",
+  "ok": true,
+  "detail": {
+   "say": "@tomas status",
+   "read": [
+    "[🌾 Tomas the Harvestwarden → @SimAnna] I am resting and come back when there is work. So far 0 crops harvested; 6 Emeralds left for wages. I harvest again as soon as enough crops are ripe.",
+    "[🌾 Tomas the Harvestwarden → @SimAnna] You have paid me 0 Emeralds so far: we are strangers still. 32 more and we are acquainted."
+   ],
+   "sec": 0.1
+  },
+  "t": 349.3
+ },
+ {
+  "id": "contract-after-restart-tomas",
+  "ok": true,
+  "detail": {
+   "id": "tomas-simanna",
+   "type": "tomas",
+   "worker": "tomas",
+   "owner": "SimAnna",
+   "extra": "false",
+   "mult": "1.00",
+   "credit": "0",
+   "wages": "0",
+   "escrow": "0",
+   "paused": "false",
+   "reason": "none",
+   "unpaid": "false",
+   "closing": "false",
+   "enabled": "true",
+   "units": "0",
+   "funds": "6",
+   "has": "pay+produce",
+   "turn": "true",
+   "online": "false",
+   "held": "false",
+   "dim": "minecraft:overworld",
+   "at": "19,64,0",
+   "fields": "1"
+  },
+  "t": 349.8
+ },
+ {
+  "id": "who-is-here",
+  "ok": null,
+  "detail": "There are 2 of a max of 40 players online: SimAnna, SimBinh",
+  "t": 349.8
+ },
+ {
+  "id": "friend-ask",
+  "ok": true,
+  "detail": {
+   "say": "@dorin you're fired",
+   "read": [
+    "[⛏ Dorin Deepdelve → @SimAnna] End our contract? You get back everything I hold: 0 items and 0 Emeralds. Say 'yes' to end it."
+   ],
+   "sec": 0.1
+  },
+  "t": 359.2
+ },
+ {
+  "id": "friend-ok",
+  "ok": true,
+  "detail": {
+   "say": "ok",
+   "read": [
+    "[Valoria] If that was for Dorin, say '@dorin yes'."
+   ],
+   "sec": 0.1
+  },
+  "t": 363.0
+ },
+ {
+  "id": "friend-ok-ends-nothing",
+  "ok": true,
+  "detail": {
+   "id": "dorin-simanna",
+   "type": "dorin",
+   "worker": "dorin",
+   "owner": "SimAnna",
+   "extra": "false",
+   "mult": "1.00",
+   "credit": "0",
+   "wages": "1",
+   "escrow": "0",
+   "paused": "false",
+   "reason": "none",
+   "unpaid": "false",
+   "closing": "false",
+   "enabled": "true",
+   "units": "120",
+   "funds": "6",
+   "has": "pay+supply+output+plan",
+   "turn": "true",
+   "online": "false",
+   "held": "false",
+   "dim": "minecraft:overworld",
+   "at": "40,64,10",
+   "endy": "64",
+   "cave": "0"
+  },
+  "t": 363.5
+ },
+ {
+  "id": "friend-tagged-no",
+  "ok": true,
+  "detail": {
+   "say": "@dorin no",
+   "read": [
+    "[⛏ Dorin Deepdelve → @SimAnna] Very well, nothing changes."
+   ],
+   "sec": 0.1
+  },
+  "t": 365.6
+ },
+ {
+  "id": "fire-dorin",
+  "ok": true,
+  "detail": {
+   "say": "@dorin you're fired",
+   "read": [
+    "[⛏ Dorin Deepdelve → @SimAnna] End our contract? You get back everything I hold: 0 items and 0 Emeralds. Say 'yes' to end it."
+   ],
+   "sec": 0.1
+  },
+  "t": 374.6
+ },
+ {
+  "id": "fire-dorin-yes",
+  "ok": true,
+  "detail": {
+   "say": "yes",
+   "read": [
+    "[⛏ Dorin Deepdelve → @SimAnna] Our contract is over. Farewell, and thank you."
+   ],
+   "sec": 0.0
+  },
+  "t": 377.2
+ },
+ {
+  "id": "fired-dorin",
+  "ok": true,
+  "detail": "ERR not_found",
+  "t": 377.7
+ },
+ {
+  "id": "fire-mira",
+  "ok": true,
+  "detail": {
+   "say": "@mira you're fired",
+   "read": [
+    "[🗝 Mira the Vaultkeeper → @SimAnna] End our contract? You get back everything I hold: 0 items and 0 Emeralds. Say 'yes' to end it."
+   ],
+   "sec": 0.1
+  },
+  "t": 380.0
+ },
+ {
+  "id": "fire-mira-yes",
+  "ok": true,
+  "detail": {
+   "say": "yes",
+   "read": [
+    "[🗝 Mira the Vaultkeeper → @SimAnna] Our contract is over. Farewell, and thank you."
+   ],
+   "sec": 0.1
+  },
+  "t": 382.6
+ },
+ {
+  "id": "fired-mira",
+  "ok": true,
+  "detail": "ERR not_found",
+  "t": 383.1
+ },
+ {
+  "id": "fire-tomas",
+  "ok": true,
+  "detail": {
+   "say": "@tomas you're fired",
+   "read": [
+    "[🌾 Tomas the Harvestwarden → @SimAnna] End our contract? You get back everything I hold: 0 items and 0 Emeralds. Say 'yes' to end it."
+   ],
+   "sec": 0.0
+  },
+  "t": 385.2
+ },
+ {
+  "id": "fire-tomas-yes",
+  "ok": true,
+  "detail": {
+   "say": "yes",
+   "read": [
+    "[🌾 Tomas the Harvestwarden → @SimAnna] Our contract is over. Farewell, and thank you."
+   ],
+   "sec": 0.2
+  },
+  "t": 387.9
+ },
+ {
+  "id": "fired-tomas",
+  "ok": true,
+  "detail": "ERR not_found",
+  "t": 388.4
+ },
+ {
+  "id": "refund",
+  "ok": true,
+  "detail": [
+   {
+    "bags": 0,
+    "chests": 6,
+    "credit": 0,
+    "ground": 9
+   },
+   {
+    "bags": 0,
+    "chests": 6,
+    "credit": 0,
+    "ground": 9
+   }
+  ],
+  "t": 391.4
+ },
+ {
+  "id": "after-fire",
+  "ok": true,
+  "detail": {
+   "say": "@dorin hello",
+   "read": [
+    "[⛏ Dorin Deepdelve → @SimAnna] I hold no contract with you now. I dig 128 blocks per Emerald. Ores, if you want them: 1 Emerald per 16 coal-like, 8 iron or gold, 1 diamond.",
+    "[⛏ Dorin Deepdelve → @SimAnna] Caving with you: 6 Emeralds for 20 minutes, torches and all ore included. Say 'yes' and I start."
+   ],
+   "sec": 0.1
+  },
+  "t": 393.7
+ },
+ {
+  "id": "vi-turn",
+  "ok": null,
+  "detail": {
+   "say": "@dorin status",
+   "read": [
+    "[⛏ Dorin Deepdelve → @SimBinh] I am resting and come back when there is work. So far 0 blocks dug; 0 Emeralds left for wages. Stand where the tunnel should begin and tell me the way.",
+    "[⛏ Dorin Deepdelve → @SimBinh] For example '@dorin dig north 100 blocks'. You have paid me 0 Emeralds so far: we are strangers still. 32 more and we are acquainted."
+   ],
+   "sec": 0.1
+  },
+  "t": 396.3
+ },
+ {
+  "id": "vi-fire",
+  "ok": true,
+  "detail": {
+   "say": "@dorin cho anh nghỉ việc",
+   "read": [
+    "[⛏ Dorin Deepdelve → @SimBinh] End our contract? You get back everything I hold: 0 items and 0 Emeralds. Say 'yes' to end it."
+   ],
+   "sec": 0.0
+  },
+  "t": 398.9
+ },
+ {
+  "id": "vi-fire-yes",
+  "ok": true,
+  "detail": {
+   "say": "@dorin ừ",
+   "read": [
+    "[⛏ Dorin Deepdelve → @SimBinh] Our contract is over. Farewell, and thank you."
+   ],
+   "sec": 0.1
+  },
+  "t": 401.6
+ },
+ {
+  "id": "nobody-left",
+  "ok": true,
+  "detail": "There are 2 of a max of 40 players online: SimAnna, SimBinh",
+  "t": 407.2
+ },
+ {
+  "id": "client:SimOp",
+  "ok": null,
+  "detail": {
+   "why": "ConnectionError('server closed the connection')",
+   "unread": [],
+   "deaths": 0
+  },
+  "t": 407.2
+ }
+]

@@ -1,0 +1,15 @@
+2026-12-31 14:59:51,405 [INFO] mc1.llm: 9Router-Style Dual-Combo Router initialized | chat_combo=[OFFLINE] | reasoning_combo=[OFFLINE]
+2026-12-31 14:59:52,024 [INFO] mc1.main: MC1 Living World AI Director started | model=qwen4-35b-npc | roaming_max=2 | personas=41
+2026-12-31 14:59:52,099 [INFO] mc1.rcon: Connected & authenticated to RCON mc:25575
+2026-12-31 14:59:52,148 [INFO] mc1.director: Synced Offline v3 UUID ops (1 entries): SimOp
+2026-12-31 14:59:52,338 [INFO] mc1.director: Startup cleanup completed (no orphaned NPC entities or Fake Players).
+2026-12-31 14:59:52,338 [INFO] mc1.logwatch: Starting real-time log watcher on /mc-data/logs/latest.log
+2026-12-31 14:59:52,338 [INFO] mc1.director: Starting World Director + Tactical Combat loop (tick=3.0s)
+2026-12-31 15:00:13,458 [INFO] mc1.director: Synced players_sleeping_percentage=100% (real Overworld players=1)
+2026-12-31 15:00:16,545 [INFO] mc1.director: Synced players_sleeping_percentage=33% (real Overworld players=1)
+2026-12-31 15:00:19,555 [INFO] mc1.director: Synced players_sleeping_percentage=20% (real Overworld players=1)
+2026-12-31 15:00:24,886 [INFO] mc1.director: Synced players_sleeping_percentage=10% (real Overworld players=1)
+2026-12-31 15:00:28,025 [WARNING] mc1.workers: No tomas news for SimAnna: ERR not_found40, 64, 100 has the following block data: []
+2026-12-31 15:00:28,073 [INFO] mc1.director: Synced players_sleeping_percentage=18% (real Overworld players=2)
+2026-12-31 15:00:31,118 [INFO] mc1.director: Synced players_sleeping_percentage=16% (real Overworld players=2)
+2026-12-31 15:01:28,329 [INFO] mc1.director: Synced players_sleeping_percentage=15% (real Overworld players=2)
