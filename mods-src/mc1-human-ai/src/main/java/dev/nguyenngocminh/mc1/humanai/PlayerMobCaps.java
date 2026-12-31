@@ -17,7 +17,7 @@ import net.minecraft.world.level.ChunkPos;
  * <p>Levels tick one after the other on the server thread: the counts always belong to the level being ticked.
  */
 public final class PlayerMobCaps {
-    private static final boolean ENABLED = PlayerMobCapPolicy.parseEnabled(System.getenv("MC1_PLAYER_MOB_CAPS"));
+    private static final boolean ENABLED = ModConfig.on("MC1_PLAYER_MOB_CAPS");
 
     private static List<ServerPlayer> players = List.of();
     private static int[] counts = new int[0];

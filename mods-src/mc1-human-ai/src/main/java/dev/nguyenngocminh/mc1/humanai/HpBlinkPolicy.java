@@ -32,22 +32,10 @@ public final class HpBlinkPolicy {
     public static final double STUCK_ANCHOR_RADIUS_SQ = 2.25; // 1.5m radius for anchor no-progress check
     public static final long IN_COMBAT_HIT_WINDOW_TICKS = 200L; // 10s since hit by real player
 
-    private static final int PVP_PCT = clampPvpCooldownPercent(parseEnvInt("MC1_PVP_BLINK_COOLDOWN_PERCENT", 100));
-    private static final int NAV_SEC = clampNavCooldownSeconds(parseEnvInt("MC1_NAV_BLINK_COOLDOWN_SECONDS", 5));
+    private static final int PVP_PCT = clampPvpCooldownPercent(ModConfig.number("MC1_PVP_BLINK_COOLDOWN_PERCENT"));
+    private static final int NAV_SEC = clampNavCooldownSeconds(ModConfig.number("MC1_NAV_BLINK_COOLDOWN_SECONDS"));
 
     private HpBlinkPolicy() {
-    }
-
-    private static int parseEnvInt(String name, int fallback) {
-        String raw = System.getenv(name);
-        if (raw == null || raw.isBlank()) {
-            return fallback;
-        }
-        try {
-            return Integer.parseInt(raw.trim());
-        } catch (NumberFormatException ignored) {
-            return fallback;
-        }
     }
 
     public static int getConfiguredPvpCooldownPercent() {

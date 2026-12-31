@@ -61,7 +61,7 @@ import java.util.concurrent.CopyOnWriteArrayList;
  */
 public final class HumanAiManager {
 
-    private static final boolean COMPANION_PVP_ENABLED = "true".equalsIgnoreCase(System.getenv("MC1_COMPANION_PVP"));
+    private static final boolean COMPANION_PVP_ENABLED = ModConfig.on("MC1_COMPANION_PVP");
     private volatile boolean companionV2Enabled = false;
 
     public static boolean isCompanionPvpEnabled() {

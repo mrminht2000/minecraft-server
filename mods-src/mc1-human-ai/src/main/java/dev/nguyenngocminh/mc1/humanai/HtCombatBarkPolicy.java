@@ -56,8 +56,8 @@ public final class HtCombatBarkPolicy {
     public static final float BIG_HIT_HP_RATIO = 0.20f;
     public static final float NPC_LOW_HP_RATIO = 0.30f;
 
-    private static volatile boolean configuredEnabled = parseBoolEnv("MC1_COMBAT_BARKS", true);
-    private static volatile int configuredBarkSeconds = clampBarkSeconds(parseIntEnv("MC1_COMBAT_BARK_SECONDS", DEFAULT_BARK_SECONDS));
+    private static volatile boolean configuredEnabled = ModConfig.on("MC1_COMBAT_BARKS");
+    private static volatile int configuredBarkSeconds = clampBarkSeconds(ModConfig.number("MC1_COMBAT_BARK_SECONDS"));
 
     private HtCombatBarkPolicy() {
     }
@@ -73,30 +73,6 @@ public final class HtCombatBarkPolicy {
         double awayZ = nowZ - npcZ;
         double len = Math.max(0.01, Math.hypot(awayX, awayZ));
         return ((nowX - startX) * awayX + (nowZ - startZ) * awayZ) / len >= FLEE_MIN_RETREAT;
-    }
-
-    private static boolean parseBoolEnv(String name, boolean def) {
-        String raw = System.getenv(name);
-        if (raw == null || raw.isBlank()) {
-            return def;
-        }
-        String low = raw.trim().toLowerCase(Locale.ROOT);
-        if (low.equals("0") || low.equals("false") || low.equals("no") || low.equals("off")) {
-            return false;
-        }
-        return true;
-    }
-
-    private static int parseIntEnv(String name, int def) {
-        String raw = System.getenv(name);
-        if (raw == null || raw.isBlank()) {
-            return def;
-        }
-        try {
-            return Integer.parseInt(raw.trim());
-        } catch (NumberFormatException ignored) {
-            return def;
-        }
     }
 
     public static boolean isEnabled() {

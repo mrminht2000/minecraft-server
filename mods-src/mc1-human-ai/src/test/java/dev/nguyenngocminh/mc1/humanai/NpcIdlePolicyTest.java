@@ -107,10 +107,6 @@ public final class NpcIdlePolicyTest {
         check(!NpcIdlePolicy.isInteresting("lever") && !NpcIdlePolicy.isInteresting("oak_door")
                 && !NpcIdlePolicy.isInteresting("wither_rose"), "levers, doors and wither roses are left alone");
 
-        // 9. Switch: on unless set to false
-        check(NpcIdlePolicy.parseEnabled(null) && NpcIdlePolicy.parseEnabled(" ") && NpcIdlePolicy.parseEnabled("true"), "default on");
-        check(!NpcIdlePolicy.parseEnabled("false") && !NpcIdlePolicy.parseEnabled(" FALSE "), "false turns it off");
-
         System.out.println("NpcIdlePolicyTest: " + passed + " checks passed");
     }
 }

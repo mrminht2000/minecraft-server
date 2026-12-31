@@ -43,10 +43,10 @@ public final class AirSupport {
     public static final String TAG = AirSupportPolicy.ENTITY_TAG;
     private static final UUID PILOT_UUID = UUIDUtil.createOfflinePlayerUUID(AirSupportPolicy.PILOT);
     private static final Gson GSON = new Gson();
-    private final int duration = setting("MC1_AIRSUPPORT_SECONDS",60,10,120)*20;
-    private final int radius = setting("MC1_AIRSUPPORT_RADIUS",24,16,40);
-    private final int height = setting("MC1_AIRSUPPORT_HEIGHT",18,12,40);
-    private final int spinup = setting("MC1_AIRSUPPORT_SPIN_TICKS",20,10,60);
+    private final int duration = ModConfig.number("MC1_AIRSUPPORT_SECONDS")*20;
+    private final int radius = ModConfig.number("MC1_AIRSUPPORT_RADIUS");
+    private final int height = ModConfig.number("MC1_AIRSUPPORT_HEIGHT");
+    private final int spinup = ModConfig.number("MC1_AIRSUPPORT_SPIN_TICKS");
     private volatile Flight flight;
     private Origin recovery;
     private boolean journalBroken;
@@ -71,10 +71,6 @@ public final class AirSupport {
         boolean valid() { return PILOT_UUID.toString().equals(uuid) && dimension != null && dimension.length()<128 && Identifier.tryParse(dimension)!=null
             && Double.isFinite(x) && Double.isFinite(y) && Double.isFinite(z) && Math.abs(x)<30000000 && Math.abs(z)<30000000
             && y>-2048 && y<8192 && Float.isFinite(yaw) && Float.isFinite(pitch) && Math.abs(pitch)<=90; }
-    }
-    private static int setting(String key,int def,int min,int max) {
-        try { String s=System.getenv(key); return s==null ? def : Math.max(min,Math.min(max,Integer.parseInt(s))); }
-        catch(NumberFormatException e) { return def; }
     }
     public static boolean authorized(ServerPlayer p) {
         return AirSupportPolicy.identity(p.getGameProfile().name(),p.getUUID(),PILOT_UUID,p instanceof EntityPlayerMPFake);

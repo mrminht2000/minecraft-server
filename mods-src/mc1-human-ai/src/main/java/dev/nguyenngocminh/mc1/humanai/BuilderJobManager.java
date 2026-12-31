@@ -207,7 +207,7 @@ public final class BuilderJobManager {
     }
 
     private static final int BELL_CLAIM_RADIUS = 24;
-    private static final boolean BUILD_OWNERSHIP_ENABLED = "true".equalsIgnoreCase(System.getenv("MC1_BUILD_OWNERSHIP"));
+    private static final boolean BUILD_OWNERSHIP_ENABLED = ModConfig.on("MC1_BUILD_OWNERSHIP");
 
     public static boolean isBuildOwnershipEnabled() {
         return BUILD_OWNERSHIP_ENABLED && !PlayTogether.on();
@@ -242,7 +242,7 @@ public final class BuilderJobManager {
     private final Map<String, BellClaim> bellClaims = new ConcurrentHashMap<>();
     private final Map<String, Long> bramIdleTicks = new ConcurrentHashMap<>();
     private final Map<String, String> lastBramOwner = new ConcurrentHashMap<>();
-    private volatile boolean bramContractV2Enabled = "true".equalsIgnoreCase(System.getenv("BRAM_CONTRACT_V2"));
+    private volatile boolean bramContractV2Enabled = ModConfig.on("BRAM_CONTRACT_V2");
     private boolean loadedPersistedJobs = false;
 
     public void setBramContractV2Enabled(boolean enabled) {
@@ -250,7 +250,7 @@ public final class BuilderJobManager {
     }
 
     /** Levelling and building cost an operator no Emeralds, and missing materials never stop the work. */
-    private volatile boolean operatorsBuildFree = !"false".equalsIgnoreCase(System.getenv("MC1_BRAM_OP_FREE"));
+    private volatile boolean operatorsBuildFree = ModConfig.on("MC1_BRAM_OP_FREE");
 
     public void setOperatorsBuildFree(boolean enabled) {
         this.operatorsBuildFree = enabled;

@@ -36,7 +36,7 @@ import java.util.concurrent.ConcurrentHashMap;
  */
 public final class NpcIdleLife {
 
-    private static final boolean ENABLED = NpcIdlePolicy.parseEnabled(System.getenv("MC1_NPC_IDLE_LIFE"));
+    private static final boolean ENABLED = ModConfig.on("MC1_NPC_IDLE_LIFE");
     private static final String SEAT_TAG = "mc1_seat";
     private static final int PATH_NODES = 160;
     private static final long FORGET_TICKS = 1200L;

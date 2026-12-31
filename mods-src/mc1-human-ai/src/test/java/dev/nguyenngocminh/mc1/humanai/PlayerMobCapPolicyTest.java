@@ -53,9 +53,6 @@ public final class PlayerMobCapPolicyTest {
         eq(true, PlayerMobCapPolicy.hasRoom(new double[]{128 * 128}, RANGE, new int[1], CAP), "edge of the range");
         eq(false, PlayerMobCapPolicy.applies(1), "alone: normal rules");
         eq(true, PlayerMobCapPolicy.applies(2), "two players");
-        eq(true, PlayerMobCapPolicy.parseEnabled(null), "default on");
-        eq(true, PlayerMobCapPolicy.parseEnabled(""), "empty is on");
-        eq(false, PlayerMobCapPolicy.parseEnabled(" False "), "off");
         System.out.println("PlayerMobCapPolicyTest: " + checks + " checks passed");
     }
 }

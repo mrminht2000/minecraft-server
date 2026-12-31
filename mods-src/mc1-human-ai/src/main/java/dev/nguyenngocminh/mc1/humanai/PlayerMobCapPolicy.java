@@ -9,11 +9,6 @@ public final class PlayerMobCapPolicy {
     private PlayerMobCapPolicy() {
     }
 
-    /** On unless switched off, so a typo does not silently change farm rates. */
-    public static boolean parseEnabled(String env) {
-        return env == null || !env.trim().equalsIgnoreCase("false");
-    }
-
     /** Alone, the normal rules already give the player the whole cap. */
     public static boolean applies(int realPlayers) {
         return realPlayers >= 2;

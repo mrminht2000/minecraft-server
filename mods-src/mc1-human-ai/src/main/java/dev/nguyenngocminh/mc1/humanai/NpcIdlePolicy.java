@@ -79,10 +79,6 @@ public final class NpcIdlePolicy {
     private NpcIdlePolicy() {
     }
 
-    static boolean parseEnabled(String raw) {
-        return raw == null || raw.isBlank() || !"false".equalsIgnoreCase(raw.trim());
-    }
-
     public static boolean isPlayerNear(double playerDist) {
         return playerDist <= PLAYER_RANGE;
     }

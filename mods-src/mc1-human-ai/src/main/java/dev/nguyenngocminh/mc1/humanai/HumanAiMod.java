@@ -11,12 +11,18 @@ import net.fabricmc.fabric.api.event.player.UseBlockCallback;
 import net.fabricmc.fabric.api.event.player.UseEntityCallback;
 import net.fabricmc.fabric.api.event.player.UseItemCallback;
 import net.fabricmc.fabric.api.networking.v1.ServerPlayConnectionEvents;
+import org.slf4j.LoggerFactory;
 
 /**
  * 100% Server-side Fabric entrypoint for MC1 Human AI (Minecraft 26.4.1 / Java 25).
  * Clients do NOT need to install this mod.
  */
 public final class HumanAiMod implements DedicatedServerModInitializer {
+
+    static { // before everything else: many classes keep their settings in static fields
+        ModConfig.load(FabricLoader.getInstance().getConfigDir().resolve("mc1-human-ai.properties"),
+                LoggerFactory.getLogger("mc1-human-ai")::warn);
+    }
 
     public static final HumanAiManager MANAGER = new HumanAiManager();
 

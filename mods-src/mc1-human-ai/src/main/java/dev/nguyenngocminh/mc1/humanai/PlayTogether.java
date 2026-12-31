@@ -6,7 +6,7 @@ package dev.nguyenngocminh.mc1.humanai;
  */
 public final class PlayTogether {
 
-    private static volatile boolean on = !"false".equalsIgnoreCase(System.getenv("MC1_PLAY_TOGETHER"));
+    private static volatile boolean on = ModConfig.on("MC1_PLAY_TOGETHER");
 
     private PlayTogether() {
     }
