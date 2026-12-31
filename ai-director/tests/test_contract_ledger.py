@@ -466,7 +466,7 @@ class TestBramContract(_Case):
         self.bram(d, "P01", "P02")
         for tool in ("cancel_job", "resume_job", "dismiss_builder"):
             d.brain.decide = AsyncMock(return_value=NpcDecision("Aye.", "neutral", tool, {}, 0, ""))  # type: ignore[method-assign]
-            await d._handle_builder_chat("P02", "@bram")
+            await d._handle_builder_chat("P02", "@bram you are dismissed" if tool == "dismiss_builder" else "@bram")
         self.assertFalse([c for c in rc.log if c.startswith(("humanai builder cancel", "humanai builder resume", "player Bram"))])
         self.assertEqual(set(d.active_builders), {"p01"})
         self.assertEqual(self.wealth("P02"), 7)

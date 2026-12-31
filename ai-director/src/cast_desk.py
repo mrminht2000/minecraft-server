@@ -36,6 +36,7 @@ RACE_LOST_SEC = 240.0  # the mod ends every race after three minutes
 RACE_PRIZE = (("minecraft:emerald", 6), ("minecraft:prismarine_crystals", 4), ("minecraft:nautilus_shell", 1))
 
 _RACE = re.compile(r"\b(?:rac(?:e|ing)|regatta|dua thuyen|dua ghe|dua voi)\b")
+_TOLD = re.compile(r"\b(?:(?:i|we) (?:have |just |already )?(?:found|saw|won|lost|raced|love|like|hate)|yesterday|last (?:race|night|time)|horses?|human race|hom qua|da (?:thang|thua|tim thay)|(?:tim|nhin) thay)\b")
 _WRECK = re.compile(r"\b(?:ship ?wrecks?|wrecks?|sunken ships?|tau dam|xac tau|thuyen dam)\b")
 
 
@@ -247,6 +248,8 @@ class CastMixin:
         if active.npc_id != "thalassa" or active.stance in {"hostile", "leaving"} or is_declining(message):
             return False
         plain = _clean(strip_tags(message))
+        if _TOLD.search(plain):  # "I found a shipwreck", "do you race horses?": neither asks for one
+            return False
         if _WRECK.search(plain):
             await self._show_wreck(player, active)
         elif _RACE.search(plain):
