@@ -1,0 +1,46 @@
+    83.5 multiplayer.player.left(Db005)
+    85.0 chat.type.advancement.challenge(Db015, chat.square_brackets(advancements.nether.netherite_armor.title()))
+    85.3 ✦ Welcome to Valoria, Db015.
+    85.3 Call @god anywhere for blessings, dawn, clear skies, or guidance.
+    85.3 Look at any NPC or tag @name to speak, trade, or take errands.
+    85.3 Hang a Bell at home to ward off outlaw spawns, or type !afk when away.
+    85.3 Unsure where to begin? Type !next. For all words of power, type !guide.
+    85.6 multiplayer.player.joined(Acolyte)
+    88.3 [bar] ✦ Acolyte uncorks a bubbling vial!
+    89.5 multiplayer.player.left(🌌 [Boss] Valkyr)
+    89.7 [✚ Acolyte of Dawn → @Db015] Stand beneath the light, squad — the Acolyte watches over you! The light is strong with us today!
+    92.8 [✦ Acolyte → @Db015] Strike them down!
+    92.8 [bar] ✦ Acolyte points at the clouds. Leave the sparks!
+    97.1 [✚ Acolyte of Dawn → @Db015] Feel the sting of brewed shadow!
+    99.3 [✦ Acolyte → @Db015] Dawn, lift them up again!
+    99.3 [bar] ✦ Acolyte prays for the others. Strike now!
+   102.4 multiplayer.player.left(🏜 [Outlaw] Zahir)
+   106.4 multiplayer.player.joined(Db016)
+   106.4 multiplayer.player.left(Db007)
+   107.9 chat.type.advancement.challenge(Db016, chat.square_brackets(advancements.nether.netherite_armor.title()))
+   108.3 multiplayer.player.joined(Corvus)
+   109.3 [✦ Acolyte → @Db015] Light them up!
+   109.3 [bar] ✦ Acolyte points at the clouds. Leave the sparks!
+   109.6 multiplayer.player.left(🏹 [Outlaw] Vexia)
+   113.8 multiplayer.player.joined(Db017)
+   115.3 chat.type.advancement.challenge(Db017, chat.square_brackets(advancements.nether.netherite_armor.title()))
+   115.3 multiplayer.player.left(Db004)
+   115.7 multiplayer.player.joined(Thalassa)
+   118.5 multiplayer.player.left(🧪 [Outlaw] Sylas)
+   121.2 [✦ Acolyte → @Db015] Dawn, lift them up again!
+   121.2 [bar] ✦ Acolyte prays for the others. Strike now!
+   122.4 multiplayer.player.joined(Db018)
+   122.5 multiplayer.player.left(Db014)
+   122.6 [✚ Acolyte of Dawn → @Db015] Run in circles; the brew reaches far.
+   123.9 chat.type.advancement.challenge(Db018, chat.square_brackets(advancements.nether.netherite_armor.title()))
+   124.4 multiplayer.player.joined(Talon)
+   125.5 [✦ Acolyte → @Db015] A little something I brewed!
+   125.5 [bar] ✦ Acolyte juggles foul flasks. Get out of there!
+   130.3 multiplayer.player.left(🌋 [Boss] Ignis)
+   130.3 multiplayer.player.left(🔥 [Outlaw] Malakor)
+   131.5 multiplayer.player.left(✚ [Raider] Acolyte)
+   131.9 multiplayer.player.left(👁 [Boss] Malrec)
+   133.9 multiplayer.player.left(Db013)
+   134.3 multiplayer.player.joined(Db019)
+   134.3 chat.type.advancement.task(Db019, chat.square_brackets(advancements.story.enter_the_nether.title()))
+   134.4 multiplayer.player.left(Db008)

@@ -1,0 +1,2 @@
+2026-12-31 14:44:36,238 [INFO] mc1.director: Spawned adaptive NPC 'Pip the Runaway Squire' (FakePlayer=Pip, style=squire, minecraft:overworld, gearTier=1, power=44, form=-0.023, tune=-0.366, player=SimAnna, adapt=Lv.0, nemesis=0, squad=none) at -24, 64, 26
+2026-12-31 14:44:40,368 [INFO] mc1.director: Spawned adaptive NPC 'Rowan the Ranger' (FakePlayer=Rowan, style=archer, minecraft:overworld, gearTier=1, power=0, form=+0.000, tune=+0.000, player=SimAnna, adapt=Lv.0, nemesis=0, squad=none) at 112, 64, 8

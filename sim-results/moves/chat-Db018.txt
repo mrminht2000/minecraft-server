@@ -1,0 +1,63 @@
+   122.5 multiplayer.player.left(Db014)
+   123.9 chat.type.advancement.challenge(Db018, chat.square_brackets(advancements.nether.netherite_armor.title()))
+   124.4 multiplayer.player.joined(Talon)
+   124.4 ✦ Welcome to Valoria, Db018.
+   124.5 Call @god anywhere for blessings, dawn, clear skies, or guidance.
+   124.5 Look at any NPC or tag @name to speak, trade, or take errands.
+   124.5 Hang a Bell at home to ward off outlaw spawns, or type !afk when away.
+   124.5 Unsure where to begin? Type !next. For all words of power, type !guide.
+   127.6 [🔨 Talon of the High Crags → @Db018] The crags are mine. Hear the wind hold its breath? That is me, about to jump.
+   130.3 multiplayer.player.left(🌋 [Boss] Ignis)
+   130.3 multiplayer.player.left(🔥 [Outlaw] Malakor)
+   131.5 multiplayer.player.left(✚ [Raider] Acolyte)
+   131.7 [bar] ✦ Talon crouches for a Mace leap. Shield up!
+   131.9 multiplayer.player.left(👁 [Boss] Malrec)
+   133.9 multiplayer.player.left(Db013)
+   134.3 multiplayer.player.joined(Db019)
+   134.3 chat.type.advancement.task(Db019, chat.square_brackets(advancements.story.enter_the_nether.title()))
+   134.4 multiplayer.player.left(Db008)
+   135.5 [bar] ✦ Talon crouches for a Mace leap. Shield up!
+   135.6 multiplayer.player.joined(Db020)
+   135.7 multiplayer.player.left(Db015)
+   135.8 multiplayer.player.joined(Db021)
+   135.8 multiplayer.player.left(Db010)
+   135.8 chat.type.advancement.task(Db021, chat.square_brackets(advancements.story.enter_the_end.title()))
+   135.8 chat.type.advancement.challenge(Db019, chat.square_brackets(advancements.nether.netherite_armor.title()))
+   136.1 multiplayer.player.joined(🌋 [Boss] Ignis)
+   137.1 chat.type.advancement.challenge(Db020, chat.square_brackets(advancements.nether.netherite_armor.title()))
+   137.3 chat.type.advancement.challenge(Db021, chat.square_brackets(advancements.nether.netherite_armor.title()))
+   137.8 multiplayer.player.joined(Riven)
+   137.8 multiplayer.player.joined(👁 [Boss] Malrec)
+   139.5 [✦ Talon → @Db018] Look up.
+   139.5 [bar] ✦ Talon leaps for the sky. Shield up or run!
+   142.8 [Valoria] ⚔ Talon of the High Crags drew steel against Db018.
+   143.6 multiplayer.player.left(🛡 [Raider] Vanguard)
+   145.6 multiplayer.player.left(🏹 [Raider] Duskshot)
+   147.4 multiplayer.player.joined(Db022)
+   148.9 chat.type.advancement.challenge(Db022, chat.square_brackets(advancements.nether.netherite_armor.title()))
+   149.0 multiplayer.player.left(Db012)
+   149.2 multiplayer.player.joined(❄ [Outlaw] Bjorn)
+   149.2 multiplayer.player.left(🔱 [Outlaw] Corvus)
+   149.5 multiplayer.player.joined(Db023)
+   149.5 multiplayer.player.left(Db006)
+   151.0 chat.type.advancement.challenge(Db023, chat.square_brackets(advancements.nether.netherite_armor.title()))
+   151.2 multiplayer.player.joined(🕸 [Witch] Morrigan)
+   153.2 multiplayer.player.joined(Db024)
+   153.3 multiplayer.player.left(Db016)
+   153.6 multiplayer.player.left(♛ [Boss] Kaelen)
+   154.7 chat.type.advancement.challenge(Db024, chat.square_brackets(advancements.nether.netherite_armor.title()))
+   155.0 multiplayer.player.joined(🏹 [Outlaw] Vexia)
+   157.4 multiplayer.player.joined(Db025)
+   157.5 multiplayer.player.left(Db002)
+   158.9 [🔨 Talon of the High Crags → @Db018] Steel meets steel — stop dancing away.
+   158.9 chat.type.advancement.challenge(Db025, chat.square_brackets(advancements.nether.netherite_armor.title()))
+   159.2 multiplayer.player.joined(♛ [Boss] Kaelen)
+   167.1 multiplayer.player.joined(Db026)
+   167.1 chat.type.advancement.task(Db026, chat.square_brackets(advancements.story.enter_the_end.title()))
+   167.2 multiplayer.player.left(Db009)
+   168.6 chat.type.advancement.challenge(Db026, chat.square_brackets(advancements.nether.netherite_armor.title()))
+   168.9 multiplayer.player.joined(🌌 [Boss] Valkyr)
+   169.0 [✦ Talon → @Db018] Hide behind that shield. Go on!
+   169.0 [bar] ✦ Talon will throw the axe. Dodge, don't block!
+   173.4 [bar] ✦ Talon crouches for a Mace leap. Shield up!
+   175.3 multiplayer.player.left(🔨 [Raider] Talon)

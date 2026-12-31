@@ -1,0 +1,14 @@
+2026-12-31 14:41:23,630 [INFO] mc1.llm: 9Router-Style Dual-Combo Router initialized | chat_combo=[OFFLINE] | reasoning_combo=[OFFLINE]
+2026-12-31 14:41:24,038 [INFO] mc1.main: MC1 Living World AI Director started | model=qwen4-35b-npc | roaming_max=2 | personas=41
+2026-12-31 14:41:24,052 [INFO] mc1.rcon: Connected & authenticated to RCON mc:25575
+2026-12-31 14:41:24,113 [INFO] mc1.director: Synced Offline v3 UUID ops (1 entries): SimOp
+2026-12-31 14:41:24,311 [INFO] mc1.director: Startup cleanup completed (no orphaned NPC entities or Fake Players).
+2026-12-31 14:41:24,312 [INFO] mc1.logwatch: Starting real-time log watcher on /mc-data/logs/latest.log
+2026-12-31 14:41:24,312 [INFO] mc1.director: Starting World Director + Tactical Combat loop (tick=3.0s)
+2026-12-31 14:41:45,426 [INFO] mc1.director: Synced players_sleeping_percentage=100% (real Overworld players=1)
+2026-12-31 14:41:54,475 [INFO] mc1.director: Synced players_sleeping_percentage=50% (real Overworld players=1)
+2026-12-31 14:44:16,812 [INFO] mc1.director: Natural visit: spawned human-skinned Archon Valen (FakePlayer=Valen, minecraft:overworld) at -26, 64, -2 near SimAnna
+2026-12-31 14:44:19,815 [INFO] mc1.director: Synced players_sleeping_percentage=33% (real Overworld players=1)
+2026-12-31 14:44:28,824 [INFO] mc1.director: Synced players_sleeping_percentage=50% (real Overworld players=1)
+2026-12-31 14:44:37,873 [INFO] mc1.director: Despawned active Merchant Fake Players (server empty).
+2026-12-31 14:45:40,914 [INFO] mc1.director: Synced players_sleeping_percentage=100% (real Overworld players=1)

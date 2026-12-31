@@ -1,0 +1,27 @@
+2026-12-31 14:41:24,214 [INFO] mc1.llm: 9Router-Style Dual-Combo Router initialized | chat_combo=[OFFLINE] | reasoning_combo=[OFFLINE]
+2026-12-31 14:41:24,745 [INFO] mc1.main: MC1 Living World AI Director started | model=qwen4-35b-npc | roaming_max=2 | personas=41
+2026-12-31 14:41:24,759 [INFO] mc1.rcon: Connected & authenticated to RCON mc:25575
+2026-12-31 14:41:24,803 [INFO] mc1.director: Synced Offline v3 UUID ops (1 entries): SimOp
+2026-12-31 14:41:25,044 [INFO] mc1.director: Startup cleanup completed (no orphaned NPC entities or Fake Players).
+2026-12-31 14:41:25,044 [INFO] mc1.logwatch: Starting real-time log watcher on /mc-data/logs/latest.log
+2026-12-31 14:41:25,045 [INFO] mc1.director: Starting World Director + Tactical Combat loop (tick=3.0s)
+2026-12-31 14:41:43,534 [INFO] mc1.director: Synced players_sleeping_percentage=100% (real Overworld players=1)
+2026-12-31 14:42:46,404 [INFO] mc1.director: Synced players_sleeping_percentage=16% (real Overworld players=2)
+2026-12-31 14:44:07,995 [WARNING] mc1.director: World Director tick error: RCON command failed (humanai spawntoggle status): [Errno 104] Connection reset by peer
+2026-12-31 14:44:11,252 [WARNING] mc1.director: World Director tick error: RCON command failed (humanai spawntoggle status): [Errno 111] Connect call failed ('172.18.0.2', 25575)
+2026-12-31 14:44:14,507 [WARNING] mc1.director: World Director tick error: RCON command failed (humanai spawntoggle status): [Errno 111] Connect call failed ('172.18.0.2', 25575)
+2026-12-31 14:44:17,762 [WARNING] mc1.director: World Director tick error: RCON command failed (humanai spawntoggle status): [Errno 111] Connect call failed ('172.18.0.2', 25575)
+2026-12-31 14:44:21,016 [WARNING] mc1.director: World Director tick error: RCON command failed (humanai spawntoggle status): [Errno 111] Connect call failed ('172.18.0.2', 25575)
+2026-12-31 14:44:24,271 [WARNING] mc1.director: World Director tick error: RCON command failed (humanai spawntoggle status): [Errno 111] Connect call failed ('172.18.0.2', 25575)
+2026-12-31 14:44:25,824 [INFO] mc1.logwatch: Detected latest.log rotation/truncation; reopening.
+2026-12-31 14:44:27,526 [WARNING] mc1.director: World Director tick error: RCON command failed (humanai spawntoggle status): [Errno 111] Connect call failed ('172.18.0.2', 25575)
+2026-12-31 14:44:30,784 [WARNING] mc1.director: World Director tick error: RCON command failed (humanai spawntoggle status): [Errno 111] Connect call failed ('172.18.0.2', 25575)
+2026-12-31 14:44:34,039 [WARNING] mc1.director: World Director tick error: RCON command failed (humanai spawntoggle status): [Errno 111] Connect call failed ('172.18.0.2', 25575)
+2026-12-31 14:44:37,295 [WARNING] mc1.director: World Director tick error: RCON command failed (humanai spawntoggle status): [Errno 111] Connect call failed ('172.18.0.2', 25575)
+2026-12-31 14:44:40,550 [WARNING] mc1.director: World Director tick error: RCON command failed (humanai spawntoggle status): [Errno 111] Connect call failed ('172.18.0.2', 25575)
+2026-12-31 14:44:43,809 [WARNING] mc1.director: World Director tick error: RCON command failed (humanai spawntoggle status): [Errno 111] Connect call failed ('172.18.0.2', 25575)
+2026-12-31 14:44:46,814 [INFO] mc1.rcon: Connected & authenticated to RCON mc:25575
+2026-12-31 14:44:47,024 [INFO] mc1.director: Despawned active Merchant Fake Players (server empty).
+2026-12-31 14:44:50,061 [INFO] mc1.director: Synced players_sleeping_percentage=100% (real Overworld players=1)
+2026-12-31 14:45:20,231 [INFO] mc1.director: Synced players_sleeping_percentage=50% (real Overworld players=1)
+2026-12-31 14:45:23,235 [INFO] mc1.director: Synced players_sleeping_percentage=100% (real Overworld players=1)

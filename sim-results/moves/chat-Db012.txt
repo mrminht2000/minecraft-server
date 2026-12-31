@@ -1,0 +1,82 @@
+    65.0 chat.type.advancement.challenge(Db012, chat.square_brackets(advancements.nether.netherite_armor.title()))
+    65.2 ✦ Welcome to Valoria, Db012.
+    65.2 Call @god anywhere for blessings, dawn, clear skies, or guidance.
+    65.2 Look at any NPC or tag @name to speak, trade, or take errands.
+    65.2 Hang a Bell at home to ward off outlaw spawns, or type !afk when away.
+    65.2 Unsure where to begin? Type !next. For all words of power, type !guide.
+    65.9 multiplayer.player.joined(Vanguard)
+    66.9 multiplayer.player.left(🔥 [Outlaw] Malakor)
+    68.1 multiplayer.player.joined(Vexia)
+    68.8 [bar] ✦ Vanguard lowers their Spear to charge!
+    70.3 multiplayer.player.left(🕸 [Witch] Morrigan)
+    70.3 [🛡 Valoria Vanguard → @Db012] Lance leveled — none break the Vanguard's wall today! Shield firm, spirits high!
+    71.0 multiplayer.player.joined(Db013)
+    71.1 chat.type.advancement.task(Db013, chat.square_brackets(advancements.story.enter_the_nether.title()))
+    71.1 multiplayer.player.left(Db011)
+    71.5 multiplayer.player.joined(Duskshot)
+    71.9 chat.type.advancement.task(Db013, chat.square_brackets(advancements.nether.find_bastion.title()))
+    72.6 chat.type.advancement.challenge(Db013, chat.square_brackets(advancements.nether.netherite_armor.title()))
+    72.9 [✦ Vanguard → @Db012] Cavalry, forward!
+    72.9 [bar] ✦ Vanguard whistles for a horse. Shield up!
+    73.0 multiplayer.player.joined(🔥 [Outlaw] Malakor)
+    74.4 multiplayer.player.joined(Db014)
+    74.5 multiplayer.player.left(Db003)
+    74.9 [bar] ✦ Vanguard charges! SHIELD UP!
+    76.0 chat.type.advancement.challenge(Db014, chat.square_brackets(advancements.nether.netherite_armor.title()))
+    77.1 multiplayer.player.joined(Sylas)
+    77.4 [🛡 Valoria Vanguard → @Db012] Pressing forward! Guard up, Db012!
+    79.5 multiplayer.player.left(🌿 [Outlaw] Kiana)
+    83.4 multiplayer.player.joined(Db015)
+    83.5 multiplayer.player.left(Db005)
+    85.0 chat.type.advancement.challenge(Db015, chat.square_brackets(advancements.nether.netherite_armor.title()))
+    85.6 multiplayer.player.joined(Acolyte)
+    89.5 multiplayer.player.left(🌌 [Boss] Valkyr)
+    90.0 [✦ Vanguard → @Db012] Hold the line? I break lines!
+    90.0 [bar] ✦ Vanguard whistles for a horse. Shield up!
+    92.3 [bar] ✦ Vanguard charges! SHIELD UP!
+   102.4 multiplayer.player.left(🏜 [Outlaw] Zahir)
+   102.9 [✦ Vanguard → @Db012] Look up! It rains iron!
+   102.9 [bar] ✦ Vanguard hurls a spear up high. Leave the ring!
+   106.4 multiplayer.player.joined(Db016)
+   106.4 multiplayer.player.left(Db007)
+   107.9 chat.type.advancement.challenge(Db016, chat.square_brackets(advancements.nether.netherite_armor.title()))
+   108.3 multiplayer.player.joined(Corvus)
+   109.6 multiplayer.player.left(🏹 [Outlaw] Vexia)
+   113.8 multiplayer.player.joined(Db017)
+   113.9 [✦ Vanguard → @Db012] Hold the line? I break lines!
+   113.9 [bar] ✦ Vanguard whistles for a horse. Shield up!
+   115.3 chat.type.advancement.challenge(Db017, chat.square_brackets(advancements.nether.netherite_armor.title()))
+   115.3 multiplayer.player.left(Db004)
+   115.7 multiplayer.player.joined(Thalassa)
+   116.1 [bar] ✦ Vanguard charges! SHIELD UP!
+   118.5 multiplayer.player.left(🧪 [Outlaw] Sylas)
+   122.4 multiplayer.player.joined(Db018)
+   122.5 multiplayer.player.left(Db014)
+   123.9 chat.type.advancement.challenge(Db018, chat.square_brackets(advancements.nether.netherite_armor.title()))
+   124.4 multiplayer.player.joined(Talon)
+   126.7 [✦ Vanguard → @Db012] Look up! It rains iron!
+   126.7 [bar] ✦ Vanguard hurls a spear up high. Leave the ring!
+   130.3 multiplayer.player.left(🌋 [Boss] Ignis)
+   130.3 multiplayer.player.left(🔥 [Outlaw] Malakor)
+   131.5 multiplayer.player.left(✚ [Raider] Acolyte)
+   131.9 multiplayer.player.left(👁 [Boss] Malrec)
+   133.9 multiplayer.player.left(Db013)
+   134.3 multiplayer.player.joined(Db019)
+   134.3 chat.type.advancement.task(Db019, chat.square_brackets(advancements.story.enter_the_nether.title()))
+   134.4 multiplayer.player.left(Db008)
+   135.6 multiplayer.player.joined(Db020)
+   135.7 multiplayer.player.left(Db015)
+   135.8 multiplayer.player.joined(Db021)
+   135.8 multiplayer.player.left(Db010)
+   135.8 chat.type.advancement.task(Db021, chat.square_brackets(advancements.story.enter_the_end.title()))
+   135.8 chat.type.advancement.challenge(Db019, chat.square_brackets(advancements.nether.netherite_armor.title()))
+   136.1 multiplayer.player.joined(🌋 [Boss] Ignis)
+   137.1 chat.type.advancement.challenge(Db020, chat.square_brackets(advancements.nether.netherite_armor.title()))
+   137.3 chat.type.advancement.challenge(Db021, chat.square_brackets(advancements.nether.netherite_armor.title()))
+   137.4 [✦ Vanguard → @Db012] Cut the wind, cut the foe!
+   137.4 [bar] ✦ Vanguard charges the blade. Dodge the arc!
+   137.8 multiplayer.player.joined(Riven)
+   137.8 multiplayer.player.joined(👁 [Boss] Malrec)
+   138.3 [🛡 Valoria Vanguard → @Db012] Feel the weight of true steel!
+   143.6 multiplayer.player.left(🛡 [Raider] Vanguard)
+   145.6 multiplayer.player.left(🏹 [Raider] Duskshot)

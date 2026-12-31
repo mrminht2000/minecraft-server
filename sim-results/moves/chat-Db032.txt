@@ -1,0 +1,40 @@
+   230.8 multiplayer.player.left(Db027)
+   232.2 chat.type.advancement.challenge(Db032, chat.square_brackets(advancements.nether.netherite_armor.title()))
+   232.5 multiplayer.player.joined(✚ [Raider] Acolyte)
+   232.7 ✦ Welcome to Valoria, Db032.
+   232.7 Call @god anywhere for blessings, dawn, clear skies, or guidance.
+   232.7 Look at any NPC or tag @name to speak, trade, or take errands.
+   232.7 Hang a Bell at home to ward off outlaw spawns, or type !afk when away.
+   232.7 Unsure where to begin? Type !next. For all words of power, type !guide.
+   235.3 [bar] ✦ Acolyte uncorks a bubbling vial!
+   236.3 multiplayer.player.left(🏹 [Outlaw] Vexia)
+   237.7 [✚ Acolyte of Dawn → @Db032] By dawn's grace, my brethren shall not fall today! The light is strong with us today!
+   239.5 [✦ Acolyte → @Db032] Strike them down!
+   239.5 [bar] ✦ Acolyte points at the clouds. Leave the sparks!
+   240.3 multiplayer.player.joined(Db033)
+   240.4 multiplayer.player.left(Db024)
+   241.8 chat.type.advancement.challenge(Db033, chat.square_brackets(advancements.nether.netherite_armor.title()))
+   242.1 multiplayer.player.joined(🔱 [Outlaw] Corvus)
+   242.5 [✚ Acolyte of Dawn → @Db032] Distance only gives my hexes time to bloom.
+   246.6 [✦ Acolyte → @Db032] Strike them down!
+   246.6 [bar] ✦ Acolyte points at the clouds. Leave the sparks!
+   248.2 multiplayer.player.left(♛ [Boss] Kaelen)
+   252.1 multiplayer.player.joined(Db034)
+   252.1 multiplayer.player.left(Db025)
+   253.6 chat.type.advancement.challenge(Db034, chat.square_brackets(advancements.nether.netherite_armor.title()))
+   253.8 multiplayer.player.joined(🌊 [Outlaw] Thalassa)
+   254.2 multiplayer.player.left(🧪 [Outlaw] Sylas)
+   256.3 [✦ Acolyte → @Db032] Drink up!
+   256.3 [bar] ✦ Acolyte juggles foul flasks. Get out of there!
+   258.2 multiplayer.player.joined(Db035)
+   258.3 multiplayer.player.left(Db031)
+   259.7 chat.type.advancement.challenge(Db035, chat.square_brackets(advancements.nether.netherite_armor.title()))
+   260.0 multiplayer.player.joined(🔨 [Raider] Talon)
+   265.1 [✚ Acolyte of Dawn → @Db032] No breather for you, Db032!
+   267.2 [✦ Acolyte → @Db032] Dawn, lift them up again!
+   267.2 [bar] ✦ Acolyte prays for the others. Strike now!
+   273.6 multiplayer.player.left(✚ [Raider] Acolyte)
+   274.7 multiplayer.player.left(🏜 [Outlaw] Zahir)
+   275.4 multiplayer.player.left(🏹 [Raider] Duskshot)
+   276.0 multiplayer.player.left(🌋 [Boss] Ignis)
+   276.3 multiplayer.player.left(🛡 [Raider] Vanguard)

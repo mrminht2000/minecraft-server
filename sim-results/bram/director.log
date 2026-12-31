@@ -1,0 +1,40 @@
+2026-12-31 14:41:15,817 [INFO] mc1.llm: 9Router-Style Dual-Combo Router initialized | chat_combo=[OFFLINE] | reasoning_combo=[OFFLINE]
+2026-12-31 14:41:16,344 [INFO] mc1.main: MC1 Living World AI Director started | model=qwen4-35b-npc | roaming_max=2 | personas=41
+2026-12-31 14:41:16,358 [INFO] mc1.rcon: Connected & authenticated to RCON mc:25575
+2026-12-31 14:41:16,406 [INFO] mc1.director: Synced Offline v3 UUID ops (1 entries): SimOp
+2026-12-31 14:41:16,646 [INFO] mc1.director: Startup cleanup completed (no orphaned NPC entities or Fake Players).
+2026-12-31 14:41:16,646 [INFO] mc1.logwatch: Starting real-time log watcher on /mc-data/logs/latest.log
+2026-12-31 14:41:16,647 [INFO] mc1.director: Starting World Director + Tactical Combat loop (tick=3.0s)
+2026-12-31 14:41:37,672 [INFO] mc1.director: Synced players_sleeping_percentage=100% (real Overworld players=2)
+2026-12-31 14:41:40,736 [INFO] mc1.director: Synced players_sleeping_percentage=50% (real Overworld players=2)
+2026-12-31 14:41:43,758 [INFO] mc1.director: Synced players_sleeping_percentage=28% (real Overworld players=2)
+2026-12-31 14:41:49,004 [INFO] mc1.director: Synced players_sleeping_percentage=18% (real Overworld players=2)
+2026-12-31 14:42:01,065 [INFO] mc1.director: Synced players_sleeping_percentage=16% (real Overworld players=2)
+2026-12-31 14:43:37,459 [INFO] mc1.director: Synced players_sleeping_percentage=15% (real Overworld players=2)
+2026-12-31 14:44:07,544 [INFO] mc1.director: Synced players_sleeping_percentage=16% (real Overworld players=2)
+2026-12-31 14:44:38,773 [INFO] mc1.director: Spawned adaptive NPC 'Pip the Runaway Squire' (FakePlayer=Pip, style=squire, minecraft:overworld, gearTier=1, power=48, form=+0.048, tune=-0.340, player=SimAnna, adapt=Lv.0, nemesis=0, squad=none) at 2, 64, 4
+2026-12-31 14:44:38,774 [INFO] mc1.director: Fair-spawn selected 'pip' in biome=minecraft:plains (nemesis=False)
+2026-12-31 14:44:41,776 [INFO] mc1.director: Synced players_sleeping_percentage=15% (real Overworld players=2)
+2026-12-31 14:44:42,882 [INFO] mc1.director: Spawned adaptive NPC 'Rowan the Ranger' (FakePlayer=Rowan, style=archer, minecraft:overworld, gearTier=1, power=0, form=+0.000, tune=+0.000, player=SimAnna, adapt=Lv.0, nemesis=0, squad=none) at 140, 64, 18
+2026-12-31 14:44:42,883 [INFO] mc1.director: Fair-spawn selected 'rowan' in biome=minecraft:plains (nemesis=False)
+2026-12-31 14:44:45,887 [INFO] mc1.director: Synced players_sleeping_percentage=14% (real Overworld players=2)
+2026-12-31 14:45:52,450 [WARNING] mc1.director: World Director tick error: RCON command failed (humanai npccommand 0 execute at Barnaby run particle minecra): [Errno 104] Connection reset by peer
+2026-12-31 14:45:55,705 [WARNING] mc1.director: World Director tick error: RCON command failed (humanai spawntoggle status): [Errno 111] Connect call failed ('172.18.0.2', 25575)
+2026-12-31 14:45:58,961 [WARNING] mc1.director: World Director tick error: RCON command failed (humanai spawntoggle status): [Errno 111] Connect call failed ('172.18.0.2', 25575)
+2026-12-31 14:46:02,215 [WARNING] mc1.director: World Director tick error: RCON command failed (humanai spawntoggle status): [Errno 111] Connect call failed ('172.18.0.2', 25575)
+2026-12-31 14:46:05,472 [WARNING] mc1.director: World Director tick error: RCON command failed (humanai spawntoggle status): [Errno 111] Connect call failed ('172.18.0.2', 25575)
+2026-12-31 14:46:06,346 [INFO] mc1.logwatch: Detected latest.log rotation/truncation; reopening.
+2026-12-31 14:46:08,730 [WARNING] mc1.director: World Director tick error: RCON command failed (humanai spawntoggle status): [Errno 111] Connect call failed ('172.18.0.2', 25575)
+2026-12-31 14:46:11,986 [WARNING] mc1.director: World Director tick error: RCON command failed (humanai spawntoggle status): [Errno 111] Connect call failed ('172.18.0.2', 25575)
+2026-12-31 14:46:15,242 [WARNING] mc1.director: World Director tick error: RCON command failed (humanai spawntoggle status): [Errno 111] Connect call failed ('172.18.0.2', 25575)
+2026-12-31 14:46:18,498 [WARNING] mc1.director: World Director tick error: RCON command failed (humanai spawntoggle status): [Errno 111] Connect call failed ('172.18.0.2', 25575)
+2026-12-31 14:46:21,752 [WARNING] mc1.director: World Director tick error: RCON command failed (humanai spawntoggle status): [Errno 111] Connect call failed ('172.18.0.2', 25575)
+2026-12-31 14:46:25,007 [WARNING] mc1.director: World Director tick error: RCON command failed (humanai spawntoggle status): [Errno 111] Connect call failed ('172.18.0.2', 25575)
+2026-12-31 14:46:28,016 [INFO] mc1.rcon: Connected & authenticated to RCON mc:25575
+2026-12-31 14:46:28,200 [INFO] mc1.director: METRICS {"reply_ms_p50":969.62,"reply_ms_p95":1440.38,"llm_ms_p50":null,"llm_ms_p95":null,"fallback_rate":1.0,"rcon_cmds_per_min":421.98,"rcon_ms_p95":3.89,"players":1,"npcs":12,"mspt":11.17,"bark_llm":0,"bark_static":0,"bark_llm_dropped":0}
+2026-12-31 14:46:28,409 [INFO] mc1.director: Synced players_sleeping_percentage=100% (real Overworld players=1)
+2026-12-31 14:46:29,997 [INFO] mc1.director: Natural visit: spawned human-skinned Archon Valen (FakePlayer=Valen, minecraft:overworld) at 82, 64, 72 near SimAnna
+2026-12-31 14:46:33,002 [INFO] mc1.director: Synced players_sleeping_percentage=50% (real Overworld players=1)
+2026-12-31 14:46:33,003 [INFO] mc1.director: Roaming NPC pip despawned or vanished (no loot).
+2026-12-31 14:46:33,004 [INFO] mc1.director: Roaming NPC rowan despawned or vanished (no loot).
+2026-12-31 14:46:39,138 [INFO] mc1.director: Synced players_sleeping_percentage=33% (real Overworld players=1)

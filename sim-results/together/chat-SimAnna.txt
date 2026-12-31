@@ -1,0 +1,28 @@
+    23.1 multiplayer.player.joined(SimBinh)
+    24.6 ✦ Welcome to Valoria, SimAnna.
+    24.6 Call @god anywhere for blessings, dawn, clear skies, or guidance.
+    24.6 Look at any NPC or tag @name to speak, trade, or take errands.
+    24.6 Hang a Bell at home to ward off outlaw spawns, or type !afk when away.
+    24.6 Unsure where to begin? Type !next. For all words of power, type !guide.
+    29.1 multiplayer.player.joined(Bram)
+    29.6 [🔨 Bram the Guild Builder → @SimAnna] Which chest shall hold my pay? Look at one and say 'this one', or say 'place a chest here' and I set one down where you look.
+    29.6 [🏛 Master Cedric → @SimAnna] Splendid choice, SimAnna! Summoning Bram the Guild Builder (Journeyman) with a Surveyor's Wand — remember, my friends earn up to -30% off labor!
+    29.6 [Valoria] Bram (Journeyman, 1.7 blk/s) arrived! Right-click corners with Surveyor's Wand, then say '@bram flatten', '@bram blueprints', '@bram build watchtower', or '@bram move here'!
+    37.2 [🔨 Bram the Guild Builder → @SimAnna] I take my pay from the chest at 10, 64, 4. Everything is in place.
+    51.3 [⚒ Bram the Guild Builder → @SimBinh] Only SimAnna, who hired me, or an operator can end this contract.
+    76.5 multiplayer.player.joined(Odette)
+    82.1 [⚖ Odette the Broker → @SimAnna] Villagers in their new places: 1. That is all of them.
+    85.6 [⚒ Bram the Guild Builder → @SimBinh] Levelling 20 by 9 by 20: 48 Emeralds, about 4 min. I need a chest for what I dig up within 12 blocks of 60 63 0. Shall I start?
+    89.5 [⚒ Bram the Guild Builder → @SimBinh] Agreed! I take up my hammer at once.
+    89.7 [🔨 Bram the Guild Builder → @SimAnna] You have been good to me: we are acquainted now. My work costs you 5% less and goes 10% faster.
+   104.3 [⚒ Bram the Guild Builder → @SimAnna] Tools down, SimAnna. Tell me when to go on.
+   109.9 [⚒ Bram the Guild Builder → @SimAnna] I would leave the work unfinished and return the fee for the rest. Shall I?
+   111.5 multiplayer.player.left(⚖ [Broker] Odette)
+   114.2 [⚒ Bram the Guild Builder → @SimAnna] Then I lay the hammer down. What stands, stands.
+   114.2 [Valoria] +45E for the part that was not built
+   119.3 [bar] ✦ Corner 1 set (-30,63,40). Mark the opposite corner next.
+   120.5 [bar] ✦ Corner 2 set (-27,66,43) — 64 blocks marked.
+   134.0 multiplayer.player.joined(Dorin)
+   134.4 [⛏ Dorin Deepdelve → @SimAnna] I am caving with SimBinh now. Ask me again when we are back.
+   147.8 [⛏ Dorin Deepdelve → @SimAnna] I am at 138, 64, 58. So far 0 blocks dug; 74 Emeralds left for wages. Which chest takes what I dig? Look at one and say 'this one',
+   147.8 [⛏ Dorin Deepdelve → @SimAnna] or 'the same chest' for my pay chest, or 'place a chest here'. You have paid me 1 Emerald so far: we are strangers still. 31 more and we are acquainted.

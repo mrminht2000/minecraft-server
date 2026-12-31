@@ -1,0 +1,57 @@
+    10.9 multiplayer.player.joined(SimOp)
+    12.2 ✦ Welcome to Valoria, SimAnna.
+    12.2 Call @god anywhere for blessings, dawn, clear skies, or guidance.
+    12.2 Look at any NPC or tag @name to speak, trade, or take errands.
+    12.2 Hang a Bell at home to ward off outlaw spawns, or type !afk when away.
+    12.2 Unsure where to begin? Type !next. For all words of power, type !guide.
+    14.7 multiplayer.player.joined(Barnaby)
+    15.9 multiplayer.player.joined(Orin)
+    17.0 multiplayer.player.joined(Lyra)
+    18.1 multiplayer.player.joined(Aldric)
+    18.3 [⚖ Barnaby the Peddler] Look how lively the noon road is, Orin Ironforge — even the couriers ride faster when SimAnna keeps the wilds in check.
+    19.3 multiplayer.player.joined(Cedric)
+    20.4 multiplayer.player.joined(Eldrin)
+    20.5 [⚒ Orin Ironforge] True enough, Barnaby the Peddler! Honest trade thrives beneath a clear midday sky.
+    21.6 multiplayer.player.joined(Thorne)
+    22.7 multiplayer.player.joined(Freya)
+    23.8 multiplayer.player.joined(Valen)
+    24.5 [Valoria] Guild traders have arrived. Walk close to talk or right-click to browse.
+    28.2 [⚒ Orin Ironforge → @SimAnna] Dorin digs tunnels, 128 blocks per Emerald. You choose the way and his pay chest. He also goes caving with you. Shall I send for him?
+    32.3 multiplayer.player.joined(Dorin)
+    32.4 [⚒ Orin Ironforge → @SimAnna] Done. Dorin is on the way to you.
+    32.4 [⛏ Dorin Deepdelve → @SimAnna] Dorin at your service; ask me for 'status' at any time. Which chest shall hold my pay? Look at one and say 'this one', or say 'place a chest here' and I set one down where you look.
+    35.9 [⛏ Dorin Deepdelve → @SimAnna] I take my pay from the chest at 47, 78, 33. Which chest takes what I dig? Look at one and say 'this one', or 'the same chest' for my pay chest, or 'place a chest here'.
+    38.6 [⛏ Dorin Deepdelve → @SimAnna] I come along: 6 Emeralds for 20 minutes, torches and all ore included. The rarest I mark, and dig when you say 'dig it'. Say 'come caving with me'.
+    41.3 [⛏ Dorin Deepdelve → @SimAnna] Caving with you, 60 minutes for 18 Emeralds: torches and all ore included. Say 'yes' and I come.
+    44.0 [⛏ Dorin Deepdelve → @SimAnna] Very well, nothing changes.
+    46.7 [⛏ Dorin Deepdelve → @SimAnna] Caving with you, 20 minutes for 6 Emeralds: torches and all ore included. Say 'yes' and I come.
+    49.4 [⛏ Dorin Deepdelve → @SimAnna] That costs 6 Emeralds, and neither my pay chest nor your pack holds them.
+    52.0 [⛏ Dorin Deepdelve → @SimAnna] Caving with you, 20 minutes for 6 Emeralds: torches and all ore included. Say 'yes' and I come.
+    54.7 [⛏ Dorin Deepdelve → @SimAnna] Lead on! 20 minutes, I light the way and dig what shines. Say 'take me up', 'wait here' or 'that's enough' at any time.
+    87.2 [⛏ Dorin Deepdelve → @SimAnna] I hear rich stone: diamond at 68, 39, -20, 2 blocks west. I marked it. Say 'dig it' and I do.
+    99.7 [⛏ Dorin Deepdelve → @SimAnna] I am on it. Keep your feet off that rock.
+   108.2 [⛏ Dorin Deepdelve → @SimAnna] The vein is in my sack. Say 'give me the ore' when you want it.
+   108.4 [⛏ Dorin Deepdelve → @SimAnna] Here, 10 pieces for you.
+   108.5 chat.type.advancement.task(SimAnna, chat.square_brackets(advancements.story.mine_diamond.title()))
+   112.2 [⛏ Dorin Deepdelve → @SimAnna] I am at 68, 38, -18. 20 minutes left, 124 torches, 0 pieces in my sack. 60 more minutes in the deep together and I bring my finest pickaxe.
+   114.9 [⛏ Dorin Deepdelve → @SimAnna] Look straight at the chest, or tap it with the Surveyor's Wand, then tell me again.
+   124.5 [⛏ Dorin Deepdelve → @SimAnna] Right behind you.
+   135.5 [⛏ Dorin Deepdelve → @SimAnna] Up we go. Let me find the way; stay close behind me.
+   135.8 [⛏ Dorin Deepdelve → @SimAnna] No path leads out, so I cut stairs. Stay a few steps behind me.
+   176.2 [⛏ Dorin Deepdelve → @SimAnna] Here we are. The way is yours.
+   182.8 death.attack.generic(SimAnna)
+   183.2 text.graves.created_at(76, 31, 4, Overworld, ∞)
+   187.3 multiplayer.player.left(SimOp)
+   218.0 multiplayer.player.joined(⛏ [Miner] Dorin)
+   219.5 Welcome back to Valoria, SimAnna.
+   225.5 chat.type.advancement.task(SimAnna, chat.square_brackets(advancements.story.enter_the_nether.title()))
+   237.4 multiplayer.player.left(⛏ [Miner] Dorin)
+   242.2 multiplayer.player.joined(⛏ [Miner] Dorin)
+   260.4 multiplayer.player.left(⛏ [Miner] Dorin)
+   266.2 multiplayer.player.joined(⛏ [Miner] Dorin)
+   266.9 [⛏ Dorin Deepdelve → @SimAnna] Enough stone for today. Call me again when the deep calls you. The unused time is worth 5 Emeralds; I keep them for your next wages. Here, 10 pieces for you.
+   275.6 [⛏ Dorin Deepdelve → @SimAnna] I am at 39, 78, 43. So far 121 blocks dug; 5 Emeralds left for wages. Which chest takes what I dig? Look at one and say 'this one',
+   275.6 [⛏ Dorin Deepdelve → @SimAnna] or 'the same chest' for my pay chest, or 'place a chest here'. You have paid me 1 Emerald so far: we are strangers still. 31 more and we are acquainted.
+   278.1 [⛏ Dorin Deepdelve → @SimAnna] End our contract? You get back everything I hold: 82 items and 5 Emeralds. Say 'yes' to end it.
+   280.8 multiplayer.player.left(⛏ [Miner] Dorin)
+   280.8 [⛏ Dorin Deepdelve → @SimAnna] Our contract is over. I returned 82 items and 5 Emeralds, to your chests first.

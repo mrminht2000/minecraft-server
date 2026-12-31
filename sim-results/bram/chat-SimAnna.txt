@@ -1,0 +1,216 @@
+     6.8 multiplayer.player.joined(SimOp)
+     8.1 ✦ Welcome to Valoria, SimAnna.
+     8.1 Call @god anywhere for blessings, dawn, clear skies, or guidance.
+     8.1 Look at any NPC or tag @name to speak, trade, or take errands.
+     8.1 Hang a Bell at home to ward off outlaw spawns, or type !afk when away.
+     8.1 Unsure where to begin? Type !next. For all words of power, type !guide.
+    10.3 multiplayer.player.joined(Barnaby)
+    11.3 multiplayer.player.joined(Orin)
+    12.3 multiplayer.player.joined(Lyra)
+    13.3 multiplayer.player.joined(Aldric)
+    14.3 multiplayer.player.joined(Cedric)
+    14.4 [⚖ Barnaby the Peddler] I tell every builder I meet, Orin Ironforge: hang a Bell at your camp before wandering far.
+    15.3 multiplayer.player.joined(Eldrin)
+    16.3 multiplayer.player.joined(Thorne)
+    16.7 [⚒ Orin Ironforge] Wise counsel, Barnaby the Peddler — it blocks fresh outlaw ambushes, though once blades cross you still have to fight!
+    17.3 multiplayer.player.joined(Freya)
+    18.2 multiplayer.player.joined(Valen)
+    19.0 [Valoria] Guild traders have arrived. Walk close to talk or right-click to browse.
+    22.1 [Valoria] Speak to Master Cedric to hire Bram first.
+Cedric: 7 blocks east.
+    25.3 [🏛 Master Cedric → @SimAnna] Bram builds for the Guild; you pay for each project after he names the price. Shall I send for him?
+    29.4 multiplayer.player.joined(Bram)
+    29.9 [🔨 Bram the Guild Builder → @SimAnna] Which chest shall hold my pay? Look at one and say 'this one', or say 'place a chest here' and I set one down where you look.
+    29.9 [🏛 Master Cedric → @SimAnna] Done. Bram is on the way to you.
+    29.9 [Valoria] Bram (Journeyman, 1.7 blk/s) arrived! Right-click corners with Surveyor's Wand, then say '@bram flatten', '@bram blueprints', '@bram build watchtower', or '@bram move here'!
+    37.5 [🔨 Bram the Guild Builder → @SimAnna] I take my pay from the chest at 30, 64, 10. Everything is in place.
+    41.6 [⚒ Bram the Guild Builder → @SimAnna] A cottage, a watchtower, a storage barn, walls and bridges, and every design you save or have in the folio. Say 'show me your blueprints'.
+    45.6 [⚒ Bram the Guild Builder → @SimAnna] Here is my catalogue, 15 designs in it. Click a name for size, price and pictures.
+    49.6 [⚒ Bram the Guild Builder → @SimAnna] Oh, you're too kind, SimAnna! You made my day.
+    53.6 [⚒ Bram the Guild Builder → @SimAnna] Cottage: 169 blocks for 8 Emeralds, about 2 min. Put the materials in a chest within 12 blocks of 46 64 16. Shall I start?
+    53.7 [Valoria] Still missing: 55 oak planks, 49 cobblestone, 49 spruce planks, 12 oak log, 3 glass, 1 lantern.
+    53.7 [Valoria] I looked into 2 chests near 46 64 16 (2 blocks southeast) and your pack.
+Other chest? Look at it and say 'this is the material chest'.
+    53.7 [Valoria] Its edges glow for you now. Say 'show me' to see them again.
+    57.5 [⚒ Bram the Guild Builder → @SimAnna] I could not start yet.
+    57.5 [Valoria] That takes 8 Emeralds, in my pay chest or in your pack. Then say 'yes' again.
+    61.6 [⚒ Bram the Guild Builder → @SimAnna] Cottage: 169 blocks for 8 Emeralds, about 2 min. Shall I start?
+    61.6 [Valoria] Every material I need is here already.
+    61.6 [Valoria] Its edges glow for you now. Say 'show me' to see them again.
+    65.5 [⚒ Bram the Guild Builder → @SimAnna] Agreed! I take up my hammer at once.
+    65.5 [Valoria] 8E • Project started: Blueprint:cottage (169 blocks).
+    80.0 [bar] ✦ Bram [Blueprint:cottage]: 15/169 blocks
+    83.3 [⚒ Bram the Guild Builder → @SimAnna] Let me check my ledger for you, SimAnna...
+    83.3 [Valoria] Blueprint cottage: 20 of 169 blocks (12%).
+    83.3 [Valoria] You have paid me 8 Emeralds so far: we are strangers still. 24 more and we are acquainted.
+    87.3 [⚒ Bram the Guild Builder → @SimAnna] Tools down, SimAnna. Tell me when to go on.
+    98.0 [⚒ Bram the Guild Builder → @SimAnna] Back to the stonework we go, SimAnna!
+    99.8 [bar] ✦ Bram [Blueprint:cottage]: 30/169 blocks
+   102.7 [bar] ✦ Bram [Blueprint:cottage]: 45/169 blocks
+   105.0 [bar] ✦ Bram [Blueprint:cottage]: 60/169 blocks
+   107.2 [bar] ✦ Bram [Blueprint:cottage]: 75/169 blocks
+   109.5 [bar] ✦ Bram [Blueprint:cottage]: 90/169 blocks
+   111.7 [bar] ✦ Bram [Blueprint:cottage]: 105/169 blocks
+   114.0 [bar] ✦ Bram [Blueprint:cottage]: 120/169 blocks
+   116.2 [bar] ✦ Bram [Blueprint:cottage]: 135/169 blocks
+   118.5 [bar] ✦ Bram [Blueprint:cottage]: 150/169 blocks
+   120.7 [bar] ✦ Bram [Blueprint:cottage]: 165/169 blocks
+   121.3 ✦ Bram finished Blueprint:cottage.
+   121.3 Hang a Bell inside to ward off new outlaw spawns.
+   122.1 [⚒ Bram the Guild Builder → @SimAnna] 'cottage' already stands here, SimAnna — nothing left for my hammer to do!
+   122.1 [Valoria] No blocks need to be changed in the selected area.
+   126.1 multiplayer.player.joined(Dorin)
+   126.1 [⚒ Orin Ironforge → @SimAnna] Done. Dorin is on the way to you.
+   126.1 [⛏ Dorin Deepdelve → @SimAnna] Dorin at your service; ask me for 'status' at any time. Which chest shall hold my pay? Look at one and say 'this one', or 'the same as Bram' for 30, 64, 10, or 'place a chest here'.
+   129.7 [⛏ Dorin Deepdelve → @SimAnna] I take my pay from the chest at 30, 64, 10. I share it with Bram. Which chest takes what I dig? Look at one and say 'this one',
+   129.7 [⛏ Dorin Deepdelve → @SimAnna] or 'the same chest' for my pay chest, or 'place a chest here'.
+   132.4 [⛏ Dorin Deepdelve → @SimAnna] Everything I dig goes into the chest at 30, 64, 10. I share it with Bram. Stand where the tunnel should begin and tell me the way. For example '@dorin dig north 100 blocks'.
+   135.5 [⛏ Dorin Deepdelve → @SimAnna] From where you stand: tunnel north 20 blocks, 2x3. About 120 blocks, 1 Emerald.
+   135.5 [⛏ Dorin Deepdelve → @SimAnna] Ores stay in the wall unless you say 'mine ores' (1 Emerald per 16 coal-like, 8 iron or gold, 1 diamond). Say 'yes' and I dig.
+   138.4 [⚒ Bram the Guild Builder → @SimAnna] Storage barn: 212 blocks for 9 Emeralds, about 2 min. Put the materials in a chest within 12 blocks of 62 64 -19. Shall I start?
+   138.4 [Valoria] Still missing: 85 stone bricks, 63 spruce planks, 44 oak planks, 18 oak log, 2 lantern.
+   138.4 [Valoria] I see no chest within 12 blocks of 62 64 -19, 2 blocks southeast.
+Look at your chest and say 'this is the material chest'.
+   138.4 [Valoria] Its edges glow for you now. Say 'show me' to see them again.
+   142.3 [⚒ Bram the Guild Builder → @SimAnna] Agreed! I take up my hammer at once.
+   142.3 [Valoria] 9E • Project started: Blueprint:storage barn (212 blocks).
+   148.1 [⚒ Bram the Guild Builder → @SimAnna] I would leave the work unfinished and return the fee for the rest. Shall I?
+   148.3 ✦ Bram paused at (62,64,-19): put more Stone Bricks in a chest within 12 blocks of here. Then say '@bram resume'.
+   152.1 [⚒ Bram the Guild Builder → @SimAnna] Then I lay the hammer down. What stands, stands.
+   152.1 [Valoria] +9E for the part that was not built
+   154.8 [⛏ Dorin Deepdelve → @SimAnna] End our contract? You get back everything I hold: 0 items and 0 Emeralds. Say 'yes' to end it.
+   157.3 multiplayer.player.left(⛏ [Miner] Dorin)
+   157.4 [⛏ Dorin Deepdelve → @SimAnna] Our contract is over. Farewell, and thank you.
+   160.6 [⚒ Bram the Guild Builder → @SimAnna] Watchtower: 169 blocks for 8 Emeralds, about 2 min. Put the materials in a chest within 12 blocks of 82 64 16. Shall I start?
+   160.6 [Valoria] Still missing: 77 oak planks, 55 cobblestone, 28 oak log, 8 glass, 1 lantern.
+   160.6 [Valoria] I looked into 1 chest near 82 64 16 (2 blocks southeast) and your pack.
+Other chest? Look at it and say 'this is the material chest'.
+   160.6 [Valoria] Its edges glow for you now. Say 'show me' to see them again.
+   164.4 [⚒ Bram the Guild Builder → @SimAnna] Watchtower: 169 blocks for 8 Emeralds, about 2 min. Shall I start?
+   164.4 [Valoria] Every material I need is here already.
+   164.4 [Valoria] Its edges glow for you now. Say 'show me' to see them again.
+   168.4 [⚒ Bram the Guild Builder → @SimAnna] Agreed! I take up my hammer at once.
+   168.4 [Valoria] 8E • Project started: Blueprint:watchtower (169 blocks).
+   174.0 [bar] ✦ Bram [Blueprint:watchtower]: 15/169 blocks
+   176.2 [bar] ✦ Bram [Blueprint:watchtower]: 30/169 blocks
+   178.5 [bar] ✦ Bram [Blueprint:watchtower]: 45/169 blocks
+   180.7 [bar] ✦ Bram [Blueprint:watchtower]: 60/169 blocks
+   181.1 [⚒ Bram the Guild Builder → @SimAnna] I would leave the work unfinished and return the fee for the rest. Shall I?
+   185.2 [⚒ Bram the Guild Builder → @SimAnna] Then I lay the hammer down. What stands, stands.
+   185.2 [Valoria] +4E for the part that was not built
+   188.5 multiplayer.player.joined(Pip)
+   189.9 [⚒ Bram the Guild Builder → @SimAnna] Your Surveyor's Wand is still in your pack.
+   192.6 multiplayer.player.joined(Rowan)
+   192.9 [bar] ✦ Corner 1 set (99,63,0). Mark the opposite corner next.
+   194.1 [bar] ✦ Corner 2 set (110,64,10) — 264 blocks marked.
+   195.1 [⚒ Bram the Guild Builder → @SimAnna] Levelling 12 by 2 by 11: 8 Emeralds, about 1 min. I need a chest for what I dig up within 12 blocks of 99 63 0. Shall I start?
+   195.2 [Valoria] Everything up to 1 block above that ground goes too, trees and walls included.
+   195.2 [Valoria] Grass on the marked ground becomes plain dirt. That costs no Emeralds.
+   195.2 [Valoria] Its edges glow for you now. Say 'show me' to see them again.
+   199.0 [⚒ Bram the Guild Builder → @SimAnna] As you wish. My hammer waits.
+   202.0 [bar] ✦ Corner 1 set (99,63,0). Mark the opposite corner next.
+   203.2 [bar] ✦ Corner 2 set (110,63,10) — 132 blocks marked.
+   204.2 [⚒ Bram the Guild Builder → @SimAnna] Levelling 12 by 9 by 11: 17 Emeralds, about 1 min. I need a chest for what I dig up within 12 blocks of 99 63 0. Shall I start?
+   204.2 [Valoria] Everything up to 8 blocks above that ground goes too, trees and walls included.
+   204.2 [Valoria] Grass on the marked ground becomes plain dirt. That costs no Emeralds.
+   204.2 [Valoria] 5 of the blocks in there look built by hand. Mark a smaller ground if they shall stay.
+   204.2 [Valoria] Its edges glow for you now. Say 'show me' to see them again.
+   205.6 [🗡 Pip the Runaway Squire → @SimAnna] Aha, a real opponent! I warn thee, I always shout before I strike. Wait, should I have told thee that? I practised on a fence post all morning. I won!
+   208.3 [⚒ Bram the Guild Builder → @SimAnna] Agreed! I take up my hammer at once.
+   208.3 [Valoria] 17E • Project started: FlattenArea (517 blocks).
+   211.8 [bar] ✦ Bram [FlattenArea]: 15/517 blocks
+   212.1 [bar] ✦ Bram [FlattenArea]: 30/517 blocks
+   213.7 [bar] ✦ Bram [FlattenArea]: 45/517 blocks
+   214.0 [bar] ✦ Bram [FlattenArea]: 60/517 blocks
+   214.3 [bar] ✦ Bram [FlattenArea]: 75/517 blocks
+   215.3 [bar] ✦ Bram [FlattenArea]: 90/517 blocks
+   215.5 [bar] ✦ Bram [FlattenArea]: 105/517 blocks
+   215.7 [bar] ✦ Bram [FlattenArea]: 120/517 blocks
+   215.9 [bar] ✦ Bram [FlattenArea]: 135/517 blocks
+   216.2 [bar] ✦ Bram [FlattenArea]: 150/517 blocks
+   216.5 [bar] ✦ Bram [FlattenArea]: 165/517 blocks
+   217.0 [bar] ✦ Bram [FlattenArea]: 180/517 blocks
+   217.4 [bar] ✦ Bram [FlattenArea]: 195/517 blocks
+   217.6 [bar] ✦ Bram [FlattenArea]: 210/517 blocks
+   217.8 [bar] ✦ Bram [FlattenArea]: 225/517 blocks
+   218.0 [bar] ✦ Bram [FlattenArea]: 240/517 blocks
+   218.2 [bar] ✦ Bram [FlattenArea]: 255/517 blocks
+   218.4 [bar] ✦ Bram [FlattenArea]: 270/517 blocks
+   218.6 [bar] ✦ Bram [FlattenArea]: 285/517 blocks
+   218.7 [bar] ✦ Bram [FlattenArea]: 300/517 blocks
+   219.0 [bar] ✦ Bram [FlattenArea]: 315/517 blocks
+   219.6 [bar] ✦ Bram [FlattenArea]: 330/517 blocks
+   219.8 [bar] ✦ Bram [FlattenArea]: 345/517 blocks
+   220.0 [bar] ✦ Bram [FlattenArea]: 360/517 blocks
+   220.4 [bar] ✦ Bram [FlattenArea]: 375/517 blocks
+   220.7 [bar] ✦ Bram [FlattenArea]: 390/517 blocks
+   221.1 [bar] ✦ Bram [FlattenArea]: 405/517 blocks
+   222.3 [bar] ✦ Bram [FlattenArea]: 423/517 blocks
+   223.5 [bar] ✦ Bram [FlattenArea]: 440/517 blocks
+   224.6 [bar] ✦ Bram [FlattenArea]: 459/517 blocks
+   225.8 [bar] ✦ Bram [FlattenArea]: 477/517 blocks
+   226.9 [bar] ✦ Bram [FlattenArea]: 501/517 blocks
+   227.6 ✦ Bram finished FlattenArea.
+   228.4 [bar] ✦ Corner 1 set (58,63,46). Mark the opposite corner next.
+   229.6 [bar] ✦ Corner 2 set (92,63,46) — 35 blocks marked.
+   231.1 [⚒ Bram the Guild Builder → @SimAnna] 35 blocks across: 10 Emeralds, about 2 min. Shall I start?
+   231.1 [Valoria] Every material I need is here already.
+   231.1 [Valoria] Its edges glow for you now. Say 'show me' to see them again.
+   234.9 [⚒ Bram the Guild Builder → @SimAnna] Agreed! I take up my hammer at once.
+   234.9 [Valoria] 10E • Project started: Bridge:oak planks (229 blocks).
+   235.0 [🔨 Bram the Guild Builder → @SimAnna] You have been good to me: we are acquainted now. My work costs you 5% less and goes 10% faster.
+   242.9 [bar] ✦ Bram [Bridge:oak_planks]: 15/229 blocks
+   251.2 [bar] ✦ Bram [Bridge:oak_planks]: 30/229 blocks
+   259.5 [bar] ✦ Bram [Bridge:oak_planks]: 45/229 blocks
+   299.8 multiplayer.player.joined(🏆 [Herald] Valen)
+   300.6 [🏆 Archon Valen → @SimAnna] Champions of Valoria, take heed! Valen's golden standard stands nearby, awaiting challengers for an Ascension Trial! (near X=82, Z=72)
+   300.7 Welcome back to Valoria, SimAnna.
+   306.7 multiplayer.player.joined(Bram)
+   314.9 [⚒ Bram the Guild Builder → @SimAnna] Let me check my ledger for you, SimAnna...
+   314.9 [Valoria] Bridge oak planks: 63 of 229 blocks (28%).
+   314.9 [Valoria] You have paid me 39 Emeralds so far: we are acquainted. My work costs you 5% less and goes 10% faster. 89 more and we are partners.
+   315.5 [bar] ✦ Bram [Bridge:oak_planks]: 65/229 blocks
+   318.9 [⚒ Bram the Guild Builder → @SimAnna] Back to the stonework we go, SimAnna!
+   322.1 [bar] ✦ Bram [Bridge:oak_planks]: 80/229 blocks
+   324.2 [bar] ✦ Bram [Bridge:oak_planks]: 95/229 blocks
+   326.2 [bar] ✦ Bram [Bridge:oak_planks]: 110/229 blocks
+   328.3 [bar] ✦ Bram [Bridge:oak_planks]: 125/229 blocks
+   330.4 [bar] ✦ Bram [Bridge:oak_planks]: 140/229 blocks
+   332.4 [bar] ✦ Bram [Bridge:oak_planks]: 155/229 blocks
+   334.5 [bar] ✦ Bram [Bridge:oak_planks]: 170/229 blocks
+   336.6 [bar] ✦ Bram [Bridge:oak_planks]: 185/229 blocks
+   338.7 [bar] ✦ Bram [Bridge:oak_planks]: 200/229 blocks
+   340.7 [bar] ✦ Bram [Bridge:oak_planks]: 215/229 blocks
+   342.7 ✦ Bram finished Bridge:oak_planks.
+   344.3 multiplayer.player.left(⚒ [Builder] Bram)
+   344.4 multiplayer.player.joined(⚒ [Builder] Bram)
+   345.0 [⚒ Bram the Guild Builder → @SimAnna] Black pearl ship: 56082 blocks for 2132 Emeralds, about 12.5 hours. Put the materials in a chest within 12 blocks of 58 63 46. Shall I start?
+   345.0 [Valoria] I would build at your marked corner 58 63 46, 59 blocks east.
+To have it where you stand, add 'here': '@bram build cottage here'.
+   345.0 [Valoria] Still missing: 4599 stripped dark oak wood, 4004 mud, 3891 polished blackstone, 3802 cracked polished blackstone bricks, 3682 tinted glass, 3641 dark oak fence, 3430 polished blackstone bricks, 3401 blackstone, 3030 dark oak slab, 2524 dark oak trapdoor, 1909 cracked deepslate tiles, 1725 mangrove wood. And 131 more kinds.
+   345.0 [Valoria] I looked into 1 chest near 58 63 46 (59 blocks east) and your pack.
+Other chest? Look at it and say 'this is the material chest'.
+   345.0 [Valoria] 225 chests, barrels and the like are left out. Set them yourself.
+   345.0 [Valoria] Its edges glow for you now. Say 'show me' to see them again.
+   348.4 [⚒ Bram the Guild Builder → @SimAnna] As you wish. My hammer waits.
+   352.3 multiplayer.player.left(⚒ [Builder] Bram)
+   352.4 multiplayer.player.joined(⚒ [Builder] Bram)
+   352.7 [⚒ Bram the Guild Builder → @SimAnna] Simple house: 3611 blocks for 138 Emeralds, about 37 min. Put the materials in a chest within 12 blocks of 58 63 46. Shall I start?
+   352.7 [Valoria] I would build at your marked corner 58 63 46, 64 blocks west.
+To have it where you stand, add 'here': '@bram build cottage here'.
+   352.7 [Valoria] Still missing: 474 dark oak planks, 445 stripped dark oak wood, 184 spruce trapdoor, 178 dark oak stairs, 149 cobbled deepslate, 136 dark oak fence, 135 deepslate brick stairs, 134 cobbled deepslate stairs, 134 deepslate bricks, 127 stripped spruce wood, 119 stripped spruce log, 118 spruce stairs. And 55 more kinds.
+   352.7 [Valoria] I looked into 1 chest near 58 63 46 (64 blocks west) and your pack.
+Other chest? Look at it and say 'this is the material chest'.
+   352.7 [Valoria] 81 chests, barrels and the like are left out. Set them yourself.
+   352.7 [Valoria] Its edges glow for you now. Say 'show me' to see them again.
+   356.4 [⚒ Bram the Guild Builder → @SimAnna] Simple house: 3611 blocks for 138 Emeralds, about 37 min. Put the materials in a chest within 12 blocks of 58 63 46. Shall I start?
+   356.4 [Valoria] I would build at your marked corner 58 63 46, 64 blocks west.
+To have it where you stand, add 'here': '@bram build cottage here'.
+   356.4 [Valoria] Still missing: 474 dark oak planks, 445 stripped dark oak wood, 184 spruce trapdoor, 178 dark oak stairs, 149 cobbled deepslate, 136 dark oak fence, 135 deepslate brick stairs, 134 cobbled deepslate stairs, 134 deepslate bricks, 127 stripped spruce wood, 119 stripped spruce log, 118 spruce stairs. And 55 more kinds.
+   356.4 [Valoria] I looked into 1 chest near 58 63 46 (64 blocks west) and your pack.
+Other chest? Look at it and say 'this is the material chest'.
+   356.4 [Valoria] 81 chests, barrels and the like are left out. Set them yourself.
+   356.4 [Valoria] Its edges glow for you now. Say 'show me' to see them again.
+   360.5 [⚒ Bram the Guild Builder → @SimAnna] A bit tired, but glad of the company, SimAnna.
+   364.5 [⚒ Bram the Guild Builder → @SimAnna] As you wish, SimAnna. My hammer waits.
+   368.5 [⚒ Bram the Guild Builder → @SimAnna] All right, SimAnna. Say the word when you need me.

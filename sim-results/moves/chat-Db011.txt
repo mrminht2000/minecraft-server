@@ -1,0 +1,31 @@
+    18.4 chat.type.advancement.task(Db011, chat.square_brackets(advancements.story.enter_the_nether.title()))
+    18.6 multiplayer.player.joined(Db010)
+    18.7 chat.type.advancement.task(Db010, chat.square_brackets(advancements.story.enter_the_end.title()))
+    19.2 multiplayer.player.joined(Ignis)
+    19.7 chat.type.advancement.challenge(Db009, chat.square_brackets(advancements.nether.netherite_armor.title()))
+    19.9 chat.type.advancement.task(Db011, chat.square_brackets(advancements.nether.find_bastion.title()))
+    20.0 chat.type.advancement.challenge(Db011, chat.square_brackets(advancements.nether.netherite_armor.title()))
+    20.4 multiplayer.player.joined(Valkyr)
+    20.4 chat.type.advancement.challenge(Db010, chat.square_brackets(advancements.nether.netherite_armor.title()))
+    20.4 ✦ Welcome to Valoria, Db011.
+    20.4 Call @god anywhere for blessings, dawn, clear skies, or guidance.
+    20.4 Look at any NPC or tag @name to speak, trade, or take errands.
+    20.5 Hang a Bell at home to ward off outlaw spawns, or type !afk when away.
+    20.6 Unsure where to begin? Type !next. For all words of power, type !guide.
+    21.2 multiplayer.player.joined(Malakor)
+    21.6 multiplayer.player.joined(Malrec)
+    27.7 [🔥 Malakor the Ashblade → @Db011] Soft skin, shiny pack! Toss Malakor 4 gold ingots or fight in the ash!
+    36.3 [✦ Malakor → @Db011] Catch!
+    36.3 [bar] ✦ Malakor will throw the axe. Dodge, don't block!
+    48.9 [✦ Malakor → @Db011] The Nether throws stones!
+    48.9 [bar] ✦ Malakor pulls a star down. Leave the ring!
+    58.7 multiplayer.player.left(❄ [Outlaw] Bjorn)
+    60.5 [✦ Malakor → @Db011] I bring the Nether to your doorstep!
+    60.5 [bar] ✦ Malakor pulls lava from above. Leave the flames!
+    63.1 multiplayer.player.left(Db001)
+    63.2 multiplayer.player.joined(Db012)
+    65.0 chat.type.advancement.challenge(Db012, chat.square_brackets(advancements.nether.netherite_armor.title()))
+    65.9 multiplayer.player.joined(Vanguard)
+    66.9 multiplayer.player.left(🔥 [Outlaw] Malakor)
+    68.1 multiplayer.player.joined(Vexia)
+    70.3 multiplayer.player.left(🕸 [Witch] Morrigan)

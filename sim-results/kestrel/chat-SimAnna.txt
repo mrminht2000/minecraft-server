@@ -1,0 +1,53 @@
+    10.7 multiplayer.player.joined(SimOp)
+    12.2 ✦ Welcome to Valoria, SimAnna.
+    12.2 Call @god anywhere for blessings, dawn, clear skies, or guidance.
+    12.2 Look at any NPC or tag @name to speak, trade, or take errands.
+    12.2 Hang a Bell at home to ward off outlaw spawns, or type !afk when away.
+    12.2 Unsure where to begin? Type !next. For all words of power, type !guide.
+    14.4 multiplayer.player.joined(Barnaby)
+    15.5 multiplayer.player.joined(Orin)
+    16.7 multiplayer.player.joined(Lyra)
+    17.8 multiplayer.player.joined(Aldric)
+    18.5 [⚖ Barnaby the Peddler] Word travels fast down the trail, Orin Ironforge — the brigands grow bolder since SimAnna honed their steel.
+    18.8 multiplayer.player.joined(Cedric)
+    19.9 multiplayer.player.joined(Eldrin)
+    20.7 [⚒ Orin Ironforge] Let them try, Barnaby the Peddler! Valoria's Guild stands firm behind our heroes.
+    21.0 multiplayer.player.joined(Thorne)
+    22.1 multiplayer.player.joined(Freya)
+    23.1 multiplayer.player.joined(Valen)
+    23.9 [Valoria] Guild traders have arrived. Walk close to talk or right-click to browse.
+    27.4 [🧭 Kestrel the Farstrider → @SimAnna] We have not met. Speak with Aldric first to hire Kestrel. Aldric: 4 blocks south.
+    30.4 [📜 Aldric the Chronicler → @SimAnna] Kestrel scouts far places: a hint costs 4 Emeralds, a marked map 10. You pay per trip. Shall I send for her?
+    34.5 multiplayer.player.joined(Kestrel)
+    34.5 [📜 Aldric the Chronicler → @SimAnna] Done. Kestrel is on the way to you.
+    34.5 [🧭 Kestrel the Farstrider → @SimAnna] Kestrel at your service; ask me for 'status' at any time. Name a place, for example '@kestrel scout a village' or '@kestrel treasure map'.
+    37.2 [🧭 Kestrel the Farstrider → @SimAnna] A hint 4, a marked map 10, a treasure map 12, a charted area 8 Emeralds; maps need an empty map from you. Guiding costs 1 per 500 blocks.
+    39.9 [🧭 Kestrel the Farstrider → @SimAnna] Seek the nearest village? That costs 4 Emeralds. Say 'yes' and I set out.
+    42.6 [🧭 Kestrel the Farstrider → @SimAnna] The trip costs 4 Emeralds; you do not carry that many.
+    45.3 [🧭 Kestrel the Farstrider → @SimAnna] Seek the nearest village? That costs 4 Emeralds. Say 'yes' and I set out.
+    48.0 [🧭 Kestrel the Farstrider → @SimAnna] I am off. Expect me in about 3 minutes.
+    50.5 [🧭 Kestrel the Farstrider → @SimAnna] I am at 44, 78, 45. Word of the village comes in about 3 minutes. I bring it to you.
+    54.6 multiplayer.player.left(🧭 [Scout] Kestrel)
+   192.6 multiplayer.player.joined(Garrett)
+   196.9 multiplayer.player.joined(Rowan)
+   201.0 [⚖ Barnaby the Peddler] Say, Orin Ironforge, have emeralds felt heavier since SimOp started delving deeper?
+   203.2 [⚒ Orin Ironforge] Never complain about crisp coin, Barnaby the Peddler — our guild ledgers have rarely looked finer.
+   228.0 Kestrel: a village lies roughly 200 blocks to the South.
+   229.2 [🧭 Kestrel the Farstrider → @SimAnna] That site is perilous. Strike your own diamond vein first, or travel with me more often.
+   230.3 multiplayer.player.joined(🧭 [Scout] Kestrel)
+   233.0 [🧭 Kestrel the Farstrider → @SimAnna] I do not quite follow you. Name a place, for example '@kestrel scout a village' or '@kestrel treasure map'.
+   235.8 [🧭 Kestrel the Farstrider → @SimAnna] Seek the nearest shipwreck? That costs 10 Emeralds and an empty map. Say 'yes' and I set out.
+   238.6 [🧭 Kestrel the Farstrider → @SimAnna] I am off. Expect me in about 9 minutes.
+   244.4 Kestrel: here is your map to shipwreck.
+   244.5 [🧭 Kestrel the Farstrider → @SimAnna] The nearest village is 149 blocks away: 1 Emerald in all. Say 'yes' and follow me.
+   247.1 [🧭 Kestrel the Farstrider → @SimAnna] Agreed. I start at once.
+   273.8 [bar] 🔔 Bell zone: no new outlaws here.
+   283.4 Kestrel: we have arrived at a village.
+   306.5 [🧭 Kestrel the Farstrider → @SimAnna] Seek the nearest buried treasure? That costs 12 Emeralds and an empty map. Say 'yes' and I set out.
+   309.3 [🧭 Kestrel the Farstrider → @SimAnna] I am off. Expect me in about 3 minutes.
+   309.4 multiplayer.player.left(🧭 [Scout] Kestrel)
+   313.9 Kestrel: the trip to buried treasure is off. Here is 11 Emeralds and the empty map back.
+   313.9 [🧭 Kestrel the Farstrider → @SimAnna] Trip called off. What is left of your payment comes back to you.
+   314.6 multiplayer.player.left(🗡 [Rogue] Garrett)
+   321.2 multiplayer.player.joined(🧭 [Scout] Kestrel)
+   321.3 [🧭 Kestrel the Farstrider → @SimAnna] How kind, SimAnna. I do take care.

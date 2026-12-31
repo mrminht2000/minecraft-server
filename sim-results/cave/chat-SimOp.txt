@@ -1,0 +1,20 @@
+    12.8 ✦ Welcome to Valoria, SimOp.
+    12.8 Call @god anywhere for blessings, dawn, clear skies, or guidance.
+    12.8 Look at any NPC or tag @name to speak, trade, or take errands.
+    12.8 Hang a Bell at home to ward off outlaw spawns, or type !afk when away.
+    12.8 Unsure where to begin? Type !next. For all words of power, type !guide.
+    14.7 multiplayer.player.joined(Barnaby)
+    15.9 multiplayer.player.joined(Orin)
+    17.0 multiplayer.player.joined(Lyra)
+    18.1 multiplayer.player.joined(Aldric)
+    18.3 [⚖ Barnaby the Peddler] Look how lively the noon road is, Orin Ironforge — even the couriers ride faster when SimAnna keeps the wilds in check.
+    19.3 multiplayer.player.joined(Cedric)
+    20.4 multiplayer.player.joined(Eldrin)
+    20.5 [⚒ Orin Ironforge] True enough, Barnaby the Peddler! Honest trade thrives beneath a clear midday sky.
+    21.6 multiplayer.player.joined(Thorne)
+    22.7 multiplayer.player.joined(Freya)
+    23.8 multiplayer.player.joined(Valen)
+    24.5 [Valoria] Guild traders have arrived. Walk close to talk or right-click to browse.
+    32.3 multiplayer.player.joined(Dorin)
+   108.5 chat.type.advancement.task(SimAnna, chat.square_brackets(advancements.story.mine_diamond.title()))
+   182.8 death.attack.generic(SimAnna)

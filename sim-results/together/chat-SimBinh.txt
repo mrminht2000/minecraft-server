@@ -1,0 +1,57 @@
+    24.9 ✦ Welcome to Valoria, SimBinh.
+    24.9 Call @god anywhere for blessings, dawn, clear skies, or guidance.
+    24.9 Look at any NPC or tag @name to speak, trade, or take errands.
+    24.9 Hang a Bell at home to ward off outlaw spawns, or type !afk when away.
+    24.9 Unsure where to begin? Type !next. For all words of power, type !guide.
+    25.7 [Valoria] Only an operator can change this. '!npc together' shows how it stands.
+    29.1 multiplayer.player.joined(Bram)
+    29.6 [🏛 Master Cedric → @SimAnna] Splendid choice, SimAnna! Summoning Bram the Guild Builder (Journeyman) with a Surveyor's Wand — remember, my friends earn up to -30% off labor!
+    40.6 [⛏ Dorin Deepdelve → @SimBinh] I take my pay from the chest at 10, 64, 4. I share it with Bram. Which chest takes what I dig? Look at one and say 'this one',
+    40.6 [⛏ Dorin Deepdelve → @SimBinh] or 'the same chest' for my pay chest, or 'place a chest here'.
+    43.2 [⚖ Odette the Broker → @SimBinh] From now on the chest at 10, 64, 4 pays Odette, Bram and Dorin. Which chest holds the goods to sell? Look at one and say 'this one', or say 'place a chest here'.
+    45.9 [⛏ Dorin Deepdelve → @SimBinh] I am resting and come back when there is work. So far 0 blocks dug; 128 Emeralds left for wages. Which chest takes what I dig? Look at one and say 'this one',
+    45.9 [⛏ Dorin Deepdelve → @SimBinh] or 'the same chest' for my pay chest, or 'place a chest here'. You have paid me 0 Emeralds so far: we are strangers still. 32 more and we are acquainted.
+    48.6 [⛏ Dorin Deepdelve → @SimBinh] Only SimAnna, who hired me, or an operator can end our contract. 'Pause' works for all.
+    51.3 [⚒ Bram the Guild Builder → @SimBinh] Only SimAnna, who hired me, or an operator can end this contract.
+    54.0 [⚖ Odette the Broker → @SimBinh] I will sell all the wheat, carrot, potato, beetroot, pumpkin, melon, sugar cane, sweet berries and nether wart. Which chest holds the goods to sell? Look at one and say 'this one',
+    54.0 [⚖ Odette the Broker → @SimBinh] or say 'place a chest here'.
+    56.7 [⚖ Odette the Broker → @SimBinh] Shall I sell all of this: everything villagers buy except diamond? Say 'yes'.
+    59.4 [⚖ Odette the Broker → @SimBinh] Very well, nothing changes.
+    62.2 [⚖ Odette the Broker → @SimBinh] I know no villager who buys that. Name goods like wheat or iron, or a kind: 'sell all crops', 'sell all meat'.
+    64.9 [⚖ Odette the Broker → @SimBinh] Take this Surveyor's Wand. Right-click each villager with the Surveyor's Wand, then the ground where he shall stand. For a cage click its wall from outside.
+    64.9 [⚖ Odette the Broker → @SimBinh] Then say 'ready', or 'cancel'.
+    68.2 [bar] ✦ 1 villager, 0 places. Now click where number 1 shall stand.
+    69.6 [bar] ✦ 1 villager, 1 place, 5 Emeralds. Tell Odette 'ready'.
+    70.7 [⚖ Odette the Broker → @SimBinh] Villagers to move: 1, for 5 Emeralds. Shall I?
+    73.4 [⚖ Odette the Broker → @SimBinh] I am on my way. Leave their places free until they stand there.
+    76.5 multiplayer.player.joined(Odette)
+    82.1 [⚖ Odette the Broker → @SimBinh] Villagers in their new places: 1. That is all of them.
+    82.9 [bar] ✦ Corner 1 set (60,63,0). Mark the opposite corner next.
+    84.1 [bar] ✦ Corner 2 set (79,63,19) — 400 blocks marked.
+    85.6 [⚒ Bram the Guild Builder → @SimBinh] Levelling 20 by 9 by 20: 48 Emeralds, about 4 min. I need a chest for what I dig up within 12 blocks of 60 63 0. Shall I start?
+    85.6 [Valoria] Everything up to 8 blocks above that ground goes too, trees and walls included.
+    85.6 [Valoria] Grass on the marked ground becomes plain dirt. That costs no Emeralds.
+    85.6 [Valoria] Its edges glow for you now. Say 'show me' to see them again.
+    89.5 [⚒ Bram the Guild Builder → @SimBinh] Agreed! I take up my hammer at once.
+    89.6 [Valoria] 48E • Project started: FlattenArea (1568 blocks).
+   103.7 [bar] ✦ Bram [FlattenArea]: 15/1568 blocks
+   107.2 [⚒ Bram the Guild Builder → @SimBinh] Back to the stonework we go, SimBinh!
+   108.9 [bar] ✦ Bram [FlattenArea]: 30/1568 blocks
+   111.5 multiplayer.player.left(⚖ [Broker] Odette)
+   112.9 [bar] ✦ Bram [FlattenArea]: 45/1568 blocks
+   121.5 [⚒ Bram the Guild Builder → @SimBinh] Throw the design 'brick shed' away for good? Say 'yes'.
+   125.5 [⚒ Bram the Guild Builder → @SimBinh] I look for 'brick shed' on the shelf.
+   125.5 [Valoria] Blueprint 'brick_shed' deleted.
+   129.0 [⛏ Dorin Deepdelve → @SimBinh] Caving with you, 20 minutes for 6 Emeralds: torches and all ore included. Say 'yes' and I come.
+   131.6 [⛏ Dorin Deepdelve → @SimBinh] Lead on! 20 minutes, I light the way and dig what shines. Say 'take me up', 'wait here' or 'that's enough' at any time.
+   134.0 multiplayer.player.joined(Dorin)
+   137.1 [⛏ Dorin Deepdelve → @SimBinh] Enough stone for today. Call me again when the deep calls you. The unused time is worth 5 Emeralds; I keep them for your next wages.
+   142.5 [⛏ Dorin Deepdelve → @SimBinh] We have not met. Speak with Orin first to hire Dorin. Orin: 155 blocks west.
+   145.0 [Valoria] Speak to Master Cedric to hire Bram first.
+Cedric: 143 blocks northwest.
+   150.5 [⚖ Odette the Broker → @SimBinh] Right-click each villager with the Surveyor's Wand, then the ground where he shall stand. For a cage click its wall from outside. Then say 'ready', or 'cancel'.
+   153.8 [bar] ✦ That villager trades for SimAnna.
+   155.2 [bar] ✦ First right-click the villagers who shall move.
+   210.8 Welcome back to Valoria, SimBinh.
+   212.8 [⛏ Dorin Deepdelve → @SimBinh] I am resting and come back when there is work. So far 0 blocks dug; 74 Emeralds left for wages. Which chest takes what I dig? Look at one and say 'this one',
+   212.8 [⛏ Dorin Deepdelve → @SimBinh] or 'the same chest' for my pay chest, or 'place a chest here'. You have paid me 1 Emerald so far: we are strangers still. 31 more and we are acquainted.

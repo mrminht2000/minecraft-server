@@ -1,0 +1,29 @@
+   311.8 multiplayer.player.left(Db035)
+   313.3 chat.type.advancement.challenge(Db041, chat.square_brackets(advancements.nether.netherite_armor.title()))
+   313.5 multiplayer.player.joined(🔨 [Raider] Talon)
+   313.6 ✦ Welcome to Valoria, Db041.
+   313.6 Call @god anywhere for blessings, dawn, clear skies, or guidance.
+   313.6 Look at any NPC or tag @name to speak, trade, or take errands.
+   313.6 Hang a Bell at home to ward off outlaw spawns, or type !afk when away.
+   313.6 Unsure where to begin? Type !next. For all words of power, type !guide.
+   315.8 multiplayer.player.left(Db026)
+   317.9 chat.type.advancement.task(Db037, chat.square_brackets(advancements.story.deflect_arrow.title()))
+   319.1 [🔨 Talon of the High Crags → @Db041] The crags are mine. Hear the wind hold its breath? That is me, about to jump. The wind is with me. Look up, little one.
+   320.8 [bar] ✦ Talon crouches for a Mace leap. Shield up!
+   323.6 multiplayer.player.left(❄ [Outlaw] Bjorn)
+   327.3 multiplayer.player.left(Db037)
+   327.8 multiplayer.player.left(🏹 [Outlaw] Vexia)
+   328.2 chat.type.advancement.task(Db041, chat.square_brackets(advancements.story.deflect_arrow.title()))
+   331.4 multiplayer.player.left(Db039)
+   334.3 multiplayer.player.left(🌊 [Outlaw] Thalassa)
+   335.2 multiplayer.player.left(⚔ [Outlaw] Riven)
+   338.3 multiplayer.player.left(Db034)
+   338.8 multiplayer.player.left(Db036)
+   347.7 [✦ Talon → @Db041] Look up.
+   347.7 [bar] ✦ Talon leaps for the sky. Shield up or run!
+   352.2 [Valoria] ⚔ Talon of the High Crags drew steel against Db041.
+   359.7 [🔨 Talon of the High Crags → @Db041] Pressing forward! Guard up, Db041!
+   360.1 [bar] ✦ Talon crouches for a Mace leap. Shield up!
+   364.1 [✦ Talon → @Db041] Hide behind that shield. Go on!
+   364.1 [bar] ✦ Talon will throw the axe. Dodge, don't block!
+   370.3 multiplayer.player.left(🔨 [Raider] Talon)

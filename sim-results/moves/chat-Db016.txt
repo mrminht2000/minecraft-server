@@ -1,0 +1,61 @@
+   106.4 multiplayer.player.left(Db007)
+   107.9 chat.type.advancement.challenge(Db016, chat.square_brackets(advancements.nether.netherite_armor.title()))
+   108.3 multiplayer.player.joined(Corvus)
+   108.3 ✦ Welcome to Valoria, Db016.
+   108.3 Call @god anywhere for blessings, dawn, clear skies, or guidance.
+   108.3 Look at any NPC or tag @name to speak, trade, or take errands.
+   108.3 Hang a Bell at home to ward off outlaw spawns, or type !afk when away.
+   108.3 Unsure where to begin? Type !next. For all words of power, type !guide.
+   109.6 multiplayer.player.left(🏹 [Outlaw] Vexia)
+   112.3 [🔱 Corvus the Stormreaver → @Db016] Salt in the air and steel in hand — give the Stormreaver room! Salt in every joint... curse this damp.
+   113.8 multiplayer.player.joined(Db017)
+   115.3 chat.type.advancement.challenge(Db017, chat.square_brackets(advancements.nether.netherite_armor.title()))
+   115.3 multiplayer.player.left(Db004)
+   115.7 multiplayer.player.joined(Thalassa)
+   118.5 multiplayer.player.left(🧪 [Outlaw] Sylas)
+   119.2 [bar] ✦ Corvus kindles a Fire Charge!
+   122.4 multiplayer.player.joined(Db018)
+   122.5 multiplayer.player.left(Db014)
+   123.3 [✦ Corvus → @Db016] Hear that? The storm is on my side!
+   123.3 [bar] ✦ Corvus calls down the storm!
+   123.9 chat.type.advancement.challenge(Db018, chat.square_brackets(advancements.nether.netherite_armor.title()))
+   124.4 multiplayer.player.joined(Talon)
+   127.5 [bar] ✦ Corvus kindles a Fire Charge!
+   130.3 multiplayer.player.left(🌋 [Boss] Ignis)
+   130.3 multiplayer.player.left(🔥 [Outlaw] Malakor)
+   130.7 [Valoria] ⚔ Corvus the Stormreaver drew steel against Db016.
+   131.5 [✦ Corvus → @Db016] Light them up!
+   131.5 [bar] ✦ Corvus points at the clouds. Leave the sparks!
+   131.5 multiplayer.player.left(✚ [Raider] Acolyte)
+   131.9 multiplayer.player.left(👁 [Boss] Malrec)
+   133.9 multiplayer.player.left(Db013)
+   134.3 multiplayer.player.joined(Db019)
+   134.3 chat.type.advancement.task(Db019, chat.square_brackets(advancements.story.enter_the_nether.title()))
+   134.4 multiplayer.player.left(Db008)
+   135.6 multiplayer.player.joined(Db020)
+   135.6 [bar] ✦ Corvus kindles a Fire Charge!
+   135.7 multiplayer.player.left(Db015)
+   135.8 multiplayer.player.joined(Db021)
+   135.8 multiplayer.player.left(Db010)
+   135.8 chat.type.advancement.task(Db021, chat.square_brackets(advancements.story.enter_the_end.title()))
+   135.8 chat.type.advancement.challenge(Db019, chat.square_brackets(advancements.nether.netherite_armor.title()))
+   136.1 multiplayer.player.joined(🌋 [Boss] Ignis)
+   137.1 chat.type.advancement.challenge(Db020, chat.square_brackets(advancements.nether.netherite_armor.title()))
+   137.3 chat.type.advancement.challenge(Db021, chat.square_brackets(advancements.nether.netherite_armor.title()))
+   137.8 multiplayer.player.joined(Riven)
+   137.8 multiplayer.player.joined(👁 [Boss] Malrec)
+   142.5 [🔱 Corvus the Stormreaver → @Db016] Feel the weight of true steel!
+   143.2 [✦ Corvus → @Db016] Out of my way, or through you!
+   143.2 [bar] ✦ Corvus will ride the rain at you. Sidestep!
+   143.6 multiplayer.player.left(🛡 [Raider] Vanguard)
+   145.6 multiplayer.player.left(🏹 [Raider] Duskshot)
+   147.2 [bar] ✦ Corvus kindles a Fire Charge!
+   147.4 multiplayer.player.joined(Db022)
+   148.9 chat.type.advancement.challenge(Db022, chat.square_brackets(advancements.nether.netherite_armor.title()))
+   149.0 multiplayer.player.left(Db012)
+   149.2 multiplayer.player.joined(❄ [Outlaw] Bjorn)
+   149.2 multiplayer.player.left(🔱 [Outlaw] Corvus)
+   149.5 multiplayer.player.joined(Db023)
+   149.5 multiplayer.player.left(Db006)
+   151.0 chat.type.advancement.challenge(Db023, chat.square_brackets(advancements.nether.netherite_armor.title()))
+   151.2 multiplayer.player.joined(🕸 [Witch] Morrigan)

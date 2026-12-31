@@ -1,0 +1,59 @@
+     6.5 ✦ Welcome to Valoria, SimOp.
+     6.5 Call @god anywhere for blessings, dawn, clear skies, or guidance.
+     6.5 Look at any NPC or tag @name to speak, trade, or take errands.
+     6.5 Hang a Bell at home to ward off outlaw spawns, or type !afk when away.
+     6.5 Unsure where to begin? Type !next. For all words of power, type !guide.
+     8.0 multiplayer.player.joined(Barnaby)
+     9.0 multiplayer.player.joined(Orin)
+    10.0 multiplayer.player.joined(Lyra)
+    10.8 [⚖ Barnaby the Peddler] Bright sun over Valoria today, Orin Ironforge — perfect weather to dry the caravan canvases and count SimOp's coin.
+    11.0 multiplayer.player.joined(Aldric)
+    12.0 multiplayer.player.joined(Cedric)
+    13.0 multiplayer.player.joined(Eldrin)
+    13.0 [⚒ Orin Ironforge] Indeed, Barnaby the Peddler! Fair skies bring bold travelers out from their halls.
+    14.1 multiplayer.player.joined(Thorne)
+    15.1 multiplayer.player.joined(Freya)
+    16.1 multiplayer.player.joined(Valen)
+    16.9 [Valoria] Guild traders have arrived. Walk close to talk or right-click to browse.
+    19.9 multiplayer.player.joined(SimAnna)
+    20.6 multiplayer.player.joined(Bram)
+   155.5 multiplayer.player.joined(Tester)
+   196.5 ✦ Bram: You are in my way. Let me through, please.
+   202.7 multiplayer.player.joined(Pip)
+   206.9 multiplayer.player.joined(Rowan)
+   224.7 multiplayer.player.left(Bram)
+   227.3 multiplayer.player.left(⚖ [Merchant] Barnaby)
+   227.5 multiplayer.player.joined(⚖ [Merchant] Barnaby)
+   228.3 multiplayer.player.left(⚒ [Smith] Orin)
+   228.5 multiplayer.player.joined(⚒ [Smith] Orin)
+   228.8 [⚖ Barnaby the Peddler] Every caravan from the ridge is talking about it, Orin Ironforge: SimAnna entered the realm of Valoria.
+   229.3 multiplayer.player.left(⚗ [Alchemist] Lyra)
+   229.5 multiplayer.player.joined(⚗ [Alchemist] Lyra)
+   230.3 multiplayer.player.left(📜 [Lore] Aldric)
+   230.4 multiplayer.player.joined(📜 [Lore] Aldric)
+   230.9 multiplayer.player.joined(Bram)
+   231.2 multiplayer.player.left(🏛 [Architect] Cedric)
+   231.4 [🔨 Bram the Guild Builder → @SimOp] Which chest shall hold my pay? Look at one and say 'this one', or say 'place a chest here' and I set one down where you look.
+   231.4 multiplayer.player.joined(🏛 [Architect] Cedric)
+   231.4 [🏛 Master Cedric → @SimOp] Splendid choice, SimOp! Summoning Bram the Guild Builder (Journeyman) with a Surveyor's Wand — remember, my friends earn up to -30% off labor!
+   231.4 [Valoria] Bram (Journeyman, 1.7 blk/s) arrived! Right-click corners with Surveyor's Wand, then say '@bram flatten', '@bram blueprints', '@bram build watchtower', or '@bram move here'!
+   232.2 multiplayer.player.left(✨ [Enchanter] Eldrin)
+   232.4 multiplayer.player.joined(✨ [Enchanter] Eldrin)
+   233.2 multiplayer.player.left(⚔ [Captain] Thorne)
+   233.4 multiplayer.player.joined(⚔ [Captain] Thorne)
+   234.2 multiplayer.player.left(🌾 [Harvest] Freya)
+   234.3 multiplayer.player.joined(🌾 [Harvest] Freya)
+   235.1 multiplayer.player.left(🏆 [Herald] Valen)
+   235.3 multiplayer.player.joined(🏆 [Herald] Valen)
+   236.1 [Valoria] Guild traders have arrived. Walk close to talk or right-click to browse.
+   243.3 [⚒ Bram the Guild Builder → @SimOp] Cottage: 169 blocks for 8 Emeralds, about 2 min. Put the materials in a chest within 12 blocks of 20 63 60. Shall I start?
+   243.3 [Valoria] Materials: 55 oak planks, 49 cobblestone, 49 spruce planks, 12 oak log, 3 glass, 1 lantern
+   243.3 [Valoria] Still missing: 54 oak planks, 49 cobblestone, 49 spruce planks, 12 oak log, 3 glass, 1 lantern.
+   243.3 [Valoria] I looked into 2 chests near 20 63 60 (1 block right beside you) and your pack.
+Other chest? Look at it and say 'this is the material chest'.
+   243.3 [Valoria] You are an operator: no Emeralds, I use what is here and build on without the rest.
+   243.3 [Valoria] Its edges glow for you now. Say 'show me' to see them again.
+   247.2 [⚒ Bram the Guild Builder → @SimOp] Agreed! I take up my hammer at once.
+   247.2 [Valoria] No charge • Project started: Blueprint:cottage (169 blocks).
+   251.2 [⚒ Bram the Guild Builder → @SimOp] I would leave the work unfinished and return the fee for the rest. Shall I?
+   255.2 [⚒ Bram the Guild Builder → @SimOp] Then I lay the hammer down. What stands, stands.

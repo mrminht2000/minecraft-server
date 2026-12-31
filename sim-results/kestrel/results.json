@@ -1,0 +1,343 @@
+[
+ {
+  "id": "early",
+  "ok": true,
+  "detail": {
+   "say": "@kestrel find me a village",
+   "read": [
+    "[🧭 Kestrel the Farstrider → @SimAnna] We have not met. Speak with Aldric first to hire Kestrel. Aldric: 4 blocks south."
+   ],
+   "sec": 0.0
+  },
+  "t": 29.4
+ },
+ {
+  "id": "offer",
+  "ok": true,
+  "detail": {
+   "say": "@aldric who can find a village for me?",
+   "read": [
+    "[📜 Aldric the Chronicler → @SimAnna] Kestrel scouts far places: a hint costs 4 Emeralds, a marked map 10. You pay per trip. Shall I send for her?"
+   ],
+   "sec": 0.1
+  },
+  "t": 32.6
+ },
+ {
+  "id": "offer-yes",
+  "ok": true,
+  "detail": {
+   "say": "@aldric yes",
+   "read": [
+    "multiplayer.player.joined(Kestrel)",
+    "[📜 Aldric the Chronicler → @SimAnna] Done. Kestrel is on the way to you.",
+    "[🧭 Kestrel the Farstrider → @SimAnna] Kestrel at your service; ask me for 'status' at any time. Name a place, for example '@kestrel scout a village' or '@kestrel treasure map'."
+   ],
+   "sec": 1.4
+  },
+  "t": 36.5
+ },
+ {
+  "id": "prices",
+  "ok": true,
+  "detail": {
+   "say": "@kestrel giá bao nhiêu?",
+   "read": [
+    "[🧭 Kestrel the Farstrider → @SimAnna] A hint 4, a marked map 10, a treasure map 12, a charted area 8 Emeralds; maps need an empty map from you. Guiding costs 1 per 500 blocks."
+   ],
+   "sec": 0.1
+  },
+  "t": 39.3
+ },
+ {
+  "id": "no-money",
+  "ok": true,
+  "detail": {
+   "say": "@kestrel tìm làng gần nhất",
+   "read": [
+    "[🧭 Kestrel the Farstrider → @SimAnna] Seek the nearest village? That costs 4 Emeralds. Say 'yes' and I set out."
+   ],
+   "sec": 0.1
+  },
+  "t": 41.9
+ },
+ {
+  "id": "no-money-yes",
+  "ok": true,
+  "detail": {
+   "say": "@kestrel yes",
+   "read": [
+    "[🧭 Kestrel the Farstrider → @SimAnna] The trip costs 4 Emeralds; you do not carry that many."
+   ],
+   "sec": 0.2
+  },
+  "t": 44.6
+ },
+ {
+  "id": "scout",
+  "ok": true,
+  "detail": {
+   "say": "@kestrel tìm làng gần nhất",
+   "read": [
+    "[🧭 Kestrel the Farstrider → @SimAnna] Seek the nearest village? That costs 4 Emeralds. Say 'yes' and I set out."
+   ],
+   "sec": 0.1
+  },
+  "t": 47.4
+ },
+ {
+  "id": "scout-yes",
+  "ok": true,
+  "detail": {
+   "say": "@kestrel yes",
+   "read": [
+    "[🧭 Kestrel the Farstrider → @SimAnna] I am off. Expect me in about 3 minutes."
+   ],
+   "sec": 0.1
+  },
+  "t": 50.0
+ },
+ {
+  "id": "scout-status",
+  "ok": true,
+  "detail": {
+   "say": "@kestrel status",
+   "read": [
+    "[🧭 Kestrel the Farstrider → @SimAnna] I am at 44, 78, 45. Word of the village comes in about 3 minutes. I bring it to you."
+   ],
+   "sec": 0.0
+  },
+  "t": 52.6
+ },
+ {
+  "id": "scout-result",
+  "ok": null,
+  "detail": {
+   "sec": 184,
+   "said": [
+    "[🧭 Kestrel the Farstrider → @SimAnna] Seek the nearest village? That costs 4 Emeralds. Say 'yes' and I set out.",
+    "[🧭 Kestrel the Farstrider → @SimAnna] I am off. Expect me in about 3 minutes.",
+    "[🧭 Kestrel the Farstrider → @SimAnna] I am at 44, 78, 45. Word of the village comes in about 3 minutes. I bring it to you.",
+    "multiplayer.player.left(🧭 [Scout] Kestrel)",
+    "multiplayer.player.joined(Garrett)",
+    "multiplayer.player.joined(Rowan)",
+    "[⚖ Barnaby the Peddler] Say, Orin Ironforge, have emeralds felt heavier since SimOp started delving deeper?",
+    "[⚒ Orin Ironforge] Never complain about crisp coin, Barnaby the Peddler — our guild ledgers have rarely looked finer.",
+    "Kestrel: a village lies roughly 200 blocks to the South."
+   ],
+   "truth": "The nearest #minecraft:village (minecraft:village_taiga) is at [16, ~, 192] (149 blocks away)",
+   "coins": 60
+  },
+  "t": 229.1
+ },
+ {
+  "id": "locked",
+  "ok": true,
+  "detail": {
+   "say": "@kestrel find an ancient city",
+   "read": [
+    "[🧭 Kestrel the Farstrider → @SimAnna] That site is perilous. Strike your own diamond vein first, or travel with me more often.",
+    "multiplayer.player.joined(🧭 [Scout] Kestrel)"
+   ],
+   "sec": 0.1
+  },
+  "t": 232.4
+ },
+ {
+  "id": "unknown",
+  "ok": true,
+  "detail": {
+   "say": "@kestrel find Atlantis",
+   "read": [
+    "[🧭 Kestrel the Farstrider → @SimAnna] I do not quite follow you. Name a place, for example '@kestrel scout a village' or '@kestrel treasure map'."
+   ],
+   "sec": 0.1
+  },
+  "t": 235.2
+ },
+ {
+  "id": "map",
+  "ok": true,
+  "detail": {
+   "say": "@kestrel draw a map to a shipwreck",
+   "read": [
+    "[🧭 Kestrel the Farstrider → @SimAnna] Seek the nearest shipwreck? That costs 10 Emeralds and an empty map. Say 'yes' and I set out."
+   ],
+   "sec": 0.2
+  },
+  "t": 237.9
+ },
+ {
+  "id": "map-yes",
+  "ok": true,
+  "detail": {
+   "say": "@kestrel yes",
+   "read": [
+    "[🧭 Kestrel the Farstrider → @SimAnna] I am off. Expect me in about 9 minutes."
+   ],
+   "sec": 0.1
+  },
+  "t": 240.7
+ },
+ {
+  "id": "map-completed-by-command",
+  "ok": true,
+  "detail": [
+   "kt-2-36013",
+   "KESTREL id=kt-2-36013 owner=SimAnna service=EXPLORER_MAP target=minecraft:shipwreck dim=minecraft:overworld found=true mode=FOOT_BOAT readyAt=1798703140738 delivered=true cursor=0 tx=-1120 tz=-704 leading=false owed=0"
+  ],
+  "t": 244.4
+ },
+ {
+  "id": "map-given",
+  "ok": true,
+  "detail": {
+   "sec": 9,
+   "bag": {
+    "emerald": 50,
+    "map": 2,
+    "filled_map": 1
+   },
+   "said": [
+    "[🧭 Kestrel the Farstrider → @SimAnna] Seek the nearest shipwreck? That costs 10 Emeralds and an empty map. Say 'yes' and I set out.",
+    "[🧭 Kestrel the Farstrider → @SimAnna] I am off. Expect me in about 9 minutes.",
+    "Kestrel: here is your map to shipwreck."
+   ]
+  },
+  "t": 244.4
+ },
+ {
+  "id": "guide",
+  "ok": true,
+  "detail": {
+   "say": "@kestrel dẫn tôi đến làng",
+   "read": [
+    "[🧭 Kestrel the Farstrider → @SimAnna] The nearest village is 149 blocks away: 1 Emerald in all. Say 'yes' and follow me."
+   ],
+   "sec": 0.1
+  },
+  "t": 246.5
+ },
+ {
+  "id": "guide-yes",
+  "ok": true,
+  "detail": {
+   "say": "@kestrel yes",
+   "read": [
+    "[🧭 Kestrel the Farstrider → @SimAnna] Agreed. I start at once."
+   ],
+   "sec": 0.1
+  },
+  "t": 249.3
+ },
+ {
+  "id": "guide",
+  "ok": null,
+  "detail": {
+   "sec": 40,
+   "jumps": 0,
+   "said": [
+    "[🧭 Kestrel the Farstrider → @SimAnna] The nearest village is 149 blocks away: 1 Emerald in all. Say 'yes' and follow me.",
+    "[🧭 Kestrel the Farstrider → @SimAnna] Agreed. I start at once.",
+    "Kestrel: we have arrived at a village."
+   ],
+   "track": [
+    [
+     5,
+     [
+      43,
+      76,
+      55
+     ]
+    ],
+    [
+     26,
+     [
+      40,
+      70,
+      121
+     ]
+    ]
+   ],
+   "truth": "The nearest #minecraft:village (minecraft:village_taiga) is at [16, ~, 192] (149 blocks away)",
+   "coins": 49
+  },
+  "t": 284.0
+ },
+ {
+  "id": "treasure",
+  "ok": true,
+  "detail": {
+   "say": "@kestrel I want a treasure map",
+   "read": [
+    "[🧭 Kestrel the Farstrider → @SimAnna] Seek the nearest buried treasure? That costs 12 Emeralds and an empty map. Say 'yes' and I set out."
+   ],
+   "sec": 0.1
+  },
+  "t": 308.7
+ },
+ {
+  "id": "treasure-yes",
+  "ok": true,
+  "detail": {
+   "say": "@kestrel yes",
+   "read": [
+    "[🧭 Kestrel the Farstrider → @SimAnna] I am off. Expect me in about 3 minutes.",
+    "multiplayer.player.left(🧭 [Scout] Kestrel)"
+   ],
+   "sec": 0.1
+  },
+  "t": 311.4
+ },
+ {
+  "id": "treasure-cancel",
+  "ok": true,
+  "detail": {
+   "say": "@kestrel hủy chuyến",
+   "read": [
+    "Kestrel: the trip to buried treasure is off. Here is 11 Emeralds and the empty map back.",
+    "[🧭 Kestrel the Farstrider → @SimAnna] Trip called off. What is left of your payment comes back to you.",
+    "multiplayer.player.left(🗡 [Rogue] Garrett)"
+   ],
+   "sec": 0.0
+  },
+  "t": 316.6
+ },
+ {
+  "id": "cancel-refund",
+  "ok": null,
+  "detail": {
+   "before": [
+    49,
+    2
+   ],
+   "after": [
+    48,
+    2
+   ]
+  },
+  "t": 321.1
+ },
+ {
+  "id": "smalltalk",
+  "ok": null,
+  "detail": {
+   "say": "@kestrel what is the most beautiful place you have seen?",
+   "read": [
+    "multiplayer.player.joined(🧭 [Scout] Kestrel)",
+    "[🧭 Kestrel the Farstrider → @SimAnna] How kind, SimAnna. I do take care."
+   ],
+   "sec": 0.1
+  },
+  "t": 323.4
+ },
+ {
+  "id": "mspt",
+  "ok": null,
+  "detail": [
+   2.5,
+   "KESTREL_COUNT=0 flag=true"
+  ],
+  "t": 323.9
+ }
+]

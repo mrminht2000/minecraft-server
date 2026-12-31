@@ -1,0 +1,63 @@
+     6.4 multiplayer.player.joined(SimOp)
+     7.6 ✦ Welcome to Valoria, SimAnna.
+     7.6 Call @god anywhere for blessings, dawn, clear skies, or guidance.
+     7.6 Look at any NPC or tag @name to speak, trade, or take errands.
+     7.6 Hang a Bell at home to ward off outlaw spawns, or type !afk when away.
+     7.6 Unsure where to begin? Type !next. For all words of power, type !guide.
+     9.8 multiplayer.player.joined(Barnaby)
+    10.9 multiplayer.player.joined(Orin)
+    12.0 multiplayer.player.joined(Lyra)
+    12.1 [⚖ Barnaby the Peddler] Did you hear the herald's word, Orin Ironforge? SimOp entered the realm of Valoria.
+    13.0 multiplayer.player.joined(Aldric)
+    14.1 multiplayer.player.joined(Cedric)
+    14.3 [⚒ Orin Ironforge] Aye, Barnaby the Peddler! Aldric's ink is scarcely dry and the whole market already whispers of it.
+    15.2 multiplayer.player.joined(Eldrin)
+    16.3 multiplayer.player.joined(Thorne)
+    17.3 multiplayer.player.joined(Freya)
+    18.3 multiplayer.player.joined(Valen)
+    19.1 [Valoria] Guild traders have arrived. Walk close to talk or right-click to browse.
+    22.0 [⚖ Barnaby the Peddler → @SimAnna] I know Mira: she sorts a storehouse, 54 stacks per Emerald. You mark the zone and choose her pay chest. Shall I send for her?
+    26.0 [⚖ Barnaby the Peddler → @SimAnna] Take this Surveyor's Wand. Right-click two opposite corners of your storehouse with the Surveyor's Wand. Then say '@mira start'. 128x64x128 blocks at most.
+    29.0 [bar] ✦ Corner 1 set (-2,63,38). Mark the opposite corner next.
+    30.2 [bar] ✦ Corner 2 set (24,66,56) — 2052 blocks marked.
+    31.4 multiplayer.player.joined(Mira)
+    31.4 [🗝 Mira the Vaultkeeper → @SimAnna] Mira at your service; ask me for 'status' at any time. Which chest shall hold my pay? Look at one and say 'this one', or say 'place a chest here' and I set one down where you look.
+    34.9 [🗝 Mira the Vaultkeeper → @SimAnna] I take my pay from the chest at 0, 64, 40. Which chest shall I sort goods from? It may stand anywhere, I walk there. Look at one and say 'this one', or say 'place a chest here'.
+    38.5 [🗝 Mira the Vaultkeeper → @SimAnna] I will empty the shared chest at 3, 64, 40 for you. Put Emeralds in the pay chest and I begin.
+    41.2 [🗝 Mira the Vaultkeeper → @SimAnna] I am at 20, 64, 52. So far 0 stacks sorted; 0 Emeralds left for wages. Put Emeralds in the pay chest and I begin. You have paid me 0 Emeralds so far: we are strangers still.
+    41.2 [🗝 Mira the Vaultkeeper → @SimAnna] 32 more and we are acquainted.
+    44.8 [🗝 Mira the Vaultkeeper → @SimAnna] Done. This chest now holds: wood.
+    48.2 [🗝 Mira the Vaultkeeper → @SimAnna] Done. This chest now holds: stone.
+    51.7 [🗝 Mira the Vaultkeeper → @SimAnna] Done. This chest now holds: ores.
+    55.1 [🗝 Mira the Vaultkeeper → @SimAnna] Done. This chest now holds: food.
+    58.6 [🗝 Mira the Vaultkeeper → @SimAnna] Done. This chest now holds: everything else.
+    61.4 [🗝 Mira the Vaultkeeper → @SimAnna] I am at 20, 64, 52. So far 0 stacks sorted; 8 Emeralds left for wages. Next I sort whatever you put in the shared chest. You have paid me 0 Emeralds so far: we are strangers still.
+    61.4 [🗝 Mira the Vaultkeeper → @SimAnna] 32 more and we are acquainted.
+    66.1 [🗝 Mira the Vaultkeeper → @SimAnna] Wages are running low: about 7 Emeralds left.
+    68.6 [🗝 Mira the Vaultkeeper → @SimAnna] I am at 4, 64, 51. So far 27 stacks sorted; 7 Emeralds left for wages. Next I sort whatever you put in the shared chest. You have paid me 1 Emerald so far: we are strangers still.
+    68.6 [🗝 Mira the Vaultkeeper → @SimAnna] 31 more and we are acquainted.
+    71.4 [🗝 Mira the Vaultkeeper → @SimAnna] Straight lines, full ledgers, and people who say please.
+    75.4 [🗝 Mira the Vaultkeeper → @SimAnna] My notes say this much, SimAnna. Tomas tends fields and herds, 128 crops per Emerald. Hire through Freya. Freya: 53 blocks north.
+    78.1 [🗝 Mira the Vaultkeeper → @SimAnna] Mira at your service; ask me for 'status' at any time. Which chest shall hold my pay? Look at one and say 'this one', or say 'place a chest here' and I set one down where you look.
+    80.7 [🗝 Mira the Vaultkeeper → @SimAnna] Every chest already has its purpose.
+    83.4 Mira: 8 chests
+    83.4 1 ■ Pay [Find][Change][X]
+    83.4 2 ■ Shared [Find][Change][X]
+    83.4 3 ■ Wood [Find][X]
+    83.4 4 ■ Stone [Find][X]
+    83.4 5 ■ Ores [Find][X]
+    83.4 6 ■ Food [Find][X]
+    83.4 7 ■ Everything else [Find][X]
+    83.4 8 ■ Diamond [Find][X]
+    83.4 Add: [Shared] [All NPCs]
+    83.4 [🗝 Mira the Vaultkeeper → @SimAnna] Here are my chests. The same numbers glow above them for a minute. Click on the list to find, change, add or remove one.
+    93.2 [🗝 Mira the Vaultkeeper → @SimAnna] I am waiting: what is left in the shared chest fits no labelled chest. Label another one, or make room.
+   107.1 [🗝 Mira the Vaultkeeper → @SimAnna] I am at 5, 64, 50. So far 48 stacks sorted; 7 Emeralds left for wages. I am waiting: what is left in the shared chest fits no labelled chest. Label another one, or make room.
+   107.1 [🗝 Mira the Vaultkeeper → @SimAnna] You have paid me 1 Emerald so far: we are strangers still. 31 more and we are acquainted.
+   129.8 [🗝 Mira the Vaultkeeper → @SimAnna] I am at 5, 64, 44. So far 54 stacks sorted; 0 Emeralds left for wages. My pay chest is empty, so I stopped. Put Emeralds in the pay chest and I begin.
+   129.8 [🗝 Mira the Vaultkeeper → @SimAnna] You have paid me 1 Emerald so far: we are strangers still. 31 more and we are acquainted.
+   193.5 Welcome back to Valoria, SimAnna.
+   219.5 multiplayer.player.joined(🗝 [Clerk] Mira)
+   220.8 [🗝 Mira the Vaultkeeper → @SimAnna] End our contract? You get back everything I hold: 0 items and 0 Emeralds. Say 'yes' to end it.
+   223.5 multiplayer.player.left(🗝 [Clerk] Mira)
+   223.5 [🗝 Mira the Vaultkeeper → @SimAnna] Our contract is over. Farewell, and thank you.

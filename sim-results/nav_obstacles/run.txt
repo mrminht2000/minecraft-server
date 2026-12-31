@@ -1,0 +1,242 @@
+INFO gamerules | ['Game rule max_block_modifications is now set to 200000', 'Game rule spawn_mobs is currently set to false']
+INFO forceload | Marked 32 chunks in minecraft:overworld from [-1, 16] to [6, 19] to be force loaded
+INFO goals | There are 14 of a max of 40 players online: Goal1_zq7x, Goal0_zq7x, Goal2_zq7x, Goal3_zq7x, Goal4_zq7x, Goal5_zq7x, Goal6_zq7x, Goal7_zq7x, Goal8_zq7x, Goal9_zq7x, Goal10_zq7x, Goal11_zq7x, Goal12_zq7x, Goal13_zq7x
+PASS W:flat | {'lane': 'flat', 'mover': 'W', 't': 2.88, 'line': 20.0, 'still': 0.1, 'hp': 0.0, 'hops': 0, 'tp': [], 'died': False, 'end': [18.2, 0.0, 0.5]}
+PASS W:fence_gate | {'lane': 'fence_gate', 'mover': 'W', 't': 2.88, 'line': 20.0, 'still': 0.1, 'hp': 0.0, 'hops': 0, 'tp': [], 'died': False, 'end': [18.2, 0.0, 0.5]}
+PASS W:fence_gap8 | {'lane': 'fence_gap8', 'mover': 'W', 't': 3.83, 'line': 20.0, 'still': 0.2, 'hp': 0.0, 'hops': 0, 'tp': [], 'died': False, 'end': [18.5, 0.0, 1.5]}
+PASS W:fence_full(weak) | {'lane': 'fence_full', 'mover': 'W', 't': 7.57, 'line': 20.0, 'still': 0.9, 'hp': 0.0, 'hops': 1, 'tp': ['EMERGENCY_BLINK'], 'died': False, 'end': [18.3, 0.0, 0.5]}
+PASS W:cobble_wall_gap8 | {'lane': 'cobble_wall_gap8', 'mover': 'W', 't': 3.83, 'line': 20.0, 'still': 0.2, 'hp': 0.0, 'hops': 0, 'tp': [], 'died': False, 'end': [18.5, 0.0, 1.5]}
+PASS W:fence_corral | {'lane': 'fence_corral', 'mover': 'W', 't': 3.45, 'line': 15.0, 'still': 0.1, 'hp': 0.0, 'hops': 0, 'tp': [], 'died': False, 'end': [18.4, 0.0, -0.4]}
+PASS W:wall1 | {'lane': 'wall1', 'mover': 'W', 't': 2.75, 'line': 20.0, 'still': 0.1, 'hp': 0.0, 'hops': 0, 'tp': [], 'died': False, 'end': [18.4, 0.0, 0.5]}
+PASS W:wall2 | {'lane': 'wall2', 'mover': 'W', 't': 7.32, 'line': 20.0, 'still': 0.9, 'hp': 0.0, 'hops': 0, 'tp': [], 'died': False, 'end': [18.3, 0.0, 0.5]}
+PASS W:wall3(weak) | {'lane': 'wall3', 'mover': 'W', 't': 7.57, 'line': 20.0, 'still': 0.9, 'hp': 0.0, 'hops': 1, 'tp': ['EMERGENCY_BLINK'], 'died': False, 'end': [18.6, 0.0, 0.5]}
+PASS W:wall2_gap8 | {'lane': 'wall2_gap8', 'mover': 'W', 't': 3.83, 'line': 20.0, 'still': 0.2, 'hp': 0.0, 'hops': 0, 'tp': [], 'died': False, 'end': [18.5, 0.0, 1.5]}
+PASS W:u_trap | {'lane': 'u_trap', 'mover': 'W', 't': 3.57, 'line': 20.0, 'still': 0.3, 'hp': 0.0, 'hops': 0, 'tp': [], 'died': False, 'end': [18.5, 0.0, -0.3]}
+PASS W:door | {'lane': 'door', 'mover': 'W', 't': 2.88, 'line': 20.0, 'still': 0.1, 'hp': 0.0, 'hops': 0, 'tp': [], 'died': False, 'end': [18.2, 0.0, 0.5]}
+PASS W:door_open | {'lane': 'door_open', 'mover': 'W', 't': 2.88, 'line': 20.0, 'still': 0.1, 'hp': 0.0, 'hops': 0, 'tp': [], 'died': False, 'end': [18.2, 0.0, 0.5]}
+PASS W:door_sideways(weak) | {'lane': 'door_sideways', 'mover': 'W', 't': 7.94, 'line': 20.0, 'still': 5.9, 'hp': 0.0, 'hops': 1, 'tp': ['EMERGENCY_BLINK'], 'died': False, 'end': [17.5, 0.1, 0.5]}
+INFO mspt:W:0 | [6.8]
+PASS W:iron_door_gap8 | {'lane': 'iron_door_gap8', 'mover': 'W', 't': 4.0, 'line': 20.0, 'still': 0.2, 'hp': 0.0, 'hops': 0, 'tp': [], 'died': False, 'end': [18.5, 0.0, 1.5]}
+PASS W:trapdoor_open_trench | {'lane': 'trapdoor_open_trench', 'mover': 'W', 't': 2.89, 'line': 20.0, 'still': 0.1, 'hp': 0.0, 'hops': 0, 'tp': [], 'died': False, 'end': [18.4, 0.0, 0.5]}
+PASS W:trapdoor_ladder | {'lane': 'trapdoor_ladder', 'mover': 'W', 't': 4.62, 'line': 17.0, 'still': 0.4, 'hp': 0.0, 'hops': 0, 'tp': [], 'died': False, 'end': [13.1, -6.0, 0.5]}
+PASS W:panes_gap8 | {'lane': 'panes_gap8', 'mover': 'W', 't': 4.0, 'line': 20.0, 'still': 0.2, 'hp': 0.0, 'hops': 0, 'tp': [], 'died': False, 'end': [18.5, 0.0, 1.5]}
+PASS W:stairs | {'lane': 'stairs', 'mover': 'W', 't': 3.26, 'line': 20.0, 'still': 0.2, 'hp': 0.0, 'hops': 0, 'tp': [], 'died': False, 'end': [18.3, 0.0, 0.5]}
+PASS W:slabs | {'lane': 'slabs', 'mover': 'W', 't': 3.14, 'line': 20.0, 'still': 0.1, 'hp': 0.0, 'hops': 0, 'tp': [], 'died': False, 'end': [18.3, 0.0, 0.5]}
+PASS W:carpet_snow | {'lane': 'carpet_snow', 'mover': 'W', 't': 2.89, 'line': 20.0, 'still': 0.1, 'hp': 0.0, 'hops': 0, 'tp': [], 'died': False, 'end': [18.2, 0.0, 0.5]}
+PASS W:farm_path | {'lane': 'farm_path', 'mover': 'W', 't': 2.89, 'line': 20.0, 'still': 0.1, 'hp': 0.0, 'hops': 0, 'tp': [], 'died': False, 'end': [18.2, 0.0, 0.5]}
+PASS W:bridge1 | {'lane': 'bridge1', 'mover': 'W', 't': 2.89, 'line': 20.0, 'still': 0.1, 'hp': 0.0, 'hops': 0, 'tp': [], 'died': False, 'end': [18.2, 0.0, 0.5]}
+PASS W:bridge1_diag | {'lane': 'bridge1_diag', 'mover': 'W', 't': 4.13, 'line': 20.0, 'still': 0.2, 'hp': 0.0, 'hops': 0, 'tp': [], 'died': False, 'end': [19.6, 0.0, 2.7]}
+PASS W:gap1 | {'lane': 'gap1', 'mover': 'W', 't': 2.89, 'line': 20.0, 'still': 0.1, 'hp': 0.0, 'hops': 0, 'tp': [], 'died': False, 'end': [18.4, 0.0, 0.5]}
+PASS W:gap2 | {'lane': 'gap2', 'mover': 'W', 't': 2.89, 'line': 20.0, 'still': 0.1, 'hp': 0.0, 'hops': 0, 'tp': [], 'died': False, 'end': [18.4, 0.0, 0.5]}
+PASS W:gap3 | {'lane': 'gap3', 'mover': 'W', 't': 2.89, 'line': 20.0, 'still': 0.1, 'hp': 0.0, 'hops': 0, 'tp': [], 'died': False, 'end': [18.4, 0.0, 0.5]}
+PASS W:gap2_bridge8 | {'lane': 'gap2_bridge8', 'mover': 'W', 't': 2.89, 'line': 20.0, 'still': 0.1, 'hp': 0.0, 'hops': 0, 'tp': [], 'died': False, 'end': [18.4, 0.0, 0.5]}
+INFO mspt:W:14 | [4.6]
+PASS W:ladder_up | {'lane': 'ladder_up', 'mover': 'W', 't': 4.96, 'line': 20.0, 'still': 0.4, 'hp': 0.0, 'hops': 0, 'tp': [], 'died': False, 'end': [18.3, 5.0, 0.5]}
+PASS W:ladder_down | {'lane': 'ladder_down', 'mover': 'W', 't': 4.46, 'line': 17.0, 'still': 0.2, 'hp': 0.0, 'hops': 0, 'tp': [], 'died': False, 'end': [15.3, -6.0, 0.5]}
+PASS W:ladder_shaft_up | {'lane': 'ladder_shaft_up', 'mover': 'W', 't': 5.08, 'line': 18.0, 'still': 0.2, 'hp': 0.0, 'hops': 0, 'tp': [], 'died': False, 'end': [16.3, 6.0, 0.5]}
+PASS W:vines_up | {'lane': 'vines_up', 'mover': 'W', 't': 4.83, 'line': 20.0, 'still': 0.4, 'hp': 0.0, 'hops': 0, 'tp': [], 'died': False, 'end': [18.3, 5.0, 0.5]}
+PASS W:scaffold_up | {'lane': 'scaffold_up', 'mover': 'W', 't': 4.83, 'line': 20.0, 'still': 0.4, 'hp': 0.0, 'hops': 0, 'tp': [], 'died': False, 'end': [18.3, 5.0, 0.5]}
+PASS W:corridor2 | {'lane': 'corridor2', 'mover': 'W', 't': 2.87, 'line': 20.0, 'still': 0.1, 'hp': 0.0, 'hops': 0, 'tp': [], 'died': False, 'end': [18.2, 0.0, 0.5]}
+PASS W:corridor2_step | {'lane': 'corridor2_step', 'mover': 'W', 't': 3.0, 'line': 21.0, 'still': 0.1, 'hp': 0.0, 'hops': 0, 'tp': [], 'died': False, 'end': [19.3, 1.0, 0.5]}
+PASS W:ceiling15_gap8 | {'lane': 'ceiling15_gap8', 'mover': 'W', 't': 4.22, 'line': 20.0, 'still': 0.2, 'hp': 0.0, 'hops': 0, 'tp': [], 'died': False, 'end': [19.5, 0.0, 2.5]}
+PASS W:forest | {'lane': 'forest', 'mover': 'W', 't': 3.0, 'line': 20.0, 'still': 0.1, 'hp': 0.0, 'hops': 0, 'tp': [], 'died': False, 'end': [18.2, 0.0, 0.5]}
+PASS W:bumps | {'lane': 'bumps', 'mover': 'W', 't': 3.24, 'line': 20.0, 'still': 0.1, 'hp': 0.0, 'hops': 0, 'tp': [], 'died': False, 'end': [18.5, 0.0, 0.5]}
+PASS W:hill6 | {'lane': 'hill6', 'mover': 'W', 't': 5.69, 'line': 20.0, 'still': 0.4, 'hp': 0.0, 'hops': 0, 'tp': [], 'died': False, 'end': [17.2, 1.2, 0.5]}
+PASS W:house_enter | {'lane': 'house_enter', 'mover': 'W', 't': 1.64, 'line': 12.0, 'still': 0.1, 'hp': 0.0, 'hops': 0, 'tp': [], 'died': False, 'end': [10.4, 0.0, 0.7]}
+PASS W:house_enter_back | {'lane': 'house_enter_back', 'mover': 'W', 't': 4.59, 'line': 10.0, 'still': 0.2, 'hp': 0.0, 'hops': 0, 'tp': [], 'died': False, 'end': [12.1, 0.0, 2.1]}
+PASS W:house_leave | {'lane': 'house_leave', 'mover': 'W', 't': 5.32, 'line': 11.2, 'still': 0.4, 'hp': 0.0, 'hops': 0, 'tp': [], 'died': False, 'end': [20.3, 0.0, 1.7]}
+INFO mspt:W:28 | [4.0]
+PASS W:clutter | {'lane': 'clutter', 'mover': 'W', 't': 3.48, 'line': 20.0, 'still': 0.2, 'hp': 0.0, 'hops': 0, 'tp': [], 'died': False, 'end': [18.3, 0.0, 0.5]}
+PASS W:maze | {'lane': 'maze', 'mover': 'W', 't': 13.72, 'line': 20.0, 'still': 0.2, 'hp': 0.0, 'hops': 0, 'tp': [], 'died': False, 'end': [17.6, 0.0, -2.1]}
+INFO mspt:W:42 | [2.9, 3.2, 3.1]
+PASS C2:flat | {'lane': 'flat', 'mover': 'C2', 't': 3.02, 'line': 20.0, 'still': 0.2, 'hp': 0.0, 'hops': 0, 'tp': [], 'died': False, 'end': [16.7, 0.0, 0.5]}
+PASS C2:fence_gate | {'lane': 'fence_gate', 'mover': 'C2', 't': 2.77, 'line': 20.0, 'still': 0.1, 'hp': 0.0, 'hops': 0, 'tp': [], 'died': False, 'end': [16.7, 0.0, 0.5]}
+PASS C2:fence_gap8 | {'lane': 'fence_gap8', 'mover': 'C2', 't': 3.87, 'line': 20.0, 'still': 0.2, 'hp': 0.0, 'hops': 0, 'tp': [], 'died': False, 'end': [17.3, 0.0, 2.7]}
+PASS C2:fence_full(weak) | {'lane': 'fence_full', 'mover': 'C2', 't': 7.5, 'line': 20.0, 'still': 1.5, 'hp': 0.0, 'hops': 1, 'tp': ['EMERGENCY_BLINK'], 'died': False, 'end': [17.6, 0.0, 0.5]}
+PASS C2:cobble_wall_gap8 | {'lane': 'cobble_wall_gap8', 'mover': 'C2', 't': 3.87, 'line': 20.0, 'still': 0.2, 'hp': 0.0, 'hops': 0, 'tp': [], 'died': False, 'end': [17.3, 0.0, 2.7]}
+PASS C2:fence_corral | {'lane': 'fence_corral', 'mover': 'C2', 't': 3.38, 'line': 15.0, 'still': 0.2, 'hp': 0.0, 'hops': 0, 'tp': [], 'died': False, 'end': [16.8, 0.0, -0.7]}
+PASS C2:wall1 | {'lane': 'wall1', 'mover': 'C2', 't': 2.77, 'line': 20.0, 'still': 0.1, 'hp': 0.0, 'hops': 0, 'tp': [], 'died': False, 'end': [16.7, 0.0, 0.5]}
+PASS C2:wall2 | {'lane': 'wall2', 'mover': 'C2', 't': 7.38, 'line': 20.0, 'still': 0.9, 'hp': 0.0, 'hops': 0, 'tp': [], 'died': False, 'end': [16.9, 0.0, 0.5]}
+PASS C2:wall3(weak) | {'lane': 'wall3', 'mover': 'C2', 't': 7.75, 'line': 20.0, 'still': 1.5, 'hp': 0.0, 'hops': 1, 'tp': ['EMERGENCY_BLINK'], 'died': False, 'end': [18.6, 0.0, 0.5]}
+PASS C2:wall2_gap8 | {'lane': 'wall2_gap8', 'mover': 'C2', 't': 4.0, 'line': 20.0, 'still': 0.2, 'hp': 0.0, 'hops': 0, 'tp': [], 'died': False, 'end': [17.9, 0.0, 3.2]}
+PASS C2:u_trap | {'lane': 'u_trap', 'mover': 'C2', 't': 3.26, 'line': 20.0, 'still': 0.2, 'hp': 0.0, 'hops': 0, 'tp': [], 'died': False, 'end': [17.0, 0.0, -0.9]}
+PASS C2:door | {'lane': 'door', 'mover': 'C2', 't': 2.77, 'line': 20.0, 'still': 0.1, 'hp': 0.0, 'hops': 0, 'tp': [], 'died': False, 'end': [16.7, 0.0, 0.5]}
+PASS C2:door_open | {'lane': 'door_open', 'mover': 'C2', 't': 2.77, 'line': 20.0, 'still': 0.1, 'hp': 0.0, 'hops': 0, 'tp': [], 'died': False, 'end': [16.7, 0.0, 0.5]}
+PASS C2:door_sideways(weak) | {'lane': 'door_sideways', 'mover': 'C2', 't': 7.87, 'line': 20.0, 'still': 6.1, 'hp': 0.0, 'hops': 1, 'tp': ['EMERGENCY_BLINK'], 'died': False, 'end': [17.6, 0.1, 0.5]}
+INFO mspt:C2:56 | [3.0]
+PASS C2:iron_door_gap8 | {'lane': 'iron_door_gap8', 'mover': 'C2', 't': 3.84, 'line': 20.0, 'still': 0.2, 'hp': 0.0, 'hops': 0, 'tp': [], 'died': False, 'end': [17.4, 0.0, 2.6]}
+PASS C2:trapdoor_open_trench | {'lane': 'trapdoor_open_trench', 'mover': 'C2', 't': 2.83, 'line': 20.0, 'still': 0.1, 'hp': 0.0, 'hops': 0, 'tp': [], 'died': False, 'end': [16.6, 0.0, 0.5]}
+PASS C2:trapdoor_ladder | {'lane': 'trapdoor_ladder', 'mover': 'C2', 't': 4.69, 'line': 17.0, 'still': 0.5, 'hp': 0.0, 'hops': 0, 'tp': [], 'died': False, 'end': [12.9, -6.0, 0.5]}
+PASS C2:panes_gap8 | {'lane': 'panes_gap8', 'mover': 'C2', 't': 3.96, 'line': 20.0, 'still': 0.2, 'hp': 0.0, 'hops': 0, 'tp': [], 'died': False, 'end': [17.3, 0.0, 2.7]}
+PASS C2:stairs | {'lane': 'stairs', 'mover': 'C2', 't': 3.22, 'line': 20.0, 'still': 0.2, 'hp': 0.0, 'hops': 0, 'tp': [], 'died': False, 'end': [17.3, 0.5, 0.5]}
+PASS C2:slabs | {'lane': 'slabs', 'mover': 'C2', 't': 3.22, 'line': 20.0, 'still': 0.1, 'hp': 0.0, 'hops': 0, 'tp': [], 'died': False, 'end': [16.8, 0.0, 0.5]}
+PASS C2:carpet_snow | {'lane': 'carpet_snow', 'mover': 'C2', 't': 2.96, 'line': 20.0, 'still': 0.1, 'hp': 0.0, 'hops': 0, 'tp': [], 'died': False, 'end': [16.7, 0.0, 0.5]}
+PASS C2:farm_path | {'lane': 'farm_path', 'mover': 'C2', 't': 2.59, 'line': 20.0, 'still': 0.1, 'hp': 0.0, 'hops': 0, 'tp': [], 'died': False, 'end': [16.7, 0.0, 0.5]}
+PASS C2:bridge1 | {'lane': 'bridge1', 'mover': 'C2', 't': 2.59, 'line': 20.0, 'still': 0.1, 'hp': 0.0, 'hops': 0, 'tp': [], 'died': False, 'end': [16.7, 0.0, 0.5]}
+PASS C2:bridge1_diag | {'lane': 'bridge1_diag', 'mover': 'C2', 't': 4.08, 'line': 20.0, 'still': 0.1, 'hp': 0.0, 'hops': 0, 'tp': [], 'died': False, 'end': [19.0, 0.0, 4.1]}
+PASS C2:gap1 | {'lane': 'gap1', 'mover': 'C2', 't': 2.83, 'line': 20.0, 'still': 0.1, 'hp': 0.0, 'hops': 0, 'tp': [], 'died': False, 'end': [16.6, 0.0, 0.5]}
+PASS C2:gap2 | {'lane': 'gap2', 'mover': 'C2', 't': 2.83, 'line': 20.0, 'still': 0.1, 'hp': 0.0, 'hops': 0, 'tp': [], 'died': False, 'end': [16.6, 0.0, 0.5]}
+PASS C2:gap3 | {'lane': 'gap3', 'mover': 'C2', 't': 2.83, 'line': 20.0, 'still': 0.1, 'hp': 0.0, 'hops': 0, 'tp': [], 'died': False, 'end': [16.6, 0.0, 0.5]}
+PASS C2:gap2_bridge8 | {'lane': 'gap2_bridge8', 'mover': 'C2', 't': 2.83, 'line': 20.0, 'still': 0.1, 'hp': 0.0, 'hops': 0, 'tp': [], 'died': False, 'end': [16.6, 0.0, 0.5]}
+INFO mspt:C2:70 | [4.5]
+PASS C2:ladder_up | {'lane': 'ladder_up', 'mover': 'C2', 't': 4.91, 'line': 20.0, 'still': 0.2, 'hp': 0.0, 'hops': 0, 'tp': [], 'died': False, 'end': [16.8, 5.0, 0.5]}
+PASS C2:ladder_down | {'lane': 'ladder_down', 'mover': 'C2', 't': 4.79, 'line': 17.0, 'still': 0.5, 'hp': 0.0, 'hops': 0, 'tp': [], 'died': False, 'end': [13.6, -6.0, 0.5]}
+PASS C2:ladder_shaft_up | {'lane': 'ladder_shaft_up', 'mover': 'C2', 't': 4.91, 'line': 18.0, 'still': 0.4, 'hp': 0.0, 'hops': 0, 'tp': [], 'died': False, 'end': [14.8, 6.0, 0.5]}
+PASS C2:vines_up | {'lane': 'vines_up', 'mover': 'C2', 't': 4.91, 'line': 20.0, 'still': 0.2, 'hp': 0.0, 'hops': 0, 'tp': [], 'died': False, 'end': [16.7, 5.0, 0.5]}
+PASS C2:scaffold_up | {'lane': 'scaffold_up', 'mover': 'C2', 't': 4.91, 'line': 20.0, 'still': 0.2, 'hp': 0.0, 'hops': 0, 'tp': [], 'died': False, 'end': [16.7, 5.0, 0.5]}
+PASS C2:corridor2 | {'lane': 'corridor2', 'mover': 'C2', 't': 2.71, 'line': 20.0, 'still': 0.1, 'hp': 0.0, 'hops': 0, 'tp': [], 'died': False, 'end': [16.6, 0.0, 0.5]}
+PASS C2:corridor2_step | {'lane': 'corridor2_step', 'mover': 'C2', 't': 2.83, 'line': 21.0, 'still': 0.1, 'hp': 0.0, 'hops': 0, 'tp': [], 'died': False, 'end': [17.6, 1.0, 0.5]}
+PASS C2:ceiling15_gap8 | {'lane': 'ceiling15_gap8', 'mover': 'C2', 't': 4.17, 'line': 20.0, 'still': 0.2, 'hp': 0.0, 'hops': 0, 'tp': [], 'died': False, 'end': [18.3, 0.0, 3.7]}
+PASS C2:forest | {'lane': 'forest', 'mover': 'C2', 't': 3.07, 'line': 20.0, 'still': 0.1, 'hp': 0.0, 'hops': 0, 'tp': [], 'died': False, 'end': [16.6, 0.0, 0.5]}
+PASS C2:bumps | {'lane': 'bumps', 'mover': 'C2', 't': 3.32, 'line': 20.0, 'still': 0.2, 'hp': 0.0, 'hops': 0, 'tp': [], 'died': False, 'end': [17.3, 1.0, 0.5]}
+PASS C2:hill6 | {'lane': 'hill6', 'mover': 'C2', 't': 5.65, 'line': 20.0, 'still': 0.3, 'hp': 0.0, 'hops': 0, 'tp': [], 'died': False, 'end': [17.0, 1.5, 0.5]}
+PASS C2:house_enter | {'lane': 'house_enter', 'mover': 'C2', 't': 1.61, 'line': 12.0, 'still': 0.1, 'hp': 0.0, 'hops': 0, 'tp': [], 'died': False, 'end': [8.8, 0.0, 0.5]}
+PASS C2:house_enter_back | {'lane': 'house_enter_back', 'mover': 'C2', 't': 4.54, 'line': 10.0, 'still': 0.2, 'hp': 0.0, 'hops': 0, 'tp': [], 'died': False, 'end': [13.4, 0.0, 3.2]}
+PASS C2:house_leave | {'lane': 'house_leave', 'mover': 'C2', 't': 5.27, 'line': 11.2, 'still': 0.2, 'hp': 0.0, 'hops': 0, 'tp': [], 'died': False, 'end': [19.3, 0.0, 2.7]}
+INFO mspt:C2:84 | [3.0]
+PASS C2:clutter | {'lane': 'clutter', 'mover': 'C2', 't': 3.52, 'line': 20.0, 'still': 0.4, 'hp': 0.0, 'hops': 0, 'tp': [], 'died': False, 'end': [16.7, 0.0, 0.5]}
+PASS C2:maze | {'lane': 'maze', 'mover': 'C2', 't': 14.76, 'line': 20.0, 'still': 0.4, 'hp': 0.0, 'hops': 0, 'tp': [], 'died': False, 'end': [16.8, 0.0, -2.2]}
+INFO mspt:C2:98 | [2.5, 2.3, 2.3]
+PASS C1:flat | {'lane': 'flat', 'mover': 'C1', 't': 2.44, 'line': 20.0, 'still': 0.1, 'hp': 0.0, 'hops': 0, 'tp': [], 'died': False, 'end': [16.7, 0.0, 0.5]}
+PASS C1:fence_gate | {'lane': 'fence_gate', 'mover': 'C1', 't': 2.69, 'line': 20.0, 'still': 0.1, 'hp': 0.0, 'hops': 0, 'tp': [], 'died': False, 'end': [16.7, 0.0, 0.5]}
+PASS C1:fence_gap8 | {'lane': 'fence_gap8', 'mover': 'C1', 't': 3.94, 'line': 20.0, 'still': 0.3, 'hp': 0.0, 'hops': 0, 'tp': [], 'died': False, 'end': [17.3, 0.0, 2.7]}
+PASS C1:fence_full(weak) | {'lane': 'fence_full', 'mover': 'C1', 't': 2.93, 'line': 20.0, 'still': 0.2, 'hp': 0.0, 'hops': 1, 'tp': ['EMERGENCY_BLINK'], 'died': False, 'end': [17.6, 0.0, 0.5]}
+PASS C1:cobble_wall_gap8 | {'lane': 'cobble_wall_gap8', 'mover': 'C1', 't': 3.94, 'line': 20.0, 'still': 0.2, 'hp': 0.0, 'hops': 0, 'tp': [], 'died': False, 'end': [17.3, 0.0, 2.7]}
+PASS C1:fence_corral | {'lane': 'fence_corral', 'mover': 'C1', 't': 3.69, 'line': 15.0, 'still': 0.3, 'hp': 0.0, 'hops': 0, 'tp': [], 'died': False, 'end': [16.8, 0.0, -0.7]}
+PASS C1:wall1 | {'lane': 'wall1', 'mover': 'C1', 't': 2.81, 'line': 20.0, 'still': 0.1, 'hp': 0.0, 'hops': 0, 'tp': [], 'died': False, 'end': [16.7, 0.0, 0.5]}
+PASS C1:wall2(weak) | {'lane': 'wall2', 'mover': 'C1', 't': 4.55, 'line': 20.0, 'still': 2.8, 'hp': 0.0, 'hops': 1, 'tp': ['EMERGENCY_BLINK'], 'died': False, 'end': [18.5, 0.1, 0.5]}
+PASS C1:wall3(weak) | {'lane': 'wall3', 'mover': 'C1', 't': 4.55, 'line': 20.0, 'still': 2.8, 'hp': 0.0, 'hops': 1, 'tp': ['EMERGENCY_BLINK'], 'died': False, 'end': [18.5, 0.1, 0.5]}
+PASS C1:wall2_gap8 | {'lane': 'wall2_gap8', 'mover': 'C1', 't': 3.94, 'line': 20.0, 'still': 0.1, 'hp': 0.0, 'hops': 0, 'tp': [], 'died': False, 'end': [17.9, 0.0, 3.2]}
+PASS C1:u_trap | {'lane': 'u_trap', 'mover': 'C1', 't': 3.3, 'line': 20.0, 'still': 0.2, 'hp': 0.0, 'hops': 0, 'tp': [], 'died': False, 'end': [17.0, 0.0, -0.9]}
+PASS C1:door | {'lane': 'door', 'mover': 'C1', 't': 2.81, 'line': 20.0, 'still': 0.1, 'hp': 0.0, 'hops': 0, 'tp': [], 'died': False, 'end': [16.7, 0.0, 0.5]}
+PASS C1:door_open | {'lane': 'door_open', 'mover': 'C1', 't': 2.81, 'line': 20.0, 'still': 0.1, 'hp': 0.0, 'hops': 0, 'tp': [], 'died': False, 'end': [16.7, 0.0, 0.5]}
+PASS C1:door_sideways(weak) | {'lane': 'door_sideways', 'mover': 'C1', 't': 3.42, 'line': 20.0, 'still': 1.5, 'hp': 0.0, 'hops': 1, 'tp': ['EMERGENCY_BLINK'], 'died': False, 'end': [17.6, 0.0, 0.5]}
+INFO mspt:C1:112 | [2.9]
+PASS C1:iron_door_gap8 | {'lane': 'iron_door_gap8', 'mover': 'C1', 't': 3.92, 'line': 20.0, 'still': 0.2, 'hp': 0.0, 'hops': 0, 'tp': [], 'died': False, 'end': [17.4, 0.0, 2.6]}
+PASS C1:trapdoor_open_trench | {'lane': 'trapdoor_open_trench', 'mover': 'C1', 't': 2.69, 'line': 20.0, 'still': 0.1, 'hp': 0.0, 'hops': 0, 'tp': [], 'died': False, 'end': [16.6, 0.0, 0.5]}
+PASS C1:trapdoor_ladder | {'lane': 'trapdoor_ladder', 'mover': 'C1', 't': 5.14, 'line': 17.0, 'still': 0.7, 'hp': 0.0, 'hops': 0, 'tp': [], 'died': False, 'end': [13.1, -6.0, 0.5]}
+PASS C1:panes_gap8 | {'lane': 'panes_gap8', 'mover': 'C1', 't': 3.92, 'line': 20.0, 'still': 0.2, 'hp': 0.0, 'hops': 0, 'tp': [], 'died': False, 'end': [17.3, 0.0, 2.7]}
+PASS C1:stairs | {'lane': 'stairs', 'mover': 'C1', 't': 3.18, 'line': 20.0, 'still': 0.2, 'hp': 0.0, 'hops': 0, 'tp': [], 'died': False, 'end': [17.3, 0.5, 0.5]}
+PASS C1:slabs | {'lane': 'slabs', 'mover': 'C1', 't': 3.18, 'line': 20.0, 'still': 0.1, 'hp': 0.0, 'hops': 0, 'tp': [], 'died': False, 'end': [16.8, 0.0, 0.5]}
+PASS C1:carpet_snow | {'lane': 'carpet_snow', 'mover': 'C1', 't': 2.94, 'line': 20.0, 'still': 0.1, 'hp': 0.0, 'hops': 0, 'tp': [], 'died': False, 'end': [16.7, 0.0, 0.5]}
+PASS C1:farm_path | {'lane': 'farm_path', 'mover': 'C1', 't': 2.57, 'line': 20.0, 'still': 0.1, 'hp': 0.0, 'hops': 0, 'tp': [], 'died': False, 'end': [16.7, 0.0, 0.5]}
+PASS C1:bridge1 | {'lane': 'bridge1', 'mover': 'C1', 't': 2.57, 'line': 20.0, 'still': 0.1, 'hp': 0.0, 'hops': 0, 'tp': [], 'died': False, 'end': [16.7, 0.0, 0.5]}
+PASS C1:bridge1_diag | {'lane': 'bridge1_diag', 'mover': 'C1', 't': 4.04, 'line': 20.0, 'still': 0.2, 'hp': 0.0, 'hops': 0, 'tp': [], 'died': False, 'end': [19.0, 0.0, 4.1]}
+PASS C1:gap1 | {'lane': 'gap1', 'mover': 'C1', 't': 2.81, 'line': 20.0, 'still': 0.1, 'hp': 0.0, 'hops': 0, 'tp': [], 'died': False, 'end': [16.6, 0.0, 0.5]}
+PASS C1:gap2 | {'lane': 'gap2', 'mover': 'C1', 't': 2.81, 'line': 20.0, 'still': 0.1, 'hp': 0.0, 'hops': 0, 'tp': [], 'died': False, 'end': [16.6, 0.0, 0.5]}
+PASS C1:gap3 | {'lane': 'gap3', 'mover': 'C1', 't': 2.81, 'line': 20.0, 'still': 0.1, 'hp': 0.0, 'hops': 0, 'tp': [], 'died': False, 'end': [16.6, 0.0, 0.5]}
+PASS C1:gap2_bridge8 | {'lane': 'gap2_bridge8', 'mover': 'C1', 't': 2.81, 'line': 20.0, 'still': 0.1, 'hp': 0.0, 'hops': 0, 'tp': [], 'died': False, 'end': [16.6, 0.0, 0.5]}
+INFO mspt:C1:126 | [2.7]
+PASS C1:ladder_up | {'lane': 'ladder_up', 'mover': 'C1', 't': 4.92, 'line': 20.0, 'still': 0.2, 'hp': 0.0, 'hops': 0, 'tp': [], 'died': False, 'end': [16.8, 5.0, 0.5]}
+PASS C1:ladder_down | {'lane': 'ladder_down', 'mover': 'C1', 't': 4.92, 'line': 17.0, 'still': 0.6, 'hp': 0.0, 'hops': 0, 'tp': [], 'died': False, 'end': [13.8, -6.0, 0.5]}
+PASS C1:ladder_shaft_up | {'lane': 'ladder_shaft_up', 'mover': 'C1', 't': 4.92, 'line': 18.0, 'still': 0.5, 'hp': 0.0, 'hops': 0, 'tp': [], 'died': False, 'end': [14.8, 6.0, 0.5]}
+PASS C1:vines_up | {'lane': 'vines_up', 'mover': 'C1', 't': 4.92, 'line': 20.0, 'still': 0.2, 'hp': 0.0, 'hops': 0, 'tp': [], 'died': False, 'end': [16.7, 5.0, 0.5]}
+PASS C1:scaffold_up | {'lane': 'scaffold_up', 'mover': 'C1', 't': 4.92, 'line': 20.0, 'still': 0.2, 'hp': 0.0, 'hops': 0, 'tp': [], 'died': False, 'end': [16.7, 5.0, 0.5]}
+PASS C1:corridor2 | {'lane': 'corridor2', 'mover': 'C1', 't': 2.85, 'line': 20.0, 'still': 0.1, 'hp': 0.0, 'hops': 0, 'tp': [], 'died': False, 'end': [16.6, 0.0, 0.5]}
+PASS C1:corridor2_step | {'lane': 'corridor2_step', 'mover': 'C1', 't': 2.85, 'line': 21.0, 'still': 0.1, 'hp': 0.0, 'hops': 0, 'tp': [], 'died': False, 'end': [17.6, 1.0, 0.5]}
+PASS C1:ceiling15_gap8 | {'lane': 'ceiling15_gap8', 'mover': 'C1', 't': 4.19, 'line': 20.0, 'still': 0.3, 'hp': 0.0, 'hops': 0, 'tp': [], 'died': False, 'end': [18.3, 0.0, 3.7]}
+PASS C1:forest | {'lane': 'forest', 'mover': 'C1', 't': 3.09, 'line': 20.0, 'still': 0.1, 'hp': 0.0, 'hops': 0, 'tp': [], 'died': False, 'end': [16.6, 0.0, 0.5]}
+PASS C1:bumps | {'lane': 'bumps', 'mover': 'C1', 't': 3.33, 'line': 20.0, 'still': 0.2, 'hp': 0.0, 'hops': 0, 'tp': [], 'died': False, 'end': [17.4, 1.0, 0.5]}
+PASS C1:hill6 | {'lane': 'hill6', 'mover': 'C1', 't': 5.66, 'line': 20.0, 'still': 0.2, 'hp': 0.0, 'hops': 0, 'tp': [], 'died': False, 'end': [17.0, 1.5, 0.5]}
+PASS C1:house_enter | {'lane': 'house_enter', 'mover': 'C1', 't': 1.59, 'line': 12.0, 'still': 0.1, 'hp': 0.0, 'hops': 0, 'tp': [], 'died': False, 'end': [8.8, 0.0, 0.5]}
+PASS C1:house_enter_back | {'lane': 'house_enter_back', 'mover': 'C1', 't': 4.55, 'line': 10.0, 'still': 0.2, 'hp': 0.0, 'hops': 0, 'tp': [], 'died': False, 'end': [13.4, 0.0, 3.1]}
+PASS C1:house_leave | {'lane': 'house_leave', 'mover': 'C1', 't': 5.41, 'line': 11.2, 'still': 0.2, 'hp': 0.0, 'hops': 0, 'tp': [], 'died': False, 'end': [19.3, 0.0, 2.7]}
+INFO mspt:C1:140 | [3.6]
+PASS C1:clutter | {'lane': 'clutter', 'mover': 'C1', 't': 3.47, 'line': 20.0, 'still': 0.2, 'hp': 0.0, 'hops': 0, 'tp': [], 'died': False, 'end': [16.7, 0.0, 0.5]}
+PASS C1:maze | {'lane': 'maze', 'mover': 'C1', 't': 16.87, 'line': 20.0, 'still': 0.4, 'hp': 0.0, 'hops': 0, 'tp': [], 'died': False, 'end': [17.1, 0.0, -1.9]}
+INFO mspt:C1:154 | [2.2, 2.3, 3.1, 2.3]
+PASS H:flat(weak) | {'lane': 'flat', 'mover': 'H', 't': 0.69, 'line': 20.0, 'still': 0.0, 'hp': 0.0, 'hops': 1, 'tp': [], 'died': False, 'end': [17.7, 0.0, -0.6]}
+PASS H:fence_gate(weak) | {'lane': 'fence_gate', 'mover': 'H', 't': 3.07, 'line': 20.0, 'still': 0.4, 'hp': 0.0, 'hops': 1, 'tp': ['EMERGENCY_BLINK'], 'died': False, 'end': [20.1, 0.0, -1.8]}
+PASS H:fence_gap8 | {'lane': 'fence_gap8', 'mover': 'H', 't': 2.2, 'line': 20.0, 'still': 0.1, 'hp': 0.0, 'hops': 0, 'tp': [], 'died': False, 'end': [20.0, 0.0, 2.5]}
+PASS H:fence_full(weak) | {'lane': 'fence_full', 'mover': 'H', 't': 4.22, 'line': 20.0, 'still': 0.9, 'hp': 0.0, 'hops': 1, 'tp': ['EMERGENCY_BLINK'], 'died': False, 'end': [17.8, 0.0, -2.4]}
+PASS H:cobble_wall_gap8 | {'lane': 'cobble_wall_gap8', 'mover': 'H', 't': 2.45, 'line': 20.0, 'still': 0.1, 'hp': 0.0, 'hops': 0, 'tp': [], 'died': False, 'end': [18.5, 0.0, 3.2]}
+PASS H:fence_corral(weak) | {'lane': 'fence_corral', 'mover': 'H', 't': 3.97, 'line': 15.0, 'still': 0.4, 'hp': 0.0, 'hops': 1, 'tp': ['EMERGENCY_BLINK'], 'died': False, 'end': [18.6, 1.0, -1.8]}
+PASS H:wall1 | {'lane': 'wall1', 'mover': 'H', 't': 1.7, 'line': 20.0, 'still': 0.1, 'hp': 0.0, 'hops': 0, 'tp': [], 'died': False, 'end': [19.2, 1.0, -2.4]}
+PASS H:wall2(weak) | {'lane': 'wall2', 'mover': 'H', 't': 3.59, 'line': 20.0, 'still': 2.0, 'hp': 0.0, 'hops': 1, 'tp': ['EMERGENCY_BLINK'], 'died': False, 'end': [19.4, 0.5, -1.8]}
+PASS H:wall3(weak) | {'lane': 'wall3', 'mover': 'H', 't': 3.59, 'line': 20.0, 'still': 2.0, 'hp': 0.0, 'hops': 1, 'tp': ['EMERGENCY_BLINK'], 'died': False, 'end': [19.3, 1.2, -1.0]}
+PASS H:wall2_gap8 | {'lane': 'wall2_gap8', 'mover': 'H', 't': 2.57, 'line': 20.0, 'still': 0.1, 'hp': 0.0, 'hops': 0, 'tp': [], 'died': False, 'end': [20.8, 1.2, 2.1]}
+PASS H:u_trap(weak) | {'lane': 'u_trap', 'mover': 'H', 't': 1.83, 'line': 20.0, 'still': 0.1, 'hp': 0.0, 'hops': 1, 'tp': [], 'died': False, 'end': [19.6, 1.0, 1.7]}
+PASS H:door | {'lane': 'door', 'mover': 'H', 't': 1.57, 'line': 20.0, 'still': 0.1, 'hp': 0.0, 'hops': 0, 'tp': [], 'died': False, 'end': [19.3, 0.4, -1.4]}
+PASS H:door_open | {'lane': 'door_open', 'mover': 'H', 't': 1.57, 'line': 20.0, 'still': 0.1, 'hp': 0.0, 'hops': 0, 'tp': [], 'died': False, 'end': [19.0, 0.0, 2.4]}
+PASS H:door_sideways(weak) | {'lane': 'door_sideways', 'mover': 'H', 't': 3.84, 'line': 20.0, 'still': 2.1, 'hp': 0.0, 'hops': 1, 'tp': ['EMERGENCY_BLINK'], 'died': False, 'end': [19.5, 1.3, -2.0]}
+INFO mspt:H:168 | [4.9]
+PASS H:iron_door_gap8 | {'lane': 'iron_door_gap8', 'mover': 'H', 't': 6.38, 'line': 20.0, 'still': 0.1, 'hp': 0.0, 'hops': 0, 'tp': [], 'died': False, 'end': [18.0, 0.1, 0.4]}
+PASS H:trapdoor_open_trench | {'lane': 'trapdoor_open_trench', 'mover': 'H', 't': 5.26, 'line': 20.0, 'still': 0.1, 'hp': 0.0, 'hops': 0, 'tp': [], 'died': False, 'end': [20.7, 0.8, -2.5]}
+PASS H:trapdoor_ladder | {'lane': 'trapdoor_ladder', 'mover': 'H', 't': 6.99, 'line': 17.0, 'still': 2.6, 'hp': 0.0, 'hops': 0, 'tp': [], 'died': False, 'end': [13.0, -6.0, 0.1]}
+PASS H:panes_gap8 | {'lane': 'panes_gap8', 'mover': 'H', 't': 6.38, 'line': 20.0, 'still': 0.1, 'hp': 0.0, 'hops': 0, 'tp': [], 'died': False, 'end': [17.8, 0.1, 0.5]}
+PASS H:stairs | {'lane': 'stairs', 'mover': 'H', 't': 5.51, 'line': 20.0, 'still': 0.3, 'hp': 0.0, 'hops': 0, 'tp': [], 'died': False, 'end': [18.4, 0.0, -1.9]}
+PASS H:slabs | {'lane': 'slabs', 'mover': 'H', 't': 5.76, 'line': 20.0, 'still': 2.6, 'hp': 0.0, 'hops': 0, 'tp': [], 'died': False, 'end': [21.0, 0.0, -2.3]}
+PASS H:carpet_snow | {'lane': 'carpet_snow', 'mover': 'H', 't': 5.26, 'line': 20.0, 'still': 0.1, 'hp': 0.0, 'hops': 0, 'tp': [], 'died': False, 'end': [21.8, 0.0, -1.5]}
+PASS H:farm_path | {'lane': 'farm_path', 'mover': 'H', 't': 5.13, 'line': 20.0, 'still': 0.1, 'hp': 0.0, 'hops': 0, 'tp': [], 'died': False, 'end': [20.5, 1.0, -1.0]}
+PASS H:bridge1 | {'lane': 'bridge1', 'mover': 'H', 't': 5.38, 'line': 20.0, 'still': 0.1, 'hp': 0.0, 'hops': 0, 'tp': [], 'died': False, 'end': [19.4, 0.0, -2.5]}
+PASS H:bridge1_diag | {'lane': 'bridge1_diag', 'mover': 'H', 't': 6.62, 'line': 20.0, 'still': 0.1, 'hp': 0.0, 'hops': 0, 'tp': [], 'died': False, 'end': [18.6, 1.0, 2.9]}
+PASS H:gap1 | {'lane': 'gap1', 'mover': 'H', 't': 5.26, 'line': 20.0, 'still': 0.1, 'hp': 0.0, 'hops': 0, 'tp': [], 'died': False, 'end': [20.9, 1.0, -1.5]}
+PASS H:gap2 | {'lane': 'gap2', 'mover': 'H', 't': 5.26, 'line': 20.0, 'still': 0.1, 'hp': 0.0, 'hops': 0, 'tp': [], 'died': False, 'end': [17.9, 0.8, -1.3]}
+PASS H:gap3 | {'lane': 'gap3', 'mover': 'H', 't': 5.26, 'line': 20.0, 'still': 0.1, 'hp': 0.0, 'hops': 0, 'tp': [], 'died': False, 'end': [21.2, 0.8, -2.5]}
+PASS H:gap2_bridge8 | {'lane': 'gap2_bridge8', 'mover': 'H', 't': 5.26, 'line': 20.0, 'still': 0.1, 'hp': 0.0, 'hops': 0, 'tp': [], 'died': False, 'end': [20.5, 0.0, -2.7]}
+INFO mspt:H:182 | [3.3]
+PASS H:ladder_up | {'lane': 'ladder_up', 'mover': 'H', 't': 6.66, 'line': 20.0, 'still': 0.4, 'hp': 0.0, 'hops': 0, 'tp': [], 'died': False, 'end': [18.0, 5.5, 1.2]}
+PASS H:ladder_down | {'lane': 'ladder_down', 'mover': 'H', 't': 6.66, 'line': 17.0, 'still': 0.6, 'hp': 0.0, 'hops': 0, 'tp': [], 'died': False, 'end': [15.6, -6.0, -0.1]}
+PASS H:ladder_shaft_up | {'lane': 'ladder_shaft_up', 'mover': 'H', 't': 6.66, 'line': 18.0, 'still': 0.2, 'hp': 0.0, 'hops': 0, 'tp': [], 'died': False, 'end': [16.1, 7.3, -0.9]}
+PASS H:vines_up | {'lane': 'vines_up', 'mover': 'H', 't': 6.66, 'line': 20.0, 'still': 0.4, 'hp': 0.0, 'hops': 0, 'tp': [], 'died': False, 'end': [18.6, 5.5, -1.2]}
+PASS H:scaffold_up | {'lane': 'scaffold_up', 'mover': 'H', 't': 6.66, 'line': 20.0, 'still': 0.4, 'hp': 0.0, 'hops': 0, 'tp': [], 'died': False, 'end': [18.1, 5.1, -0.5]}
+PASS H:corridor2(weak) | {'lane': 'corridor2', 'mover': 'H', 't': 4.21, 'line': 20.0, 'still': 0.5, 'hp': 0.0, 'hops': 1, 'tp': ['EMERGENCY_BLINK'], 'died': False, 'end': [20.2, 0.4, -2.7]}
+PASS H:corridor2_step | {'lane': 'corridor2_step', 'mover': 'H', 't': 3.58, 'line': 21.0, 'still': 0.2, 'hp': 0.0, 'hops': 0, 'tp': [], 'died': False, 'end': [19.1, 1.0, -0.8]}
+PASS H:ceiling15_gap8 | {'lane': 'ceiling15_gap8', 'mover': 'H', 't': 4.21, 'line': 20.0, 'still': 0.2, 'hp': 0.0, 'hops': 0, 'tp': [], 'died': False, 'end': [21.5, 0.8, 2.9]}
+PASS H:forest | {'lane': 'forest', 'mover': 'H', 't': 3.07, 'line': 20.0, 'still': 0.2, 'hp': 0.0, 'hops': 0, 'tp': [], 'died': False, 'end': [19.1, 0.5, -0.8]}
+PASS H:bumps | {'lane': 'bumps', 'mover': 'H', 't': 3.19, 'line': 20.0, 'still': 0.2, 'hp': 0.0, 'hops': 0, 'tp': [], 'died': False, 'end': [17.9, 1.0, 0.1]}
+PASS H:hill6 | {'lane': 'hill6', 'mover': 'H', 't': 6.66, 'line': 20.0, 'still': 0.4, 'hp': 0.0, 'hops': 0, 'tp': [], 'died': False, 'end': [17.2, 1.2, -0.6]}
+PASS H:house_enter | {'lane': 'house_enter', 'mover': 'H', 't': 1.47, 'line': 12.0, 'still': 0.1, 'hp': 0.0, 'hops': 0, 'tp': [], 'died': False, 'end': [11.0, 0.0, 3.6]}
+PASS H:house_enter_back | {'lane': 'house_enter_back', 'mover': 'H', 't': 6.66, 'line': 10.0, 'still': 0.2, 'hp': 0.0, 'hops': 0, 'tp': [], 'died': False, 'end': [13.6, 1.1, 0.1]}
+PASS H:house_leave | {'lane': 'house_leave', 'mover': 'H', 't': 6.66, 'line': 11.2, 'still': 0.4, 'hp': 0.0, 'hops': 0, 'tp': [], 'died': False, 'end': [19.3, 0.0, 2.1]}
+INFO mspt:H:196 | [3.2]
+PASS H:clutter | {'lane': 'clutter', 'mover': 'H', 't': 3.7, 'line': 20.0, 'still': 0.4, 'hp': 0.0, 'hops': 0, 'tp': [], 'died': False, 'end': [19.5, 0.0, 2.3]}
+PASS H:maze | {'lane': 'maze', 'mover': 'H', 't': 13.71, 'line': 20.0, 'still': 0.2, 'hp': 0.0, 'hops': 0, 'tp': [], 'died': False, 'end': [17.3, 0.0, -2.2]}
+INFO mspt:H:210 | [2.4, 2.4, 2.4]
+
+== table: seconds (longest standstill) hp lost, * = blink/vault/rescue, STUCK, DEAD
+flat                   | W 3s (0) -0hp            | C2 3s (0) -0hp           | C1 2s (0) -0hp           | H 1s* (0) -0hp          
+fence_gate             | W 3s (0) -0hp            | C2 3s (0) -0hp           | C1 3s (0) -0hp           | H 3s* (0) -0hp          
+fence_gap8             | W 4s (0) -0hp            | C2 4s (0) -0hp           | C1 4s (0) -0hp           | H 2s (0) -0hp           
+fence_full             | W 8s* (1) -0hp           | C2 8s* (2) -0hp          | C1 3s* (0) -0hp          | H 4s* (1) -0hp          
+cobble_wall_gap8       | W 4s (0) -0hp            | C2 4s (0) -0hp           | C1 4s (0) -0hp           | H 2s (0) -0hp           
+fence_corral           | W 3s (0) -0hp            | C2 3s (0) -0hp           | C1 4s (0) -0hp           | H 4s* (0) -0hp          
+wall1                  | W 3s (0) -0hp            | C2 3s (0) -0hp           | C1 3s (0) -0hp           | H 2s (0) -0hp           
+wall2                  | W 7s (1) -0hp            | C2 7s (1) -0hp           | C1 5s* (3) -0hp          | H 4s* (2) -0hp          
+wall3                  | W 8s* (1) -0hp           | C2 8s* (2) -0hp          | C1 5s* (3) -0hp          | H 4s* (2) -0hp          
+wall2_gap8             | W 4s (0) -0hp            | C2 4s (0) -0hp           | C1 4s (0) -0hp           | H 3s (0) -0hp           
+u_trap                 | W 4s (0) -0hp            | C2 3s (0) -0hp           | C1 3s (0) -0hp           | H 2s* (0) -0hp          
+door                   | W 3s (0) -0hp            | C2 3s (0) -0hp           | C1 3s (0) -0hp           | H 2s (0) -0hp           
+door_open              | W 3s (0) -0hp            | C2 3s (0) -0hp           | C1 3s (0) -0hp           | H 2s (0) -0hp           
+door_sideways          | W 8s* (6) -0hp           | C2 8s* (6) -0hp          | C1 3s* (2) -0hp          | H 4s* (2) -0hp          
+iron_door_gap8         | W 4s (0) -0hp            | C2 4s (0) -0hp           | C1 4s (0) -0hp           | H 6s (0) -0hp           
+trapdoor_open_trench   | W 3s (0) -0hp            | C2 3s (0) -0hp           | C1 3s (0) -0hp           | H 5s (0) -0hp           
+trapdoor_ladder        | W 5s (0) -0hp            | C2 5s (0) -0hp           | C1 5s (1) -0hp           | H 7s (3) -0hp           
+panes_gap8             | W 4s (0) -0hp            | C2 4s (0) -0hp           | C1 4s (0) -0hp           | H 6s (0) -0hp           
+stairs                 | W 3s (0) -0hp            | C2 3s (0) -0hp           | C1 3s (0) -0hp           | H 6s (0) -0hp           
+slabs                  | W 3s (0) -0hp            | C2 3s (0) -0hp           | C1 3s (0) -0hp           | H 6s (3) -0hp           
+carpet_snow            | W 3s (0) -0hp            | C2 3s (0) -0hp           | C1 3s (0) -0hp           | H 5s (0) -0hp           
+farm_path              | W 3s (0) -0hp            | C2 3s (0) -0hp           | C1 3s (0) -0hp           | H 5s (0) -0hp           
+bridge1                | W 3s (0) -0hp            | C2 3s (0) -0hp           | C1 3s (0) -0hp           | H 5s (0) -0hp           
+bridge1_diag           | W 4s (0) -0hp            | C2 4s (0) -0hp           | C1 4s (0) -0hp           | H 7s (0) -0hp           
+gap1                   | W 3s (0) -0hp            | C2 3s (0) -0hp           | C1 3s (0) -0hp           | H 5s (0) -0hp           
+gap2                   | W 3s (0) -0hp            | C2 3s (0) -0hp           | C1 3s (0) -0hp           | H 5s (0) -0hp           
+gap3                   | W 3s (0) -0hp            | C2 3s (0) -0hp           | C1 3s (0) -0hp           | H 5s (0) -0hp           
+gap2_bridge8           | W 3s (0) -0hp            | C2 3s (0) -0hp           | C1 3s (0) -0hp           | H 5s (0) -0hp           
+ladder_up              | W 5s (0) -0hp            | C2 5s (0) -0hp           | C1 5s (0) -0hp           | H 7s (0) -0hp           
+ladder_down            | W 4s (0) -0hp            | C2 5s (0) -0hp           | C1 5s (1) -0hp           | H 7s (1) -0hp           
+ladder_shaft_up        | W 5s (0) -0hp            | C2 5s (0) -0hp           | C1 5s (0) -0hp           | H 7s (0) -0hp           
+vines_up               | W 5s (0) -0hp            | C2 5s (0) -0hp           | C1 5s (0) -0hp           | H 7s (0) -0hp           
+scaffold_up            | W 5s (0) -0hp            | C2 5s (0) -0hp           | C1 5s (0) -0hp           | H 7s (0) -0hp           
+corridor2              | W 3s (0) -0hp            | C2 3s (0) -0hp           | C1 3s (0) -0hp           | H 4s* (0) -0hp          
+corridor2_step         | W 3s (0) -0hp            | C2 3s (0) -0hp           | C1 3s (0) -0hp           | H 4s (0) -0hp           
+ceiling15_gap8         | W 4s (0) -0hp            | C2 4s (0) -0hp           | C1 4s (0) -0hp           | H 4s (0) -0hp           
+forest                 | W 3s (0) -0hp            | C2 3s (0) -0hp           | C1 3s (0) -0hp           | H 3s (0) -0hp           
+bumps                  | W 3s (0) -0hp            | C2 3s (0) -0hp           | C1 3s (0) -0hp           | H 3s (0) -0hp           
+hill6                  | W 6s (0) -0hp            | C2 6s (0) -0hp           | C1 6s (0) -0hp           | H 7s (0) -0hp           
+house_enter            | W 2s (0) -0hp            | C2 2s (0) -0hp           | C1 2s (0) -0hp           | H 1s (0) -0hp           
+house_enter_back       | W 5s (0) -0hp            | C2 5s (0) -0hp           | C1 5s (0) -0hp           | H 7s (0) -0hp           
+house_leave            | W 5s (0) -0hp            | C2 5s (0) -0hp           | C1 5s (0) -0hp           | H 7s (0) -0hp           
+clutter                | W 3s (0) -0hp            | C2 4s (0) -0hp           | C1 3s (0) -0hp           | H 4s (0) -0hp           
+maze                   | W 14s (0) -0hp           | C2 15s (0) -0hp          | C1 17s (0) -0hp          | H 14s (0) -0hp          
+== nav_obstacles: 176 pass, 0 fail

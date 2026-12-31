@@ -1,0 +1,612 @@
+[
+ {
+  "id": "anna-ask",
+  "ok": true,
+  "detail": {
+   "say": "@cedric I would like to hire Bram",
+   "read": [
+    "multiplayer.player.joined(Bram)",
+    "[🔨 Bram the Guild Builder → @SimAnna] Which chest shall hold my pay? Look at one and say 'this one', or say 'place a chest here' and I set one down where you look.",
+    "[🏛 Master Cedric → @SimAnna] Splendid choice, SimAnna! Summoning Bram the Guild Builder (Journeyman) with a Surveyor's Wand — remember, my friends earn up to -30% off labor!",
+    "[Valoria] Bram (Journeyman, 1.7 blk/s) arrived! Right-click corners with Surveyor's Wand, then say '@bram flatten', '@bram blueprints', '@bram build watchtower', or '@bram move here'!",
+    "✦ Welcome to Valoria, SimAnna.",
+    "Call @god anywhere for blessings, dawn, clear skies, or guidance.",
+    "Look at any NPC or tag @name to speak, trade, or take errands.",
+    "Hang a Bell at home to ward off outlaw spawns, or type !afk when away.",
+    "Unsure where to begin? Type !next. For all words of power, type !guide."
+   ],
+   "sec": 0.2
+  },
+  "t": 24.0
+ },
+ {
+  "id": "pay",
+  "ok": true,
+  "detail": {
+   "say": "this one",
+   "read": [
+    "[🔨 Bram the Guild Builder → @SimAnna] I take my pay from the chest at 30, 64, 10. Everything is in place."
+   ],
+   "sec": 0.2
+  },
+  "t": 31.5
+ },
+ {
+  "id": "one",
+  "ok": true,
+  "detail": {
+   "say": "@bram this is the material chest",
+   "read": [
+    "[🔨 Bram the Guild Builder → @SimAnna] I take the materials from the chest at 40, 64, 40, and put there what I dig up, as long as I build within 128 blocks of it."
+   ],
+   "sec": 0.6
+  },
+  "t": 35.5
+ },
+ {
+  "id": "two",
+  "ok": true,
+  "detail": {
+   "say": "@bram dùng thêm rương này",
+   "read": [
+    "[🔨 Bram the Guild Builder → @SimAnna] I use the chest at 44, 64, 40 too, as long as I build within 128 blocks of it."
+   ],
+   "sec": 0.5
+  },
+  "t": 39.4
+ },
+ {
+  "id": "quote",
+  "ok": true,
+  "detail": {
+   "say": "@bram build cottage here",
+   "read": [
+    "[⚒ Bram the Guild Builder → @SimAnna] Cottage: 169 blocks for 8 Emeralds, about 2 min. Put the materials in a chest within 12 blocks of 64 63 14. Shall I start?",
+    "[Valoria] Still missing: 55 oak planks, 49 cobblestone, 49 spruce planks, 12 oak log, 3 glass, 1 lantern.",
+    "[Valoria] I looked into 2 chests near 64 63 14 (1 block right beside you) and your pack.\nOther chest? Look at it and say 'this is the material chest'.",
+    "[Valoria] Its edges glow for you now. Say 'show me' to see them again."
+   ],
+   "sec": 1.2
+  },
+  "t": 43.6
+ },
+ {
+  "id": "missing",
+  "ok": true,
+  "detail": {
+   "say": "@bram how much is still missing?",
+   "read": [
+    "[⚒ Bram the Guild Builder → @SimAnna] Cottage: 169 blocks for 8 Emeralds, about 2 min. Shall I start?",
+    "[Valoria] Every material I need is here already.",
+    "[Valoria] Its edges glow for you now. Say 'show me' to see them again."
+   ],
+   "sec": 1.3
+  },
+  "t": 47.5
+ },
+ {
+  "id": "all-there",
+  "ok": true,
+  "detail": [
+   "[⚒ Bram the Guild Builder → @SimAnna] Cottage: 169 blocks for 8 Emeralds, about 2 min. Shall I start?",
+   "[Valoria] Every material I need is here already.",
+   "[Valoria] Its edges glow for you now. Say 'show me' to see them again."
+  ],
+  "t": 48.0
+ },
+ {
+  "id": "yes",
+  "ok": true,
+  "detail": {
+   "say": "@bram yes",
+   "read": [
+    "[⚒ Bram the Guild Builder → @SimAnna] Agreed! I take up my hammer at once.",
+    "[Valoria] 8E • Project started: Blueprint:cottage (169 blocks)."
+   ],
+   "sec": 1.0
+  },
+  "t": 51.4
+ },
+ {
+  "id": "waits-for-me",
+  "ok": true,
+  "detail": [
+   [
+    "WORKING Blueprint:cottage 167/169 (99%)"
+   ],
+   [
+    64.5,
+    64.0,
+    14.5
+   ]
+  ],
+  "t": 152.1
+ },
+ {
+  "id": "the-rest-stands",
+  "ok": true,
+  "detail": [
+   "WORKING Blueprint:cottage 167/169 (99%)"
+  ],
+  "t": 152.1
+ },
+ {
+  "id": "not-walled-in",
+  "ok": true,
+  "detail": 20.0,
+  "t": 152.1
+ },
+ {
+  "id": "grumbles",
+  "ok": true,
+  "detail": [
+   31,
+   [
+    "✦ Bram: Do you want to be part of this wall? Move, please.",
+    "✦ Bram: My mortar is drying while you stand there. Off with you!",
+    "✦ Bram: Step aside, please. A block goes where you stand.",
+    "✦ Bram: Still there? I cannot build through you."
+   ]
+  ],
+  "t": 152.1
+ },
+ {
+  "id": "moved-aside",
+  "ok": true,
+  "detail": [
+   [
+    64.5,
+    64.0,
+    12.5
+   ],
+   20.0
+  ],
+  "t": 155.1
+ },
+ {
+  "id": "says-so",
+  "ok": true,
+  "detail": [
+   "✦ Bram: Do you want to be part of this wall? Move, please.",
+   "✦ Bram: Nobody home? Then stand over here and let me build."
+  ],
+  "t": 155.1
+ },
+ {
+  "id": "done-once-i-am-gone",
+  "ok": true,
+  "detail": {
+   "sec": 12,
+   "track": [
+    [
+     0,
+     "WORKING Blueprint:cottage 167/169 (99%)"
+    ],
+    [
+     8,
+     "WORKING Blueprint:cottage 168/169 (99%)"
+    ],
+    [
+     12,
+     "IDLE"
+    ]
+   ]
+  },
+  "t": 155.1
+ },
+ {
+  "id": "took-from-both",
+  "ok": true,
+  "detail": [
+   [
+    153,
+    16
+   ],
+   [
+    0,
+    0
+   ]
+  ],
+  "t": 155.1
+ },
+ {
+  "id": "stall-up",
+  "ok": true,
+  "detail": "Built temp merchant camp for Tester",
+  "t": 155.6
+ },
+ {
+  "id": "flatten",
+  "ok": true,
+  "detail": {
+   "say": "@bram flatten",
+   "read": [
+    "[⚒ Bram the Guild Builder → @SimAnna] Levelling 16 by 9 by 10: 8 Emeralds, about 1 min. I need a chest for what I dig up within 12 blocks of 90 63 0. Shall I start?",
+    "[Valoria] Everything up to 8 blocks above that ground goes too, trees and walls included.",
+    "[Valoria] Grass on the marked ground becomes plain dirt. That costs no Emeralds.",
+    "[Valoria] I took down the camp other folk had left here.",
+    "[Valoria] 1 of the blocks in there look built by hand. Mark a smaller ground if they shall stay.",
+    "[Valoria] Its edges glow for you now. Say 'show me' to see them again."
+   ],
+   "sec": 0.2
+  },
+  "t": 160.3
+ },
+ {
+  "id": "stalls-gone",
+  "ok": true,
+  "detail": [
+   "[14:50:14] [Server thread/INFO]: [MC1-HUMAN-AI] CAMP_CLEARED 2 between (90,63,0) and (105,71,9)"
+  ],
+  "t": 160.8
+ },
+ {
+  "id": "both-stalls",
+  "ok": true,
+  "detail": [
+   "[14:50:14] [Server thread/INFO]: [MC1-HUMAN-AI] CAMP_CLEARED 2 between (90,63,0) and (105,71,9)"
+  ],
+  "t": 160.8
+ },
+ {
+  "id": "flatten-yes",
+  "ok": true,
+  "detail": {
+   "say": "@bram yes",
+   "read": [
+    "[⚒ Bram the Guild Builder → @SimAnna] Agreed! I take up my hammer at once.",
+    "[Valoria] 8E • Project started: FlattenArea (160 blocks)."
+   ],
+   "sec": 1.3
+  },
+  "t": 164.3
+ },
+ {
+  "id": "price",
+  "ok": null,
+  "detail": 8,
+  "t": 164.8
+ },
+ {
+  "id": "no-stall-on-the-site",
+  "ok": true,
+  "detail": "Skipped camp (near player build or unsafe ground)",
+  "t": 164.8
+ },
+ {
+  "id": "grass-is-dirt",
+  "ok": true,
+  "detail": {
+   "dirt": 159,
+   "sec": 56,
+   "track": [
+    [
+     48,
+     "WORKING FlattenArea 145/160 (91%)"
+    ],
+    [
+     52,
+     "WORKING FlattenArea 159/160 (99%)"
+    ],
+    [
+     56,
+     "IDLE"
+    ]
+   ]
+  },
+  "t": 178.8
+ },
+ {
+  "id": "grass-beside-it-stays",
+  "ok": true,
+  "detail": "",
+  "t": 178.8
+ },
+ {
+  "id": "once-more",
+  "ok": true,
+  "detail": {
+   "say": "@bram flatten",
+   "read": [
+    "[⚒ Bram the Guild Builder → @SimAnna] Levelling 16 by 9 by 10: 0 Emeralds, about 1 min. I need a chest for what I dig up within 12 blocks of 90 63 0. Shall I start?",
+    "[Valoria] Everything up to 8 blocks above that ground goes too, trees and walls included.",
+    "[Valoria] Grass on the marked ground becomes plain dirt. That costs no Emeralds.",
+    "[Valoria] Its edges glow for you now. Say 'show me' to see them again."
+   ],
+   "sec": 0.1
+  },
+  "t": 181.1
+ },
+ {
+  "id": "once-more-no",
+  "ok": null,
+  "detail": {
+   "say": "@bram no",
+   "read": [
+    "[⚒ Bram the Guild Builder → @SimAnna] As you wish. My hammer waits."
+   ],
+   "sec": 1.3
+  },
+  "t": 185.0
+ },
+ {
+  "id": "pillar",
+  "ok": true,
+  "detail": {
+   "say": "@bram flatten",
+   "read": [
+    "[⚒ Bram the Guild Builder → @SimAnna] Levelling 2 by 14 by 2: 8 Emeralds, about 1 min. I need a chest for what I dig up within 12 blocks of 119 63 19. Shall I start?",
+    "[Valoria] Everything up to 13 blocks above that ground goes too, trees and walls included.",
+    "[Valoria] Grass on the marked ground becomes plain dirt. That costs no Emeralds.",
+    "[Valoria] Its edges glow for you now. Say 'show me' to see them again."
+   ],
+   "sec": 0.1
+  },
+  "t": 191.6
+ },
+ {
+  "id": "pillar-yes",
+  "ok": true,
+  "detail": {
+   "say": "@bram yes",
+   "read": [
+    "[⚒ Bram the Guild Builder → @SimAnna] Agreed! I take up my hammer at once.",
+    "[Valoria] 8E • Project started: FlattenArea (16 blocks)."
+   ],
+   "sec": 1.4
+  },
+  "t": 195.5
+ },
+ {
+  "id": "grumbles-on-the-scaffold",
+  "ok": true,
+  "detail": [
+   [
+    "[14:50:07] [Server thread/INFO]: [MC1-HUMAN-AI] BUILDER_GRUMBLE Bram player=SimAnna why=place",
+    "[14:50:10] [Server thread/INFO]: [MC1-HUMAN-AI] BUILDER_GRUMBLE Bram player=SimAnna why=aside",
+    "[14:50:52] [Server thread/INFO]: [MC1-HUMAN-AI] BUILDER_GRUMBLE Bram player=SimOp why=way"
+   ],
+   [
+    118.618508134548,
+    71.05,
+    17.54676094337808
+   ],
+   [
+    118.5,
+    72.25,
+    17.5
+   ]
+  ],
+  "t": 196.6
+ },
+ {
+  "id": "pillar-gone",
+  "ok": true,
+  "detail": {
+   "sec": 4,
+   "track": [
+    [
+     0,
+     "WORKING FlattenArea 1/16 (6%)"
+    ],
+    [
+     4,
+     "IDLE"
+    ]
+   ]
+  },
+  "t": 197.6
+ },
+ {
+  "id": "late",
+  "ok": true,
+  "detail": {
+   "say": "@bram flatten",
+   "read": [
+    "[⚒ Bram the Guild Builder → @SimAnna] Levelling 16 by 9 by 10: 8 Emeralds, about 1 min. I need a chest for what I dig up within 12 blocks of 100 63 60. Shall I start?",
+    "[Valoria] Everything up to 8 blocks above that ground goes too, trees and walls included.",
+    "[Valoria] Grass on the marked ground becomes plain dirt. That costs no Emeralds.",
+    "[Valoria] Its edges glow for you now. Say 'show me' to see them again."
+   ],
+   "sec": 0.2
+  },
+  "t": 202.4
+ },
+ {
+  "id": "late-yes",
+  "ok": true,
+  "detail": {
+   "say": "@bram yes",
+   "read": [
+    "[⚒ Bram the Guild Builder → @SimAnna] Agreed! I take up my hammer at once.",
+    "[Valoria] 8E • Project started: FlattenArea (168 blocks).",
+    "[🔨 Bram the Guild Builder → @SimAnna] You have been good to me: we are acquainted now. My work costs you 5% less and goes 10% faster."
+   ],
+   "sec": 1.3
+  },
+  "t": 206.2
+ },
+ {
+  "id": "late-cancel",
+  "ok": true,
+  "detail": {
+   "say": "@bram cancel",
+   "read": [
+    "[⚒ Bram the Guild Builder → @SimAnna] I would leave the work unfinished and return the fee for the rest. Shall I?"
+   ],
+   "sec": 0.1
+  },
+  "t": 210.6
+ },
+ {
+  "id": "late-cancel-yes",
+  "ok": true,
+  "detail": {
+   "say": "@bram yes",
+   "read": [
+    "[⚒ Bram the Guild Builder → @SimAnna] Then I lay the hammer down. What stands, stands."
+   ],
+   "sec": 1.5
+  },
+  "t": 214.7
+ },
+ {
+  "id": "stall-again",
+  "ok": true,
+  "detail": "",
+  "t": 216.2
+ },
+ {
+  "id": "tear-down",
+  "ok": true,
+  "detail": {
+   "say": "@bram dọn trại này đi",
+   "read": [
+    "[⚒ Bram the Guild Builder → @SimAnna] I took down the camp other folk had left here."
+   ],
+   "sec": 0.1
+  },
+  "t": 218.7
+ },
+ {
+  "id": "tear-down-none",
+  "ok": true,
+  "detail": {
+   "say": "@bram tear down the camp",
+   "read": [
+    "[⚒ Bram the Guild Builder → @SimAnna] I see no camp or stall of theirs within 16 blocks of you."
+   ],
+   "sec": 1.5
+  },
+  "t": 222.8
+ },
+ {
+  "id": "fire",
+  "ok": true,
+  "detail": {
+   "say": "@bram you are dismissed",
+   "read": [
+    "multiplayer.player.left(Bram)",
+    "[⚒ Bram the Guild Builder → @SimAnna] Always a pleasure swinging the hammer for you, SimAnna! Returning to Master Cedric's Guildhall."
+   ],
+   "sec": 1.4
+  },
+  "t": 226.8
+ },
+ {
+  "id": "op-ask",
+  "ok": true,
+  "detail": {
+   "say": "@cedric I would like to hire Bram",
+   "read": [
+    "multiplayer.player.joined(Bram)",
+    "multiplayer.player.left(🏛 [Architect] Cedric)",
+    "[🔨 Bram the Guild Builder → @SimOp] Which chest shall hold my pay? Look at one and say 'this one', or say 'place a chest here' and I set one down where you look.",
+    "multiplayer.player.joined(🏛 [Architect] Cedric)",
+    "[🏛 Master Cedric → @SimOp] Splendid choice, SimOp! Summoning Bram the Guild Builder (Journeyman) with a Surveyor's Wand — remember, my friends earn up to -30% off labor!",
+    "[Valoria] Bram (Journeyman, 1.7 blk/s) arrived! Right-click corners with Surveyor's Wand, then say '@bram flatten', '@bram blueprints', '@bram build watchtower', or '@bram move here'!",
+    "multiplayer.player.left(✨ [Enchanter] Eldrin)",
+    "multiplayer.player.joined(✨ [Enchanter] Eldrin)",
+    "multiplayer.player.left(⚔ [Captain] Thorne)",
+    "multiplayer.player.joined(⚔ [Captain] Thorne)",
+    "multiplayer.player.left(🌾 [Harvest] Freya)",
+    "multiplayer.player.joined(🌾 [Harvest] Freya)",
+    "multiplayer.player.left(🏆 [Herald] Valen)",
+    "multiplayer.player.joined(🏆 [Herald] Valen)",
+    "[Valoria] Guild traders have arrived. Walk close to talk or right-click to browse."
+   ],
+   "sec": 0.2
+  },
+  "t": 238.2
+ },
+ {
+  "id": "op-quote",
+  "ok": true,
+  "detail": {
+   "say": "@bram build cottage here",
+   "read": [
+    "[⚒ Bram the Guild Builder → @SimOp] Cottage: 169 blocks for 8 Emeralds, about 2 min. Put the materials in a chest within 12 blocks of 20 63 60. Shall I start?",
+    "[Valoria] Materials: 55 oak planks, 49 cobblestone, 49 spruce planks, 12 oak log, 3 glass, 1 lantern",
+    "[Valoria] Still missing: 54 oak planks, 49 cobblestone, 49 spruce planks, 12 oak log, 3 glass, 1 lantern.",
+    "[Valoria] I looked into 2 chests near 20 63 60 (1 block right beside you) and your pack.\nOther chest? Look at it and say 'this is the material chest'.",
+    "[Valoria] You are an operator: no Emeralds, I use what is here and build on without the rest.",
+    "[Valoria] Its edges glow for you now. Say 'show me' to see them again."
+   ],
+   "sec": 0.2
+  },
+  "t": 245.3
+ },
+ {
+  "id": "op-yes",
+  "ok": true,
+  "detail": {
+   "say": "@bram yes",
+   "read": [
+    "[⚒ Bram the Guild Builder → @SimOp] Agreed! I take up my hammer at once.",
+    "[Valoria] No charge • Project started: Blueprint:cottage (169 blocks)."
+   ],
+   "sec": 1.4
+  },
+  "t": 249.3
+ },
+ {
+  "id": "op-bond",
+  "ok": true,
+  "detail": [
+   0,
+   8,
+   8
+  ],
+  "t": 249.8
+ },
+ {
+  "id": "op-paid-nothing",
+  "ok": true,
+  "detail": {
+   "stick": 1
+  },
+  "t": 249.8
+ },
+ {
+  "id": "op-cancel",
+  "ok": true,
+  "detail": {
+   "say": "@bram cancel",
+   "read": [
+    "[⚒ Bram the Guild Builder → @SimOp] I would leave the work unfinished and return the fee for the rest. Shall I?"
+   ],
+   "sec": 1.4
+  },
+  "t": 253.2
+ },
+ {
+  "id": "op-cancel-yes",
+  "ok": true,
+  "detail": {
+   "say": "@bram yes",
+   "read": [
+    "[⚒ Bram the Guild Builder → @SimOp] Then I lay the hammer down. What stands, stands."
+   ],
+   "sec": 1.4
+  },
+  "t": 257.2
+ },
+ {
+  "id": "op-bond-back",
+  "ok": true,
+  "detail": [
+   0,
+   8,
+   1
+  ],
+  "t": 257.7
+ },
+ {
+  "id": "op-got-no-emeralds",
+  "ok": true,
+  "detail": {
+   "stick": 1
+  },
+  "t": 257.7
+ }
+]

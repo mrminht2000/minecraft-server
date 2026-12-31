@@ -1,0 +1,51 @@
+     6.3 multiplayer.player.joined(SimOp)
+     7.8 ✦ Welcome to Valoria, SimBinh.
+     7.8 Call @god anywhere for blessings, dawn, clear skies, or guidance.
+     7.8 Look at any NPC or tag @name to speak, trade, or take errands.
+     7.8 Hang a Bell at home to ward off outlaw spawns, or type !afk when away.
+     7.8 Unsure where to begin? Type !next. For all words of power, type !guide.
+     9.7 multiplayer.player.joined(Barnaby)
+    10.8 multiplayer.player.joined(Orin)
+    11.8 multiplayer.player.joined(Lyra)
+    12.8 multiplayer.player.joined(Aldric)
+    13.8 multiplayer.player.joined(Cedric)
+    14.0 [⚖ Barnaby the Peddler] I tell every builder I meet, Orin Ironforge: hang a Bell at your camp before wandering far.
+    14.8 multiplayer.player.joined(Eldrin)
+    15.9 multiplayer.player.joined(Thorne)
+    16.3 [⚒ Orin Ironforge] Wise counsel, Barnaby the Peddler — it blocks fresh outlaw ambushes, though once blades cross you still have to fight!
+    16.9 multiplayer.player.joined(Freya)
+    17.9 multiplayer.player.joined(Valen)
+    18.7 [Valoria] Guild traders have arrived. Walk close to talk or right-click to browse.
+    21.6 [⚖ Barnaby the Peddler → @SimAnna] Dorin digs tunnels, 128 blocks per Emerald. Hire through Orin. Orin: 4 blocks west.
+    25.5 [⚒ Orin Ironforge → @SimAnna] Dorin digs tunnels, 128 blocks per Emerald. You choose the way and his pay chest. He also goes caving with you. Shall I send for him?
+    29.5 [⚒ Orin Ironforge → @SimAnna] As you wish. The offer stands whenever you need it.
+    33.6 [⚒ Orin Ironforge → @SimAnna] Dorin digs tunnels, 128 blocks per Emerald. You choose the way and his pay chest. He also goes caving with you. Shall I send for him?
+    37.6 multiplayer.player.joined(Dorin)
+    37.6 [⚒ Orin Ironforge → @SimAnna] Done. Dorin is on the way to you.
+    56.0 [⚒ Orin Ironforge → @SimBinh] Dorin digs tunnels, 128 blocks per Emerald. You choose the way and his pay chest. He also goes caving with you. Shall I send for him?
+    60.0 [⚒ Orin Ironforge → @SimBinh] Done. Dorin is on the way to you.
+    60.0 [⛏ Dorin Deepdelve → @SimBinh] Dorin at your service; ask me for 'status' at any time. Which chest shall hold my pay? Look at one and say 'this one', or say 'place a chest here' and I set one down where you look.
+    63.3 [⛏ Dorin Deepdelve → @SimBinh] That belongs to someone else. I will not touch it.
+    66.8 [⛏ Dorin Deepdelve → @SimBinh] I take my pay from the chest at 20, 64, 20. Which chest takes what I dig? Look at one and say 'this one', or 'the same chest' for my pay chest, or 'place a chest here'.
+    70.4 [⛏ Dorin Deepdelve → @SimBinh] Everything I dig goes into the chest at 30, 64, 20. Stand where the tunnel should begin and tell me the way. For example '@dorin dig north 100 blocks'.
+    73.1 [⛏ Dorin Deepdelve → @SimBinh] I am at 0, 64, 2. So far 0 blocks dug; 0 Emeralds left for wages. Stand where the tunnel should begin and tell me the way. For example '@dorin dig north 100 blocks'.
+    73.1 [⛏ Dorin Deepdelve → @SimBinh] You have paid me 0 Emeralds so far: we are strangers still. 32 more and we are acquainted.
+    85.6 multiplayer.player.joined(Mira)
+   112.3 multiplayer.player.joined(Tomas)
+   188.1 multiplayer.player.joined(Pip)
+   192.3 multiplayer.player.joined(Rowan)
+   196.2 [🗡 Pip the Runaway Squire → @SimBinh] Halt! I am Sir... well, just Pip. But I shall be a knight, and thou shalt be my first foe! Watch my sword!
+   199.2 [🗡 Pip the Runaway Squire → @SimAnna] Aha, a real opponent! I warn thee, I always shout before I strike. Wait, should I have told thee that?
+   222.5 [Valoria] ⚔ Pip the Runaway Squire drew steel against SimBinh.
+   222.5 [bar] ✦ Pip raises the weapon high. Step aside!
+   222.7 multiplayer.player.left(SimAnna)
+   223.8 multiplayer.player.left(⛏ [Miner] Dorin)
+   239.9 multiplayer.player.joined(SimAnna)
+   240.5 [🗡 Pip the Runaway Squire → @SimAnna] A duel is fought face to face, not backwards.
+   248.7 [🗡 Pip the Runaway Squire → @SimAnna] Not a coin on thee, SimAnna? Go home. There is no honour in finishing thee.
+   254.8 [🗡 Pip the Runaway Squire → @SimBinh] En garde! My master says I leap too far and breathe too hard. Prove him wrong with me!
+   308.1 Welcome back to Valoria, SimBinh.
+   385.0 [⛏ Dorin Deepdelve → @SimBinh] I am resting and come back when there is work. So far 0 blocks dug; 0 Emeralds left for wages. Stand where the tunnel should begin and tell me the way.
+   385.0 [⛏ Dorin Deepdelve → @SimBinh] For example '@dorin dig north 100 blocks'. You have paid me 0 Emeralds so far: we are strangers still. 32 more and we are acquainted.
+   387.7 [⛏ Dorin Deepdelve → @SimBinh] End our contract? You get back everything I hold: 0 items and 0 Emeralds. Say 'yes' to end it.
+   390.4 [⛏ Dorin Deepdelve → @SimBinh] Our contract is over. Farewell, and thank you.

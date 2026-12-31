@@ -1,0 +1,32 @@
+     7.5 ✦ Welcome to Valoria, SimOp.
+     7.5 Call @god anywhere for blessings, dawn, clear skies, or guidance.
+     7.5 Look at any NPC or tag @name to speak, trade, or take errands.
+     7.5 Hang a Bell at home to ward off outlaw spawns, or type !afk when away.
+     7.5 Unsure where to begin? Type !next. For all words of power, type !guide.
+     9.3 multiplayer.player.joined(Barnaby)
+    10.4 multiplayer.player.joined(Orin)
+    11.6 multiplayer.player.joined(Lyra)
+    12.7 multiplayer.player.joined(Aldric)
+    13.8 multiplayer.player.joined(Cedric)
+    13.8 [⚖ Barnaby the Peddler] Fine company to share the road with, Orin Ironforge — heard any strange rumors from the frontier?
+    14.8 multiplayer.player.joined(Eldrin)
+    16.0 multiplayer.player.joined(Thorne)
+    16.0 [⚒ Orin Ironforge] Only that SimOp's name keeps climbing higher in the Guild's ledgers, Barnaby the Peddler!
+    17.0 multiplayer.player.joined(Freya)
+    18.2 multiplayer.player.joined(Valen)
+    19.0 [Valoria] Guild traders have arrived. Walk close to talk or right-click to browse.
+    22.7 multiplayer.player.joined(SimAnna)
+    23.1 multiplayer.player.joined(SimBinh)
+    23.2 [Valoria] Play together is ON: hired NPCs, their chests, villagers and buildings are everybody's.
+    29.1 multiplayer.player.joined(Bram)
+    51.3 [⚒ Bram the Guild Builder → @SimBinh] Only SimAnna, who hired me, or an operator can end this contract.
+    76.5 multiplayer.player.joined(Odette)
+    85.6 [⚒ Bram the Guild Builder → @SimBinh] Levelling 20 by 9 by 20: 48 Emeralds, about 4 min. I need a chest for what I dig up within 12 blocks of 60 63 0. Shall I start?
+    89.5 [⚒ Bram the Guild Builder → @SimBinh] Agreed! I take up my hammer at once.
+   111.5 multiplayer.player.left(⚖ [Broker] Odette)
+   134.0 multiplayer.player.joined(Dorin)
+   139.8 [Valoria] Play together is OFF: each player has his own NPCs, chests, villagers and buildings.
+   160.0 [✨ Eldrin the Enchanter] I tell every builder I meet, Captain Thorne: hang a Bell at your camp before wandering far.
+   208.5 Welcome back to Valoria, SimOp.
+   209.0 multiplayer.player.joined(SimBinh)
+   210.1 [Valoria] Play together is ON: hired NPCs, their chests, villagers and buildings are everybody's.

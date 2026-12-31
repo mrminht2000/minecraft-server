@@ -1,0 +1,45 @@
+   278.8 multiplayer.player.left(Db029)
+   278.9 chat.type.advancement.challenge(Db036, chat.square_brackets(advancements.nether.netherite_armor.title()))
+   279.1 multiplayer.player.joined(⚔ [Outlaw] Riven)
+   279.3 multiplayer.player.joined(Db038)
+   279.3 multiplayer.player.left(Db028)
+   279.6 multiplayer.player.left(Db019)
+   280.1 multiplayer.player.joined(Db039)
+   280.2 multiplayer.player.left(Db030)
+   280.2 chat.type.advancement.challenge(Db037, chat.square_brackets(advancements.nether.netherite_armor.title()))
+   280.5 multiplayer.player.joined(❄ [Outlaw] Bjorn)
+   280.6 ✦ Welcome to Valoria, Db037.
+   280.6 Call @god anywhere for blessings, dawn, clear skies, or guidance.
+   280.6 Look at any NPC or tag @name to speak, trade, or take errands.
+   280.6 Hang a Bell at home to ward off outlaw spawns, or type !afk when away.
+   280.6 Unsure where to begin? Type !next. For all words of power, type !guide.
+   280.8 chat.type.advancement.challenge(Db038, chat.square_brackets(advancements.nether.netherite_armor.title()))
+   281.0 multiplayer.player.joined(♛ [Boss] Kaelen)
+   281.6 chat.type.advancement.challenge(Db039, chat.square_brackets(advancements.nether.netherite_armor.title()))
+   281.9 multiplayer.player.joined(🏹 [Outlaw] Vexia)
+   283.7 multiplayer.player.left(🔱 [Outlaw] Corvus)
+   285.9 [❄ Bjorn the Frostborn → @Db037] Only the bold cross these peaks — clash axes with Bjorn or turn back to the hearth!
+   287.5 multiplayer.player.joined(Db040)
+   287.5 multiplayer.player.left(Db033)
+   289.0 chat.type.advancement.challenge(Db040, chat.square_brackets(advancements.nether.netherite_armor.title()))
+   289.2 multiplayer.player.joined(🏹 [Raider] Duskshot)
+   293.2 chat.type.advancement.task(Db039, chat.square_brackets(advancements.story.deflect_arrow.title()))
+   295.5 [✦ Bjorn → @Db037] Catch!
+   295.5 [bar] ✦ Bjorn will throw the axe. Dodge, don't block!
+   297.0 chat.type.advancement.task(Db038, chat.square_brackets(advancements.story.deflect_arrow.title()))
+   298.5 chat.type.advancement.task(Db040, chat.square_brackets(advancements.story.deflect_arrow.title()))
+   301.0 [Valoria] ⚔ Bjorn the Frostborn drew steel against Db037.
+   306.6 [✦ Bjorn → @Db037] Ha! Dig yourself out of this!
+   306.6 [bar] ✦ Bjorn calls an avalanche. Run from the ring!
+   307.9 multiplayer.player.left(🔨 [Raider] Talon)
+   311.3 multiplayer.player.left(🌌 [Boss] Valkyr)
+   311.8 multiplayer.player.joined(Db041)
+   311.8 multiplayer.player.left(Db035)
+   313.3 chat.type.advancement.challenge(Db041, chat.square_brackets(advancements.nether.netherite_armor.title()))
+   313.5 multiplayer.player.joined(🔨 [Raider] Talon)
+   315.8 multiplayer.player.left(Db026)
+   317.5 [✦ Bjorn → @Db037] Sky-father, throw me a hammer!
+   317.5 [bar] ✦ Bjorn calls lightning on you. Keep moving!
+   317.9 chat.type.advancement.task(Db037, chat.square_brackets(advancements.story.deflect_arrow.title()))
+   318.7 [❄ Bjorn the Frostborn → @Db037] Hiding behind oak? Lower it and strike!
+   323.6 multiplayer.player.left(❄ [Outlaw] Bjorn)

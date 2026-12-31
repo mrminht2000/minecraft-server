@@ -1,0 +1,481 @@
+[
+ {
+  "id": "start-field",
+  "ok": null,
+  "detail": {
+   "soil": 408,
+   "wheat": 72,
+   "carrots": 72,
+   "potatoes": 72,
+   "beetroots": 72
+  },
+  "t": 20.3
+ },
+ {
+  "id": "tomas-offer",
+  "ok": true,
+  "detail": {
+   "say": "@freya I would like to hire Tomas, what does it cost?",
+   "read": [
+    "[🌾 Freya the Harvestkeeper → @SimAnna] Tomas tends fields: 128 crops per Emerald, or 16 animals fed. You mark the field and choose his pay chest. Shall I send for him?"
+   ],
+   "sec": 0.2
+  },
+  "t": 23.0
+ },
+ {
+  "id": "tomas-yes",
+  "ok": true,
+  "detail": {
+   "say": "@freya yes",
+   "read": [
+    "[🌾 Freya the Harvestkeeper → @SimAnna] Take this Surveyor's Wand. Right-click two opposite corners of the field with the Surveyor's Wand. Then say '@tomas start'. 64x16x64 blocks at most."
+   ],
+   "sec": 1.4
+  },
+  "t": 27.0
+ },
+ {
+  "id": "start",
+  "ok": true,
+  "detail": {
+   "say": "@tomas start",
+   "read": [
+    "multiplayer.player.joined(Tomas)",
+    "[🌾 Tomas the Harvestwarden → @SimAnna] Tomas at your service; ask me for 'status' at any time. Which chest shall hold my pay? Look at one and say 'this one', or say 'place a chest here' and I set one down where you look."
+   ],
+   "sec": 0.2
+  },
+  "t": 32.3
+ },
+ {
+  "id": "pay",
+  "ok": true,
+  "detail": {
+   "say": "@tomas this one",
+   "read": [
+    "[🌾 Tomas the Harvestwarden → @SimAnna] I take my pay from the chest at -22, 64, 38. Which chest takes the harvest? Look at one and say 'this one', or 'the same chest' for my pay chest, or 'place a chest here'."
+   ],
+   "sec": 0.1
+  },
+  "t": 35.8
+ },
+ {
+  "id": "out",
+  "ok": true,
+  "detail": {
+   "say": "@tomas this one",
+   "read": [
+    "[🌾 Tomas the Harvestwarden → @SimAnna] The harvest goes into the chest at -20, 64, 38. Put Emeralds in the pay chest and I begin."
+   ],
+   "sec": 0.2
+  },
+  "t": 39.4
+ },
+ {
+  "id": "supply",
+  "ok": true,
+  "detail": {
+   "say": "@tomas this is the supply chest",
+   "read": [
+    "[🌾 Tomas the Harvestwarden → @SimAnna] I will take my supplies from the chest at -18, 64, 38. Put Emeralds in the pay chest and I begin."
+   ],
+   "sec": 0.1
+  },
+  "t": 42.8
+ },
+ {
+  "id": "first-crop-sec",
+  "ok": true,
+  "detail": 9.5,
+  "t": 52.8
+ },
+ {
+  "id": "status-busy",
+  "ok": true,
+  "detail": {
+   "say": "@tomas status",
+   "read": [
+    "[🌾 Tomas the Harvestwarden → @SimAnna] I am at 3, 64, 58. So far 9 crops harvested; 29 Emeralds left for wages. 288 of 288 plants are ripe. I am bringing the harvest in now.",
+    "[🌾 Tomas the Harvestwarden → @SimAnna] You have paid me 1 Emerald so far: we are strangers still. 31 more and we are acquainted."
+   ],
+   "sec": 0.1
+  },
+  "t": 55.1
+ },
+ {
+  "id": "output",
+  "ok": true,
+  "detail": {
+   "crops_in_5_min": 516,
+   "per_hour": 6192,
+   "wages": "5",
+   "st": {
+    "id": "tomas-simanna",
+    "fields": "1",
+    "forced": "0",
+    "planted": "288",
+    "mature": "288",
+    "harvested": "545",
+    "fed": "0",
+    "wages": "5",
+    "escrow": "4",
+    "feeding": "false",
+    "cap": "24",
+    "bonemeal": "true",
+    "paused": "true",
+    "reason": "produce_full",
+    "scan": "false",
+    "turn": "false",
+    "unpaid": "0",
+    "etaMin": "1"
+   },
+   "pos": [
+    -5.59167849080609,
+    63.9375,
+    48.05447833311183
+   ]
+  },
+  "t": 130.7
+ },
+ {
+  "id": "money",
+  "ok": true,
+  "detail": [
+   30,
+   25,
+   "5",
+   "0"
+  ],
+  "t": 130.7
+ },
+ {
+  "id": "harvest",
+  "ok": true,
+  "detail": {
+   "beetroot": 144,
+   "beetroot_seeds": 246,
+   "potato": 388,
+   "poisonous_potato": 3,
+   "carrot": 398,
+   "wheat": 113,
+   "wheat_seeds": 192
+  },
+  "t": 130.7
+ },
+ {
+  "id": "soil-not-trampled",
+  "ok": true,
+  "detail": {
+   "under crops": [],
+   "all": 408
+  },
+  "t": 153.9
+ },
+ {
+  "id": "one-harvest",
+  "ok": true,
+  "detail": {
+   "crops": 288,
+   "sec_from_ripe": 64.0
+  },
+  "t": 169.9
+ },
+ {
+  "id": "replanted",
+  "ok": true,
+  "detail": {
+   "wheat": 72,
+   "carrots": 72,
+   "potatoes": 72,
+   "beetroots": 72
+  },
+  "t": 169.9
+ },
+ {
+  "id": "status-idle",
+  "ok": null,
+  "detail": {
+   "say": "@tomas còn bao nhiêu cây chín?",
+   "read": [
+    "[🌾 Tomas the Harvestwarden → @SimAnna] Tomas at your service; ask me for 'status' at any time. Which chest shall hold my pay? Look at one and say 'this one', or say 'place a chest here' and I set one down where you look."
+   ],
+   "sec": 0.2
+  },
+  "t": 172.1
+ },
+ {
+  "id": "smalltalk",
+  "ok": null,
+  "detail": {
+   "say": "@tomas do you like rain?",
+   "read": [
+    "[🌾 Tomas the Harvestwarden → @SimAnna] The sky is clear. Rain feeds the fields and sun dries the boots, SimAnna. I like both."
+   ],
+   "sec": 0.2
+  },
+  "t": 174.9
+ },
+ {
+  "id": "bonemeal",
+  "ok": true,
+  "detail": {
+   "say": "@tomas dùng bone meal đi",
+   "read": [
+    "[🌾 Tomas the Harvestwarden → @SimAnna] I will use bone meal from the supply chest."
+   ],
+   "sec": 0.1
+  },
+  "t": 177.5
+ },
+ {
+  "id": "second-field",
+  "ok": true,
+  "detail": {
+   "say": "@tomas add this field",
+   "read": [
+    "[🌾 Tomas the Harvestwarden → @SimAnna] I will tend this field too. Say 'remove this field' and I leave it alone. Its edges glow green for you a moment."
+   ],
+   "sec": 0.0
+  },
+  "t": 182.5
+ },
+ {
+  "id": "sows-bare-field",
+  "ok": true,
+  "detail": [
+   48,
+   {},
+   "TOMAS id=tomas-simanna fields=2 forced=0 planted=288 mature=0 harvested=864 fed=0 wages=7 escrow=0 feeding=false cap=24 bonemeal=true paused=false reason=none scan=false turn=true unpaid=0 etaMin=1"
+  ],
+  "t": 231.1
+ },
+ {
+  "id": "uses-bonemeal",
+  "ok": true,
+  "detail": {},
+  "t": 231.1
+ },
+ {
+  "id": "pen",
+  "ok": true,
+  "detail": {
+   "say": "@tomas this is the pen",
+   "read": [
+    "[🌾 Tomas the Harvestwarden → @SimAnna] I know the pen now. Say '@tomas feed the animals' if I may use crops for them. Its edges glow orange for you a moment."
+   ],
+   "sec": 0.2
+  },
+  "t": 235.8
+ },
+ {
+  "id": "feed",
+  "ok": true,
+  "detail": {
+   "say": "@tomas feed the animals",
+   "read": [
+    "[🌾 Tomas the Harvestwarden → @SimAnna] Feeding uses your crops and costs 1 Emerald per 16 animals; I keep enough seed. Say 'yes' to allow it."
+   ],
+   "sec": 0.1
+  },
+  "t": 238.4
+ },
+ {
+  "id": "feed-yes",
+  "ok": true,
+  "detail": {
+   "say": "@tomas yes",
+   "read": [
+    "[🌾 Tomas the Harvestwarden → @SimAnna] I will feed the animals from now on.",
+    "[🗡 Pip the Runaway Squire → @SimAnna] Not a coin on thee, SimAnna? Go home. There is no honour in finishing thee.",
+    "[🗡 Pip the Runaway Squire → @SimAnna] You hardly raised a shield, SimAnna. Lift it between your blows, and you will last longer."
+   ],
+   "sec": 0.2
+  },
+  "t": 242.1
+ },
+ {
+  "id": "cap",
+  "ok": true,
+  "detail": {
+   "say": "@tomas cap the pen at 6",
+   "read": [
+    "[🌾 Tomas the Harvestwarden → @SimAnna] I stop at 6 animals of each kind."
+   ],
+   "sec": 0.1
+  },
+  "t": 244.8
+ },
+ {
+  "id": "calves",
+  "ok": true,
+  "detail": [
+   6,
+   24,
+   "TOMAS id=tomas-simanna fields=2 forced=0 planted=352 mature=0 harvested=864 fed=4 wages=8 escrow=0 feeding=true cap=6 bonemeal=true paused=false reason=none scan=false turn=true unpaid=0 etaMin=1"
+  ],
+  "t": 269.3
+ },
+ {
+  "id": "drop-field",
+  "ok": true,
+  "detail": {
+   "say": "@tomas bỏ ruộng này",
+   "read": [
+    "[🌾 Tomas the Harvestwarden → @SimAnna] I no longer work in a field."
+   ],
+   "sec": 0.1
+  },
+  "t": 271.8
+ },
+ {
+  "id": "works-at-night-in-rain",
+  "ok": true,
+  "detail": {
+   "id": "tomas-simanna",
+   "type": "tomas",
+   "worker": "tomas",
+   "owner": "SimAnna",
+   "extra": "false",
+   "mult": "1.00",
+   "credit": "0",
+   "wages": "10",
+   "escrow": "0",
+   "paused": "false",
+   "reason": "none",
+   "unpaid": "false",
+   "closing": "false",
+   "enabled": "true",
+   "units": "1037",
+   "funds": "20",
+   "has": "pay+produce+supply+pen",
+   "turn": "true",
+   "online": "true",
+   "held": "false",
+   "dim": "minecraft:overworld",
+   "at": "-23,64,38",
+   "fields": "1"
+  },
+  "t": 290.4
+ },
+ {
+  "id": "zombie-by-the-field",
+  "ok": null,
+  "detail": [
+   1,
+   [
+    -10.486862874486073,
+    63.9375,
+    49.15323007488817
+   ],
+   20.0,
+   408
+  ],
+  "t": 310.5
+ },
+ {
+  "id": "full-chest-told",
+  "ok": true,
+  "detail": [
+   "[⚒ Orin Ironforge] Never complain about crisp coin, Barnaby the Peddler — our guild ledgers have rarely looked finer.",
+   "[🌾 Tomas the Harvestwarden → @SimAnna] I stopped: the harvest chest is full. Make room, or look at another chest and say 'this chest too'."
+  ],
+  "t": 330.5
+ },
+ {
+  "id": "full-chest-status",
+  "ok": true,
+  "detail": {
+   "say": "@tomas status",
+   "read": [
+    "[🌾 Tomas the Harvestwarden → @SimAnna] I am at -11, 63, 49. So far 1164 crops harvested; 19 Emeralds left for wages. 288 of 312 plants are ripe. I stopped: the harvest chest is full.",
+    "[🌾 Tomas the Harvestwarden → @SimAnna] Make room, or look at another chest and say 'this chest too'. You have paid me 11 Emeralds so far: we are strangers still. 21 more and we are acquainted."
+   ],
+   "sec": 0.1
+  },
+  "t": 332.6
+ },
+ {
+  "id": "nothing-on-the-ground",
+  "ok": true,
+  "detail": {},
+  "t": 333.1
+ },
+ {
+  "id": "goes-on-by-himself",
+  "ok": true,
+  "detail": {
+   "id": "tomas-simanna",
+   "type": "tomas",
+   "worker": "tomas",
+   "owner": "SimAnna",
+   "extra": "false",
+   "mult": "1.00",
+   "credit": "0",
+   "wages": "11",
+   "escrow": "4",
+   "paused": "false",
+   "reason": "none",
+   "unpaid": "false",
+   "closing": "false",
+   "enabled": "true",
+   "units": "1207",
+   "funds": "19",
+   "has": "pay+produce+supply+pen",
+   "turn": "true",
+   "online": "true",
+   "held": "false",
+   "dim": "minecraft:overworld",
+   "at": "-23,64,38",
+   "fields": "1"
+  },
+  "t": 337.1
+ },
+ {
+  "id": "fire",
+  "ok": true,
+  "detail": {
+   "say": "@tomas nghỉ việc",
+   "read": [
+    "[🌾 Tomas the Harvestwarden → @SimAnna] End our contract? You get back everything I hold: 0 items and 0 Emeralds. Say 'yes' to end it."
+   ],
+   "sec": 0.1
+  },
+  "t": 339.2
+ },
+ {
+  "id": "fire-yes",
+  "ok": true,
+  "detail": {
+   "say": "@tomas vâng",
+   "read": [
+    "multiplayer.player.left(🌾 [Farmer] Tomas)",
+    "[🌾 Tomas the Harvestwarden → @SimAnna] Our contract is over. Farewell, and thank you."
+   ],
+   "sec": 0.0
+  },
+  "t": 341.8
+ },
+ {
+  "id": "end",
+  "ok": null,
+  "detail": [
+   {
+    "grave_compass": 1
+   },
+   {
+    "emerald": 19
+   },
+   {
+    "wheat": 2,
+    "wheat_seeds": 4,
+    "carrot": 75,
+    "potato": 89,
+    "beetroot": 23,
+    "beetroot_seeds": 38
+   },
+   0.7
+  ],
+  "t": 342.3
+ }
+]

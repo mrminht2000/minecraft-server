@@ -1,0 +1,144 @@
+     4.8 multiplayer.player.joined(SimOp)
+     6.1 ✦ Welcome to Valoria, SimAnna.
+     6.1 Call @god anywhere for blessings, dawn, clear skies, or guidance.
+     6.1 Look at any NPC or tag @name to speak, trade, or take errands.
+     6.1 Hang a Bell at home to ward off outlaw spawns, or type !afk when away.
+     6.1 Unsure where to begin? Type !next. For all words of power, type !guide.
+     8.2 multiplayer.player.joined(Barnaby)
+     9.1 multiplayer.player.joined(Orin)
+    10.2 multiplayer.player.joined(Lyra)
+    10.5 [⚖ Barnaby the Peddler] Word travels fast down the trail, Orin Ironforge — the brigands grow bolder since SimAnna honed their steel.
+    11.2 multiplayer.player.joined(Aldric)
+    12.2 multiplayer.player.joined(Cedric)
+    12.7 [⚒ Orin Ironforge] Let them try, Barnaby the Peddler! Valoria's Guild stands firm behind our heroes.
+    13.3 multiplayer.player.joined(Eldrin)
+    14.3 multiplayer.player.joined(Thorne)
+    15.3 multiplayer.player.joined(Freya)
+    16.4 multiplayer.player.joined(Valen)
+    17.1 [Valoria] Guild traders have arrived. Walk close to talk or right-click to browse.
+    19.9 ✦ Nobody of that name works for you.
+    21.6 [🌾 Freya the Harvestkeeper → @SimAnna] Tomas tends fields: 128 crops per Emerald, or 16 animals fed. You mark the field and choose his pay chest. Shall I send for him?
+    25.6 [🌾 Freya the Harvestkeeper → @SimAnna] Take this Surveyor's Wand. Right-click two opposite corners of the field with the Surveyor's Wand. Then say '@tomas start'. 64x16x64 blocks at most.
+    28.6 [bar] ✦ Corner 1 set (0,63,24). Mark the opposite corner next.
+    29.8 [bar] ✦ Corner 2 set (9,63,29) — 60 blocks marked.
+    30.7 multiplayer.player.joined(Tomas)
+    30.8 [🌾 Tomas the Harvestwarden → @SimAnna] Tomas at your service; ask me for 'status' at any time. Which chest shall hold my pay? Look at one and say 'this one', or say 'place a chest here' and I set one down where you look.
+    30.8 [🌾 Tomas the Harvestwarden → @SimAnna] Which chest holds seeds and bone meal? Look at one and say 'this one', or 'the same chest' for my pay chest, or 'place a chest here'.
+    33.5 Chests of your NPCs
+    33.5 [Tomas 0] [Bram 0] 
+    34.7 Tomas: 0 chests
+    34.7 Pay: none yet [Choose]
+    34.7 Harvest: none yet [Choose]
+    34.7 Add: [Harvest] [Seeds] [Supplies] [All NPCs]
+    35.9 ✦ Tomas, Pay: right-click the chest within a minute. [Cancel]
+    37.5 ✦ Only a chest, a trapped chest or a barrel will do.
+    39.3 ✦ Done.
+    39.3 Tomas: 1 chest
+    39.3 1 ■ Pay [Find][Change][X]
+    39.3 Harvest: none yet [Choose]
+    39.3 Add: [Harvest] [Seeds] [Supplies] [All NPCs]
+    40.5 ✦ Tomas, Harvest: right-click the chest within a minute. [Cancel]
+    42.5 ✦ Done.
+    42.5 Tomas: 2 chests
+    42.5 1 ■ Pay [Find][Change][X]
+    42.5 2 ■ Harvest [Find][Change][X]
+    42.5 Add: [Harvest] [Seeds] [Supplies] [All NPCs]
+    43.7 ✦ Tomas, Harvest: right-click the chest within a minute. [Cancel]
+    45.7 ✦ Done.
+    45.7 Tomas: 3 chests
+    45.7 1 ■ Pay [Find][Change][X]
+    45.7 2 ■ Harvest, 1st [Find][Change][X]
+    45.7 3 ■ Harvest, 2nd [Find][Up][Change][X]
+    45.7 Add: [Harvest] [Seeds] [Supplies] [All NPCs]
+    47.3 Tomas: 3 chests
+    47.3 1 ■ Pay [Find][Change][X]
+    47.3 2 ■ Harvest, 1st [Find][Change][X]
+    47.3 3 ■ Harvest, 2nd [Find][Up][Change][X]
+    47.3 Add: [Harvest] [Seeds] [Supplies] [All NPCs]
+    49.8 Tomas: 3 chests
+    49.8 1 ■ Pay [Find][Change][X]
+    49.8 2 ■ Harvest, 1st [Find][Change][X]
+    49.8 3 ■ Harvest, 2nd [Find][Up][Change][X]
+    49.8 Add: [Harvest] [Seeds] [Supplies] [All NPCs]
+    51.0 ✦ Tomas, Harvest, 2nd: 3, 64, 20, 4 blocks south.
+    53.5 ✦ Tomas, Harvest, 1st: right-click the chest within a minute. [Cancel]
+    55.5 ✦ Done.
+    55.5 Tomas: 3 chests
+    55.5 1 ■ Pay [Find][Change][X]
+    55.5 2 ■ Harvest, 1st [Find][Change][X]
+    55.5 3 ■ Harvest, 2nd [Find][Up][Change][X]
+    55.5 Add: [Harvest] [Seeds] [Supplies] [All NPCs]
+    56.7 ✦ Tomas, Harvest, 1st: right-click the chest within a minute. [Cancel]
+    57.9 ✦ No chest was chosen.
+    60.1 [window] container.chest()
+    61.0 ✦ Tomas no longer uses that chest. What lies in it stays there.
+    61.0 Tomas: 2 chests
+    61.0 1 ■ Pay [Find][Change][X]
+    61.0 2 ■ Harvest [Find][Change][X]
+    61.0 Add: [Harvest] [Seeds] [Supplies] [All NPCs]
+    62.2 ✦ That chest is no longer on the list.
+    62.2 Tomas: 2 chests
+    62.2 1 ■ Pay [Find][Change][X]
+    62.2 2 ■ Harvest [Find][Change][X]
+    62.2 Add: [Harvest] [Seeds] [Supplies] [All NPCs]
+    63.4 ✦ Tomas has no other chest for that: Harvest. [Remove it]
+    64.7 Tomas: 2 chests
+    64.7 1 ■ Pay [Find][Change][X]
+    64.7 2 ■ Harvest [Find][Change][X]
+    64.7 Add: [Harvest] [Seeds] [Supplies] [All NPCs]
+    64.7 [🌾 Tomas the Harvestwarden → @SimAnna] Here are my chests. The same numbers glow above them for a minute. Click on the list to find, change, add or remove one.
+    67.4 [🌾 Tomas the Harvestwarden → @SimAnna] 2: the harvest chest, 3, 64, 20. 9 blocks west. A beam of light stands on it for a minute.
+    70.9 [🌾 Tomas the Harvestwarden → @SimAnna] Yes, that is the pay chest.
+    74.3 [🌾 Tomas the Harvestwarden → @SimAnna] No. That is the harvest chest, number 2 on my list. 1: the pay chest, 0, 64, 20. 4 blocks northwest.
+    77.8 [🌾 Tomas the Harvestwarden → @SimAnna] No, I do not use that chest.
+    80.3 [🌾 Tomas the Harvestwarden → @SimAnna] I have no such chest. Say 'show me your chests' and add one there.
+    83.5 multiplayer.player.joined(SimBob)
+    88.3 ✦ Bram, Materials: right-click the chest within a minute. [Cancel]
+    90.3 ✦ Done.
+    90.3 Bram: 1 chest
+    90.3 1 ■ Materials [Find][Change][X]
+    90.3 Add: [Materials] [All NPCs]
+    91.5 ✦ Bram, Materials: right-click the chest within a minute. [Cancel]
+    93.6 ✦ Done.
+    93.6 Bram: 2 chests
+    93.6 1 ■ Materials, 1st [Find][Change][X]
+    93.6 2 ■ Materials, 2nd [Find][Up][Change][X]
+    93.6 Add: [Materials] [All NPCs]
+    94.7 Bram: 2 chests
+    94.7 1 ■ Materials, 1st [Find][Change][X]
+    94.7 2 ■ Materials, 2nd [Find][Up][Change][X]
+    94.7 Add: [Materials] [All NPCs]
+    96.3 [bar] ✦ Corner 1 set (0,63,32). Mark the opposite corner next.
+    97.5 [bar] ✦ Corner 2 set (12,63,38) — 91 blocks marked.
+    98.9 [⚖ Barnaby the Peddler → @SimAnna] I know Mira: she sorts a storehouse, 54 stacks per Emerald. You mark the zone and choose her pay chest. Shall I send for her?
+   103.0 multiplayer.player.joined(Mira)
+   103.1 [⚖ Barnaby the Peddler → @SimAnna] Done. Mira is on the way to you.
+   103.1 [🗝 Mira the Vaultkeeper → @SimAnna] Mira at your service; ask me for 'status' at any time. Which chest shall hold my pay? Look at one and say 'this one', or 'the same as Tomas' for 0, 64, 20, or 'place a chest here'.
+   105.7 ✦ Mira, Pay: right-click the chest within a minute. [Cancel]
+   107.8 ✦ Done.
+   107.8 Mira: 1 chest
+   107.8 1 ■ Pay [Find][Change][X]
+   107.8 Shared: none yet [Choose]
+   107.8 Add: [Shared] [All NPCs]
+   109.3 ✦ Mira, Shared: right-click the chest within a minute. [Cancel]
+   111.3 ✦ Done.
+   111.3 Mira: 2 chests
+   111.3 1 ■ Pay [Find][Change][X]
+   111.3 2 ■ Shared [Find][Change][X]
+   111.3 Add: [Shared] [All NPCs]
+   113.3 [🗝 Mira the Vaultkeeper → @SimAnna] Done. This chest now holds: wood.
+   118.9 Mira: 3 chests
+   118.9 1 ■ Pay [Find][Change][X]
+   118.9 2 ■ Shared [Find][Change][X]
+   118.9 3 ■ Wood [Find][X]
+   118.9 Add: [Shared] [All NPCs]
+   120.1 ✦ Mira no longer uses that chest. What lies in it stays there.
+   120.1 Mira: 2 chests
+   120.1 1 ■ Pay [Find][Change][X]
+   120.1 2 ■ Shared [Find][Change][X]
+   120.1 Add: [Shared] [All NPCs]
+   123.3 ✦ Tomas no longer uses that chest. What lies in it stays there.
+   123.3 Tomas: 1 chest
+   123.3 1 ■ Pay [Find][Change][X]
+   123.3 Harvest: none yet [Choose]
+   123.3 Add: [Harvest] [Seeds] [Supplies] [All NPCs]

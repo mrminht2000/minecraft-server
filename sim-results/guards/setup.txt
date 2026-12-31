@@ -1,0 +1,183 @@
+::add-mask::<hidden>
+488302e73a4416fd4fb754bdfc39218fbacb57719687f7f1147bf3ed625c8a63
+ Image itzg/minecraft-server:java25 Pulling 
+ 7a3caeaacd50 Pulling fs layer 0B
+ ba831d48d077 Pulling fs layer 0B
+ 4f4fb700ef54 Pulling fs layer 0B
+ acc365960616 Pulling fs layer 0B
+ 7b75d4a60749 Pulling fs layer 0B
+ 4b44c416952a Pulling fs layer 0B
+ 726997670617 Pulling fs layer 0B
+ c68d9068d239 Pulling fs layer 0B
+ 507c60c2ebed Pulling fs layer 0B
+ 8b149eea7c77 Pulling fs layer 0B
+ 4f4fb700ef54 Pulling fs layer 0B
+ 56c6e32757cf Pulling fs layer 0B
+ c771e5825631 Pulling fs layer 0B
+ cb35cf984c1b Pulling fs layer 0B
+ 888147eab33a Pulling fs layer 0B
+ b4542f16c97f Pulling fs layer 0B
+ 998e39d3e986 Pulling fs layer 0B
+ 9b449f8d6f41 Pulling fs layer 0B
+ 3f6a4b5c41f8 Pulling fs layer 0B
+ 1c9412811ba0 Pulling fs layer 0B
+ 09123d312433 Pulling fs layer 0B
+ 4e02d824d532 Pulling fs layer 0B
+ 973cd1c1109b Pulling fs layer 0B
+ 9e519a6e4f6d Pulling fs layer 0B
+ 261f64ef82d0 Pulling fs layer 0B
+ 4f4fb700ef54 Already exists 0B
+ 7a3caeaacd50 Download complete 0B
+ ba831d48d077 Downloading 1.049MB
+ acc365960616 Download complete 0B
+ 7b75d4a60749 Download complete 0B
+ 1c9412811ba0 Download complete 0B
+ 998e39d3e986 Download complete 0B
+ 3f6a4b5c41f8 Download complete 0B
+ c68d9068d239 Downloading 3.146MB
+ ba831d48d077 Downloading 6.291MB
+ b4542f16c97f Download complete 0B
+ c771e5825631 Downloading 3.146MB
+ 9e519a6e4f6d Download complete 0B
+ cb35cf984c1b Download complete 0B
+ 888147eab33a Downloading 2.097MB
+ 8b149eea7c77 Download complete 0B
+ 973cd1c1109b Downloading 2.097MB
+ 09123d312433 Download complete 0B
+ 56c6e32757cf Downloading 3.146MB
+ 261f64ef82d0 Downloading 3.67MB
+ 9b449f8d6f41 Downloading 3.146MB
+ 4e02d824d532 Downloading 3.146MB
+ 507c60c2ebed Download complete 0B
+ 4b44c416952a Downloading 3.146MB
+ 726997670617 Download complete 0B
+ c771e5825631 Download complete 0B
+ 888147eab33a Downloading 12.58MB
+ 973cd1c1109b Downloading 13.63MB
+ 56c6e32757cf Download complete 0B
+ 261f64ef82d0 Download complete 0B
+ 9b449f8d6f41 Downloading 14.68MB
+ 4e02d824d532 Download complete 0B
+ 4b44c416952a Download complete 0B
+ c68d9068d239 Downloading 14.68MB
+ ba831d48d077 Download complete 0B
+ 888147eab33a Downloading 27.26MB
+ 973cd1c1109b Downloading 27.26MB
+ 9b449f8d6f41 Downloading 28.31MB
+ c68d9068d239 Downloading 29.36MB
+ c68d9068d239 Downloading 42.99MB
+ 888147eab33a Downloading 40.89MB
+ 973cd1c1109b Download complete 0B
+ 9b449f8d6f41 Downloading 41.94MB
+ 973cd1c1109b Extracting 1B
+ 9b449f8d6f41 Download complete 0B
+ c68d9068d239 Downloading 60.82MB
+ 888147eab33a Downloading 58.72MB
+ 973cd1c1109b Extracting 1B
+ c68d9068d239 Download complete 0B
+ 888147eab33a Downloading 84.93MB
+ 973cd1c1109b Extracting 1B
+ 888147eab33a Downloading 112.2MB
+ 973cd1c1109b Extracting 1B
+ 888147eab33a Downloading 140.5MB
+ 973cd1c1109b Extracting 1B
+ 888147eab33a Downloading 165.7MB
+ 973cd1c1109b Extracting 1B
+ 888147eab33a Downloading 181.3MB
+ 973cd1c1109b Extracting 1B
+ 888147eab33a Downloading 181.3MB
+ 973cd1c1109b Extracting 1B
+ 888147eab33a Download complete 0B
+ 973cd1c1109b Extracting 1B
+ ba831d48d077 Extracting 1B
+ 973cd1c1109b Pull complete 0B
+ ba831d48d077 Extracting 1B
+ ba831d48d077 Extracting 1B
+ ba831d48d077 Extracting 1B
+ ba831d48d077 Pull complete 0B
+ c68d9068d239 Extracting 1B
+ c68d9068d239 Extracting 1B
+ c68d9068d239 Extracting 1B
+ c68d9068d239 Extracting 1B
+ c68d9068d239 Extracting 1B
+ c68d9068d239 Extracting 1B
+ c68d9068d239 Extracting 1B
+ c68d9068d239 Extracting 1B
+ c68d9068d239 Pull complete 0B
+ 888147eab33a Extracting 1B
+ 1c9412811ba0 Pull complete 0B
+ 888147eab33a Extracting 1B
+ 888147eab33a Extracting 1B
+ 888147eab33a Extracting 1B
+ 888147eab33a Extracting 1B
+ 888147eab33a Extracting 1B
+ 888147eab33a Extracting 1B
+ 888147eab33a Extracting 1B
+ 888147eab33a Extracting 1B
+ 888147eab33a Extracting 1B
+ 888147eab33a Extracting 2B
+ 888147eab33a Extracting 2B
+ 888147eab33a Extracting 2B
+ 888147eab33a Extracting 2B
+ 888147eab33a Extracting 2B
+ 888147eab33a Extracting 2B
+ 888147eab33a Extracting 2B
+ 888147eab33a Extracting 2B
+ 888147eab33a Extracting 2B
+ 888147eab33a Extracting 2B
+ 888147eab33a Extracting 2B
+ 888147eab33a Extracting 3B
+ 888147eab33a Extracting 3B
+ 888147eab33a Extracting 3B
+ 888147eab33a Extracting 3B
+ 888147eab33a Extracting 3B
+ 888147eab33a Extracting 3B
+ 888147eab33a Extracting 3B
+ 888147eab33a Extracting 3B
+ 888147eab33a Extracting 3B
+ 888147eab33a Extracting 4B
+ 888147eab33a Extracting 4B
+ 888147eab33a Extracting 4B
+ 888147eab33a Extracting 4B
+ 888147eab33a Pull complete 0B
+ 3f6a4b5c41f8 Pull complete 0B
+ 8b149eea7c77 Pull complete 0B
+ c771e5825631 Pull complete 0B
+ 4b44c416952a Extracting 1B
+ 9e519a6e4f6d Extracting 1B
+ 4e02d824d532 Pull complete 0B
+ 4b44c416952a Pull complete 0B
+ 9e519a6e4f6d Pull complete 0B
+ 56c6e32757cf Pull complete 0B
+ 261f64ef82d0 Extracting 1B
+ 261f64ef82d0 Pull complete 0B
+ 9b449f8d6f41 Extracting 1B
+ 9b449f8d6f41 Extracting 1B
+ 9b449f8d6f41 Pull complete 0B
+ 4f4fb700ef54 Pull complete 0B
+ 7a3caeaacd50 Pull complete 0B
+ acc365960616 Pull complete 0B
+ 7b75d4a60749 Pull complete 0B
+ 998e39d3e986 Pull complete 0B
+ b4542f16c97f Pull complete 0B
+ cb35cf984c1b Pull complete 0B
+ 09123d312433 Pull complete 0B
+ 507c60c2ebed Pull complete 0B
+ 726997670617 Pull complete 0B
+ Image itzg/minecraft-server:java25 Pulled 
+ Network minecraft-server_mc-net Creating 
+ Network minecraft-server_mc-net Created 
+ Container minecraft-server-mc-1 Creating 
+ Container minecraft-server-mc-1 Created 
+ Container minecraft-server-mc-1 Starting 
+ Container minecraft-server-mc-1 Started 
+There are 0 of a max of 40 players online: 
+WARNING: A terminally deprecated method in sun.misc.Unsafe has been called
+WARNING: sun.misc.Unsafe::objectFieldOffset has been called by org.joml.MemUtil$MemUtilUnsafe (file:/d/libraries/org/joml/joml/1.10.9/joml-1.10.9.jar)
+WARNING: Please consider reporting this to the maintainers of class org.joml.MemUtil$MemUtilUnsafe
+WARNING: sun.misc.Unsafe::objectFieldOffset will be removed in a future release
+[07:46:42] [main/INFO]: vanilla/Json RPC API schema finished after 5 ms
+[07:46:42] [main/INFO]: Starting provider: vanilla/Loot Context Requirements
+[07:46:42] [main/INFO]: vanilla/Loot Context Requirements finished after 1 ms
+[07:46:42] [main/INFO]: All providers took: 3227 ms
+[07:46:42] [main/INFO]: Caching: total files: 1695, old count: 0, new count: 1695, removed stale: 0, written: 1695

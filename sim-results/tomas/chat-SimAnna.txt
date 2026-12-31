@@ -1,0 +1,65 @@
+     5.0 multiplayer.player.joined(SimOp)
+     6.3 ✦ Welcome to Valoria, SimAnna.
+     6.3 Call @god anywhere for blessings, dawn, clear skies, or guidance.
+     6.3 Look at any NPC or tag @name to speak, trade, or take errands.
+     6.3 Hang a Bell at home to ward off outlaw spawns, or type !afk when away.
+     6.3 Unsure where to begin? Type !next. For all words of power, type !guide.
+     8.3 multiplayer.player.joined(Barnaby)
+     9.3 multiplayer.player.joined(Orin)
+    10.3 multiplayer.player.joined(Lyra)
+    11.1 [⚖ Barnaby the Peddler] Fine company to share the road with, Orin Ironforge — heard any strange rumors from the frontier?
+    11.3 multiplayer.player.joined(Aldric)
+    12.3 multiplayer.player.joined(Cedric)
+    13.4 multiplayer.player.joined(Eldrin)
+    13.4 [⚒ Orin Ironforge] Only that SimAnna's name keeps climbing higher in the Guild's ledgers, Barnaby the Peddler!
+    14.4 multiplayer.player.joined(Thorne)
+    15.4 multiplayer.player.joined(Freya)
+    16.4 multiplayer.player.joined(Valen)
+    17.2 [Valoria] Guild traders have arrived. Walk close to talk or right-click to browse.
+    21.0 [🌾 Freya the Harvestkeeper → @SimAnna] Tomas tends fields: 128 crops per Emerald, or 16 animals fed. You mark the field and choose his pay chest. Shall I send for him?
+    24.9 [🌾 Freya the Harvestkeeper → @SimAnna] Take this Surveyor's Wand. Right-click two opposite corners of the field with the Surveyor's Wand. Then say '@tomas start'. 64x16x64 blocks at most.
+    27.9 [bar] ✦ Corner 1 set (-22,63,42). Mark the opposite corner next.
+    29.1 [bar] ✦ Corner 2 set (2,63,58) — 425 blocks marked.
+    30.0 multiplayer.player.joined(Tomas)
+    30.2 [🌾 Tomas the Harvestwarden → @SimAnna] Tomas at your service; ask me for 'status' at any time. Which chest shall hold my pay? Look at one and say 'this one', or say 'place a chest here' and I set one down where you look.
+    33.7 [🌾 Tomas the Harvestwarden → @SimAnna] I take my pay from the chest at -22, 64, 38. Which chest takes the harvest? Look at one and say 'this one', or 'the same chest' for my pay chest, or 'place a chest here'.
+    37.3 [🌾 Tomas the Harvestwarden → @SimAnna] The harvest goes into the chest at -20, 64, 38. Put Emeralds in the pay chest and I begin.
+    40.7 [🌾 Tomas the Harvestwarden → @SimAnna] I will take my supplies from the chest at -18, 64, 38. Put Emeralds in the pay chest and I begin.
+    52.9 [🌾 Tomas the Harvestwarden → @SimAnna] I am at 3, 64, 58. So far 9 crops harvested; 29 Emeralds left for wages. 288 of 288 plants are ripe. I am bringing the harvest in now.
+    52.9 [🌾 Tomas the Harvestwarden → @SimAnna] You have paid me 1 Emerald so far: we are strangers still. 31 more and we are acquainted.
+    98.0 [🌾 Tomas the Harvestwarden → @SimAnna] I stopped: the harvest chest is full. Make room, or look at another chest and say 'this chest too'.
+   170.1 [🌾 Tomas the Harvestwarden → @SimAnna] Tomas at your service; ask me for 'status' at any time. Which chest shall hold my pay? Look at one and say 'this one', or say 'place a chest here' and I set one down where you look.
+   172.8 [🌾 Tomas the Harvestwarden → @SimAnna] The sky is clear. Rain feeds the fields and sun dries the boots, SimAnna. I like both.
+   175.5 [🌾 Tomas the Harvestwarden → @SimAnna] I will use bone meal from the supply chest.
+   178.4 [bar] ✦ Corner 1 set (10,63,42). Mark the opposite corner next.
+   179.6 [bar] ✦ Corner 2 set (18,63,50) — 81 blocks marked.
+   180.4 [🌾 Tomas the Harvestwarden → @SimAnna] I will tend this field too. Say 'remove this field' and I leave it alone. Its edges glow green for you a moment.
+   185.1 multiplayer.player.joined(Pip)
+   189.3 multiplayer.player.joined(Rowan)
+   193.2 [🗡 Pip the Runaway Squire → @SimAnna] Halt! I am Sir... well, just Pip. But I shall be a knight, and thou shalt be my first foe! Watch my sword! I ate a whole pie before this. Bad idea.
+   220.2 [Valoria] ⚔ Pip the Runaway Squire drew steel against SimAnna.
+   220.8 [bar] ✦ Pip raises the weapon high. Step aside!
+   224.8 [bar] ✦ Pip raises the weapon high. Step aside!
+   228.8 [bar] ✦ Pip raises the weapon high. Step aside!
+   231.5 [bar] ✦ Corner 1 set (24,63,42). Mark the opposite corner next.
+   232.7 [bar] ✦ Corner 2 set (34,63,52) — 121 blocks marked.
+   233.7 [🌾 Tomas the Harvestwarden → @SimAnna] I know the pen now. Say '@tomas feed the animals' if I may use crops for them. Its edges glow orange for you a moment.
+   234.3 [bar] ✦ Pip raises the weapon high. Step aside!
+   236.4 [🌾 Tomas the Harvestwarden → @SimAnna] Feeding uses your crops and costs 1 Emerald per 16 animals; I keep enough seed. Say 'yes' to allow it.
+   238.3 [bar] ✦ Pip raises the weapon high. Step aside!
+   239.1 [🌾 Tomas the Harvestwarden → @SimAnna] I will feed the animals from now on.
+   240.0 [🗡 Pip the Runaway Squire → @SimAnna] Not a coin on thee, SimAnna? Go home. There is no honour in finishing thee.
+   240.0 [🗡 Pip the Runaway Squire → @SimAnna] You hardly raised a shield, SimAnna. Lift it between your blows, and you will last longer.
+   242.7 [🌾 Tomas the Harvestwarden → @SimAnna] I stop at 6 animals of each kind.
+   246.0 multiplayer.player.left(🗡 [Outlaw] Pip)
+   269.8 [🌾 Tomas the Harvestwarden → @SimAnna] I no longer work in a field.
+   309.3 death.attack.mob(SimAnna, entity.minecraft.zombie())
+   309.6 text.graves.created_at(14, 64, 49, Overworld, ∞)
+   310.4 [⚖ Barnaby the Peddler] Say, Orin Ironforge, have emeralds felt heavier since SimAnna started delving deeper?
+   312.6 [⚒ Orin Ironforge] Never complain about crisp coin, Barnaby the Peddler — our guild ledgers have rarely looked finer.
+   323.6 [🌾 Tomas the Harvestwarden → @SimAnna] I stopped: the harvest chest is full. Make room, or look at another chest and say 'this chest too'.
+   330.6 [🌾 Tomas the Harvestwarden → @SimAnna] I am at -11, 63, 49. So far 1164 crops harvested; 19 Emeralds left for wages. 288 of 312 plants are ripe. I stopped: the harvest chest is full.
+   330.6 [🌾 Tomas the Harvestwarden → @SimAnna] Make room, or look at another chest and say 'this chest too'. You have paid me 11 Emeralds so far: we are strangers still. 21 more and we are acquainted.
+   337.2 [🌾 Tomas the Harvestwarden → @SimAnna] End our contract? You get back everything I hold: 0 items and 0 Emeralds. Say 'yes' to end it.
+   339.7 multiplayer.player.left(🌾 [Farmer] Tomas)
+   339.7 [🌾 Tomas the Harvestwarden → @SimAnna] Our contract is over. Farewell, and thank you.

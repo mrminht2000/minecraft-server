@@ -1,0 +1,35 @@
+     7.9 ✦ Welcome to Valoria, SimOp.
+     7.9 Call @god anywhere for blessings, dawn, clear skies, or guidance.
+     7.9 Look at any NPC or tag @name to speak, trade, or take errands.
+     7.9 Hang a Bell at home to ward off outlaw spawns, or type !afk when away.
+     7.9 Unsure where to begin? Type !next. For all words of power, type !guide.
+     9.5 multiplayer.player.joined(Barnaby)
+    10.6 multiplayer.player.joined(Orin)
+    11.7 multiplayer.player.joined(Lyra)
+    12.7 multiplayer.player.joined(Aldric)
+    13.7 multiplayer.player.joined(Cedric)
+    13.9 [⚖ Barnaby the Peddler] Every caravan from the ridge is talking about it, Orin Ironforge: SimOp entered the realm of Valoria.
+    14.8 multiplayer.player.joined(Eldrin)
+    15.8 multiplayer.player.joined(Thorne)
+    16.1 [⚒ Orin Ironforge] Valoria never stays quiet for long, Barnaby the Peddler — keep your eyes open, SimAnna!
+    16.9 multiplayer.player.joined(Freya)
+    17.9 multiplayer.player.joined(Valen)
+    18.7 [Valoria] Guild traders have arrived. Walk close to talk or right-click to browse.
+    61.4 [⚗ Lyra Starweaver → @SimAnna] I am Lyra, alchemist. I sell brewing herbs and bottled experience, and now and then I have an errand for thee.
+    65.3 [⚗ Lyra Starweaver → @SimAnna] I sell: 6x Bottle o' Enchanting (4 Emeralds), 4x Nether Wart (5 Emeralds), 2x Blaze Powder (6 Emeralds), 8x Glowstone Dust (3 Emeralds), 6x Golden Carrot (3 Emeralds).
+    69.4 [⚗ Lyra Starweaver → @SimAnna] Well enough, SimAnna, and better for being asked. And you?
+   166.1 chat.type.advancement.task(SimAnna, chat.square_brackets(advancements.adventure.trade.title()))
+   188.0 multiplayer.player.joined(Pip)
+   192.3 multiplayer.player.joined(Rowan)
+   212.3 multiplayer.player.left(✨ [Enchanter] Eldrin)
+   213.5 [Valoria] Eldrin the Enchanter is gone from this road. Another day may bring them back.
+   241.7 [🗡 Pip the Runaway Squire → @SimAnna] Pressing forward! Guard up, SimAnna!
+   255.6 multiplayer.player.joined(Aetherion)
+   268.6 multiplayer.player.left(🗡 [Outlaw] Pip)
+   271.5 [⚒ Orin Ironforge → @SimAnna] Bad days pass, SimAnna. Pick up a tool and let your hands do the thinking.
+   279.5 [⚗ Lyra Starweaver → @SimAnna] Orin Ironforge is the smith who pays bounties for outlaws, sells anvils and armor trims, and hires out Dorin the miner. 7 blocks northwest.
+   291.5 [🏛 Master Cedric → @SimAnna] A Bell keeps new outlaws from appearing within 64 blocks, though it ends no fight already begun. I sell one for 10 Emeralds.
+   297.6 multiplayer.player.joined(Garrett)
+   299.2 multiplayer.player.left(🗡 [Rogue] Garrett)
+   368.3 multiplayer.player.joined(Bjorn)
+   369.6 multiplayer.player.left(❄ [Outlaw] Bjorn)

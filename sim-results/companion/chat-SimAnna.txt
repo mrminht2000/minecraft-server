@@ -1,0 +1,90 @@
+     6.0 multiplayer.player.joined(SimOp)
+     7.5 ✦ Welcome to Valoria, SimAnna.
+     7.5 Call @god anywhere for blessings, dawn, clear skies, or guidance.
+     7.5 Look at any NPC or tag @name to speak, trade, or take errands.
+     7.6 Hang a Bell at home to ward off outlaw spawns, or type !afk when away.
+     7.6 Unsure where to begin? Type !next. For all words of power, type !guide.
+     9.5 multiplayer.player.joined(Barnaby)
+    10.5 multiplayer.player.joined(Orin)
+    11.5 multiplayer.player.joined(Lyra)
+    12.6 multiplayer.player.joined(Aldric)
+    13.5 multiplayer.player.joined(Cedric)
+    14.3 [⚖ Barnaby the Peddler] Bright sun over Valoria today, Orin Ironforge — perfect weather to dry the caravan canvases and count SimAnna's coin.
+    14.6 multiplayer.player.joined(Eldrin)
+    15.5 multiplayer.player.joined(Thorne)
+    16.5 multiplayer.player.joined(Freya)
+    16.5 [⚒ Orin Ironforge] Indeed, Barnaby the Peddler! Fair skies bring bold travelers out from their halls.
+    17.5 multiplayer.player.joined(Valen)
+    18.3 [Valoria] Guild traders have arrived. Walk close to talk or right-click to browse.
+    21.2 chat.type.advancement.task(SimAnna, chat.square_brackets(advancements.story.obtain_armor.title()))
+    21.4 [⚔ Captain Thorne → @SimAnna] Four blades stand under my banner. Hear what each is good for.
+    21.4 [Valoria] Sera the Shieldmaiden fights with sword and shield and draws the blows. Free now.
+Finn the Pathfinder shoots from afar. Free now.
+Elara the Dawnmender heals her companions and speeds them up in a fight. Free now.
+Sir Garrick the Lancer rides a warhorse with a lance. Free now.
+Recruit 8, veteran 16, elite 32 Emeralds for 20 minutes.
+Ask about one by name, or say 'catalogue' for a book about everybody for hire.
+Ask Barnaby for storage, Freya for farming, Orin for tunnels, Aldric for scouting, Cedric for building.
+    25.4 [⚔ Captain Thorne → @SimAnna] Elara the Dawnmender would march with you for 20 minutes at 16 Emeralds. Do we have a deal? Thy ally's blows count half toward thy spoils; only thine own raise thy rank.
+    29.4 [⚔ Captain Thorne → @SimAnna] As you wish. The offer stands whenever you need it.
+    33.4 [⚔ Captain Thorne → @SimAnna] Hold fast, SimAnna — hiring Sera the Shieldmaiden costs 16 Emeralds.
+    37.6 multiplayer.player.joined(Sera)
+    38.6 [⚔ Captain Thorne → @SimAnna] A sturdy choice, SimAnna! Sera the Shieldmaiden shall guard your flank — let her step forth!
+    38.6 [Valoria] Hired Sera the Shieldmaiden for 20m (-16 Emeralds) • Say '@sera extend 1 hour' to pay ahead, or '@sera status'.
+    40.7 [🛡 Sera the Shieldmaiden → @SimAnna] Steel polished and strap tightened! Point the way, commander — Sera holds the front!
+    41.2 [Valoria] Sera the Shieldmaiden is unhurt.
+Golden apples left: 2. Potions left: 0.
+Paid for 20m more. 0 Emeralds paid ahead, 16 for each 20 minutes.
+Level 1 of 5. Fights and marches at your side raise it.
+I attack every monster in sight now.
+    43.9 [Valoria] Sera the Shieldmaiden is unhurt.
+Golden apples left: 2. Potions left: 0.
+Paid for 20m more. 0 Emeralds paid ahead, 16 for each 20 minutes.
+Level 1 of 5. Fights and marches at your side raise it.
+I attack every monster in sight now.
+    46.5 [Valoria] Sera the Shieldmaiden: prepaid 3 turn(s) (48E, balance 48E).
+    65.4 [🛡 Sera the Shieldmaiden → @SimAnna] Understood, SimAnna! Sera will hold this post and strike down any foe who dares approach.
+    65.4 [bar] Sera the Shieldmaiden guards this post.
+    74.5 [bar] Sera the Shieldmaiden follows your lead.
+   162.3 [Valoria] Sera the Shieldmaiden is hurt.
+Golden apples left: 2. Potions left: 0.
+Paid for 1h 18m more. 48 Emeralds paid ahead, 16 for each 20 minutes.
+Level 1 of 5. Fights and marches at your side raise it.
+I attack every monster in sight now.
+   165.0 [Valoria] Sera the Shieldmaiden is hurt.
+Golden apples left: 2. Potions left: 0.
+Paid for 1h 18m more. 48 Emeralds paid ahead, 16 for each 20 minutes.
+Level 1 of 5. Fights and marches at your side raise it.
+I attack every monster in sight now.
+   181.1 multiplayer.player.joined(🛡 [Ally] Sera)
+   182.1 [🛡 Sera the Shieldmaiden → @SimAnna] Shall Sera the Shieldmaiden leave for good? 18m of paid time would be lost. Say '@sera yes' to end the contract.
+   182.3 [🛡 Sera the Shieldmaiden → @SimAnna] Sera the Shieldmaiden reporting! Lead on — my shield stands between you and Valoria's perils!
+   182.7 Welcome back to Valoria, SimAnna.
+   185.5 [Valoria] Sera the Shieldmaiden stays at your side.
+   207.6 [Valoria] Sera the Shieldmaiden will join you when free. Say '@sera dismiss' to end the contract.
+   209.4 Welcome back to Valoria, SimAnna.
+   209.8 [🛡 Sera the Shieldmaiden → @SimAnna] Steel polished and strap tightened! Point the way, commander — Sera holds the front!
+   220.6 [Valoria] Shall Sera the Shieldmaiden leave for good? 18m of paid time would be lost.
+Say '@sera yes' to end the contract.
+   223.3 [Valoria] Sera the Shieldmaiden stays at your side.
+   226.0 [Valoria] Sera the Shieldmaiden will join you when free. Say '@sera dismiss' to end the contract.
+Paid for 1h 18m more. 48 Emeralds paid ahead, 16 for each 20 minutes.
+Level 1 of 5. Fights and marches at your side raise it.
+   228.7 [🛡 Sera the Shieldmaiden → @SimOp] It has been an honor fighting beside you, SimOp. Call upon the Mercenary Guild whenever you need Sera again!
+   228.7 multiplayer.player.left(🛡 [Ally] Sera)
+   233.9 [🗡 Pip the Runaway Squire → @SimAnna] En garde! My master says I leap too far and breathe too hard. Prove him wrong with me! I practised on a fence post all morning. I won!
+   240.1 multiplayer.player.joined(🛡 [Ally] Sera)
+   245.0 [🛡 Sera the Shieldmaiden → @SimOp] Glad to march at your side! Just give the word to follow or hold guard!
+   245.0 [🛡 Sera the Shieldmaiden → @SimAnna] Steel polished and strap tightened! Point the way, commander — Sera holds the front!
+   246.8 chat.type.advancement.task(SimAnna, chat.square_brackets(advancements.story.enter_the_nether.title()))
+   248.0 multiplayer.player.left(🛡 [Ally] Sera)
+   248.3 multiplayer.player.joined(🛡 [Ally] Sera)
+   252.5 multiplayer.player.left(🛡 [Ally] Sera)
+   252.8 multiplayer.player.joined(🛡 [Ally] Sera)
+   256.7 [🛡 Sera the Shieldmaiden → @SimOp] Glad to march at your side! Just give the word to follow or hold guard!
+   256.7 [🛡 Sera the Shieldmaiden → @SimAnna] Sera the Shieldmaiden reporting! Lead on — my shield stands between you and Valoria's perils!
+   259.0 [🛡 Sera the Shieldmaiden → @SimAnna] I am not sure what you mean, SimAnna. Ask me what I can do, or about somebody we know.
+   263.0 [🛡 Sera the Shieldmaiden → @SimAnna] It has been an honor fighting beside you, SimAnna. Call upon the Mercenary Guild whenever you need Sera again!
+   263.0 multiplayer.player.left(🛡 [Ally] Sera)
+   263.0 [bar] Sera the Shieldmaiden returned to the guildhall.
+   269.6 [Valoria] Your voice fades — Sera the Shieldmaiden is not within earshot.

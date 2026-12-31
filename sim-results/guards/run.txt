@@ -1,0 +1,7 @@
+PASS valen-answers-a-skeleton | 15 blocks
+PASS valen-by-himself | 13 blocks
+PASS an-outlaw-answers-a-skeleton | (116.93737071249203, 62.0, -1.350316191637415)
+PASS the-ranger-hunts | 40 s, left: Test failed, at (209.90592532882587, 62.0, 13.771807002754334)
+PASS door-closed-behind-him | {'opened': 0.9, 'through': 1.4, 'shut': 1.7}
+PASS nobody-holds-it-open | open in 0 of 40 looks
+== guards: 6 pass, 0 fail

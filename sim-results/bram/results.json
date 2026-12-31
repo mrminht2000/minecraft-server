@@ -1,0 +1,977 @@
+[
+ {
+  "id": "not-hired",
+  "ok": true,
+  "detail": {
+   "say": "@bram build me a house",
+   "read": [
+    "[Valoria] Speak to Master Cedric to hire Bram first.\nCedric: 7 blocks east."
+   ],
+   "sec": 0.1
+  },
+  "t": 24.2
+ },
+ {
+  "id": "who",
+  "ok": true,
+  "detail": {
+   "say": "@cedric ai có thể xây nhà giúp tôi?",
+   "read": [
+    "[🏛 Master Cedric → @SimAnna] Bram builds for the Guild; you pay for each project after he names the price. Shall I send for him?"
+   ],
+   "sec": 0.2
+  },
+  "t": 27.3
+ },
+ {
+  "id": "hire",
+  "ok": true,
+  "detail": {
+   "say": "@cedric yes",
+   "read": [
+    "multiplayer.player.joined(Bram)",
+    "[🔨 Bram the Guild Builder → @SimAnna] Which chest shall hold my pay? Look at one and say 'this one', or say 'place a chest here' and I set one down where you look.",
+    "[🏛 Master Cedric → @SimAnna] Done. Bram is on the way to you.",
+    "[Valoria] Bram (Journeyman, 1.7 blk/s) arrived! Right-click corners with Surveyor's Wand, then say '@bram flatten', '@bram blueprints', '@bram build watchtower', or '@bram move here'!"
+   ],
+   "sec": 1.5
+  },
+  "t": 32.0
+ },
+ {
+  "id": "here",
+  "ok": true,
+  "detail": [
+   [
+    11.0,
+    64.0,
+    2.4
+   ],
+   "There are 12 of a max of 40 players online: SimAnna, SimOp, ⚖ [Merchant] Barnaby, ⚒ [Smith] Orin, ⚗ [Alchemist] Lyra, 📜 [Lore] Aldric, 🏛 [Architect] Cedric, ✨ [Enchanter] Eldrin, ⚔ [Captain] Thorne, 🌾 [Harvest] Freya, 🏆 [Herald] Valen, Bram"
+  ],
+  "t": 36.5
+ },
+ {
+  "id": "pay",
+  "ok": true,
+  "detail": {
+   "say": "this one",
+   "read": [
+    "[🔨 Bram the Guild Builder → @SimAnna] I take my pay from the chest at 30, 64, 10. Everything is in place."
+   ],
+   "sec": 0.2
+  },
+  "t": 39.6
+ },
+ {
+  "id": "what-do-you-build",
+  "ok": true,
+  "detail": {
+   "say": "@bram what can you build?",
+   "read": [
+    "[⚒ Bram the Guild Builder → @SimAnna] A cottage, a watchtower, a storage barn, walls and bridges, and every design you save or have in the folio. Say 'show me your blueprints'."
+   ],
+   "sec": 1.5
+  },
+  "t": 43.7
+ },
+ {
+  "id": "designs",
+  "ok": true,
+  "detail": {
+   "say": "@bram show me your blueprints",
+   "read": [
+    "[⚒ Bram the Guild Builder → @SimAnna] Here is my catalogue, 15 designs in it. Click a name for size, price and pictures."
+   ],
+   "sec": 1.4
+  },
+  "t": 47.6
+ },
+ {
+  "id": "blueprint-files",
+  "ok": null,
+  "detail": [
+   "BLUEPRINTS builtin=watchtower,cottage,storage_barn,bridge,wall_segment custom=black_pearl_ship,colosseum,japanese_medium_house,large_spruce_house,medium_house_2,medium_house,mega_house,old_mansion,old_trading_hall,simple_house",
+   "ESTIMATE ops=3611 walk=1251 place=3611 dig=0/0/0/0/0 start=32,64,14 outline=25 missing=dark_oak_planks:474,stripped_dark_oak_wood:445,spruce_trapdoor:184,dark_oak_stairs:178,cobbled_deepslate:149,dark_oak_fence:136,deepslate_brick_stairs:135,cobbled_deepslate_stairs:134,deepslate_bricks:134,stripped",
+   "ESTIMATE ops=56082 walk=72428 place=56082 dig=0/0/0/0/0 start=32,64,14 outline=25 missing=stripped_dark_oak_wood:4599,mud:4004,polished_blackstone:3891,cracked_polished_blackstone_bricks:3802,tinted_glass:3682,dark_oak_fence:3641,polished_blackstone_bricks:3430,blackstone:3401,dark_oak_slab:3030,dar"
+  ],
+  "t": 48.6
+ },
+ {
+  "id": "nice",
+  "ok": true,
+  "detail": {
+   "say": "@bram nice house!",
+   "read": [
+    "[⚒ Bram the Guild Builder → @SimAnna] Oh, you're too kind, SimAnna! You made my day."
+   ],
+   "sec": 0.6
+  },
+  "t": 51.8
+ },
+ {
+  "id": "quote",
+  "ok": true,
+  "detail": {
+   "say": "@bram build cottage",
+   "read": [
+    "[⚒ Bram the Guild Builder → @SimAnna] Cottage: 169 blocks for 8 Emeralds, about 2 min. Put the materials in a chest within 12 blocks of 46 64 16. Shall I start?",
+    "[Valoria] Still missing: 55 oak planks, 49 cobblestone, 49 spruce planks, 12 oak log, 3 glass, 1 lantern.",
+    "[Valoria] I looked into 2 chests near 46 64 16 (2 blocks southeast) and your pack.\nOther chest? Look at it and say 'this is the material chest'.",
+    "[Valoria] Its edges glow for you now. Say 'show me' to see them again."
+   ],
+   "sec": 1.4
+  },
+  "t": 55.7
+ },
+ {
+  "id": "quote-goods",
+  "ok": null,
+  "detail": [
+   [
+    "oak_planks",
+    55
+   ],
+   [
+    "cobblestone",
+    49
+   ],
+   [
+    "spruce_planks",
+    49
+   ],
+   [
+    "oak_log",
+    12
+   ],
+   [
+    "glass",
+    3
+   ],
+   [
+    "lantern",
+    1
+   ]
+  ],
+  "t": 56.2
+ },
+ {
+  "id": "yes-no-money",
+  "ok": true,
+  "detail": {
+   "say": "@bram yes",
+   "read": [
+    "[⚒ Bram the Guild Builder → @SimAnna] I could not start yet.",
+    "[Valoria] That takes 8 Emeralds, in my pay chest or in your pack. Then say 'yes' again."
+   ],
+   "sec": 1.3
+  },
+  "t": 59.7
+ },
+ {
+  "id": "missing",
+  "ok": true,
+  "detail": {
+   "say": "@bram còn thiếu gì?",
+   "read": [
+    "[⚒ Bram the Guild Builder → @SimAnna] Cottage: 169 blocks for 8 Emeralds, about 2 min. Shall I start?",
+    "[Valoria] Every material I need is here already.",
+    "[Valoria] Its edges glow for you now. Say 'show me' to see them again."
+   ],
+   "sec": 1.4
+  },
+  "t": 63.6
+ },
+ {
+  "id": "start",
+  "ok": true,
+  "detail": {
+   "say": "@bram đồng ý",
+   "read": [
+    "[⚒ Bram the Guild Builder → @SimAnna] Agreed! I take up my hammer at once.",
+    "[Valoria] 8E • Project started: Blueprint:cottage (169 blocks)."
+   ],
+   "sec": 1.4
+  },
+  "t": 67.6
+ },
+ {
+  "id": "status",
+  "ok": true,
+  "detail": {
+   "say": "@bram status",
+   "read": [
+    "[⚒ Bram the Guild Builder → @SimAnna] Let me check my ledger for you, SimAnna...",
+    "[Valoria] Blueprint cottage: 20 of 169 blocks (12%).",
+    "[Valoria] You have paid me 8 Emeralds so far: we are strangers still. 24 more and we are acquainted."
+   ],
+   "sec": 0.3
+  },
+  "t": 85.5
+ },
+ {
+  "id": "pause",
+  "ok": true,
+  "detail": {
+   "say": "@bram dừng lại",
+   "read": [
+    "[⚒ Bram the Guild Builder → @SimAnna] Tools down, SimAnna. Tell me when to go on."
+   ],
+   "sec": 1.3
+  },
+  "t": 89.4
+ },
+ {
+  "id": "paused",
+  "ok": true,
+  "detail": [
+   "WORKING Blueprint:cottage 27/169 (16%) PAUSED:asked",
+   "WORKING Blueprint:cottage 27/169 (16%) PAUSED:asked"
+  ],
+  "t": 97.9
+ },
+ {
+  "id": "resume",
+  "ok": true,
+  "detail": {
+   "say": "@bram làm tiếp đi",
+   "read": [
+    "[⚒ Bram the Guild Builder → @SimAnna] Back to the stonework we go, SimAnna!"
+   ],
+   "sec": 0.1
+  },
+  "t": 100.2
+ },
+ {
+  "id": "cottage",
+  "ok": true,
+  "detail": {
+   "sec": 84,
+   "fee": 8,
+   "paid": 8,
+   "track": [
+    [
+     64,
+     "WORKING Blueprint:cottage 138/169 (82%)"
+    ],
+    [
+     68,
+     "WORKING Blueprint:cottage 144/169 (85%)"
+    ],
+    [
+     72,
+     "WORKING Blueprint:cottage 151/169 (89%)"
+    ],
+    [
+     76,
+     "WORKING Blueprint:cottage 158/169 (93%)"
+    ],
+    [
+     80,
+     "WORKING Blueprint:cottage 164/169 (97%)"
+    ],
+    [
+     84,
+     "IDLE"
+    ]
+   ],
+   "said": [
+    "[Valoria] Blueprint cottage: 20 of 169 blocks (12%).",
+    "[Valoria] You have paid me 8 Emeralds so far: we are strangers still. 24 more and we are acquainted.",
+    "[⚒ Bram the Guild Builder → @SimAnna] Tools down, SimAnna. Tell me when to go on.",
+    "[⚒ Bram the Guild Builder → @SimAnna] Back to the stonework we go, SimAnna!",
+    "✦ Bram finished Blueprint:cottage.",
+    "Hang a Bell inside to ward off new outlaw spawns."
+   ]
+  },
+  "t": 121.7
+ },
+ {
+  "id": "fee-is-quote",
+  "ok": true,
+  "detail": [
+   244,
+   236,
+   8
+  ],
+  "t": 121.7
+ },
+ {
+  "id": "no-scaffolding",
+  "ok": true,
+  "detail": "",
+  "t": 121.7
+ },
+ {
+  "id": "left-goods",
+  "ok": null,
+  "detail": [
+   [
+    [
+     "oak_planks",
+     55
+    ],
+    [
+     "cobblestone",
+     49
+    ],
+    [
+     "spruce_planks",
+     49
+    ],
+    [
+     "oak_log",
+     12
+    ],
+    [
+     "glass",
+     3
+    ],
+    [
+     "lantern",
+     1
+    ]
+   ],
+   {},
+   {},
+   {}
+  ],
+  "t": 121.7
+ },
+ {
+  "id": "again",
+  "ok": true,
+  "detail": {
+   "say": "@bram build cottage",
+   "read": [
+    "[⚒ Bram the Guild Builder → @SimAnna] 'cottage' already stands here, SimAnna — nothing left for my hammer to do!",
+    "[Valoria] No blocks need to be changed in the selected area."
+   ],
+   "sec": 0.4
+  },
+  "t": 124.1
+ },
+ {
+  "id": "dorin-hire",
+  "ok": true,
+  "detail": {
+   "say": "@orin hire Dorin",
+   "read": [
+    "multiplayer.player.joined(Dorin)",
+    "[⚒ Orin Ironforge → @SimAnna] Done. Dorin is on the way to you.",
+    "[⛏ Dorin Deepdelve → @SimAnna] Dorin at your service; ask me for 'status' at any time. Which chest shall hold my pay? Look at one and say 'this one', or 'the same as Bram' for 30, 64, 10, or 'place a chest here'."
+   ],
+   "sec": 1.0
+  },
+  "t": 128.2
+ },
+ {
+  "id": "dorin-pay",
+  "ok": true,
+  "detail": {
+   "say": "@dorin this one",
+   "read": [
+    "[⛏ Dorin Deepdelve → @SimAnna] I take my pay from the chest at 30, 64, 10. I share it with Bram. Which chest takes what I dig? Look at one and say 'this one',",
+    "[⛏ Dorin Deepdelve → @SimAnna] or 'the same chest' for my pay chest, or 'place a chest here'."
+   ],
+   "sec": 0.2
+  },
+  "t": 131.7
+ },
+ {
+  "id": "dorin-out",
+  "ok": true,
+  "detail": {
+   "say": "@dorin the same chest",
+   "read": [
+    "[⛏ Dorin Deepdelve → @SimAnna] Everything I dig goes into the chest at 30, 64, 10. I share it with Bram. Stand where the tunnel should begin and tell me the way. For example '@dorin dig north 100 blocks'."
+   ],
+   "sec": 0.1
+  },
+  "t": 134.5
+ },
+ {
+  "id": "dorin-asks",
+  "ok": true,
+  "detail": {
+   "say": "@dorin dig north 20 blocks",
+   "read": [
+    "[⛏ Dorin Deepdelve → @SimAnna] From where you stand: tunnel north 20 blocks, 2x3. About 120 blocks, 1 Emerald.",
+    "[⛏ Dorin Deepdelve → @SimAnna] Ores stay in the wall unless you say 'mine ores' (1 Emerald per 16 coal-like, 8 iron or gold, 1 diamond). Say 'yes' and I dig."
+   ],
+   "sec": 0.1
+  },
+  "t": 137.6
+ },
+ {
+  "id": "bram-quotes",
+  "ok": true,
+  "detail": {
+   "say": "@bram build storage_barn",
+   "read": [
+    "[⚒ Bram the Guild Builder → @SimAnna] Storage barn: 212 blocks for 9 Emeralds, about 2 min. Put the materials in a chest within 12 blocks of 62 64 -19. Shall I start?",
+    "[Valoria] Still missing: 85 stone bricks, 63 spruce planks, 44 oak planks, 18 oak log, 2 lantern.",
+    "[Valoria] I see no chest within 12 blocks of 62 64 -19, 2 blocks southeast.\nLook at your chest and say 'this is the material chest'.",
+    "[Valoria] Its edges glow for you now. Say 'show me' to see them again."
+   ],
+   "sec": 0.2
+  },
+  "t": 140.4
+ },
+ {
+  "id": "bare-yes",
+  "ok": true,
+  "detail": {
+   "say": "yes",
+   "read": [
+    "[⚒ Bram the Guild Builder → @SimAnna] Agreed! I take up my hammer at once.",
+    "[Valoria] 9E • Project started: Blueprint:storage barn (212 blocks)."
+   ],
+   "sec": 1.4
+  },
+  "t": 144.4
+ },
+ {
+  "id": "yes-is-for-bram",
+  "ok": true,
+  "detail": [
+   [
+    "[⚒ Bram the Guild Builder → @SimAnna] Agreed! I take up my hammer at once.",
+    "[Valoria] 9E • Project started: Blueprint:storage barn (212 blocks)."
+   ],
+   {
+    "id": "dorin-simanna",
+    "type": "dorin",
+    "worker": "dorin",
+    "owner": "SimAnna",
+    "extra": "false",
+    "mult": "1.00",
+    "credit": "0",
+    "wages": "0",
+    "escrow": "0",
+    "paused": "false",
+    "reason": "none",
+    "unpaid": "false",
+    "closing": "false",
+    "enabled": "true",
+    "units": "0",
+    "funds": "227",
+    "has": "pay+supply+output",
+    "turn": "true",
+    "online": "true",
+    "held": "false",
+    "dim": "minecraft:overworld",
+    "at": "29,64,10",
+    "cave": "0"
+   }
+  ],
+  "t": 147.9
+ },
+ {
+  "id": "bram-cancel-any",
+  "ok": null,
+  "detail": {
+   "say": "@bram cancel",
+   "read": [
+    "[⚒ Bram the Guild Builder → @SimAnna] I would leave the work unfinished and return the fee for the rest. Shall I?",
+    "✦ Bram paused at (62,64,-19): put more Stone Bricks in a chest within 12 blocks of here. Then say '@bram resume'."
+   ],
+   "sec": 0.2
+  },
+  "t": 150.4
+ },
+ {
+  "id": "bram-cancel-yes",
+  "ok": null,
+  "detail": {
+   "say": "@bram yes",
+   "read": [
+    "[⚒ Bram the Guild Builder → @SimAnna] Then I lay the hammer down. What stands, stands.",
+    "[Valoria] +9E for the part that was not built"
+   ],
+   "sec": 1.2
+  },
+  "t": 154.2
+ },
+ {
+  "id": "dorin-fire",
+  "ok": true,
+  "detail": {
+   "say": "@dorin you're fired",
+   "read": [
+    "[⛏ Dorin Deepdelve → @SimAnna] End our contract? You get back everything I hold: 0 items and 0 Emeralds. Say 'yes' to end it."
+   ],
+   "sec": 0.1
+  },
+  "t": 156.8
+ },
+ {
+  "id": "dorin-fire-yes",
+  "ok": true,
+  "detail": {
+   "say": "@dorin yes",
+   "read": [
+    "multiplayer.player.left(⛏ [Miner] Dorin)",
+    "[⛏ Dorin Deepdelve → @SimAnna] Our contract is over. Farewell, and thank you."
+   ],
+   "sec": 0.0
+  },
+  "t": 159.4
+ },
+ {
+  "id": "tower",
+  "ok": true,
+  "detail": {
+   "say": "@bram build watchtower",
+   "read": [
+    "[⚒ Bram the Guild Builder → @SimAnna] Watchtower: 169 blocks for 8 Emeralds, about 2 min. Put the materials in a chest within 12 blocks of 82 64 16. Shall I start?",
+    "[Valoria] Still missing: 77 oak planks, 55 cobblestone, 28 oak log, 8 glass, 1 lantern.",
+    "[Valoria] I looked into 1 chest near 82 64 16 (2 blocks southeast) and your pack.\nOther chest? Look at it and say 'this is the material chest'.",
+    "[Valoria] Its edges glow for you now. Say 'show me' to see them again."
+   ],
+   "sec": 0.3
+  },
+  "t": 162.7
+ },
+ {
+  "id": "tower-missing",
+  "ok": true,
+  "detail": {
+   "say": "@bram what is missing?",
+   "read": [
+    "[⚒ Bram the Guild Builder → @SimAnna] Watchtower: 169 blocks for 8 Emeralds, about 2 min. Shall I start?",
+    "[Valoria] Every material I need is here already.",
+    "[Valoria] Its edges glow for you now. Say 'show me' to see them again."
+   ],
+   "sec": 1.2
+  },
+  "t": 166.5
+ },
+ {
+  "id": "tower-yes",
+  "ok": true,
+  "detail": {
+   "say": "@bram yes",
+   "read": [
+    "[⚒ Bram the Guild Builder → @SimAnna] Agreed! I take up my hammer at once.",
+    "[Valoria] 8E • Project started: Blueprint:watchtower (169 blocks)."
+   ],
+   "sec": 1.4
+  },
+  "t": 170.5
+ },
+ {
+  "id": "cancel",
+  "ok": true,
+  "detail": {
+   "say": "@bram hủy",
+   "read": [
+    "[⚒ Bram the Guild Builder → @SimAnna] I would leave the work unfinished and return the fee for the rest. Shall I?"
+   ],
+   "sec": 0.1
+  },
+  "t": 183.2
+ },
+ {
+  "id": "cancel-yes",
+  "ok": true,
+  "detail": {
+   "say": "@bram yes",
+   "read": [
+    "[⚒ Bram the Guild Builder → @SimAnna] Then I lay the hammer down. What stands, stands.",
+    "[Valoria] +4E for the part that was not built"
+   ],
+   "sec": 1.4
+  },
+  "t": 187.2
+ },
+ {
+  "id": "cancel-refund",
+  "ok": true,
+  "detail": {
+   "fee": 8,
+   "kept": 4
+  },
+  "t": 189.7
+ },
+ {
+  "id": "wand",
+  "ok": true,
+  "detail": {
+   "say": "@bram I lost my wand",
+   "read": [
+    "[⚒ Bram the Guild Builder → @SimAnna] Your Surveyor's Wand is still in your pack."
+   ],
+   "sec": 0.2
+  },
+  "t": 192.0
+ },
+ {
+  "id": "flatten-two-high",
+  "ok": true,
+  "detail": {
+   "say": "@bram san phẳng khu này",
+   "read": [
+    "[⚒ Bram the Guild Builder → @SimAnna] Levelling 12 by 2 by 11: 8 Emeralds, about 1 min. I need a chest for what I dig up within 12 blocks of 99 63 0. Shall I start?",
+    "[Valoria] Everything up to 1 block above that ground goes too, trees and walls included.",
+    "[Valoria] Grass on the marked ground becomes plain dirt. That costs no Emeralds.",
+    "[Valoria] Its edges glow for you now. Say 'show me' to see them again."
+   ],
+   "sec": 0.3
+  },
+  "t": 197.3
+ },
+ {
+  "id": "flatten-two-high-no",
+  "ok": null,
+  "detail": {
+   "say": "@bram no",
+   "read": [
+    "[⚒ Bram the Guild Builder → @SimAnna] As you wish. My hammer waits."
+   ],
+   "sec": 1.2
+  },
+  "t": 201.1
+ },
+ {
+  "id": "flatten",
+  "ok": true,
+  "detail": {
+   "say": "@bram san phẳng khu này",
+   "read": [
+    "[⚒ Bram the Guild Builder → @SimAnna] Levelling 12 by 9 by 11: 17 Emeralds, about 1 min. I need a chest for what I dig up within 12 blocks of 99 63 0. Shall I start?",
+    "[Valoria] Everything up to 8 blocks above that ground goes too, trees and walls included.",
+    "[Valoria] Grass on the marked ground becomes plain dirt. That costs no Emeralds.",
+    "[Valoria] 5 of the blocks in there look built by hand. Mark a smaller ground if they shall stay.",
+    "[Valoria] Its edges glow for you now. Say 'show me' to see them again.",
+    "[🗡 Pip the Runaway Squire → @SimAnna] Aha, a real opponent! I warn thee, I always shout before I strike. Wait, should I have told thee that? I practised on a fence post all morning. I won!"
+   ],
+   "sec": 0.2
+  },
+  "t": 207.6
+ },
+ {
+  "id": "flatten-yes",
+  "ok": true,
+  "detail": {
+   "say": "@bram yes",
+   "read": [
+    "[⚒ Bram the Guild Builder → @SimAnna] Agreed! I take up my hammer at once.",
+    "[Valoria] 17E • Project started: FlattenArea (517 blocks)."
+   ],
+   "sec": 0.2
+  },
+  "t": 210.3
+ },
+ {
+  "id": "flattened",
+  "ok": true,
+  "detail": {
+   "sec": 68,
+   "track": [
+    [
+     56,
+     "WORKING FlattenArea 462/517 (89%)"
+    ],
+    [
+     60,
+     "WORKING FlattenArea 478/517 (92%)"
+    ],
+    [
+     64,
+     "WORKING FlattenArea 500/517 (97%)"
+    ],
+    [
+     68,
+     "IDLE"
+    ]
+   ],
+   "chest": {
+    "dirt": 400,
+    "poppy": 1,
+    "rose_bush": 1,
+    "dandelion": 1,
+    "oak_planks": 5
+   },
+   "said": [
+    "[⚒ Bram the Guild Builder → @SimAnna] Agreed! I take up my hammer at once.",
+    "[Valoria] 17E • Project started: FlattenArea (517 blocks).",
+    "✦ Bram finished FlattenArea."
+   ]
+  },
+  "t": 227.9
+ },
+ {
+  "id": "dirt-kept",
+  "ok": true,
+  "detail": {
+   "dirt": 400,
+   "poppy": 1,
+   "rose_bush": 1,
+   "dandelion": 1,
+   "oak_planks": 5
+  },
+  "t": 227.9
+ },
+ {
+  "id": "plants-went-along",
+  "ok": true,
+  "detail": {
+   "left": [],
+   "chest": {
+    "dirt": 400,
+    "poppy": 1,
+    "rose_bush": 1,
+    "dandelion": 1,
+    "oak_planks": 5
+   }
+  },
+  "t": 227.9
+ },
+ {
+  "id": "bridge",
+  "ok": true,
+  "detail": {
+   "say": "@bram xây cầu gỗ sồi",
+   "read": [
+    "[⚒ Bram the Guild Builder → @SimAnna] 35 blocks across: 10 Emeralds, about 2 min. Shall I start?",
+    "[Valoria] Every material I need is here already.",
+    "[Valoria] Its edges glow for you now. Say 'show me' to see them again."
+   ],
+   "sec": 0.4
+  },
+  "t": 233.1
+ },
+ {
+  "id": "bridge-yes",
+  "ok": true,
+  "detail": {
+   "say": "@bram yes",
+   "read": [
+    "[⚒ Bram the Guild Builder → @SimAnna] Agreed! I take up my hammer at once.",
+    "[Valoria] 10E • Project started: Bridge:oak planks (229 blocks).",
+    "[🔨 Bram the Guild Builder → @SimAnna] You have been good to me: we are acquainted now. My work costs you 5% less and goes 10% faster."
+   ],
+   "sec": 1.3
+  },
+  "t": 237.1
+ },
+ {
+  "id": "after-kill",
+  "ok": true,
+  "detail": {
+   "say": "@bram status",
+   "read": [
+    "[⚒ Bram the Guild Builder → @SimAnna] Let me check my ledger for you, SimAnna...",
+    "[Valoria] Bridge oak planks: 63 of 229 blocks (28%).",
+    "[Valoria] You have paid me 39 Emeralds so far: we are acquainted. My work costs you 5% less and goes 10% faster. 89 more and we are partners."
+   ],
+   "sec": 0.2
+  },
+  "t": 317.0
+ },
+ {
+  "id": "after-kill-resume",
+  "ok": true,
+  "detail": {
+   "say": "@bram resume",
+   "read": [
+    "[⚒ Bram the Guild Builder → @SimAnna] Back to the stonework we go, SimAnna!"
+   ],
+   "sec": 1.4
+  },
+  "t": 321.0
+ },
+ {
+  "id": "bridge",
+  "ok": true,
+  "detail": {
+   "holes": [],
+   "sec": 88,
+   "track": [
+    [
+     72,
+     "WORKING Bridge:oak_planks 206/229 (90%)"
+    ],
+    [
+     76,
+     "WORKING Bridge:oak_planks 213/229 (93%)"
+    ],
+    [
+     80,
+     "WORKING Bridge:oak_planks 220/229 (96%)"
+    ],
+    [
+     84,
+     "WORKING Bridge:oak_planks 227/229 (99%)"
+    ],
+    [
+     88,
+     "IDLE"
+    ]
+   ],
+   "said": [
+    "[⚒ Bram the Guild Builder → @SimAnna] Let me check my ledger for you, SimAnna...",
+    "[Valoria] Bridge oak planks: 63 of 229 blocks (28%).",
+    "[Valoria] You have paid me 39 Emeralds so far: we are acquainted. My work costs you 5% less and goes 10% faster. 89 more and we are partners.",
+    "[⚒ Bram the Guild Builder → @SimAnna] Back to the stonework we go, SimAnna!",
+    "✦ Bram finished Bridge:oak_planks."
+   ]
+  },
+  "t": 343.5
+ },
+ {
+  "id": "design-read-once",
+  "ok": true,
+  "detail": {
+   "seconds for three estimates": [
+    0.185,
+    0.094,
+    0.085
+   ]
+  },
+  "t": 344.3
+ },
+ {
+  "id": "ship",
+  "ok": true,
+  "detail": {
+   "say": "@bram build black pearl ship",
+   "read": [
+    "multiplayer.player.left(⚒ [Builder] Bram)",
+    "multiplayer.player.joined(⚒ [Builder] Bram)",
+    "[⚒ Bram the Guild Builder → @SimAnna] Black pearl ship: 56082 blocks for 2132 Emeralds, about 12.5 hours. Put the materials in a chest within 12 blocks of 58 63 46. Shall I start?",
+    "[Valoria] I would build at your marked corner 58 63 46, 59 blocks east.\nTo have it where you stand, add 'here': '@bram build cottage here'.",
+    "[Valoria] Still missing: 4599 stripped dark oak wood, 4004 mud, 3891 polished blackstone, 3802 cracked polished blackstone bricks, 3682 tinted glass, 3641 dark oak fence, 3430 polished blackstone bricks, 3401 blackstone, 3030 dark oak slab, 2524 dark oak trapdoor, 1909 cracked deepslate tiles, 1725 mangrove wood. And 131 more kinds.",
+    "[Valoria] I looked into 1 chest near 58 63 46 (59 blocks east) and your pack.\nOther chest? Look at it and say 'this is the material chest'.",
+    "[Valoria] 225 chests, barrels and the like are left out. Set them yourself.",
+    "[Valoria] Its edges glow for you now. Say 'show me' to see them again."
+   ],
+   "sec": 0.1
+  },
+  "t": 347.0
+ },
+ {
+  "id": "ship-lag",
+  "ok": null,
+  "detail": {
+   "slowest": [],
+   "sec": 3.2
+  },
+  "t": 347.5
+ },
+ {
+  "id": "ship-no",
+  "ok": null,
+  "detail": {
+   "say": "@bram no",
+   "read": [
+    "[⚒ Bram the Guild Builder → @SimAnna] As you wish. My hammer waits."
+   ],
+   "sec": 0.9
+  },
+  "t": 350.5
+ },
+ {
+  "id": "house",
+  "ok": true,
+  "detail": {
+   "say": "@bram build simple house",
+   "read": [
+    "multiplayer.player.left(⚒ [Builder] Bram)",
+    "multiplayer.player.joined(⚒ [Builder] Bram)",
+    "[⚒ Bram the Guild Builder → @SimAnna] Simple house: 3611 blocks for 138 Emeralds, about 37 min. Put the materials in a chest within 12 blocks of 58 63 46. Shall I start?",
+    "[Valoria] I would build at your marked corner 58 63 46, 64 blocks west.\nTo have it where you stand, add 'here': '@bram build cottage here'.",
+    "[Valoria] Still missing: 474 dark oak planks, 445 stripped dark oak wood, 184 spruce trapdoor, 178 dark oak stairs, 149 cobbled deepslate, 136 dark oak fence, 135 deepslate brick stairs, 134 cobbled deepslate stairs, 134 deepslate bricks, 127 stripped spruce wood, 119 stripped spruce log, 118 spruce stairs. And 55 more kinds.",
+    "[Valoria] I looked into 1 chest near 58 63 46 (64 blocks west) and your pack.\nOther chest? Look at it and say 'this is the material chest'.",
+    "[Valoria] 81 chests, barrels and the like are left out. Set them yourself.",
+    "[Valoria] Its edges glow for you now. Say 'show me' to see them again."
+   ],
+   "sec": 0.9
+  },
+  "t": 354.8
+ },
+ {
+  "id": "house-missing",
+  "ok": true,
+  "detail": {
+   "say": "@bram what is missing?",
+   "read": [
+    "[⚒ Bram the Guild Builder → @SimAnna] Simple house: 3611 blocks for 138 Emeralds, about 37 min. Put the materials in a chest within 12 blocks of 58 63 46. Shall I start?",
+    "[Valoria] I would build at your marked corner 58 63 46, 64 blocks west.\nTo have it where you stand, add 'here': '@bram build cottage here'.",
+    "[Valoria] Still missing: 474 dark oak planks, 445 stripped dark oak wood, 184 spruce trapdoor, 178 dark oak stairs, 149 cobbled deepslate, 136 dark oak fence, 135 deepslate brick stairs, 134 cobbled deepslate stairs, 134 deepslate bricks, 127 stripped spruce wood, 119 stripped spruce log, 118 spruce stairs. And 55 more kinds.",
+    "[Valoria] I looked into 1 chest near 58 63 46 (64 blocks west) and your pack.\nOther chest? Look at it and say 'this is the material chest'.",
+    "[Valoria] 81 chests, barrels and the like are left out. Set them yourself.",
+    "[Valoria] Its edges glow for you now. Say 'show me' to see them again."
+   ],
+   "sec": 1.0
+  },
+  "t": 358.6
+ },
+ {
+  "id": "ship-mspt",
+  "ok": null,
+  "detail": [
+   1.1,
+   1.1
+  ],
+  "t": 359.1
+ },
+ {
+  "id": "smalltalk",
+  "ok": null,
+  "detail": {
+   "say": "@bram do you ever get tired?",
+   "read": [
+    "[⚒ Bram the Guild Builder → @SimAnna] A bit tired, but glad of the company, SimAnna."
+   ],
+   "sec": 1.4
+  },
+  "t": 362.5
+ },
+ {
+  "id": "fire",
+  "ok": true,
+  "detail": {
+   "say": "@bram I don't need you any more, you are dismissed",
+   "read": [
+    "[⚒ Bram the Guild Builder → @SimAnna] As you wish, SimAnna. My hammer waits."
+   ],
+   "sec": 1.5
+  },
+  "t": 366.5
+ },
+ {
+  "id": "fire-yes",
+  "ok": null,
+  "detail": {
+   "say": "@bram yes",
+   "read": [
+    "[⚒ Bram the Guild Builder → @SimAnna] All right, SimAnna. Say the word when you need me."
+   ],
+   "sec": 1.5
+  },
+  "t": 370.6
+ },
+ {
+  "id": "end",
+  "ok": null,
+  "detail": [
+   "WORKER id=bram-simanna type=bram worker=bram owner=SimAnna extra=false mult=1.00 credit=0 wages=52 escrow=0 paused=false reason=none unpaid=false closing=false enabled=true units=0 funds=192 has=pay turn=true online=true held=false dim=minecraft:overworld at=29,64,10",
+   192,
+   13,
+   "There are 3 of a max of 40 players online: SimAnna, 🏆 [Herald] Valen, ⚒ [Builder] Bram"
+  ],
+  "t": 371.1
+ },
+ {
+  "id": "client:SimOp",
+  "ok": null,
+  "detail": {
+   "why": "ConnectionError('server closed the connection')",
+   "unread": [],
+   "deaths": 0
+  },
+  "t": 371.1
+ }
+]

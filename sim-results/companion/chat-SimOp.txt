@@ -1,0 +1,52 @@
+     8.0 ✦ Welcome to Valoria, SimOp.
+     8.0 Call @god anywhere for blessings, dawn, clear skies, or guidance.
+     8.0 Look at any NPC or tag @name to speak, trade, or take errands.
+     8.0 Hang a Bell at home to ward off outlaw spawns, or type !afk when away.
+     8.0 Unsure where to begin? Type !next. For all words of power, type !guide.
+     9.5 multiplayer.player.joined(Barnaby)
+    10.5 multiplayer.player.joined(Orin)
+    11.5 multiplayer.player.joined(Lyra)
+    12.6 multiplayer.player.joined(Aldric)
+    13.5 multiplayer.player.joined(Cedric)
+    14.3 [⚖ Barnaby the Peddler] Bright sun over Valoria today, Orin Ironforge — perfect weather to dry the caravan canvases and count SimAnna's coin.
+    14.6 multiplayer.player.joined(Eldrin)
+    15.5 multiplayer.player.joined(Thorne)
+    16.5 multiplayer.player.joined(Freya)
+    16.5 [⚒ Orin Ironforge] Indeed, Barnaby the Peddler! Fair skies bring bold travelers out from their halls.
+    17.5 multiplayer.player.joined(Valen)
+    18.3 [Valoria] Guild traders have arrived. Walk close to talk or right-click to browse.
+    21.2 chat.type.advancement.task(SimAnna, chat.square_brackets(advancements.story.obtain_armor.title()))
+    37.6 multiplayer.player.joined(Sera)
+   167.8 multiplayer.player.left(SimAnna)
+   167.9 multiplayer.player.left(🛡 [Ally] Sera)
+   180.9 multiplayer.player.joined(SimAnna)
+   181.1 multiplayer.player.joined(🛡 [Ally] Sera)
+   188.2 multiplayer.player.left(SimAnna)
+   188.2 multiplayer.player.left(🛡 [Ally] Sera)
+   188.5 multiplayer.player.joined(Pip)
+   195.5 [🗡 Pip the Runaway Squire → @SimOp] Aha, a real opponent! I warn thee, I always shout before I strike. Wait, should I have told thee that? I practised on a fence post all morning. I won!
+   201.0 multiplayer.player.joined(🛡 [Ally] Sera)
+   201.5 [⚖ Barnaby the Peddler] Look how lively the noon road is, Orin Ironforge — even the couriers ride faster when SimOp keeps the wilds in check.
+   201.9 [⚔ Captain Thorne → @SimOp] A sturdy choice, SimOp! Sera the Shieldmaiden shall guard your flank — let her step forth!
+   201.9 [Valoria] Hired Sera the Shieldmaiden for 20m (-16 Emeralds) • Say '@sera extend 1 hour' to pay ahead, or '@sera status'.
+   203.7 [⚒ Orin Ironforge] True enough, Barnaby the Peddler! Honest trade thrives beneath a clear midday sky.
+   206.7 [🛡 Sera the Shieldmaiden → @SimOp] Glad to march at your side! Just give the word to follow or hold guard!
+   207.5 multiplayer.player.joined(SimAnna)
+   209.8 [🛡 Sera the Shieldmaiden → @SimAnna] Steel polished and strap tightened! Point the way, commander — Sera holds the front!
+   228.7 [🛡 Sera the Shieldmaiden → @SimOp] It has been an honor fighting beside you, SimOp. Call upon the Mercenary Guild whenever you need Sera again!
+   228.7 multiplayer.player.left(🛡 [Ally] Sera)
+   228.7 [bar] Sera the Shieldmaiden returned to the guildhall.
+   233.9 [🗡 Pip the Runaway Squire → @SimAnna] En garde! My master says I leap too far and breathe too hard. Prove him wrong with me! I practised on a fence post all morning. I won!
+   240.1 multiplayer.player.joined(🛡 [Ally] Sera)
+   245.0 [🛡 Sera the Shieldmaiden → @SimOp] Glad to march at your side! Just give the word to follow or hold guard!
+   245.0 [🛡 Sera the Shieldmaiden → @SimAnna] Steel polished and strap tightened! Point the way, commander — Sera holds the front!
+   246.8 chat.type.advancement.task(SimAnna, chat.square_brackets(advancements.story.enter_the_nether.title()))
+   248.0 multiplayer.player.left(🛡 [Ally] Sera)
+   248.3 multiplayer.player.joined(🛡 [Ally] Sera)
+   252.5 multiplayer.player.left(🛡 [Ally] Sera)
+   252.8 multiplayer.player.joined(🛡 [Ally] Sera)
+   256.7 [🛡 Sera the Shieldmaiden → @SimOp] Glad to march at your side! Just give the word to follow or hold guard!
+   256.7 [🛡 Sera the Shieldmaiden → @SimAnna] Sera the Shieldmaiden reporting! Lead on — my shield stands between you and Valoria's perils!
+   259.0 [🛡 Sera the Shieldmaiden → @SimAnna] I am not sure what you mean, SimAnna. Ask me what I can do, or about somebody we know.
+   263.0 [🛡 Sera the Shieldmaiden → @SimAnna] It has been an honor fighting beside you, SimAnna. Call upon the Mercenary Guild whenever you need Sera again!
+   263.0 multiplayer.player.left(🛡 [Ally] Sera)

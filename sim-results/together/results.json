@@ -1,0 +1,637 @@
+[
+ {
+  "id": "how-it-stands",
+  "ok": true,
+  "detail": {
+   "say": "!npc together",
+   "read": [
+    "[Valoria] Play together is ON: hired NPCs, their chests, villagers and buildings are everybody's."
+   ],
+   "sec": 0.1
+  },
+  "t": 25.2
+ },
+ {
+  "id": "not-for-players",
+  "ok": true,
+  "detail": {
+   "say": "!npc together off",
+   "read": [
+    "[Valoria] Only an operator can change this. '!npc together' shows how it stands."
+   ],
+   "sec": 0.0
+  },
+  "t": 27.8
+ },
+ {
+  "id": "mod-agrees",
+  "ok": true,
+  "detail": "TOGETHER true",
+  "t": 28.3
+ },
+ {
+  "id": "anna-ask",
+  "ok": true,
+  "detail": {
+   "say": "@cedric I would like to hire Bram",
+   "read": [
+    "multiplayer.player.joined(Bram)",
+    "[🔨 Bram the Guild Builder → @SimAnna] Which chest shall hold my pay? Look at one and say 'this one', or say 'place a chest here' and I set one down where you look.",
+    "[🏛 Master Cedric → @SimAnna] Splendid choice, SimAnna! Summoning Bram the Guild Builder (Journeyman) with a Surveyor's Wand — remember, my friends earn up to -30% off labor!",
+    "[Valoria] Bram (Journeyman, 1.7 blk/s) arrived! Right-click corners with Surveyor's Wand, then say '@bram flatten', '@bram blueprints', '@bram build watchtower', or '@bram move here'!"
+   ],
+   "sec": 0.4
+  },
+  "t": 31.7
+ },
+ {
+  "id": "bram-pay",
+  "ok": true,
+  "detail": {
+   "say": "@bram this is the pay chest",
+   "read": [
+    "[🔨 Bram the Guild Builder → @SimAnna] I take my pay from the chest at 10, 64, 4. Everything is in place."
+   ],
+   "sec": 0.2
+  },
+  "t": 39.2
+ },
+ {
+  "id": "odette-hired",
+  "ok": true,
+  "detail": "CREATED id=odette-simanna worker=odette extra=false mult=1.00",
+  "t": 39.7
+ },
+ {
+  "id": "dorin-hired",
+  "ok": true,
+  "detail": "CREATED id=dorin-simanna worker=dorin extra=false mult=1.00",
+  "t": 39.7
+ },
+ {
+  "id": "binh-shows-chest",
+  "ok": true,
+  "detail": {
+   "say": "@dorin this is the pay chest",
+   "read": [
+    "[⛏ Dorin Deepdelve → @SimBinh] I take my pay from the chest at 10, 64, 4. I share it with Bram. Which chest takes what I dig? Look at one and say 'this one',",
+    "[⛏ Dorin Deepdelve → @SimBinh] or 'the same chest' for my pay chest, or 'place a chest here'."
+   ],
+   "sec": 0.1
+  },
+  "t": 42.6
+ },
+ {
+  "id": "for-all",
+  "ok": true,
+  "detail": {
+   "say": "@odette this is the pay chest for everyone",
+   "read": [
+    "[⚖ Odette the Broker → @SimBinh] From now on the chest at 10, 64, 4 pays Odette, Bram and Dorin. Which chest holds the goods to sell? Look at one and say 'this one', or say 'place a chest here'."
+   ],
+   "sec": 0.0
+  },
+  "t": 45.2
+ },
+ {
+  "id": "one-chest-for-all",
+  "ok": true,
+  "detail": [
+   {
+    "id": "odette-simanna",
+    "type": "odette",
+    "worker": "odette",
+    "owner": "SimAnna",
+    "extra": "false",
+    "mult": "1.00",
+    "credit": "0",
+    "wages": "0",
+    "escrow": "0",
+    "paused": "false",
+    "reason": "none",
+    "unpaid": "false",
+    "closing": "false",
+    "enabled": "true",
+    "units": "0",
+    "funds": "128",
+    "has": "pay",
+    "turn": "true",
+    "online": "false",
+    "held": "false",
+    "dim": "minecraft:overworld",
+    "at": "9,64,4"
+   },
+   {
+    "id": "dorin-simanna",
+    "type": "dorin",
+    "worker": "dorin",
+    "owner": "SimAnna",
+    "extra": "false",
+    "mult": "1.00",
+    "credit": "0",
+    "wages": "0",
+    "escrow": "0",
+    "paused": "false",
+    "reason": "none",
+    "unpaid": "false",
+    "closing": "false",
+    "enabled": "true",
+    "units": "0",
+    "funds": "128",
+    "has": "pay+supply",
+    "turn": "true",
+    "online": "false",
+    "held": "false",
+    "dim": "minecraft:overworld",
+    "at": "9,64,4",
+    "cave": "0"
+   }
+  ],
+  "t": 45.7
+ },
+ {
+  "id": "dorin-status",
+  "ok": true,
+  "detail": {
+   "say": "@dorin status",
+   "read": [
+    "[⛏ Dorin Deepdelve → @SimBinh] I am resting and come back when there is work. So far 0 blocks dug; 128 Emeralds left for wages. Which chest takes what I dig? Look at one and say 'this one',",
+    "[⛏ Dorin Deepdelve → @SimBinh] or 'the same chest' for my pay chest, or 'place a chest here'. You have paid me 0 Emeralds so far: we are strangers still. 32 more and we are acquainted."
+   ],
+   "sec": 0.2
+  },
+  "t": 48.0
+ },
+ {
+  "id": "not-his-to-fire",
+  "ok": true,
+  "detail": {
+   "say": "@dorin you're fired",
+   "read": [
+    "[⛏ Dorin Deepdelve → @SimBinh] Only SimAnna, who hired me, or an operator can end our contract. 'Pause' works for all."
+   ],
+   "sec": 0.1
+  },
+  "t": 50.6
+ },
+ {
+  "id": "not-his-bram",
+  "ok": true,
+  "detail": {
+   "say": "@bram you are dismissed",
+   "read": [
+    "[⚒ Bram the Guild Builder → @SimBinh] Only SimAnna, who hired me, or an operator can end this contract."
+   ],
+   "sec": 0.2
+  },
+  "t": 53.4
+ },
+ {
+  "id": "still-hired",
+  "ok": true,
+  "detail": "",
+  "t": 53.9
+ },
+ {
+  "id": "a-kind-of-goods",
+  "ok": true,
+  "detail": {
+   "say": "@odette sell all crop",
+   "read": [
+    "[⚖ Odette the Broker → @SimBinh] I will sell all the wheat, carrot, potato, beetroot, pumpkin, melon, sugar cane, sweet berries and nether wart. Which chest holds the goods to sell? Look at one and say 'this one',",
+    "[⚖ Odette the Broker → @SimBinh] or say 'place a chest here'."
+   ],
+   "sec": 0.2
+  },
+  "t": 56.1
+ },
+ {
+  "id": "all-but-one",
+  "ok": true,
+  "detail": {
+   "say": "@odette bán hết trừ kim cương",
+   "read": [
+    "[⚖ Odette the Broker → @SimBinh] Shall I sell all of this: everything villagers buy except diamond? Say 'yes'."
+   ],
+   "sec": 0.1
+  },
+  "t": 58.9
+ },
+ {
+  "id": "all-but-one-no",
+  "ok": null,
+  "detail": {
+   "say": "@odette no",
+   "read": [
+    "[⚖ Odette the Broker → @SimBinh] Very well, nothing changes."
+   ],
+   "sec": 0.0
+  },
+  "t": 61.5
+ },
+ {
+  "id": "unknown-goods",
+  "ok": true,
+  "detail": {
+   "say": "@odette sell all my swords",
+   "read": [
+    "[⚖ Odette the Broker → @SimBinh] I know no villager who buys that. Name goods like wheat or iron, or a kind: 'sell all crops', 'sell all meat'."
+   ],
+   "sec": 0.2
+  },
+  "t": 64.2
+ },
+ {
+  "id": "odette-begin",
+  "ok": true,
+  "detail": {
+   "say": "@odette di chuyển villager giúp tôi",
+   "read": [
+    "[⚖ Odette the Broker → @SimBinh] Take this Surveyor's Wand. Right-click each villager with the Surveyor's Wand, then the ground where he shall stand. For a cage click its wall from outside.",
+    "[⚖ Odette the Broker → @SimBinh] Then say 'ready', or 'cancel'."
+   ],
+   "sec": 0.2
+  },
+  "t": 67.0
+ },
+ {
+  "id": "no-refusal",
+  "ok": true,
+  "detail": "[bar] ✦ 1 villager, 0 places. Now click where number 1 shall stand. [bar] ✦ 1 villager, 1 place, 5 Emeralds. Tell Odette 'ready'.",
+  "t": 70.6
+ },
+ {
+  "id": "odette-ready",
+  "ok": true,
+  "detail": {
+   "say": "@odette ready",
+   "read": [
+    "[⚖ Odette the Broker → @SimBinh] Villagers to move: 1, for 5 Emeralds. Shall I?"
+   ],
+   "sec": 0.1
+  },
+  "t": 72.8
+ },
+ {
+  "id": "odette-yes",
+  "ok": true,
+  "detail": {
+   "say": "@odette yes",
+   "read": [
+    "[⚖ Odette the Broker → @SimBinh] I am on my way. Leave their places free until they stand there."
+   ],
+   "sec": 0.1
+  },
+  "t": 75.4
+ },
+ {
+  "id": "villager-moved",
+  "ok": true,
+  "detail": [
+   30.5,
+   64.0,
+   10.5
+  ],
+  "t": 82.5
+ },
+ {
+  "id": "odette-paid-from-the-chest",
+  "ok": true,
+  "detail": 5,
+  "t": 82.5
+ },
+ {
+  "id": "flatten",
+  "ok": true,
+  "detail": {
+   "say": "@bram flatten",
+   "read": [
+    "[⚒ Bram the Guild Builder → @SimBinh] Levelling 20 by 9 by 20: 48 Emeralds, about 4 min. I need a chest for what I dig up within 12 blocks of 60 63 0. Shall I start?",
+    "[Valoria] Everything up to 8 blocks above that ground goes too, trees and walls included.",
+    "[Valoria] Grass on the marked ground becomes plain dirt. That costs no Emeralds.",
+    "[Valoria] Its edges glow for you now. Say 'show me' to see them again."
+   ],
+   "sec": 0.3
+  },
+  "t": 87.7
+ },
+ {
+  "id": "flatten-yes",
+  "ok": true,
+  "detail": {
+   "say": "@bram yes",
+   "read": [
+    "[⚒ Bram the Guild Builder → @SimBinh] Agreed! I take up my hammer at once.",
+    "[Valoria] 48E • Project started: FlattenArea (1568 blocks)."
+   ],
+   "sec": 1.3
+  },
+  "t": 91.7
+ },
+ {
+  "id": "fee-from-the-chest",
+  "ok": true,
+  "detail": 48,
+  "t": 104.2
+ },
+ {
+  "id": "binh's-job",
+  "ok": true,
+  "detail": "AUDIT bot=Bram mode=FLATTEN remaining=1550 escrow=0 placed=0 done=18 paused=false owner=SimBinh",
+  "t": 104.2
+ },
+ {
+  "id": "anna-halts",
+  "ok": true,
+  "detail": {
+   "say": "@bram pause the work",
+   "read": [
+    "[⚒ Bram the Guild Builder → @SimAnna] Tools down, SimAnna. Tell me when to go on."
+   ],
+   "sec": 0.1
+  },
+  "t": 106.4
+ },
+ {
+  "id": "halted",
+  "ok": true,
+  "detail": "WORKING FlattenArea 18/1568 (1%) PAUSED:asked",
+  "t": 106.9
+ },
+ {
+  "id": "binh-resumes",
+  "ok": true,
+  "detail": {
+   "say": "@bram resume",
+   "read": [
+    "[⚒ Bram the Guild Builder → @SimBinh] Back to the stonework we go, SimBinh!"
+   ],
+   "sec": 0.2
+  },
+  "t": 109.2
+ },
+ {
+  "id": "goes-on",
+  "ok": true,
+  "detail": "Displaying particle minecraft:end_rodWORKING FlattenArea 34/1568 (2%)",
+  "t": 109.7
+ },
+ {
+  "id": "anna-cancels",
+  "ok": true,
+  "detail": {
+   "say": "@bram cancel the job",
+   "read": [
+    "[⚒ Bram the Guild Builder → @SimAnna] I would leave the work unfinished and return the fee for the rest. Shall I?",
+    "multiplayer.player.left(⚖ [Broker] Odette)"
+   ],
+   "sec": 0.2
+  },
+  "t": 113.6
+ },
+ {
+  "id": "anna-yes",
+  "ok": true,
+  "detail": {
+   "say": "@bram yes",
+   "read": [
+    "[⚒ Bram the Guild Builder → @SimAnna] Then I lay the hammer down. What stands, stands.",
+    "[Valoria] +45E for the part that was not built"
+   ],
+   "sec": 0.1
+  },
+  "t": 116.4
+ },
+ {
+  "id": "refund-to-the-employer",
+  "ok": true,
+  "detail": [
+   48,
+   45,
+   0
+  ],
+  "t": 118.9
+ },
+ {
+  "id": "saved",
+  "ok": true,
+  "detail": "",
+  "t": 121.3
+ },
+ {
+  "id": "delete",
+  "ok": true,
+  "detail": {
+   "say": "@bram delete blueprint brick_shed",
+   "read": [
+    "[⚒ Bram the Guild Builder → @SimBinh] Throw the design 'brick shed' away for good? Say 'yes'."
+   ],
+   "sec": 0.2
+  },
+  "t": 123.5
+ },
+ {
+  "id": "delete-yes",
+  "ok": true,
+  "detail": {
+   "say": "@bram yes",
+   "read": [
+    "[⚒ Bram the Guild Builder → @SimBinh] I look for 'brick shed' on the shelf.",
+    "[Valoria] Blueprint 'brick_shed' deleted."
+   ],
+   "sec": 1.4
+  },
+  "t": 127.5
+ },
+ {
+  "id": "design-gone",
+  "ok": true,
+  "detail": "BLUEPRINTS builtin=watchtower,cottage,storage_barn,bridge,wall_segment custom=black_pearl_ship,colosseum,japanese_medium_house,large_spruce_house,medium_house_2,medium_house,mega_house,old_mansion,old_trading_hall,simple_house",
+  "t": 128.0
+ },
+ {
+  "id": "cave",
+  "ok": true,
+  "detail": {
+   "say": "@dorin come caving with me",
+   "read": [
+    "[⛏ Dorin Deepdelve → @SimBinh] Caving with you, 20 minutes for 6 Emeralds: torches and all ore included. Say 'yes' and I come."
+   ],
+   "sec": 0.2
+  },
+  "t": 131.0
+ },
+ {
+  "id": "cave-yes",
+  "ok": true,
+  "detail": {
+   "say": "@dorin yes",
+   "read": [
+    "[⛏ Dorin Deepdelve → @SimBinh] Lead on! 20 minutes, I light the way and dig what shines. Say 'take me up', 'wait here' or 'that's enough' at any time."
+   ],
+   "sec": 0.1
+  },
+  "t": 133.8
+ },
+ {
+  "id": "dorin-with-binh",
+  "ok": true,
+  "detail": [
+   139.5,
+   64.0,
+   60.5
+  ],
+  "t": 134.3
+ },
+ {
+  "id": "busy-with-binh",
+  "ok": true,
+  "detail": {
+   "say": "@dorin follow me",
+   "read": [
+    "[⛏ Dorin Deepdelve → @SimAnna] I am caving with SimBinh now. Ask me again when we are back."
+   ],
+   "sec": 0.1
+  },
+  "t": 136.4
+ },
+ {
+  "id": "cave-over",
+  "ok": true,
+  "detail": {
+   "say": "@dorin that's enough",
+   "read": [
+    "[⛏ Dorin Deepdelve → @SimBinh] Enough stone for today. Call me again when the deep calls you. The unused time is worth 5 Emeralds; I keep them for your next wages."
+   ],
+   "sec": 0.2
+  },
+  "t": 139.2
+ },
+ {
+  "id": "off",
+  "ok": true,
+  "detail": {
+   "say": "!npc together off",
+   "read": [
+    "[Valoria] Play together is OFF: each player has his own NPCs, chests, villagers and buildings."
+   ],
+   "sec": 0.1
+  },
+  "t": 141.9
+ },
+ {
+  "id": "no-dorin-of-his-own",
+  "ok": true,
+  "detail": {
+   "say": "@dorin status",
+   "read": [
+    "[⛏ Dorin Deepdelve → @SimBinh] We have not met. Speak with Orin first to hire Dorin. Orin: 155 blocks west."
+   ],
+   "sec": 0.1
+  },
+  "t": 144.5
+ },
+ {
+  "id": "no-bram-of-his-own",
+  "ok": true,
+  "detail": {
+   "say": "@bram status",
+   "read": [
+    "[Valoria] Speak to Master Cedric to hire Bram first.\nCedric: 143 blocks northwest."
+   ],
+   "sec": 0.0
+  },
+  "t": 147.1
+ },
+ {
+  "id": "anna-keeps-hers",
+  "ok": true,
+  "detail": {
+   "say": "@dorin status",
+   "read": [
+    "[⛏ Dorin Deepdelve → @SimAnna] I am at 138, 64, 58. So far 0 blocks dug; 74 Emeralds left for wages. Which chest takes what I dig? Look at one and say 'this one',",
+    "[⛏ Dorin Deepdelve → @SimAnna] or 'the same chest' for my pay chest, or 'place a chest here'. You have paid me 1 Emerald so far: we are strangers still. 31 more and we are acquainted."
+   ],
+   "sec": 0.2
+  },
+  "t": 149.9
+ },
+ {
+  "id": "anna's-chest-is-hers",
+  "ok": true,
+  "detail": [
+   "CREATED id=odette-simbinh worker=odette extra=false mult=1.00",
+   "ERR claimed_by:SimAnna"
+  ],
+  "t": 150.4
+ },
+ {
+  "id": "still-in-anna's-market",
+  "ok": true,
+  "detail": [
+   8.5,
+   64.0,
+   30.5
+  ],
+  "t": 150.4
+ },
+ {
+  "id": "lucan-begin",
+  "ok": true,
+  "detail": {
+   "say": "@odette di chuyển villager giúp tôi",
+   "read": [
+    "[⚖ Odette the Broker → @SimBinh] Right-click each villager with the Surveyor's Wand, then the ground where he shall stand. For a cage click its wall from outside. Then say 'ready', or 'cancel'."
+   ],
+   "sec": 0.1
+  },
+  "t": 152.6
+ },
+ {
+  "id": "anna's-villager-is-hers",
+  "ok": true,
+  "detail": "[bar] ✦ That villager trades for SimAnna. [bar] ✦ First right-click the villagers who shall move.",
+  "t": 156.2
+ },
+ {
+  "id": "off-after-restart",
+  "ok": true,
+  "detail": "TOGETHER false",
+  "t": 210.0
+ },
+ {
+  "id": "on",
+  "ok": true,
+  "detail": {
+   "say": "!npc together on",
+   "read": [
+    "[Valoria] Play together is ON: hired NPCs, their chests, villagers and buildings are everybody's."
+   ],
+   "sec": 0.1
+  },
+  "t": 212.2
+ },
+ {
+  "id": "dorin-again",
+  "ok": true,
+  "detail": {
+   "say": "@dorin status",
+   "read": [
+    "[⛏ Dorin Deepdelve → @SimBinh] I am resting and come back when there is work. So far 0 blocks dug; 74 Emeralds left for wages. Which chest takes what I dig? Look at one and say 'this one',",
+    "[⛏ Dorin Deepdelve → @SimBinh] or 'the same chest' for my pay chest, or 'place a chest here'. You have paid me 1 Emerald so far: we are strangers still. 31 more and we are acquainted."
+   ],
+   "sec": 0.1
+  },
+  "t": 215.0
+ },
+ {
+  "id": "client:SimAnna",
+  "ok": null,
+  "detail": {
+   "why": "ConnectionError('server closed the connection')",
+   "unread": [],
+   "deaths": 0
+  },
+  "t": 215.5
+ }
+]

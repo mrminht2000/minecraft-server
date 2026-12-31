@@ -1,0 +1,68 @@
+   208.2 multiplayer.player.left(Db022)
+   209.6 chat.type.advancement.challenge(Db030, chat.square_brackets(advancements.nether.netherite_armor.title()))
+   209.9 multiplayer.player.joined(🛡 [Raider] Vanguard)
+   210.0 ✦ Welcome to Valoria, Db030.
+   210.0 Call @god anywhere for blessings, dawn, clear skies, or guidance.
+   210.0 Look at any NPC or tag @name to speak, trade, or take errands.
+   210.0 Hang a Bell at home to ward off outlaw spawns, or type !afk when away.
+   210.0 Unsure where to begin? Type !next. For all words of power, type !guide.
+   210.9 multiplayer.player.joined(Db031)
+   210.9 multiplayer.player.left(Db023)
+   212.4 chat.type.advancement.challenge(Db031, chat.square_brackets(advancements.nether.netherite_armor.title()))
+   212.6 multiplayer.player.joined(🧪 [Outlaw] Sylas)
+   212.7 [bar] ✦ Vanguard lowers their Spear to charge!
+   213.5 [🛡 Valoria Vanguard → @Db030] Close ranks, squad! Let this warrior earn every inch! Shield firm, spirits high!
+   214.4 chat.type.advancement.task(Db019, chat.square_brackets(advancements.nether.obtain_blaze_rod.title()))
+   216.8 multiplayer.player.left(👁 [Boss] Malrec)
+   216.9 [✦ Vanguard → @Db030] My blade reaches further than you think!
+   216.9 [bar] ✦ Vanguard charges the blade. Dodge the arc!
+   220.4 multiplayer.player.left(Db021)
+   223.0 [🛡 Valoria Vanguard → @Db030] Pressing forward! Guard up, Db030!
+   223.6 [✦ Vanguard → @Db030] Cavalry, forward!
+   223.6 [bar] ✦ Vanguard whistles for a horse. Shield up!
+   225.4 [bar] ✦ Vanguard charges! SHIELD UP!
+   227.0 multiplayer.player.left(🌿 [Outlaw] Kiana)
+   230.7 multiplayer.player.joined(Db032)
+   230.8 multiplayer.player.left(Db027)
+   232.2 chat.type.advancement.challenge(Db032, chat.square_brackets(advancements.nether.netherite_armor.title()))
+   232.5 multiplayer.player.joined(✚ [Raider] Acolyte)
+   234.5 [✦ Vanguard → @Db030] One goes up. Many come down.
+   234.5 [bar] ✦ Vanguard hurls a spear up high. Leave the ring!
+   236.3 multiplayer.player.left(🏹 [Outlaw] Vexia)
+   240.3 multiplayer.player.joined(Db033)
+   240.4 multiplayer.player.left(Db024)
+   241.8 chat.type.advancement.challenge(Db033, chat.square_brackets(advancements.nether.netherite_armor.title()))
+   242.1 multiplayer.player.joined(🔱 [Outlaw] Corvus)
+   246.4 [🛡 Valoria Vanguard → @Db030] Backpedaling forever, Db030? Meet my edge.
+   246.9 [✦ Vanguard → @Db030] Look up! It rains iron!
+   246.9 [bar] ✦ Vanguard hurls a spear up high. Leave the ring!
+   248.2 multiplayer.player.left(♛ [Boss] Kaelen)
+   250.8 [bar] ✦ Vanguard lowers their Spear to charge!
+   252.1 multiplayer.player.joined(Db034)
+   252.1 multiplayer.player.left(Db025)
+   253.6 chat.type.advancement.challenge(Db034, chat.square_brackets(advancements.nether.netherite_armor.title()))
+   253.8 multiplayer.player.joined(🌊 [Outlaw] Thalassa)
+   254.2 multiplayer.player.left(🧪 [Outlaw] Sylas)
+   257.3 [✦ Vanguard → @Db030] Hold the line? I break lines!
+   257.3 [bar] ✦ Vanguard whistles for a horse. Shield up!
+   258.2 multiplayer.player.joined(Db035)
+   258.3 multiplayer.player.left(Db031)
+   259.0 [bar] ✦ Vanguard charges! SHIELD UP!
+   259.7 chat.type.advancement.challenge(Db035, chat.square_brackets(advancements.nether.netherite_armor.title()))
+   260.0 multiplayer.player.joined(🔨 [Raider] Talon)
+   270.1 [✦ Vanguard → @Db030] My blade reaches further than you think!
+   270.1 [bar] ✦ Vanguard charges the blade. Dodge the arc!
+   273.6 multiplayer.player.left(✚ [Raider] Acolyte)
+   274.7 multiplayer.player.left(🏜 [Outlaw] Zahir)
+   275.4 multiplayer.player.left(🏹 [Raider] Duskshot)
+   276.0 multiplayer.player.left(🌋 [Boss] Ignis)
+   276.3 multiplayer.player.left(🛡 [Raider] Vanguard)
+   277.4 multiplayer.player.joined(Db036)
+   277.4 multiplayer.player.left(Db032)
+   278.7 multiplayer.player.joined(Db037)
+   278.8 multiplayer.player.left(Db029)
+   278.9 chat.type.advancement.challenge(Db036, chat.square_brackets(advancements.nether.netherite_armor.title()))
+   279.1 multiplayer.player.joined(⚔ [Outlaw] Riven)
+   279.3 multiplayer.player.joined(Db038)
+   279.3 multiplayer.player.left(Db028)
+   279.6 multiplayer.player.left(Db019)

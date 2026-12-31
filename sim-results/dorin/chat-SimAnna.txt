@@ -1,0 +1,57 @@
+     4.9 multiplayer.player.joined(SimOp)
+     6.3 ✦ Welcome to Valoria, SimAnna.
+     6.3 Call @god anywhere for blessings, dawn, clear skies, or guidance.
+     6.3 Look at any NPC or tag @name to speak, trade, or take errands.
+     6.3 Hang a Bell at home to ward off outlaw spawns, or type !afk when away.
+     6.3 Unsure where to begin? Type !next. For all words of power, type !guide.
+     8.4 multiplayer.player.joined(Barnaby)
+     9.4 multiplayer.player.joined(Orin)
+    10.4 multiplayer.player.joined(Lyra)
+    10.8 [⚖ Barnaby the Peddler] Word travels fast down the trail, Orin Ironforge — the brigands grow bolder since SimAnna honed their steel.
+    11.4 multiplayer.player.joined(Aldric)
+    12.4 multiplayer.player.joined(Cedric)
+    13.0 [⚒ Orin Ironforge] Let them try, Barnaby the Peddler! Valoria's Guild stands firm behind our heroes.
+    13.5 multiplayer.player.joined(Eldrin)
+    14.5 multiplayer.player.joined(Thorne)
+    15.6 multiplayer.player.joined(Freya)
+    16.6 multiplayer.player.joined(Valen)
+    17.4 [Valoria] Guild traders have arrived. Walk close to talk or right-click to browse.
+    23.2 [⚒ Orin Ironforge → @SimAnna] Dorin digs tunnels, 128 blocks per Emerald. You choose the way and his pay chest. He also goes caving with you. Shall I send for him?
+    27.1 multiplayer.player.joined(Dorin)
+    27.2 [⚒ Orin Ironforge → @SimAnna] Done. Dorin is on the way to you.
+    27.2 [⛏ Dorin Deepdelve → @SimAnna] Dorin at your service; ask me for 'status' at any time. Which chest shall hold my pay? Look at one and say 'this one', or say 'place a chest here' and I set one down where you look.
+    31.1 [⛏ Dorin Deepdelve → @SimAnna] I take my pay from the chest at 84, 64, 6. Which chest takes what I dig? Look at one and say 'this one', or 'the same chest' for my pay chest, or 'place a chest here'.
+    34.5 [⛏ Dorin Deepdelve → @SimAnna] Everything I dig goes into the chest at 86, 64, 6. Stand where the tunnel should begin and tell me the way. For example '@dorin dig north 100 blocks'.
+    37.9 [⛏ Dorin Deepdelve → @SimAnna] I will take my supplies from the chest at 88, 64, 6. Stand where the tunnel should begin and tell me the way. For example '@dorin dig north 100 blocks'.
+    41.1 [⛏ Dorin Deepdelve → @SimAnna] I dig 128 blocks per Emerald. Ores, if you want them: 1 Emerald per 16 coal-like, 8 iron or gold, 1 diamond.
+    41.1 [⛏ Dorin Deepdelve → @SimAnna] Caving with you: 6 Emeralds for 20 minutes, torches and all ore included. Stand where the tunnel should begin and tell me the way. For example '@dorin dig north 100 blocks'.
+    43.6 [⛏ Dorin Deepdelve → @SimAnna] From where you stand: tunnel north 70 blocks, 2x3. About 420 blocks, 4 Emeralds.
+    43.6 [⛏ Dorin Deepdelve → @SimAnna] Ores stay in the wall unless you say 'mine ores' (1 Emerald per 16 coal-like, 8 iron or gold, 1 diamond). Say 'yes' and I dig.
+    46.3 [⛏ Dorin Deepdelve → @SimAnna] Stand back, I am digging. Everything is in place.
+    49.5 [⛏ Dorin Deepdelve → @SimAnna] I will take the ores that touch the tunnel: 1 Emerald per 16 coal-like, 8 iron or gold, 1 diamond.
+    85.9 [⛏ Dorin Deepdelve → @SimAnna] I stopped: someone's building stands in the way near 79, 64, -52. Say 'continue' when I may go on.
+   126.4 [⛏ Dorin Deepdelve → @SimAnna] I am at 80, 64, -51. Step 51 of 70 is dug, 276 blocks in all; 36 Emeralds left for wages. I stopped: someone's building stands in the way. Say 'continue' when I may go on.
+   126.4 [⛏ Dorin Deepdelve → @SimAnna] You have paid me 4 Emeralds so far: we are strangers still. 28 more and we are acquainted.
+   129.1 [⛏ Dorin Deepdelve → @SimAnna] That depth does not fit those stairs. Name another, or say 'new tunnel' to start where you stand.
+   132.2 [⛏ Dorin Deepdelve → @SimAnna] The old plan is dropped. From where you stand: stairs down north 20 blocks, 2x3. About 160 blocks, 2 Emeralds.
+   132.2 [⛏ Dorin Deepdelve → @SimAnna] Ores stay in the wall unless you say 'mine ores' (1 Emerald per 16 coal-like, 8 iron or gold, 1 diamond). Say 'yes' and I dig.
+   134.9 [⛏ Dorin Deepdelve → @SimAnna] Stand back, I am digging. Everything is in place. Stairs are built of cobblestone: put a stack and some torches in my supply chest, or in the pay chest if I have no other.
+   153.9 [⛏ Dorin Deepdelve → @SimAnna] The tunnel is finished. Tell me where to dig next.
+   153.9 multiplayer.player.left(⛏ [Miner] Dorin)
+   155.6 [⛏ Dorin Deepdelve → @SimAnna] At the end of the present tunnel: stairs down north 10 blocks, 2x3. About 80 blocks, 1 Emerald. Say 'yes' and I dig. Say 'new tunnel' to start where you stand instead.
+   158.2 [⛏ Dorin Deepdelve → @SimAnna] Very well, nothing changes.
+   161.3 [⛏ Dorin Deepdelve → @SimAnna] The old plan is dropped. From where you stand: tunnel north 40 blocks, 2x3. About 240 blocks, 2 Emeralds.
+   161.3 [⛏ Dorin Deepdelve → @SimAnna] Ores stay in the wall unless you say 'mine ores' (1 Emerald per 16 coal-like, 8 iron or gold, 1 diamond). Say 'yes' and I dig.
+   164.0 multiplayer.player.joined(⛏ [Miner] Dorin)
+   164.0 [⛏ Dorin Deepdelve → @SimAnna] Stand back, I am digging. Everything is in place.
+   185.1 multiplayer.player.joined(Pip)
+   189.4 multiplayer.player.joined(Rowan)
+   193.3 [🗡 Pip the Runaway Squire → @SimAnna] Aha, a real opponent! I warn thee, I always shout before I strike. Wait, should I have told thee that? I ate a whole pie before this. Bad idea.
+   231.1 Welcome back to Valoria, SimAnna.
+   238.2 multiplayer.player.joined(⛏ [Miner] Dorin)
+   261.7 [⛏ Dorin Deepdelve → @SimAnna] The tunnel is finished. Tell me where to dig next.
+   261.7 multiplayer.player.left(⛏ [Miner] Dorin)
+   267.5 [⛏ Dorin Deepdelve → @SimAnna] I am resting and come back when there is work. Step 40 of 40 is dug, 640 blocks in all; 34 Emeralds left for wages. The tunnel is finished. Tell me where to dig next.
+   267.5 [⛏ Dorin Deepdelve → @SimAnna] You have paid me 6 Emeralds so far: we are strangers still. 26 more and we are acquainted.
+   270.2 [⛏ Dorin Deepdelve → @SimAnna] End our contract? You get back everything I hold: 0 items and 0 Emeralds. Say 'yes' to end it.
+   272.7 [⛏ Dorin Deepdelve → @SimAnna] Our contract is over. Farewell, and thank you.

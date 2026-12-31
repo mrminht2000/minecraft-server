@@ -1,0 +1,55 @@
+PASS nobody-hired | {'click': '/chests tomas', 'read': ['✦ Nobody of that name works for you.']}
+PASS tomas-offer | {'say': '@freya I would like to hire Tomas, what does it cost?', 'read': ['[🌾 Freya the Harvestkeeper → @SimAnna] Tomas tends fields: 128 crops per Emerald, or 16 animals fed. You mark the field and choose his pay chest. Shall I send for him?'], 'sec': 0.2}
+PASS tomas-yes | {'say': '@freya yes', 'read': ["[🌾 Freya the Harvestkeeper → @SimAnna] Take this Surveyor's Wand. Right-click two opposite corners of the field with the Surveyor's Wand. Then say '@tomas start'. 64x16x64 blocks at most."], 'sec': 1.4}
+PASS start | {'say': '@tomas start', 'read': ['multiplayer.player.joined(Tomas)', "[🌾 Tomas the Harvestwarden → @SimAnna] Tomas at your service; ask me for 'status' at any time. Which chest shall hold my pay? Look at one and say 'this one', or say 'place a chest here' and I set one down where you look.", "[🌾 Tomas the Harvestwarden → @SimAnna] Which chest holds seeds and bone meal? Look at one and say 'this one', or 'the same chest' for my pay chest, or 'place a chest here'."], 'sec': 0.1}
+PASS overview | {'click': '/chests', 'read': ['Chests of your NPCs', '[Tomas 0] [Bram 0] ']}
+PASS empty-list | {'click': '/chests tomas', 'read': ['Tomas: 0 chests', 'Pay: none yet [Choose]', 'Harvest: none yet [Choose]', 'Add: [Harvest] [Seeds] [Supplies] [All NPCs]']}
+PASS choose-pay | {'click': '/chests tomas add pay', 'read': ['✦ Tomas, Pay: right-click the chest within a minute. [Cancel]']}
+PASS not-a-chest | ['✦ Only a chest, a trapped chest or a barrel will do.']
+PASS pay-chosen | {'read': ['✦ Done.', 'Tomas: 1 chest', '1 ■ Pay [Find][Change][X]', 'Harvest: none yet [Choose]', 'Add: [Harvest] [Seeds] [Supplies] [All NPCs]'], 'window': None}
+PASS harvest-chosen | {'read': ['✦ Done.', 'Tomas: 2 chests', '1 ■ Pay [Find][Change][X]', '2 ■ Harvest [Find][Change][X]', 'Add: [Harvest] [Seeds] [Supplies] [All NPCs]'], 'window': None}
+PASS second-harvest | {'read': ['✦ Done.', 'Tomas: 3 chests', '1 ■ Pay [Find][Change][X]', '2 ■ Harvest, 1st [Find][Change][X]', '3 ■ Harvest, 2nd [Find][Up][Change][X]', 'Add: [Harvest] [Seeds] [Supplies] [All NPCs]'], 'window': None}
+PASS as-chosen | [('pay', (0, 64, 20)), ('produce', (3, 64, 20)), ('produce', (6, 64, 20))]
+PASS list | {'click': '/chests tomas', 'read': ['Tomas: 3 chests', '1 ■ Pay [Find][Change][X]', '2 ■ Harvest, 1st [Find][Change][X]', '3 ■ Harvest, 2nd [Find][Up][Change][X]', 'Add: [Harvest] [Seeds] [Supplies] [All NPCs]']}
+PASS up-only-for-later-ones | ['Tomas: 3 chests', '1 ■ Pay [Find][Change][X]', '2 ■ Harvest, 1st [Find][Change][X]', '3 ■ Harvest, 2nd [Find][Up][Change][X]', 'Add: [Harvest] [Seeds] [Supplies] [All NPCs]']
+PASS numbers-and-boxes | {'signs': 3, 'sparks': [84, 144, 144, 0]}
+PASS up | {'click': '/chests tomas up 6 64 20', 'read': ['Tomas: 3 chests', '1 ■ Pay [Find][Change][X]', '2 ■ Harvest, 1st [Find][Change][X]', '3 ■ Harvest, 2nd [Find][Up][Change][X]', 'Add: [Harvest] [Seeds] [Supplies] [All NPCs]']}
+PASS order-changed | [('pay', (0, 64, 20)), ('produce', (6, 64, 20)), ('produce', (3, 64, 20))]
+PASS find | {'click': '/chests tomas find 3 64 20', 'read': ['✦ Tomas, Harvest, 2nd: 3, 64, 20, 4 blocks south.']}
+PASS beam | 62
+PASS change | {'click': '/chests tomas change 6 64 20', 'read': ['✦ Tomas, Harvest, 1st: right-click the chest within a minute. [Cancel]']}
+PASS changed | {'read': ['✦ Done.', 'Tomas: 3 chests', '1 ■ Pay [Find][Change][X]', '2 ■ Harvest, 1st [Find][Change][X]', '3 ■ Harvest, 2nd [Find][Up][Change][X]', 'Add: [Harvest] [Seeds] [Supplies] [All NPCs]'], 'window': None}
+PASS same-turn | [('pay', (0, 64, 20)), ('produce', (9, 64, 20)), ('produce', (3, 64, 20))]
+PASS cancel | {'click': '/chests cancel', 'read': ['✦ No chest was chosen.']}
+PASS then-a-chest-opens-again | [(1, 1), [('pay', (0, 64, 20)), ('produce', (9, 64, 20)), ('produce', (3, 64, 20))]]
+PASS remove-one-of-two | {'click': '/chests tomas remove 9 64 20', 'read': ['✦ Tomas no longer uses that chest. What lies in it stays there.', 'Tomas: 2 chests', '1 ■ Pay [Find][Change][X]', '2 ■ Harvest [Find][Change][X]', 'Add: [Harvest] [Seeds] [Supplies] [All NPCs]']}
+PASS an-old-list | {'click': '/chests tomas remove 9 64 20', 'read': ['✦ That chest is no longer on the list.', 'Tomas: 2 chests', '1 ■ Pay [Find][Change][X]', '2 ■ Harvest [Find][Change][X]', 'Add: [Harvest] [Seeds] [Supplies] [All NPCs]']}
+PASS remove-the-last-asks | {'click': '/chests tomas remove 3 64 20', 'read': ['✦ Tomas has no other chest for that: Harvest. [Remove it]']}
+PASS still-there | [('pay', (0, 64, 20)), ('produce', (3, 64, 20))]
+PASS chat-all | {'say': '@tomas show me your chest', 'read': ['Tomas: 2 chests', '1 ■ Pay [Find][Change][X]', '2 ■ Harvest [Find][Change][X]', 'Add: [Harvest] [Seeds] [Supplies] [All NPCs]', '[🌾 Tomas the Harvestwarden → @SimAnna] Here are my chests. The same numbers glow above them for a minute. Click on the list to find, change, add or remove one.'], 'sec': 0.1}
+PASS chat-harvest | {'say': '@tomas where are your harvest chest', 'read': ['[🌾 Tomas the Harvestwarden → @SimAnna] 2: the harvest chest, 3, 64, 20. 9 blocks west. A beam of light stands on it for a minute.'], 'sec': 0.1}
+PASS chat-is-this-pay | {'say': '@tomas is this your pay chest', 'read': ['[🌾 Tomas the Harvestwarden → @SimAnna] Yes, that is the pay chest.'], 'sec': 0.1}
+PASS chat-is-that-pay | {'say': '@tomas is this your pay chest?', 'read': ['[🌾 Tomas the Harvestwarden → @SimAnna] No. That is the harvest chest, number 2 on my list. 1: the pay chest, 0, 64, 20. 4 blocks northwest.'], 'sec': 0.0}
+PASS chat-not-his | {'say': '@tomas rương này là rương gì?', 'read': ['[🌾 Tomas the Harvestwarden → @SimAnna] No, I do not use that chest.'], 'sec': 0.1}
+PASS chat-seed | {'say': '@tomas where is the seed chest?', 'read': ["[🌾 Tomas the Harvestwarden → @SimAnna] I have no such chest. Say 'show me your chests' and add one there."], 'sec': 0.0}
+PASS words-changed-nothing | [('pay', (0, 64, 20)), ('produce', (3, 64, 20))]
+PASS friend-sees-it | {'click': '/chests tomas', 'read': ['Tomas: 2 chests', '1 ■ Pay [Find][Change][X]', '2 ■ Harvest [Find][Change][X]', 'Add: [Harvest] [Seeds] [Supplies] [All NPCs]']}
+PASS stranger-sees-nothing | {'click': '/chests tomas', 'read': ['✦ Nobody of that name works for you.', '✦ Welcome to Valoria, SimBob.', 'Call @god anywhere for blessings, dawn, clear skies, or guidance.', 'Look at any NPC or tag @name to speak, trade, or take errands.', 'Hang a Bell at home to ward off outlaw spawns, or type !afk when away.', 'Unsure where to begin? Type !next. For all words of power, type !guide.']}
+PASS stranger-removes-nothing | {'click': '/chests tomas sure 0 64 20', 'read': ['✦ That chest is no longer on the list.']}
+PASS stranger-adds-nothing | {'click': '/chests tomas add pay', 'read': ['✦ There is no such chest.']}
+PASS untouched | [[('pay', (0, 64, 20)), ('produce', (3, 64, 20))], 'TOGETHER true']
+PASS bram-6 | {'read': ['✦ Done.', 'Bram: 1 chest', '1 ■ Materials [Find][Change][X]', 'Add: [Materials] [All NPCs]'], 'window': None}
+PASS bram-9 | {'read': ['✦ Done.', 'Bram: 2 chests', '1 ■ Materials, 1st [Find][Change][X]', '2 ■ Materials, 2nd [Find][Up][Change][X]', 'Add: [Materials] [All NPCs]'], 'window': None}
+PASS bram-order | [('supply', (9, 64, 20)), ('supply', (6, 64, 20))]
+PASS mira-offer | {'say': '@barnaby I would like to hire Mira, what does it cost?', 'read': ['[⚖ Barnaby the Peddler → @SimAnna] I know Mira: she sorts a storehouse, 54 stacks per Emerald. You mark the zone and choose her pay chest. Shall I send for her?'], 'sec': 0.2}
+PASS mira-yes | {'say': '@barnaby yes', 'read': ['multiplayer.player.joined(Mira)', '[⚖ Barnaby the Peddler → @SimAnna] Done. Mira is on the way to you.', "[🗝 Mira the Vaultkeeper → @SimAnna] Mira at your service; ask me for 'status' at any time. Which chest shall hold my pay? Look at one and say 'this one', or 'the same as Tomas' for 0, 64, 20, or 'place a chest here'."], 'sec': 1.6}
+PASS mira-pay | {'read': ['✦ Done.', 'Mira: 1 chest', '1 ■ Pay [Find][Change][X]', 'Shared: none yet [Choose]', 'Add: [Shared] [All NPCs]'], 'window': None}
+PASS mira-drop | {'read': ['✦ Done.', 'Mira: 2 chests', '1 ■ Pay [Find][Change][X]', '2 ■ Shared [Find][Change][X]', 'Add: [Shared] [All NPCs]'], 'window': None}
+PASS mira-label | {'say': '@mira this chest is for wood', 'read': ['[🗝 Mira the Vaultkeeper → @SimAnna] Done. This chest now holds: wood.'], 'sec': 0.1}
+PASS mira-list | {'click': '/chests mira', 'read': ['Mira: 3 chests', '1 ■ Pay [Find][Change][X]', '2 ■ Shared [Find][Change][X]', '3 ■ Wood [Find][X]', 'Add: [Shared] [All NPCs]']}
+PASS mira-label-off | {'click': '/chests mira remove 3 64 34', 'read': ['✦ Mira no longer uses that chest. What lies in it stays there.', 'Mira: 2 chests', '1 ■ Pay [Find][Change][X]', '2 ■ Shared [Find][Change][X]', 'Add: [Shared] [All NPCs]']}
+PASS mira-forgot | [('pay', (0, 64, 20)), ('drop', (12, 64, 20))]
+PASS sure | {'click': '/chests tomas sure 3 64 20', 'read': ['✦ Tomas no longer uses that chest. What lies in it stays there.', 'Tomas: 1 chest', '1 ■ Pay [Find][Change][X]', 'Harvest: none yet [Choose]', 'Add: [Harvest] [Seeds] [Supplies] [All NPCs]']}
+PASS numbers-go-after-a-minute | [41, 0]
+PASS no-errors | []
+== chestdesk: 54 pass, 0 fail

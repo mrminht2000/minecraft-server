@@ -1,0 +1,524 @@
+[
+ {
+  "id": "too-early",
+  "ok": true,
+  "detail": {
+   "say": "@odette hello",
+   "read": [
+    "[⚖ Odette the Broker → @SimAnna] Trade with a real villager yourself first; then Odette will come to you.",
+    "✦ Welcome to Valoria, SimAnna.",
+    "Call @god anywhere for blessings, dawn, clear skies, or guidance.",
+    "Look at any NPC or tag @name to speak, trade, or take errands.",
+    "Hang a Bell at home to ward off outlaw spawns, or type !afk when away.",
+    "Unsure where to begin? Type !next. For all words of power, type !guide."
+   ],
+   "sec": 0.3
+  },
+  "t": 9.5
+ },
+ {
+  "id": "trade-window",
+  "ok": true,
+  "detail": {
+   "sent": true,
+   "window": [
+    1,
+    1
+   ],
+   "why": "",
+   "bag": {
+    "carrot": 20,
+    "potato": 64,
+    "wheat": 4,
+    "emerald": 5
+   },
+   "offers": "Farmer has the following entity data: [{xp: 2, buy: {id: \"minecraft:wheat\", count: 20}, sell: {id: \"minecraft:emerald\", count: 1}, priceMultiplier: 0.05f, maxUses: 16}, {xp: 2, buy: {id: \"minecraft:carrot\", count: 22}, sell: {id: \"minecraft:emerald\", count: 1}, priceMultiplier: 0.05f, maxUses: 16}]"
+  },
+  "t": 15.6
+ },
+ {
+  "id": "encounter",
+  "ok": true,
+  "detail": "ENCOUNTER player=SimAnna fee=30 cap=32 tier=1 x=8 y=64 z=-4",
+  "t": 16.0
+ },
+ {
+  "id": "pitch",
+  "ok": true,
+  "detail": [
+   [
+    "multiplayer.player.joined(Odette)",
+    "[⚖ Odette the Broker → @SimAnna] I sell your goods to the villagers. My cut is 30%, up to 32 Emeralds a day. Shall we? Take your time, I will wait here for a day."
+   ],
+   [
+    12.5,
+    64.0,
+    -3.5
+   ],
+   [
+    8.5,
+    64.0,
+    -3.5
+   ],
+   "There are 2 of a max of 40 players online: SimAnna, ⚖ [Broker] Odette"
+  ],
+  "t": 18.5
+ },
+ {
+  "id": "explain",
+  "ok": true,
+  "detail": {
+   "say": "@odette what do you want from me?",
+   "read": [
+    "[⚖ Odette the Broker → @SimAnna] I take 30% of what the villagers pay, up to 32 Emeralds a day. The more we trade and the more errands you run, the smaller my cut. Shall we?"
+   ],
+   "sec": 0.2
+  },
+  "t": 20.7
+ },
+ {
+  "id": "yes",
+  "ok": true,
+  "detail": {
+   "say": "@odette yes",
+   "read": [
+    "[⚖ Odette the Broker → @SimAnna] Odette at your service; ask me for 'status' at any time. Which chest shall hold my pay? Look at one and say 'this one',",
+    "[⚖ Odette the Broker → @SimAnna] or say 'place a chest here' and I set one down where you look."
+   ],
+   "sec": 0.1
+  },
+  "t": 23.5
+ },
+ {
+  "id": "pay",
+  "ok": true,
+  "detail": {
+   "say": "@odette this one",
+   "read": [
+    "[⚖ Odette the Broker → @SimAnna] I take my pay from the chest at 10, 64, -6. Which chest holds the goods to sell? Look at one and say 'this one', or say 'place a chest here'."
+   ],
+   "sec": 0.2
+  },
+  "t": 27.0
+ },
+ {
+  "id": "stock",
+  "ok": true,
+  "detail": {
+   "say": "@odette this one",
+   "read": [
+    "[⚖ Odette the Broker → @SimAnna] I will take goods from the chest at 12, 64, -6. Tell me what to sell, for example '@odette sell wheat, keep 2 stacks'."
+   ],
+   "sec": 0.1
+  },
+  "t": 30.4
+ },
+ {
+  "id": "ask-sell",
+  "ok": null,
+  "detail": {
+   "say": "@odette can you sell cobblestone?",
+   "read": [
+    "[⚖ Odette the Broker → @SimAnna] If you want that done, give me a plain order and I will."
+   ],
+   "sec": 0.2
+  },
+  "t": 33.2
+ },
+ {
+  "id": "sell",
+  "ok": true,
+  "detail": {
+   "say": "@odette sell wheat, keep 2 stacks",
+   "read": [
+    "[⚖ Odette the Broker → @SimAnna] I will sell wheat and keep 128. Everything is in place."
+   ],
+   "sec": 0.1
+  },
+  "t": 36.0
+ },
+ {
+  "id": "sell-vi",
+  "ok": true,
+  "detail": {
+   "say": "@odette bán giấy và que đi",
+   "read": [
+    "[⚖ Odette the Broker → @SimAnna] I will sell all the paper and stick. Everything is in place."
+   ],
+   "sec": 0.1
+  },
+  "t": 38.6
+ },
+ {
+  "id": "first-sale-sec",
+  "ok": true,
+  "detail": 5.5,
+  "t": 44.6
+ },
+ {
+  "id": "status",
+  "ok": true,
+  "detail": {
+   "say": "@odette hôm nay bán được bao nhiêu?",
+   "read": [
+    "[⚖ Odette the Broker → @SimAnna] I am at 6, 64, 8. I sold 20 wheat. 1196 goods are still to sell. Sold for 1 Emerald today, 31 more allowed today. My cut is 30%. I go on selling as long as the villagers buy."
+   ],
+   "sec": 0.1
+  },
+  "t": 46.7
+ },
+ {
+  "id": "sales",
+  "ok": true,
+  "detail": {
+   "sec": 98,
+   "status": {
+    "id": "odette-simanna",
+    "flag": "true",
+    "affinity": "161",
+    "tier": "1",
+    "fee": "30",
+    "cap": "32",
+    "earnedToday": "32",
+    "debt": "60",
+    "feeFree": "0",
+    "escrow": "0",
+    "stocks": "1",
+    "allows": "3",
+    "paused": "false",
+    "reason": "none",
+    "done": "told",
+    "net": "23",
+    "sold": "minecraft:wheat*640",
+    "left": "576"
+   },
+   "track": [
+    [
+     8,
+     "1",
+     "none",
+     876
+    ],
+    [
+     18,
+     "5",
+     "none",
+     796
+    ],
+    [
+     28,
+     "8",
+     "none",
+     736
+    ],
+    [
+     38,
+     "12",
+     "none",
+     656
+    ],
+    [
+     48,
+     "15",
+     "none",
+     596
+    ],
+    [
+     58,
+     "19",
+     "none",
+     516
+    ],
+    [
+     68,
+     "23",
+     "none",
+     436
+    ],
+    [
+     78,
+     "26",
+     "none",
+     376
+    ],
+    [
+     88,
+     "30",
+     "none",
+     296
+    ],
+    [
+     98,
+     "32",
+     "told",
+     256
+    ]
+   ],
+   "stock": {
+    "wheat": 256,
+    "paper": 192,
+    "stick": 256,
+    "cobblestone": 64,
+    "rotten_flesh": 128
+   },
+   "pay": {
+    "emerald": 23
+   },
+   "said": [
+    "[⚖ Odette the Broker → @SimAnna] I am at 6, 64, 8. I sold 20 wheat. 1196 goods are still to sell. Sold for 1 Emerald today, 31 more allowed today. My cut is 30%. I go on selling as long as the villagers buy.",
+    "[⚖ Odette the Broker → @SimAnna] Today's limit is reached. I sold 640 wheat. That earned you 23 Emeralds."
+   ]
+  },
+  "t": 137.2
+ },
+ {
+  "id": "reserve-kept",
+  "ok": true,
+  "detail": 256,
+  "t": 137.2
+ },
+ {
+  "id": "money-adds-up",
+  "ok": true,
+  "detail": {
+   "sold": {
+    "wheat": 640,
+    "paper": 0,
+    "stick": 0
+   },
+   "worth": 32,
+   "paid": 23,
+   "fee_pct": "30"
+  },
+  "t": 137.2
+ },
+ {
+  "id": "cobble-untouched",
+  "ok": true,
+  "detail": {
+   "wheat": 256,
+   "paper": 192,
+   "stick": 256,
+   "cobblestone": 64,
+   "rotten_flesh": 128
+  },
+  "t": 137.2
+ },
+ {
+  "id": "fee",
+  "ok": null,
+  "detail": {
+   "net": "23",
+   "pay": 23,
+   "contract": {
+    "id": "odette-simanna",
+    "type": "odette",
+    "worker": "odette",
+    "owner": "SimAnna",
+    "extra": "false",
+    "mult": "1.00",
+    "credit": "0",
+    "wages": "0",
+    "escrow": "0",
+    "paused": "false",
+    "reason": "none",
+    "unpaid": "false",
+    "closing": "false",
+    "enabled": "true",
+    "units": "0",
+    "funds": "23",
+    "has": "pay+stock",
+    "turn": "true",
+    "online": "true",
+    "held": "false",
+    "dim": "minecraft:overworld",
+    "at": "9,64,-6",
+    "need": "daily_cap"
+   },
+   "vil": "VILLAGERS minecraft:cleric,minecraft:fletcher,minecraft:farmer,minecraft:librarian"
+  },
+  "t": 137.2
+ },
+ {
+  "id": "status-2",
+  "ok": true,
+  "detail": {
+   "say": "@odette status",
+   "read": [
+    "[⚖ Odette the Broker → @SimAnna] I am at 17, 64, 8. I sold 640 wheat. 576 goods are still to sell. Sold for 32 Emeralds today, 0 more allowed today. My cut is 30%. I am waiting: today's limit is reached."
+   ],
+   "sec": 0.1
+  },
+  "t": 139.5
+ },
+ {
+  "id": "nobody-buys",
+  "ok": true,
+  "detail": {
+   "say": "@odette sell cobblestone",
+   "read": [
+    "[⚖ Odette the Broker → @SimAnna] I know no villager who buys that. Name goods like wheat or iron, or a kind: 'sell all crops', 'sell all meat'."
+   ],
+   "sec": 0.2
+  },
+  "t": 142.2
+ },
+ {
+  "id": "nobody-buys-status",
+  "ok": null,
+  "detail": {
+   "say": "@odette status",
+   "read": [
+    "[⚖ Odette the Broker → @SimAnna] I am at -78, -60, -27. I sold 640 wheat. 576 goods are still to sell. Sold for 32 Emeralds today, 0 more allowed today. My cut is 30%. I am waiting: today's limit is reached."
+   ],
+   "sec": 0.2
+  },
+  "t": 165.0
+ },
+ {
+  "id": "revoke",
+  "ok": true,
+  "detail": {
+   "say": "@odette stop selling sticks",
+   "read": [
+    "[⚖ Odette the Broker → @SimAnna] I will not sell stick any more."
+   ],
+   "sec": 0.1
+  },
+  "t": 167.6
+ },
+ {
+  "id": "errand",
+  "ok": true,
+  "detail": {
+   "say": "@odette hôm nay có việc gì không?",
+   "read": [
+    "[⚖ Odette the Broker → @SimAnna] Today's errand: bring me 32 bread. It brings us closer; no Emeralds.",
+    "multiplayer.player.left(⚖ [Broker] Odette)"
+   ],
+   "sec": 0.1
+  },
+  "t": 171.7
+ },
+ {
+  "id": "errand-other",
+  "ok": true,
+  "detail": {
+   "say": "@odette change quest",
+   "read": [
+    "[⚖ Odette the Broker → @SimAnna] Then do this instead: slay 8 monsters around the village."
+   ],
+   "sec": 0.2
+  },
+  "t": 174.4
+ },
+ {
+  "id": "errand-again",
+  "ok": true,
+  "detail": {
+   "say": "@odette change quest",
+   "read": [
+    "[⚖ Odette the Broker → @SimAnna] I already changed your errand today."
+   ],
+   "sec": 0.1
+  },
+  "t": 177.2
+ },
+ {
+  "id": "errand-state",
+  "ok": null,
+  "detail": "ODETTE_QUEST player=SimAnna qid=odq-simanna-2026-12-31-1798703069586 type=market_guard target=hostile prog=0 req=8",
+  "t": 177.7
+ },
+ {
+  "id": "hand-in",
+  "ok": true,
+  "detail": {
+   "say": "@odette turn in",
+   "read": [
+    "[⚖ Odette the Broker → @SimAnna] You owe me no delivery right now."
+   ],
+   "sec": 0.1
+  },
+  "t": 179.8
+ },
+ {
+  "id": "news-after-return",
+  "ok": null,
+  "detail": [
+   [
+    "Welcome back to Valoria, SimAnna."
+   ],
+   {
+    "id": "odette-simanna",
+    "flag": "true",
+    "affinity": "161",
+    "tier": "1",
+    "fee": "30",
+    "cap": "32",
+    "earnedToday": "32",
+    "debt": "60",
+    "feeFree": "0",
+    "escrow": "0",
+    "stocks": "1",
+    "allows": "2",
+    "paused": "false",
+    "reason": "none",
+    "done": "told",
+    "net": "23",
+    "sold": "minecraft:wheat*640",
+    "left": "576"
+   }
+  ],
+  "t": 254.6
+ },
+ {
+  "id": "fire",
+  "ok": true,
+  "detail": {
+   "say": "@odette you're fired",
+   "read": [
+    "[⚖ Odette the Broker → @SimAnna] End our contract? You get back everything I hold: 0 items and 0 Emeralds. Say 'yes' to end it."
+   ],
+   "sec": 0.2
+  },
+  "t": 256.9
+ },
+ {
+  "id": "fire-yes",
+  "ok": true,
+  "detail": {
+   "say": "@odette yes",
+   "read": [
+    "[⚖ Odette the Broker → @SimAnna] Our contract is over. Farewell, and thank you."
+   ],
+   "sec": 0.1
+  },
+  "t": 259.6
+ },
+ {
+  "id": "end",
+  "ok": null,
+  "detail": [
+   {
+    "carrot": 20,
+    "potato": 64,
+    "wheat": 4,
+    "emerald": 5
+   },
+   {
+    "wheat": 512,
+    "paper": 192,
+    "stick": 256,
+    "cobblestone": 64,
+    "rotten_flesh": 128
+   },
+   {
+    "emerald": 23
+   },
+   {},
+   1.0
+  ],
+  "t": 263.1
+ }
+]

@@ -1,0 +1,22 @@
+     6.8 ✦ Welcome to Valoria, SimOp.
+     6.8 Call @god anywhere for blessings, dawn, clear skies, or guidance.
+     6.8 Look at any NPC or tag @name to speak, trade, or take errands.
+     6.8 Hang a Bell at home to ward off outlaw spawns, or type !afk when away.
+     6.8 Unsure where to begin? Type !next. For all words of power, type !guide.
+     8.4 multiplayer.player.joined(Barnaby)
+     9.4 multiplayer.player.joined(Orin)
+    10.4 multiplayer.player.joined(Lyra)
+    10.8 [⚖ Barnaby the Peddler] Word travels fast down the trail, Orin Ironforge — the brigands grow bolder since SimAnna honed their steel.
+    11.4 multiplayer.player.joined(Aldric)
+    12.4 multiplayer.player.joined(Cedric)
+    13.0 [⚒ Orin Ironforge] Let them try, Barnaby the Peddler! Valoria's Guild stands firm behind our heroes.
+    13.5 multiplayer.player.joined(Eldrin)
+    14.5 multiplayer.player.joined(Thorne)
+    15.6 multiplayer.player.joined(Freya)
+    16.6 multiplayer.player.joined(Valen)
+    17.4 [Valoria] Guild traders have arrived. Walk close to talk or right-click to browse.
+    27.1 multiplayer.player.joined(Dorin)
+   153.9 multiplayer.player.left(⛏ [Miner] Dorin)
+   164.0 multiplayer.player.joined(⛏ [Miner] Dorin)
+   185.1 multiplayer.player.joined(Pip)
+   189.4 multiplayer.player.joined(Rowan)

@@ -1,0 +1,3890 @@
+[
+ {
+  "id": "gamerules",
+  "ok": null,
+  "detail": [
+   "Game rule max_block_modifications is now set to 200000",
+   "Game rule spawn_mobs is currently set to false"
+  ],
+  "t": 0.0
+ },
+ {
+  "id": "forceload",
+  "ok": null,
+  "detail": "Marked 32 chunks in minecraft:overworld from [-1, 16] to [6, 19] to be force loaded",
+  "t": 1.9
+ },
+ {
+  "id": "goals",
+  "ok": null,
+  "detail": "There are 14 of a max of 40 players online: Goal1_zq7x, Goal0_zq7x, Goal2_zq7x, Goal3_zq7x, Goal4_zq7x, Goal5_zq7x, Goal6_zq7x, Goal7_zq7x, Goal8_zq7x, Goal9_zq7x, Goal10_zq7x, Goal11_zq7x, Goal12_zq7x, Goal13_zq7x",
+  "t": 10.4
+ },
+ {
+  "id": "W:flat",
+  "ok": true,
+  "detail": {
+   "lane": "flat",
+   "mover": "W",
+   "t": 2.88,
+   "line": 20.0,
+   "still": 0.1,
+   "hp": 0.0,
+   "hops": 0,
+   "tp": [],
+   "died": false,
+   "end": [
+    18.2,
+    0.0,
+    0.5
+   ]
+  },
+  "t": 25.3
+ },
+ {
+  "id": "W:fence_gate",
+  "ok": true,
+  "detail": {
+   "lane": "fence_gate",
+   "mover": "W",
+   "t": 2.88,
+   "line": 20.0,
+   "still": 0.1,
+   "hp": 0.0,
+   "hops": 0,
+   "tp": [],
+   "died": false,
+   "end": [
+    18.2,
+    0.0,
+    0.5
+   ]
+  },
+  "t": 25.3
+ },
+ {
+  "id": "W:fence_gap8",
+  "ok": true,
+  "detail": {
+   "lane": "fence_gap8",
+   "mover": "W",
+   "t": 3.83,
+   "line": 20.0,
+   "still": 0.2,
+   "hp": 0.0,
+   "hops": 0,
+   "tp": [],
+   "died": false,
+   "end": [
+    18.5,
+    0.0,
+    1.5
+   ]
+  },
+  "t": 25.3
+ },
+ {
+  "id": "W:fence_full(weak)",
+  "ok": true,
+  "detail": {
+   "lane": "fence_full",
+   "mover": "W",
+   "t": 7.57,
+   "line": 20.0,
+   "still": 0.9,
+   "hp": 0.0,
+   "hops": 1,
+   "tp": [
+    "EMERGENCY_BLINK"
+   ],
+   "died": false,
+   "end": [
+    18.3,
+    0.0,
+    0.5
+   ]
+  },
+  "t": 25.3
+ },
+ {
+  "id": "W:cobble_wall_gap8",
+  "ok": true,
+  "detail": {
+   "lane": "cobble_wall_gap8",
+   "mover": "W",
+   "t": 3.83,
+   "line": 20.0,
+   "still": 0.2,
+   "hp": 0.0,
+   "hops": 0,
+   "tp": [],
+   "died": false,
+   "end": [
+    18.5,
+    0.0,
+    1.5
+   ]
+  },
+  "t": 25.3
+ },
+ {
+  "id": "W:fence_corral",
+  "ok": true,
+  "detail": {
+   "lane": "fence_corral",
+   "mover": "W",
+   "t": 3.45,
+   "line": 15.0,
+   "still": 0.1,
+   "hp": 0.0,
+   "hops": 0,
+   "tp": [],
+   "died": false,
+   "end": [
+    18.4,
+    0.0,
+    -0.4
+   ]
+  },
+  "t": 25.3
+ },
+ {
+  "id": "W:wall1",
+  "ok": true,
+  "detail": {
+   "lane": "wall1",
+   "mover": "W",
+   "t": 2.75,
+   "line": 20.0,
+   "still": 0.1,
+   "hp": 0.0,
+   "hops": 0,
+   "tp": [],
+   "died": false,
+   "end": [
+    18.4,
+    0.0,
+    0.5
+   ]
+  },
+  "t": 25.3
+ },
+ {
+  "id": "W:wall2",
+  "ok": true,
+  "detail": {
+   "lane": "wall2",
+   "mover": "W",
+   "t": 7.32,
+   "line": 20.0,
+   "still": 0.9,
+   "hp": 0.0,
+   "hops": 0,
+   "tp": [],
+   "died": false,
+   "end": [
+    18.3,
+    0.0,
+    0.5
+   ]
+  },
+  "t": 25.4
+ },
+ {
+  "id": "W:wall3(weak)",
+  "ok": true,
+  "detail": {
+   "lane": "wall3",
+   "mover": "W",
+   "t": 7.57,
+   "line": 20.0,
+   "still": 0.9,
+   "hp": 0.0,
+   "hops": 1,
+   "tp": [
+    "EMERGENCY_BLINK"
+   ],
+   "died": false,
+   "end": [
+    18.6,
+    0.0,
+    0.5
+   ]
+  },
+  "t": 25.4
+ },
+ {
+  "id": "W:wall2_gap8",
+  "ok": true,
+  "detail": {
+   "lane": "wall2_gap8",
+   "mover": "W",
+   "t": 3.83,
+   "line": 20.0,
+   "still": 0.2,
+   "hp": 0.0,
+   "hops": 0,
+   "tp": [],
+   "died": false,
+   "end": [
+    18.5,
+    0.0,
+    1.5
+   ]
+  },
+  "t": 25.4
+ },
+ {
+  "id": "W:u_trap",
+  "ok": true,
+  "detail": {
+   "lane": "u_trap",
+   "mover": "W",
+   "t": 3.57,
+   "line": 20.0,
+   "still": 0.3,
+   "hp": 0.0,
+   "hops": 0,
+   "tp": [],
+   "died": false,
+   "end": [
+    18.5,
+    0.0,
+    -0.3
+   ]
+  },
+  "t": 25.4
+ },
+ {
+  "id": "W:door",
+  "ok": true,
+  "detail": {
+   "lane": "door",
+   "mover": "W",
+   "t": 2.88,
+   "line": 20.0,
+   "still": 0.1,
+   "hp": 0.0,
+   "hops": 0,
+   "tp": [],
+   "died": false,
+   "end": [
+    18.2,
+    0.0,
+    0.5
+   ]
+  },
+  "t": 25.4
+ },
+ {
+  "id": "W:door_open",
+  "ok": true,
+  "detail": {
+   "lane": "door_open",
+   "mover": "W",
+   "t": 2.88,
+   "line": 20.0,
+   "still": 0.1,
+   "hp": 0.0,
+   "hops": 0,
+   "tp": [],
+   "died": false,
+   "end": [
+    18.2,
+    0.0,
+    0.5
+   ]
+  },
+  "t": 25.4
+ },
+ {
+  "id": "W:door_sideways(weak)",
+  "ok": true,
+  "detail": {
+   "lane": "door_sideways",
+   "mover": "W",
+   "t": 7.94,
+   "line": 20.0,
+   "still": 5.9,
+   "hp": 0.0,
+   "hops": 1,
+   "tp": [
+    "EMERGENCY_BLINK"
+   ],
+   "died": false,
+   "end": [
+    17.5,
+    0.1,
+    0.5
+   ]
+  },
+  "t": 25.4
+ },
+ {
+  "id": "mspt:W:0",
+  "ok": null,
+  "detail": [
+   6.8
+  ],
+  "t": 25.4
+ },
+ {
+  "id": "W:iron_door_gap8",
+  "ok": true,
+  "detail": {
+   "lane": "iron_door_gap8",
+   "mover": "W",
+   "t": 4.0,
+   "line": 20.0,
+   "still": 0.2,
+   "hp": 0.0,
+   "hops": 0,
+   "tp": [],
+   "died": false,
+   "end": [
+    18.5,
+    0.0,
+    1.5
+   ]
+  },
+  "t": 36.0
+ },
+ {
+  "id": "W:trapdoor_open_trench",
+  "ok": true,
+  "detail": {
+   "lane": "trapdoor_open_trench",
+   "mover": "W",
+   "t": 2.89,
+   "line": 20.0,
+   "still": 0.1,
+   "hp": 0.0,
+   "hops": 0,
+   "tp": [],
+   "died": false,
+   "end": [
+    18.4,
+    0.0,
+    0.5
+   ]
+  },
+  "t": 36.0
+ },
+ {
+  "id": "W:trapdoor_ladder",
+  "ok": true,
+  "detail": {
+   "lane": "trapdoor_ladder",
+   "mover": "W",
+   "t": 4.62,
+   "line": 17.0,
+   "still": 0.4,
+   "hp": 0.0,
+   "hops": 0,
+   "tp": [],
+   "died": false,
+   "end": [
+    13.1,
+    -6.0,
+    0.5
+   ]
+  },
+  "t": 36.0
+ },
+ {
+  "id": "W:panes_gap8",
+  "ok": true,
+  "detail": {
+   "lane": "panes_gap8",
+   "mover": "W",
+   "t": 4.0,
+   "line": 20.0,
+   "still": 0.2,
+   "hp": 0.0,
+   "hops": 0,
+   "tp": [],
+   "died": false,
+   "end": [
+    18.5,
+    0.0,
+    1.5
+   ]
+  },
+  "t": 36.0
+ },
+ {
+  "id": "W:stairs",
+  "ok": true,
+  "detail": {
+   "lane": "stairs",
+   "mover": "W",
+   "t": 3.26,
+   "line": 20.0,
+   "still": 0.2,
+   "hp": 0.0,
+   "hops": 0,
+   "tp": [],
+   "died": false,
+   "end": [
+    18.3,
+    0.0,
+    0.5
+   ]
+  },
+  "t": 36.0
+ },
+ {
+  "id": "W:slabs",
+  "ok": true,
+  "detail": {
+   "lane": "slabs",
+   "mover": "W",
+   "t": 3.14,
+   "line": 20.0,
+   "still": 0.1,
+   "hp": 0.0,
+   "hops": 0,
+   "tp": [],
+   "died": false,
+   "end": [
+    18.3,
+    0.0,
+    0.5
+   ]
+  },
+  "t": 36.0
+ },
+ {
+  "id": "W:carpet_snow",
+  "ok": true,
+  "detail": {
+   "lane": "carpet_snow",
+   "mover": "W",
+   "t": 2.89,
+   "line": 20.0,
+   "still": 0.1,
+   "hp": 0.0,
+   "hops": 0,
+   "tp": [],
+   "died": false,
+   "end": [
+    18.2,
+    0.0,
+    0.5
+   ]
+  },
+  "t": 36.1
+ },
+ {
+  "id": "W:farm_path",
+  "ok": true,
+  "detail": {
+   "lane": "farm_path",
+   "mover": "W",
+   "t": 2.89,
+   "line": 20.0,
+   "still": 0.1,
+   "hp": 0.0,
+   "hops": 0,
+   "tp": [],
+   "died": false,
+   "end": [
+    18.2,
+    0.0,
+    0.5
+   ]
+  },
+  "t": 36.1
+ },
+ {
+  "id": "W:bridge1",
+  "ok": true,
+  "detail": {
+   "lane": "bridge1",
+   "mover": "W",
+   "t": 2.89,
+   "line": 20.0,
+   "still": 0.1,
+   "hp": 0.0,
+   "hops": 0,
+   "tp": [],
+   "died": false,
+   "end": [
+    18.2,
+    0.0,
+    0.5
+   ]
+  },
+  "t": 36.1
+ },
+ {
+  "id": "W:bridge1_diag",
+  "ok": true,
+  "detail": {
+   "lane": "bridge1_diag",
+   "mover": "W",
+   "t": 4.13,
+   "line": 20.0,
+   "still": 0.2,
+   "hp": 0.0,
+   "hops": 0,
+   "tp": [],
+   "died": false,
+   "end": [
+    19.6,
+    0.0,
+    2.7
+   ]
+  },
+  "t": 36.1
+ },
+ {
+  "id": "W:gap1",
+  "ok": true,
+  "detail": {
+   "lane": "gap1",
+   "mover": "W",
+   "t": 2.89,
+   "line": 20.0,
+   "still": 0.1,
+   "hp": 0.0,
+   "hops": 0,
+   "tp": [],
+   "died": false,
+   "end": [
+    18.4,
+    0.0,
+    0.5
+   ]
+  },
+  "t": 36.1
+ },
+ {
+  "id": "W:gap2",
+  "ok": true,
+  "detail": {
+   "lane": "gap2",
+   "mover": "W",
+   "t": 2.89,
+   "line": 20.0,
+   "still": 0.1,
+   "hp": 0.0,
+   "hops": 0,
+   "tp": [],
+   "died": false,
+   "end": [
+    18.4,
+    0.0,
+    0.5
+   ]
+  },
+  "t": 36.1
+ },
+ {
+  "id": "W:gap3",
+  "ok": true,
+  "detail": {
+   "lane": "gap3",
+   "mover": "W",
+   "t": 2.89,
+   "line": 20.0,
+   "still": 0.1,
+   "hp": 0.0,
+   "hops": 0,
+   "tp": [],
+   "died": false,
+   "end": [
+    18.4,
+    0.0,
+    0.5
+   ]
+  },
+  "t": 36.1
+ },
+ {
+  "id": "W:gap2_bridge8",
+  "ok": true,
+  "detail": {
+   "lane": "gap2_bridge8",
+   "mover": "W",
+   "t": 2.89,
+   "line": 20.0,
+   "still": 0.1,
+   "hp": 0.0,
+   "hops": 0,
+   "tp": [],
+   "died": false,
+   "end": [
+    18.4,
+    0.0,
+    0.5
+   ]
+  },
+  "t": 36.2
+ },
+ {
+  "id": "mspt:W:14",
+  "ok": null,
+  "detail": [
+   4.6
+  ],
+  "t": 36.2
+ },
+ {
+  "id": "W:ladder_up",
+  "ok": true,
+  "detail": {
+   "lane": "ladder_up",
+   "mover": "W",
+   "t": 4.96,
+   "line": 20.0,
+   "still": 0.4,
+   "hp": 0.0,
+   "hops": 0,
+   "tp": [],
+   "died": false,
+   "end": [
+    18.3,
+    5.0,
+    0.5
+   ]
+  },
+  "t": 47.5
+ },
+ {
+  "id": "W:ladder_down",
+  "ok": true,
+  "detail": {
+   "lane": "ladder_down",
+   "mover": "W",
+   "t": 4.46,
+   "line": 17.0,
+   "still": 0.2,
+   "hp": 0.0,
+   "hops": 0,
+   "tp": [],
+   "died": false,
+   "end": [
+    15.3,
+    -6.0,
+    0.5
+   ]
+  },
+  "t": 47.5
+ },
+ {
+  "id": "W:ladder_shaft_up",
+  "ok": true,
+  "detail": {
+   "lane": "ladder_shaft_up",
+   "mover": "W",
+   "t": 5.08,
+   "line": 18.0,
+   "still": 0.2,
+   "hp": 0.0,
+   "hops": 0,
+   "tp": [],
+   "died": false,
+   "end": [
+    16.3,
+    6.0,
+    0.5
+   ]
+  },
+  "t": 47.5
+ },
+ {
+  "id": "W:vines_up",
+  "ok": true,
+  "detail": {
+   "lane": "vines_up",
+   "mover": "W",
+   "t": 4.83,
+   "line": 20.0,
+   "still": 0.4,
+   "hp": 0.0,
+   "hops": 0,
+   "tp": [],
+   "died": false,
+   "end": [
+    18.3,
+    5.0,
+    0.5
+   ]
+  },
+  "t": 47.5
+ },
+ {
+  "id": "W:scaffold_up",
+  "ok": true,
+  "detail": {
+   "lane": "scaffold_up",
+   "mover": "W",
+   "t": 4.83,
+   "line": 20.0,
+   "still": 0.4,
+   "hp": 0.0,
+   "hops": 0,
+   "tp": [],
+   "died": false,
+   "end": [
+    18.3,
+    5.0,
+    0.5
+   ]
+  },
+  "t": 47.6
+ },
+ {
+  "id": "W:corridor2",
+  "ok": true,
+  "detail": {
+   "lane": "corridor2",
+   "mover": "W",
+   "t": 2.87,
+   "line": 20.0,
+   "still": 0.1,
+   "hp": 0.0,
+   "hops": 0,
+   "tp": [],
+   "died": false,
+   "end": [
+    18.2,
+    0.0,
+    0.5
+   ]
+  },
+  "t": 47.6
+ },
+ {
+  "id": "W:corridor2_step",
+  "ok": true,
+  "detail": {
+   "lane": "corridor2_step",
+   "mover": "W",
+   "t": 3.0,
+   "line": 21.0,
+   "still": 0.1,
+   "hp": 0.0,
+   "hops": 0,
+   "tp": [],
+   "died": false,
+   "end": [
+    19.3,
+    1.0,
+    0.5
+   ]
+  },
+  "t": 47.6
+ },
+ {
+  "id": "W:ceiling15_gap8",
+  "ok": true,
+  "detail": {
+   "lane": "ceiling15_gap8",
+   "mover": "W",
+   "t": 4.22,
+   "line": 20.0,
+   "still": 0.2,
+   "hp": 0.0,
+   "hops": 0,
+   "tp": [],
+   "died": false,
+   "end": [
+    19.5,
+    0.0,
+    2.5
+   ]
+  },
+  "t": 47.6
+ },
+ {
+  "id": "W:forest",
+  "ok": true,
+  "detail": {
+   "lane": "forest",
+   "mover": "W",
+   "t": 3.0,
+   "line": 20.0,
+   "still": 0.1,
+   "hp": 0.0,
+   "hops": 0,
+   "tp": [],
+   "died": false,
+   "end": [
+    18.2,
+    0.0,
+    0.5
+   ]
+  },
+  "t": 47.6
+ },
+ {
+  "id": "W:bumps",
+  "ok": true,
+  "detail": {
+   "lane": "bumps",
+   "mover": "W",
+   "t": 3.24,
+   "line": 20.0,
+   "still": 0.1,
+   "hp": 0.0,
+   "hops": 0,
+   "tp": [],
+   "died": false,
+   "end": [
+    18.5,
+    0.0,
+    0.5
+   ]
+  },
+  "t": 47.6
+ },
+ {
+  "id": "W:hill6",
+  "ok": true,
+  "detail": {
+   "lane": "hill6",
+   "mover": "W",
+   "t": 5.69,
+   "line": 20.0,
+   "still": 0.4,
+   "hp": 0.0,
+   "hops": 0,
+   "tp": [],
+   "died": false,
+   "end": [
+    17.2,
+    1.2,
+    0.5
+   ]
+  },
+  "t": 47.6
+ },
+ {
+  "id": "W:house_enter",
+  "ok": true,
+  "detail": {
+   "lane": "house_enter",
+   "mover": "W",
+   "t": 1.64,
+   "line": 12.0,
+   "still": 0.1,
+   "hp": 0.0,
+   "hops": 0,
+   "tp": [],
+   "died": false,
+   "end": [
+    10.4,
+    0.0,
+    0.7
+   ]
+  },
+  "t": 47.6
+ },
+ {
+  "id": "W:house_enter_back",
+  "ok": true,
+  "detail": {
+   "lane": "house_enter_back",
+   "mover": "W",
+   "t": 4.59,
+   "line": 10.0,
+   "still": 0.2,
+   "hp": 0.0,
+   "hops": 0,
+   "tp": [],
+   "died": false,
+   "end": [
+    12.1,
+    0.0,
+    2.1
+   ]
+  },
+  "t": 47.6
+ },
+ {
+  "id": "W:house_leave",
+  "ok": true,
+  "detail": {
+   "lane": "house_leave",
+   "mover": "W",
+   "t": 5.32,
+   "line": 11.2,
+   "still": 0.4,
+   "hp": 0.0,
+   "hops": 0,
+   "tp": [],
+   "died": false,
+   "end": [
+    20.3,
+    0.0,
+    1.7
+   ]
+  },
+  "t": 47.6
+ },
+ {
+  "id": "mspt:W:28",
+  "ok": null,
+  "detail": [
+   4.0
+  ],
+  "t": 47.6
+ },
+ {
+  "id": "W:clutter",
+  "ok": true,
+  "detail": {
+   "lane": "clutter",
+   "mover": "W",
+   "t": 3.48,
+   "line": 20.0,
+   "still": 0.2,
+   "hp": 0.0,
+   "hops": 0,
+   "tp": [],
+   "died": false,
+   "end": [
+    18.3,
+    0.0,
+    0.5
+   ]
+  },
+  "t": 63.7
+ },
+ {
+  "id": "W:maze",
+  "ok": true,
+  "detail": {
+   "lane": "maze",
+   "mover": "W",
+   "t": 13.72,
+   "line": 20.0,
+   "still": 0.2,
+   "hp": 0.0,
+   "hops": 0,
+   "tp": [],
+   "died": false,
+   "end": [
+    17.6,
+    0.0,
+    -2.1
+   ]
+  },
+  "t": 63.7
+ },
+ {
+  "id": "mspt:W:42",
+  "ok": null,
+  "detail": [
+   2.9,
+   3.2,
+   3.1
+  ],
+  "t": 63.7
+ },
+ {
+  "id": "C2:flat",
+  "ok": true,
+  "detail": {
+   "lane": "flat",
+   "mover": "C2",
+   "t": 3.02,
+   "line": 20.0,
+   "still": 0.2,
+   "hp": 0.0,
+   "hops": 0,
+   "tp": [],
+   "died": false,
+   "end": [
+    16.7,
+    0.0,
+    0.5
+   ]
+  },
+  "t": 77.3
+ },
+ {
+  "id": "C2:fence_gate",
+  "ok": true,
+  "detail": {
+   "lane": "fence_gate",
+   "mover": "C2",
+   "t": 2.77,
+   "line": 20.0,
+   "still": 0.1,
+   "hp": 0.0,
+   "hops": 0,
+   "tp": [],
+   "died": false,
+   "end": [
+    16.7,
+    0.0,
+    0.5
+   ]
+  },
+  "t": 77.3
+ },
+ {
+  "id": "C2:fence_gap8",
+  "ok": true,
+  "detail": {
+   "lane": "fence_gap8",
+   "mover": "C2",
+   "t": 3.87,
+   "line": 20.0,
+   "still": 0.2,
+   "hp": 0.0,
+   "hops": 0,
+   "tp": [],
+   "died": false,
+   "end": [
+    17.3,
+    0.0,
+    2.7
+   ]
+  },
+  "t": 77.3
+ },
+ {
+  "id": "C2:fence_full(weak)",
+  "ok": true,
+  "detail": {
+   "lane": "fence_full",
+   "mover": "C2",
+   "t": 7.5,
+   "line": 20.0,
+   "still": 1.5,
+   "hp": 0.0,
+   "hops": 1,
+   "tp": [
+    "EMERGENCY_BLINK"
+   ],
+   "died": false,
+   "end": [
+    17.6,
+    0.0,
+    0.5
+   ]
+  },
+  "t": 77.3
+ },
+ {
+  "id": "C2:cobble_wall_gap8",
+  "ok": true,
+  "detail": {
+   "lane": "cobble_wall_gap8",
+   "mover": "C2",
+   "t": 3.87,
+   "line": 20.0,
+   "still": 0.2,
+   "hp": 0.0,
+   "hops": 0,
+   "tp": [],
+   "died": false,
+   "end": [
+    17.3,
+    0.0,
+    2.7
+   ]
+  },
+  "t": 77.3
+ },
+ {
+  "id": "C2:fence_corral",
+  "ok": true,
+  "detail": {
+   "lane": "fence_corral",
+   "mover": "C2",
+   "t": 3.38,
+   "line": 15.0,
+   "still": 0.2,
+   "hp": 0.0,
+   "hops": 0,
+   "tp": [],
+   "died": false,
+   "end": [
+    16.8,
+    0.0,
+    -0.7
+   ]
+  },
+  "t": 77.3
+ },
+ {
+  "id": "C2:wall1",
+  "ok": true,
+  "detail": {
+   "lane": "wall1",
+   "mover": "C2",
+   "t": 2.77,
+   "line": 20.0,
+   "still": 0.1,
+   "hp": 0.0,
+   "hops": 0,
+   "tp": [],
+   "died": false,
+   "end": [
+    16.7,
+    0.0,
+    0.5
+   ]
+  },
+  "t": 77.3
+ },
+ {
+  "id": "C2:wall2",
+  "ok": true,
+  "detail": {
+   "lane": "wall2",
+   "mover": "C2",
+   "t": 7.38,
+   "line": 20.0,
+   "still": 0.9,
+   "hp": 0.0,
+   "hops": 0,
+   "tp": [],
+   "died": false,
+   "end": [
+    16.9,
+    0.0,
+    0.5
+   ]
+  },
+  "t": 77.3
+ },
+ {
+  "id": "C2:wall3(weak)",
+  "ok": true,
+  "detail": {
+   "lane": "wall3",
+   "mover": "C2",
+   "t": 7.75,
+   "line": 20.0,
+   "still": 1.5,
+   "hp": 0.0,
+   "hops": 1,
+   "tp": [
+    "EMERGENCY_BLINK"
+   ],
+   "died": false,
+   "end": [
+    18.6,
+    0.0,
+    0.5
+   ]
+  },
+  "t": 77.4
+ },
+ {
+  "id": "C2:wall2_gap8",
+  "ok": true,
+  "detail": {
+   "lane": "wall2_gap8",
+   "mover": "C2",
+   "t": 4.0,
+   "line": 20.0,
+   "still": 0.2,
+   "hp": 0.0,
+   "hops": 0,
+   "tp": [],
+   "died": false,
+   "end": [
+    17.9,
+    0.0,
+    3.2
+   ]
+  },
+  "t": 77.4
+ },
+ {
+  "id": "C2:u_trap",
+  "ok": true,
+  "detail": {
+   "lane": "u_trap",
+   "mover": "C2",
+   "t": 3.26,
+   "line": 20.0,
+   "still": 0.2,
+   "hp": 0.0,
+   "hops": 0,
+   "tp": [],
+   "died": false,
+   "end": [
+    17.0,
+    0.0,
+    -0.9
+   ]
+  },
+  "t": 77.4
+ },
+ {
+  "id": "C2:door",
+  "ok": true,
+  "detail": {
+   "lane": "door",
+   "mover": "C2",
+   "t": 2.77,
+   "line": 20.0,
+   "still": 0.1,
+   "hp": 0.0,
+   "hops": 0,
+   "tp": [],
+   "died": false,
+   "end": [
+    16.7,
+    0.0,
+    0.5
+   ]
+  },
+  "t": 77.4
+ },
+ {
+  "id": "C2:door_open",
+  "ok": true,
+  "detail": {
+   "lane": "door_open",
+   "mover": "C2",
+   "t": 2.77,
+   "line": 20.0,
+   "still": 0.1,
+   "hp": 0.0,
+   "hops": 0,
+   "tp": [],
+   "died": false,
+   "end": [
+    16.7,
+    0.0,
+    0.5
+   ]
+  },
+  "t": 77.4
+ },
+ {
+  "id": "C2:door_sideways(weak)",
+  "ok": true,
+  "detail": {
+   "lane": "door_sideways",
+   "mover": "C2",
+   "t": 7.87,
+   "line": 20.0,
+   "still": 6.1,
+   "hp": 0.0,
+   "hops": 1,
+   "tp": [
+    "EMERGENCY_BLINK"
+   ],
+   "died": false,
+   "end": [
+    17.6,
+    0.1,
+    0.5
+   ]
+  },
+  "t": 77.4
+ },
+ {
+  "id": "mspt:C2:56",
+  "ok": null,
+  "detail": [
+   3.0
+  ],
+  "t": 77.4
+ },
+ {
+  "id": "C2:iron_door_gap8",
+  "ok": true,
+  "detail": {
+   "lane": "iron_door_gap8",
+   "mover": "C2",
+   "t": 3.84,
+   "line": 20.0,
+   "still": 0.2,
+   "hp": 0.0,
+   "hops": 0,
+   "tp": [],
+   "died": false,
+   "end": [
+    17.4,
+    0.0,
+    2.6
+   ]
+  },
+  "t": 89.2
+ },
+ {
+  "id": "C2:trapdoor_open_trench",
+  "ok": true,
+  "detail": {
+   "lane": "trapdoor_open_trench",
+   "mover": "C2",
+   "t": 2.83,
+   "line": 20.0,
+   "still": 0.1,
+   "hp": 0.0,
+   "hops": 0,
+   "tp": [],
+   "died": false,
+   "end": [
+    16.6,
+    0.0,
+    0.5
+   ]
+  },
+  "t": 89.2
+ },
+ {
+  "id": "C2:trapdoor_ladder",
+  "ok": true,
+  "detail": {
+   "lane": "trapdoor_ladder",
+   "mover": "C2",
+   "t": 4.69,
+   "line": 17.0,
+   "still": 0.5,
+   "hp": 0.0,
+   "hops": 0,
+   "tp": [],
+   "died": false,
+   "end": [
+    12.9,
+    -6.0,
+    0.5
+   ]
+  },
+  "t": 89.2
+ },
+ {
+  "id": "C2:panes_gap8",
+  "ok": true,
+  "detail": {
+   "lane": "panes_gap8",
+   "mover": "C2",
+   "t": 3.96,
+   "line": 20.0,
+   "still": 0.2,
+   "hp": 0.0,
+   "hops": 0,
+   "tp": [],
+   "died": false,
+   "end": [
+    17.3,
+    0.0,
+    2.7
+   ]
+  },
+  "t": 89.3
+ },
+ {
+  "id": "C2:stairs",
+  "ok": true,
+  "detail": {
+   "lane": "stairs",
+   "mover": "C2",
+   "t": 3.22,
+   "line": 20.0,
+   "still": 0.2,
+   "hp": 0.0,
+   "hops": 0,
+   "tp": [],
+   "died": false,
+   "end": [
+    17.3,
+    0.5,
+    0.5
+   ]
+  },
+  "t": 89.3
+ },
+ {
+  "id": "C2:slabs",
+  "ok": true,
+  "detail": {
+   "lane": "slabs",
+   "mover": "C2",
+   "t": 3.22,
+   "line": 20.0,
+   "still": 0.1,
+   "hp": 0.0,
+   "hops": 0,
+   "tp": [],
+   "died": false,
+   "end": [
+    16.8,
+    0.0,
+    0.5
+   ]
+  },
+  "t": 89.3
+ },
+ {
+  "id": "C2:carpet_snow",
+  "ok": true,
+  "detail": {
+   "lane": "carpet_snow",
+   "mover": "C2",
+   "t": 2.96,
+   "line": 20.0,
+   "still": 0.1,
+   "hp": 0.0,
+   "hops": 0,
+   "tp": [],
+   "died": false,
+   "end": [
+    16.7,
+    0.0,
+    0.5
+   ]
+  },
+  "t": 89.3
+ },
+ {
+  "id": "C2:farm_path",
+  "ok": true,
+  "detail": {
+   "lane": "farm_path",
+   "mover": "C2",
+   "t": 2.59,
+   "line": 20.0,
+   "still": 0.1,
+   "hp": 0.0,
+   "hops": 0,
+   "tp": [],
+   "died": false,
+   "end": [
+    16.7,
+    0.0,
+    0.5
+   ]
+  },
+  "t": 89.3
+ },
+ {
+  "id": "C2:bridge1",
+  "ok": true,
+  "detail": {
+   "lane": "bridge1",
+   "mover": "C2",
+   "t": 2.59,
+   "line": 20.0,
+   "still": 0.1,
+   "hp": 0.0,
+   "hops": 0,
+   "tp": [],
+   "died": false,
+   "end": [
+    16.7,
+    0.0,
+    0.5
+   ]
+  },
+  "t": 89.3
+ },
+ {
+  "id": "C2:bridge1_diag",
+  "ok": true,
+  "detail": {
+   "lane": "bridge1_diag",
+   "mover": "C2",
+   "t": 4.08,
+   "line": 20.0,
+   "still": 0.1,
+   "hp": 0.0,
+   "hops": 0,
+   "tp": [],
+   "died": false,
+   "end": [
+    19.0,
+    0.0,
+    4.1
+   ]
+  },
+  "t": 89.4
+ },
+ {
+  "id": "C2:gap1",
+  "ok": true,
+  "detail": {
+   "lane": "gap1",
+   "mover": "C2",
+   "t": 2.83,
+   "line": 20.0,
+   "still": 0.1,
+   "hp": 0.0,
+   "hops": 0,
+   "tp": [],
+   "died": false,
+   "end": [
+    16.6,
+    0.0,
+    0.5
+   ]
+  },
+  "t": 89.4
+ },
+ {
+  "id": "C2:gap2",
+  "ok": true,
+  "detail": {
+   "lane": "gap2",
+   "mover": "C2",
+   "t": 2.83,
+   "line": 20.0,
+   "still": 0.1,
+   "hp": 0.0,
+   "hops": 0,
+   "tp": [],
+   "died": false,
+   "end": [
+    16.6,
+    0.0,
+    0.5
+   ]
+  },
+  "t": 89.4
+ },
+ {
+  "id": "C2:gap3",
+  "ok": true,
+  "detail": {
+   "lane": "gap3",
+   "mover": "C2",
+   "t": 2.83,
+   "line": 20.0,
+   "still": 0.1,
+   "hp": 0.0,
+   "hops": 0,
+   "tp": [],
+   "died": false,
+   "end": [
+    16.6,
+    0.0,
+    0.5
+   ]
+  },
+  "t": 89.4
+ },
+ {
+  "id": "C2:gap2_bridge8",
+  "ok": true,
+  "detail": {
+   "lane": "gap2_bridge8",
+   "mover": "C2",
+   "t": 2.83,
+   "line": 20.0,
+   "still": 0.1,
+   "hp": 0.0,
+   "hops": 0,
+   "tp": [],
+   "died": false,
+   "end": [
+    16.6,
+    0.0,
+    0.5
+   ]
+  },
+  "t": 89.4
+ },
+ {
+  "id": "mspt:C2:70",
+  "ok": null,
+  "detail": [
+   4.5
+  ],
+  "t": 89.4
+ },
+ {
+  "id": "C2:ladder_up",
+  "ok": true,
+  "detail": {
+   "lane": "ladder_up",
+   "mover": "C2",
+   "t": 4.91,
+   "line": 20.0,
+   "still": 0.2,
+   "hp": 0.0,
+   "hops": 0,
+   "tp": [],
+   "died": false,
+   "end": [
+    16.8,
+    5.0,
+    0.5
+   ]
+  },
+  "t": 101.7
+ },
+ {
+  "id": "C2:ladder_down",
+  "ok": true,
+  "detail": {
+   "lane": "ladder_down",
+   "mover": "C2",
+   "t": 4.79,
+   "line": 17.0,
+   "still": 0.5,
+   "hp": 0.0,
+   "hops": 0,
+   "tp": [],
+   "died": false,
+   "end": [
+    13.6,
+    -6.0,
+    0.5
+   ]
+  },
+  "t": 101.7
+ },
+ {
+  "id": "C2:ladder_shaft_up",
+  "ok": true,
+  "detail": {
+   "lane": "ladder_shaft_up",
+   "mover": "C2",
+   "t": 4.91,
+   "line": 18.0,
+   "still": 0.4,
+   "hp": 0.0,
+   "hops": 0,
+   "tp": [],
+   "died": false,
+   "end": [
+    14.8,
+    6.0,
+    0.5
+   ]
+  },
+  "t": 101.8
+ },
+ {
+  "id": "C2:vines_up",
+  "ok": true,
+  "detail": {
+   "lane": "vines_up",
+   "mover": "C2",
+   "t": 4.91,
+   "line": 20.0,
+   "still": 0.2,
+   "hp": 0.0,
+   "hops": 0,
+   "tp": [],
+   "died": false,
+   "end": [
+    16.7,
+    5.0,
+    0.5
+   ]
+  },
+  "t": 101.8
+ },
+ {
+  "id": "C2:scaffold_up",
+  "ok": true,
+  "detail": {
+   "lane": "scaffold_up",
+   "mover": "C2",
+   "t": 4.91,
+   "line": 20.0,
+   "still": 0.2,
+   "hp": 0.0,
+   "hops": 0,
+   "tp": [],
+   "died": false,
+   "end": [
+    16.7,
+    5.0,
+    0.5
+   ]
+  },
+  "t": 101.8
+ },
+ {
+  "id": "C2:corridor2",
+  "ok": true,
+  "detail": {
+   "lane": "corridor2",
+   "mover": "C2",
+   "t": 2.71,
+   "line": 20.0,
+   "still": 0.1,
+   "hp": 0.0,
+   "hops": 0,
+   "tp": [],
+   "died": false,
+   "end": [
+    16.6,
+    0.0,
+    0.5
+   ]
+  },
+  "t": 101.8
+ },
+ {
+  "id": "C2:corridor2_step",
+  "ok": true,
+  "detail": {
+   "lane": "corridor2_step",
+   "mover": "C2",
+   "t": 2.83,
+   "line": 21.0,
+   "still": 0.1,
+   "hp": 0.0,
+   "hops": 0,
+   "tp": [],
+   "died": false,
+   "end": [
+    17.6,
+    1.0,
+    0.5
+   ]
+  },
+  "t": 101.8
+ },
+ {
+  "id": "C2:ceiling15_gap8",
+  "ok": true,
+  "detail": {
+   "lane": "ceiling15_gap8",
+   "mover": "C2",
+   "t": 4.17,
+   "line": 20.0,
+   "still": 0.2,
+   "hp": 0.0,
+   "hops": 0,
+   "tp": [],
+   "died": false,
+   "end": [
+    18.3,
+    0.0,
+    3.7
+   ]
+  },
+  "t": 101.8
+ },
+ {
+  "id": "C2:forest",
+  "ok": true,
+  "detail": {
+   "lane": "forest",
+   "mover": "C2",
+   "t": 3.07,
+   "line": 20.0,
+   "still": 0.1,
+   "hp": 0.0,
+   "hops": 0,
+   "tp": [],
+   "died": false,
+   "end": [
+    16.6,
+    0.0,
+    0.5
+   ]
+  },
+  "t": 101.8
+ },
+ {
+  "id": "C2:bumps",
+  "ok": true,
+  "detail": {
+   "lane": "bumps",
+   "mover": "C2",
+   "t": 3.32,
+   "line": 20.0,
+   "still": 0.2,
+   "hp": 0.0,
+   "hops": 0,
+   "tp": [],
+   "died": false,
+   "end": [
+    17.3,
+    1.0,
+    0.5
+   ]
+  },
+  "t": 101.8
+ },
+ {
+  "id": "C2:hill6",
+  "ok": true,
+  "detail": {
+   "lane": "hill6",
+   "mover": "C2",
+   "t": 5.65,
+   "line": 20.0,
+   "still": 0.3,
+   "hp": 0.0,
+   "hops": 0,
+   "tp": [],
+   "died": false,
+   "end": [
+    17.0,
+    1.5,
+    0.5
+   ]
+  },
+  "t": 101.8
+ },
+ {
+  "id": "C2:house_enter",
+  "ok": true,
+  "detail": {
+   "lane": "house_enter",
+   "mover": "C2",
+   "t": 1.61,
+   "line": 12.0,
+   "still": 0.1,
+   "hp": 0.0,
+   "hops": 0,
+   "tp": [],
+   "died": false,
+   "end": [
+    8.8,
+    0.0,
+    0.5
+   ]
+  },
+  "t": 101.8
+ },
+ {
+  "id": "C2:house_enter_back",
+  "ok": true,
+  "detail": {
+   "lane": "house_enter_back",
+   "mover": "C2",
+   "t": 4.54,
+   "line": 10.0,
+   "still": 0.2,
+   "hp": 0.0,
+   "hops": 0,
+   "tp": [],
+   "died": false,
+   "end": [
+    13.4,
+    0.0,
+    3.2
+   ]
+  },
+  "t": 101.9
+ },
+ {
+  "id": "C2:house_leave",
+  "ok": true,
+  "detail": {
+   "lane": "house_leave",
+   "mover": "C2",
+   "t": 5.27,
+   "line": 11.2,
+   "still": 0.2,
+   "hp": 0.0,
+   "hops": 0,
+   "tp": [],
+   "died": false,
+   "end": [
+    19.3,
+    0.0,
+    2.7
+   ]
+  },
+  "t": 101.9
+ },
+ {
+  "id": "mspt:C2:84",
+  "ok": null,
+  "detail": [
+   3.0
+  ],
+  "t": 101.9
+ },
+ {
+  "id": "C2:clutter",
+  "ok": true,
+  "detail": {
+   "lane": "clutter",
+   "mover": "C2",
+   "t": 3.52,
+   "line": 20.0,
+   "still": 0.4,
+   "hp": 0.0,
+   "hops": 0,
+   "tp": [],
+   "died": false,
+   "end": [
+    16.7,
+    0.0,
+    0.5
+   ]
+  },
+  "t": 120.0
+ },
+ {
+  "id": "C2:maze",
+  "ok": true,
+  "detail": {
+   "lane": "maze",
+   "mover": "C2",
+   "t": 14.76,
+   "line": 20.0,
+   "still": 0.4,
+   "hp": 0.0,
+   "hops": 0,
+   "tp": [],
+   "died": false,
+   "end": [
+    16.8,
+    0.0,
+    -2.2
+   ]
+  },
+  "t": 120.1
+ },
+ {
+  "id": "mspt:C2:98",
+  "ok": null,
+  "detail": [
+   2.5,
+   2.3,
+   2.3
+  ],
+  "t": 120.1
+ },
+ {
+  "id": "C1:flat",
+  "ok": true,
+  "detail": {
+   "lane": "flat",
+   "mover": "C1",
+   "t": 2.44,
+   "line": 20.0,
+   "still": 0.1,
+   "hp": 0.0,
+   "hops": 0,
+   "tp": [],
+   "died": false,
+   "end": [
+    16.7,
+    0.0,
+    0.5
+   ]
+  },
+  "t": 132.0
+ },
+ {
+  "id": "C1:fence_gate",
+  "ok": true,
+  "detail": {
+   "lane": "fence_gate",
+   "mover": "C1",
+   "t": 2.69,
+   "line": 20.0,
+   "still": 0.1,
+   "hp": 0.0,
+   "hops": 0,
+   "tp": [],
+   "died": false,
+   "end": [
+    16.7,
+    0.0,
+    0.5
+   ]
+  },
+  "t": 132.0
+ },
+ {
+  "id": "C1:fence_gap8",
+  "ok": true,
+  "detail": {
+   "lane": "fence_gap8",
+   "mover": "C1",
+   "t": 3.94,
+   "line": 20.0,
+   "still": 0.3,
+   "hp": 0.0,
+   "hops": 0,
+   "tp": [],
+   "died": false,
+   "end": [
+    17.3,
+    0.0,
+    2.7
+   ]
+  },
+  "t": 132.1
+ },
+ {
+  "id": "C1:fence_full(weak)",
+  "ok": true,
+  "detail": {
+   "lane": "fence_full",
+   "mover": "C1",
+   "t": 2.93,
+   "line": 20.0,
+   "still": 0.2,
+   "hp": 0.0,
+   "hops": 1,
+   "tp": [
+    "EMERGENCY_BLINK"
+   ],
+   "died": false,
+   "end": [
+    17.6,
+    0.0,
+    0.5
+   ]
+  },
+  "t": 132.1
+ },
+ {
+  "id": "C1:cobble_wall_gap8",
+  "ok": true,
+  "detail": {
+   "lane": "cobble_wall_gap8",
+   "mover": "C1",
+   "t": 3.94,
+   "line": 20.0,
+   "still": 0.2,
+   "hp": 0.0,
+   "hops": 0,
+   "tp": [],
+   "died": false,
+   "end": [
+    17.3,
+    0.0,
+    2.7
+   ]
+  },
+  "t": 132.1
+ },
+ {
+  "id": "C1:fence_corral",
+  "ok": true,
+  "detail": {
+   "lane": "fence_corral",
+   "mover": "C1",
+   "t": 3.69,
+   "line": 15.0,
+   "still": 0.3,
+   "hp": 0.0,
+   "hops": 0,
+   "tp": [],
+   "died": false,
+   "end": [
+    16.8,
+    0.0,
+    -0.7
+   ]
+  },
+  "t": 132.1
+ },
+ {
+  "id": "C1:wall1",
+  "ok": true,
+  "detail": {
+   "lane": "wall1",
+   "mover": "C1",
+   "t": 2.81,
+   "line": 20.0,
+   "still": 0.1,
+   "hp": 0.0,
+   "hops": 0,
+   "tp": [],
+   "died": false,
+   "end": [
+    16.7,
+    0.0,
+    0.5
+   ]
+  },
+  "t": 132.1
+ },
+ {
+  "id": "C1:wall2(weak)",
+  "ok": true,
+  "detail": {
+   "lane": "wall2",
+   "mover": "C1",
+   "t": 4.55,
+   "line": 20.0,
+   "still": 2.8,
+   "hp": 0.0,
+   "hops": 1,
+   "tp": [
+    "EMERGENCY_BLINK"
+   ],
+   "died": false,
+   "end": [
+    18.5,
+    0.1,
+    0.5
+   ]
+  },
+  "t": 132.1
+ },
+ {
+  "id": "C1:wall3(weak)",
+  "ok": true,
+  "detail": {
+   "lane": "wall3",
+   "mover": "C1",
+   "t": 4.55,
+   "line": 20.0,
+   "still": 2.8,
+   "hp": 0.0,
+   "hops": 1,
+   "tp": [
+    "EMERGENCY_BLINK"
+   ],
+   "died": false,
+   "end": [
+    18.5,
+    0.1,
+    0.5
+   ]
+  },
+  "t": 132.1
+ },
+ {
+  "id": "C1:wall2_gap8",
+  "ok": true,
+  "detail": {
+   "lane": "wall2_gap8",
+   "mover": "C1",
+   "t": 3.94,
+   "line": 20.0,
+   "still": 0.1,
+   "hp": 0.0,
+   "hops": 0,
+   "tp": [],
+   "died": false,
+   "end": [
+    17.9,
+    0.0,
+    3.2
+   ]
+  },
+  "t": 132.2
+ },
+ {
+  "id": "C1:u_trap",
+  "ok": true,
+  "detail": {
+   "lane": "u_trap",
+   "mover": "C1",
+   "t": 3.3,
+   "line": 20.0,
+   "still": 0.2,
+   "hp": 0.0,
+   "hops": 0,
+   "tp": [],
+   "died": false,
+   "end": [
+    17.0,
+    0.0,
+    -0.9
+   ]
+  },
+  "t": 132.2
+ },
+ {
+  "id": "C1:door",
+  "ok": true,
+  "detail": {
+   "lane": "door",
+   "mover": "C1",
+   "t": 2.81,
+   "line": 20.0,
+   "still": 0.1,
+   "hp": 0.0,
+   "hops": 0,
+   "tp": [],
+   "died": false,
+   "end": [
+    16.7,
+    0.0,
+    0.5
+   ]
+  },
+  "t": 132.2
+ },
+ {
+  "id": "C1:door_open",
+  "ok": true,
+  "detail": {
+   "lane": "door_open",
+   "mover": "C1",
+   "t": 2.81,
+   "line": 20.0,
+   "still": 0.1,
+   "hp": 0.0,
+   "hops": 0,
+   "tp": [],
+   "died": false,
+   "end": [
+    16.7,
+    0.0,
+    0.5
+   ]
+  },
+  "t": 132.2
+ },
+ {
+  "id": "C1:door_sideways(weak)",
+  "ok": true,
+  "detail": {
+   "lane": "door_sideways",
+   "mover": "C1",
+   "t": 3.42,
+   "line": 20.0,
+   "still": 1.5,
+   "hp": 0.0,
+   "hops": 1,
+   "tp": [
+    "EMERGENCY_BLINK"
+   ],
+   "died": false,
+   "end": [
+    17.6,
+    0.0,
+    0.5
+   ]
+  },
+  "t": 132.2
+ },
+ {
+  "id": "mspt:C1:112",
+  "ok": null,
+  "detail": [
+   2.9
+  ],
+  "t": 132.2
+ },
+ {
+  "id": "C1:iron_door_gap8",
+  "ok": true,
+  "detail": {
+   "lane": "iron_door_gap8",
+   "mover": "C1",
+   "t": 3.92,
+   "line": 20.0,
+   "still": 0.2,
+   "hp": 0.0,
+   "hops": 0,
+   "tp": [],
+   "died": false,
+   "end": [
+    17.4,
+    0.0,
+    2.6
+   ]
+  },
+  "t": 144.6
+ },
+ {
+  "id": "C1:trapdoor_open_trench",
+  "ok": true,
+  "detail": {
+   "lane": "trapdoor_open_trench",
+   "mover": "C1",
+   "t": 2.69,
+   "line": 20.0,
+   "still": 0.1,
+   "hp": 0.0,
+   "hops": 0,
+   "tp": [],
+   "died": false,
+   "end": [
+    16.6,
+    0.0,
+    0.5
+   ]
+  },
+  "t": 144.6
+ },
+ {
+  "id": "C1:trapdoor_ladder",
+  "ok": true,
+  "detail": {
+   "lane": "trapdoor_ladder",
+   "mover": "C1",
+   "t": 5.14,
+   "line": 17.0,
+   "still": 0.7,
+   "hp": 0.0,
+   "hops": 0,
+   "tp": [],
+   "died": false,
+   "end": [
+    13.1,
+    -6.0,
+    0.5
+   ]
+  },
+  "t": 144.7
+ },
+ {
+  "id": "C1:panes_gap8",
+  "ok": true,
+  "detail": {
+   "lane": "panes_gap8",
+   "mover": "C1",
+   "t": 3.92,
+   "line": 20.0,
+   "still": 0.2,
+   "hp": 0.0,
+   "hops": 0,
+   "tp": [],
+   "died": false,
+   "end": [
+    17.3,
+    0.0,
+    2.7
+   ]
+  },
+  "t": 144.7
+ },
+ {
+  "id": "C1:stairs",
+  "ok": true,
+  "detail": {
+   "lane": "stairs",
+   "mover": "C1",
+   "t": 3.18,
+   "line": 20.0,
+   "still": 0.2,
+   "hp": 0.0,
+   "hops": 0,
+   "tp": [],
+   "died": false,
+   "end": [
+    17.3,
+    0.5,
+    0.5
+   ]
+  },
+  "t": 144.7
+ },
+ {
+  "id": "C1:slabs",
+  "ok": true,
+  "detail": {
+   "lane": "slabs",
+   "mover": "C1",
+   "t": 3.18,
+   "line": 20.0,
+   "still": 0.1,
+   "hp": 0.0,
+   "hops": 0,
+   "tp": [],
+   "died": false,
+   "end": [
+    16.8,
+    0.0,
+    0.5
+   ]
+  },
+  "t": 144.7
+ },
+ {
+  "id": "C1:carpet_snow",
+  "ok": true,
+  "detail": {
+   "lane": "carpet_snow",
+   "mover": "C1",
+   "t": 2.94,
+   "line": 20.0,
+   "still": 0.1,
+   "hp": 0.0,
+   "hops": 0,
+   "tp": [],
+   "died": false,
+   "end": [
+    16.7,
+    0.0,
+    0.5
+   ]
+  },
+  "t": 144.7
+ },
+ {
+  "id": "C1:farm_path",
+  "ok": true,
+  "detail": {
+   "lane": "farm_path",
+   "mover": "C1",
+   "t": 2.57,
+   "line": 20.0,
+   "still": 0.1,
+   "hp": 0.0,
+   "hops": 0,
+   "tp": [],
+   "died": false,
+   "end": [
+    16.7,
+    0.0,
+    0.5
+   ]
+  },
+  "t": 144.7
+ },
+ {
+  "id": "C1:bridge1",
+  "ok": true,
+  "detail": {
+   "lane": "bridge1",
+   "mover": "C1",
+   "t": 2.57,
+   "line": 20.0,
+   "still": 0.1,
+   "hp": 0.0,
+   "hops": 0,
+   "tp": [],
+   "died": false,
+   "end": [
+    16.7,
+    0.0,
+    0.5
+   ]
+  },
+  "t": 144.7
+ },
+ {
+  "id": "C1:bridge1_diag",
+  "ok": true,
+  "detail": {
+   "lane": "bridge1_diag",
+   "mover": "C1",
+   "t": 4.04,
+   "line": 20.0,
+   "still": 0.2,
+   "hp": 0.0,
+   "hops": 0,
+   "tp": [],
+   "died": false,
+   "end": [
+    19.0,
+    0.0,
+    4.1
+   ]
+  },
+  "t": 144.8
+ },
+ {
+  "id": "C1:gap1",
+  "ok": true,
+  "detail": {
+   "lane": "gap1",
+   "mover": "C1",
+   "t": 2.81,
+   "line": 20.0,
+   "still": 0.1,
+   "hp": 0.0,
+   "hops": 0,
+   "tp": [],
+   "died": false,
+   "end": [
+    16.6,
+    0.0,
+    0.5
+   ]
+  },
+  "t": 144.8
+ },
+ {
+  "id": "C1:gap2",
+  "ok": true,
+  "detail": {
+   "lane": "gap2",
+   "mover": "C1",
+   "t": 2.81,
+   "line": 20.0,
+   "still": 0.1,
+   "hp": 0.0,
+   "hops": 0,
+   "tp": [],
+   "died": false,
+   "end": [
+    16.6,
+    0.0,
+    0.5
+   ]
+  },
+  "t": 144.8
+ },
+ {
+  "id": "C1:gap3",
+  "ok": true,
+  "detail": {
+   "lane": "gap3",
+   "mover": "C1",
+   "t": 2.81,
+   "line": 20.0,
+   "still": 0.1,
+   "hp": 0.0,
+   "hops": 0,
+   "tp": [],
+   "died": false,
+   "end": [
+    16.6,
+    0.0,
+    0.5
+   ]
+  },
+  "t": 144.8
+ },
+ {
+  "id": "C1:gap2_bridge8",
+  "ok": true,
+  "detail": {
+   "lane": "gap2_bridge8",
+   "mover": "C1",
+   "t": 2.81,
+   "line": 20.0,
+   "still": 0.1,
+   "hp": 0.0,
+   "hops": 0,
+   "tp": [],
+   "died": false,
+   "end": [
+    16.6,
+    0.0,
+    0.5
+   ]
+  },
+  "t": 144.8
+ },
+ {
+  "id": "mspt:C1:126",
+  "ok": null,
+  "detail": [
+   2.7
+  ],
+  "t": 144.8
+ },
+ {
+  "id": "C1:ladder_up",
+  "ok": true,
+  "detail": {
+   "lane": "ladder_up",
+   "mover": "C1",
+   "t": 4.92,
+   "line": 20.0,
+   "still": 0.2,
+   "hp": 0.0,
+   "hops": 0,
+   "tp": [],
+   "died": false,
+   "end": [
+    16.8,
+    5.0,
+    0.5
+   ]
+  },
+  "t": 156.0
+ },
+ {
+  "id": "C1:ladder_down",
+  "ok": true,
+  "detail": {
+   "lane": "ladder_down",
+   "mover": "C1",
+   "t": 4.92,
+   "line": 17.0,
+   "still": 0.6,
+   "hp": 0.0,
+   "hops": 0,
+   "tp": [],
+   "died": false,
+   "end": [
+    13.8,
+    -6.0,
+    0.5
+   ]
+  },
+  "t": 156.1
+ },
+ {
+  "id": "C1:ladder_shaft_up",
+  "ok": true,
+  "detail": {
+   "lane": "ladder_shaft_up",
+   "mover": "C1",
+   "t": 4.92,
+   "line": 18.0,
+   "still": 0.5,
+   "hp": 0.0,
+   "hops": 0,
+   "tp": [],
+   "died": false,
+   "end": [
+    14.8,
+    6.0,
+    0.5
+   ]
+  },
+  "t": 156.1
+ },
+ {
+  "id": "C1:vines_up",
+  "ok": true,
+  "detail": {
+   "lane": "vines_up",
+   "mover": "C1",
+   "t": 4.92,
+   "line": 20.0,
+   "still": 0.2,
+   "hp": 0.0,
+   "hops": 0,
+   "tp": [],
+   "died": false,
+   "end": [
+    16.7,
+    5.0,
+    0.5
+   ]
+  },
+  "t": 156.1
+ },
+ {
+  "id": "C1:scaffold_up",
+  "ok": true,
+  "detail": {
+   "lane": "scaffold_up",
+   "mover": "C1",
+   "t": 4.92,
+   "line": 20.0,
+   "still": 0.2,
+   "hp": 0.0,
+   "hops": 0,
+   "tp": [],
+   "died": false,
+   "end": [
+    16.7,
+    5.0,
+    0.5
+   ]
+  },
+  "t": 156.1
+ },
+ {
+  "id": "C1:corridor2",
+  "ok": true,
+  "detail": {
+   "lane": "corridor2",
+   "mover": "C1",
+   "t": 2.85,
+   "line": 20.0,
+   "still": 0.1,
+   "hp": 0.0,
+   "hops": 0,
+   "tp": [],
+   "died": false,
+   "end": [
+    16.6,
+    0.0,
+    0.5
+   ]
+  },
+  "t": 156.1
+ },
+ {
+  "id": "C1:corridor2_step",
+  "ok": true,
+  "detail": {
+   "lane": "corridor2_step",
+   "mover": "C1",
+   "t": 2.85,
+   "line": 21.0,
+   "still": 0.1,
+   "hp": 0.0,
+   "hops": 0,
+   "tp": [],
+   "died": false,
+   "end": [
+    17.6,
+    1.0,
+    0.5
+   ]
+  },
+  "t": 156.1
+ },
+ {
+  "id": "C1:ceiling15_gap8",
+  "ok": true,
+  "detail": {
+   "lane": "ceiling15_gap8",
+   "mover": "C1",
+   "t": 4.19,
+   "line": 20.0,
+   "still": 0.3,
+   "hp": 0.0,
+   "hops": 0,
+   "tp": [],
+   "died": false,
+   "end": [
+    18.3,
+    0.0,
+    3.7
+   ]
+  },
+  "t": 156.2
+ },
+ {
+  "id": "C1:forest",
+  "ok": true,
+  "detail": {
+   "lane": "forest",
+   "mover": "C1",
+   "t": 3.09,
+   "line": 20.0,
+   "still": 0.1,
+   "hp": 0.0,
+   "hops": 0,
+   "tp": [],
+   "died": false,
+   "end": [
+    16.6,
+    0.0,
+    0.5
+   ]
+  },
+  "t": 156.2
+ },
+ {
+  "id": "C1:bumps",
+  "ok": true,
+  "detail": {
+   "lane": "bumps",
+   "mover": "C1",
+   "t": 3.33,
+   "line": 20.0,
+   "still": 0.2,
+   "hp": 0.0,
+   "hops": 0,
+   "tp": [],
+   "died": false,
+   "end": [
+    17.4,
+    1.0,
+    0.5
+   ]
+  },
+  "t": 156.2
+ },
+ {
+  "id": "C1:hill6",
+  "ok": true,
+  "detail": {
+   "lane": "hill6",
+   "mover": "C1",
+   "t": 5.66,
+   "line": 20.0,
+   "still": 0.2,
+   "hp": 0.0,
+   "hops": 0,
+   "tp": [],
+   "died": false,
+   "end": [
+    17.0,
+    1.5,
+    0.5
+   ]
+  },
+  "t": 156.2
+ },
+ {
+  "id": "C1:house_enter",
+  "ok": true,
+  "detail": {
+   "lane": "house_enter",
+   "mover": "C1",
+   "t": 1.59,
+   "line": 12.0,
+   "still": 0.1,
+   "hp": 0.0,
+   "hops": 0,
+   "tp": [],
+   "died": false,
+   "end": [
+    8.8,
+    0.0,
+    0.5
+   ]
+  },
+  "t": 156.2
+ },
+ {
+  "id": "C1:house_enter_back",
+  "ok": true,
+  "detail": {
+   "lane": "house_enter_back",
+   "mover": "C1",
+   "t": 4.55,
+   "line": 10.0,
+   "still": 0.2,
+   "hp": 0.0,
+   "hops": 0,
+   "tp": [],
+   "died": false,
+   "end": [
+    13.4,
+    0.0,
+    3.1
+   ]
+  },
+  "t": 156.2
+ },
+ {
+  "id": "C1:house_leave",
+  "ok": true,
+  "detail": {
+   "lane": "house_leave",
+   "mover": "C1",
+   "t": 5.41,
+   "line": 11.2,
+   "still": 0.2,
+   "hp": 0.0,
+   "hops": 0,
+   "tp": [],
+   "died": false,
+   "end": [
+    19.3,
+    0.0,
+    2.7
+   ]
+  },
+  "t": 156.2
+ },
+ {
+  "id": "mspt:C1:140",
+  "ok": null,
+  "detail": [
+   3.6
+  ],
+  "t": 156.2
+ },
+ {
+  "id": "C1:clutter",
+  "ok": true,
+  "detail": {
+   "lane": "clutter",
+   "mover": "C1",
+   "t": 3.47,
+   "line": 20.0,
+   "still": 0.2,
+   "hp": 0.0,
+   "hops": 0,
+   "tp": [],
+   "died": false,
+   "end": [
+    16.7,
+    0.0,
+    0.5
+   ]
+  },
+  "t": 175.4
+ },
+ {
+  "id": "C1:maze",
+  "ok": true,
+  "detail": {
+   "lane": "maze",
+   "mover": "C1",
+   "t": 16.87,
+   "line": 20.0,
+   "still": 0.4,
+   "hp": 0.0,
+   "hops": 0,
+   "tp": [],
+   "died": false,
+   "end": [
+    17.1,
+    0.0,
+    -1.9
+   ]
+  },
+  "t": 175.4
+ },
+ {
+  "id": "mspt:C1:154",
+  "ok": null,
+  "detail": [
+   2.2,
+   2.3,
+   3.1,
+   2.3
+  ],
+  "t": 175.4
+ },
+ {
+  "id": "H:flat(weak)",
+  "ok": true,
+  "detail": {
+   "lane": "flat",
+   "mover": "H",
+   "t": 0.69,
+   "line": 20.0,
+   "still": 0.0,
+   "hp": 0.0,
+   "hops": 1,
+   "tp": [],
+   "died": false,
+   "end": [
+    17.7,
+    0.0,
+    -0.6
+   ]
+  },
+  "t": 187.6
+ },
+ {
+  "id": "H:fence_gate(weak)",
+  "ok": true,
+  "detail": {
+   "lane": "fence_gate",
+   "mover": "H",
+   "t": 3.07,
+   "line": 20.0,
+   "still": 0.4,
+   "hp": 0.0,
+   "hops": 1,
+   "tp": [
+    "EMERGENCY_BLINK"
+   ],
+   "died": false,
+   "end": [
+    20.1,
+    0.0,
+    -1.8
+   ]
+  },
+  "t": 187.6
+ },
+ {
+  "id": "H:fence_gap8",
+  "ok": true,
+  "detail": {
+   "lane": "fence_gap8",
+   "mover": "H",
+   "t": 2.2,
+   "line": 20.0,
+   "still": 0.1,
+   "hp": 0.0,
+   "hops": 0,
+   "tp": [],
+   "died": false,
+   "end": [
+    20.0,
+    0.0,
+    2.5
+   ]
+  },
+  "t": 187.6
+ },
+ {
+  "id": "H:fence_full(weak)",
+  "ok": true,
+  "detail": {
+   "lane": "fence_full",
+   "mover": "H",
+   "t": 4.22,
+   "line": 20.0,
+   "still": 0.9,
+   "hp": 0.0,
+   "hops": 1,
+   "tp": [
+    "EMERGENCY_BLINK"
+   ],
+   "died": false,
+   "end": [
+    17.8,
+    0.0,
+    -2.4
+   ]
+  },
+  "t": 187.7
+ },
+ {
+  "id": "H:cobble_wall_gap8",
+  "ok": true,
+  "detail": {
+   "lane": "cobble_wall_gap8",
+   "mover": "H",
+   "t": 2.45,
+   "line": 20.0,
+   "still": 0.1,
+   "hp": 0.0,
+   "hops": 0,
+   "tp": [],
+   "died": false,
+   "end": [
+    18.5,
+    0.0,
+    3.2
+   ]
+  },
+  "t": 187.7
+ },
+ {
+  "id": "H:fence_corral(weak)",
+  "ok": true,
+  "detail": {
+   "lane": "fence_corral",
+   "mover": "H",
+   "t": 3.97,
+   "line": 15.0,
+   "still": 0.4,
+   "hp": 0.0,
+   "hops": 1,
+   "tp": [
+    "EMERGENCY_BLINK"
+   ],
+   "died": false,
+   "end": [
+    18.6,
+    1.0,
+    -1.8
+   ]
+  },
+  "t": 187.7
+ },
+ {
+  "id": "H:wall1",
+  "ok": true,
+  "detail": {
+   "lane": "wall1",
+   "mover": "H",
+   "t": 1.7,
+   "line": 20.0,
+   "still": 0.1,
+   "hp": 0.0,
+   "hops": 0,
+   "tp": [],
+   "died": false,
+   "end": [
+    19.2,
+    1.0,
+    -2.4
+   ]
+  },
+  "t": 187.7
+ },
+ {
+  "id": "H:wall2(weak)",
+  "ok": true,
+  "detail": {
+   "lane": "wall2",
+   "mover": "H",
+   "t": 3.59,
+   "line": 20.0,
+   "still": 2.0,
+   "hp": 0.0,
+   "hops": 1,
+   "tp": [
+    "EMERGENCY_BLINK"
+   ],
+   "died": false,
+   "end": [
+    19.4,
+    0.5,
+    -1.8
+   ]
+  },
+  "t": 187.7
+ },
+ {
+  "id": "H:wall3(weak)",
+  "ok": true,
+  "detail": {
+   "lane": "wall3",
+   "mover": "H",
+   "t": 3.59,
+   "line": 20.0,
+   "still": 2.0,
+   "hp": 0.0,
+   "hops": 1,
+   "tp": [
+    "EMERGENCY_BLINK"
+   ],
+   "died": false,
+   "end": [
+    19.3,
+    1.2,
+    -1.0
+   ]
+  },
+  "t": 187.7
+ },
+ {
+  "id": "H:wall2_gap8",
+  "ok": true,
+  "detail": {
+   "lane": "wall2_gap8",
+   "mover": "H",
+   "t": 2.57,
+   "line": 20.0,
+   "still": 0.1,
+   "hp": 0.0,
+   "hops": 0,
+   "tp": [],
+   "died": false,
+   "end": [
+    20.8,
+    1.2,
+    2.1
+   ]
+  },
+  "t": 187.7
+ },
+ {
+  "id": "H:u_trap(weak)",
+  "ok": true,
+  "detail": {
+   "lane": "u_trap",
+   "mover": "H",
+   "t": 1.83,
+   "line": 20.0,
+   "still": 0.1,
+   "hp": 0.0,
+   "hops": 1,
+   "tp": [],
+   "died": false,
+   "end": [
+    19.6,
+    1.0,
+    1.7
+   ]
+  },
+  "t": 187.7
+ },
+ {
+  "id": "H:door",
+  "ok": true,
+  "detail": {
+   "lane": "door",
+   "mover": "H",
+   "t": 1.57,
+   "line": 20.0,
+   "still": 0.1,
+   "hp": 0.0,
+   "hops": 0,
+   "tp": [],
+   "died": false,
+   "end": [
+    19.3,
+    0.4,
+    -1.4
+   ]
+  },
+  "t": 187.8
+ },
+ {
+  "id": "H:door_open",
+  "ok": true,
+  "detail": {
+   "lane": "door_open",
+   "mover": "H",
+   "t": 1.57,
+   "line": 20.0,
+   "still": 0.1,
+   "hp": 0.0,
+   "hops": 0,
+   "tp": [],
+   "died": false,
+   "end": [
+    19.0,
+    0.0,
+    2.4
+   ]
+  },
+  "t": 187.8
+ },
+ {
+  "id": "H:door_sideways(weak)",
+  "ok": true,
+  "detail": {
+   "lane": "door_sideways",
+   "mover": "H",
+   "t": 3.84,
+   "line": 20.0,
+   "still": 2.1,
+   "hp": 0.0,
+   "hops": 1,
+   "tp": [
+    "EMERGENCY_BLINK"
+   ],
+   "died": false,
+   "end": [
+    19.5,
+    1.3,
+    -2.0
+   ]
+  },
+  "t": 187.8
+ },
+ {
+  "id": "mspt:H:168",
+  "ok": null,
+  "detail": [
+   4.9
+  ],
+  "t": 187.8
+ },
+ {
+  "id": "H:iron_door_gap8",
+  "ok": true,
+  "detail": {
+   "lane": "iron_door_gap8",
+   "mover": "H",
+   "t": 6.38,
+   "line": 20.0,
+   "still": 0.1,
+   "hp": 0.0,
+   "hops": 0,
+   "tp": [],
+   "died": false,
+   "end": [
+    18.0,
+    0.1,
+    0.4
+   ]
+  },
+  "t": 200.7
+ },
+ {
+  "id": "H:trapdoor_open_trench",
+  "ok": true,
+  "detail": {
+   "lane": "trapdoor_open_trench",
+   "mover": "H",
+   "t": 5.26,
+   "line": 20.0,
+   "still": 0.1,
+   "hp": 0.0,
+   "hops": 0,
+   "tp": [],
+   "died": false,
+   "end": [
+    20.7,
+    0.8,
+    -2.5
+   ]
+  },
+  "t": 200.7
+ },
+ {
+  "id": "H:trapdoor_ladder",
+  "ok": true,
+  "detail": {
+   "lane": "trapdoor_ladder",
+   "mover": "H",
+   "t": 6.99,
+   "line": 17.0,
+   "still": 2.6,
+   "hp": 0.0,
+   "hops": 0,
+   "tp": [],
+   "died": false,
+   "end": [
+    13.0,
+    -6.0,
+    0.1
+   ]
+  },
+  "t": 200.7
+ },
+ {
+  "id": "H:panes_gap8",
+  "ok": true,
+  "detail": {
+   "lane": "panes_gap8",
+   "mover": "H",
+   "t": 6.38,
+   "line": 20.0,
+   "still": 0.1,
+   "hp": 0.0,
+   "hops": 0,
+   "tp": [],
+   "died": false,
+   "end": [
+    17.8,
+    0.1,
+    0.5
+   ]
+  },
+  "t": 200.7
+ },
+ {
+  "id": "H:stairs",
+  "ok": true,
+  "detail": {
+   "lane": "stairs",
+   "mover": "H",
+   "t": 5.51,
+   "line": 20.0,
+   "still": 0.3,
+   "hp": 0.0,
+   "hops": 0,
+   "tp": [],
+   "died": false,
+   "end": [
+    18.4,
+    0.0,
+    -1.9
+   ]
+  },
+  "t": 200.7
+ },
+ {
+  "id": "H:slabs",
+  "ok": true,
+  "detail": {
+   "lane": "slabs",
+   "mover": "H",
+   "t": 5.76,
+   "line": 20.0,
+   "still": 2.6,
+   "hp": 0.0,
+   "hops": 0,
+   "tp": [],
+   "died": false,
+   "end": [
+    21.0,
+    0.0,
+    -2.3
+   ]
+  },
+  "t": 200.7
+ },
+ {
+  "id": "H:carpet_snow",
+  "ok": true,
+  "detail": {
+   "lane": "carpet_snow",
+   "mover": "H",
+   "t": 5.26,
+   "line": 20.0,
+   "still": 0.1,
+   "hp": 0.0,
+   "hops": 0,
+   "tp": [],
+   "died": false,
+   "end": [
+    21.8,
+    0.0,
+    -1.5
+   ]
+  },
+  "t": 200.8
+ },
+ {
+  "id": "H:farm_path",
+  "ok": true,
+  "detail": {
+   "lane": "farm_path",
+   "mover": "H",
+   "t": 5.13,
+   "line": 20.0,
+   "still": 0.1,
+   "hp": 0.0,
+   "hops": 0,
+   "tp": [],
+   "died": false,
+   "end": [
+    20.5,
+    1.0,
+    -1.0
+   ]
+  },
+  "t": 200.8
+ },
+ {
+  "id": "H:bridge1",
+  "ok": true,
+  "detail": {
+   "lane": "bridge1",
+   "mover": "H",
+   "t": 5.38,
+   "line": 20.0,
+   "still": 0.1,
+   "hp": 0.0,
+   "hops": 0,
+   "tp": [],
+   "died": false,
+   "end": [
+    19.4,
+    0.0,
+    -2.5
+   ]
+  },
+  "t": 200.8
+ },
+ {
+  "id": "H:bridge1_diag",
+  "ok": true,
+  "detail": {
+   "lane": "bridge1_diag",
+   "mover": "H",
+   "t": 6.62,
+   "line": 20.0,
+   "still": 0.1,
+   "hp": 0.0,
+   "hops": 0,
+   "tp": [],
+   "died": false,
+   "end": [
+    18.6,
+    1.0,
+    2.9
+   ]
+  },
+  "t": 200.8
+ },
+ {
+  "id": "H:gap1",
+  "ok": true,
+  "detail": {
+   "lane": "gap1",
+   "mover": "H",
+   "t": 5.26,
+   "line": 20.0,
+   "still": 0.1,
+   "hp": 0.0,
+   "hops": 0,
+   "tp": [],
+   "died": false,
+   "end": [
+    20.9,
+    1.0,
+    -1.5
+   ]
+  },
+  "t": 200.8
+ },
+ {
+  "id": "H:gap2",
+  "ok": true,
+  "detail": {
+   "lane": "gap2",
+   "mover": "H",
+   "t": 5.26,
+   "line": 20.0,
+   "still": 0.1,
+   "hp": 0.0,
+   "hops": 0,
+   "tp": [],
+   "died": false,
+   "end": [
+    17.9,
+    0.8,
+    -1.3
+   ]
+  },
+  "t": 200.8
+ },
+ {
+  "id": "H:gap3",
+  "ok": true,
+  "detail": {
+   "lane": "gap3",
+   "mover": "H",
+   "t": 5.26,
+   "line": 20.0,
+   "still": 0.1,
+   "hp": 0.0,
+   "hops": 0,
+   "tp": [],
+   "died": false,
+   "end": [
+    21.2,
+    0.8,
+    -2.5
+   ]
+  },
+  "t": 200.8
+ },
+ {
+  "id": "H:gap2_bridge8",
+  "ok": true,
+  "detail": {
+   "lane": "gap2_bridge8",
+   "mover": "H",
+   "t": 5.26,
+   "line": 20.0,
+   "still": 0.1,
+   "hp": 0.0,
+   "hops": 0,
+   "tp": [],
+   "died": false,
+   "end": [
+    20.5,
+    0.0,
+    -2.7
+   ]
+  },
+  "t": 200.8
+ },
+ {
+  "id": "mspt:H:182",
+  "ok": null,
+  "detail": [
+   3.3
+  ],
+  "t": 200.9
+ },
+ {
+  "id": "H:ladder_up",
+  "ok": true,
+  "detail": {
+   "lane": "ladder_up",
+   "mover": "H",
+   "t": 6.66,
+   "line": 20.0,
+   "still": 0.4,
+   "hp": 0.0,
+   "hops": 0,
+   "tp": [],
+   "died": false,
+   "end": [
+    18.0,
+    5.5,
+    1.2
+   ]
+  },
+  "t": 213.2
+ },
+ {
+  "id": "H:ladder_down",
+  "ok": true,
+  "detail": {
+   "lane": "ladder_down",
+   "mover": "H",
+   "t": 6.66,
+   "line": 17.0,
+   "still": 0.6,
+   "hp": 0.0,
+   "hops": 0,
+   "tp": [],
+   "died": false,
+   "end": [
+    15.6,
+    -6.0,
+    -0.1
+   ]
+  },
+  "t": 213.2
+ },
+ {
+  "id": "H:ladder_shaft_up",
+  "ok": true,
+  "detail": {
+   "lane": "ladder_shaft_up",
+   "mover": "H",
+   "t": 6.66,
+   "line": 18.0,
+   "still": 0.2,
+   "hp": 0.0,
+   "hops": 0,
+   "tp": [],
+   "died": false,
+   "end": [
+    16.1,
+    7.3,
+    -0.9
+   ]
+  },
+  "t": 213.3
+ },
+ {
+  "id": "H:vines_up",
+  "ok": true,
+  "detail": {
+   "lane": "vines_up",
+   "mover": "H",
+   "t": 6.66,
+   "line": 20.0,
+   "still": 0.4,
+   "hp": 0.0,
+   "hops": 0,
+   "tp": [],
+   "died": false,
+   "end": [
+    18.6,
+    5.5,
+    -1.2
+   ]
+  },
+  "t": 213.3
+ },
+ {
+  "id": "H:scaffold_up",
+  "ok": true,
+  "detail": {
+   "lane": "scaffold_up",
+   "mover": "H",
+   "t": 6.66,
+   "line": 20.0,
+   "still": 0.4,
+   "hp": 0.0,
+   "hops": 0,
+   "tp": [],
+   "died": false,
+   "end": [
+    18.1,
+    5.1,
+    -0.5
+   ]
+  },
+  "t": 213.3
+ },
+ {
+  "id": "H:corridor2(weak)",
+  "ok": true,
+  "detail": {
+   "lane": "corridor2",
+   "mover": "H",
+   "t": 4.21,
+   "line": 20.0,
+   "still": 0.5,
+   "hp": 0.0,
+   "hops": 1,
+   "tp": [
+    "EMERGENCY_BLINK"
+   ],
+   "died": false,
+   "end": [
+    20.2,
+    0.4,
+    -2.7
+   ]
+  },
+  "t": 213.3
+ },
+ {
+  "id": "H:corridor2_step",
+  "ok": true,
+  "detail": {
+   "lane": "corridor2_step",
+   "mover": "H",
+   "t": 3.58,
+   "line": 21.0,
+   "still": 0.2,
+   "hp": 0.0,
+   "hops": 0,
+   "tp": [],
+   "died": false,
+   "end": [
+    19.1,
+    1.0,
+    -0.8
+   ]
+  },
+  "t": 213.3
+ },
+ {
+  "id": "H:ceiling15_gap8",
+  "ok": true,
+  "detail": {
+   "lane": "ceiling15_gap8",
+   "mover": "H",
+   "t": 4.21,
+   "line": 20.0,
+   "still": 0.2,
+   "hp": 0.0,
+   "hops": 0,
+   "tp": [],
+   "died": false,
+   "end": [
+    21.5,
+    0.8,
+    2.9
+   ]
+  },
+  "t": 213.3
+ },
+ {
+  "id": "H:forest",
+  "ok": true,
+  "detail": {
+   "lane": "forest",
+   "mover": "H",
+   "t": 3.07,
+   "line": 20.0,
+   "still": 0.2,
+   "hp": 0.0,
+   "hops": 0,
+   "tp": [],
+   "died": false,
+   "end": [
+    19.1,
+    0.5,
+    -0.8
+   ]
+  },
+  "t": 213.4
+ },
+ {
+  "id": "H:bumps",
+  "ok": true,
+  "detail": {
+   "lane": "bumps",
+   "mover": "H",
+   "t": 3.19,
+   "line": 20.0,
+   "still": 0.2,
+   "hp": 0.0,
+   "hops": 0,
+   "tp": [],
+   "died": false,
+   "end": [
+    17.9,
+    1.0,
+    0.1
+   ]
+  },
+  "t": 213.4
+ },
+ {
+  "id": "H:hill6",
+  "ok": true,
+  "detail": {
+   "lane": "hill6",
+   "mover": "H",
+   "t": 6.66,
+   "line": 20.0,
+   "still": 0.4,
+   "hp": 0.0,
+   "hops": 0,
+   "tp": [],
+   "died": false,
+   "end": [
+    17.2,
+    1.2,
+    -0.6
+   ]
+  },
+  "t": 213.4
+ },
+ {
+  "id": "H:house_enter",
+  "ok": true,
+  "detail": {
+   "lane": "house_enter",
+   "mover": "H",
+   "t": 1.47,
+   "line": 12.0,
+   "still": 0.1,
+   "hp": 0.0,
+   "hops": 0,
+   "tp": [],
+   "died": false,
+   "end": [
+    11.0,
+    0.0,
+    3.6
+   ]
+  },
+  "t": 213.4
+ },
+ {
+  "id": "H:house_enter_back",
+  "ok": true,
+  "detail": {
+   "lane": "house_enter_back",
+   "mover": "H",
+   "t": 6.66,
+   "line": 10.0,
+   "still": 0.2,
+   "hp": 0.0,
+   "hops": 0,
+   "tp": [],
+   "died": false,
+   "end": [
+    13.6,
+    1.1,
+    0.1
+   ]
+  },
+  "t": 213.4
+ },
+ {
+  "id": "H:house_leave",
+  "ok": true,
+  "detail": {
+   "lane": "house_leave",
+   "mover": "H",
+   "t": 6.66,
+   "line": 11.2,
+   "still": 0.4,
+   "hp": 0.0,
+   "hops": 0,
+   "tp": [],
+   "died": false,
+   "end": [
+    19.3,
+    0.0,
+    2.1
+   ]
+  },
+  "t": 213.4
+ },
+ {
+  "id": "mspt:H:196",
+  "ok": null,
+  "detail": [
+   3.2
+  ],
+  "t": 213.5
+ },
+ {
+  "id": "H:clutter",
+  "ok": true,
+  "detail": {
+   "lane": "clutter",
+   "mover": "H",
+   "t": 3.7,
+   "line": 20.0,
+   "still": 0.4,
+   "hp": 0.0,
+   "hops": 0,
+   "tp": [],
+   "died": false,
+   "end": [
+    19.5,
+    0.0,
+    2.3
+   ]
+  },
+  "t": 229.2
+ },
+ {
+  "id": "H:maze",
+  "ok": true,
+  "detail": {
+   "lane": "maze",
+   "mover": "H",
+   "t": 13.71,
+   "line": 20.0,
+   "still": 0.2,
+   "hp": 0.0,
+   "hops": 0,
+   "tp": [],
+   "died": false,
+   "end": [
+    17.3,
+    0.0,
+    -2.2
+   ]
+  },
+  "t": 229.2
+ },
+ {
+  "id": "mspt:H:210",
+  "ok": null,
+  "detail": [
+   2.4,
+   2.4,
+   2.4
+  ],
+  "t": 229.2
+ }
+]

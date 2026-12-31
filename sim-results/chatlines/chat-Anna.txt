@@ -1,0 +1,32 @@
+     2.0 multiplayer.player.joined(.Dot)
+     2.5 multiplayer.player.joined(Eve)
+     3.5 ✦ Welcome to Valoria, Anna.
+     3.5 Call @god anywhere for blessings, dawn, clear skies, or guidance.
+     3.5 Look at any NPC or tag @name to speak, trade, or take errands.
+     3.5 Hang a Bell at home to ward off outlaw spawns, or type !afk when away.
+     3.5 Unsure where to begin? Type !next. For all words of power, type !guide.
+    14.7 ✦ Valoria Quick Guide
+    14.7 @god <request> — call Seraph Aetherion for dawn, weather, heal, or trail.
+    14.7 Chat near NPCs: look at one or tag @name to talk, trade, hire.
+    14.7 invite Cedric — a letter calls a Guild merchant. 'Live here' asks one to stay.
+    14.7 Bell — hang one at home to block new outlaw spawns (active fights continue).
+    14.7 !next — what is worth doing now • !quests — Aldric's ledger of your tasks.
+    14.7 !afk / !afk off — rest safely • !rep • !bond • !nemesis • !era • !safe — standings.
+    14.7 !trial — foes in waves for a prize, where you stand • !spar — practice • !quiet — hush.
+    31.6 !guide
+    31.6 !guide
+    33.6 x
+[12:00:00] [Server thread/INFO]: [MC1-HUMAN-AI] PLAYER 00000000000000000000000000000000 {"kind":"chat","name":"Anna","text":"!guide"}
+    33.6 x
+[12:00:00] [Server thread/INFO]: <Anna> !guide
+    41.6 ✦ Valoria Quick Guide
+    41.6 @god <request> — call Seraph Aetherion for dawn, weather, heal, or trail.
+    41.6 Chat near NPCs: look at one or tag @name to talk, trade, hire.
+    41.6 invite Cedric — a letter calls a Guild merchant. 'Live here' asks one to stay.
+    41.6 Bell — hang one at home to block new outlaw spawns (active fights continue).
+    41.6 !next — what is worth doing now • !quests — Aldric's ledger of your tasks.
+    41.6 !afk / !afk off — rest safely • !rep • !bond • !nemesis • !era • !safe — standings.
+    41.6 !trial — foes in waves for a prize, where you stand • !spar — practice • !quiet — hush.
+    50.6 death.attack.mob([VIP] Anna, [MC1-HUMAN-AI] KILLED Riven BY Eve)
+    50.9 multiplayer.player.joined(Riven)
+    52.9 multiplayer.player.left(.Dot)

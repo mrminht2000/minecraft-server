@@ -1,0 +1,15 @@
+    83.5 Tomas: 2 chests
+    83.5 1 ■ Pay [Find][Change][X]
+    83.5 2 ■ Harvest [Find][Change][X]
+    83.5 Add: [Harvest] [Seeds] [Supplies] [All NPCs]
+    84.7 ✦ Nobody of that name works for you.
+    85.3 ✦ Welcome to Valoria, SimBob.
+    85.3 Call @god anywhere for blessings, dawn, clear skies, or guidance.
+    85.3 Look at any NPC or tag @name to speak, trade, or take errands.
+    85.3 Hang a Bell at home to ward off outlaw spawns, or type !afk when away.
+    85.3 Unsure where to begin? Type !next. For all words of power, type !guide.
+    85.9 ✦ That chest is no longer on the list.
+    87.1 ✦ There is no such chest.
+    98.9 [⚖ Barnaby the Peddler → @SimAnna] I know Mira: she sorts a storehouse, 54 stacks per Emerald. You mark the zone and choose her pay chest. Shall I send for her?
+   103.0 multiplayer.player.joined(Mira)
+   103.1 [⚖ Barnaby the Peddler → @SimAnna] Done. Mira is on the way to you.

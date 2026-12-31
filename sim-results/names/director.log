@@ -1,0 +1,115 @@
+2026-12-31 14:41:09,597 [INFO] mc1.llm: 9Router-Style Dual-Combo Router initialized | chat_combo=[OFFLINE] | reasoning_combo=[OFFLINE]
+2026-12-31 14:41:09,866 [INFO] mc1.main: MC1 Living World AI Director started | model=qwen4-35b-npc | roaming_max=2 | personas=41
+2026-12-31 14:41:09,875 [INFO] mc1.rcon: Connected & authenticated to RCON mc:25575
+2026-12-31 14:41:09,909 [INFO] mc1.director: Synced Offline v3 UUID ops (1 entries): SimOp
+2026-12-31 14:41:10,035 [INFO] mc1.director: Startup cleanup completed (no orphaned NPC entities or Fake Players).
+2026-12-31 14:41:10,035 [INFO] mc1.logwatch: Starting real-time log watcher on /mc-data/logs/latest.log
+2026-12-31 14:41:10,036 [INFO] mc1.director: Starting World Director + Tactical Combat loop (tick=3.0s)
+2026-12-31 14:41:31,060 [INFO] mc1.director: Synced players_sleeping_percentage=100% (real Overworld players=2)
+2026-12-31 14:41:34,074 [INFO] mc1.director: Synced players_sleeping_percentage=50% (real Overworld players=2)
+2026-12-31 14:41:37,095 [INFO] mc1.director: Synced players_sleeping_percentage=28% (real Overworld players=2)
+2026-12-31 14:41:42,343 [INFO] mc1.director: Synced players_sleeping_percentage=18% (real Overworld players=2)
+2026-12-31 14:41:44,988 [INFO] mc1.director: Summoned Seraph Aetherion hovering near SimAnna at 0.5 65.7 0.5 (minecraft:overworld)
+2026-12-31 14:41:45,357 [INFO] mc1.director: Synced players_sleeping_percentage=16% (real Overworld players=2)
+2026-12-31 14:41:51,377 [INFO] mc1.director: Synced players_sleeping_percentage=15% (real Overworld players=2)
+2026-12-31 14:41:57,399 [INFO] mc1.director: Synced players_sleeping_percentage=14% (real Overworld players=2)
+2026-12-31 14:42:06,426 [INFO] mc1.director: Synced players_sleeping_percentage=13% (real Overworld players=2)
+2026-12-31 14:42:12,445 [INFO] mc1.director: Synced players_sleeping_percentage=12% (real Overworld players=2)
+2026-12-31 14:42:12,697 [INFO] mc1.director: Spawned adaptive NPC 'Sera the Shieldmaiden' (FakePlayer=Sera, style=knight, minecraft:overworld, gearTier=1, power=0, form=+0.000, tune=+0.000, player=SimAnna, adapt=Lv.0, nemesis=0, squad=none) at 2, 64, 6
+2026-12-31 14:42:21,511 [INFO] mc1.director: Synced players_sleeping_percentage=100% (real Overworld players=2)
+2026-12-31 14:43:06,070 [INFO] mc1.director: Summoned Seraph Aetherion hovering near SimAnna at 5.0 65.0 5.5 (minecraft:overworld)
+2026-12-31 14:43:06,556 [INFO] mc1.director: Synced players_sleeping_percentage=66% (real Overworld players=2)
+2026-12-31 14:43:12,563 [INFO] mc1.director: Synced players_sleeping_percentage=50% (real Overworld players=2)
+2026-12-31 14:43:12,915 [INFO] mc1.director: Spawned adaptive NPC 'Garrett the Cutpurse' (FakePlayer=Garrett, style=rogue, minecraft:overworld, gearTier=1, power=24, form=+0.004, tune=-0.400, player=SimOp, adapt=Lv.0, nemesis=0, squad=none) at -24, 64, 24
+2026-12-31 14:43:12,916 [INFO] mc1.director: Fair-spawn selected 'garrett' in biome=minecraft:plains (nemesis=False)
+2026-12-31 14:43:15,566 [INFO] mc1.director: Synced players_sleeping_percentage=66% (real Overworld players=2)
+2026-12-31 14:43:17,975 [INFO] mc1.director: Spawned adaptive NPC 'Riven Nightstalker' (FakePlayer=Riven, style=swordsman, minecraft:overworld, gearTier=1, power=24, form=-0.019, tune=-0.400, player=SimOp, adapt=Lv.0, nemesis=0, squad=none) at 56, 64, 30
+2026-12-31 14:43:17,975 [INFO] mc1.director: Fair-spawn selected 'riven' in biome=minecraft:plains (nemesis=False)
+2026-12-31 14:43:18,569 [INFO] mc1.director: Roaming NPC garrett despawned or vanished (no loot).
+2026-12-31 14:43:21,572 [INFO] mc1.director: Roaming NPC riven despawned or vanished (no loot).
+2026-12-31 14:43:23,096 [INFO] mc1.director: Spawned adaptive NPC 'Vexia Duskbow' (FakePlayer=Vexia, style=archer, minecraft:overworld, gearTier=1, power=39, form=+0.073, tune=-0.310, player=SimOp, adapt=Lv.0, nemesis=0, squad=none) at -28, 64, -10
+2026-12-31 14:43:23,097 [INFO] mc1.director: Fair-spawn selected 'vexia' in biome=minecraft:plains (nemesis=False)
+2026-12-31 14:43:27,577 [INFO] mc1.director: Synced players_sleeping_percentage=50% (real Overworld players=2)
+2026-12-31 14:43:27,577 [INFO] mc1.director: Roaming NPC vexia despawned or vanished (no loot).
+2026-12-31 14:43:28,203 [INFO] mc1.director: Spawned adaptive NPC 'Sir Kaelen the Fallen' (FakePlayer=Kaelen, style=knight, minecraft:overworld, gearTier=1, power=39, form=-0.004, tune=-0.400, player=SimOp, adapt=Lv.0, nemesis=0, squad=none) at 20, 64, 4
+2026-12-31 14:43:28,203 [INFO] mc1.director: Fair-spawn selected 'kaelen' in biome=minecraft:plains (nemesis=False)
+2026-12-31 14:43:30,582 [INFO] mc1.director: Synced players_sleeping_percentage=66% (real Overworld players=2)
+2026-12-31 14:43:33,323 [INFO] mc1.director: Spawned adaptive NPC 'Rowan the Ranger' (FakePlayer=Rowan, style=archer, minecraft:overworld, gearTier=1, power=0, form=+0.000, tune=+0.000, player=SimOp, adapt=Lv.0, nemesis=0, squad=none) at 30, 64, 16
+2026-12-31 14:43:33,323 [INFO] mc1.director: Fair-spawn selected 'rowan' in biome=minecraft:plains (nemesis=False)
+2026-12-31 14:43:33,585 [INFO] mc1.director: Synced players_sleeping_percentage=50% (real Overworld players=2)
+2026-12-31 14:43:33,585 [INFO] mc1.director: Roaming NPC kaelen despawned or vanished (no loot).
+2026-12-31 14:43:36,588 [INFO] mc1.director: Synced players_sleeping_percentage=66% (real Overworld players=2)
+2026-12-31 14:43:38,442 [INFO] mc1.director: Spawned adaptive NPC 'Valoria Vanguard' (FakePlayer=Vanguard, style=lancer, minecraft:overworld, gearTier=1, power=28, form=+0.025, tune=-0.333, player=SimOp, adapt=Lv.0, nemesis=0, squad=none) at -70, 64, 46
+2026-12-31 14:43:38,442 [INFO] mc1.director: Fair-spawn selected 'vanguard' in biome=minecraft:plains (nemesis=False)
+2026-12-31 14:43:39,591 [INFO] mc1.director: Roaming NPC rowan despawned or vanished (no loot).
+2026-12-31 14:43:42,750 [INFO] mc1.director: Synced players_sleeping_percentage=50% (real Overworld players=2)
+2026-12-31 14:43:42,751 [INFO] mc1.director: Roaming NPC vanguard despawned or vanished (no loot).
+2026-12-31 14:43:43,643 [INFO] mc1.director: Spawned adaptive NPC 'Duskshot Marksman' (FakePlayer=Duskshot, style=archer, minecraft:overworld, gearTier=1, power=27, form=-0.028, tune=-0.353, player=SimOp, adapt=Lv.0, nemesis=0, squad=none) at 8, 64, 106
+2026-12-31 14:43:43,643 [INFO] mc1.director: Fair-spawn selected 'duskshot' in biome=minecraft:plains (nemesis=False)
+2026-12-31 14:43:45,754 [INFO] mc1.director: Synced players_sleeping_percentage=66% (real Overworld players=2)
+2026-12-31 14:43:48,657 [INFO] mc1.director: Spawned adaptive NPC 'Acolyte of Dawn' (FakePlayer=Acolyte, style=cleric, minecraft:overworld, gearTier=1, power=27, form=-0.032, tune=-0.355, player=SimOp, adapt=Lv.0, nemesis=0, squad=none) at 70, 64, 88
+2026-12-31 14:43:48,657 [INFO] mc1.director: Fair-spawn selected 'acolyte' in biome=minecraft:plains (nemesis=False)
+2026-12-31 14:43:48,758 [INFO] mc1.director: Synced players_sleeping_percentage=50% (real Overworld players=2)
+2026-12-31 14:43:48,759 [INFO] mc1.director: Roaming NPC duskshot despawned or vanished (no loot).
+2026-12-31 14:43:51,762 [INFO] mc1.director: Synced players_sleeping_percentage=66% (real Overworld players=2)
+2026-12-31 14:43:53,798 [INFO] mc1.director: Spawned adaptive NPC 'Morrigan the Hexblade' (FakePlayer=Morrigan, style=hexblade, minecraft:overworld, gearTier=1, power=30, form=-0.062, tune=-0.365, player=SimOp, adapt=Lv.0, nemesis=0, squad=none) at 6, 64, 0
+2026-12-31 14:43:53,798 [INFO] mc1.director: Fair-spawn selected 'morrigan' in biome=minecraft:plains (nemesis=False)
+2026-12-31 14:43:54,765 [INFO] mc1.director: Roaming NPC acolyte despawned or vanished (no loot).
+2026-12-31 14:43:57,769 [INFO] mc1.director: Roaming NPC morrigan despawned or vanished (no loot).
+2026-12-31 14:43:58,850 [INFO] mc1.director: Spawned adaptive NPC 'Sera the Shieldmaiden' (FakePlayer=Sera, style=knight, minecraft:overworld, gearTier=1, power=0, form=+0.000, tune=+0.000, player=SimOp, adapt=Lv.0, nemesis=0, squad=none) at -28, 64, 8
+2026-12-31 14:43:58,850 [INFO] mc1.director: Fair-spawn selected 'sera' in biome=minecraft:plains (nemesis=False)
+2026-12-31 14:44:03,774 [INFO] mc1.director: Synced players_sleeping_percentage=50% (real Overworld players=2)
+2026-12-31 14:44:03,774 [INFO] mc1.director: Roaming NPC sera despawned or vanished (no loot).
+2026-12-31 14:44:03,864 [INFO] mc1.director: Spawned adaptive NPC 'Finn the Pathfinder' (FakePlayer=Finn, style=archer, minecraft:overworld, gearTier=1, power=0, form=+0.000, tune=+0.000, player=SimOp, adapt=Lv.0, nemesis=0, squad=none) at -30, 64, 18
+2026-12-31 14:44:03,865 [INFO] mc1.director: Fair-spawn selected 'finn' in biome=minecraft:plains (nemesis=False)
+2026-12-31 14:44:04,745 [INFO] mc1.director: Natural visit: spawned human-skinned Archon Valen (FakePlayer=Valen, minecraft:overworld) at -4, 64, 26 near SimAnna
+2026-12-31 14:44:08,987 [INFO] mc1.director: Spawned adaptive NPC 'Corvus the Stormreaver' (FakePlayer=Corvus, style=knight, minecraft:overworld, gearTier=1, power=30, form=+0.035, tune=-0.392, player=SimOp, adapt=Lv.0, nemesis=0, squad=none) at 8, 64, 4
+2026-12-31 14:44:08,988 [INFO] mc1.director: Fair-spawn selected 'corvus' in biome=minecraft:plains (nemesis=False)
+2026-12-31 14:44:10,750 [INFO] mc1.director: Roaming NPC finn despawned or vanished (no loot).
+2026-12-31 14:44:13,754 [INFO] mc1.director: Synced players_sleeping_percentage=40% (real Overworld players=2)
+2026-12-31 14:44:13,754 [INFO] mc1.director: Roaming NPC corvus despawned or vanished (no loot).
+2026-12-31 14:44:14,136 [INFO] mc1.director: Spawned adaptive NPC 'Elara the Dawnmender' (FakePlayer=Elara, style=cleric, minecraft:overworld, gearTier=1, power=0, form=+0.000, tune=+0.000, player=SimOp, adapt=Lv.0, nemesis=0, squad=none) at -26, 64, 106
+2026-12-31 14:44:14,136 [INFO] mc1.director: Fair-spawn selected 'elara' in biome=minecraft:plains (nemesis=False)
+2026-12-31 14:44:16,757 [INFO] mc1.director: Synced players_sleeping_percentage=50% (real Overworld players=2)
+2026-12-31 14:44:19,205 [INFO] mc1.director: Spawned adaptive NPC 'Sir Garrick the Lancer' (FakePlayer=Garrick, style=lancer, minecraft:overworld, gearTier=1, power=0, form=+0.000, tune=+0.000, player=SimOp, adapt=Lv.0, nemesis=0, squad=none) at -46, 64, 108
+2026-12-31 14:44:19,205 [INFO] mc1.director: Fair-spawn selected 'garrick' in biome=minecraft:plains (nemesis=False)
+2026-12-31 14:44:19,765 [INFO] mc1.director: Roaming NPC elara despawned or vanished (no loot).
+2026-12-31 14:44:22,769 [INFO] mc1.director: Roaming NPC garrick despawned or vanished (no loot).
+2026-12-31 14:44:24,337 [INFO] mc1.director: Spawned adaptive NPC 'Captain Thalassa the Tidebreaker' (FakePlayer=Thalassa, style=knight, minecraft:overworld, gearTier=1, power=39, form=-0.073, tune=-0.400, player=SimOp, adapt=Lv.0, nemesis=0, squad=none) at 70, 64, 36
+2026-12-31 14:44:24,337 [INFO] mc1.director: Fair-spawn selected 'thalassa' in biome=minecraft:plains (nemesis=False)
+2026-12-31 14:44:28,775 [INFO] mc1.director: Synced players_sleeping_percentage=40% (real Overworld players=2)
+2026-12-31 14:44:28,778 [INFO] mc1.director: Roaming NPC thalassa despawned or vanished (no loot).
+2026-12-31 14:44:29,524 [INFO] mc1.director: Spawned adaptive NPC 'Zahir the Mirage Blade' (FakePlayer=Zahir, style=lancer, minecraft:overworld, gearTier=1, power=40, form=-0.016, tune=-0.229, player=SimOp, adapt=Lv.0, nemesis=0, squad=none) at -38, 64, 28
+2026-12-31 14:44:29,525 [INFO] mc1.director: Fair-spawn selected 'zahir' in biome=minecraft:plains (nemesis=False)
+2026-12-31 14:44:31,782 [INFO] mc1.director: Synced players_sleeping_percentage=50% (real Overworld players=2)
+2026-12-31 14:44:34,556 [INFO] mc1.director: Spawned adaptive NPC 'Bjorn the Frostborn' (FakePlayer=Bjorn, style=knight, minecraft:overworld, gearTier=1, power=29, form=+0.057, tune=-0.400, player=SimOp, adapt=Lv.0, nemesis=0, squad=none) at -32, 64, 106
+2026-12-31 14:44:34,556 [INFO] mc1.director: Fair-spawn selected 'bjorn' in biome=minecraft:plains (nemesis=False)
+2026-12-31 14:44:34,787 [INFO] mc1.director: Synced players_sleeping_percentage=40% (real Overworld players=2)
+2026-12-31 14:44:34,787 [INFO] mc1.director: Roaming NPC zahir despawned or vanished (no loot).
+2026-12-31 14:44:37,791 [INFO] mc1.director: Synced players_sleeping_percentage=50% (real Overworld players=2)
+2026-12-31 14:44:39,695 [INFO] mc1.director: Spawned adaptive NPC 'Kiana the Canopy Stalker' (FakePlayer=Kiana, style=archer, minecraft:overworld, gearTier=1, power=34, form=+0.073, tune=-0.336, player=SimOp, adapt=Lv.0, nemesis=0, squad=none) at 64, 64, 60
+2026-12-31 14:44:39,696 [INFO] mc1.director: Fair-spawn selected 'kiana' in biome=minecraft:plains (nemesis=False)
+2026-12-31 14:44:40,794 [INFO] mc1.director: Roaming NPC bjorn despawned or vanished (no loot).
+2026-12-31 14:44:43,797 [INFO] mc1.director: Roaming NPC kiana despawned or vanished (no loot).
+2026-12-31 14:44:44,797 [INFO] mc1.director: Spawned adaptive NPC 'Sylas the Bog Alchemist' (FakePlayer=Sylas, style=hexblade, minecraft:overworld, gearTier=1, power=31, form=-0.050, tune=-0.400, player=SimOp, adapt=Lv.0, nemesis=0, squad=none) at 14, 64, 2
+2026-12-31 14:44:44,797 [INFO] mc1.director: Fair-spawn selected 'sylas' in biome=minecraft:plains (nemesis=False)
+2026-12-31 14:44:49,806 [INFO] mc1.director: Synced players_sleeping_percentage=40% (real Overworld players=2)
+2026-12-31 14:44:49,806 [INFO] mc1.director: Roaming NPC sylas despawned or vanished (no loot).
+2026-12-31 14:44:49,899 [INFO] mc1.director: Spawned adaptive NPC 'Pip the Runaway Squire' (FakePlayer=Pip, style=squire, minecraft:overworld, gearTier=1, power=44, form=-0.023, tune=-0.366, player=SimOp, adapt=Lv.0, nemesis=0, squad=none) at -32, 64, 24
+2026-12-31 14:44:49,900 [INFO] mc1.director: Fair-spawn selected 'pip' in biome=minecraft:plains (nemesis=False)
+2026-12-31 14:44:52,809 [INFO] mc1.director: Synced players_sleeping_percentage=50% (real Overworld players=2)
+2026-12-31 14:44:55,029 [INFO] mc1.director: Spawned adaptive NPC 'Lady Rosalind Vane' (FakePlayer=Rosalind, style=swordsman, minecraft:overworld, gearTier=1, power=24, form=+0.003, tune=-0.390, player=SimOp, adapt=Lv.0, nemesis=0, squad=none) at 20, 64, -10
+2026-12-31 14:44:55,030 [INFO] mc1.director: Fair-spawn selected 'rosalind' in biome=minecraft:plains (nemesis=False)
+2026-12-31 14:44:55,812 [INFO] mc1.director: Roaming NPC pip despawned or vanished (no loot).
+2026-12-31 14:44:58,816 [INFO] mc1.director: Roaming NPC rosalind despawned or vanished (no loot).
+2026-12-31 14:45:00,126 [INFO] mc1.director: Spawned adaptive NPC 'Talon of the High Crags' (FakePlayer=Talon, style=smasher, minecraft:overworld, gearTier=1, power=26, form=+0.075, tune=-0.400, player=SimOp, adapt=Lv.0, nemesis=0, squad=none) at 4, 64, 10
+2026-12-31 14:45:00,127 [INFO] mc1.director: Fair-spawn selected 'talon' in biome=minecraft:plains (nemesis=False)
+2026-12-31 14:45:04,822 [INFO] mc1.director: Synced players_sleeping_percentage=40% (real Overworld players=2)
+2026-12-31 14:45:04,822 [INFO] mc1.director: Roaming NPC talon despawned or vanished (no loot).
+2026-12-31 14:45:05,244 [INFO] mc1.director: Spawned adaptive NPC 'Brute' (FakePlayer=Brute, style=bruiser, minecraft:overworld, gearTier=1, power=40, form=-0.068, tune=-0.400, player=SimOp, adapt=Lv.0, nemesis=0, squad=duo_1798703104) at 0, 64, 8
+2026-12-31 14:45:06,349 [INFO] mc1.director: Spawned adaptive NPC 'Doc' (FakePlayer=Doc, style=cleric, minecraft:overworld, gearTier=1, power=35, form=-0.020, tune=-0.400, player=SimOp, adapt=Lv.0, nemesis=0, squad=duo_1798703104) at -4, 64, 0
+2026-12-31 14:45:06,350 [INFO] mc1.director: Fair-spawn selected 'brute' in biome=minecraft:plains (nemesis=False)
+2026-12-31 14:45:10,166 [INFO] mc1.director: Spawned adaptive NPC 'Garrett the Cutpurse' (FakePlayer=Garrett, style=rogue, minecraft:overworld, gearTier=1, power=24, form=-0.044, tune=-0.400, player=SimOp, adapt=Lv.0, nemesis=0, squad=none) at -52, 64, 2
+2026-12-31 14:45:10,166 [INFO] mc1.director: Fair-spawn selected 'garrett' in biome=minecraft:plains (nemesis=False)
+2026-12-31 14:45:10,840 [INFO] mc1.director: Synced players_sleeping_percentage=50% (real Overworld players=2)
+2026-12-31 14:45:10,841 [INFO] mc1.director: Roaming NPC brute despawned or vanished (no loot).

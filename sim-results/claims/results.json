@@ -1,0 +1,445 @@
+[
+ {
+  "id": "anna-ask",
+  "ok": true,
+  "detail": {
+   "say": "@cedric I would like to hire Bram",
+   "read": [
+    "multiplayer.player.joined(Bram)",
+    "[🔨 Bram the Guild Builder → @SimAnna] Which chest shall hold my pay? Look at one and say 'this one', or say 'place a chest here' and I set one down where you look.",
+    "[🏛 Master Cedric → @SimAnna] Splendid choice, SimAnna! Summoning Bram the Guild Builder (Journeyman) with a Surveyor's Wand — remember, my friends earn up to -30% off labor!",
+    "[Valoria] Bram (Journeyman, 1.7 blk/s) arrived! Right-click corners with Surveyor's Wand, then say '@bram flatten', '@bram blueprints', '@bram build watchtower', or '@bram move here'!",
+    "✦ Welcome to Valoria, SimAnna.",
+    "Call @god anywhere for blessings, dawn, clear skies, or guidance.",
+    "Look at any NPC or tag @name to speak, trade, or take errands.",
+    "Hang a Bell at home to ward off outlaw spawns, or type !afk when away.",
+    "Unsure where to begin? Type !next. For all words of power, type !guide."
+   ],
+   "sec": 0.3
+  },
+  "t": 28.6
+ },
+ {
+  "id": "bram-pay",
+  "ok": true,
+  "detail": {
+   "say": "this one",
+   "read": [
+    "[🔨 Bram the Guild Builder → @SimAnna] I take my pay from the chest at 40, 64, 100. Everything is in place."
+   ],
+   "sec": 0.4
+  },
+  "t": 36.5
+ },
+ {
+  "id": "bram-refuses",
+  "ok": true,
+  "detail": {
+   "say": "@bram flatten",
+   "read": [
+    "[⚒ Bram the Guild Builder → @SimAnna] You may not build at 1 64 121 yourself, so I will not. Mark other ground."
+   ],
+   "sec": 0.5
+  },
+  "t": 40.4
+ },
+ {
+  "id": "bram-nothing-touched",
+  "ok": true,
+  "detail": "IDLE",
+  "t": 40.9
+ },
+ {
+  "id": "bram-elsewhere",
+  "ok": true,
+  "detail": {
+   "say": "@bram flatten",
+   "read": [
+    "[⚒ Bram the Guild Builder → @SimAnna] Levelling 10 by 9 by 10: 8 Emeralds, about 1 min. I need a chest for what I dig up within 12 blocks of 30 63 109. Shall I start?",
+    "[Valoria] Everything up to 8 blocks above that ground goes too, trees and walls included.",
+    "[Valoria] Grass on the marked ground becomes plain dirt. That costs no Emeralds.",
+    "[Valoria] Its edges glow for you now. Say 'show me' to see them again."
+   ],
+   "sec": 0.6
+  },
+  "t": 44.4
+ },
+ {
+  "id": "bram-yes",
+  "ok": true,
+  "detail": {
+   "say": "@bram yes",
+   "read": [
+    "[⚒ Bram the Guild Builder → @SimAnna] Agreed! I take up my hammer at once.",
+    "[Valoria] 8E • Project started: FlattenArea (160 blocks)."
+   ],
+   "sec": 1.3
+  },
+  "t": 48.3
+ },
+ {
+  "id": "bram-pauses-at-the-border",
+  "ok": true,
+  "detail": [
+   "WORKING FlattenArea 13/160 (8%) PAUSED:no_permit@32,64,112",
+   50
+  ],
+  "t": 54.4
+ },
+ {
+  "id": "bram-says-why",
+  "ok": true,
+  "detail": {
+   "say": "@bram status",
+   "read": [
+    "[⚒ Bram the Guild Builder → @SimAnna] Let me check my ledger for you, SimAnna...",
+    "[Valoria] Flatten Area: 13 of 160 blocks (8%). You may not build at 32 64 112 yourself. Get leave there, then say resume.",
+    "[Valoria] You have paid me 8 Emeralds so far: we are strangers still. 24 more and we are acquainted."
+   ],
+   "sec": 0.2
+  },
+  "t": 56.6
+ },
+ {
+  "id": "bram-does-not-loop",
+  "ok": true,
+  "detail": 1,
+  "t": 67.1
+ },
+ {
+  "id": "bram-resume",
+  "ok": null,
+  "detail": {
+   "say": "@bram resume",
+   "read": [
+    "[⚒ Bram the Guild Builder → @SimAnna] Back to the stonework we go, SimAnna!"
+   ],
+   "sec": 0.2
+  },
+  "t": 69.4
+ },
+ {
+  "id": "bram-finishes",
+  "ok": true,
+  "detail": {
+   "sec": 28,
+   "track": [
+    [
+     20,
+     "WORKING FlattenArea 132/160 (83%)"
+    ],
+    [
+     24,
+     "WORKING FlattenArea 149/160 (93%)"
+    ],
+    [
+     28,
+     "IDLE"
+    ]
+   ]
+  },
+  "t": 76.9
+ },
+ {
+  "id": "dorin-offer",
+  "ok": true,
+  "detail": {
+   "say": "@orin I would like to hire Dorin, what does it cost?",
+   "read": [
+    "[⚒ Orin Ironforge → @SimAnna] Dorin digs tunnels, 128 blocks per Emerald. You choose the way and his pay chest. He also goes caving with you. Shall I send for him?"
+   ],
+   "sec": 0.3
+  },
+  "t": 79.8
+ },
+ {
+  "id": "dorin-yes",
+  "ok": true,
+  "detail": {
+   "say": "@orin yes",
+   "read": [
+    "multiplayer.player.joined(Dorin)",
+    "[⚒ Orin Ironforge → @SimAnna] Done. Dorin is on the way to you.",
+    "[⛏ Dorin Deepdelve → @SimAnna] Dorin at your service; ask me for 'status' at any time. Which chest shall hold my pay? Look at one and say 'this one',",
+    "[⛏ Dorin Deepdelve → @SimAnna] or 'the same as Bram' for 40, 64, 100, or 'place a chest here'."
+   ],
+   "sec": 1.6
+  },
+  "t": 83.9
+ },
+ {
+  "id": "dorin-pay",
+  "ok": true,
+  "detail": {
+   "say": "this one",
+   "read": [
+    "[⛏ Dorin Deepdelve → @SimAnna] I take my pay from the chest at 40, 64, 100. I share it with Bram. Which chest takes what I dig? Look at one and say 'this one',",
+    "[⛏ Dorin Deepdelve → @SimAnna] or 'the same chest' for my pay chest, or 'place a chest here'."
+   ],
+   "sec": 0.4
+  },
+  "t": 87.6
+ },
+ {
+  "id": "dorin-out",
+  "ok": true,
+  "detail": {
+   "say": "@dorin this one",
+   "read": [
+    "[⛏ Dorin Deepdelve → @SimAnna] Everything I dig goes into the chest at 42, 64, 100. Stand where the tunnel should begin and tell me the way. For example '@dorin dig north 100 blocks'."
+   ],
+   "sec": 0.1
+  },
+  "t": 91.1
+ },
+ {
+  "id": "dorin-plan",
+  "ok": true,
+  "detail": {
+   "say": "@dorin dig a tunnel west 20 blocks",
+   "read": [
+    "[⛏ Dorin Deepdelve → @SimAnna] From where you stand: tunnel west 20 blocks, 2x3. About 120 blocks, 1 Emerald.",
+    "[⛏ Dorin Deepdelve → @SimAnna] Ores stay in the wall unless you say 'mine ores' (1 Emerald per 16 coal-like, 8 iron or gold, 1 diamond). Say 'yes' and I dig."
+   ],
+   "sec": 0.1
+  },
+  "t": 94.3
+ },
+ {
+  "id": "dorin-yes",
+  "ok": true,
+  "detail": {
+   "say": "@dorin yes",
+   "read": [
+    "[⛏ Dorin Deepdelve → @SimAnna] Stand back, I am digging. Everything is in place."
+   ],
+   "sec": 0.0
+  },
+  "t": 96.9
+ },
+ {
+  "id": "dorin-stops-at-the-border",
+  "ok": true,
+  "detail": {
+   "id": "dorin-simanna",
+   "type": "dorin",
+   "worker": "dorin",
+   "owner": "SimAnna",
+   "extra": "false",
+   "mult": "1.00",
+   "credit": "0",
+   "wages": "1",
+   "escrow": "0",
+   "paused": "true",
+   "reason": "obstacle:no_permit",
+   "unpaid": "false",
+   "closing": "false",
+   "enabled": "true",
+   "units": "78",
+   "funds": "183",
+   "has": "pay+supply+output+plan",
+   "turn": "false",
+   "online": "true",
+   "held": "false",
+   "dim": "minecraft:overworld",
+   "at": "17,64,131",
+   "endy": "64",
+   "cave": "0",
+   "need": "obstacle:no_permit"
+  },
+  "t": 105.9
+ },
+ {
+  "id": "dorin-dug-up-to-it",
+  "ok": true,
+  "detail": [
+   17.5,
+   64.0,
+   130.5
+  ],
+  "t": 105.9
+ },
+ {
+  "id": "dorin-says-why",
+  "ok": true,
+  "detail": [
+   "[⛏ Dorin Deepdelve → @SimAnna] Ores stay in the wall unless you say 'mine ores' (1 Emerald per 16 coal-like, 8 iron or gold, 1 diamond). Say 'yes' and I dig.",
+   "[⛏ Dorin Deepdelve → @SimAnna] Stand back, I am digging. Everything is in place.",
+   "[⛏ Dorin Deepdelve → @SimAnna] No torches in the supply chest. I dig on in the dark.",
+   "[⛏ Dorin Deepdelve → @SimAnna] I stopped: you may not dig there yourself near 16, 64, 131. Say 'continue' when I may go on."
+  ],
+  "t": 105.9
+ },
+ {
+  "id": "dorin-elsewhere",
+  "ok": true,
+  "detail": {
+   "say": "@dorin new tunnel, dig east 12 blocks",
+   "read": [
+    "[⛏ Dorin Deepdelve → @SimAnna] The old plan is dropped. From where you stand: tunnel east 12 blocks, 2x3. About 72 blocks, 1 Emerald.",
+    "[⛏ Dorin Deepdelve → @SimAnna] Ores stay in the wall unless you say 'mine ores' (1 Emerald per 16 coal-like, 8 iron or gold, 1 diamond). Say 'yes' and I dig."
+   ],
+   "sec": 0.1
+  },
+  "t": 108.6
+ },
+ {
+  "id": "dorin-elsewhere-yes",
+  "ok": true,
+  "detail": {
+   "say": "@dorin yes",
+   "read": [
+    "[⛏ Dorin Deepdelve → @SimAnna] Stand back, I am digging. Everything is in place."
+   ],
+   "sec": 0.0
+  },
+  "t": 111.2
+ },
+ {
+  "id": "dorin-digs-elsewhere",
+  "ok": true,
+  "detail": {
+   "id": "dorin-simanna",
+   "type": "dorin",
+   "worker": "dorin",
+   "owner": "SimAnna",
+   "extra": "false",
+   "mult": "1.00",
+   "credit": "0",
+   "wages": "2",
+   "escrow": "54",
+   "paused": "false",
+   "reason": "none",
+   "unpaid": "false",
+   "closing": "false",
+   "enabled": "true",
+   "units": "132",
+   "funds": "182",
+   "has": "pay+supply+output+plan",
+   "turn": "true",
+   "online": "true",
+   "held": "false",
+   "dim": "minecraft:overworld",
+   "at": "50,64,130",
+   "endy": "64",
+   "cave": "0"
+  },
+  "t": 117.2
+ },
+ {
+  "id": "tomas-offer",
+  "ok": true,
+  "detail": {
+   "say": "@freya I would like to hire Tomas, what does it cost?",
+   "read": [
+    "[🌾 Freya the Harvestkeeper → @SimAnna] Tomas tends fields: 128 crops per Emerald, or 16 animals fed. You mark the field and choose his pay chest. Shall I send for him?"
+   ],
+   "sec": 0.2
+  },
+  "t": 119.8
+ },
+ {
+  "id": "tomas-yes",
+  "ok": false,
+  "detail": {
+   "say": "@freya yes",
+   "read": [
+    "[🌾 Freya the Harvestkeeper → @SimAnna] That area is far from here. Go there, then say 'yes' again."
+   ],
+   "sec": 1.4
+  },
+  "t": 123.8
+ },
+ {
+  "id": "tomas-start",
+  "ok": true,
+  "detail": {
+   "say": "@tomas start",
+   "read": [
+    "multiplayer.player.joined(Tomas)",
+    "[🌾 Tomas the Harvestwarden → @SimAnna] Tomas at your service; ask me for 'status' at any time. Which chest shall hold my pay? Look at one and say 'this one',",
+    "[🌾 Tomas the Harvestwarden → @SimAnna] or 'the same as Bram' for 40, 64, 100, or 'place a chest here'.",
+    "[🌾 Tomas the Harvestwarden → @SimAnna] I am waiting: you may not touch that yourself near 10, 64, 108.",
+    "[⛏ Dorin Deepdelve → @SimAnna] The tunnel is finished. Tell me where to dig next.",
+    "multiplayer.player.left(⛏ [Miner] Dorin)"
+   ],
+   "sec": 0.4
+  },
+  "t": 127.8
+ },
+ {
+  "id": "tomas-pay",
+  "ok": true,
+  "detail": {
+   "say": "@tomas this one",
+   "read": [
+    "[🌾 Tomas the Harvestwarden → @SimAnna] I take my pay from the chest at 40, 64, 100. I share it with Bram and Dorin. Which chest takes the harvest? Look at one and say 'this one',",
+    "[🌾 Tomas the Harvestwarden → @SimAnna] or 'the same chest' for my pay chest, or 'place a chest here'."
+   ],
+   "sec": 0.1
+  },
+  "t": 131.2
+ },
+ {
+  "id": "tomas-out",
+  "ok": true,
+  "detail": {
+   "say": "@tomas this one",
+   "read": [
+    "[🌾 Tomas the Harvestwarden → @SimAnna] The harvest goes into the chest at 42, 64, 100. I share it with Dorin. Everything is in place."
+   ],
+   "sec": 0.1
+  },
+  "t": 134.8
+ },
+ {
+  "id": "tomas-reaps-his-half",
+  "ok": true,
+  "detail": {
+   "sel": {
+    "dim": "minecraft:overworld",
+    "pos1": "10,64,108",
+    "pos2": "24,64,112"
+   },
+   "ripe": 0,
+   "id": "tomas-simanna",
+   "type": "tomas",
+   "worker": "tomas",
+   "owner": "SimAnna",
+   "extra": "false",
+   "mult": "1.00",
+   "credit": "0",
+   "wages": "1",
+   "escrow": "0",
+   "paused": "false",
+   "reason": "none",
+   "unpaid": "false",
+   "closing": "false",
+   "enabled": "true",
+   "units": "40",
+   "funds": "181",
+   "has": "pay+produce",
+   "turn": "true",
+   "online": "true",
+   "held": "false",
+   "dim": "minecraft:overworld",
+   "at": "39,64,100",
+   "fields": "1"
+  },
+  "t": 140.3
+ },
+ {
+  "id": "tomas-leaves-the-other",
+  "ok": true,
+  "detail": 35,
+  "t": 140.3
+ },
+ {
+  "id": "tomas-says-why-once",
+  "ok": true,
+  "detail": [
+   "[🌾 Tomas the Harvestwarden → @SimAnna] I am waiting: you may not touch that yourself near 10, 64, 108."
+  ],
+  "t": 140.3
+ }
+]

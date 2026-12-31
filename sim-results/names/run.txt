@@ -1,0 +1,60 @@
+INFO join | There are 1 of a max of 40 players online: SimAnna
+PASS name-barnaby | ['Barnaby', 1]
+PASS name-orin | ['Orin', 1]
+PASS name-lyra | ['Lyra', 1]
+PASS name-cedric | ['Cedric', 1]
+PASS name-eldrin | ['Eldrin', 1]
+PASS name-thorne | ['Thorne', 1]
+PASS name-freya | ['Freya', 1]
+INFO tab-merchants | There are 11 of a max of 40 players online: SimAnna, SimOp, ⚖ [Merchant] Barnaby, ⚒ [Smith] Orin, ⚗ [Alchemist] Lyra, 📜 [Lore] Aldric, 🏛 [Architect] Cedric, ✨ [Enchanter] Eldrin, ⚔ [Captain] Thorne, 🌾 [Harvest] Freya, 🏆 [Herald] Valen
+PASS god | {'say': '@god hello', 'read': ['multiplayer.player.joined(Aetherion)', '[✦ Seraph Aetherion → @SimAnna] Well met, SimAnna. Speak, and be heard.'], 'sec': 0.1}
+PASS name-god | There are 12 of a max of 40 players online: SimAnna, SimOp, ⚖ [Merchant] Barnaby, ⚒ [Smith] Orin, ⚗ [Alchemist] Lyra, 📜 [Lore] Aldric, 🏛 [Architect] Cedric, ✨ [Enchanter] Eldrin, ⚔ [Captain] Thorne, 🌾 [Harvest] Freya, 🏆 [Herald] Valen, ✦ [God] Aetherion
+PASS hire-Dorin | {'say': '@orin hire Dorin', 'read': ['multiplayer.player.joined(Dorin)', '[⚒ Orin Ironforge → @SimAnna] Done. Dorin is on the way to you.', "[⛏ Dorin Deepdelve → @SimAnna] Dorin at your service; ask me for 'status' at any time. Which chest shall hold my pay? Look at one and say 'this one', or say 'place a chest here' and I set one down where you look."], 'sec': 0.7}
+PASS chest-Dorin | {'say': '@dorin this one', 'read': ["[⛏ Dorin Deepdelve → @SimAnna] I take my pay from the chest at 12, 64, 12. Which chest takes what I dig? Look at one and say 'this one', or 'the same chest' for my pay chest, or 'place a chest here'."], 'sec': 0.2}
+PASS hire-Bram | {'say': '@cedric hire Bram', 'read': ['multiplayer.player.joined(Bram)', "[🔨 Bram the Guild Builder → @SimAnna] Which chest shall hold my pay? Look at one and say 'this one', or 'the same as Dorin' for 12, 64, 12, or 'place a chest here'.", "[🏛 Master Cedric → @SimAnna] Splendid choice, SimAnna! Summoning Bram the Guild Builder (Journeyman) with a Surveyor's Wand — remember, my friends earn up to -30% off labor!", "[Valoria] Bram (Journeyman, 1.7 blk/s) arrived! Right-click corners with Surveyor's Wand, then say '@bram flatten', '@bram blueprints', '@bram build watchtower', or '@bram move here
+PASS chest-Bram | {'say': '@bram this one', 'read': ['[🔨 Bram the Guild Builder → @SimAnna] I take my pay from the chest at 12, 64, 12. I share it with Dorin. Everything is in place.'], 'sec': 0.2}
+PASS hire-Kestrel | {'say': '@aldric hire Kestrel', 'read': ['multiplayer.player.joined(Kestrel)', '[📜 Aldric the Chronicler → @SimAnna] Done. Kestrel is on the way to you.', "[🧭 Kestrel the Farstrider → @SimAnna] Kestrel at your service; ask me for 'status' at any time. Name a place, for example '@kestrel scout a village' or '@kestrel treasure map'."], 'sec': 1.1}
+PASS hire-sera | {'say': '@thorne hire Sera', 'read': ['[⚔ Captain Thorne → @SimAnna] Hold fast, SimAnna — hiring Sera the Shieldmaiden costs 16 Emeralds.'], 'sec': 0.2}
+INFO hire-sera-paid | {'say': '@thorne hire Sera', 'read': ['multiplayer.player.joined(Sera)', '[⚔ Captain Thorne → @SimAnna] A sturdy choice, SimAnna! Sera the Shieldmaiden shall guard your flank — let her step forth!', "[Valoria] Hired Sera the Shieldmaiden for 20m (-16 Emeralds) • Say '@sera extend 1 hour' to pay ahead, or '@sera status'."], 'sec': 1.7}
+PASS name-Dorin | There are 16 of a max of 40 players online: SimAnna, SimOp, ⚖ [Merchant] Barnaby, ⚒ [Smith] Orin, ⚗ [Alchemist] Lyra, 📜 [Lore] Aldric, 🏛 [Architect] Cedric, ✨ [Enchanter] Eldrin, ⚔ [Captain] Thorne, 🌾 [Harvest] Freya, 🏆 [Herald] Valen, ✦ [God] Aetherion, ⛏ [Miner] Dorin, Bram, 🧭 [Scout] Kestrel, 🛡 [Ally] Sera
+PASS name-Bram | There are 16 of a max of 40 players online: SimAnna, SimOp, ⚖ [Merchant] Barnaby, ⚒ [Smith] Orin, ⚗ [Alchemist] Lyra, 📜 [Lore] Aldric, 🏛 [Architect] Cedric, ✨ [Enchanter] Eldrin, ⚔ [Captain] Thorne, 🌾 [Harvest] Freya, 🏆 [Herald] Valen, ✦ [God] Aetherion, ⛏ [Miner] Dorin, Bram, 🧭 [Scout] Kestrel, 🛡 [Ally] Sera
+PASS name-Kestrel | There are 16 of a max of 40 players online: SimAnna, SimOp, ⚖ [Merchant] Barnaby, ⚒ [Smith] Orin, ⚗ [Alchemist] Lyra, 📜 [Lore] Aldric, 🏛 [Architect] Cedric, ✨ [Enchanter] Eldrin, ⚔ [Captain] Thorne, 🌾 [Harvest] Freya, 🏆 [Herald] Valen, ✦ [God] Aetherion, ⛏ [Miner] Dorin, Bram, 🧭 [Scout] Kestrel, 🛡 [Ally] Sera
+PASS name-Sera | There are 16 of a max of 40 players online: SimAnna, SimOp, ⚖ [Merchant] Barnaby, ⚒ [Smith] Orin, ⚗ [Alchemist] Lyra, 📜 [Lore] Aldric, 🏛 [Architect] Cedric, ✨ [Enchanter] Eldrin, ⚔ [Captain] Thorne, 🌾 [Harvest] Freya, 🏆 [Herald] Valen, ✦ [God] Aetherion, ⛏ [Miner] Dorin, Bram, 🧭 [Scout] Kestrel, 🛡 [Ally] Sera
+INFO money-before-toggle | [48, 60, {'id': 'dorin-simanna', 'type': 'dorin', 'worker': 'dorin', 'owner': 'SimAnna', 'extra': 'false', 'mult': '1.00', 'credit': '0', 'wages': '0', 'escrow': '0', 'paused': 'false', 'reason': 'none', 'unpaid': 'false', 'closing': 'false', 'enabled': 'true', 'units': '0', 'funds': '60', 'has': 'pay+supply', 'turn': 'true', 'online': 'true', 'held': 'false', 'dim': 'minecraft:overworld', 'at': '11,64,12', 'cave': '0'}, {'id': 'bram-simanna', 'type': 'bram', 'worker': 'bram', 'owner': 'SimAnna', 'extra': 'false', 'mult': '1.00', 'credit': '0', 'wages': '0', 'escrow': '0', 'paused': 'false', '
+INFO left-before | {'mc1_npc': 9, 'mc1_role': 9, 'mc1_bubble': 1, 'mc1_mount': 1, 'text_display': 1, 'villager': 17, 'horse': 0, 'armor_stand': 0}
+PASS toggle-on-all-gone | ['There are 2 of a max of 40 players online: SimAnna, SimOp', 1.0]
+PASS toggle-on-leftovers | {'mc1_npc': 0, 'mc1_role': 0, 'mc1_bubble': 0, 'mc1_mount': 0, 'text_display': 0, 'villager': 8, 'horse': 0, 'armor_stand': 0}
+INFO toggle-status | {'say': '!spawntoggle status', 'read': ['[Valoria] ON — project NPCs removed; new NPC spawning blocked.'], 'sec': 0.0}
+INFO toggle-talk | {'say': '@dorin hello', 'read': ['[Valoria] No spirit answers: an operator has sent all NPCs away (!spawntoggle).'], 'sec': 0.1}
+INFO toggle-on-refund | {'before': 108, 'after': 108, 'read': ['multiplayer.player.left(⚖ [Merchant] Barnaby)', 'multiplayer.player.left(⚒ [Smith] Orin)', 'multiplayer.player.left(⚗ [Alchemist] Lyra)', 'multiplayer.player.left(📜 [Lore] Aldric)', 'multiplayer.player.left(🏛 [Architect] Cedric)', 'multiplayer.player.left(✨ [Enchanter] Eldrin)', 'multiplayer.player.left(⚔ [Captain] Thorne)', 'multiplayer.player.left(🌾 [Harvest] Freya)', 'multiplayer.player.left(🏆 [Herald] Valen)', 'multiplayer.player.left(✦ [God] Aetherion)', 'multiplayer.player.left(⛏ [Miner] Dorin)', 'multiplayer.player.left(🧭 [Scout] Kestrel)', 'multi
+INFO toggle-status2 | {'say': '!spawntoggle status', 'read': ['[Valoria] OFF — normal future NPC spawning; removed NPCs are not restored.'], 'sec': 0.1}
+PASS god-again | {'say': '@god hello again', 'read': ['multiplayer.player.joined(✦ [God] Aetherion)', '[✦ Seraph Aetherion → @SimAnna] Peace upon thy road, SimAnna.'], 'sec': 0.1}
+INFO dorin-after-toggle | {'say': '@dorin status', 'read': ['[⛏ Dorin Deepdelve → @SimAnna] I hold no contract with you now. I dig 128 blocks per Emerald. Ores, if you want them: 1 Emerald per 16 coal-like, 8 iron or gold, 1 diamond.', "[⛏ Dorin Deepdelve → @SimAnna] Caving with you: 6 Emeralds for 20 minutes, torches and all ore included. Say 'yes' and I start."], 'sec': 0.1}
+INFO after-off | There are 3 of a max of 40 players online: SimAnna, SimOp, ✦ [God] Aetherion
+PASS name-garrett | ['Garrett', 'ok', ['[Valoria] OFF — normal future NPC spawning; removed NPCs are not restored.', 'multiplayer.player.joined(✦ [God] Aetherion)', 'multiplayer.player.joined(Garrett)']]
+PASS name-riven | ['Riven', 'ok', ['multiplayer.player.joined(Garrett)', 'multiplayer.player.left(🗡 [Rogue] Garrett)', 'multiplayer.player.joined(Riven)']]
+PASS name-vexia | ['Vexia', 'ok', ['multiplayer.player.joined(Riven)', 'multiplayer.player.left(⚔ [Outlaw] Riven)', 'multiplayer.player.joined(Vexia)']]
+PASS name-kaelen | ['Kaelen', 'ok', ['multiplayer.player.joined(Vexia)', 'multiplayer.player.left(🏹 [Outlaw] Vexia)', 'multiplayer.player.joined(Kaelen)']]
+PASS name-rowan | ['Rowan', 'ok', ['multiplayer.player.joined(Kaelen)', 'multiplayer.player.left(♛ [Boss] Kaelen)', 'multiplayer.player.joined(Rowan)']]
+PASS name-vanguard | ['Vanguard', 'ok', ['multiplayer.player.joined(Rowan)', 'multiplayer.player.left(🌿 [Ranger] Rowan)', 'multiplayer.player.joined(Vanguard)']]
+PASS name-duskshot | ['Duskshot', 'ok', ['multiplayer.player.joined(Vanguard)', 'multiplayer.player.left(🛡 [Raider] Vanguard)', 'multiplayer.player.joined(Duskshot)']]
+PASS name-acolyte | ['Acolyte', 'ok', ['multiplayer.player.joined(Duskshot)', 'multiplayer.player.left(🏹 [Raider] Duskshot)', 'multiplayer.player.joined(Acolyte)']]
+PASS name-morrigan | ['Morrigan', 'ok', ['multiplayer.player.joined(Acolyte)', 'multiplayer.player.left(✚ [Raider] Acolyte)', 'multiplayer.player.joined(Morrigan)']]
+PASS name-sera | ['Sera', 'ok', ['multiplayer.player.joined(Morrigan)', 'multiplayer.player.left(🕸 [Witch] Morrigan)', 'multiplayer.player.joined(🛡 [Ally] Sera)']]
+PASS name-finn | ['Finn', 'ok', ['multiplayer.player.joined(🛡 [Ally] Sera)', 'multiplayer.player.left(🛡 [Ally] Sera)', 'multiplayer.player.joined(Finn)']]
+PASS name-corvus | ['Corvus', 'ok', ['multiplayer.player.left(🏹 [Ally] Finn)', "[🏆 Archon Valen → @SimAnna] Champions of Valoria, take heed! Valen's golden standard stands nearby, awaiting challengers for an Ascension Trial! (near X=-4, Z=25)", 'multiplayer.player.joined(Corvus)']]
+PASS name-elara | ['Elara', 'ok', ['multiplayer.player.joined(Corvus)', 'multiplayer.player.left(🔱 [Outlaw] Corvus)', 'multiplayer.player.joined(Elara)']]
+PASS name-garrick | ['Garrick', 'ok', ['multiplayer.player.joined(Elara)', 'multiplayer.player.left(✚ [Ally] Elara)', 'multiplayer.player.joined(Garrick)']]
+PASS name-thalassa | ['Thalassa', 'ok', ['multiplayer.player.joined(Garrick)', 'multiplayer.player.left(🐎 [Ally] Garrick)', 'multiplayer.player.joined(Thalassa)']]
+PASS name-zahir | ['Zahir', 'ok', ['multiplayer.player.joined(Thalassa)', 'multiplayer.player.left(🌊 [Outlaw] Thalassa)', 'multiplayer.player.joined(Zahir)']]
+PASS name-bjorn | ['Bjorn', 'ok', ['multiplayer.player.joined(Zahir)', 'multiplayer.player.left(🏜 [Outlaw] Zahir)', 'multiplayer.player.joined(Bjorn)']]
+PASS name-kiana | ['Kiana', 'ok', ['multiplayer.player.joined(Bjorn)', 'multiplayer.player.left(❄ [Outlaw] Bjorn)', 'multiplayer.player.joined(Kiana)']]
+PASS name-sylas | ['Sylas', 'ok', ['multiplayer.player.joined(Kiana)', 'multiplayer.player.left(🌿 [Outlaw] Kiana)', 'multiplayer.player.joined(Sylas)']]
+PASS name-pip | ['Pip', 'ok', ['multiplayer.player.joined(Sylas)', 'multiplayer.player.left(🧪 [Outlaw] Sylas)', 'multiplayer.player.joined(Pip)']]
+PASS name-rosalind | ['Rosalind', 'ok', ['multiplayer.player.joined(Pip)', 'multiplayer.player.left(🗡 [Outlaw] Pip)', 'multiplayer.player.joined(Rosalind)']]
+PASS name-talon | ['Talon', 'ok', ['multiplayer.player.joined(Rosalind)', 'multiplayer.player.left(⚔ [Outlaw] Rosalind)', 'multiplayer.player.joined(Talon)']]
+PASS name-brute | ['Brute', 'ok', ['multiplayer.player.joined(Talon)', 'multiplayer.player.left(🔨 [Raider] Talon)', 'multiplayer.player.joined(Brute)']]
+PASS name-doc | ['Doc', 'ok', ['multiplayer.player.joined(Doc)', 'multiplayer.player.left(🪓 [Outlaw] Brute)', 'multiplayer.player.left(✦ [God] Aetherion)']]
+PASS roaming-leftovers | [{'mc1_npc': 1, 'mc1_role': 1, 'mc1_bubble': 0, 'mc1_mount': 0, 'text_display': 0, 'villager': 10, 'horse': 0, 'armor_stand': 0}, 1]
+INFO bots-at-end | ['There are 4 of a max of 40 players online: SimAnna, SimOp, 🏆 [Herald] Valen, 🗡 [Rogue] Garrett', 'Active humanai bots (1): Garrett(ROGUE/WARNING/A0)', {'mode': 'rotate', 'count': '0', 'rotateMin': '30', 'maxPerType': '2', 'maxOnline': '6', 'extraPct': '50', 'extraMaxMspt': '35.0', 'online': '0'}]
+== names: 47 pass, 0 fail

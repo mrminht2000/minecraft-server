@@ -1,0 +1,22 @@
+     2.5 multiplayer.player.joined(Eve)
+     3.9 ✦ Welcome to Valoria, .Dot.
+     3.9 Call @god anywhere for blessings, dawn, clear skies, or guidance.
+     3.9 Look at any NPC or tag @name to speak, trade, or take errands.
+     3.9 Hang a Bell at home to ward off outlaw spawns, or type !afk when away.
+     3.9 Unsure where to begin? Type !next. For all words of power, type !guide.
+    22.7 ✦ Valoria Quick Guide
+    22.7 @god <request> — call Seraph Aetherion for dawn, weather, heal, or trail.
+    22.7 Chat near NPCs: look at one or tag @name to talk, trade, hire.
+    22.7 invite Cedric — a letter calls a Guild merchant. 'Live here' asks one to stay.
+    22.7 Bell — hang one at home to block new outlaw spawns (active fights continue).
+    22.7 !next — what is worth doing now • !quests — Aldric's ledger of your tasks.
+    22.7 !afk / !afk off — rest safely • !rep • !bond • !nemesis • !era • !safe — standings.
+    22.7 !trial — foes in waves for a prize, where you stand • !spar — practice • !quiet — hush.
+    31.6 !guide
+    31.6 !guide
+    33.6 x
+[12:00:00] [Server thread/INFO]: [MC1-HUMAN-AI] PLAYER 00000000000000000000000000000000 {"kind":"chat","name":"Anna","text":"!guide"}
+    33.6 x
+[12:00:00] [Server thread/INFO]: <Anna> !guide
+    50.6 death.attack.mob([VIP] Anna, [MC1-HUMAN-AI] KILLED Riven BY Eve)
+    50.8 multiplayer.player.joined(Riven)

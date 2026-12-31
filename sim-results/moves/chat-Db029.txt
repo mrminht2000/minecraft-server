@@ -1,0 +1,68 @@
+   196.6 multiplayer.player.left(Db020)
+   198.0 chat.type.advancement.challenge(Db029, chat.square_brackets(advancements.nether.netherite_armor.title()))
+   198.3 multiplayer.player.joined(🏜 [Outlaw] Zahir)
+   198.4 ✦ Welcome to Valoria, Db029.
+   198.4 Call @god anywhere for blessings, dawn, clear skies, or guidance.
+   198.4 Look at any NPC or tag @name to speak, trade, or take errands.
+   198.4 Hang a Bell at home to ward off outlaw spawns, or type !afk when away.
+   198.4 Unsure where to begin? Type !next. For all words of power, type !guide.
+   201.4 [🏜 Zahir the Mirage Blade → @Db029] Every caravan across these dunes answers to the Mirage Blade — will you turn, or duel? My waterskin ran dry two dunes ago...
+   204.1 multiplayer.player.left(❄ [Outlaw] Bjorn)
+   205.6 [bar] ✦ Zahir lowers their Spear to charge!
+   206.9 multiplayer.player.left(🕸 [Witch] Morrigan)
+   208.1 multiplayer.player.joined(Db030)
+   208.2 multiplayer.player.left(Db022)
+   209.6 chat.type.advancement.challenge(Db030, chat.square_brackets(advancements.nether.netherite_armor.title()))
+   209.8 [bar] ✦ Zahir kindles a Fire Charge!
+   209.9 multiplayer.player.joined(🛡 [Raider] Vanguard)
+   210.9 multiplayer.player.joined(Db031)
+   210.9 multiplayer.player.left(Db023)
+   212.4 chat.type.advancement.challenge(Db031, chat.square_brackets(advancements.nether.netherite_armor.title()))
+   212.6 multiplayer.player.joined(🧪 [Outlaw] Sylas)
+   214.4 chat.type.advancement.task(Db019, chat.square_brackets(advancements.nether.obtain_blaze_rod.title()))
+   214.7 [✦ Zahir → @Db029] The desert walks with me!
+   214.7 [bar] ✦ Zahir raises a sandstorm. Out of its way!
+   216.8 multiplayer.player.left(👁 [Boss] Malrec)
+   219.3 [bar] ✦ Zahir kindles a Fire Charge!
+   220.4 multiplayer.player.left(Db021)
+   225.2 [✦ Zahir → @Db029] One goes up. Many come down.
+   225.2 [bar] ✦ Zahir hurls a spear up high. Leave the ring!
+   227.0 multiplayer.player.left(🌿 [Outlaw] Kiana)
+   229.9 [bar] ✦ Zahir kindles a Fire Charge!
+   230.7 multiplayer.player.joined(Db032)
+   230.8 multiplayer.player.left(Db027)
+   232.2 chat.type.advancement.challenge(Db032, chat.square_brackets(advancements.nether.netherite_armor.title()))
+   232.5 multiplayer.player.joined(✚ [Raider] Acolyte)
+   236.1 [✦ Zahir → @Db029] The desert walks with me!
+   236.1 [bar] ✦ Zahir raises a sandstorm. Out of its way!
+   236.3 multiplayer.player.left(🏹 [Outlaw] Vexia)
+   237.7 [Valoria] ⚔ Zahir the Mirage Blade drew steel against Db029.
+   240.3 multiplayer.player.joined(Db033)
+   240.4 multiplayer.player.left(Db024)
+   241.8 chat.type.advancement.challenge(Db033, chat.square_brackets(advancements.nether.netherite_armor.title()))
+   242.1 multiplayer.player.joined(🔱 [Outlaw] Corvus)
+   246.8 [✦ Zahir → @Db029] One goes up. Many come down.
+   246.8 [bar] ✦ Zahir hurls a spear up high. Leave the ring!
+   248.2 multiplayer.player.left(♛ [Boss] Kaelen)
+   252.1 multiplayer.player.joined(Db034)
+   252.1 multiplayer.player.left(Db025)
+   253.6 chat.type.advancement.challenge(Db034, chat.square_brackets(advancements.nether.netherite_armor.title()))
+   253.8 multiplayer.player.joined(🌊 [Outlaw] Thalassa)
+   254.2 multiplayer.player.left(🧪 [Outlaw] Sylas)
+   257.7 [✦ Zahir → @Db029] The desert walks with me!
+   257.7 [bar] ✦ Zahir raises a sandstorm. Out of its way!
+   258.2 multiplayer.player.joined(Db035)
+   258.3 multiplayer.player.left(Db031)
+   259.7 chat.type.advancement.challenge(Db035, chat.square_brackets(advancements.nether.netherite_armor.title()))
+   260.0 multiplayer.player.joined(🔨 [Raider] Talon)
+   261.6 [bar] ✦ Zahir lowers their Spear to charge!
+   268.7 [✦ Zahir → @Db029] Eat my dust, stranger!
+   268.7 [bar] ✦ Zahir whistles for a horse. Shield up!
+   270.4 [bar] ✦ Zahir charges! SHIELD UP!
+   273.6 multiplayer.player.left(✚ [Raider] Acolyte)
+   274.7 multiplayer.player.left(🏜 [Outlaw] Zahir)
+   275.4 multiplayer.player.left(🏹 [Raider] Duskshot)
+   276.0 multiplayer.player.left(🌋 [Boss] Ignis)
+   276.3 multiplayer.player.left(🛡 [Raider] Vanguard)
+   277.4 multiplayer.player.joined(Db036)
+   277.4 multiplayer.player.left(Db032)

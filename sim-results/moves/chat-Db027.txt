@@ -1,0 +1,48 @@
+   179.2 multiplayer.player.left(Db018)
+   180.7 chat.type.advancement.challenge(Db027, chat.square_brackets(advancements.nether.netherite_armor.title()))
+   180.9 multiplayer.player.joined(🌿 [Outlaw] Kiana)
+   181.1 ✦ Welcome to Valoria, Db027.
+   181.1 Call @god anywhere for blessings, dawn, clear skies, or guidance.
+   181.1 Look at any NPC or tag @name to speak, trade, or take errands.
+   181.1 Hang a Bell at home to ward off outlaw spawns, or type !afk when away.
+   181.1 Unsure where to begin? Type !next. For all words of power, type !guide.
+   181.4 multiplayer.player.left(🌊 [Outlaw] Thalassa)
+   185.1 [🌿 Kiana the Canopy Stalker → @Db027] Shhh... you stepped beneath my canopy! Slip away quietly, or feel venom-tipped bolts! A fever from the swamp... I still see two of you.
+   185.2 multiplayer.player.joined(Db028)
+   185.2 multiplayer.player.left(Db017)
+   185.4 multiplayer.player.joined(Rowan)
+   186.7 chat.type.advancement.challenge(Db028, chat.square_brackets(advancements.nether.netherite_armor.title()))
+   186.9 multiplayer.player.joined(🏹 [Raider] Duskshot)
+   191.4 [bar] ✦ Kiana kneels to reload!
+   192.7 multiplayer.player.left(⚔ [Outlaw] Riven)
+   194.3 [✦ Kiana → @Db027] Too slow! Over here!
+   194.3 [bar] ✦ Kiana shoots on the run. Cut the way off!
+   196.5 multiplayer.player.joined(Db029)
+   196.6 multiplayer.player.left(Db020)
+   198.0 chat.type.advancement.challenge(Db029, chat.square_brackets(advancements.nether.netherite_armor.title()))
+   198.3 multiplayer.player.joined(🏜 [Outlaw] Zahir)
+   198.9 [✦ Kiana → @Db027] The canopy rains thorns!
+   198.9 [bar] ✦ Kiana shoots at the sky. Leave the ring!
+   200.8 [bar] ✦ Kiana kneels to reload!
+   204.1 multiplayer.player.left(❄ [Outlaw] Bjorn)
+   206.9 multiplayer.player.left(🕸 [Witch] Morrigan)
+   208.1 multiplayer.player.joined(Db030)
+   208.2 multiplayer.player.left(Db022)
+   209.0 [bar] ✦ Kiana kneels to reload!
+   209.1 [✦ Kiana → @Db027] This one has your name.
+   209.1 [bar] ✦ Kiana never misses this shot. Shield up!
+   209.6 chat.type.advancement.challenge(Db030, chat.square_brackets(advancements.nether.netherite_armor.title()))
+   209.9 multiplayer.player.joined(🛡 [Raider] Vanguard)
+   210.3 [bar] ✦ Kiana lets go. SHIELD UP!
+   210.9 multiplayer.player.joined(Db031)
+   210.9 multiplayer.player.left(Db023)
+   212.4 chat.type.advancement.challenge(Db031, chat.square_brackets(advancements.nether.netherite_armor.title()))
+   212.6 multiplayer.player.joined(🧪 [Outlaw] Sylas)
+   214.4 chat.type.advancement.task(Db019, chat.square_brackets(advancements.nether.obtain_blaze_rod.title()))
+   215.2 [bar] ✦ Kiana kneels to reload!
+   216.8 multiplayer.player.left(👁 [Boss] Malrec)
+   220.4 multiplayer.player.left(Db021)
+   220.6 [bar] ✦ Kiana kneels to reload!
+   221.2 [✦ Kiana → @Db027] Too slow! Over here!
+   221.2 [bar] ✦ Kiana shoots on the run. Cut the way off!
+   227.0 multiplayer.player.left(🌿 [Outlaw] Kiana)
