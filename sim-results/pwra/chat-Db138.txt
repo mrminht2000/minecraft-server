@@ -1,0 +1,89 @@
+   686.8 chat.type.advancement.task(Db138, chat.square_brackets(advancements.story.obtain_armor.title()))
+   687.0 multiplayer.player.joined(❄ [Outlaw] Bjorn)
+   687.2 ✦ Welcome to Valoria, Db138.
+   687.2 Call @god anywhere for blessings, dawn, clear skies, or guidance.
+   687.2 Look at any NPC or tag @name to speak, trade, or take errands.
+   687.2 Hang a Bell at home to ward off outlaw spawns, or type !afk when away.
+   687.2 Unsure where to begin? Type !next. For all words of power, type !guide.
+   687.4 multiplayer.player.joined(Db139)
+   687.4 chat.type.advancement.task(Db139, chat.square_brackets(advancements.story.enter_the_nether.title()))
+   687.5 multiplayer.player.left(🏜 [Outlaw] Zahir)
+   687.5 multiplayer.player.left(Db126)
+   688.4 chat.type.advancement.task(Db139, chat.square_brackets(advancements.nether.find_bastion.title()))
+   688.9 chat.type.advancement.challenge(Db139, chat.square_brackets(advancements.nether.netherite_armor.title()))
+   689.2 multiplayer.player.joined(🌋 [Boss] Ignis)
+   690.4 [❄ Bjorn the Frostborn → @Db138] Only the bold cross these peaks — clash axes with Bjorn or turn back to the hearth!
+   692.6 [Valoria] ⚔ Bjorn the Frostborn drew steel against Db138.
+   692.8 multiplayer.player.joined(Db140)
+   694.3 chat.type.advancement.challenge(Db140, chat.square_brackets(advancements.nether.netherite_armor.title()))
+   694.6 multiplayer.player.joined(🏜 [Outlaw] Zahir)
+   694.9 death.attack.player(🔥 [Outlaw] Malakor, Db132)
+   695.0 multiplayer.player.left(🔥 [Outlaw] Malakor)
+   696.0 chat.type.advancement.task(Db118, chat.square_brackets(advancements.story.deflect_arrow.title()))
+   696.0 death.attack.player(Db129, ⚔ [Outlaw] Riven)
+   696.3 death.attack.player(Db127, 🗡 [Rogue] Garrett)
+   698.1 multiplayer.player.left(Db132)
+   698.3 multiplayer.player.joined(Db141)
+   698.3 chat.type.advancement.task(Db141, chat.square_brackets(advancements.story.enter_the_nether.title()))
+   698.6 [✦ Bjorn → @Db138] The mountain buries its guests!
+   698.6 [bar] ✦ Bjorn calls an avalanche. Run from the ring!
+   699.8 chat.type.advancement.task(Db141, chat.square_brackets(advancements.story.shiny_gear.title()))
+   699.9 death.attack.player(Db128, 🔱 [Outlaw] Corvus)
+   700.1 multiplayer.player.joined(🔥 [Outlaw] Malakor)
+   701.3 [❄ Bjorn the Frostborn → @Db138] A duel is fought face to face, not backwards.
+   703.0 [✦ Bjorn → @Db138] Sky-father, throw me a hammer!
+   703.0 [bar] ✦ Bjorn calls lightning on you. Keep moving!
+   706.5 multiplayer.player.left(🧪 [Outlaw] Sylas)
+   706.5 multiplayer.player.left(Db134)
+   708.5 death.attack.player(🕸 [Witch] Morrigan, Db120)
+   708.6 multiplayer.player.left(🕸 [Witch] Morrigan)
+   709.1 death.attack.player(Db138, ❄ [Outlaw] Bjorn)
+   709.5 text.graves.created_at(1854, 62, -14, Overworld, ∞)
+   709.5 [❄ Bjorn the Frostborn → @Db138] You hardly raised a shield, Db138. Lift it between your blows, and you will last longer.
+   709.5 [❄ Bjorn the Frostborn, Bane of Db138 → @Db138] Fall before me, Db138! I claim 'Bane of Db138' — return when thy blade is sharper!
+   709.5 [Valoria] Bjorn the Frostborn grows stronger from your fall, yet still dreads falling blows.
+   709.5 [Valoria] Bjorn the Frostborn holds the field for two minutes.
+Come back, alone or with friends: strike first, and the fight is on again.
+   711.0 death.attack.player(🌿 [Outlaw] Kiana, Db118)
+   711.1 multiplayer.player.left(🌿 [Outlaw] Kiana)
+   711.8 multiplayer.player.joined(Db142)
+   711.9 multiplayer.player.joined(Db143)
+   712.0 multiplayer.player.left(Db120)
+   713.4 chat.type.advancement.task(Db142, chat.square_brackets(advancements.story.shiny_gear.title()))
+   713.5 chat.type.advancement.task(Db143, chat.square_brackets(advancements.story.shiny_gear.title()))
+   713.7 multiplayer.player.joined(🧪 [Outlaw] Sylas)
+   713.7 multiplayer.player.joined(🕸 [Witch] Morrigan)
+   714.4 multiplayer.player.joined(Db144)
+   714.4 multiplayer.player.left(Db118)
+   715.9 chat.type.advancement.task(Db144, chat.square_brackets(advancements.story.shiny_gear.title()))
+   716.1 multiplayer.player.joined(🌿 [Outlaw] Kiana)
+   721.1 death.attack.arrow(Db131, 🏹 [Outlaw] Vexia)
+   721.6 multiplayer.player.left(⚔ [Outlaw] Riven)
+   721.7 multiplayer.player.left(Db129)
+   722.0 multiplayer.player.left(🗡 [Rogue] Garrett)
+   722.0 multiplayer.player.left(Db127)
+   722.8 death.attack.player(🌌 [Boss] Valkyr, Db133)
+   722.9 multiplayer.player.left(🌌 [Boss] Valkyr)
+   725.5 multiplayer.player.left(🔱 [Outlaw] Corvus)
+   725.6 multiplayer.player.left(Db128)
+   726.1 multiplayer.player.left(Db133)
+   726.3 multiplayer.player.joined(Db145)
+   726.4 chat.type.advancement.task(Db145, chat.square_brackets(advancements.story.enter_the_end.title()))
+   726.8 multiplayer.player.joined(Db146)
+   727.3 multiplayer.player.joined(Db147)
+   727.9 chat.type.advancement.task(Db145, chat.square_brackets(advancements.story.shiny_gear.title()))
+   728.1 multiplayer.player.joined(🌌 [Boss] Valkyr)
+   728.4 chat.type.advancement.task(Db146, chat.square_brackets(advancements.story.shiny_gear.title()))
+   728.6 multiplayer.player.joined(⚔ [Outlaw] Riven)
+   728.8 death.attack.player(Db139, 🌋 [Boss] Ignis)
+   728.8 chat.type.advancement.task(Db147, chat.square_brackets(advancements.story.obtain_armor.title()))
+   729.0 multiplayer.player.joined(🗡 [Rogue] Garrett)
+   730.3 death.attack.player(Db137, ♛ [Boss] Kaelen)
+   730.8 multiplayer.player.joined(Db148)
+   732.3 chat.type.advancement.task(Db148, chat.square_brackets(advancements.story.shiny_gear.title()))
+   732.7 multiplayer.player.joined(🔱 [Outlaw] Corvus)
+   732.9 [🗡 Garrett the Cutpurse → @Db138] Easy now, friend! Pay Garrett 3 iron ingots to cross clean, or we both spill good daylight! Ugh... slept in a ditch again. Mind my bad knee.
+   732.9 [🗡 Garrett the Cutpurse → @Db131] Hold it right there, traveler! These woods belong to Garrett — hand over 3 iron ingots for safe passage, or taste cold stone! Ugh... slept in a ditch again. Mind my bad knee.
+   732.9 [🗡 Garrett the Cutpurse → @Db147] Easy now, friend! Pay Garrett 3 iron ingots to cross clean, or we both spill good daylight! Ugh... slept in a ditch again. Mind my bad knee.
+   732.9 [🗡 Garrett the Cutpurse → @Db139] Hold it right there, traveler! These woods belong to Garrett — hand over 3 iron ingots for safe passage, or taste cold stone! Ugh... slept in a ditch again. Mind my bad knee.
+   732.9 [🗡 Garrett the Cutpurse → @Db137] Easy now, friend! Pay Garrett 3 iron ingots to cross clean, or we both spill good daylight! Ugh... slept in a ditch again. Mind my bad knee.

@@ -1,0 +1,47 @@
+   853.3 chat.type.advancement.task(Db187, chat.square_brackets(advancements.story.enter_the_nether.title()))
+   853.8 chat.type.advancement.task(Db184, chat.square_brackets(advancements.story.deflect_arrow.title()))
+   853.9 multiplayer.player.left(♛ [Boss] Kaelen)
+   853.9 multiplayer.player.left(Db174)
+   854.5 chat.type.advancement.task(Db186, chat.square_brackets(advancements.story.shiny_gear.title()))
+   854.7 multiplayer.player.joined(🌿 [Outlaw] Kiana)
+   854.8 chat.type.advancement.task(Db187, chat.square_brackets(advancements.story.shiny_gear.title()))
+   855.0 multiplayer.player.joined(🌋 [Boss] Ignis)
+   855.1 ✦ Welcome to Valoria, Db187.
+   855.1 Call @god anywhere for blessings, dawn, clear skies, or guidance.
+   855.1 Look at any NPC or tag @name to speak, trade, or take errands.
+   855.1 Hang a Bell at home to ward off outlaw spawns, or type !afk when away.
+   855.1 Unsure where to begin? Type !next. For all words of power, type !guide.
+   857.5 death.attack.player(🧪 [Outlaw] Sylas, Db176)
+   857.5 multiplayer.player.left(🧪 [Outlaw] Sylas)
+   858.6 death.attack.player(Db167, ⚔ [Outlaw] Riven)
+   859.1 [🌋 Ignis the Cinder Lord → @Db187] The magma parts at my step. Stand firm against Ignis's wrath, or begone from my fiery court!
+   859.1 multiplayer.player.joined(Db188)
+   860.1 [Valoria] ⚔ Ignis the Cinder Lord drew steel against Db187.
+   860.6 chat.type.advancement.challenge(Db188, chat.square_brackets(advancements.nether.netherite_armor.title()))
+   860.7 multiplayer.player.left(Db176)
+   860.8 multiplayer.player.joined(♛ [Boss] Kaelen)
+   860.9 multiplayer.player.joined(Db189)
+   862.1 [bar] ✦ Ignis breathes ash: step away!
+   862.4 chat.type.advancement.task(Db189, chat.square_brackets(advancements.story.shiny_gear.title()))
+   862.6 multiplayer.player.joined(🧪 [Outlaw] Sylas)
+   864.9 death.attack.player(🔥 [Outlaw] Malakor, Db183)
+   864.9 multiplayer.player.left(🔥 [Outlaw] Malakor)
+   865.4 death.attack.player(Db179, 🗡 [Rogue] Garrett)
+   865.9 [✦ Ignis → @Db187] A star dies for you tonight!
+   865.9 [bar] ✦ Ignis pulls a star down. Leave the ring!
+   866.1 death.attack.player(🌊 [Outlaw] Thalassa, Db182)
+   866.1 multiplayer.player.left(🌊 [Outlaw] Thalassa)
+   866.8 multiplayer.player.left(🏜 [Outlaw] Zahir)
+   866.9 multiplayer.player.left(Db178)
+   867.2 [🌋 Ignis the Cinder Lord → @Db187] A mighty blow, Db187!
+   867.3 multiplayer.player.left(🔱 [Outlaw] Corvus)
+   867.4 multiplayer.player.left(Db169)
+   868.1 multiplayer.player.left(Db183)
+   869.3 multiplayer.player.left(Db182)
+   870.5 [bar] ✦ Ignis kindles a Fire Charge!
+   877.4 death.attack.fall(🌋 [Boss] Ignis)
+   877.4 multiplayer.player.left(🌋 [Boss] Ignis)
+   877.4 [bar] Ignis the Cinder Lord will remember how you fight.
+   877.4 [🌋 Ignis the Cinder Lord → @Db187] Even ancient coals yield to a fiercer spark... honor awaits thee...
+   877.4 [Valoria] Ignis the Cinder Lord fell to the wilds, leaving scraps. Most blows and the last must be your own.
+   877.4 [Valoria] Spoils from Ignis the Cinder Lord: 3x gold ingot.

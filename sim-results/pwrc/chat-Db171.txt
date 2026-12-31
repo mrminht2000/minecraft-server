@@ -1,0 +1,62 @@
+   780.3 chat.type.advancement.challenge(Db170, chat.square_brackets(advancements.nether.netherite_armor.title()))
+   780.6 multiplayer.player.joined(🕸 [Witch] Morrigan)
+   781.2 chat.type.advancement.task(Db171, chat.square_brackets(advancements.story.obtain_armor.title()))
+   781.5 multiplayer.player.joined(🧪 [Outlaw] Sylas)
+   781.6 ✦ Welcome to Valoria, Db171.
+   781.6 Call @god anywhere for blessings, dawn, clear skies, or guidance.
+   781.6 Look at any NPC or tag @name to speak, trade, or take errands.
+   781.6 Hang a Bell at home to ward off outlaw spawns, or type !afk when away.
+   781.6 Unsure where to begin? Type !next. For all words of power, type !guide.
+   785.5 death.attack.spear(Db163, 🏜 [Outlaw] Zahir)
+   786.7 multiplayer.player.left(♛ [Boss] Kaelen)
+   786.7 multiplayer.player.left(Db158)
+   786.9 [🧪 Sylas the Bog Alchemist → @Db171] Oh, marvelous! A lively specimen for tonight's green brew — care to stay? I tested the wrong mushroom. The trees are waving.
+   787.3 [bar] ✦ Sylas uncorks a bubbling vial!
+   787.4 [Valoria] ⚔ Sylas the Bog Alchemist drew steel against Db171.
+   789.9 multiplayer.player.left(❄ [Outlaw] Bjorn)
+   790.0 multiplayer.player.left(Db162)
+   791.5 [bar] ✦ Sylas uncorks a bubbling vial!
+   792.0 multiplayer.player.joined(Db172)
+   793.5 chat.type.advancement.challenge(Db172, chat.square_brackets(advancements.nether.netherite_armor.title()))
+   793.7 multiplayer.player.joined(♛ [Boss] Kaelen)
+   793.7 death.attack.player(Db161, 👁 [Boss] Malrec)
+   793.9 [🧪 Sylas the Bog Alchemist → @Db171] That cracked my focus! Good blow.
+   795.2 multiplayer.player.joined(Db173)
+   796.2 [✦ Sylas → @Db171] A little something I brewed!
+   796.2 [bar] ✦ Sylas juggles foul flasks. Get out of there!
+   796.7 chat.type.advancement.challenge(Db173, chat.square_brackets(advancements.nether.netherite_armor.title()))
+   796.9 multiplayer.player.joined(❄ [Outlaw] Bjorn)
+   798.8 death.attack.player(🔥 [Outlaw] Malakor, Db167)
+   798.8 multiplayer.player.left(🔥 [Outlaw] Malakor)
+   800.1 [bar] ✦ Sylas uncorks a bubbling vial!
+   802.3 multiplayer.player.joined(Db174)
+   802.3 chat.type.advancement.task(Db174, chat.square_brackets(advancements.story.enter_the_nether.title()))
+   802.3 multiplayer.player.left(Db167)
+   803.2 chat.type.advancement.task(Db174, chat.square_brackets(advancements.nether.find_bastion.title()))
+   803.4 death.attack.player(Db168, 🗡 [Rogue] Garrett)
+   803.8 chat.type.advancement.task(Db174, chat.square_brackets(advancements.story.shiny_gear.title()))
+   804.0 multiplayer.player.joined(🔥 [Outlaw] Malakor)
+   805.1 [✦ Sylas → @Db171] Do step in it. I need results.
+   805.1 [bar] ✦ Sylas spills a plague. Leave the green ground!
+   805.3 death.attack.player(Db166, 🌿 [Outlaw] Kiana)
+   805.6 death.attack.player(🔱 [Outlaw] Corvus, Db157)
+   805.6 multiplayer.player.left(🔱 [Outlaw] Corvus)
+   806.3 death.attack.player(Db159, 🌌 [Boss] Valkyr)
+   808.7 multiplayer.player.left(Db157)
+   808.8 [bar] ✦ Sylas uncorks a bubbling vial!
+   809.4 multiplayer.player.joined(Db175)
+   809.4 death.attack.player(Db164, ⚔ [Outlaw] Riven)
+   810.9 chat.type.advancement.task(Db175, chat.square_brackets(advancements.story.obtain_armor.title()))
+   811.1 multiplayer.player.left(🏜 [Outlaw] Zahir)
+   811.2 multiplayer.player.joined(🔱 [Outlaw] Corvus)
+   811.2 multiplayer.player.left(Db163)
+   812.7 [✦ Sylas → @Db171] They bite. I take notes.
+   812.7 [bar] ✦ Sylas calls the beasts. Strike now!
+   813.9 death.attack.player(🧪 [Outlaw] Sylas, Db171)
+   813.9 multiplayer.player.left(🧪 [Outlaw] Sylas)
+   814.0 [bar] Sylas the Bog Alchemist will remember how you fight.
+   814.0 [🧪 Sylas the Bog Alchemist → @Db171] Cough... potent hit... I'll brew something sharper next time...
+   814.0 [Valoria] Sylas the Bog Alchemist falls. Orin Ironforge will pay for this deed.
+   814.0 [Valoria] Spoils from Sylas the Bog Alchemist: iron helmet (21% dur), 3x glowstone dust, 3x emerald.
+   814.7 death.attack.player(Db160, 🌊 [Outlaw] Thalassa)
+   816.5 multiplayer.player.joined(Db176)

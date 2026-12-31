@@ -1,0 +1,52 @@
+   560.7 chat.type.advancement.task(Db112, chat.square_brackets(advancements.story.obtain_armor.title()))
+   560.9 multiplayer.player.joined(❄ [Outlaw] Bjorn)
+   561.0 ✦ Welcome to Valoria, Db112.
+   561.0 Call @god anywhere for blessings, dawn, clear skies, or guidance.
+   561.0 Look at any NPC or tag @name to speak, trade, or take errands.
+   561.0 Hang a Bell at home to ward off outlaw spawns, or type !afk when away.
+   561.0 Unsure where to begin? Type !next. For all words of power, type !guide.
+   561.6 death.attack.player(Db098, 🕸 [Witch] Morrigan)
+   561.6 multiplayer.player.left(👁 [Boss] Malrec)
+   561.6 multiplayer.player.left(Db095)
+   562.1 death.attack.player(🔱 [Outlaw] Corvus, Db097)
+   562.2 multiplayer.player.left(🔱 [Outlaw] Corvus)
+   565.3 multiplayer.player.left(Db097)
+   565.5 multiplayer.player.joined(Db113)
+   565.6 [❄ Bjorn the Frostborn → @Db112] Only the bold cross these peaks — clash axes with Bjorn or turn back to the hearth! Too much mead last night... speak softly.
+   566.9 multiplayer.player.joined(Db114)
+   566.9 chat.type.advancement.task(Db114, chat.square_brackets(advancements.story.enter_the_end.title()))
+   567.0 chat.type.advancement.task(Db113, chat.square_brackets(advancements.story.obtain_armor.title()))
+   567.4 multiplayer.player.joined(🔱 [Outlaw] Corvus)
+   567.5 [Valoria] ⚔ Bjorn the Frostborn drew steel against Db112.
+   568.5 chat.type.advancement.task(Db114, chat.square_brackets(advancements.story.shiny_gear.title()))
+   568.7 multiplayer.player.joined(👁 [Boss] Malrec)
+   571.4 multiplayer.player.left(🗡 [Rogue] Garrett)
+   571.4 multiplayer.player.left(Db100)
+   573.4 [✦ Bjorn → @Db112] Sky-father, throw me a hammer!
+   573.4 [bar] ✦ Bjorn calls lightning on you. Keep moving!
+   576.3 [❄ Bjorn the Frostborn → @Db112] Backpedaling forever, Db112? Meet my edge.
+   576.6 multiplayer.player.joined(Db115)
+   577.6 [✦ Bjorn → @Db112] Sky-father, throw me a hammer!
+   577.6 [bar] ✦ Bjorn calls lightning on you. Keep moving!
+   578.1 chat.type.advancement.task(Db115, chat.square_brackets(advancements.story.shiny_gear.title()))
+   578.4 multiplayer.player.joined(🗡 [Rogue] Garrett)
+   578.7 death.attack.spear(Db104, ♛ [Boss] Kaelen)
+   579.9 death.attack.player(🔥 [Outlaw] Malakor, Db105)
+   579.9 multiplayer.player.left(🔥 [Outlaw] Malakor)
+   580.9 multiplayer.player.left(⚔ [Outlaw] Riven)
+   580.9 multiplayer.player.left(Db094)
+   583.0 multiplayer.player.left(Db105)
+   583.3 multiplayer.player.joined(Db116)
+   583.3 chat.type.advancement.task(Db116, chat.square_brackets(advancements.story.enter_the_nether.title()))
+   583.6 death.attack.player(❄ [Outlaw] Bjorn, Db112)
+   583.6 death.attack.player(🌿 [Outlaw] Kiana, Db099)
+   583.7 multiplayer.player.left(❄ [Outlaw] Bjorn)
+   583.7 multiplayer.player.left(🌿 [Outlaw] Kiana)
+   583.7 [bar] Bjorn the Frostborn will remember how you fight.
+   583.7 [❄ Bjorn the Frostborn → @Db112] Hah... strong arm, traveler! Save a mug for Bjorn by the fire!
+   583.7 [Valoria] Bjorn the Frostborn falls. Orin Ironforge will pay for this deed.
+   583.7 [Valoria] Spoils from Bjorn the Frostborn: 15x packed ice.
+   584.8 chat.type.advancement.challenge(Db116, chat.square_brackets(advancements.nether.netherite_armor.title()))
+   585.1 multiplayer.player.joined(🔥 [Outlaw] Malakor)
+   586.1 multiplayer.player.joined(Db117)
+   586.8 multiplayer.player.left(Db099)

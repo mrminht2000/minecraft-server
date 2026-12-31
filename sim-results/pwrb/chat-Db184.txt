@@ -1,0 +1,104 @@
+   844.9 chat.type.advancement.task(Db184, chat.square_brackets(advancements.story.shiny_gear.title()))
+   845.2 multiplayer.player.joined(🏹 [Outlaw] Vexia)
+   845.3 ✦ Welcome to Valoria, Db184.
+   845.3 Call @god anywhere for blessings, dawn, clear skies, or guidance.
+   845.3 Look at any NPC or tag @name to speak, trade, or take errands.
+   845.3 Hang a Bell at home to ward off outlaw spawns, or type !afk when away.
+   845.3 Unsure where to begin? Type !next. For all words of power, type !guide.
+   848.0 multiplayer.player.joined(Db185)
+   848.0 chat.type.advancement.task(Db185, chat.square_brackets(advancements.story.enter_the_end.title()))
+   849.5 chat.type.advancement.challenge(Db185, chat.square_brackets(advancements.nether.netherite_armor.title()))
+   849.5 death.attack.player(🌿 [Outlaw] Kiana, Db171)
+   849.5 multiplayer.player.left(🌿 [Outlaw] Kiana)
+   849.7 multiplayer.player.joined(👁 [Boss] Malrec)
+   849.9 death.attack.player(🌋 [Boss] Ignis, Db172)
+   849.9 multiplayer.player.left(🌋 [Boss] Ignis)
+   850.0 [🏹 Vexia Duskbow → @Db184] Keep walking, darling — my string's already drawn and the wind favors my aim!
+   850.6 [Valoria] ⚔ Vexia Duskbow drew steel against Db184.
+   852.7 multiplayer.player.left(Db171)
+   853.0 multiplayer.player.joined(Db186)
+   853.0 [bar] ✦ Vexia weaves a shadow snare: step away!
+   853.1 multiplayer.player.left(Db172)
+   853.3 multiplayer.player.joined(Db187)
+   853.3 chat.type.advancement.task(Db187, chat.square_brackets(advancements.story.enter_the_nether.title()))
+   853.8 chat.type.advancement.task(Db184, chat.square_brackets(advancements.story.deflect_arrow.title()))
+   853.9 multiplayer.player.left(♛ [Boss] Kaelen)
+   853.9 multiplayer.player.left(Db174)
+   854.5 chat.type.advancement.task(Db186, chat.square_brackets(advancements.story.shiny_gear.title()))
+   854.7 multiplayer.player.joined(🌿 [Outlaw] Kiana)
+   854.8 chat.type.advancement.task(Db187, chat.square_brackets(advancements.story.shiny_gear.title()))
+   855.0 multiplayer.player.joined(🌋 [Boss] Ignis)
+   856.6 [✦ Vexia → @Db184] Pretty stars, aren't they? They fall.
+   856.6 [bar] ✦ Vexia shoots at the sky. Leave the ring!
+   857.4 [🏹 Vexia Duskbow → @Db184] Sharp swing! You got close.
+   857.5 death.attack.player(🧪 [Outlaw] Sylas, Db176)
+   857.5 multiplayer.player.left(🧪 [Outlaw] Sylas)
+   858.6 death.attack.player(Db167, ⚔ [Outlaw] Riven)
+   859.1 multiplayer.player.joined(Db188)
+   860.6 chat.type.advancement.challenge(Db188, chat.square_brackets(advancements.nether.netherite_armor.title()))
+   860.7 [bar] ✦ Vexia kneels to reload!
+   860.7 multiplayer.player.left(Db176)
+   860.8 multiplayer.player.joined(♛ [Boss] Kaelen)
+   860.9 multiplayer.player.joined(Db189)
+   862.4 chat.type.advancement.task(Db189, chat.square_brackets(advancements.story.shiny_gear.title()))
+   862.7 multiplayer.player.joined(🧪 [Outlaw] Sylas)
+   864.9 death.attack.player(🔥 [Outlaw] Malakor, Db183)
+   864.9 multiplayer.player.left(🔥 [Outlaw] Malakor)
+   865.4 death.attack.player(Db179, 🗡 [Rogue] Garrett)
+   866.1 death.attack.player(🌊 [Outlaw] Thalassa, Db182)
+   866.1 multiplayer.player.left(🌊 [Outlaw] Thalassa)
+   866.8 multiplayer.player.left(🏜 [Outlaw] Zahir)
+   866.9 multiplayer.player.left(Db178)
+   867.0 [bar] ✦ Vexia kneels to reload!
+   867.3 multiplayer.player.left(🔱 [Outlaw] Corvus)
+   867.4 multiplayer.player.left(Db169)
+   868.1 multiplayer.player.left(Db183)
+   869.3 multiplayer.player.left(Db182)
+   872.6 [bar] ✦ Vexia kneels to reload!
+   874.2 [bar] ✦ Vexia weaves a shadow snare: step away!
+   877.4 death.attack.fall(🌋 [Boss] Ignis)
+   877.4 multiplayer.player.left(🌋 [Boss] Ignis)
+   878.4 [✦ Vexia → @Db184] No pause for you!
+   878.4 [bar] ✦ Vexia loads every bolt. Take cover!
+   880.6 multiplayer.player.left(Db187)
+   882.8 [bar] ✦ Vexia kneels to reload!
+   884.2 multiplayer.player.left(⚔ [Outlaw] Riven)
+   884.3 multiplayer.player.left(Db167)
+   886.5 death.attack.player(Db181, ❄ [Outlaw] Bjorn)
+   888.2 [✦ Vexia → @Db184] Pretty stars, aren't they? They fall.
+   888.2 [bar] ✦ Vexia shoots at the sky. Leave the ring!
+   889.8 [bar] ✦ Vexia kneels to reload!
+   890.1 [🏹 Vexia Duskbow → @Db184] Patch up fast — the next arrow flies.
+   891.0 multiplayer.player.left(🗡 [Rogue] Garrett)
+   891.1 multiplayer.player.left(Db179)
+   895.3 [bar] ✦ Vexia kneels to reload!
+   898.3 [bar] ✦ Vexia weaves a shadow snare: step away!
+   899.4 [🏹 Vexia Duskbow → @Db184] Too slow, darling! Shadows don't stand still for your sword!
+   901.3 death.attack.player(🕸 [Witch] Morrigan, Db177)
+   901.3 multiplayer.player.left(🕸 [Witch] Morrigan)
+   902.3 [✦ Vexia → @Db184] Dance for me, darling!
+   902.3 [bar] ✦ Vexia shoots at the sky. Leave the ring!
+   904.4 multiplayer.player.left(Db177)
+   908.1 [bar] ✦ Vexia kneels to reload!
+   908.4 [✦ Vexia → @Db184] Hold still. Or don't. No matter.
+   908.4 [bar] ✦ Vexia never misses this shot. Shield up!
+   909.3 death.attack.player(🧪 [Outlaw] Sylas, Db189)
+   909.3 multiplayer.player.left(🧪 [Outlaw] Sylas)
+   909.6 [bar] ✦ Vexia lets go. SHIELD UP!
+   910.3 [🏹 Vexia Duskbow → @Db184] My hands shake, my aim does not.
+   912.1 multiplayer.player.left(❄ [Outlaw] Bjorn)
+   912.1 multiplayer.player.left(Db181)
+   912.4 multiplayer.player.left(Db189)
+   914.3 [bar] ✦ Vexia kneels to reload!
+   919.3 [✦ Vexia → @Db184] Count them, if you can!
+   919.3 [bar] ✦ Vexia loads every bolt. Take cover!
+   919.8 death.attack.player(🌌 [Boss] Valkyr, Db180)
+   919.8 multiplayer.player.left(🌌 [Boss] Valkyr)
+   920.1 death.attack.mace_smash(Db185, 👁 [Boss] Malrec)
+   920.4 death.attack.player(🏹 [Outlaw] Vexia, Db184)
+   920.4 multiplayer.player.left(🏹 [Outlaw] Vexia)
+   920.4 [bar] Vexia Duskbow will remember how you fight.
+   920.4 [🏹 Vexia Duskbow → @Db184] Impossible... how did you close the distance so fast...?
+   920.4 [Valoria] Vexia Duskbow falls. Orin Ironforge will pay for this deed.
+   920.4 [Valoria] Spoils from Vexia Duskbow: diamond chestplate (19% dur), diamond leggings (34% dur), shield (24% dur), 14x arrow, 2x ender pearl, 3x emerald.
+   923.0 multiplayer.player.left(Db180)

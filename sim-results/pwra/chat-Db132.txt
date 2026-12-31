@@ -1,0 +1,77 @@
+   646.7 chat.type.advancement.task(Db132, chat.square_brackets(advancements.story.enter_the_nether.title()))
+   648.2 death.attack.player(🧪 [Outlaw] Sylas, Db121)
+   648.2 multiplayer.player.left(🧪 [Outlaw] Sylas)
+   648.2 chat.type.advancement.task(Db132, chat.square_brackets(advancements.story.obtain_armor.title()))
+   648.5 multiplayer.player.joined(🔥 [Outlaw] Malakor)
+   648.6 ✦ Welcome to Valoria, Db132.
+   648.6 Call @god anywhere for blessings, dawn, clear skies, or guidance.
+   648.6 Look at any NPC or tag @name to speak, trade, or take errands.
+   648.6 Hang a Bell at home to ward off outlaw spawns, or type !afk when away.
+   648.6 Unsure where to begin? Type !next. For all words of power, type !guide.
+   648.8 multiplayer.player.left(Db109)
+   649.0 multiplayer.player.joined(Db133)
+   649.1 chat.type.advancement.task(Db133, chat.square_brackets(advancements.story.enter_the_end.title()))
+   650.6 chat.type.advancement.challenge(Db133, chat.square_brackets(advancements.nether.netherite_armor.title()))
+   650.8 multiplayer.player.joined(🌌 [Boss] Valkyr)
+   651.4 multiplayer.player.left(Db121)
+   651.6 multiplayer.player.joined(Db134)
+   652.5 death.attack.mob(Db123, Oathbound Wraith)
+   653.2 chat.type.advancement.task(Db134, chat.square_brackets(advancements.story.obtain_armor.title()))
+   653.4 multiplayer.player.joined(🧪 [Outlaw] Sylas)
+   653.9 [🔥 Malakor the Ashblade → @Db132] Flesh of the Overworld! You walk upon Malakor's scorched wastes — offer 4 gold ingots in tribute, or burn upon my axe! Fresh from the forge! The ash sings in me!
+   654.3 death.attack.player(❄ [Outlaw] Bjorn, Db125)
+   654.4 multiplayer.player.left(❄ [Outlaw] Bjorn)
+   656.6 death.attack.player(Db124, 🌋 [Boss] Ignis)
+   657.6 multiplayer.player.left(Db125)
+   657.7 multiplayer.player.joined(Db135)
+   659.3 chat.type.advancement.task(Db135, chat.square_brackets(advancements.story.obtain_armor.title()))
+   659.5 multiplayer.player.joined(❄ [Outlaw] Bjorn)
+   661.9 death.attack.spear(Db126, 🏜 [Outlaw] Zahir)
+   672.2 [Valoria] ⚔ Malakor the Ashblade drew steel against Db132.
+   672.9 [🔥 Malakor the Ashblade → @Db132] A worthy strike, Db132!
+   674.5 death.attack.player(🌊 [Outlaw] Thalassa, Db122)
+   674.6 multiplayer.player.left(🌊 [Outlaw] Thalassa)
+   675.3 [bar] ✦ Malakor heats his blade: step away!
+   677.8 multiplayer.player.left(Db122)
+   678.0 multiplayer.player.joined(Db136)
+   678.1 multiplayer.player.left(♛ [Boss] Kaelen)
+   678.1 multiplayer.player.left(Db123)
+   679.3 [✦ Malakor → @Db132] Catch!
+   679.3 [bar] ✦ Malakor will throw the axe. Dodge, don't block!
+   679.5 chat.type.advancement.challenge(Db136, chat.square_brackets(advancements.nether.netherite_armor.title()))
+   679.8 multiplayer.player.joined(🌊 [Outlaw] Thalassa)
+   680.8 death.attack.player(Db134, 🧪 [Outlaw] Sylas)
+   681.3 [🔥 Malakor the Ashblade → @Db132] Blood and brimstone! Malakor's ashblade thirsts!
+   681.8 death.attack.player(❄ [Outlaw] Bjorn, Db135)
+   681.9 multiplayer.player.left(❄ [Outlaw] Bjorn)
+   682.2 multiplayer.player.left(🌋 [Boss] Ignis)
+   682.2 multiplayer.player.left(Db124)
+   683.3 multiplayer.player.joined(Db137)
+   684.8 chat.type.advancement.task(Db137, chat.square_brackets(advancements.story.shiny_gear.title()))
+   685.1 multiplayer.player.joined(♛ [Boss] Kaelen)
+   685.1 multiplayer.player.left(Db135)
+   685.3 multiplayer.player.joined(Db138)
+   686.8 chat.type.advancement.task(Db138, chat.square_brackets(advancements.story.obtain_armor.title()))
+   687.0 multiplayer.player.joined(❄ [Outlaw] Bjorn)
+   687.4 multiplayer.player.joined(Db139)
+   687.4 chat.type.advancement.task(Db139, chat.square_brackets(advancements.story.enter_the_nether.title()))
+   687.5 multiplayer.player.left(🏜 [Outlaw] Zahir)
+   687.5 multiplayer.player.left(Db126)
+   688.4 chat.type.advancement.task(Db139, chat.square_brackets(advancements.nether.find_bastion.title()))
+   688.9 chat.type.advancement.challenge(Db139, chat.square_brackets(advancements.nether.netherite_armor.title()))
+   689.2 multiplayer.player.joined(🌋 [Boss] Ignis)
+   690.0 [✦ Malakor → @Db132] The Nether throws stones!
+   690.0 [bar] ✦ Malakor pulls a star down. Leave the ring!
+   692.8 multiplayer.player.joined(Db140)
+   693.1 [🔥 Malakor the Ashblade → @Db132] My plate bends, my oath stands!
+   694.3 chat.type.advancement.challenge(Db140, chat.square_brackets(advancements.nether.netherite_armor.title()))
+   694.6 multiplayer.player.joined(🏜 [Outlaw] Zahir)
+   694.9 death.attack.player(🔥 [Outlaw] Malakor, Db132)
+   695.0 multiplayer.player.left(🔥 [Outlaw] Malakor)
+   695.1 [bar] Malakor the Ashblade will remember how you fight.
+   695.1 [🔥 Malakor the Ashblade → @Db132] Strong steel, soft-skin... the Nether remembers your scent...
+   695.1 [Valoria] Malakor the Ashblade falls. Orin Ironforge will pay for this deed.
+   695.1 [Valoria] Spoils from Malakor the Ashblade: iron helmet (27% dur), iron chestplate (53% dur), 4x gold ingot, 2x blaze rod.
+   696.0 chat.type.advancement.task(Db118, chat.square_brackets(advancements.story.deflect_arrow.title()))
+   696.0 death.attack.player(Db129, ⚔ [Outlaw] Riven)
+   696.3 death.attack.player(Db127, 🗡 [Rogue] Garrett)

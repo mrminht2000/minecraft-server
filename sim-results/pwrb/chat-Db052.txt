@@ -1,0 +1,97 @@
+   183.3 multiplayer.player.left(Db039)
+   183.5 multiplayer.player.joined(Db053)
+   183.6 chat.type.advancement.task(Db053, chat.square_brackets(advancements.story.enter_the_nether.title()))
+   184.4 multiplayer.player.joined(Db054)
+   184.4 multiplayer.player.left(Db035)
+   184.5 chat.type.advancement.task(Db053, chat.square_brackets(advancements.nether.find_bastion.title()))
+   184.8 chat.type.advancement.task(Db052, chat.square_brackets(advancements.story.obtain_armor.title()))
+   185.1 chat.type.advancement.task(Db053, chat.square_brackets(advancements.story.shiny_gear.title()))
+   185.1 multiplayer.player.joined(❄ [Outlaw] Bjorn)
+   185.2 ✦ Welcome to Valoria, Db052.
+   185.2 Call @god anywhere for blessings, dawn, clear skies, or guidance.
+   185.2 Look at any NPC or tag @name to speak, trade, or take errands.
+   185.2 Hang a Bell at home to ward off outlaw spawns, or type !afk when away.
+   185.2 Unsure where to begin? Type !next. For all words of power, type !guide.
+   185.3 multiplayer.player.joined(🔥 [Outlaw] Malakor)
+   185.9 chat.type.advancement.task(Db054, chat.square_brackets(advancements.story.obtain_armor.title()))
+   186.9 multiplayer.player.joined(🌊 [Outlaw] Thalassa)
+   187.1 death.attack.player(⚔ [Outlaw] Riven, Db042)
+   187.2 multiplayer.player.left(⚔ [Outlaw] Riven)
+   189.2 death.attack.player(Db044, 👁 [Boss] Malrec)
+   190.0 death.attack.player(Db049, 🔱 [Outlaw] Corvus)
+   190.2 [Valoria] ⚔ Bjorn the Frostborn drew steel against Db052.
+   190.6 multiplayer.player.left(Db042)
+   190.6 multiplayer.player.joined(Db055)
+   191.0 [❄ Bjorn the Frostborn → @Db052] Snow crunches under Rimehoof! Raise your steel and show a northern Jarl your worth! Hah! I wrestled a bear this morning and won!
+   192.2 chat.type.advancement.task(Db055, chat.square_brackets(advancements.story.obtain_armor.title()))
+   192.5 multiplayer.player.joined(⚔ [Outlaw] Riven)
+   193.2 death.attack.player(Db043, 🗡 [Rogue] Garrett)
+   193.7 death.attack.player(Db037, ♛ [Boss] Kaelen)
+   196.9 [✦ Bjorn → @Db052] Sky-father, throw me a hammer!
+   196.9 [bar] ✦ Bjorn calls lightning on you. Keep moving!
+   199.5 [❄ Bjorn the Frostborn → @Db052] I yield no ground while I breathe!
+   204.8 death.attack.spear(Db048, 🏜 [Outlaw] Zahir)
+   205.1 death.attack.player(Db052, ❄ [Outlaw] Bjorn)
+   205.1 [❄ Bjorn the Frostborn → @Db052] You hardly raised a shield, Db052. Lift it between your blows, and you will last longer.
+   205.1 [❄ Bjorn the Frostborn, Bane of Db052 → @Db052] Fall before me, Db052! I claim 'Bane of Db052' — return when thy blade is sharper!
+   205.1 [Valoria] Bjorn the Frostborn grows stronger from your fall, yet still dreads arrows.
+   205.1 [Valoria] Bjorn the Frostborn holds the field for two minutes.
+Come back, alone or with friends: strike first, and the fight is on again.
+   205.4 text.graves.created_at(745, 62, 1, Overworld, ∞)
+   212.6 death.attack.player(Db054, 🌊 [Outlaw] Thalassa)
+   214.9 multiplayer.player.left(👁 [Boss] Malrec)
+   214.9 multiplayer.player.left(Db044)
+   215.7 multiplayer.player.left(🔱 [Outlaw] Corvus)
+   215.7 death.attack.player(🏹 [Outlaw] Vexia, Db041)
+   215.7 multiplayer.player.left(Db049)
+   215.7 multiplayer.player.left(🏹 [Outlaw] Vexia)
+   215.8 death.attack.player(🌿 [Outlaw] Kiana, Db038)
+   215.8 multiplayer.player.left(🌿 [Outlaw] Kiana)
+   218.7 death.attack.player(⚔ [Outlaw] Riven, Db055)
+   218.7 multiplayer.player.left(⚔ [Outlaw] Riven)
+   218.9 multiplayer.player.left(🗡 [Rogue] Garrett)
+   218.9 multiplayer.player.left(Db041)
+   218.9 multiplayer.player.left(Db043)
+   219.1 multiplayer.player.left(Db038)
+   219.1 multiplayer.player.joined(Db056)
+   219.2 multiplayer.player.joined(Db057)
+   219.3 multiplayer.player.left(♛ [Boss] Kaelen)
+   219.3 multiplayer.player.left(Db037)
+   220.1 multiplayer.player.joined(Db058)
+   220.1 chat.type.advancement.task(Db058, chat.square_brackets(advancements.story.enter_the_end.title()))
+   220.7 chat.type.advancement.challenge(Db056, chat.square_brackets(advancements.nether.netherite_armor.title()))
+   220.7 chat.type.advancement.challenge(Db057, chat.square_brackets(advancements.nether.netherite_armor.title()))
+   221.0 multiplayer.player.joined(Db059)
+   221.0 multiplayer.player.joined(🏹 [Outlaw] Vexia)
+   221.0 multiplayer.player.joined(🌿 [Outlaw] Kiana)
+   221.6 chat.type.advancement.task(Db058, chat.square_brackets(advancements.story.shiny_gear.title()))
+   221.9 multiplayer.player.joined(👁 [Boss] Malrec)
+   222.0 multiplayer.player.left(Db055)
+   222.1 death.attack.player(🔥 [Outlaw] Malakor, Db053)
+   222.1 multiplayer.player.left(🔥 [Outlaw] Malakor)
+   222.2 multiplayer.player.joined(Db060)
+   222.5 chat.type.advancement.challenge(Db059, chat.square_brackets(advancements.nether.netherite_armor.title()))
+   222.9 multiplayer.player.joined(🔱 [Outlaw] Corvus)
+   223.7 chat.type.advancement.task(Db060, chat.square_brackets(advancements.story.shiny_gear.title()))
+   223.9 multiplayer.player.joined(⚔ [Outlaw] Riven)
+   224.1 multiplayer.player.joined(Db061)
+   224.5 multiplayer.player.joined(Db062)
+   225.2 multiplayer.player.left(Db053)
+   225.4 multiplayer.player.joined(Db063)
+   225.4 chat.type.advancement.task(Db063, chat.square_brackets(advancements.story.enter_the_nether.title()))
+   225.6 chat.type.advancement.task(Db061, chat.square_brackets(advancements.story.shiny_gear.title()))
+   225.9 death.attack.player(Db036, 🕸 [Witch] Morrigan)
+   226.0 multiplayer.player.joined(🗡 [Rogue] Garrett)
+   226.1 chat.type.advancement.task(Db062, chat.square_brackets(advancements.story.shiny_gear.title()))
+   226.4 chat.type.advancement.task(Db063, chat.square_brackets(advancements.nether.find_bastion.title()))
+   226.5 multiplayer.player.joined(♛ [Boss] Kaelen)
+   226.9 chat.type.advancement.task(Db063, chat.square_brackets(advancements.story.shiny_gear.title()))
+   227.3 multiplayer.player.joined(🔥 [Outlaw] Malakor)
+   227.5 [🔱 Corvus the Stormreaver → @Db048] The tide claims this road, landlubber — turn back or taste my storm-forged Trident!
+   227.5 [🔱 Corvus the Stormreaver → @Db052] Hear thunder on the wind? Corvus strikes before the squall hits!
+   227.5 [🔱 Corvus the Stormreaver → @Db054] The tide claims this road, landlubber — turn back or taste my storm-forged Trident!
+   227.5 [🔱 Corvus the Stormreaver → @Db059] Hear thunder on the wind? Corvus strikes before the squall hits!
+   227.5 [🔱 Corvus the Stormreaver → @Db036] The tide claims this road, landlubber — turn back or taste my storm-forged Trident!
+   228.0 [Valoria] ⚔ Corvus the Stormreaver drew steel against Db059.
+   230.4 multiplayer.player.left(🏜 [Outlaw] Zahir)
+   230.4 multiplayer.player.left(Db048)

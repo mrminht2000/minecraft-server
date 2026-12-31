@@ -1,0 +1,88 @@
+   237.1 chat.type.advancement.task(Db064, chat.square_brackets(advancements.story.obtain_armor.title()))
+   237.4 multiplayer.player.joined(🏜 [Outlaw] Zahir)
+   237.5 chat.type.advancement.task(Db065, chat.square_brackets(advancements.story.shiny_gear.title()))
+   237.8 ✦ Welcome to Valoria, Db065.
+   237.8 Call @god anywhere for blessings, dawn, clear skies, or guidance.
+   237.8 Look at any NPC or tag @name to speak, trade, or take errands.
+   237.8 Hang a Bell at home to ward off outlaw spawns, or type !afk when away.
+   237.8 Unsure where to begin? Type !next. For all words of power, type !guide.
+   237.9 multiplayer.player.joined(❄ [Outlaw] Bjorn)
+   238.2 multiplayer.player.left(🌊 [Outlaw] Thalassa)
+   238.3 multiplayer.player.left(Db054)
+   240.9 death.attack.player(🧪 [Outlaw] Sylas, Db051)
+   240.9 multiplayer.player.left(🧪 [Outlaw] Sylas)
+   242.6 [❄ Bjorn the Frostborn → @Db065] Only the bold cross these peaks — clash axes with Bjorn or turn back to the hearth! Too much mead last night... speak softly.
+   242.9 [Valoria] ⚔ Bjorn the Frostborn drew steel against Db065.
+   243.5 multiplayer.player.joined(Db066)
+   244.0 multiplayer.player.left(Db051)
+   244.2 multiplayer.player.joined(Db067)
+   245.0 chat.type.advancement.task(Db066, chat.square_brackets(advancements.story.shiny_gear.title()))
+   245.2 multiplayer.player.joined(🌊 [Outlaw] Thalassa)
+   245.7 chat.type.advancement.task(Db067, chat.square_brackets(advancements.story.obtain_armor.title()))
+   246.0 multiplayer.player.joined(🧪 [Outlaw] Sylas)
+   249.2 [✦ Bjorn → @Db065] Sky-father, throw me a hammer!
+   249.2 [bar] ✦ Bjorn calls lightning on you. Keep moving!
+   251.6 multiplayer.player.left(🕸 [Witch] Morrigan)
+   251.6 multiplayer.player.left(Db036)
+   252.1 death.attack.player(🌋 [Boss] Ignis, Db050)
+   252.1 multiplayer.player.left(🌋 [Boss] Ignis)
+   255.2 multiplayer.player.left(Db050)
+   255.4 multiplayer.player.joined(Db068)
+   255.4 chat.type.advancement.task(Db068, chat.square_brackets(advancements.story.enter_the_nether.title()))
+   255.5 [❄ Bjorn the Frostborn → @Db065] Pressing forward! Guard up, Db065!
+   256.0 chat.type.advancement.task(Db056, chat.square_brackets(advancements.story.deflect_arrow.title()))
+   256.8 multiplayer.player.joined(Db069)
+   256.9 chat.type.advancement.challenge(Db068, chat.square_brackets(advancements.nether.netherite_armor.title()))
+   257.2 multiplayer.player.joined(🌋 [Boss] Ignis)
+   257.9 death.attack.player(🔥 [Outlaw] Malakor, Db063)
+   257.9 multiplayer.player.left(🔥 [Outlaw] Malakor)
+   258.3 chat.type.advancement.task(Db069, chat.square_brackets(advancements.story.shiny_gear.title()))
+   258.5 multiplayer.player.joined(🕸 [Witch] Morrigan)
+   259.1 death.attack.player(🌌 [Boss] Valkyr, Db045)
+   259.1 multiplayer.player.left(🌌 [Boss] Valkyr)
+   260.6 [✦ Bjorn → @Db065] Ha! Dig yourself out of this!
+   260.6 [bar] ✦ Bjorn calls an avalanche. Run from the ring!
+   261.0 multiplayer.player.left(Db063)
+   261.3 multiplayer.player.joined(Db070)
+   261.3 chat.type.advancement.task(Db070, chat.square_brackets(advancements.story.enter_the_nether.title()))
+   262.2 multiplayer.player.left(Db045)
+   262.3 chat.type.advancement.task(Db070, chat.square_brackets(advancements.nether.find_bastion.title()))
+   262.3 death.attack.spear(Db064, 🏜 [Outlaw] Zahir)
+   262.5 multiplayer.player.joined(Db071)
+   262.5 chat.type.advancement.task(Db071, chat.square_brackets(advancements.story.enter_the_end.title()))
+   262.8 chat.type.advancement.challenge(Db070, chat.square_brackets(advancements.nether.netherite_armor.title()))
+   263.2 multiplayer.player.joined(🔥 [Outlaw] Malakor)
+   264.0 chat.type.advancement.challenge(Db071, chat.square_brackets(advancements.nether.netherite_armor.title()))
+   264.2 multiplayer.player.joined(🌌 [Boss] Valkyr)
+   264.4 death.attack.mace_smash(Db058, 👁 [Boss] Malrec)
+   266.0 death.attack.player(Db065, ❄ [Outlaw] Bjorn)
+   266.0 [❄ Bjorn the Frostborn → @Db065] You hardly raised a shield, Db065. Lift it between your blows, and you will last longer.
+   266.0 [❄ Bjorn the Frostborn, Bane of Db065 → @Db065] Fall before me, Db065! I claim 'Bane of Db065' — return when thy blade is sharper!
+   266.3 text.graves.created_at(749, 63, -31, Overworld, ∞)
+   266.3 [Valoria] Bjorn the Frostborn grows stronger from your fall, yet still dreads water and rain.
+   266.3 [Valoria] Bjorn the Frostborn holds the field for two minutes.
+Come back, alone or with friends: strike first, and the fight is on again.
+   274.0 [🔱 Corvus the Stormreaver → @Db059] Feel the weight of true steel!
+   279.0 [🔱 Corvus the Stormreaver → @Db064] Salt in the air and steel in hand — give the Stormreaver room!
+   279.0 [🔱 Corvus the Stormreaver → @Db065] The tide claims this road, landlubber — turn back or taste my storm-forged Trident!
+   281.0 [✦ Corvus → @Db059] Light them up!
+   281.9 death.attack.player(⚔ [Outlaw] Riven, Db060)
+   281.9 multiplayer.player.left(⚔ [Outlaw] Riven)
+   284.3 death.attack.player(Db067, 🧪 [Outlaw] Sylas)
+   285.0 [🔱 Corvus the Stormreaver → @Db067] Salt in the air and steel in hand — give the Stormreaver room!
+   285.2 multiplayer.player.joined(Db072)
+   285.3 multiplayer.player.left(Db060)
+   286.3 death.attack.player(🗡 [Rogue] Garrett, Db061)
+   286.3 multiplayer.player.left(🗡 [Rogue] Garrett)
+   286.7 chat.type.advancement.task(Db072, chat.square_brackets(advancements.story.shiny_gear.title()))
+   287.0 multiplayer.player.joined(⚔ [Outlaw] Riven)
+   287.3 [✦ Corvus → @Db059] Light them up!
+   287.9 multiplayer.player.left(🏜 [Outlaw] Zahir)
+   288.0 multiplayer.player.left(Db064)
+   289.7 multiplayer.player.left(Db061)
+   289.9 multiplayer.player.joined(Db073)
+   290.1 multiplayer.player.left(Db058)
+   290.1 death.attack.player(Db062, ♛ [Boss] Kaelen)
+   290.1 multiplayer.player.left(👁 [Boss] Malrec)
+   291.0 [🔱 Corvus the Stormreaver → @Db062] The tide claims this road, landlubber — turn back or taste my storm-forged Trident!
+   291.4 chat.type.advancement.task(Db073, chat.square_brackets(advancements.story.obtain_armor.title()))

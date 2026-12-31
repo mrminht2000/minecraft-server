@@ -1,0 +1,44 @@
+   755.7 multiplayer.player.left(Db147)
+   755.9 multiplayer.player.left(♛ [Boss] Kaelen)
+   756.0 multiplayer.player.left(Db137)
+   757.2 chat.type.advancement.task(Db152, chat.square_brackets(advancements.story.obtain_armor.title()))
+   757.4 multiplayer.player.joined(🗡 [Rogue] Garrett)
+   757.6 ✦ Welcome to Valoria, Db152.
+   757.6 Call @god anywhere for blessings, dawn, clear skies, or guidance.
+   757.6 Look at any NPC or tag @name to speak, trade, or take errands.
+   757.6 Hang a Bell at home to ward off outlaw spawns, or type !afk when away.
+   757.6 Unsure where to begin? Type !next. For all words of power, type !guide.
+   759.6 multiplayer.player.joined(Db153)
+   759.6 chat.type.advancement.task(Db153, chat.square_brackets(advancements.story.enter_the_nether.title()))
+   760.3 [🗡 Garrett the Cutpurse → @Db141] Hold it right there, traveler! These woods belong to Garrett — hand over 3 iron ingots for safe passage, or taste cold stone!
+   760.3 [🗡 Garrett the Cutpurse → @Db130] Well look who wandered off the king's road — 3 iron ingots keeps my blade sheathed!
+   760.3 [🗡 Garrett the Cutpurse → @Db152] Easy now, friend! Pay Garrett 3 iron ingots to cross clean, or we both spill good daylight!
+   760.6 chat.type.advancement.task(Db153, chat.square_brackets(advancements.nether.find_bastion.title()))
+   761.1 chat.type.advancement.challenge(Db153, chat.square_brackets(advancements.nether.netherite_armor.title()))
+   761.1 multiplayer.player.joined(Db154)
+   761.4 multiplayer.player.joined(🌋 [Boss] Ignis)
+   762.6 [Valoria] ⚔ Garrett the Cutpurse drew steel against Db152.
+   762.7 chat.type.advancement.task(Db154, chat.square_brackets(advancements.story.shiny_gear.title()))
+   762.9 multiplayer.player.joined(♛ [Boss] Kaelen)
+   766.2 death.attack.player(Db142, 🧪 [Outlaw] Sylas)
+   766.4 [🗡 Garrett the Cutpurse → @Db152] Smoke bomb! Try hitting what you can't see!
+   768.5 [🗡 Garrett the Cutpurse → @Db152] Ouch — alright, no more laughing at that blade.
+   769.0 death.attack.spear(Db140, 🏜 [Outlaw] Zahir)
+   769.4 [🗡 Garrett the Cutpurse → @Db142] Hold it right there, traveler! These woods belong to Garrett — hand over 3 iron ingots for safe passage, or taste cold stone!
+   772.5 [🗡 Garrett the Cutpurse → @Db140] Easy now, friend! Pay Garrett 3 iron ingots to cross clean, or we both spill good daylight!
+   772.5 multiplayer.player.left(🔥 [Outlaw] Malakor)
+   772.5 multiplayer.player.left(Db141)
+   774.3 multiplayer.player.left(👁 [Boss] Malrec)
+   774.4 multiplayer.player.left(Db130)
+   775.3 death.attack.player(🌊 [Outlaw] Thalassa, Db150)
+   775.3 multiplayer.player.left(🌊 [Outlaw] Thalassa)
+   775.7 death.attack.player(🗡 [Rogue] Garrett, Db152)
+   775.8 multiplayer.player.left(🗡 [Rogue] Garrett)
+   775.8 [bar] Garrett the Cutpurse will remember how you fight.
+   775.8 [🗡 Garrett the Cutpurse → @Db152] Fine, keep your iron... Garrett knows when to leg it...
+   775.8 [Valoria] Garrett the Cutpurse falls. Orin Ironforge will pay for this deed.
+   775.8 [Valoria] Spoils from Garrett the Cutpurse: iron chestplate (31% dur), 2x iron ingot, 3x cooked beef.
+   777.8 multiplayer.player.joined(Db155)
+   777.8 chat.type.advancement.task(Db155, chat.square_brackets(advancements.story.enter_the_nether.title()))
+   778.5 multiplayer.player.left(Db150)
+   778.7 multiplayer.player.joined(Db156)

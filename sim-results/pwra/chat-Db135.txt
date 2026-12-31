@@ -1,0 +1,34 @@
+   659.3 chat.type.advancement.task(Db135, chat.square_brackets(advancements.story.obtain_armor.title()))
+   659.5 multiplayer.player.joined(❄ [Outlaw] Bjorn)
+   659.6 ✦ Welcome to Valoria, Db135.
+   659.6 Call @god anywhere for blessings, dawn, clear skies, or guidance.
+   659.6 Look at any NPC or tag @name to speak, trade, or take errands.
+   659.6 Hang a Bell at home to ward off outlaw spawns, or type !afk when away.
+   659.6 Unsure where to begin? Type !next. For all words of power, type !guide.
+   661.9 death.attack.spear(Db126, 🏜 [Outlaw] Zahir)
+   663.1 [❄ Bjorn the Frostborn → @Db135] Snow crunches under Rimehoof! Raise your steel and show a northern Jarl your worth! Hah! I wrestled a bear this morning and won!
+   664.6 [Valoria] ⚔ Bjorn the Frostborn drew steel against Db135.
+   670.6 [❄ Bjorn the Frostborn → @Db135] My plate bends, my oath stands!
+   671.5 [✦ Bjorn → @Db135] Sky-father, throw me a hammer!
+   671.5 [bar] ✦ Bjorn calls lightning on you. Keep moving!
+   674.5 death.attack.player(🌊 [Outlaw] Thalassa, Db122)
+   674.6 multiplayer.player.left(🌊 [Outlaw] Thalassa)
+   677.8 multiplayer.player.left(Db122)
+   678.0 multiplayer.player.joined(Db136)
+   678.1 multiplayer.player.left(♛ [Boss] Kaelen)
+   678.1 multiplayer.player.left(Db123)
+   679.5 chat.type.advancement.challenge(Db136, chat.square_brackets(advancements.nether.netherite_armor.title()))
+   679.8 multiplayer.player.joined(🌊 [Outlaw] Thalassa)
+   680.7 [✦ Bjorn → @Db135] Ha! Dig yourself out of this!
+   680.7 [bar] ✦ Bjorn calls an avalanche. Run from the ring!
+   680.8 death.attack.player(Db134, 🧪 [Outlaw] Sylas)
+   681.8 death.attack.player(❄ [Outlaw] Bjorn, Db135)
+   681.9 multiplayer.player.left(❄ [Outlaw] Bjorn)
+   681.9 [bar] Bjorn the Frostborn will remember how you fight.
+   681.9 [❄ Bjorn the Frostborn → @Db135] A warrior's death beneath the snow... may the frost honor your blade!
+   681.9 [Valoria] Bjorn the Frostborn falls. Orin Ironforge will pay for this deed.
+   681.9 [Valoria] Spoils from Bjorn the Frostborn: iron boots (51% dur), shield (23% dur), 1x wayfinder armor trim smithing template, 15x packed ice.
+   682.2 multiplayer.player.left(🌋 [Boss] Ignis)
+   682.2 multiplayer.player.left(Db124)
+   683.3 multiplayer.player.joined(Db137)
+   684.8 chat.type.advancement.task(Db137, chat.square_brackets(advancements.story.shiny_gear.title()))

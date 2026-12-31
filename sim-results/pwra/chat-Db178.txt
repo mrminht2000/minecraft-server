@@ -1,0 +1,52 @@
+   865.2 chat.type.advancement.task(Db178, chat.square_brackets(advancements.story.obtain_armor.title()))
+   865.4 multiplayer.player.joined(🌊 [Outlaw] Thalassa)
+   865.6 death.attack.spear(Db172, 🏜 [Outlaw] Zahir)
+   865.6 ✦ Welcome to Valoria, Db178.
+   865.6 Call @god anywhere for blessings, dawn, clear skies, or guidance.
+   865.6 Look at any NPC or tag @name to speak, trade, or take errands.
+   865.6 Hang a Bell at home to ward off outlaw spawns, or type !afk when away.
+   865.6 Unsure where to begin? Type !next. For all words of power, type !guide.
+   869.6 [🌊 Captain Thalassa the Tidebreaker → @Db178] No ship sails these waters unchallenged — let's see if you swim faster than my trident! Spring tide and a following wind. Fine day to win!
+   870.9 death.attack.player(❄ [Outlaw] Bjorn, Db174)
+   871.0 multiplayer.player.left(❄ [Outlaw] Bjorn)
+   871.5 [Valoria] ⚔ Captain Thalassa the Tidebreaker drew steel against Db178.
+   872.0 chat.type.advancement.task(Db176, chat.square_brackets(advancements.story.deflect_arrow.title()))
+   874.3 multiplayer.player.left(Db174)
+   876.3 multiplayer.player.left(👁 [Boss] Malrec)
+   876.3 multiplayer.player.left(Db158)
+   877.3 [✦ Thalassa → @Db178] The sea has no shore tonight. It comes to you!
+   877.3 [bar] ✦ Thalassa calls down the storm!
+   878.6 [🌊 Captain Thalassa the Tidebreaker → @Db178] Borrow more light while it lasts.
+   880.2 death.attack.player(🔥 [Outlaw] Malakor, Db171)
+   880.2 multiplayer.player.left(🔥 [Outlaw] Malakor)
+   880.6 death.attack.player(🧪 [Outlaw] Sylas, Db173)
+   880.7 multiplayer.player.left(🧪 [Outlaw] Sylas)
+   881.6 [✦ Thalassa → @Db178] Here comes the tide!
+   881.6 [bar] ✦ Thalassa will ride the rain at you. Sidestep!
+   883.4 multiplayer.player.left(Db171)
+   884.0 multiplayer.player.left(Db173)
+   891.2 multiplayer.player.left(🏜 [Outlaw] Zahir)
+   891.2 multiplayer.player.left(Db172)
+   892.4 death.attack.player(⚔ [Outlaw] Riven, Db165)
+   892.4 multiplayer.player.left(⚔ [Outlaw] Riven)
+   895.6 multiplayer.player.left(Db165)
+   897.5 death.attack.mob(Db168, Oathbound Wraith)
+   897.9 death.attack.player(Db178, 🌊 [Outlaw] Thalassa)
+   898.2 text.graves.created_at(2366, 62, 15, Overworld, ∞)
+   898.2 [🌊 Captain Thalassa the Tidebreaker → @Db178] You hardly raised a shield, Db178. Lift it between your blows, and you will last longer.
+   898.2 [🌊 Captain Thalassa the Tidebreaker, Bane of Db178 → @Db178] Fall before me, Db178! I claim 'Bane of Db178' — return when thy blade is sharper!
+   898.3 [Valoria] Captain Thalassa the Tidebreaker grows stronger from your fall, yet still dreads fire.
+   898.3 [Valoria] Captain Thalassa the Tidebreaker holds the field for two minutes.
+Come back, alone or with friends: strike first, and the fight is on again.
+   898.4 chat.type.advancement.task(Db169, chat.square_brackets(advancements.story.deflect_arrow.title()))
+   899.8 [🗡 Garrett the Cutpurse → @Db168] Well look who wandered off the king's road — 3 iron ingots keeps my blade sheathed! Ugh... slept in a ditch again. Mind my bad knee.
+   899.8 [🗡 Garrett the Cutpurse → @Db178] Hold it right there, traveler! These woods belong to Garrett — hand over 3 iron ingots for safe passage, or taste cold stone! Ugh... slept in a ditch again. Mind my bad knee.
+   907.2 death.attack.player(Db166, 🕸 [Witch] Morrigan)
+   908.8 [🗡 Garrett the Cutpurse → @Db166] Well look who wandered off the king's road — 3 iron ingots keeps my blade sheathed! Ugh... slept in a ditch again. Mind my bad knee.
+   911.0 death.attack.onFire.player(Db169, 🌋 [Boss] Ignis)
+   911.1 death.attack.player(🗡 [Rogue] Garrett, Db177)
+   911.2 multiplayer.player.left(🗡 [Rogue] Garrett)
+   911.3 [🗡 Garrett the Cutpurse → @Db177] Blast it... I should've robbed a softer traveler today...
+   914.5 multiplayer.player.left(Db177)
+   923.1 multiplayer.player.left(♛ [Boss] Kaelen)
+   923.2 multiplayer.player.left(Db168)

@@ -1,0 +1,94 @@
+    80.7 chat.type.advancement.task(Db029, chat.square_brackets(advancements.story.obtain_armor.title()))
+    81.0 ✦ Welcome to Valoria, Db029.
+    81.0 Call @god anywhere for blessings, dawn, clear skies, or guidance.
+    81.0 Look at any NPC or tag @name to speak, trade, or take errands.
+    81.0 Hang a Bell at home to ward off outlaw spawns, or type !afk when away.
+    81.0 Unsure where to begin? Type !next. For all words of power, type !guide.
+    81.3 multiplayer.player.joined(⚔ [Outlaw] Riven)
+    81.5 death.attack.player(Db019, ❄ [Outlaw] Bjorn)
+    83.2 multiplayer.player.left(Db017)
+    83.7 death.attack.player(Db016, 🌊 [Outlaw] Thalassa)
+    83.9 multiplayer.player.joined(Db030)
+    84.6 chat.type.advancement.task(Db023, chat.square_brackets(advancements.story.deflect_arrow.title()))
+    85.6 chat.type.advancement.challenge(Db030, chat.square_brackets(advancements.nether.netherite_armor.title()))
+    86.4 multiplayer.player.joined(🗡 [Rogue] Garrett)
+    86.7 multiplayer.player.joined(Db031)
+    87.5 multiplayer.player.left(Db001)
+    88.4 chat.type.advancement.task(Db031, chat.square_brackets(advancements.story.obtain_armor.title()))
+    88.5 [Valoria] ⚔ Riven Nightstalker drew steel against Db029.
+    89.1 death.attack.player(Db021, 🕸 [Witch] Morrigan)
+    90.0 multiplayer.player.joined(Corvus)
+    90.1 [⚔ Riven Nightstalker → @Db029] Who dares trespass on Riven Nightstalker's hunting ground? Draw your steel — I have no mercy for strays.
+    90.2 death.attack.onFire.player(Db024, ♛ [Boss] Kaelen)
+    90.4 death.attack.player(Db023, 🌿 [Outlaw] Kiana)
+    90.8 death.attack.player(🏜 [Outlaw] Zahir, Db018)
+    90.9 multiplayer.player.left(🏜 [Outlaw] Zahir)
+    91.4 death.attack.player(Db027, 🔥 [Outlaw] Malakor)
+    92.6 multiplayer.player.left(Db008)
+    92.8 multiplayer.player.joined(Db032)
+    94.3 multiplayer.player.joined(Db033)
+    94.4 multiplayer.player.left(Db018)
+    94.4 chat.type.advancement.task(Db032, chat.square_brackets(advancements.story.shiny_gear.title()))
+    95.1 multiplayer.player.joined(Sylas)
+    95.8 [✦ Riven → @Db029] My blade reaches further than you think!
+    95.8 [bar] ✦ Riven charges the blade. Dodge the arc!
+    95.9 chat.type.advancement.task(Db033, chat.square_brackets(advancements.story.obtain_armor.title()))
+    96.4 death.attack.player(Db028, 🌋 [Boss] Ignis)
+    96.7 multiplayer.player.joined(🏜 [Outlaw] Zahir)
+    98.0 [⚔ Riven Nightstalker → @Db029] My plate bends, my oath stands!
+    99.2 [⚔ Riven Nightstalker → @Db029] Enough warm-up! Feel the true edge of dusk!
+   100.2 [✦ Riven → @Db029] My blade reaches further than you think!
+   100.2 [bar] ✦ Riven charges the blade. Dodge the arc!
+   100.3 death.attack.player(Db022, 🏹 [Outlaw] Vexia)
+   101.5 death.attack.player(Db029, ⚔ [Outlaw] Riven)
+   101.9 text.graves.created_at(1316, 63, 9, Overworld, ∞)
+   101.9 [⚔ Riven Nightstalker → @Db029] You hardly raised a shield, Db029. Lift it between your blows, and you will last longer.
+   101.9 [⚔ Riven Nightstalker, Bane of Db029 → @Db029] Fall before me, Db029! I claim 'Bane of Db029' — return when thy blade is sharper!
+   101.9 [Valoria] Riven Nightstalker grows stronger from your fall, yet still dreads arrows.
+   101.9 [Valoria] Riven Nightstalker holds the field for two minutes.
+Come back, alone or with friends: strike first, and the fight is on again.
+   102.8 [🔱 Corvus the Stormreaver → @Db022] The tide claims this road, landlubber — turn back or taste my storm-forged Trident! There's a gale in my bones today!
+   102.8 [🔱 Corvus the Stormreaver → @Db029] Hear thunder on the wind? Corvus strikes before the squall hits! There's a gale in my bones today!
+   104.0 death.attack.mace_smash(Db026, 👁 [Boss] Malrec)
+   104.5 [🔱 Corvus the Stormreaver → @Db031] By iron, that blow rang true!
+   106.7 death.attack.player(Db025, 🌌 [Boss] Valkyr)
+   107.0 [✦ Corvus → @Db031] Hear that? The storm is on my side!
+   107.3 multiplayer.player.left(Db019)
+   107.3 multiplayer.player.left(❄ [Outlaw] Bjorn)
+   109.4 multiplayer.player.left(🌊 [Outlaw] Thalassa)
+   109.5 multiplayer.player.left(Db016)
+   111.5 [✦ Corvus → @Db031] Here comes the tide!
+   112.6 multiplayer.player.joined(Db034)
+   114.2 chat.type.advancement.task(Db034, chat.square_brackets(advancements.story.obtain_armor.title()))
+   114.8 multiplayer.player.joined(Db035)
+   114.8 multiplayer.player.left(Db021)
+   114.9 multiplayer.player.left(🕸 [Witch] Morrigan)
+   115.0 multiplayer.player.joined(❄ [Outlaw] Bjorn)
+   115.8 multiplayer.player.left(♛ [Boss] Kaelen)
+   115.9 multiplayer.player.left(Db024)
+   116.0 multiplayer.player.left(🌿 [Outlaw] Kiana)
+   116.1 multiplayer.player.left(Db023)
+   116.5 chat.type.advancement.task(Db035, chat.square_brackets(advancements.story.shiny_gear.title()))
+   116.9 multiplayer.player.joined(🌊 [Outlaw] Thalassa)
+   117.1 multiplayer.player.left(Db027)
+   117.1 multiplayer.player.left(🔥 [Outlaw] Malakor)
+   120.2 multiplayer.player.joined(Db036)
+   121.1 multiplayer.player.joined(Db037)
+   121.4 multiplayer.player.joined(Db038)
+   121.5 death.attack.spear(Db033, 🏜 [Outlaw] Zahir)
+   121.7 death.attack.player(Db031, 🔱 [Outlaw] Corvus)
+   121.8 chat.type.advancement.challenge(Db036, chat.square_brackets(advancements.nether.netherite_armor.title()))
+   122.1 multiplayer.player.left(Db028)
+   122.1 multiplayer.player.left(🌋 [Boss] Ignis)
+   122.2 multiplayer.player.joined(🕸 [Witch] Morrigan)
+   122.5 multiplayer.player.joined(Db039)
+   122.6 chat.type.advancement.task(Db039, chat.square_brackets(advancements.story.enter_the_nether.title()))
+   122.7 chat.type.advancement.challenge(Db037, chat.square_brackets(advancements.nether.netherite_armor.title()))
+   123.0 chat.type.advancement.challenge(Db038, chat.square_brackets(advancements.nether.netherite_armor.title()))
+   123.2 chat.type.advancement.task(Db039, chat.square_brackets(advancements.nether.find_bastion.title()))
+   123.3 multiplayer.player.joined(♛ [Boss] Kaelen)
+   123.5 multiplayer.player.joined(🌿 [Outlaw] Kiana)
+   124.1 chat.type.advancement.challenge(Db039, chat.square_brackets(advancements.nether.netherite_armor.title()))
+   124.8 multiplayer.player.joined(🔥 [Outlaw] Malakor)
+   125.9 multiplayer.player.left(🏹 [Outlaw] Vexia)
+   125.9 multiplayer.player.left(Db022)

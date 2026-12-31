@@ -1,0 +1,39 @@
+   496.2 chat.type.advancement.task(Db101, chat.square_brackets(advancements.story.obtain_armor.title()))
+   496.4 chat.type.advancement.task(Db102, chat.square_brackets(advancements.story.obtain_armor.title()))
+   496.4 multiplayer.player.joined(🏜 [Outlaw] Zahir)
+   496.6 multiplayer.player.joined(🌊 [Outlaw] Thalassa)
+   496.7 ✦ Welcome to Valoria, Db102.
+   496.7 Call @god anywhere for blessings, dawn, clear skies, or guidance.
+   496.8 Look at any NPC or tag @name to speak, trade, or take errands.
+   496.8 Hang a Bell at home to ward off outlaw spawns, or type !afk when away.
+   496.8 Unsure where to begin? Type !next. For all words of power, type !guide.
+   502.0 [Valoria] ⚔ Captain Thalassa the Tidebreaker drew steel against Db102.
+   502.1 [🌊 Captain Thalassa the Tidebreaker → @Db102] Salt spray and flashing bronze! Turn about for Thalassa, or draw steel! No wind, no luck, no rum. Make it quick.
+   503.3 death.attack.player(Db088, 🧪 [Outlaw] Sylas)
+   506.5 multiplayer.player.left(🏹 [Outlaw] Vexia)
+   506.5 multiplayer.player.left(Db073)
+   509.0 [🌊 Captain Thalassa the Tidebreaker → @Db102] Wave upon wave, Db102!
+   511.1 [✦ Thalassa → @Db102] The sea has no shore tonight. It comes to you!
+   511.1 [bar] ✦ Thalassa calls down the storm!
+   511.8 multiplayer.player.joined(Db103)
+   513.3 chat.type.advancement.challenge(Db103, chat.square_brackets(advancements.nether.netherite_armor.title()))
+   513.5 multiplayer.player.joined(🏹 [Outlaw] Vexia)
+   516.5 multiplayer.player.left(♛ [Boss] Kaelen)
+   516.5 multiplayer.player.left(Db087)
+   519.3 death.attack.player(Db096, 🌋 [Boss] Ignis)
+   519.5 [✦ Thalassa → @Db102] The sea has no shore tonight. It comes to you!
+   519.5 [bar] ✦ Thalassa calls down the storm!
+   521.8 multiplayer.player.joined(Db104)
+   522.7 death.attack.player(🔥 [Outlaw] Malakor, Db092)
+   522.7 multiplayer.player.left(🔥 [Outlaw] Malakor)
+   523.1 death.attack.player(🌊 [Outlaw] Thalassa, Db102)
+   523.1 multiplayer.player.left(🌊 [Outlaw] Thalassa)
+   523.2 [bar] Captain Thalassa the Tidebreaker will remember how you fight.
+   523.2 [🌊 Captain Thalassa the Tidebreaker → @Db102] Down into the kelp I drift... well fought...
+   523.2 [Valoria] Captain Thalassa the Tidebreaker falls. Orin Ironforge will pay for this deed.
+   523.2 [Valoria] Spoils from Captain Thalassa the Tidebreaker: only battered scraps.
+   523.3 chat.type.advancement.task(Db104, chat.square_brackets(advancements.story.shiny_gear.title()))
+   523.6 multiplayer.player.joined(♛ [Boss] Kaelen)
+   525.8 multiplayer.player.left(Db092)
+   526.0 multiplayer.player.joined(Db105)
+   526.1 chat.type.advancement.task(Db105, chat.square_brackets(advancements.story.enter_the_nether.title()))

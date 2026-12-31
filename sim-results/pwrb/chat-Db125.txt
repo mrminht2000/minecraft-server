@@ -1,0 +1,35 @@
+   543.6 death.attack.player(🧪 [Outlaw] Sylas, Db111)
+   543.6 multiplayer.player.left(🧪 [Outlaw] Sylas)
+   544.1 chat.type.advancement.task(Db125, chat.square_brackets(advancements.story.obtain_armor.title()))
+   544.3 multiplayer.player.joined(❄ [Outlaw] Bjorn)
+   544.4 ✦ Welcome to Valoria, Db125.
+   544.4 Call @god anywhere for blessings, dawn, clear skies, or guidance.
+   544.4 Look at any NPC or tag @name to speak, trade, or take errands.
+   544.4 Hang a Bell at home to ward off outlaw spawns, or type !afk when away.
+   544.5 Unsure where to begin? Type !next. For all words of power, type !guide.
+   546.7 multiplayer.player.left(Db111)
+   546.9 multiplayer.player.joined(Db126)
+   547.8 [❄ Bjorn the Frostborn → @Db125] Snow crunches under Rimehoof! Raise your steel and show a northern Jarl your worth!
+   548.4 chat.type.advancement.task(Db126, chat.square_brackets(advancements.story.shiny_gear.title()))
+   548.7 multiplayer.player.joined(🧪 [Outlaw] Sylas)
+   549.5 [Valoria] ⚔ Bjorn the Frostborn drew steel against Db125.
+   554.9 multiplayer.player.left(👁 [Boss] Malrec)
+   556.8 multiplayer.player.joined(Db127)
+   556.8 [✦ Bjorn → @Db125] Catch!
+   556.8 [bar] ✦ Bjorn will throw the axe. Dodge, don't block!
+   556.8 chat.type.advancement.task(Db127, chat.square_brackets(advancements.story.enter_the_end.title()))
+   556.9 multiplayer.player.left(Db090)
+   558.3 chat.type.advancement.challenge(Db127, chat.square_brackets(advancements.nether.netherite_armor.title()))
+   558.5 multiplayer.player.joined(👁 [Boss] Malrec)
+   559.5 multiplayer.player.left(🏜 [Outlaw] Zahir)
+   559.5 multiplayer.player.left(Db113)
+   560.9 [❄ Bjorn the Frostborn → @Db125] A worthy strike, Db125!
+   564.5 death.attack.player(❄ [Outlaw] Bjorn, Db125)
+   564.5 multiplayer.player.left(❄ [Outlaw] Bjorn)
+   564.5 [bar] Bjorn the Frostborn will remember how you fight.
+   564.5 [❄ Bjorn the Frostborn → @Db125] A warrior's death beneath the snow... may the frost honor your blade!
+   564.5 [Valoria] Bjorn the Frostborn falls. Orin Ironforge will pay for this deed.
+   564.5 [Valoria] Spoils from Bjorn the Frostborn: iron helmet (41% dur), iron leggings (51% dur), iron boots (50% dur), 16x packed ice.
+   564.7 multiplayer.player.joined(Db128)
+   566.3 chat.type.advancement.task(Db128, chat.square_brackets(advancements.story.obtain_armor.title()))
+   566.5 multiplayer.player.joined(🏜 [Outlaw] Zahir)

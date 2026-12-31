@@ -1,0 +1,2525 @@
+[
+ {
+  "id": "ranks",
+  "ok": true,
+  "detail": "ok",
+  "t": 21.7
+ },
+ {
+  "id": "floor",
+  "ok": true,
+  "detail": "Test failed",
+  "t": 22.1
+ },
+ {
+  "id": "mspt",
+  "ok": null,
+  "detail": {
+   "max": 52.5,
+   "all": [
+    34.8,
+    35.2,
+    17.4,
+    12.1,
+    9.9,
+    10.5,
+    9.6,
+    9.3,
+    8.9,
+    10.6,
+    14.9,
+    13.0,
+    11.4,
+    9.2,
+    5.1,
+    3.6
+   ]
+  },
+  "t": 984.6
+ },
+ {
+  "id": "server ticks per second",
+  "ok": false,
+  "detail": {
+   "target": 20,
+   "min": 14.4,
+   "all": [
+    14.4,
+    19.9,
+    20.0,
+    20.0,
+    20.0,
+    20.0,
+    20.0,
+    20.0,
+    20.0,
+    20.0,
+    20.0,
+    20.0,
+    20.0,
+    20.0,
+    20.0,
+    20.0
+   ]
+  },
+  "t": 984.6
+ },
+ {
+  "id": "ticks until an answer",
+  "ok": null,
+  "detail": {
+   "0.5": 0.1,
+   "0.9": 0.72,
+   "0.99": 2.97
+  },
+  "t": 984.6
+ },
+ {
+  "id": "fights",
+  "ok": true,
+  "detail": 189,
+  "t": 984.6
+ },
+ {
+  "id": "ends",
+  "ok": null,
+  "detail": {
+   "npc_vanished": 13,
+   "player_wins": 94,
+   "no_spawn": 3,
+   "npc_wins": 77,
+   "npc_leaves": 2
+  },
+  "t": 984.6
+ },
+ {
+  "id": "bjorn dia+nsword 0.6",
+  "ok": null,
+  "detail": {
+   "n": 3,
+   "win": 0.33,
+   "secs": 23.0
+  },
+  "t": 984.6
+ },
+ {
+  "id": "bjorn diamond 0.6",
+  "ok": null,
+  "detail": {
+   "n": 3,
+   "win": 1.0,
+   "secs": 33.3
+  },
+  "t": 984.6
+ },
+ {
+  "id": "bjorn iron 0.6",
+  "ok": null,
+  "detail": {
+   "n": 3,
+   "win": 1.0,
+   "secs": 18.6
+  },
+  "t": 984.6
+ },
+ {
+  "id": "bjorn iron+ 0.6",
+  "ok": null,
+  "detail": {
+   "n": 4,
+   "win": 0.5,
+   "secs": 21.6
+  },
+  "t": 984.6
+ },
+ {
+  "id": "bjorn netherite 0.6",
+  "ok": null,
+  "detail": {
+   "n": 4,
+   "win": 0.75,
+   "secs": 69.3
+  },
+  "t": 984.6
+ },
+ {
+  "id": "corvus dia+nsword 0.6",
+  "ok": null,
+  "detail": {
+   "n": 2,
+   "win": 1.0,
+   "secs": 49.2
+  },
+  "t": 984.6
+ },
+ {
+  "id": "corvus diamond 0.6",
+  "ok": null,
+  "detail": {
+   "n": 3,
+   "win": 0.33,
+   "secs": 54.7
+  },
+  "t": 984.6
+ },
+ {
+  "id": "corvus iron 0.6",
+  "ok": null,
+  "detail": {
+   "n": 2,
+   "win": 0.0,
+   "secs": 17.5
+  },
+  "t": 984.6
+ },
+ {
+  "id": "corvus iron+ 0.6",
+  "ok": null,
+  "detail": {
+   "n": 2,
+   "win": 0.0,
+   "secs": 27.0
+  },
+  "t": 984.6
+ },
+ {
+  "id": "corvus netherite 0.6",
+  "ok": null,
+  "detail": {
+   "n": 2,
+   "win": 1.0,
+   "secs": 76.9
+  },
+  "t": 984.6
+ },
+ {
+  "id": "garrett dia+nsword 0.6",
+  "ok": null,
+  "detail": {
+   "n": 3,
+   "win": 1.0,
+   "secs": 36.9
+  },
+  "t": 984.6
+ },
+ {
+  "id": "garrett diamond 0.6",
+  "ok": null,
+  "detail": {
+   "n": 4,
+   "win": 0.25,
+   "secs": 46.0
+  },
+  "t": 984.6
+ },
+ {
+  "id": "garrett iron 0.6",
+  "ok": null,
+  "detail": {
+   "n": 2,
+   "win": 1.0,
+   "secs": 19.9
+  },
+  "t": 984.6
+ },
+ {
+  "id": "garrett iron+ 0.6",
+  "ok": null,
+  "detail": {
+   "n": 4,
+   "win": 0.25,
+   "secs": 27.7
+  },
+  "t": 984.6
+ },
+ {
+  "id": "garrett netherite 0.6",
+  "ok": null,
+  "detail": {
+   "n": 1,
+   "win": 1.0,
+   "secs": 39.9
+  },
+  "t": 984.6
+ },
+ {
+  "id": "ignis diamond 0.6",
+  "ok": null,
+  "detail": {
+   "n": 6,
+   "win": 0.33,
+   "secs": 48.5
+  },
+  "t": 984.6
+ },
+ {
+  "id": "ignis netherite 0.6",
+  "ok": null,
+  "detail": {
+   "n": 4,
+   "win": 0.75,
+   "secs": 66.3
+  },
+  "t": 984.6
+ },
+ {
+  "id": "kaelen diamond 0.6",
+  "ok": null,
+  "detail": {
+   "n": 5,
+   "win": 0.0,
+   "secs": 46.9
+  },
+  "t": 984.6
+ },
+ {
+  "id": "kaelen netherite 0.6",
+  "ok": null,
+  "detail": {
+   "n": 5,
+   "win": 0.6,
+   "secs": 66.7
+  },
+  "t": 984.6
+ },
+ {
+  "id": "kiana diamond 0.6",
+  "ok": null,
+  "detail": {
+   "n": 4,
+   "win": 0.0,
+   "secs": 70.6
+  },
+  "t": 984.6
+ },
+ {
+  "id": "kiana netherite 0.6",
+  "ok": null,
+  "detail": {
+   "n": 5,
+   "win": 1.0,
+   "secs": 96.2
+  },
+  "t": 984.6
+ },
+ {
+  "id": "malakor dia+nsword 0.6",
+  "ok": null,
+  "detail": {
+   "n": 2,
+   "win": 1.0,
+   "secs": 134.2
+  },
+  "t": 984.6
+ },
+ {
+  "id": "malakor diamond 0.6",
+  "ok": null,
+  "detail": {
+   "n": 2,
+   "win": 1.0,
+   "secs": 36.9
+  },
+  "t": 984.6
+ },
+ {
+  "id": "malakor iron 0.6",
+  "ok": null,
+  "detail": {
+   "n": 3,
+   "win": 0.0,
+   "secs": 7.5
+  },
+  "t": 984.6
+ },
+ {
+  "id": "malakor iron+ 0.6",
+  "ok": null,
+  "detail": {
+   "n": 4,
+   "win": 1.0,
+   "secs": 19.7
+  },
+  "t": 984.6
+ },
+ {
+  "id": "malakor netherite 0.6",
+  "ok": null,
+  "detail": {
+   "n": 4,
+   "win": 0.75,
+   "secs": 51.4
+  },
+  "t": 984.6
+ },
+ {
+  "id": "malrec diamond 0.6",
+  "ok": null,
+  "detail": {
+   "n": 3,
+   "win": 0.0,
+   "secs": 37.6
+  },
+  "t": 984.6
+ },
+ {
+  "id": "malrec netherite 0.6",
+  "ok": null,
+  "detail": {
+   "n": 5,
+   "win": 0.0,
+   "secs": 64.3
+  },
+  "t": 984.6
+ },
+ {
+  "id": "morrigan diamond 0.6",
+  "ok": null,
+  "detail": {
+   "n": 4,
+   "win": 0.5,
+   "secs": 70.8
+  },
+  "t": 984.6
+ },
+ {
+  "id": "morrigan netherite 0.6",
+  "ok": null,
+  "detail": {
+   "n": 5,
+   "win": 0.8,
+   "secs": 86.4
+  },
+  "t": 984.6
+ },
+ {
+  "id": "riven dia+nsword 0.6",
+  "ok": null,
+  "detail": {
+   "n": 3,
+   "win": 0.67,
+   "secs": 46.2
+  },
+  "t": 984.6
+ },
+ {
+  "id": "riven diamond 0.6",
+  "ok": null,
+  "detail": {
+   "n": 2,
+   "win": 0.5,
+   "secs": 49.9
+  },
+  "t": 984.6
+ },
+ {
+  "id": "riven iron 0.6",
+  "ok": null,
+  "detail": {
+   "n": 2,
+   "win": 0.0,
+   "secs": 19.6
+  },
+  "t": 984.6
+ },
+ {
+  "id": "riven iron+ 0.6",
+  "ok": null,
+  "detail": {
+   "n": 3,
+   "win": 1.0,
+   "secs": 14.9
+  },
+  "t": 984.6
+ },
+ {
+  "id": "riven netherite 0.6",
+  "ok": null,
+  "detail": {
+   "n": 3,
+   "win": 0.67,
+   "secs": 82.1
+  },
+  "t": 984.6
+ },
+ {
+  "id": "sylas dia+nsword 0.6",
+  "ok": null,
+  "detail": {
+   "n": 4,
+   "win": 1.0,
+   "secs": 45.5
+  },
+  "t": 984.6
+ },
+ {
+  "id": "sylas diamond 0.6",
+  "ok": null,
+  "detail": {
+   "n": 2,
+   "win": 1.0,
+   "secs": 41.2
+  },
+  "t": 984.6
+ },
+ {
+  "id": "sylas iron 0.6",
+  "ok": null,
+  "detail": {
+   "n": 4,
+   "win": 0.5,
+   "secs": 20.4
+  },
+  "t": 984.6
+ },
+ {
+  "id": "sylas iron+ 0.6",
+  "ok": null,
+  "detail": {
+   "n": 2,
+   "win": 0.5,
+   "secs": 31.3
+  },
+  "t": 984.6
+ },
+ {
+  "id": "sylas netherite 0.6",
+  "ok": null,
+  "detail": {
+   "n": 2,
+   "win": 1.0,
+   "secs": 65.8
+  },
+  "t": 984.6
+ },
+ {
+  "id": "thalassa dia+nsword 0.6",
+  "ok": null,
+  "detail": {
+   "n": 3,
+   "win": 0.33,
+   "secs": 44.9
+  },
+  "t": 984.6
+ },
+ {
+  "id": "thalassa diamond 0.6",
+  "ok": null,
+  "detail": {
+   "n": 1,
+   "win": 1.0,
+   "secs": 58.2
+  },
+  "t": 984.6
+ },
+ {
+  "id": "thalassa iron 0.6",
+  "ok": null,
+  "detail": {
+   "n": 3,
+   "win": 0.67,
+   "secs": 13.0
+  },
+  "t": 984.6
+ },
+ {
+  "id": "thalassa iron+ 0.6",
+  "ok": null,
+  "detail": {
+   "n": 4,
+   "win": 0.25,
+   "secs": 25.6
+  },
+  "t": 984.6
+ },
+ {
+  "id": "thalassa netherite 0.6",
+  "ok": null,
+  "detail": {
+   "n": 1,
+   "win": 1.0,
+   "secs": 80.4
+  },
+  "t": 984.6
+ },
+ {
+  "id": "valkyr diamond 0.6",
+  "ok": null,
+  "detail": {
+   "n": 4,
+   "win": 0.5,
+   "secs": 43.0
+  },
+  "t": 984.6
+ },
+ {
+  "id": "valkyr netherite 0.6",
+  "ok": null,
+  "detail": {
+   "n": 6,
+   "win": 0.67,
+   "secs": 82.9
+  },
+  "t": 984.6
+ },
+ {
+  "id": "vexia diamond 0.6",
+  "ok": null,
+  "detail": {
+   "n": 4,
+   "win": 0.5,
+   "secs": 85.4
+  },
+  "t": 984.6
+ },
+ {
+  "id": "vexia netherite 0.6",
+  "ok": null,
+  "detail": {
+   "n": 4,
+   "win": 0.75,
+   "secs": 108.7
+  },
+  "t": 984.6
+ },
+ {
+  "id": "zahir dia+nsword 0.6",
+  "ok": null,
+  "detail": {
+   "n": 2,
+   "win": 0.0,
+   "secs": 54.4
+  },
+  "t": 984.6
+ },
+ {
+  "id": "zahir diamond 0.6",
+  "ok": null,
+  "detail": {
+   "n": 2,
+   "win": 0.5,
+   "secs": 35.0
+  },
+  "t": 984.6
+ },
+ {
+  "id": "zahir iron 0.6",
+  "ok": null,
+  "detail": {
+   "n": 4,
+   "win": 0.0,
+   "secs": 21.0
+  },
+  "t": 984.6
+ },
+ {
+  "id": "zahir iron+ 0.6",
+  "ok": null,
+  "detail": {
+   "n": 3,
+   "win": 0.33,
+   "secs": 19.6
+  },
+  "t": 984.6
+ },
+ {
+  "id": "zahir netherite 0.6",
+  "ok": null,
+  "detail": {
+   "n": 2,
+   "win": 0.5,
+   "secs": 47.2
+  },
+  "t": 984.6
+ },
+ {
+  "id": "client:Db001",
+  "ok": null,
+  "detail": {
+   "why": "OSError(9, 'Bad file descriptor')",
+   "unread": [],
+   "deaths": 0
+  },
+  "t": 984.6
+ },
+ {
+  "id": "client:Db002",
+  "ok": null,
+  "detail": {
+   "why": "OSError(9, 'Bad file descriptor')",
+   "unread": [],
+   "deaths": 0
+  },
+  "t": 984.6
+ },
+ {
+  "id": "client:Db003",
+  "ok": null,
+  "detail": {
+   "why": "OSError(9, 'Bad file descriptor')",
+   "unread": [],
+   "deaths": 0
+  },
+  "t": 984.6
+ },
+ {
+  "id": "client:Db004",
+  "ok": null,
+  "detail": {
+   "why": "OSError(9, 'Bad file descriptor')",
+   "unread": [],
+   "deaths": 0
+  },
+  "t": 984.6
+ },
+ {
+  "id": "client:Db005",
+  "ok": null,
+  "detail": {
+   "why": "OSError(9, 'Bad file descriptor')",
+   "unread": [],
+   "deaths": 0
+  },
+  "t": 984.6
+ },
+ {
+  "id": "client:Db006",
+  "ok": null,
+  "detail": {
+   "why": "OSError(9, 'Bad file descriptor')",
+   "unread": [],
+   "deaths": 0
+  },
+  "t": 984.6
+ },
+ {
+  "id": "client:Db007",
+  "ok": null,
+  "detail": {
+   "why": "OSError(9, 'Bad file descriptor')",
+   "unread": [],
+   "deaths": 0
+  },
+  "t": 984.6
+ },
+ {
+  "id": "client:Db008",
+  "ok": null,
+  "detail": {
+   "why": "OSError(9, 'Bad file descriptor')",
+   "unread": [],
+   "deaths": 0
+  },
+  "t": 984.6
+ },
+ {
+  "id": "client:Db009",
+  "ok": null,
+  "detail": {
+   "why": "OSError(9, 'Bad file descriptor')",
+   "unread": [],
+   "deaths": 0
+  },
+  "t": 984.6
+ },
+ {
+  "id": "client:Db010",
+  "ok": null,
+  "detail": {
+   "why": "OSError(9, 'Bad file descriptor')",
+   "unread": [],
+   "deaths": 0
+  },
+  "t": 984.6
+ },
+ {
+  "id": "client:Db011",
+  "ok": null,
+  "detail": {
+   "why": "OSError(9, 'Bad file descriptor')",
+   "unread": [],
+   "deaths": 0
+  },
+  "t": 984.6
+ },
+ {
+  "id": "client:Db012",
+  "ok": null,
+  "detail": {
+   "why": "OSError(9, 'Bad file descriptor')",
+   "unread": [],
+   "deaths": 0
+  },
+  "t": 984.6
+ },
+ {
+  "id": "client:Db013",
+  "ok": null,
+  "detail": {
+   "why": "OSError(9, 'Bad file descriptor')",
+   "unread": [],
+   "deaths": 0
+  },
+  "t": 984.6
+ },
+ {
+  "id": "client:Db014",
+  "ok": null,
+  "detail": {
+   "why": "OSError(9, 'Bad file descriptor')",
+   "unread": [],
+   "deaths": 0
+  },
+  "t": 984.6
+ },
+ {
+  "id": "client:Db015",
+  "ok": null,
+  "detail": {
+   "why": "OSError(9, 'Bad file descriptor')",
+   "unread": [],
+   "deaths": 0
+  },
+  "t": 984.6
+ },
+ {
+  "id": "client:Db016",
+  "ok": null,
+  "detail": {
+   "why": "OSError(9, 'Bad file descriptor')",
+   "unread": [],
+   "deaths": 1
+  },
+  "t": 984.6
+ },
+ {
+  "id": "client:Db017",
+  "ok": null,
+  "detail": {
+   "why": "OSError(9, 'Bad file descriptor')",
+   "unread": [],
+   "deaths": 0
+  },
+  "t": 984.6
+ },
+ {
+  "id": "client:Db018",
+  "ok": null,
+  "detail": {
+   "why": "OSError(9, 'Bad file descriptor')",
+   "unread": [],
+   "deaths": 0
+  },
+  "t": 984.6
+ },
+ {
+  "id": "client:Db019",
+  "ok": null,
+  "detail": {
+   "why": "OSError(9, 'Bad file descriptor')",
+   "unread": [],
+   "deaths": 1
+  },
+  "t": 984.6
+ },
+ {
+  "id": "client:Db020",
+  "ok": null,
+  "detail": {
+   "why": "OSError(9, 'Bad file descriptor')",
+   "unread": [],
+   "deaths": 0
+  },
+  "t": 984.6
+ },
+ {
+  "id": "client:Db021",
+  "ok": null,
+  "detail": {
+   "why": "OSError(9, 'Bad file descriptor')",
+   "unread": [],
+   "deaths": 1
+  },
+  "t": 984.6
+ },
+ {
+  "id": "client:Db022",
+  "ok": null,
+  "detail": {
+   "why": "OSError(9, 'Bad file descriptor')",
+   "unread": [],
+   "deaths": 1
+  },
+  "t": 984.6
+ },
+ {
+  "id": "client:Db023",
+  "ok": null,
+  "detail": {
+   "why": "OSError(9, 'Bad file descriptor')",
+   "unread": [],
+   "deaths": 1
+  },
+  "t": 984.6
+ },
+ {
+  "id": "client:Db024",
+  "ok": null,
+  "detail": {
+   "why": "OSError(9, 'Bad file descriptor')",
+   "unread": [],
+   "deaths": 1
+  },
+  "t": 984.6
+ },
+ {
+  "id": "client:Db026",
+  "ok": null,
+  "detail": {
+   "why": "OSError(9, 'Bad file descriptor')",
+   "unread": [],
+   "deaths": 1
+  },
+  "t": 984.6
+ },
+ {
+  "id": "client:Db025",
+  "ok": null,
+  "detail": {
+   "why": "OSError(9, 'Bad file descriptor')",
+   "unread": [],
+   "deaths": 1
+  },
+  "t": 984.6
+ },
+ {
+  "id": "client:Db027",
+  "ok": null,
+  "detail": {
+   "why": "OSError(9, 'Bad file descriptor')",
+   "unread": [],
+   "deaths": 1
+  },
+  "t": 984.6
+ },
+ {
+  "id": "client:Db028",
+  "ok": null,
+  "detail": {
+   "why": "OSError(9, 'Bad file descriptor')",
+   "unread": [],
+   "deaths": 1
+  },
+  "t": 984.6
+ },
+ {
+  "id": "client:Db029",
+  "ok": null,
+  "detail": {
+   "why": "OSError(9, 'Bad file descriptor')",
+   "unread": [],
+   "deaths": 1
+  },
+  "t": 984.6
+ },
+ {
+  "id": "client:Db030",
+  "ok": null,
+  "detail": {
+   "why": "OSError(9, 'Bad file descriptor')",
+   "unread": [],
+   "deaths": 0
+  },
+  "t": 984.6
+ },
+ {
+  "id": "client:Db031",
+  "ok": null,
+  "detail": {
+   "why": "OSError(9, 'Bad file descriptor')",
+   "unread": [],
+   "deaths": 1
+  },
+  "t": 984.6
+ },
+ {
+  "id": "client:Db032",
+  "ok": null,
+  "detail": {
+   "why": "OSError(9, 'Bad file descriptor')",
+   "unread": [],
+   "deaths": 0
+  },
+  "t": 984.6
+ },
+ {
+  "id": "client:Db033",
+  "ok": null,
+  "detail": {
+   "why": "OSError(9, 'Bad file descriptor')",
+   "unread": [],
+   "deaths": 1
+  },
+  "t": 984.6
+ },
+ {
+  "id": "client:Db034",
+  "ok": null,
+  "detail": {
+   "why": "OSError(9, 'Bad file descriptor')",
+   "unread": [],
+   "deaths": 0
+  },
+  "t": 984.6
+ },
+ {
+  "id": "client:Db035",
+  "ok": null,
+  "detail": {
+   "why": "OSError(9, 'Bad file descriptor')",
+   "unread": [],
+   "deaths": 0
+  },
+  "t": 984.6
+ },
+ {
+  "id": "client:Db036",
+  "ok": null,
+  "detail": {
+   "why": "OSError(9, 'Bad file descriptor')",
+   "unread": [],
+   "deaths": 1
+  },
+  "t": 984.6
+ },
+ {
+  "id": "client:Db037",
+  "ok": null,
+  "detail": {
+   "why": "OSError(9, 'Bad file descriptor')",
+   "unread": [],
+   "deaths": 1
+  },
+  "t": 984.6
+ },
+ {
+  "id": "client:Db038",
+  "ok": null,
+  "detail": {
+   "why": "OSError(9, 'Bad file descriptor')",
+   "unread": [],
+   "deaths": 0
+  },
+  "t": 984.6
+ },
+ {
+  "id": "client:Db039",
+  "ok": null,
+  "detail": {
+   "why": "OSError(9, 'Bad file descriptor')",
+   "unread": [],
+   "deaths": 0
+  },
+  "t": 984.6
+ },
+ {
+  "id": "client:Db040",
+  "ok": null,
+  "detail": {
+   "why": "OSError(9, 'Bad file descriptor')",
+   "unread": [],
+   "deaths": 0
+  },
+  "t": 984.6
+ },
+ {
+  "id": "client:Db041",
+  "ok": null,
+  "detail": {
+   "why": "OSError(9, 'Bad file descriptor')",
+   "unread": [],
+   "deaths": 0
+  },
+  "t": 984.6
+ },
+ {
+  "id": "client:Db042",
+  "ok": null,
+  "detail": {
+   "why": "OSError(9, 'Bad file descriptor')",
+   "unread": [],
+   "deaths": 0
+  },
+  "t": 984.6
+ },
+ {
+  "id": "client:Db043",
+  "ok": null,
+  "detail": {
+   "why": "OSError(9, 'Bad file descriptor')",
+   "unread": [],
+   "deaths": 1
+  },
+  "t": 984.6
+ },
+ {
+  "id": "client:Db044",
+  "ok": null,
+  "detail": {
+   "why": "OSError(9, 'Bad file descriptor')",
+   "unread": [],
+   "deaths": 1
+  },
+  "t": 984.6
+ },
+ {
+  "id": "client:Db045",
+  "ok": null,
+  "detail": {
+   "why": "OSError(9, 'Bad file descriptor')",
+   "unread": [],
+   "deaths": 0
+  },
+  "t": 984.6
+ },
+ {
+  "id": "client:Db046",
+  "ok": null,
+  "detail": {
+   "why": "OSError(9, 'Bad file descriptor')",
+   "unread": [],
+   "deaths": 0
+  },
+  "t": 984.6
+ },
+ {
+  "id": "client:Db047",
+  "ok": null,
+  "detail": {
+   "why": "OSError(9, 'Bad file descriptor')",
+   "unread": [],
+   "deaths": 0
+  },
+  "t": 984.6
+ },
+ {
+  "id": "client:Db048",
+  "ok": null,
+  "detail": {
+   "why": "OSError(9, 'Bad file descriptor')",
+   "unread": [],
+   "deaths": 1
+  },
+  "t": 984.6
+ },
+ {
+  "id": "client:Db049",
+  "ok": null,
+  "detail": {
+   "why": "OSError(9, 'Bad file descriptor')",
+   "unread": [],
+   "deaths": 1
+  },
+  "t": 984.6
+ },
+ {
+  "id": "client:Db050",
+  "ok": null,
+  "detail": {
+   "why": "OSError(9, 'Bad file descriptor')",
+   "unread": [],
+   "deaths": 0
+  },
+  "t": 984.6
+ },
+ {
+  "id": "client:Db051",
+  "ok": null,
+  "detail": {
+   "why": "OSError(9, 'Bad file descriptor')",
+   "unread": [],
+   "deaths": 0
+  },
+  "t": 984.6
+ },
+ {
+  "id": "client:Db052",
+  "ok": null,
+  "detail": {
+   "why": "OSError(9, 'Bad file descriptor')",
+   "unread": [],
+   "deaths": 1
+  },
+  "t": 984.6
+ },
+ {
+  "id": "client:Db053",
+  "ok": null,
+  "detail": {
+   "why": "OSError(9, 'Bad file descriptor')",
+   "unread": [],
+   "deaths": 0
+  },
+  "t": 984.6
+ },
+ {
+  "id": "client:Db054",
+  "ok": null,
+  "detail": {
+   "why": "OSError(9, 'Bad file descriptor')",
+   "unread": [],
+   "deaths": 1
+  },
+  "t": 984.6
+ },
+ {
+  "id": "client:Db055",
+  "ok": null,
+  "detail": {
+   "why": "OSError(9, 'Bad file descriptor')",
+   "unread": [],
+   "deaths": 0
+  },
+  "t": 984.6
+ },
+ {
+  "id": "client:Db056",
+  "ok": null,
+  "detail": {
+   "why": "OSError(9, 'Bad file descriptor')",
+   "unread": [],
+   "deaths": 1
+  },
+  "t": 984.6
+ },
+ {
+  "id": "client:Db057",
+  "ok": null,
+  "detail": {
+   "why": "OSError(9, 'Bad file descriptor')",
+   "unread": [],
+   "deaths": 0
+  },
+  "t": 984.6
+ },
+ {
+  "id": "client:Db058",
+  "ok": null,
+  "detail": {
+   "why": "OSError(9, 'Bad file descriptor')",
+   "unread": [],
+   "deaths": 1
+  },
+  "t": 984.6
+ },
+ {
+  "id": "client:Db059",
+  "ok": null,
+  "detail": {
+   "why": "OSError(9, 'Bad file descriptor')",
+   "unread": [],
+   "deaths": 0
+  },
+  "t": 984.6
+ },
+ {
+  "id": "client:Db060",
+  "ok": null,
+  "detail": {
+   "why": "OSError(9, 'Bad file descriptor')",
+   "unread": [],
+   "deaths": 0
+  },
+  "t": 984.6
+ },
+ {
+  "id": "client:Db061",
+  "ok": null,
+  "detail": {
+   "why": "OSError(9, 'Bad file descriptor')",
+   "unread": [],
+   "deaths": 0
+  },
+  "t": 984.6
+ },
+ {
+  "id": "client:Db062",
+  "ok": null,
+  "detail": {
+   "why": "OSError(9, 'Bad file descriptor')",
+   "unread": [],
+   "deaths": 1
+  },
+  "t": 984.6
+ },
+ {
+  "id": "client:Db063",
+  "ok": null,
+  "detail": {
+   "why": "OSError(9, 'Bad file descriptor')",
+   "unread": [],
+   "deaths": 0
+  },
+  "t": 984.6
+ },
+ {
+  "id": "client:Db064",
+  "ok": null,
+  "detail": {
+   "why": "OSError(9, 'Bad file descriptor')",
+   "unread": [],
+   "deaths": 1
+  },
+  "t": 984.6
+ },
+ {
+  "id": "client:Db065",
+  "ok": null,
+  "detail": {
+   "why": "OSError(9, 'Bad file descriptor')",
+   "unread": [],
+   "deaths": 1
+  },
+  "t": 984.6
+ },
+ {
+  "id": "client:Db066",
+  "ok": null,
+  "detail": {
+   "why": "OSError(9, 'Bad file descriptor')",
+   "unread": [],
+   "deaths": 1
+  },
+  "t": 984.6
+ },
+ {
+  "id": "client:Db067",
+  "ok": null,
+  "detail": {
+   "why": "OSError(9, 'Bad file descriptor')",
+   "unread": [],
+   "deaths": 1
+  },
+  "t": 984.6
+ },
+ {
+  "id": "client:Db068",
+  "ok": null,
+  "detail": {
+   "why": "OSError(9, 'Bad file descriptor')",
+   "unread": [],
+   "deaths": 0
+  },
+  "t": 984.6
+ },
+ {
+  "id": "client:Db069",
+  "ok": null,
+  "detail": {
+   "why": "OSError(9, 'Bad file descriptor')",
+   "unread": [],
+   "deaths": 0
+  },
+  "t": 984.6
+ },
+ {
+  "id": "client:Db070",
+  "ok": null,
+  "detail": {
+   "why": "OSError(9, 'Bad file descriptor')",
+   "unread": [],
+   "deaths": 0
+  },
+  "t": 984.6
+ },
+ {
+  "id": "client:Db071",
+  "ok": null,
+  "detail": {
+   "why": "OSError(9, 'Bad file descriptor')",
+   "unread": [],
+   "deaths": 0
+  },
+  "t": 984.6
+ },
+ {
+  "id": "client:Db072",
+  "ok": null,
+  "detail": {
+   "why": "OSError(9, 'Bad file descriptor')",
+   "unread": [],
+   "deaths": 1
+  },
+  "t": 984.6
+ },
+ {
+  "id": "client:Db073",
+  "ok": null,
+  "detail": {
+   "why": "OSError(9, 'Bad file descriptor')",
+   "unread": [],
+   "deaths": 1
+  },
+  "t": 984.6
+ },
+ {
+  "id": "client:Db074",
+  "ok": null,
+  "detail": {
+   "why": "OSError(9, 'Bad file descriptor')",
+   "unread": [],
+   "deaths": 0
+  },
+  "t": 984.6
+ },
+ {
+  "id": "client:Db075",
+  "ok": null,
+  "detail": {
+   "why": "OSError(9, 'Bad file descriptor')",
+   "unread": [],
+   "deaths": 0
+  },
+  "t": 984.6
+ },
+ {
+  "id": "client:Db076",
+  "ok": null,
+  "detail": {
+   "why": "OSError(9, 'Bad file descriptor')",
+   "unread": [],
+   "deaths": 0
+  },
+  "t": 984.6
+ },
+ {
+  "id": "client:Db077",
+  "ok": null,
+  "detail": {
+   "why": "OSError(9, 'Bad file descriptor')",
+   "unread": [],
+   "deaths": 0
+  },
+  "t": 984.7
+ },
+ {
+  "id": "client:Db078",
+  "ok": null,
+  "detail": {
+   "why": "OSError(9, 'Bad file descriptor')",
+   "unread": [],
+   "deaths": 0
+  },
+  "t": 984.7
+ },
+ {
+  "id": "client:Db079",
+  "ok": null,
+  "detail": {
+   "why": "OSError(9, 'Bad file descriptor')",
+   "unread": [],
+   "deaths": 1
+  },
+  "t": 984.7
+ },
+ {
+  "id": "client:Db080",
+  "ok": null,
+  "detail": {
+   "why": "OSError(9, 'Bad file descriptor')",
+   "unread": [],
+   "deaths": 1
+  },
+  "t": 984.7
+ },
+ {
+  "id": "client:Db081",
+  "ok": null,
+  "detail": {
+   "why": "OSError(9, 'Bad file descriptor')",
+   "unread": [],
+   "deaths": 1
+  },
+  "t": 984.7
+ },
+ {
+  "id": "client:Db082",
+  "ok": null,
+  "detail": {
+   "why": "OSError(9, 'Bad file descriptor')",
+   "unread": [],
+   "deaths": 0
+  },
+  "t": 984.7
+ },
+ {
+  "id": "client:Db083",
+  "ok": null,
+  "detail": {
+   "why": "OSError(9, 'Bad file descriptor')",
+   "unread": [],
+   "deaths": 1
+  },
+  "t": 984.7
+ },
+ {
+  "id": "client:Db084",
+  "ok": null,
+  "detail": {
+   "why": "OSError(9, 'Bad file descriptor')",
+   "unread": [],
+   "deaths": 0
+  },
+  "t": 984.7
+ },
+ {
+  "id": "client:Db085",
+  "ok": null,
+  "detail": {
+   "why": "OSError(9, 'Bad file descriptor')",
+   "unread": [],
+   "deaths": 1
+  },
+  "t": 984.7
+ },
+ {
+  "id": "client:Db086",
+  "ok": null,
+  "detail": {
+   "why": "OSError(9, 'Bad file descriptor')",
+   "unread": [],
+   "deaths": 0
+  },
+  "t": 984.7
+ },
+ {
+  "id": "client:Db087",
+  "ok": null,
+  "detail": {
+   "why": "OSError(9, 'Bad file descriptor')",
+   "unread": [],
+   "deaths": 1
+  },
+  "t": 984.7
+ },
+ {
+  "id": "client:Db088",
+  "ok": null,
+  "detail": {
+   "why": "OSError(9, 'Bad file descriptor')",
+   "unread": [],
+   "deaths": 1
+  },
+  "t": 984.7
+ },
+ {
+  "id": "client:Db089",
+  "ok": null,
+  "detail": {
+   "why": "OSError(9, 'Bad file descriptor')",
+   "unread": [],
+   "deaths": 0
+  },
+  "t": 984.7
+ },
+ {
+  "id": "client:Db090",
+  "ok": null,
+  "detail": {
+   "why": "OSError(9, 'Bad file descriptor')",
+   "unread": [],
+   "deaths": 0
+  },
+  "t": 984.7
+ },
+ {
+  "id": "client:Db091",
+  "ok": null,
+  "detail": {
+   "why": "OSError(9, 'Bad file descriptor')",
+   "unread": [],
+   "deaths": 1
+  },
+  "t": 984.7
+ },
+ {
+  "id": "client:Db092",
+  "ok": null,
+  "detail": {
+   "why": "OSError(9, 'Bad file descriptor')",
+   "unread": [],
+   "deaths": 0
+  },
+  "t": 984.7
+ },
+ {
+  "id": "client:Db093",
+  "ok": null,
+  "detail": {
+   "why": "OSError(9, 'Bad file descriptor')",
+   "unread": [],
+   "deaths": 1
+  },
+  "t": 984.7
+ },
+ {
+  "id": "client:Db094",
+  "ok": null,
+  "detail": {
+   "why": "OSError(9, 'Bad file descriptor')",
+   "unread": [],
+   "deaths": 0
+  },
+  "t": 984.7
+ },
+ {
+  "id": "client:Db095",
+  "ok": null,
+  "detail": {
+   "why": "OSError(9, 'Bad file descriptor')",
+   "unread": [],
+   "deaths": 1
+  },
+  "t": 984.7
+ },
+ {
+  "id": "client:Db096",
+  "ok": null,
+  "detail": {
+   "why": "OSError(9, 'Bad file descriptor')",
+   "unread": [],
+   "deaths": 0
+  },
+  "t": 984.7
+ },
+ {
+  "id": "client:Db097",
+  "ok": null,
+  "detail": {
+   "why": "OSError(9, 'Bad file descriptor')",
+   "unread": [],
+   "deaths": 0
+  },
+  "t": 984.7
+ },
+ {
+  "id": "client:Db098",
+  "ok": null,
+  "detail": {
+   "why": "OSError(9, 'Bad file descriptor')",
+   "unread": [],
+   "deaths": 1
+  },
+  "t": 984.7
+ },
+ {
+  "id": "client:Db099",
+  "ok": null,
+  "detail": {
+   "why": "OSError(9, 'Bad file descriptor')",
+   "unread": [],
+   "deaths": 1
+  },
+  "t": 984.7
+ },
+ {
+  "id": "client:Db100",
+  "ok": null,
+  "detail": {
+   "why": "OSError(9, 'Bad file descriptor')",
+   "unread": [],
+   "deaths": 0
+  },
+  "t": 984.7
+ },
+ {
+  "id": "client:Db101",
+  "ok": null,
+  "detail": {
+   "why": "OSError(9, 'Bad file descriptor')",
+   "unread": [],
+   "deaths": 1
+  },
+  "t": 984.7
+ },
+ {
+  "id": "client:Db102",
+  "ok": null,
+  "detail": {
+   "why": "OSError(9, 'Bad file descriptor')",
+   "unread": [],
+   "deaths": 0
+  },
+  "t": 984.7
+ },
+ {
+  "id": "client:Db103",
+  "ok": null,
+  "detail": {
+   "why": "OSError(9, 'Bad file descriptor')",
+   "unread": [],
+   "deaths": 0
+  },
+  "t": 984.7
+ },
+ {
+  "id": "client:Db104",
+  "ok": null,
+  "detail": {
+   "why": "OSError(9, 'Bad file descriptor')",
+   "unread": [],
+   "deaths": 0
+  },
+  "t": 984.7
+ },
+ {
+  "id": "client:Db105",
+  "ok": null,
+  "detail": {
+   "why": "OSError(9, 'Bad file descriptor')",
+   "unread": [],
+   "deaths": 0
+  },
+  "t": 984.7
+ },
+ {
+  "id": "client:Db106",
+  "ok": null,
+  "detail": {
+   "why": "OSError(9, 'Bad file descriptor')",
+   "unread": [],
+   "deaths": 1
+  },
+  "t": 984.7
+ },
+ {
+  "id": "client:Db107",
+  "ok": null,
+  "detail": {
+   "why": "OSError(9, 'Bad file descriptor')",
+   "unread": [],
+   "deaths": 1
+  },
+  "t": 984.7
+ },
+ {
+  "id": "client:Db108",
+  "ok": null,
+  "detail": {
+   "why": "OSError(9, 'Bad file descriptor')",
+   "unread": [],
+   "deaths": 1
+  },
+  "t": 984.7
+ },
+ {
+  "id": "client:Db109",
+  "ok": null,
+  "detail": {
+   "why": "OSError(9, 'Bad file descriptor')",
+   "unread": [],
+   "deaths": 0
+  },
+  "t": 984.7
+ },
+ {
+  "id": "client:Db110",
+  "ok": null,
+  "detail": {
+   "why": "OSError(9, 'Bad file descriptor')",
+   "unread": [],
+   "deaths": 0
+  },
+  "t": 984.7
+ },
+ {
+  "id": "client:Db111",
+  "ok": null,
+  "detail": {
+   "why": "OSError(9, 'Bad file descriptor')",
+   "unread": [],
+   "deaths": 0
+  },
+  "t": 984.7
+ },
+ {
+  "id": "client:Db112",
+  "ok": null,
+  "detail": {
+   "why": "OSError(9, 'Bad file descriptor')",
+   "unread": [],
+   "deaths": 0
+  },
+  "t": 984.7
+ },
+ {
+  "id": "client:Db113",
+  "ok": null,
+  "detail": {
+   "why": "OSError(9, 'Bad file descriptor')",
+   "unread": [],
+   "deaths": 1
+  },
+  "t": 984.7
+ },
+ {
+  "id": "client:Db114",
+  "ok": null,
+  "detail": {
+   "why": "OSError(9, 'Bad file descriptor')",
+   "unread": [],
+   "deaths": 0
+  },
+  "t": 984.7
+ },
+ {
+  "id": "client:Db115",
+  "ok": null,
+  "detail": {
+   "why": "OSError(9, 'Bad file descriptor')",
+   "unread": [],
+   "deaths": 0
+  },
+  "t": 984.7
+ },
+ {
+  "id": "client:Db116",
+  "ok": null,
+  "detail": {
+   "why": "OSError(9, 'Bad file descriptor')",
+   "unread": [],
+   "deaths": 1
+  },
+  "t": 984.7
+ },
+ {
+  "id": "client:Db117",
+  "ok": null,
+  "detail": {
+   "why": "OSError(9, 'Bad file descriptor')",
+   "unread": [],
+   "deaths": 1
+  },
+  "t": 984.7
+ },
+ {
+  "id": "client:Db118",
+  "ok": null,
+  "detail": {
+   "why": "OSError(9, 'Bad file descriptor')",
+   "unread": [],
+   "deaths": 0
+  },
+  "t": 984.7
+ },
+ {
+  "id": "client:Db119",
+  "ok": null,
+  "detail": {
+   "why": "OSError(9, 'Bad file descriptor')",
+   "unread": [],
+   "deaths": 0
+  },
+  "t": 984.7
+ },
+ {
+  "id": "client:Db120",
+  "ok": null,
+  "detail": {
+   "why": "OSError(9, 'Bad file descriptor')",
+   "unread": [],
+   "deaths": 0
+  },
+  "t": 984.7
+ },
+ {
+  "id": "client:Db121",
+  "ok": null,
+  "detail": {
+   "why": "OSError(9, 'Bad file descriptor')",
+   "unread": [],
+   "deaths": 0
+  },
+  "t": 984.7
+ },
+ {
+  "id": "client:Db122",
+  "ok": null,
+  "detail": {
+   "why": "OSError(9, 'Bad file descriptor')",
+   "unread": [],
+   "deaths": 0
+  },
+  "t": 984.7
+ },
+ {
+  "id": "client:Db123",
+  "ok": null,
+  "detail": {
+   "why": "OSError(9, 'Bad file descriptor')",
+   "unread": [],
+   "deaths": 0
+  },
+  "t": 984.7
+ },
+ {
+  "id": "client:Db124",
+  "ok": null,
+  "detail": {
+   "why": "OSError(9, 'Bad file descriptor')",
+   "unread": [],
+   "deaths": 1
+  },
+  "t": 984.7
+ },
+ {
+  "id": "client:Db125",
+  "ok": null,
+  "detail": {
+   "why": "OSError(9, 'Bad file descriptor')",
+   "unread": [],
+   "deaths": 0
+  },
+  "t": 984.7
+ },
+ {
+  "id": "client:Db126",
+  "ok": null,
+  "detail": {
+   "why": "OSError(9, 'Bad file descriptor')",
+   "unread": [],
+   "deaths": 0
+  },
+  "t": 984.7
+ },
+ {
+  "id": "client:Db127",
+  "ok": null,
+  "detail": {
+   "why": "OSError(9, 'Bad file descriptor')",
+   "unread": [],
+   "deaths": 1
+  },
+  "t": 984.7
+ },
+ {
+  "id": "client:Db128",
+  "ok": null,
+  "detail": {
+   "why": "OSError(9, 'Bad file descriptor')",
+   "unread": [],
+   "deaths": 1
+  },
+  "t": 984.7
+ },
+ {
+  "id": "client:Db129",
+  "ok": null,
+  "detail": {
+   "why": "OSError(9, 'Bad file descriptor')",
+   "unread": [],
+   "deaths": 0
+  },
+  "t": 984.7
+ },
+ {
+  "id": "client:Db130",
+  "ok": null,
+  "detail": {
+   "why": "OSError(9, 'Bad file descriptor')",
+   "unread": [],
+   "deaths": 0
+  },
+  "t": 984.7
+ },
+ {
+  "id": "client:Db131",
+  "ok": null,
+  "detail": {
+   "why": "OSError(9, 'Bad file descriptor')",
+   "unread": [],
+   "deaths": 0
+  },
+  "t": 984.7
+ },
+ {
+  "id": "client:Db132",
+  "ok": null,
+  "detail": {
+   "why": "OSError(9, 'Bad file descriptor')",
+   "unread": [],
+   "deaths": 0
+  },
+  "t": 984.7
+ },
+ {
+  "id": "client:Db133",
+  "ok": null,
+  "detail": {
+   "why": "OSError(9, 'Bad file descriptor')",
+   "unread": [],
+   "deaths": 1
+  },
+  "t": 984.7
+ },
+ {
+  "id": "client:Db134",
+  "ok": null,
+  "detail": {
+   "why": "OSError(9, 'Bad file descriptor')",
+   "unread": [],
+   "deaths": 0
+  },
+  "t": 984.7
+ },
+ {
+  "id": "client:Db135",
+  "ok": null,
+  "detail": {
+   "why": "OSError(9, 'Bad file descriptor')",
+   "unread": [],
+   "deaths": 1
+  },
+  "t": 984.7
+ },
+ {
+  "id": "client:Db136",
+  "ok": null,
+  "detail": {
+   "why": "OSError(9, 'Bad file descriptor')",
+   "unread": [],
+   "deaths": 0
+  },
+  "t": 984.7
+ },
+ {
+  "id": "client:Db137",
+  "ok": null,
+  "detail": {
+   "why": "OSError(9, 'Bad file descriptor')",
+   "unread": [],
+   "deaths": 1
+  },
+  "t": 984.7
+ },
+ {
+  "id": "client:Db138",
+  "ok": null,
+  "detail": {
+   "why": "OSError(9, 'Bad file descriptor')",
+   "unread": [],
+   "deaths": 0
+  },
+  "t": 984.7
+ },
+ {
+  "id": "client:Db139",
+  "ok": null,
+  "detail": {
+   "why": "OSError(9, 'Bad file descriptor')",
+   "unread": [],
+   "deaths": 1
+  },
+  "t": 984.7
+ },
+ {
+  "id": "client:Db140",
+  "ok": null,
+  "detail": {
+   "why": "OSError(9, 'Bad file descriptor')",
+   "unread": [],
+   "deaths": 0
+  },
+  "t": 984.7
+ },
+ {
+  "id": "client:Db141",
+  "ok": null,
+  "detail": {
+   "why": "OSError(9, 'Bad file descriptor')",
+   "unread": [],
+   "deaths": 1
+  },
+  "t": 984.7
+ },
+ {
+  "id": "client:Db142",
+  "ok": null,
+  "detail": {
+   "why": "OSError(9, 'Bad file descriptor')",
+   "unread": [],
+   "deaths": 1
+  },
+  "t": 984.7
+ },
+ {
+  "id": "client:Db143",
+  "ok": null,
+  "detail": {
+   "why": "OSError(9, 'Bad file descriptor')",
+   "unread": [],
+   "deaths": 0
+  },
+  "t": 984.7
+ },
+ {
+  "id": "client:Db144",
+  "ok": null,
+  "detail": {
+   "why": "OSError(9, 'Bad file descriptor')",
+   "unread": [],
+   "deaths": 0
+  },
+  "t": 984.7
+ },
+ {
+  "id": "client:Db145",
+  "ok": null,
+  "detail": {
+   "why": "OSError(9, 'Bad file descriptor')",
+   "unread": [],
+   "deaths": 0
+  },
+  "t": 984.7
+ },
+ {
+  "id": "client:Db146",
+  "ok": null,
+  "detail": {
+   "why": "OSError(9, 'Bad file descriptor')",
+   "unread": [],
+   "deaths": 1
+  },
+  "t": 984.7
+ },
+ {
+  "id": "client:Db147",
+  "ok": null,
+  "detail": {
+   "why": "OSError(9, 'Bad file descriptor')",
+   "unread": [],
+   "deaths": 1
+  },
+  "t": 984.7
+ },
+ {
+  "id": "client:Db148",
+  "ok": null,
+  "detail": {
+   "why": "OSError(9, 'Bad file descriptor')",
+   "unread": [],
+   "deaths": 0
+  },
+  "t": 984.7
+ },
+ {
+  "id": "client:Db149",
+  "ok": null,
+  "detail": {
+   "why": "OSError(9, 'Bad file descriptor')",
+   "unread": [],
+   "deaths": 1
+  },
+  "t": 984.7
+ },
+ {
+  "id": "client:Db150",
+  "ok": null,
+  "detail": {
+   "why": "OSError(9, 'Bad file descriptor')",
+   "unread": [],
+   "deaths": 1
+  },
+  "t": 984.7
+ },
+ {
+  "id": "client:Db151",
+  "ok": null,
+  "detail": {
+   "why": "OSError(9, 'Bad file descriptor')",
+   "unread": [],
+   "deaths": 0
+  },
+  "t": 984.7
+ },
+ {
+  "id": "client:Db152",
+  "ok": null,
+  "detail": {
+   "why": "OSError(9, 'Bad file descriptor')",
+   "unread": [],
+   "deaths": 0
+  },
+  "t": 984.7
+ },
+ {
+  "id": "client:Db153",
+  "ok": null,
+  "detail": {
+   "why": "OSError(9, 'Bad file descriptor')",
+   "unread": [],
+   "deaths": 1
+  },
+  "t": 984.8
+ },
+ {
+  "id": "client:Db154",
+  "ok": null,
+  "detail": {
+   "why": "OSError(9, 'Bad file descriptor')",
+   "unread": [],
+   "deaths": 1
+  },
+  "t": 984.8
+ },
+ {
+  "id": "client:Db155",
+  "ok": null,
+  "detail": {
+   "why": "OSError(9, 'Bad file descriptor')",
+   "unread": [],
+   "deaths": 1
+  },
+  "t": 984.8
+ },
+ {
+  "id": "client:Db156",
+  "ok": null,
+  "detail": {
+   "why": "OSError(9, 'Bad file descriptor')",
+   "unread": [],
+   "deaths": 0
+  },
+  "t": 984.8
+ },
+ {
+  "id": "client:Db157",
+  "ok": null,
+  "detail": {
+   "why": "OSError(9, 'Bad file descriptor')",
+   "unread": [],
+   "deaths": 0
+  },
+  "t": 984.8
+ },
+ {
+  "id": "client:Db158",
+  "ok": null,
+  "detail": {
+   "why": "OSError(9, 'Bad file descriptor')",
+   "unread": [],
+   "deaths": 1
+  },
+  "t": 984.8
+ },
+ {
+  "id": "client:Db159",
+  "ok": null,
+  "detail": {
+   "why": "OSError(9, 'Bad file descriptor')",
+   "unread": [],
+   "deaths": 1
+  },
+  "t": 984.8
+ },
+ {
+  "id": "client:Db160",
+  "ok": null,
+  "detail": {
+   "why": "OSError(9, 'Bad file descriptor')",
+   "unread": [],
+   "deaths": 0
+  },
+  "t": 984.8
+ },
+ {
+  "id": "client:Db161",
+  "ok": null,
+  "detail": {
+   "why": "OSError(9, 'Bad file descriptor')",
+   "unread": [],
+   "deaths": 0
+  },
+  "t": 984.8
+ },
+ {
+  "id": "client:Db162",
+  "ok": null,
+  "detail": {
+   "why": "OSError(9, 'Bad file descriptor')",
+   "unread": [],
+   "deaths": 0
+  },
+  "t": 984.8
+ },
+ {
+  "id": "client:Db163",
+  "ok": null,
+  "detail": {
+   "why": "OSError(9, 'Bad file descriptor')",
+   "unread": [],
+   "deaths": 1
+  },
+  "t": 984.8
+ },
+ {
+  "id": "client:Db164",
+  "ok": null,
+  "detail": {
+   "why": "OSError(9, 'Bad file descriptor')",
+   "unread": [],
+   "deaths": 0
+  },
+  "t": 984.8
+ },
+ {
+  "id": "client:Db165",
+  "ok": null,
+  "detail": {
+   "why": "OSError(9, 'Bad file descriptor')",
+   "unread": [],
+   "deaths": 0
+  },
+  "t": 984.8
+ },
+ {
+  "id": "client:Db166",
+  "ok": null,
+  "detail": {
+   "why": "OSError(9, 'Bad file descriptor')",
+   "unread": [],
+   "deaths": 0
+  },
+  "t": 984.8
+ },
+ {
+  "id": "client:Db167",
+  "ok": null,
+  "detail": {
+   "why": "OSError(9, 'Bad file descriptor')",
+   "unread": [],
+   "deaths": 1
+  },
+  "t": 984.8
+ },
+ {
+  "id": "client:Db168",
+  "ok": null,
+  "detail": {
+   "why": "OSError(9, 'Bad file descriptor')",
+   "unread": [],
+   "deaths": 1
+  },
+  "t": 984.8
+ },
+ {
+  "id": "client:Db169",
+  "ok": null,
+  "detail": {
+   "why": "OSError(9, 'Bad file descriptor')",
+   "unread": [],
+   "deaths": 1
+  },
+  "t": 984.8
+ },
+ {
+  "id": "client:Db170",
+  "ok": null,
+  "detail": {
+   "why": "OSError(9, 'Bad file descriptor')",
+   "unread": [],
+   "deaths": 0
+  },
+  "t": 984.8
+ },
+ {
+  "id": "client:Db171",
+  "ok": null,
+  "detail": {
+   "why": "OSError(9, 'Bad file descriptor')",
+   "unread": [],
+   "deaths": 0
+  },
+  "t": 984.8
+ },
+ {
+  "id": "client:Db172",
+  "ok": null,
+  "detail": {
+   "why": "OSError(9, 'Bad file descriptor')",
+   "unread": [],
+   "deaths": 0
+  },
+  "t": 984.8
+ },
+ {
+  "id": "client:Db173",
+  "ok": null,
+  "detail": {
+   "why": "OSError(9, 'Bad file descriptor')",
+   "unread": [],
+   "deaths": 0
+  },
+  "t": 984.8
+ },
+ {
+  "id": "client:Db174",
+  "ok": null,
+  "detail": {
+   "why": "OSError(9, 'Bad file descriptor')",
+   "unread": [],
+   "deaths": 1
+  },
+  "t": 984.8
+ },
+ {
+  "id": "client:Db175",
+  "ok": null,
+  "detail": {
+   "why": "OSError(9, 'Bad file descriptor')",
+   "unread": [],
+   "deaths": 1
+  },
+  "t": 984.8
+ },
+ {
+  "id": "client:Db176",
+  "ok": null,
+  "detail": {
+   "why": "OSError(9, 'Bad file descriptor')",
+   "unread": [],
+   "deaths": 0
+  },
+  "t": 984.8
+ },
+ {
+  "id": "client:Db177",
+  "ok": null,
+  "detail": {
+   "why": "OSError(9, 'Bad file descriptor')",
+   "unread": [],
+   "deaths": 0
+  },
+  "t": 984.8
+ },
+ {
+  "id": "client:Db178",
+  "ok": null,
+  "detail": {
+   "why": "OSError(9, 'Bad file descriptor')",
+   "unread": [],
+   "deaths": 1
+  },
+  "t": 984.8
+ },
+ {
+  "id": "client:Db179",
+  "ok": null,
+  "detail": {
+   "why": "OSError(9, 'Bad file descriptor')",
+   "unread": [],
+   "deaths": 1
+  },
+  "t": 984.8
+ },
+ {
+  "id": "client:Db180",
+  "ok": null,
+  "detail": {
+   "why": "OSError(9, 'Bad file descriptor')",
+   "unread": [],
+   "deaths": 0
+  },
+  "t": 984.8
+ },
+ {
+  "id": "client:Db181",
+  "ok": null,
+  "detail": {
+   "why": "OSError(9, 'Bad file descriptor')",
+   "unread": [],
+   "deaths": 1
+  },
+  "t": 984.8
+ },
+ {
+  "id": "client:Db182",
+  "ok": null,
+  "detail": {
+   "why": "OSError(9, 'Bad file descriptor')",
+   "unread": [],
+   "deaths": 0
+  },
+  "t": 984.8
+ },
+ {
+  "id": "client:Db183",
+  "ok": null,
+  "detail": {
+   "why": "OSError(9, 'Bad file descriptor')",
+   "unread": [],
+   "deaths": 0
+  },
+  "t": 984.8
+ },
+ {
+  "id": "client:Db184",
+  "ok": null,
+  "detail": {
+   "why": "OSError(9, 'Bad file descriptor')",
+   "unread": [],
+   "deaths": 0
+  },
+  "t": 984.8
+ },
+ {
+  "id": "client:Db185",
+  "ok": null,
+  "detail": {
+   "why": "OSError(9, 'Bad file descriptor')",
+   "unread": [],
+   "deaths": 1
+  },
+  "t": 984.8
+ },
+ {
+  "id": "client:Db186",
+  "ok": null,
+  "detail": {
+   "why": "OSError(9, 'Bad file descriptor')",
+   "unread": [],
+   "deaths": 1
+  },
+  "t": 984.8
+ },
+ {
+  "id": "client:Db187",
+  "ok": null,
+  "detail": {
+   "why": "OSError(9, 'Bad file descriptor')",
+   "unread": [],
+   "deaths": 0
+  },
+  "t": 984.8
+ },
+ {
+  "id": "client:Db188",
+  "ok": null,
+  "detail": {
+   "why": "OSError(9, 'Bad file descriptor')",
+   "unread": [],
+   "deaths": 0
+  },
+  "t": 984.8
+ },
+ {
+  "id": "client:Db189",
+  "ok": null,
+  "detail": {
+   "why": "OSError(9, 'Bad file descriptor')",
+   "unread": [],
+   "deaths": 0
+  },
+  "t": 984.8
+ }
+]

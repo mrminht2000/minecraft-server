@@ -1,0 +1,80 @@
+   108.7 chat.type.advancement.task(Db022, chat.square_brackets(advancements.story.enter_the_nether.title()))
+   109.4 [🗡 Garrett the Cutpurse → @Db022] Well look who wandered off the king's road — 3 iron ingots keeps my blade sheathed!
+   110.2 multiplayer.player.joined(Db023)
+   110.2 chat.type.advancement.task(Db023, chat.square_brackets(advancements.story.enter_the_end.title()))
+   110.3 chat.type.advancement.task(Db022, chat.square_brackets(advancements.story.obtain_armor.title()))
+   110.6 multiplayer.player.joined(🔥 [Outlaw] Malakor)
+   110.6 ✦ Welcome to Valoria, Db022.
+   110.6 Call @god anywhere for blessings, dawn, clear skies, or guidance.
+   110.6 Look at any NPC or tag @name to speak, trade, or take errands.
+   110.6 Hang a Bell at home to ward off outlaw spawns, or type !afk when away.
+   110.6 Unsure where to begin? Type !next. For all words of power, type !guide.
+   111.9 chat.type.advancement.challenge(Db023, chat.square_brackets(advancements.nether.netherite_armor.title()))
+   112.5 multiplayer.player.joined(Db024)
+   112.6 multiplayer.player.joined(👁 [Boss] Malrec)
+   114.1 chat.type.advancement.challenge(Db024, chat.square_brackets(advancements.nether.netherite_armor.title()))
+   114.7 multiplayer.player.joined(♛ [Boss] Kaelen)
+   116.4 [Valoria] ⚔ Malakor the Ashblade drew steel against Db022.
+   116.8 [bar] ✦ Malakor heats his blade: step away!
+   116.8 [🔥 Malakor the Ashblade → @Db022] Soft skin, shiny pack! Toss Malakor 4 gold ingots or fight in the ash! Bah... the fires burn low in me today.
+   117.9 multiplayer.player.left(⚔ [Outlaw] Riven)
+   117.9 multiplayer.player.left(Db003)
+   119.1 multiplayer.player.left(🌌 [Boss] Valkyr)
+   119.1 multiplayer.player.left(Db012)
+   122.2 [✦ Malakor → @Db022] Catch!
+   122.2 [bar] ✦ Malakor will throw the axe. Dodge, don't block!
+   123.1 multiplayer.player.left(🕸 [Witch] Morrigan)
+   123.2 multiplayer.player.left(Db009)
+   123.3 multiplayer.player.joined(Db025)
+   123.6 [🔥 Malakor the Ashblade → @Db022] A worthy strike, Db022!
+   123.6 [🔥 Malakor the Ashblade → @Db022] Blood and brimstone! Malakor's ashblade thirsts!
+   124.4 multiplayer.player.joined(Db026)
+   124.5 chat.type.advancement.task(Db026, chat.square_brackets(advancements.story.enter_the_end.title()))
+   125.0 chat.type.advancement.task(Db025, chat.square_brackets(advancements.story.shiny_gear.title()))
+   125.5 multiplayer.player.joined(⚔ [Outlaw] Riven)
+   125.9 multiplayer.player.left(Db015)
+   125.9 multiplayer.player.left(🌋 [Boss] Ignis)
+   126.0 chat.type.advancement.task(Db026, chat.square_brackets(advancements.story.shiny_gear.title()))
+   126.1 multiplayer.player.left(Db010)
+   126.1 multiplayer.player.left(🌊 [Outlaw] Thalassa)
+   126.2 [✦ Malakor → @Db022] Catch!
+   126.2 [bar] ✦ Malakor will throw the axe. Dodge, don't block!
+   126.4 multiplayer.player.joined(🌌 [Boss] Valkyr)
+   127.3 death.attack.player(🗡 [Rogue] Garrett, Db018)
+   127.4 multiplayer.player.left(🗡 [Rogue] Garrett)
+   128.5 multiplayer.player.joined(Db027)
+   129.5 death.attack.onFire.player(Db022, 🔥 [Outlaw] Malakor)
+   129.8 text.graves.created_at(278, 90, -15, The Nether, ∞)
+   129.8 [🔥 Malakor the Ashblade → @Db022] You hardly raised a shield, Db022. Lift it between your blows, and you will last longer.
+   129.8 [🔥 Malakor the Ashblade, Bane of Db022 → @Db022] Fall before me, Db022! I claim 'Bane of Db022' — return when thy blade is sharper!
+   129.8 [Valoria] Malakor the Ashblade grows stronger from your fall, yet still dreads water and rain.
+   129.8 [Valoria] Malakor the Ashblade holds the field for two minutes.
+Come back, alone or with friends: strike first, and the fight is on again.
+   130.2 chat.type.advancement.challenge(Db027, chat.square_brackets(advancements.nether.netherite_armor.title()))
+   130.5 multiplayer.player.left(Db018)
+   130.7 multiplayer.player.joined(Db028)
+   130.8 multiplayer.player.joined(🕸 [Witch] Morrigan)
+   131.3 multiplayer.player.joined(Db029)
+   131.3 chat.type.advancement.task(Db029, chat.square_brackets(advancements.story.enter_the_nether.title()))
+   131.4 multiplayer.player.left(🧪 [Outlaw] Sylas)
+   131.4 multiplayer.player.joined(Db030)
+   131.5 multiplayer.player.left(Db006)
+   132.2 chat.type.advancement.task(Db029, chat.square_brackets(advancements.nether.find_bastion.title()))
+   132.4 chat.type.advancement.challenge(Db028, chat.square_brackets(advancements.nether.netherite_armor.title()))
+   132.8 chat.type.advancement.challenge(Db029, chat.square_brackets(advancements.nether.netherite_armor.title()))
+   132.9 multiplayer.player.joined(🗡 [Rogue] Garrett)
+   133.1 chat.type.advancement.task(Db030, chat.square_brackets(advancements.story.shiny_gear.title()))
+   133.4 multiplayer.player.joined(🌋 [Boss] Ignis)
+   133.9 multiplayer.player.joined(🌊 [Outlaw] Thalassa)
+   135.0 death.attack.player(Db020, 🔱 [Outlaw] Corvus)
+   136.7 multiplayer.player.joined(Db031)
+   138.4 chat.type.advancement.challenge(Db031, chat.square_brackets(advancements.nether.netherite_armor.title()))
+   139.0 death.attack.spear(Db016, 🏜 [Outlaw] Zahir)
+   139.1 multiplayer.player.joined(🧪 [Outlaw] Sylas)
+   139.2 [Valoria] ⚔ Garrett the Cutpurse drew steel against Db028.
+   141.0 [🗡 Garrett the Cutpurse → @Db016] Hold it right there, traveler! These woods belong to Garrett — hand over 3 iron ingots for safe passage, or taste cold stone! Slept well, ate better. My knife fair hums today!
+   141.0 [🗡 Garrett the Cutpurse → @Db020] Easy now, friend! Pay Garrett 3 iron ingots to cross clean, or we both spill good daylight! Slept well, ate better. My knife fair hums today!
+   141.0 [🗡 Garrett the Cutpurse → @Db022] Well look who wandered off the king's road — 3 iron ingots keeps my blade sheathed! Slept well, ate better. My knife fair hums today!
+   141.0 [🗡 Garrett the Cutpurse → @Db028] Hold it right there, traveler! These woods belong to Garrett — hand over 3 iron ingots for safe passage, or taste cold stone! Slept well, ate better. My knife fair hums today!
+   146.2 [🗡 Garrett the Cutpurse → @Db028] Keep up, Db028!
+   148.4 death.attack.player(Db024, ♛ [Boss] Kaelen)

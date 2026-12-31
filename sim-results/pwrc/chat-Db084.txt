@@ -1,0 +1,101 @@
+   359.9 multiplayer.player.left(Db075)
+   360.1 chat.type.advancement.task(Db083, chat.square_brackets(advancements.story.shiny_gear.title()))
+   360.4 multiplayer.player.joined(♛ [Boss] Kaelen)
+   361.4 chat.type.advancement.task(Db084, chat.square_brackets(advancements.story.obtain_armor.title()))
+   361.6 multiplayer.player.joined(🌊 [Outlaw] Thalassa)
+   361.7 ✦ Welcome to Valoria, Db084.
+   361.7 Call @god anywhere for blessings, dawn, clear skies, or guidance.
+   361.7 Look at any NPC or tag @name to speak, trade, or take errands.
+   361.7 Hang a Bell at home to ward off outlaw spawns, or type !afk when away.
+   361.7 Unsure where to begin? Type !next. For all words of power, type !guide.
+   366.5 [🌊 Captain Thalassa the Tidebreaker → @Db084] Salt spray and flashing bronze! Turn about for Thalassa, or draw steel!
+   368.1 [Valoria] ⚔ Captain Thalassa the Tidebreaker drew steel against Db084.
+   369.2 multiplayer.player.left(🔥 [Outlaw] Malakor)
+   369.2 multiplayer.player.left(Db069)
+   372.2 multiplayer.player.left(🏹 [Outlaw] Vexia)
+   372.2 multiplayer.player.left(Db058)
+   372.3 death.attack.player(Db072, 🗡 [Rogue] Garrett)
+   372.5 [🌊 Captain Thalassa the Tidebreaker → @Db084] A sharp tremor in the veil!
+   374.4 multiplayer.player.joined(Db085)
+   374.4 chat.type.advancement.task(Db085, chat.square_brackets(advancements.story.enter_the_nether.title()))
+   375.0 death.attack.player(Db071, 👁 [Boss] Malrec)
+   375.4 chat.type.advancement.task(Db085, chat.square_brackets(advancements.nether.find_bastion.title()))
+   375.9 chat.type.advancement.task(Db085, chat.square_brackets(advancements.story.shiny_gear.title()))
+   376.0 death.attack.fall.player(🌋 [Boss] Ignis, Db074)
+   376.0 multiplayer.player.left(🌋 [Boss] Ignis)
+   376.1 multiplayer.player.joined(🔥 [Outlaw] Malakor)
+   377.2 [✦ Thalassa → @Db084] The sea has no shore tonight. It comes to you!
+   377.2 [bar] ✦ Thalassa calls down the storm!
+   377.5 multiplayer.player.joined(Db086)
+   379.0 chat.type.advancement.challenge(Db086, chat.square_brackets(advancements.nether.netherite_armor.title()))
+   379.2 multiplayer.player.left(Db074)
+   379.4 multiplayer.player.joined(🏹 [Outlaw] Vexia)
+   379.5 multiplayer.player.joined(Db087)
+   379.5 chat.type.advancement.task(Db087, chat.square_brackets(advancements.story.enter_the_nether.title()))
+   381.0 chat.type.advancement.challenge(Db087, chat.square_brackets(advancements.nether.netherite_armor.title()))
+   381.2 multiplayer.player.joined(🌋 [Boss] Ignis)
+   381.4 [✦ Thalassa → @Db084] The sea has no shore tonight. It comes to you!
+   381.4 [bar] ✦ Thalassa calls down the storm!
+   384.6 multiplayer.player.left(🧪 [Outlaw] Sylas)
+   384.6 multiplayer.player.left(Db073)
+   385.8 [✦ Thalassa → @Db084] Light them up!
+   385.8 [bar] ✦ Thalassa points at the clouds. Leave the sparks!
+   389.6 [✦ Thalassa → @Db084] Brace, landling!
+   389.6 [bar] ✦ Thalassa raises the sea. Run to the side!
+   390.0 multiplayer.player.joined(Db088)
+   391.0 death.attack.arrow(🕸 [Witch] Morrigan, 🌿 [Ranger] Rowan)
+   391.0 multiplayer.player.left(🕸 [Witch] Morrigan)
+   391.5 chat.type.advancement.challenge(Db088, chat.square_brackets(advancements.nether.netherite_armor.title()))
+   391.8 multiplayer.player.joined(🧪 [Outlaw] Sylas)
+   392.5 [🌊 Captain Thalassa the Tidebreaker → @Db084] My vessel cracks... the tide endures!
+   394.1 multiplayer.player.left(Db081)
+   394.4 multiplayer.player.joined(Db089)
+   395.1 death.attack.player(Db084, 🌊 [Outlaw] Thalassa)
+   395.4 text.graves.created_at(258, 62, 4, Overworld, ∞)
+   395.4 [🌊 Captain Thalassa the Tidebreaker → @Db084] You hardly raised a shield, Db084. Lift it between your blows, and you will last longer.
+   395.4 [🌊 Captain Thalassa the Tidebreaker, Bane of Db084 → @Db084] Fall before me, Db084! I claim 'Bane of Db084' — return when thy blade is sharper!
+   395.4 [Valoria] Captain Thalassa the Tidebreaker grows stronger from your fall, yet still dreads falling blows.
+   395.4 [Valoria] Captain Thalassa the Tidebreaker holds the field for two minutes.
+Come back, alone or with friends: strike first, and the fight is on again.
+   395.9 chat.type.advancement.task(Db089, chat.square_brackets(advancements.story.shiny_gear.title()))
+   396.1 multiplayer.player.joined(🕸 [Witch] Morrigan)
+   397.7 death.attack.player(Db079, 🏜 [Outlaw] Zahir)
+   397.9 multiplayer.player.left(🗡 [Rogue] Garrett)
+   398.0 multiplayer.player.left(Db072)
+   399.7 [🕸 Morrigan the Hexblade → @Db071] The night mist belongs to Morrigan, traveler! Step off this shadowed road — or taste my cobwebs and curses! The brew went sour, and so did my head...
+   399.7 [🕸 Morrigan the Hexblade → @Db089] Care to wander alone past midnight? Morrigan's hexes love bold company! The brew went sour, and so did my head...
+   399.8 [🕸 Morrigan the Hexblade → @Db084] The night mist belongs to Morrigan, traveler! Step off this shadowed road — or taste my cobwebs and curses! The brew went sour, and so did my head...
+   399.8 [🕸 Morrigan the Hexblade → @Db079] Care to wander alone past midnight? Morrigan's hexes love bold company! The brew went sour, and so did my head...
+   400.7 multiplayer.player.left(👁 [Boss] Malrec)
+   400.7 multiplayer.player.left(Db071)
+   402.6 [Valoria] ⚔ Morrigan the Hexblade drew steel against Db089.
+   402.8 [🌿 Rowan the Ranger → @Db089] Good to see an honest face out here! Keep an eye on the hills — bandit tracks were fresh this morning.
+   403.2 multiplayer.player.joined(Db090)
+   404.7 chat.type.advancement.task(Db090, chat.square_brackets(advancements.story.obtain_armor.title()))
+   405.1 multiplayer.player.joined(🗡 [Rogue] Garrett)
+   406.0 multiplayer.player.joined(Db091)
+   406.0 chat.type.advancement.task(Db091, chat.square_brackets(advancements.story.enter_the_end.title()))
+   407.1 death.attack.player(🔱 [Outlaw] Corvus, Db078)
+   407.1 multiplayer.player.left(🔱 [Outlaw] Corvus)
+   407.5 chat.type.advancement.task(Db091, chat.square_brackets(advancements.story.shiny_gear.title()))
+   407.8 multiplayer.player.joined(👁 [Boss] Malrec)
+   408.6 [✦ Morrigan → @Db089] Come, my pretty ones. Supper!
+   410.3 multiplayer.player.left(Db078)
+   410.6 multiplayer.player.joined(Db092)
+   410.6 death.attack.mob(Db083, Oathbound Wraith)
+   411.2 death.attack.player(❄ [Outlaw] Bjorn, Db080)
+   411.2 multiplayer.player.left(❄ [Outlaw] Bjorn)
+   411.5 death.attack.player(⚔ [Outlaw] Riven, Db076)
+   411.5 multiplayer.player.left(⚔ [Outlaw] Riven)
+   411.8 [🕸 Morrigan the Hexblade → @Db083] The night mist belongs to Morrigan, traveler! Step off this shadowed road — or taste my cobwebs and curses! The brew went sour, and so did my head...
+   412.1 chat.type.advancement.task(Db092, chat.square_brackets(advancements.story.obtain_armor.title()))
+   412.4 multiplayer.player.joined(🔱 [Outlaw] Corvus)
+   414.6 multiplayer.player.joined(Db093)
+   414.7 multiplayer.player.left(Db080)
+   414.7 multiplayer.player.left(Db076)
+   415.3 multiplayer.player.joined(Db094)
+   415.5 [🕸 Morrigan the Hexblade → @Db089] No breather for you, Db089!
+   416.2 chat.type.advancement.task(Db093, chat.square_brackets(advancements.story.obtain_armor.title()))
+   416.5 multiplayer.player.joined(❄ [Outlaw] Bjorn)
+   416.8 chat.type.advancement.challenge(Db094, chat.square_brackets(advancements.nether.netherite_armor.title()))
+   417.1 multiplayer.player.joined(⚔ [Outlaw] Riven)

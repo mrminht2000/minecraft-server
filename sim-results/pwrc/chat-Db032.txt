@@ -1,0 +1,62 @@
+   126.1 multiplayer.player.left(🗡 [Rogue] Garrett)
+   126.2 multiplayer.player.left(Db018)
+   127.3 chat.type.advancement.task(Db032, chat.square_brackets(advancements.story.obtain_armor.title()))
+   127.6 multiplayer.player.joined(🌊 [Outlaw] Thalassa)
+   127.6 ✦ Welcome to Valoria, Db032.
+   127.6 Call @god anywhere for blessings, dawn, clear skies, or guidance.
+   127.6 Look at any NPC or tag @name to speak, trade, or take errands.
+   127.6 Hang a Bell at home to ward off outlaw spawns, or type !afk when away.
+   127.6 Unsure where to begin? Type !next. For all words of power, type !guide.
+   128.8 multiplayer.player.left(👁 [Boss] Malrec)
+   128.8 multiplayer.player.left(Db012)
+   129.5 multiplayer.player.left(🏹 [Outlaw] Vexia)
+   129.5 multiplayer.player.left(Db011)
+   129.8 death.attack.player(🔥 [Outlaw] Malakor, Db024)
+   129.8 multiplayer.player.left(🔥 [Outlaw] Malakor)
+   130.0 death.attack.onFire(Db024)
+   131.6 multiplayer.player.joined(Db033)
+   132.9 multiplayer.player.left(Db024)
+   133.1 chat.type.advancement.task(Db033, chat.square_brackets(advancements.story.shiny_gear.title()))
+   133.1 multiplayer.player.joined(Db034)
+   133.2 chat.type.advancement.task(Db034, chat.square_brackets(advancements.story.enter_the_nether.title()))
+   133.4 multiplayer.player.joined(🗡 [Rogue] Garrett)
+   133.4 [🌊 Captain Thalassa the Tidebreaker → @Db032] Ahoy, landlubber! These tides belong to Captain Thalassa — sail wide or feed the deep!
+   134.1 chat.type.advancement.task(Db034, chat.square_brackets(advancements.nether.find_bastion.title()))
+   134.2 multiplayer.player.joined(Db035)
+   134.3 chat.type.advancement.task(Db035, chat.square_brackets(advancements.story.enter_the_end.title()))
+   134.7 chat.type.advancement.task(Db034, chat.square_brackets(advancements.story.obtain_armor.title()))
+   134.8 multiplayer.player.joined(Db036)
+   135.0 multiplayer.player.joined(🔥 [Outlaw] Malakor)
+   135.0 [Valoria] ⚔ Captain Thalassa the Tidebreaker drew steel against Db032.
+   135.8 chat.type.advancement.challenge(Db035, chat.square_brackets(advancements.nether.netherite_armor.title()))
+   136.1 multiplayer.player.joined(👁 [Boss] Malrec)
+   136.4 chat.type.advancement.task(Db036, chat.square_brackets(advancements.story.shiny_gear.title()))
+   136.8 multiplayer.player.joined(🏹 [Outlaw] Vexia)
+   137.9 [🌊 Captain Thalassa the Tidebreaker → @Db032] A sharp tremor in the veil!
+   140.9 [✦ Thalassa → @Db032] The sea has no shore tonight. It comes to you!
+   140.9 [bar] ✦ Thalassa calls down the storm!
+   141.5 chat.type.advancement.task(Db029, chat.square_brackets(advancements.story.deflect_arrow.title()))
+   142.2 multiplayer.player.left(♛ [Boss] Kaelen)
+   142.2 multiplayer.player.left(Db021)
+   145.1 [✦ Thalassa → @Db032] The sea has no shore tonight. It comes to you!
+   145.1 [bar] ✦ Thalassa calls down the storm!
+   147.7 multiplayer.player.joined(Db037)
+   149.2 chat.type.advancement.task(Db037, chat.square_brackets(advancements.story.shiny_gear.title()))
+   149.4 multiplayer.player.joined(♛ [Boss] Kaelen)
+   153.6 death.attack.player(⚔ [Outlaw] Riven, Db025)
+   153.6 multiplayer.player.left(⚔ [Outlaw] Riven)
+   153.8 [✦ Thalassa → @Db032] Here comes the tide!
+   153.8 [bar] ✦ Thalassa will ride the rain at you. Sidestep!
+   155.7 death.attack.player(🌊 [Outlaw] Thalassa, Db032)
+   155.7 multiplayer.player.left(🌊 [Outlaw] Thalassa)
+   155.8 [bar] Captain Thalassa the Tidebreaker will remember how you fight.
+   155.8 [🌊 Captain Thalassa the Tidebreaker → @Db032] The tide turns against me... fair winds, sailor...
+   155.8 [Valoria] Captain Thalassa the Tidebreaker falls. Orin Ironforge will pay for this deed.
+   155.8 [Valoria] Spoils from Captain Thalassa the Tidebreaker: 1x nautilus shell, 3x prismarine crystals.
+   156.1 death.attack.player(🕸 [Witch] Morrigan, Db016)
+   156.1 multiplayer.player.left(🕸 [Witch] Morrigan)
+   157.1 multiplayer.player.joined(Db038)
+   157.1 multiplayer.player.left(Db025)
+   158.6 chat.type.advancement.task(Db038, chat.square_brackets(advancements.story.shiny_gear.title()))
+   158.6 death.attack.player(🔥 [Outlaw] Malakor, Db034)
+   158.6 multiplayer.player.left(🔥 [Outlaw] Malakor)

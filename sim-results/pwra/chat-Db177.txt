@@ -1,0 +1,51 @@
+   858.7 chat.type.advancement.task(Db177, chat.square_brackets(advancements.story.obtain_armor.title()))
+   859.0 ✦ Welcome to Valoria, Db177.
+   859.0 Call @god anywhere for blessings, dawn, clear skies, or guidance.
+   859.0 Look at any NPC or tag @name to speak, trade, or take errands.
+   859.0 Hang a Bell at home to ward off outlaw spawns, or type !afk when away.
+   859.0 Unsure where to begin? Type !next. For all words of power, type !guide.
+   859.1 multiplayer.player.joined(🗡 [Rogue] Garrett)
+   860.4 death.attack.player(🌊 [Outlaw] Thalassa, Db164)
+   860.4 multiplayer.player.left(🌊 [Outlaw] Thalassa)
+   863.5 multiplayer.player.left(Db164)
+   863.5 [🗡 Garrett the Cutpurse → @Db158] Easy now, friend! Pay Garrett 3 iron ingots to cross clean, or we both spill good daylight! Ugh... slept in a ditch again. Mind my bad knee.
+   863.5 [🗡 Garrett the Cutpurse → @Db177] Well look who wandered off the king's road — 3 iron ingots keeps my blade sheathed! Ugh... slept in a ditch again. Mind my bad knee.
+   863.6 multiplayer.player.joined(Db178)
+   865.2 chat.type.advancement.task(Db178, chat.square_brackets(advancements.story.obtain_armor.title()))
+   865.4 multiplayer.player.joined(🌊 [Outlaw] Thalassa)
+   865.6 death.attack.spear(Db172, 🏜 [Outlaw] Zahir)
+   870.9 death.attack.player(❄ [Outlaw] Bjorn, Db174)
+   871.0 multiplayer.player.left(❄ [Outlaw] Bjorn)
+   872.0 chat.type.advancement.task(Db176, chat.square_brackets(advancements.story.deflect_arrow.title()))
+   872.6 [🗡 Garrett the Cutpurse → @Db172] Hold it right there, traveler! These woods belong to Garrett — hand over 3 iron ingots for safe passage, or taste cold stone! Ugh... slept in a ditch again. Mind my bad knee.
+   874.3 multiplayer.player.left(Db174)
+   876.3 multiplayer.player.left(👁 [Boss] Malrec)
+   876.3 multiplayer.player.left(Db158)
+   880.2 death.attack.player(🔥 [Outlaw] Malakor, Db171)
+   880.2 multiplayer.player.left(🔥 [Outlaw] Malakor)
+   880.6 death.attack.player(🧪 [Outlaw] Sylas, Db173)
+   880.7 multiplayer.player.left(🧪 [Outlaw] Sylas)
+   883.4 multiplayer.player.left(Db171)
+   884.0 multiplayer.player.left(Db173)
+   890.7 [Valoria] ⚔ Garrett the Cutpurse drew steel against Db177.
+   891.2 multiplayer.player.left(🏜 [Outlaw] Zahir)
+   891.2 multiplayer.player.left(Db172)
+   892.4 death.attack.player(⚔ [Outlaw] Riven, Db165)
+   892.4 multiplayer.player.left(⚔ [Outlaw] Riven)
+   892.6 [🗡 Garrett the Cutpurse → @Db177] Whoa! Save those heavy swings for richer bandits, Db177!
+   895.6 multiplayer.player.left(Db165)
+   896.7 [🗡 Garrett the Cutpurse → @Db177] Smoke bomb! Try hitting what you can't see!
+   897.5 death.attack.mob(Db168, Oathbound Wraith)
+   897.9 death.attack.player(Db178, 🌊 [Outlaw] Thalassa)
+   898.4 chat.type.advancement.task(Db169, chat.square_brackets(advancements.story.deflect_arrow.title()))
+   899.8 [🗡 Garrett the Cutpurse → @Db168] Well look who wandered off the king's road — 3 iron ingots keeps my blade sheathed! Ugh... slept in a ditch again. Mind my bad knee.
+   899.8 [🗡 Garrett the Cutpurse → @Db178] Hold it right there, traveler! These woods belong to Garrett — hand over 3 iron ingots for safe passage, or taste cold stone! Ugh... slept in a ditch again. Mind my bad knee.
+   907.2 death.attack.player(Db166, 🕸 [Witch] Morrigan)
+   908.8 [🗡 Garrett the Cutpurse → @Db166] Well look who wandered off the king's road — 3 iron ingots keeps my blade sheathed! Ugh... slept in a ditch again. Mind my bad knee.
+   911.0 death.attack.onFire.player(Db169, 🌋 [Boss] Ignis)
+   911.1 death.attack.player(🗡 [Rogue] Garrett, Db177)
+   911.1 multiplayer.player.left(🗡 [Rogue] Garrett)
+   911.3 [bar] Garrett the Cutpurse will remember how you fight.
+   911.3 [🗡 Garrett the Cutpurse → @Db177] Blast it... I should've robbed a softer traveler today...
+   911.3 [Valoria] Garrett the Cutpurse falls. Orin Ironforge will pay for this deed.
+   911.3 [Valoria] Spoils from Garrett the Cutpurse: iron sword (41% dur).

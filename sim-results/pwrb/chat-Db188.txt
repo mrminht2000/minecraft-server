@@ -1,0 +1,72 @@
+   860.6 chat.type.advancement.challenge(Db188, chat.square_brackets(advancements.nether.netherite_armor.title()))
+   860.7 multiplayer.player.left(Db176)
+   860.8 multiplayer.player.joined(♛ [Boss] Kaelen)
+   860.9 multiplayer.player.joined(Db189)
+   861.1 ✦ Welcome to Valoria, Db188.
+   861.1 Call @god anywhere for blessings, dawn, clear skies, or guidance.
+   861.1 Look at any NPC or tag @name to speak, trade, or take errands.
+   861.1 Hang a Bell at home to ward off outlaw spawns, or type !afk when away.
+   861.1 Unsure where to begin? Type !next. For all words of power, type !guide.
+   862.4 chat.type.advancement.task(Db189, chat.square_brackets(advancements.story.shiny_gear.title()))
+   862.7 multiplayer.player.joined(🧪 [Outlaw] Sylas)
+   864.9 death.attack.player(🔥 [Outlaw] Malakor, Db183)
+   864.9 multiplayer.player.left(🔥 [Outlaw] Malakor)
+   865.1 [♛ Sir Kaelen the Fallen → @Db188] Stay thy step, traveler. Sir Kaelen grants thee the honor of steel — fight well, or turn aside in peace.
+   865.4 death.attack.player(Db179, 🗡 [Rogue] Garrett)
+   866.1 death.attack.player(🌊 [Outlaw] Thalassa, Db182)
+   866.1 multiplayer.player.left(🌊 [Outlaw] Thalassa)
+   866.8 multiplayer.player.left(🏜 [Outlaw] Zahir)
+   866.9 multiplayer.player.left(Db178)
+   867.3 multiplayer.player.left(🔱 [Outlaw] Corvus)
+   867.4 multiplayer.player.left(Db169)
+   867.8 [Valoria] ⚔ Sir Kaelen the Fallen drew steel against Db188.
+   868.1 multiplayer.player.left(Db183)
+   869.3 multiplayer.player.left(Db182)
+   871.6 [♛ Sir Kaelen the Fallen → @Db188] Too slow to parry, Db188!
+   873.7 [✦ Kaelen → @Db188] To me, old friend! One more charge!
+   873.7 [bar] ✦ Kaelen whistles for a horse. Shield up!
+   876.9 [bar] ✦ Kaelen charges! SHIELD UP!
+   877.4 death.attack.fall(🌋 [Boss] Ignis)
+   877.4 multiplayer.player.left(🌋 [Boss] Ignis)
+   880.6 multiplayer.player.left(Db187)
+   884.2 multiplayer.player.left(⚔ [Outlaw] Riven)
+   884.3 multiplayer.player.left(Db167)
+   886.5 death.attack.player(Db181, ❄ [Outlaw] Bjorn)
+   891.0 multiplayer.player.left(🗡 [Rogue] Garrett)
+   891.1 multiplayer.player.left(Db179)
+   891.2 [✦ Kaelen → @Db188] Kneel before the blade I betrayed!
+   891.2 [bar] ✦ Kaelen gathers light. Step off the line!
+   896.2 [bar] ✦ Kaelen lowers their Spear to charge!
+   900.2 [✦ Kaelen → @Db188] Rise and bite, old promises!
+   900.2 [bar] ✦ Kaelen wakes the fangs. Step off the line!
+   901.3 death.attack.player(🕸 [Witch] Morrigan, Db177)
+   901.3 multiplayer.player.left(🕸 [Witch] Morrigan)
+   903.6 [♛ Sir Kaelen the Fallen → @Db188] A strike worthy of the old order, Db188!
+   904.4 [bar] ✦ Kaelen calls a wraith!
+   904.4 multiplayer.player.left(Db177)
+   909.3 death.attack.player(🧪 [Outlaw] Sylas, Db189)
+   909.3 multiplayer.player.left(🧪 [Outlaw] Sylas)
+   909.9 [✦ Kaelen → @Db188] To me, old friend! One more charge!
+   909.9 [bar] ✦ Kaelen whistles for a horse. Shield up!
+   912.1 multiplayer.player.left(❄ [Outlaw] Bjorn)
+   912.1 multiplayer.player.left(Db181)
+   912.4 multiplayer.player.left(Db189)
+   913.2 [bar] ✦ Kaelen charges! SHIELD UP!
+   916.4 [bar] ✦ Kaelen calls a wraith!
+   919.8 death.attack.player(🌌 [Boss] Valkyr, Db180)
+   919.8 multiplayer.player.left(🌌 [Boss] Valkyr)
+   920.1 death.attack.mace_smash(Db185, 👁 [Boss] Malrec)
+   920.4 death.attack.player(🏹 [Outlaw] Vexia, Db184)
+   920.4 multiplayer.player.left(🏹 [Outlaw] Vexia)
+   922.4 [✦ Kaelen → @Db188] Rise and bite, old promises!
+   922.4 [bar] ✦ Kaelen wakes the fangs. Step off the line!
+   923.0 multiplayer.player.left(Db180)
+   923.7 [♛ Sir Kaelen the Fallen → @Db188] Though my oath bleeds, Kaelen yields to no shadow!
+   923.7 multiplayer.player.left(Db184)
+   928.1 [bar] ✦ Kaelen lowers their Spear to charge!
+   933.3 death.attack.player(♛ [Boss] Kaelen, Db188)
+   933.3 multiplayer.player.left(♛ [Boss] Kaelen)
+   933.3 [bar] Sir Kaelen the Fallen will remember how you fight.
+   933.3 [♛ Sir Kaelen the Fallen → @Db188] Well struck, champion... Valoria still breeds knights of true mettle...
+   933.3 [Valoria] Sir Kaelen the Fallen falls. Orin Ironforge will pay for this deed.
+   933.3 [Valoria] Spoils from Sir Kaelen the Fallen: 1x golden apple, 3x emerald.

@@ -1,0 +1,70 @@
+   839.0 death.attack.player(🧪 [Outlaw] Sylas, Db160)
+   839.0 multiplayer.player.left(🧪 [Outlaw] Sylas)
+   839.5 death.attack.player(❄ [Outlaw] Bjorn, Db161)
+   839.5 multiplayer.player.left(❄ [Outlaw] Bjorn)
+   840.4 chat.type.advancement.task(Db172, chat.square_brackets(advancements.story.obtain_armor.title()))
+   840.7 multiplayer.player.joined(🏜 [Outlaw] Zahir)
+   840.7 ✦ Welcome to Valoria, Db172.
+   840.7 Call @god anywhere for blessings, dawn, clear skies, or guidance.
+   840.7 Look at any NPC or tag @name to speak, trade, or take errands.
+   840.7 Hang a Bell at home to ward off outlaw spawns, or type !afk when away.
+   840.7 Unsure where to begin? Type !next. For all words of power, type !guide.
+   842.2 multiplayer.player.left(Db160)
+   842.4 multiplayer.player.joined(Db173)
+   842.9 multiplayer.player.left(Db161)
+   843.1 multiplayer.player.joined(Db174)
+   843.9 chat.type.advancement.task(Db173, chat.square_brackets(advancements.story.obtain_armor.title()))
+   844.2 multiplayer.player.joined(🧪 [Outlaw] Sylas)
+   844.6 chat.type.advancement.task(Db174, chat.square_brackets(advancements.story.obtain_armor.title()))
+   844.9 multiplayer.player.joined(❄ [Outlaw] Bjorn)
+   845.2 death.attack.player(🔱 [Outlaw] Corvus, Db167)
+   845.2 multiplayer.player.left(🔱 [Outlaw] Corvus)
+   845.3 [🏜 Zahir the Mirage Blade → @Db172] Out of the heat haze rides Zahir! Ride around him, or face my camel-mounted lance!
+   846.0 [Valoria] ⚔ Zahir the Mirage Blade drew steel against Db172.
+   848.4 multiplayer.player.left(Db167)
+   848.6 multiplayer.player.joined(Db175)
+   848.7 multiplayer.player.left(🏹 [Outlaw] Vexia)
+   848.8 multiplayer.player.left(Db151)
+   850.2 chat.type.advancement.task(Db175, chat.square_brackets(advancements.story.shiny_gear.title()))
+   850.5 multiplayer.player.joined(🔱 [Outlaw] Corvus)
+   850.6 death.attack.mace_smash(Db158, 👁 [Boss] Malrec)
+   852.0 multiplayer.player.left(🗡 [Rogue] Garrett)
+   852.0 multiplayer.player.left(Db157)
+   852.1 [✦ Zahir → @Db172] The dunes ride with me!
+   852.1 [bar] ✦ Zahir whistles for a horse. Shield up!
+   853.9 multiplayer.player.joined(Db176)
+   855.1 [bar] ✦ Zahir charges! SHIELD UP!
+   855.5 chat.type.advancement.challenge(Db176, chat.square_brackets(advancements.nether.netherite_armor.title()))
+   855.7 multiplayer.player.joined(🏹 [Outlaw] Vexia)
+   857.2 multiplayer.player.joined(Db177)
+   858.7 chat.type.advancement.task(Db177, chat.square_brackets(advancements.story.obtain_armor.title()))
+   859.1 multiplayer.player.joined(🗡 [Rogue] Garrett)
+   860.4 death.attack.player(🌊 [Outlaw] Thalassa, Db164)
+   860.4 multiplayer.player.left(🌊 [Outlaw] Thalassa)
+   861.5 [bar] ✦ Zahir kindles a Fire Charge!
+   863.5 multiplayer.player.left(Db164)
+   863.6 multiplayer.player.joined(Db178)
+   864.5 [🏜 Zahir the Mirage Blade → @Db172] My plate bends, my oath stands!
+   865.2 chat.type.advancement.task(Db178, chat.square_brackets(advancements.story.obtain_armor.title()))
+   865.4 multiplayer.player.joined(🌊 [Outlaw] Thalassa)
+   865.6 death.attack.spear(Db172, 🏜 [Outlaw] Zahir)
+   865.6 [🏜 Zahir the Mirage Blade → @Db172] You hardly raised a shield, Db172. Lift it between your blows, and you will last longer.
+   865.6 [🏜 Zahir the Mirage Blade, Bane of Db172 → @Db172] Fall before me, Db172! I claim 'Bane of Db172' — return when thy blade is sharper!
+   865.6 [Valoria] Zahir the Mirage Blade grows stronger from your fall, yet still dreads open daylight.
+   865.6 [Valoria] Zahir the Mirage Blade holds the field for two minutes.
+Come back, alone or with friends: strike first, and the fight is on again.
+   865.9 text.graves.created_at(1058, 62, -5, Overworld, ∞)
+   870.9 death.attack.player(❄ [Outlaw] Bjorn, Db174)
+   871.0 multiplayer.player.left(❄ [Outlaw] Bjorn)
+   872.0 chat.type.advancement.task(Db176, chat.square_brackets(advancements.story.deflect_arrow.title()))
+   872.6 [🗡 Garrett the Cutpurse → @Db172] Hold it right there, traveler! These woods belong to Garrett — hand over 3 iron ingots for safe passage, or taste cold stone! Ugh... slept in a ditch again. Mind my bad knee.
+   874.3 multiplayer.player.left(Db174)
+   876.3 multiplayer.player.left(👁 [Boss] Malrec)
+   876.3 multiplayer.player.left(Db158)
+   880.2 death.attack.player(🔥 [Outlaw] Malakor, Db171)
+   880.2 multiplayer.player.left(🔥 [Outlaw] Malakor)
+   880.6 death.attack.player(🧪 [Outlaw] Sylas, Db173)
+   880.7 multiplayer.player.left(🧪 [Outlaw] Sylas)
+   883.4 multiplayer.player.left(Db171)
+   884.0 multiplayer.player.left(Db173)
+   890.7 [Valoria] ⚔ Garrett the Cutpurse drew steel against Db177.

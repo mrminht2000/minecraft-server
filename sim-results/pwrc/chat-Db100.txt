@@ -1,0 +1,52 @@
+   439.7 death.attack.player(❄ [Outlaw] Bjorn, Db093)
+   439.7 multiplayer.player.left(❄ [Outlaw] Bjorn)
+   440.4 chat.type.advancement.task(Db099, chat.square_brackets(advancements.story.shiny_gear.title()))
+   440.6 multiplayer.player.joined(🌌 [Boss] Valkyr)
+   441.1 chat.type.advancement.task(Db100, chat.square_brackets(advancements.story.obtain_armor.title()))
+   441.4 multiplayer.player.joined(🗡 [Rogue] Garrett)
+   441.5 ✦ Welcome to Valoria, Db100.
+   441.5 Call @god anywhere for blessings, dawn, clear skies, or guidance.
+   441.5 Look at any NPC or tag @name to speak, trade, or take errands.
+   441.5 Hang a Bell at home to ward off outlaw spawns, or type !afk when away.
+   441.5 Unsure where to begin? Type !next. For all words of power, type !guide.
+   441.8 multiplayer.player.joined(Db101)
+   442.8 multiplayer.player.left(Db093)
+   443.1 multiplayer.player.joined(Db102)
+   443.3 chat.type.advancement.challenge(Db101, chat.square_brackets(advancements.nether.netherite_armor.title()))
+   443.7 multiplayer.player.joined(♛ [Boss] Kaelen)
+   443.7 death.attack.fireball(Db092, 🔱 [Outlaw] Corvus)
+   444.6 chat.type.advancement.task(Db102, chat.square_brackets(advancements.story.obtain_armor.title()))
+   444.9 multiplayer.player.joined(❄ [Outlaw] Bjorn)
+   445.1 [🗡 Garrett the Cutpurse → @Db100] Easy now, friend! Pay Garrett 3 iron ingots to cross clean, or we both spill good daylight! Slept well, ate better. My knife fair hums today!
+   446.5 [Valoria] ⚔ Garrett the Cutpurse drew steel against Db100.
+   450.5 death.attack.player(🌿 [Outlaw] Kiana, Db077)
+   450.5 multiplayer.player.left(🌿 [Outlaw] Kiana)
+   451.5 [🗡 Garrett the Cutpurse → @Db100] Whoa! Save those heavy swings for richer bandits, Db100!
+   451.9 multiplayer.player.left(👁 [Boss] Malrec)
+   451.9 multiplayer.player.left(Db091)
+   452.3 death.attack.player(🧪 [Outlaw] Sylas, Db088)
+   452.3 multiplayer.player.left(🧪 [Outlaw] Sylas)
+   453.6 multiplayer.player.left(Db077)
+   454.1 [🗡 Garrett the Cutpurse → @Db100] Smoke bomb! Try hitting what you can't see!
+   454.2 multiplayer.player.joined(Db103)
+   455.5 multiplayer.player.left(Db088)
+   455.7 chat.type.advancement.challenge(Db103, chat.square_brackets(advancements.nether.netherite_armor.title()))
+   455.9 multiplayer.player.joined(Db104)
+   455.9 multiplayer.player.joined(🌿 [Outlaw] Kiana)
+   457.3 multiplayer.player.joined(Db105)
+   457.3 chat.type.advancement.task(Db105, chat.square_brackets(advancements.story.enter_the_end.title()))
+   457.4 chat.type.advancement.task(Db104, chat.square_brackets(advancements.story.obtain_armor.title()))
+   457.6 multiplayer.player.joined(🧪 [Outlaw] Sylas)
+   458.9 chat.type.advancement.challenge(Db105, chat.square_brackets(advancements.nether.netherite_armor.title()))
+   459.1 multiplayer.player.joined(👁 [Boss] Malrec)
+   467.6 death.attack.player(🗡 [Rogue] Garrett, Db100)
+   467.6 multiplayer.player.left(🗡 [Rogue] Garrett)
+   467.7 [bar] Garrett the Cutpurse will remember how you fight.
+   467.7 [🗡 Garrett the Cutpurse → @Db100] Blast it... I should've robbed a softer traveler today...
+   467.7 [Valoria] Garrett the Cutpurse falls. Orin Ironforge will pay for this deed.
+   467.7 [Valoria] Spoils from Garrett the Cutpurse: iron helmet (31% dur), 2x emerald, 2x cooked beef.
+   468.7 death.attack.player(Db095, 🌋 [Boss] Ignis)
+   469.0 death.attack.player(❄ [Outlaw] Bjorn, Db102)
+   469.0 multiplayer.player.left(❄ [Outlaw] Bjorn)
+   469.4 multiplayer.player.left(🔱 [Outlaw] Corvus)
+   469.4 multiplayer.player.left(Db092)

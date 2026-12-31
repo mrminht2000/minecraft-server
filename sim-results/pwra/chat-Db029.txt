@@ -1,0 +1,96 @@
+   131.3 chat.type.advancement.task(Db029, chat.square_brackets(advancements.story.enter_the_nether.title()))
+   131.4 multiplayer.player.left(🧪 [Outlaw] Sylas)
+   131.4 multiplayer.player.joined(Db030)
+   131.5 multiplayer.player.left(Db006)
+   132.2 chat.type.advancement.task(Db029, chat.square_brackets(advancements.nether.find_bastion.title()))
+   132.4 chat.type.advancement.challenge(Db028, chat.square_brackets(advancements.nether.netherite_armor.title()))
+   132.8 chat.type.advancement.challenge(Db029, chat.square_brackets(advancements.nether.netherite_armor.title()))
+   132.9 multiplayer.player.joined(🗡 [Rogue] Garrett)
+   133.1 chat.type.advancement.task(Db030, chat.square_brackets(advancements.story.shiny_gear.title()))
+   133.2 ✦ Welcome to Valoria, Db029.
+   133.2 Call @god anywhere for blessings, dawn, clear skies, or guidance.
+   133.2 Look at any NPC or tag @name to speak, trade, or take errands.
+   133.3 Hang a Bell at home to ward off outlaw spawns, or type !afk when away.
+   133.4 multiplayer.player.joined(🌋 [Boss] Ignis)
+   133.5 Unsure where to begin? Type !next. For all words of power, type !guide.
+   133.9 multiplayer.player.joined(🌊 [Outlaw] Thalassa)
+   135.0 death.attack.player(Db020, 🔱 [Outlaw] Corvus)
+   136.7 multiplayer.player.joined(Db031)
+   137.5 [🌋 Ignis the Cinder Lord → @Db029] The magma parts at my step. Stand firm against Ignis's wrath, or begone from my fiery court! Mine embers are faint this hour... yet they still scorch.
+   138.4 chat.type.advancement.challenge(Db031, chat.square_brackets(advancements.nether.netherite_armor.title()))
+   139.0 death.attack.spear(Db016, 🏜 [Outlaw] Zahir)
+   139.1 multiplayer.player.joined(🧪 [Outlaw] Sylas)
+   140.2 [Valoria] ⚔ Ignis the Cinder Lord drew steel against Db029.
+   141.1 [bar] ✦ Ignis breathes ash: step away!
+   145.7 [✦ Ignis → @Db029] Burn a road through them, Cinderbrand!
+   145.7 [bar] ✦ Ignis gathers light. Step off the line!
+   148.4 death.attack.player(Db024, ♛ [Boss] Kaelen)
+   150.2 [🌋 Ignis the Cinder Lord → @Db029] A mighty blow, Db029!
+   154.5 [bar] ✦ Ignis breathes ash: step away!
+   155.2 multiplayer.player.left(Db022)
+   155.3 multiplayer.player.left(🔥 [Outlaw] Malakor)
+   160.6 multiplayer.player.joined(Db032)
+   160.6 multiplayer.player.left(Db020)
+   160.7 multiplayer.player.left(🔱 [Outlaw] Corvus)
+   160.7 chat.type.advancement.task(Db032, chat.square_brackets(advancements.story.enter_the_nether.title()))
+   161.2 [✦ Ignis → @Db029] Look up, ash-to-be!
+   161.2 [bar] ✦ Ignis pulls lava from above. Leave the flames!
+   162.2 chat.type.advancement.task(Db032, chat.square_brackets(advancements.story.shiny_gear.title()))
+   162.4 multiplayer.player.joined(🔥 [Outlaw] Malakor)
+   162.8 death.attack.player(Db026, 🌌 [Boss] Valkyr)
+   164.6 multiplayer.player.left(🏜 [Outlaw] Zahir)
+   164.7 multiplayer.player.left(Db016)
+   165.4 death.attack.player(❄ [Outlaw] Bjorn, Db021)
+   165.5 multiplayer.player.left(❄ [Outlaw] Bjorn)
+   166.0 multiplayer.player.joined(Db033)
+   167.6 chat.type.advancement.task(Db033, chat.square_brackets(advancements.story.shiny_gear.title()))
+   167.7 [bar] ✦ Ignis calls the fire!
+   168.2 multiplayer.player.joined(🔱 [Outlaw] Corvus)
+   168.7 multiplayer.player.left(Db021)
+   168.8 multiplayer.player.joined(Db034)
+   169.0 [🌋 Ignis the Cinder Lord → @Db029] The Throne of Embers awakens! Rise, Cinder Sentinels — reduce this intruder to ash!
+   169.2 death.attack.player(👁 [Boss] Malrec, Db023)
+   169.3 multiplayer.player.left(👁 [Boss] Malrec)
+   170.0 multiplayer.player.joined(Db035)
+   170.5 chat.type.advancement.challenge(Db034, chat.square_brackets(advancements.nether.netherite_armor.title()))
+   171.0 multiplayer.player.joined(❄ [Outlaw] Bjorn)
+   171.0 [🌋 Ignis the Cinder Lord → @Db029] Kneel beneath the champion's rhythm!
+   171.6 chat.type.advancement.challenge(Db035, chat.square_brackets(advancements.nether.netherite_armor.title()))
+   171.7 [✦ Ignis → @Db029] Burn a road through them, Cinderbrand!
+   171.7 [bar] ✦ Ignis gathers light. Step off the line!
+   171.9 multiplayer.player.joined(🏜 [Outlaw] Zahir)
+   172.4 multiplayer.player.left(Db023)
+   172.6 multiplayer.player.joined(Db036)
+   172.7 chat.type.advancement.task(Db036, chat.square_brackets(advancements.story.enter_the_end.title()))
+   174.1 multiplayer.player.left(Db024)
+   174.1 multiplayer.player.left(♛ [Boss] Kaelen)
+   174.2 chat.type.advancement.challenge(Db036, chat.square_brackets(advancements.nether.netherite_armor.title()))
+   174.5 multiplayer.player.joined(👁 [Boss] Malrec)
+   177.3 [bar] ✦ Ignis kindles a Fire Charge!
+   179.4 multiplayer.player.joined(Db037)
+   181.0 chat.type.advancement.challenge(Db037, chat.square_brackets(advancements.nether.netherite_armor.title()))
+   181.2 multiplayer.player.joined(♛ [Boss] Kaelen)
+   181.5 [✦ Ignis → @Db029] Burn a road through them, Cinderbrand!
+   181.5 [bar] ✦ Ignis gathers light. Step off the line!
+   186.0 death.attack.indirectMagic(Db030, 🌊 [Outlaw] Thalassa)
+   186.9 [bar] ✦ Ignis breathes ash: step away!
+   188.4 multiplayer.player.left(🌌 [Boss] Valkyr)
+   188.5 multiplayer.player.left(Db026)
+   191.0 [🌋 Ignis the Cinder Lord → @Db029] Wounded, never broken! Come finish me!
+   193.1 death.attack.player(Db025, ⚔ [Outlaw] Riven)
+   193.6 multiplayer.player.joined(Db038)
+   193.7 chat.type.advancement.task(Db038, chat.square_brackets(advancements.story.enter_the_end.title()))
+   194.5 [✦ Ignis → @Db029] The heavens burn at my word!
+   194.5 [bar] ✦ Ignis pulls a star down. Leave the ring!
+   195.2 chat.type.advancement.task(Db038, chat.square_brackets(advancements.story.shiny_gear.title()))
+   195.4 multiplayer.player.joined(🌌 [Boss] Valkyr)
+   199.1 [bar] ✦ Ignis breathes ash: step away!
+   199.3 death.attack.player(🌋 [Boss] Ignis, Db029)
+   199.3 multiplayer.player.left(🌋 [Boss] Ignis)
+   199.3 [bar] Ignis the Cinder Lord will remember how you fight.
+   199.4 [🌋 Ignis the Cinder Lord → @Db029] Even ancient coals yield to a fiercer spark... honor awaits thee...
+   199.4 [Valoria] Ignis the Cinder Lord falls. Orin Ironforge will pay for this deed.
+   199.4 [Valoria] Spoils from Ignis the Cinder Lord: 5x gold ingot, 2x blaze rod.
+   200.7 death.attack.player(🔥 [Outlaw] Malakor, Db032)
+   200.7 multiplayer.player.left(🔥 [Outlaw] Malakor)
+   202.3 death.attack.arrow(Db017, 🌿 [Outlaw] Kiana)

@@ -1,0 +1,127 @@
+    43.6 chat.type.advancement.task(Db014, chat.square_brackets(advancements.story.enter_the_nether.title()))
+    43.6 multiplayer.player.left(🌊 [Outlaw] Thalassa)
+    43.7 multiplayer.player.left(❄ [Outlaw] Bjorn)
+    43.7 multiplayer.player.left(🗡 [Rogue] Garrett)
+    43.8 multiplayer.player.left(♛ [Boss] Kaelen)
+    43.9 multiplayer.player.left(🧪 [Outlaw] Sylas)
+    43.9 multiplayer.player.left(🔱 [Outlaw] Corvus)
+    43.9 multiplayer.player.left(🏜 [Outlaw] Zahir)
+    43.9 multiplayer.player.joined(Db015)
+    44.0 chat.type.advancement.task(Db015, chat.square_brackets(advancements.story.enter_the_end.title()))
+    44.3 chat.type.advancement.task(Db013, chat.square_brackets(advancements.nether.find_bastion.title()))
+    44.5 chat.type.advancement.task(Db013, chat.square_brackets(advancements.story.obtain_armor.title()))
+    44.5 chat.type.advancement.task(Db012, chat.square_brackets(advancements.story.shiny_gear.title()))
+    45.2 multiplayer.player.joined(Malakor)
+    45.4 chat.type.advancement.task(Db014, chat.square_brackets(advancements.story.shiny_gear.title()))
+    45.4 multiplayer.player.joined(Malrec)
+    45.5 chat.type.advancement.task(Db015, chat.square_brackets(advancements.story.shiny_gear.title()))
+    45.7 ✦ Welcome to Valoria, Db014.
+    45.7 Call @god anywhere for blessings, dawn, clear skies, or guidance.
+    45.7 Look at any NPC or tag @name to speak, trade, or take errands.
+    45.7 Hang a Bell at home to ward off outlaw spawns, or type !afk when away.
+    45.8 Unsure where to begin? Type !next. For all words of power, type !guide.
+    46.3 multiplayer.player.joined(Ignis)
+    46.4 multiplayer.player.joined(Valkyr)
+    48.7 multiplayer.player.joined(Rowan)
+    49.5 multiplayer.player.joined(Db016)
+    49.8 multiplayer.player.left(Db008)
+    49.9 multiplayer.player.joined(Db017)
+    50.0 multiplayer.player.joined(Db018)
+    50.1 multiplayer.player.left(Db001)
+    50.1 multiplayer.player.left(Db002)
+    50.4 multiplayer.player.joined(Db019)
+    50.4 multiplayer.player.joined(Db020)
+    50.4 multiplayer.player.joined(Db022)
+    50.5 multiplayer.player.joined(Db021)
+    50.6 multiplayer.player.left(Db003)
+    50.6 multiplayer.player.left(Db004)
+    50.6 multiplayer.player.left(Db005)
+    50.6 multiplayer.player.left(Db007)
+    50.7 multiplayer.player.joined(Db023)
+    50.7 multiplayer.player.left(Db006)
+    51.2 chat.type.advancement.challenge(Db016, chat.square_brackets(advancements.nether.netherite_armor.title()))
+    51.8 chat.type.advancement.task(Db017, chat.square_brackets(advancements.story.shiny_gear.title()))
+    52.0 multiplayer.player.joined(🕸 [Witch] Morrigan)
+    52.1 chat.type.advancement.task(Db018, chat.square_brackets(advancements.story.obtain_armor.title()))
+    52.2 chat.type.advancement.task(Db019, chat.square_brackets(advancements.story.shiny_gear.title()))
+    52.2 chat.type.advancement.task(Db022, chat.square_brackets(advancements.story.obtain_armor.title()))
+    52.4 chat.type.advancement.task(Db021, chat.square_brackets(advancements.story.shiny_gear.title()))
+    52.5 chat.type.advancement.task(Db020, chat.square_brackets(advancements.story.shiny_gear.title()))
+    52.5 multiplayer.player.joined(🌊 [Outlaw] Thalassa)
+    52.7 [bar] ✦ Ignis kindles a Fire Charge!
+    52.7 [Valoria] ⚔ Ignis the Cinder Lord drew steel against Db014.
+    52.8 chat.type.advancement.task(Db023, chat.square_brackets(advancements.story.shiny_gear.title()))
+    53.1 multiplayer.player.joined(🔱 [Outlaw] Corvus)
+    53.5 multiplayer.player.joined(🗡 [Rogue] Garrett)
+    53.8 multiplayer.player.joined(🧪 [Outlaw] Sylas)
+    53.9 multiplayer.player.joined(♛ [Boss] Kaelen)
+    53.9 multiplayer.player.joined(❄ [Outlaw] Bjorn)
+    54.0 multiplayer.player.joined(🏜 [Outlaw] Zahir)
+    56.2 [bar] ✦ Ignis kindles a Fire Charge!
+    56.5 [🌋 Ignis the Cinder Lord → @Db014] Ash-walker... thou treadest upon the Throne of Embers. Face Ignis the Cinder Lord in trial by flame, or flee back to thy green world! Mine embers are faint this hour... yet they still scorch.
+    57.3 [🌋 Ignis the Cinder Lord → @Db014] A mighty blow, Db014!
+    60.9 death.attack.onFire.player(Db013, 🔥 [Outlaw] Malakor)
+    63.3 [✦ Ignis → @Db014] A star dies for you tonight!
+    63.3 [bar] ✦ Ignis pulls a star down. Leave the ring!
+    67.7 [bar] ✦ Ignis kindles a Fire Charge!
+    72.2 [✦ Ignis → @Db014] Burn a road through them, Cinderbrand!
+    72.2 [bar] ✦ Ignis gathers light. Step off the line!
+    75.2 death.attack.player(Db022, 🔱 [Outlaw] Corvus)
+    75.7 death.attack.arrow(Db010, 🌿 [Outlaw] Kiana)
+    78.8 [bar] ✦ Ignis calls the fire!
+    80.0 [🌋 Ignis the Cinder Lord → @Db014] The Throne of Embers awakens! Rise, Cinder Sentinels — reduce this intruder to ash!
+    83.2 [🌋 Ignis the Cinder Lord → @Db014] Cowardice delays judgment, nothing more.
+    84.2 death.attack.player(Db015, 🌌 [Boss] Valkyr)
+    84.2 [✦ Ignis → @Db014] Look up, ash-to-be!
+    84.2 [bar] ✦ Ignis pulls lava from above. Leave the flames!
+    86.6 multiplayer.player.left(🔥 [Outlaw] Malakor)
+    86.7 multiplayer.player.left(Db013)
+    88.0 death.attack.player(Db014, 🌋 [Boss] Ignis)
+    88.3 text.graves.created_at(290, 90, -23, The Nether, ∞)
+    88.3 [🌋 Ignis the Cinder Lord → @Db014] You hardly raised a shield, Db014. Lift it between your blows, and you will last longer.
+    88.3 [🌋 Ignis the Cinder Lord, Bane of Db014 → @Db014] Fall before me, Db014! I claim 'Bane of Db014' — return when thy blade is sharper!
+    88.3 [Valoria] Ignis the Cinder Lord grows stronger from your fall, yet still dreads arrows.
+    88.3 [Valoria] Ignis the Cinder Lord holds the field for two minutes.
+Come back, alone or with friends: strike first, and the fight is on again.
+    89.2 [🕸 Morrigan the Hexblade → @Db014] Silken snares and violet smoke — yield the road or face the Witch-Knight!
+    92.2 multiplayer.player.joined(Db024)
+    92.2 chat.type.advancement.task(Db024, chat.square_brackets(advancements.story.enter_the_nether.title()))
+    93.2 multiplayer.player.left(Db009)
+    93.2 chat.type.advancement.task(Db024, chat.square_brackets(advancements.nether.find_bastion.title()))
+    93.3 multiplayer.player.joined(Db025)
+    93.8 chat.type.advancement.task(Db024, chat.square_brackets(advancements.story.shiny_gear.title()))
+    94.0 death.attack.player(❄ [Outlaw] Bjorn, Db019)
+    94.0 multiplayer.player.left(❄ [Outlaw] Bjorn)
+    94.2 multiplayer.player.joined(🔥 [Outlaw] Malakor)
+    94.7 death.attack.player(Db017, 🌊 [Outlaw] Thalassa)
+    94.9 chat.type.advancement.task(Db025, chat.square_brackets(advancements.story.shiny_gear.title()))
+    95.3 [✦ Morrigan → @Db016] The wood sends its children.
+    95.8 multiplayer.player.joined(Riven)
+    96.3 [🕸 Morrigan the Hexblade → @Db017] The night mist belongs to Morrigan, traveler! Step off this shadowed road — or taste my cobwebs and curses!
+    97.5 multiplayer.player.joined(Db026)
+    97.5 multiplayer.player.left(Db019)
+    99.0 chat.type.advancement.challenge(Db026, chat.square_brackets(advancements.nether.netherite_armor.title()))
+    99.4 [🕸 Morrigan the Hexblade → @Db016] No breather for you, Db016!
+    99.5 multiplayer.player.joined(❄ [Outlaw] Bjorn)
+   100.4 death.attack.player(Db018, 🗡 [Rogue] Garrett)
+   100.8 multiplayer.player.left(🔱 [Outlaw] Corvus)
+   100.9 multiplayer.player.left(Db022)
+   101.2 death.attack.player(🏜 [Outlaw] Zahir, Db023)
+   101.3 multiplayer.player.left(🏜 [Outlaw] Zahir)
+   101.3 multiplayer.player.left(Db010)
+   101.4 multiplayer.player.left(🌿 [Outlaw] Kiana)
+   102.6 [🕸 Morrigan the Hexblade → @Db018] Silken snares and violet smoke — yield the road or face the Witch-Knight!
+   103.1 death.attack.mace_smash(Db012, 👁 [Boss] Malrec)
+   103.9 death.attack.player(Db011, 🏹 [Outlaw] Vexia)
+   104.4 multiplayer.player.left(Db023)
+   104.8 multiplayer.player.joined(Db027)
+   106.1 multiplayer.player.joined(Db028)
+   106.5 chat.type.advancement.challenge(Db027, chat.square_brackets(advancements.nether.netherite_armor.title()))
+   106.7 multiplayer.player.joined(Db029)
+   107.0 multiplayer.player.joined(🏜 [Outlaw] Zahir)
+   107.7 chat.type.advancement.challenge(Db028, chat.square_brackets(advancements.nether.netherite_armor.title()))
+   108.0 multiplayer.player.joined(🔱 [Outlaw] Corvus)
+   108.3 chat.type.advancement.task(Db029, chat.square_brackets(advancements.story.shiny_gear.title()))
+   108.6 multiplayer.player.joined(🌿 [Outlaw] Kiana)
+   109.9 multiplayer.player.left(Db015)
+   109.9 multiplayer.player.left(🌌 [Boss] Valkyr)

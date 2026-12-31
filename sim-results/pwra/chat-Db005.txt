@@ -1,0 +1,63 @@
+    29.9 chat.type.advancement.challenge(Db004, chat.square_brackets(advancements.nether.netherite_armor.title()))
+    30.2 multiplayer.player.joined(Db006)
+    30.5 multiplayer.player.joined(Riven)
+    30.6 multiplayer.player.joined(Kaelen)
+    30.7 chat.type.advancement.task(Db005, chat.square_brackets(advancements.story.shiny_gear.title()))
+    31.0 ✦ Welcome to Valoria, Db005.
+    31.0 Call @god anywhere for blessings, dawn, clear skies, or guidance.
+    31.0 Look at any NPC or tag @name to speak, trade, or take errands.
+    31.1 Hang a Bell at home to ward off outlaw spawns, or type !afk when away.
+    31.1 multiplayer.player.joined(Db007)
+    31.1 Unsure where to begin? Type !next. For all words of power, type !guide.
+    31.7 chat.type.advancement.task(Db006, chat.square_brackets(advancements.story.shiny_gear.title()))
+    32.0 multiplayer.player.joined(Zahir)
+    32.1 multiplayer.player.joined(Db008)
+    32.7 chat.type.advancement.task(Db007, chat.square_brackets(advancements.story.shiny_gear.title()))
+    32.9 multiplayer.player.joined(Sylas)
+    33.2 multiplayer.player.joined(Db009)
+    33.9 chat.type.advancement.task(Db008, chat.square_brackets(advancements.story.shiny_gear.title()))
+    34.2 multiplayer.player.joined(Db010)
+    34.9 chat.type.advancement.task(Db009, chat.square_brackets(advancements.story.shiny_gear.title()))
+    35.1 multiplayer.player.joined(Db011)
+    35.6 multiplayer.player.joined(Bjorn)
+    35.7 chat.type.advancement.task(Db010, chat.square_brackets(advancements.story.shiny_gear.title()))
+    35.7 [🏜 Zahir the Mirage Blade → @Db005] Every caravan across these dunes answers to the Mirage Blade — will you turn, or duel? My waterskin ran dry two dunes ago...
+    38.1 multiplayer.player.joined(Morrigan)
+    40.8 chat.type.advancement.task(Db011, chat.square_brackets(advancements.story.shiny_gear.title()))
+    41.6 multiplayer.player.joined(Thalassa)
+    42.4 [Valoria] ⚔ Zahir the Mirage Blade drew steel against Db005.
+    44.6 multiplayer.player.joined(Db012)
+    45.4 multiplayer.player.joined(Db013)
+    45.9 multiplayer.player.joined(Db014)
+    46.1 chat.type.advancement.task(Db013, chat.square_brackets(advancements.story.enter_the_end.title()))
+    46.1 chat.type.advancement.task(Db014, chat.square_brackets(advancements.story.enter_the_nether.title()))
+    46.2 chat.type.advancement.task(Db012, chat.square_brackets(advancements.story.enter_the_end.title()))
+    46.3 multiplayer.player.joined(Db015)
+    46.4 chat.type.advancement.task(Db015, chat.square_brackets(advancements.story.enter_the_nether.title()))
+    47.6 chat.type.advancement.task(Db013, chat.square_brackets(advancements.story.shiny_gear.title()))
+    47.6 chat.type.advancement.task(Db014, chat.square_brackets(advancements.story.obtain_armor.title()))
+    47.7 chat.type.advancement.task(Db015, chat.square_brackets(advancements.nether.find_bastion.title()))
+    47.7 chat.type.advancement.challenge(Db012, chat.square_brackets(advancements.nether.netherite_armor.title()))
+    47.9 chat.type.advancement.task(Db015, chat.square_brackets(advancements.story.shiny_gear.title()))
+    48.3 multiplayer.player.joined(Malrec)
+    48.5 multiplayer.player.joined(Malakor)
+    48.6 multiplayer.player.joined(Valkyr)
+    48.9 multiplayer.player.joined(Ignis)
+    50.3 [bar] ✦ Zahir lowers their Spear to charge!
+    55.7 [🏜 Zahir the Mirage Blade → @Db005] Mend your breath. I await your blade.
+    55.9 [✦ Zahir → @Db005] Look up! It rains iron!
+    55.9 [bar] ✦ Zahir hurls a spear up high. Leave the ring!
+    58.9 death.attack.spear(Db005, 🏜 [Outlaw] Zahir)
+    59.3 text.graves.created_at(1025, 62, -32, Overworld, ∞)
+    59.3 [🏜 Zahir the Mirage Blade → @Db005] You hardly raised a shield, Db005. Lift it between your blows, and you will last longer.
+    59.3 [🏜 Zahir the Mirage Blade, Bane of Db005 → @Db005] Fall before me, Db005! I claim 'Bane of Db005' — return when thy blade is sharper!
+    61.0 [Valoria] Zahir the Mirage Blade grows stronger from your fall, yet still dreads water and rain.
+    61.0 [Valoria] Zahir the Mirage Blade holds the field for two minutes.
+Come back, alone or with friends: strike first, and the fight is on again.
+    65.1 death.attack.player(Db001, 🗡 [Rogue] Garrett)
+    65.5 [🗡 Garrett the Cutpurse, Bane of Db001 → @Db001] Fall before me, Db001! I claim 'Bane of Db001' — return when thy blade is sharper!
+    74.1 death.attack.player(Db002, 🔱 [Outlaw] Corvus)
+    75.2 death.attack.player(Db008, ❄ [Outlaw] Bjorn)
+    77.6 death.attack.player(Db014, 🔥 [Outlaw] Malakor)
+    79.2 death.attack.mace_smash(Db013, 👁 [Boss] Malrec)
+    81.4 death.attack.onFire.player(Db004, ♛ [Boss] Kaelen)

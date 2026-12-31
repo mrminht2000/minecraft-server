@@ -1,0 +1,158 @@
+   540.0 multiplayer.player.left(Db106)
+   540.3 multiplayer.player.joined(Db121)
+   540.9 chat.type.advancement.challenge(Db120, chat.square_brackets(advancements.nether.netherite_armor.title()))
+   541.2 multiplayer.player.joined(♛ [Boss] Kaelen)
+   541.3 ✦ Welcome to Valoria, Db120.
+   541.3 Call @god anywhere for blessings, dawn, clear skies, or guidance.
+   541.3 Look at any NPC or tag @name to speak, trade, or take errands.
+   541.3 Hang a Bell at home to ward off outlaw spawns, or type !afk when away.
+   541.3 Unsure where to begin? Type !next. For all words of power, type !guide.
+   541.3 death.attack.outOfWorld(🌌 [Boss] Valkyr)
+   541.3 multiplayer.player.left(🌌 [Boss] Valkyr)
+   541.8 chat.type.advancement.task(Db121, chat.square_brackets(advancements.story.obtain_armor.title()))
+   542.1 multiplayer.player.joined(🗡 [Rogue] Garrett)
+   544.8 multiplayer.player.joined(Db122)
+   544.8 multiplayer.player.left(Db114)
+   544.8 chat.type.advancement.task(Db122, chat.square_brackets(advancements.story.enter_the_end.title()))
+   544.9 [♛ Sir Kaelen the Fallen → @Db120] Stay thy step, traveler. Sir Kaelen grants thee the honor of steel — fight well, or turn aside in peace. The old curse weighs upon mine arm this day.
+   545.9 multiplayer.player.left(👁 [Boss] Malrec)
+   545.9 multiplayer.player.left(Db105)
+   546.2 [Valoria] ⚔ Sir Kaelen the Fallen drew steel against Db120.
+   546.3 chat.type.advancement.task(Db122, chat.square_brackets(advancements.story.shiny_gear.title()))
+   546.5 multiplayer.player.joined(🌌 [Boss] Valkyr)
+   547.6 multiplayer.player.left(🧪 [Outlaw] Sylas)
+   547.6 multiplayer.player.left(Db111)
+   549.4 death.attack.player(🔱 [Outlaw] Corvus, Db109)
+   549.4 multiplayer.player.left(🔱 [Outlaw] Corvus)
+   551.0 death.attack.player(🌊 [Outlaw] Thalassa, Db113)
+   551.0 multiplayer.player.left(🌊 [Outlaw] Thalassa)
+   551.3 multiplayer.player.joined(Db123)
+   551.3 chat.type.advancement.task(Db123, chat.square_brackets(advancements.story.enter_the_end.title()))
+   551.4 death.attack.player(Db110, 🕸 [Witch] Morrigan)
+   552.1 [✦ Kaelen → @Db120] To me, old friend! One more charge!
+   552.1 [bar] ✦ Kaelen whistles for a horse. Shield up!
+   552.8 multiplayer.player.left(Db109)
+   552.8 chat.type.advancement.challenge(Db123, chat.square_brackets(advancements.nether.netherite_armor.title()))
+   553.0 multiplayer.player.joined(Db124)
+   553.0 multiplayer.player.joined(👁 [Boss] Malrec)
+   553.1 multiplayer.player.joined(Db125)
+   554.1 multiplayer.player.left(Db113)
+   554.2 [bar] ✦ Kaelen charges! SHIELD UP!
+   554.4 multiplayer.player.joined(Db126)
+   554.5 chat.type.advancement.task(Db124, chat.square_brackets(advancements.story.shiny_gear.title()))
+   554.6 chat.type.advancement.task(Db125, chat.square_brackets(advancements.story.obtain_armor.title()))
+   554.7 multiplayer.player.joined(🧪 [Outlaw] Sylas)
+   554.9 multiplayer.player.joined(🔱 [Outlaw] Corvus)
+   556.0 chat.type.advancement.challenge(Db126, chat.square_brackets(advancements.nether.netherite_armor.title()))
+   556.2 multiplayer.player.joined(🌊 [Outlaw] Thalassa)
+   561.4 [♛ Sir Kaelen the Fallen → @Db120] Kneel beneath the champion's rhythm!
+   562.0 death.attack.player(🌋 [Boss] Ignis, Db115)
+   562.0 multiplayer.player.left(🌋 [Boss] Ignis)
+   562.6 chat.type.advancement.task(Db115, chat.square_brackets(advancements.nether.obtain_blaze_rod.title()))
+   563.1 [bar] ✦ Kaelen calls a wraith!
+   564.1 [♛ Sir Kaelen the Fallen → @Db120] Thou hast earned the full fury of my broken oath! Rise, Oathbound Wraith — test this warrior's mettle!
+   565.2 multiplayer.player.left(Db115)
+   565.4 multiplayer.player.joined(Db127)
+   565.5 chat.type.advancement.task(Db127, chat.square_brackets(advancements.story.enter_the_nether.title()))
+   567.0 chat.type.advancement.challenge(Db127, chat.square_brackets(advancements.nether.netherite_armor.title()))
+   567.2 multiplayer.player.joined(🌋 [Boss] Ignis)
+   568.0 death.attack.player(🌿 [Outlaw] Kiana, Db103)
+   568.0 multiplayer.player.left(🌿 [Outlaw] Kiana)
+   569.3 [✦ Kaelen → @Db120] My lance remembers glory!
+   569.3 [bar] ✦ Kaelen whistles for a horse. Shield up!
+   569.6 death.attack.player(🔥 [Outlaw] Malakor, Db118)
+   569.6 multiplayer.player.left(🔥 [Outlaw] Malakor)
+   571.2 multiplayer.player.left(Db103)
+   571.2 death.attack.onFire(Db118)
+   571.5 multiplayer.player.joined(Db128)
+   572.5 [bar] ✦ Kaelen charges! SHIELD UP!
+   572.8 multiplayer.player.left(Db118)
+   573.0 chat.type.advancement.task(Db128, chat.square_brackets(advancements.story.shiny_gear.title()))
+   573.1 multiplayer.player.joined(Db129)
+   573.1 chat.type.advancement.task(Db129, chat.square_brackets(advancements.story.enter_the_nether.title()))
+   573.3 multiplayer.player.joined(🌿 [Outlaw] Kiana)
+   574.0 chat.type.advancement.task(Db129, chat.square_brackets(advancements.nether.find_bastion.title()))
+   574.6 chat.type.advancement.task(Db129, chat.square_brackets(advancements.story.obtain_armor.title()))
+   574.7 death.attack.player(Db119, ❄ [Outlaw] Bjorn)
+   574.8 multiplayer.player.joined(🔥 [Outlaw] Malakor)
+   576.2 death.attack.player(Db112, ⚔ [Outlaw] Riven)
+   576.9 death.attack.player(🗡 [Rogue] Garrett, Db121)
+   576.9 multiplayer.player.left(🗡 [Rogue] Garrett)
+   577.1 multiplayer.player.left(🕸 [Witch] Morrigan)
+   577.1 multiplayer.player.left(Db110)
+   578.9 [✦ Kaelen → @Db120] Light of my broken oath, cut one last time!
+   578.9 [bar] ✦ Kaelen gathers light. Step off the line!
+   580.0 multiplayer.player.left(Db121)
+   580.7 multiplayer.player.joined(Db130)
+   582.2 chat.type.advancement.challenge(Db130, chat.square_brackets(advancements.nether.netherite_armor.title()))
+   582.4 multiplayer.player.joined(🗡 [Rogue] Garrett)
+   582.4 multiplayer.player.joined(Db131)
+   584.0 chat.type.advancement.challenge(Db131, chat.square_brackets(advancements.nether.netherite_armor.title()))
+   584.2 multiplayer.player.joined(🕸 [Witch] Morrigan)
+   584.4 death.attack.player(🔱 [Outlaw] Corvus, Db125)
+   584.4 multiplayer.player.left(🔱 [Outlaw] Corvus)
+   584.6 [♛ Sir Kaelen the Fallen → @Db120] A strike worthy of the old order, Db120!
+   588.0 multiplayer.player.joined(Db132)
+   588.0 multiplayer.player.left(Db125)
+   589.6 chat.type.advancement.task(Db132, chat.square_brackets(advancements.story.shiny_gear.title()))
+   589.8 multiplayer.player.joined(🔱 [Outlaw] Corvus)
+   590.7 [✦ Kaelen → @Db120] My lance remembers glory!
+   590.7 [bar] ✦ Kaelen whistles for a horse. Shield up!
+   592.7 death.attack.player(🌌 [Boss] Valkyr, Db122)
+   592.7 multiplayer.player.left(🌌 [Boss] Valkyr)
+   593.2 death.attack.player(🏜 [Outlaw] Zahir, Db116)
+   593.2 multiplayer.player.left(🏜 [Outlaw] Zahir)
+   593.7 [bar] ✦ Kaelen charges! SHIELD UP!
+   594.7 death.attack.player(Db120, ♛ [Boss] Kaelen)
+   594.8 [♛ Sir Kaelen the Fallen → @Db120] You hardly raised a shield, Db120. Lift it between your blows, and you will last longer.
+   594.8 [♛ Sir Kaelen the Fallen, Bane of Db120 → @Db120] Fall before me, Db120! I claim 'Bane of Db120' — return when thy blade is sharper!
+   594.8 [Valoria] Sir Kaelen the Fallen grows stronger from your fall, yet still dreads water and rain.
+   594.8 [Valoria] Sir Kaelen the Fallen holds the field for two minutes.
+Come back, alone or with friends: strike first, and the fight is on again.
+   595.1 text.graves.created_at(1051, 62, -14, Overworld, ∞)
+   595.8 multiplayer.player.left(Db122)
+   596.3 [🕸 Morrigan the Hexblade → @Db120] Silken snares and violet smoke — yield the road or face the Witch-Knight! The brew went sour, and so did my head...
+   596.3 multiplayer.player.left(Db116)
+   596.4 multiplayer.player.joined(Db133)
+   596.4 chat.type.advancement.task(Db133, chat.square_brackets(advancements.story.enter_the_end.title()))
+   596.8 multiplayer.player.joined(Db134)
+   597.4 death.attack.player(🏹 [Outlaw] Vexia, Db117)
+   597.4 multiplayer.player.left(🏹 [Outlaw] Vexia)
+   598.0 chat.type.advancement.challenge(Db133, chat.square_brackets(advancements.nether.netherite_armor.title()))
+   598.1 multiplayer.player.joined(🌌 [Boss] Valkyr)
+   598.3 chat.type.advancement.task(Db134, chat.square_brackets(advancements.story.obtain_armor.title()))
+   598.6 multiplayer.player.joined(🏜 [Outlaw] Zahir)
+   599.3 [Valoria] ⚔ Morrigan the Hexblade drew steel against Db131.
+   600.3 death.attack.player(🔥 [Outlaw] Malakor, Db129)
+   600.3 multiplayer.player.left(🔥 [Outlaw] Malakor)
+   600.3 multiplayer.player.left(❄ [Outlaw] Bjorn)
+   600.3 multiplayer.player.left(Db119)
+   600.6 multiplayer.player.left(Db117)
+   600.8 multiplayer.player.joined(Db135)
+   601.6 [🕸 Morrigan the Hexblade → @Db131] That cracked my focus! Good blow.
+   601.9 multiplayer.player.left(⚔ [Outlaw] Riven)
+   601.9 multiplayer.player.left(Db112)
+   602.3 chat.type.advancement.challenge(Db135, chat.square_brackets(advancements.nether.netherite_armor.title()))
+   602.5 multiplayer.player.joined(🏹 [Outlaw] Vexia)
+   603.4 death.attack.player(🧪 [Outlaw] Sylas, Db124)
+   603.4 multiplayer.player.left(🧪 [Outlaw] Sylas)
+   603.6 multiplayer.player.left(Db129)
+   603.9 multiplayer.player.joined(Db136)
+   603.9 chat.type.advancement.task(Db136, chat.square_brackets(advancements.story.enter_the_nether.title()))
+   604.8 chat.type.advancement.task(Db136, chat.square_brackets(advancements.nether.find_bastion.title()))
+   605.4 chat.type.advancement.task(Db136, chat.square_brackets(advancements.story.shiny_gear.title()))
+   605.6 multiplayer.player.joined(🔥 [Outlaw] Malakor)
+   605.6 multiplayer.player.joined(Db137)
+   606.6 multiplayer.player.left(Db124)
+   606.9 multiplayer.player.joined(Db138)
+   607.1 [✦ Morrigan → @Db131] A little something I brewed!
+   607.1 chat.type.advancement.task(Db137, chat.square_brackets(advancements.story.shiny_gear.title()))
+   607.2 multiplayer.player.joined(Db139)
+   607.4 multiplayer.player.joined(❄ [Outlaw] Bjorn)
+   608.4 chat.type.advancement.task(Db138, chat.square_brackets(advancements.story.shiny_gear.title()))
+   608.7 multiplayer.player.joined(🧪 [Outlaw] Sylas)
+   608.8 chat.type.advancement.task(Db139, chat.square_brackets(advancements.story.obtain_armor.title()))
+   609.0 multiplayer.player.joined(⚔ [Outlaw] Riven)
+   615.7 [✦ Morrigan → @Db131] Come, my pretty ones. Supper!
+   620.3 death.attack.player(🌋 [Boss] Ignis, Db127)
+   620.3 multiplayer.player.left(🌋 [Boss] Ignis)

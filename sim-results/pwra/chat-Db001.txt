@@ -1,0 +1,75 @@
+    26.2 multiplayer.player.joined(Db002)
+    26.8 chat.type.advancement.task(Db001, chat.square_brackets(advancements.story.obtain_armor.title()))
+    27.0 [Valoria] Valoria enters Era II: Age of Diamond & Brimstone. Stronger foes stir beyond the walls.
+    27.1 ✦ Welcome to Valoria, Db001.
+    27.1 Call @god anywhere for blessings, dawn, clear skies, or guidance.
+    27.1 Look at any NPC or tag @name to speak, trade, or take errands.
+    27.1 Hang a Bell at home to ward off outlaw spawns, or type !afk when away.
+    27.1 Unsure where to begin? Type !next. For all words of power, type !guide.
+    27.1 multiplayer.player.joined(Db003)
+    27.6 multiplayer.player.joined(Garrett)
+    27.8 chat.type.advancement.task(Db002, chat.square_brackets(advancements.story.shiny_gear.title()))
+    28.1 [Valoria] Valoria enters Era IV: Ascendant Endgame (Mythic Trials). Stronger foes stir beyond the walls.
+    28.2 multiplayer.player.joined(Db004)
+    28.7 multiplayer.player.joined(Corvus)
+    28.8 chat.type.advancement.challenge(Db003, chat.square_brackets(advancements.nether.netherite_armor.title()))
+    29.1 multiplayer.player.joined(Db005)
+    29.9 chat.type.advancement.challenge(Db004, chat.square_brackets(advancements.nether.netherite_armor.title()))
+    30.2 multiplayer.player.joined(Db006)
+    30.5 multiplayer.player.joined(Riven)
+    30.6 multiplayer.player.joined(Kaelen)
+    30.7 chat.type.advancement.task(Db005, chat.square_brackets(advancements.story.shiny_gear.title()))
+    31.1 multiplayer.player.joined(Db007)
+    31.2 [🗡 Garrett the Cutpurse → @Db001] Hold it right there, traveler! These woods belong to Garrett — hand over 3 iron ingots for safe passage, or taste cold stone! Slept well, ate better. My knife fair hums today!
+    31.7 chat.type.advancement.task(Db006, chat.square_brackets(advancements.story.shiny_gear.title()))
+    32.0 multiplayer.player.joined(Zahir)
+    32.1 multiplayer.player.joined(Db008)
+    32.7 chat.type.advancement.task(Db007, chat.square_brackets(advancements.story.shiny_gear.title()))
+    32.9 multiplayer.player.joined(Sylas)
+    33.2 multiplayer.player.joined(Db009)
+    33.9 chat.type.advancement.task(Db008, chat.square_brackets(advancements.story.shiny_gear.title()))
+    34.2 multiplayer.player.joined(Db010)
+    34.6 [Valoria] ⚔ Garrett the Cutpurse drew steel against Db001.
+    34.9 chat.type.advancement.task(Db009, chat.square_brackets(advancements.story.shiny_gear.title()))
+    35.1 multiplayer.player.joined(Db011)
+    35.6 multiplayer.player.joined(Bjorn)
+    35.7 [🗡 Garrett the Cutpurse → @Db001] Smoke bomb! Try hitting what you can't see!
+    35.7 chat.type.advancement.task(Db010, chat.square_brackets(advancements.story.shiny_gear.title()))
+    38.1 multiplayer.player.joined(Morrigan)
+    40.8 chat.type.advancement.task(Db011, chat.square_brackets(advancements.story.shiny_gear.title()))
+    41.6 multiplayer.player.joined(Thalassa)
+    44.6 multiplayer.player.joined(Db012)
+    45.4 multiplayer.player.joined(Db013)
+    45.9 multiplayer.player.joined(Db014)
+    46.0 chat.type.advancement.task(Db013, chat.square_brackets(advancements.story.enter_the_end.title()))
+    46.1 chat.type.advancement.task(Db014, chat.square_brackets(advancements.story.enter_the_nether.title()))
+    46.1 [🗡 Garrett the Cutpurse → @Db013] Well look who wandered off the king's road — 3 iron ingots keeps my blade sheathed! Slept well, ate better. My knife fair hums today!
+    46.2 chat.type.advancement.task(Db012, chat.square_brackets(advancements.story.enter_the_end.title()))
+    46.3 multiplayer.player.joined(Db015)
+    46.4 chat.type.advancement.task(Db015, chat.square_brackets(advancements.story.enter_the_nether.title()))
+    47.6 chat.type.advancement.task(Db013, chat.square_brackets(advancements.story.shiny_gear.title()))
+    47.6 chat.type.advancement.task(Db014, chat.square_brackets(advancements.story.obtain_armor.title()))
+    47.7 chat.type.advancement.task(Db015, chat.square_brackets(advancements.nether.find_bastion.title()))
+    47.7 chat.type.advancement.challenge(Db012, chat.square_brackets(advancements.nether.netherite_armor.title()))
+    47.9 chat.type.advancement.task(Db015, chat.square_brackets(advancements.story.shiny_gear.title()))
+    48.3 multiplayer.player.joined(Malrec)
+    48.5 multiplayer.player.joined(Malakor)
+    48.6 multiplayer.player.joined(Valkyr)
+    48.9 multiplayer.player.joined(Ignis)
+    52.3 [🗡 Garrett the Cutpurse → @Db001] Sweet apple, Db001? Save a bite for me.
+    58.9 death.attack.spear(Db005, 🏜 [Outlaw] Zahir)
+    65.1 death.attack.player(Db001, 🗡 [Rogue] Garrett)
+    65.4 text.graves.created_at(38, 63, 6, Overworld, ∞)
+    65.4 [🗡 Garrett the Cutpurse → @Db001] You hardly raised a shield, Db001. Lift it between your blows, and you will last longer.
+    65.5 [🗡 Garrett the Cutpurse, Bane of Db001 → @Db001] Fall before me, Db001! I claim 'Bane of Db001' — return when thy blade is sharper!
+    65.7 [Valoria] Garrett the Cutpurse grows stronger from your fall, yet still dreads open daylight.
+    65.7 [Valoria] Garrett the Cutpurse holds the field for two minutes.
+Come back, alone or with friends: strike first, and the fight is on again.
+    74.1 death.attack.player(Db002, 🔱 [Outlaw] Corvus)
+    75.2 death.attack.player(Db008, ❄ [Outlaw] Bjorn)
+    77.6 death.attack.player(Db014, 🔥 [Outlaw] Malakor)
+    79.2 death.attack.mace_smash(Db013, 👁 [Boss] Malrec)
+    81.4 death.attack.onFire.player(Db004, ♛ [Boss] Kaelen)
+    84.6 multiplayer.player.left(🏜 [Outlaw] Zahir)
+    84.8 multiplayer.player.left(Db005)
+    89.9 multiplayer.player.joined(Db016)

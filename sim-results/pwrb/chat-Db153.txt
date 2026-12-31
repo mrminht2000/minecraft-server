@@ -1,0 +1,91 @@
+   686.1 chat.type.advancement.task(Db152, chat.square_brackets(advancements.story.shiny_gear.title()))
+   686.3 multiplayer.player.joined(Db154)
+   686.3 multiplayer.player.joined(🧪 [Outlaw] Sylas)
+   687.1 chat.type.advancement.task(Db153, chat.square_brackets(advancements.story.obtain_armor.title()))
+   687.4 multiplayer.player.joined(🌊 [Outlaw] Thalassa)
+   687.5 ✦ Welcome to Valoria, Db153.
+   687.5 Call @god anywhere for blessings, dawn, clear skies, or guidance.
+   687.5 Look at any NPC or tag @name to speak, trade, or take errands.
+   687.5 Hang a Bell at home to ward off outlaw spawns, or type !afk when away.
+   687.5 Unsure where to begin? Type !next. For all words of power, type !guide.
+   687.8 chat.type.advancement.task(Db154, chat.square_brackets(advancements.story.obtain_armor.title()))
+   688.2 multiplayer.player.joined(🏜 [Outlaw] Zahir)
+   693.0 [Valoria] ⚔ Captain Thalassa the Tidebreaker drew steel against Db153.
+   693.0 [🌊 Captain Thalassa the Tidebreaker → @Db153] No ship sails these waters unchallenged — let's see if you swim faster than my trident!
+   693.5 multiplayer.player.left(🌋 [Boss] Ignis)
+   693.6 multiplayer.player.left(Db116)
+   697.3 death.attack.player(🕸 [Witch] Morrigan, Db136)
+   697.3 multiplayer.player.left(🕸 [Witch] Morrigan)
+   698.9 multiplayer.player.joined(Db155)
+   698.9 chat.type.advancement.task(Db155, chat.square_brackets(advancements.story.enter_the_nether.title()))
+   699.7 death.attack.player(Db146, 🗡 [Rogue] Garrett)
+   700.4 chat.type.advancement.task(Db155, chat.square_brackets(advancements.story.shiny_gear.title()))
+   700.4 multiplayer.player.left(Db136)
+   700.6 multiplayer.player.joined(🌋 [Boss] Ignis)
+   700.6 multiplayer.player.joined(Db156)
+   701.0 [✦ Thalassa → @Db153] The sea has no shore tonight. It comes to you!
+   701.0 [bar] ✦ Thalassa calls down the storm!
+   701.2 death.attack.player(🏹 [Outlaw] Vexia, Db138)
+   701.2 multiplayer.player.left(🏹 [Outlaw] Vexia)
+   701.8 death.attack.player(🔱 [Outlaw] Corvus, Db144)
+   701.8 multiplayer.player.left(🔱 [Outlaw] Corvus)
+   702.1 chat.type.advancement.challenge(Db156, chat.square_brackets(advancements.nether.netherite_armor.title()))
+   702.4 multiplayer.player.joined(🕸 [Witch] Morrigan)
+   703.3 [🌊 Captain Thalassa the Tidebreaker → @Db153] A sharp tremor in the veil!
+   704.3 multiplayer.player.left(Db138)
+   704.5 multiplayer.player.joined(Db157)
+   705.2 multiplayer.player.joined(Db158)
+   705.2 multiplayer.player.left(Db144)
+   706.0 chat.type.advancement.challenge(Db157, chat.square_brackets(advancements.nether.netherite_armor.title()))
+   706.2 multiplayer.player.joined(🏹 [Outlaw] Vexia)
+   706.7 chat.type.advancement.task(Db158, chat.square_brackets(advancements.story.obtain_armor.title()))
+   706.8 [bar] ✦ Thalassa marked you for the lightning. Move!
+   707.0 multiplayer.player.joined(🔱 [Outlaw] Corvus)
+   707.8 death.attack.player(🔥 [Outlaw] Malakor, Db151)
+   707.8 multiplayer.player.left(🔥 [Outlaw] Malakor)
+   709.6 [✦ Thalassa → @Db153] Brace, landling!
+   709.6 [bar] ✦ Thalassa raises the sea. Run to the side!
+   710.9 multiplayer.player.left(Db151)
+   711.1 multiplayer.player.joined(Db159)
+   711.1 chat.type.advancement.task(Db159, chat.square_brackets(advancements.story.enter_the_nether.title()))
+   712.0 chat.type.advancement.task(Db159, chat.square_brackets(advancements.nether.find_bastion.title()))
+   712.5 death.attack.spear(Db154, 🏜 [Outlaw] Zahir)
+   712.6 chat.type.advancement.task(Db159, chat.square_brackets(advancements.story.obtain_armor.title()))
+   712.9 multiplayer.player.joined(🔥 [Outlaw] Malakor)
+   715.0 chat.type.advancement.task(Db143, chat.square_brackets(advancements.story.deflect_arrow.title()))
+   718.7 death.attack.player(Db153, 🌊 [Outlaw] Thalassa)
+   719.1 text.graves.created_at(270, 62, -12, Overworld, ∞)
+   719.1 [🌊 Captain Thalassa the Tidebreaker → @Db153] You hardly raised a shield, Db153. Lift it between your blows, and you will last longer.
+   719.1 [🌊 Captain Thalassa the Tidebreaker, Bane of Db153 → @Db153] Fall before me, Db153! I claim 'Bane of Db153' — return when thy blade is sharper!
+   719.1 [Valoria] Captain Thalassa the Tidebreaker grows stronger from your fall, yet still dreads water and rain.
+   719.1 [Valoria] Captain Thalassa the Tidebreaker holds the field for two minutes.
+Come back, alone or with friends: strike first, and the fight is on again.
+   719.1 death.attack.player(❄ [Outlaw] Bjorn, Db148)
+   719.1 multiplayer.player.left(❄ [Outlaw] Bjorn)
+   721.1 [✦ Corvus → @Db158] Hear that? The storm is on my side!
+   722.2 multiplayer.player.left(Db148)
+   722.5 multiplayer.player.joined(Db160)
+   724.0 chat.type.advancement.challenge(Db160, chat.square_brackets(advancements.nether.netherite_armor.title()))
+   724.2 multiplayer.player.joined(❄ [Outlaw] Bjorn)
+   725.3 multiplayer.player.left(🗡 [Rogue] Garrett)
+   725.4 multiplayer.player.left(Db146)
+   725.7 [✦ Corvus → @Db158] Light them up!
+   725.9 death.attack.player(Db159, 🔥 [Outlaw] Malakor)
+   726.5 [🔱 Corvus the Stormreaver → @Db158] A worthy strike, Db158!
+   729.5 death.attack.player(Db149, ⚔ [Outlaw] Riven)
+   730.7 multiplayer.player.joined(Db161)
+   732.2 chat.type.advancement.task(Db161, chat.square_brackets(advancements.story.shiny_gear.title()))
+   732.4 multiplayer.player.joined(🗡 [Rogue] Garrett)
+   734.0 death.attack.mace_smash(Db147, 👁 [Boss] Malrec)
+   737.8 death.attack.player(🧪 [Outlaw] Sylas, Db152)
+   737.8 multiplayer.player.left(🧪 [Outlaw] Sylas)
+   738.1 multiplayer.player.left(🏜 [Outlaw] Zahir)
+   738.2 multiplayer.player.left(Db154)
+   738.9 death.attack.player(Db158, 🔱 [Outlaw] Corvus)
+   741.1 multiplayer.player.joined(Db162)
+   741.1 multiplayer.player.left(Db152)
+   742.6 chat.type.advancement.task(Db162, chat.square_brackets(advancements.story.shiny_gear.title()))
+   742.7 death.attack.outOfWorld.player(🌌 [Boss] Valkyr, Db145)
+   742.7 multiplayer.player.left(🌌 [Boss] Valkyr)
+   742.8 multiplayer.player.joined(🧪 [Outlaw] Sylas)
+   743.4 multiplayer.player.joined(Db163)

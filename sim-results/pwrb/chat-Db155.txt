@@ -1,0 +1,124 @@
+   698.9 chat.type.advancement.task(Db155, chat.square_brackets(advancements.story.enter_the_nether.title()))
+   699.7 death.attack.player(Db146, 🗡 [Rogue] Garrett)
+   700.4 chat.type.advancement.task(Db155, chat.square_brackets(advancements.story.shiny_gear.title()))
+   700.4 multiplayer.player.left(Db136)
+   700.6 multiplayer.player.joined(🌋 [Boss] Ignis)
+   700.6 multiplayer.player.joined(Db156)
+   700.7 ✦ Welcome to Valoria, Db155.
+   700.7 Call @god anywhere for blessings, dawn, clear skies, or guidance.
+   700.7 Look at any NPC or tag @name to speak, trade, or take errands.
+   700.7 Hang a Bell at home to ward off outlaw spawns, or type !afk when away.
+   700.7 Unsure where to begin? Type !next. For all words of power, type !guide.
+   701.2 death.attack.player(🏹 [Outlaw] Vexia, Db138)
+   701.2 multiplayer.player.left(🏹 [Outlaw] Vexia)
+   701.8 death.attack.player(🔱 [Outlaw] Corvus, Db144)
+   701.8 multiplayer.player.left(🔱 [Outlaw] Corvus)
+   702.1 chat.type.advancement.challenge(Db156, chat.square_brackets(advancements.nether.netherite_armor.title()))
+   702.1 [🌋 Ignis the Cinder Lord → @Db155] The magma parts at my step. Stand firm against Ignis's wrath, or begone from my fiery court!
+   702.4 multiplayer.player.joined(🕸 [Witch] Morrigan)
+   704.3 multiplayer.player.left(Db138)
+   704.5 multiplayer.player.joined(Db157)
+   705.2 multiplayer.player.joined(Db158)
+   705.2 multiplayer.player.left(Db144)
+   706.0 chat.type.advancement.challenge(Db157, chat.square_brackets(advancements.nether.netherite_armor.title()))
+   706.1 [Valoria] ⚔ Ignis the Cinder Lord drew steel against Db155.
+   706.2 multiplayer.player.joined(🏹 [Outlaw] Vexia)
+   706.7 chat.type.advancement.task(Db158, chat.square_brackets(advancements.story.obtain_armor.title()))
+   707.0 multiplayer.player.joined(🔱 [Outlaw] Corvus)
+   707.8 death.attack.player(🔥 [Outlaw] Malakor, Db151)
+   707.8 multiplayer.player.left(🔥 [Outlaw] Malakor)
+   708.2 [bar] ✦ Ignis breathes ash: step away!
+   710.6 [🌋 Ignis the Cinder Lord → @Db155] Hah! Blood at last! Now you earn my fury.
+   710.9 multiplayer.player.left(Db151)
+   711.1 multiplayer.player.joined(Db159)
+   711.1 chat.type.advancement.task(Db159, chat.square_brackets(advancements.story.enter_the_nether.title()))
+   712.0 chat.type.advancement.task(Db159, chat.square_brackets(advancements.nether.find_bastion.title()))
+   712.2 [✦ Ignis → @Db155] A star dies for you tonight!
+   712.2 [bar] ✦ Ignis pulls a star down. Leave the ring!
+   712.5 death.attack.spear(Db154, 🏜 [Outlaw] Zahir)
+   712.6 chat.type.advancement.task(Db159, chat.square_brackets(advancements.story.obtain_armor.title()))
+   712.9 multiplayer.player.joined(🔥 [Outlaw] Malakor)
+   715.0 chat.type.advancement.task(Db143, chat.square_brackets(advancements.story.deflect_arrow.title()))
+   716.5 [bar] ✦ Ignis kindles a Fire Charge!
+   718.7 death.attack.player(Db153, 🌊 [Outlaw] Thalassa)
+   719.0 death.attack.player(❄ [Outlaw] Bjorn, Db148)
+   719.0 multiplayer.player.left(❄ [Outlaw] Bjorn)
+   722.2 multiplayer.player.left(Db148)
+   722.5 multiplayer.player.joined(Db160)
+   723.3 [bar] ✦ Ignis breathes ash: step away!
+   724.0 chat.type.advancement.challenge(Db160, chat.square_brackets(advancements.nether.netherite_armor.title()))
+   724.2 multiplayer.player.joined(❄ [Outlaw] Bjorn)
+   725.3 multiplayer.player.left(🗡 [Rogue] Garrett)
+   725.4 multiplayer.player.left(Db146)
+   725.9 death.attack.player(Db159, 🔥 [Outlaw] Malakor)
+   727.6 [bar] ✦ Ignis kindles a Fire Charge!
+   729.5 death.attack.player(Db149, ⚔ [Outlaw] Riven)
+   730.7 multiplayer.player.joined(Db161)
+   731.6 [✦ Ignis → @Db155] One cut. One river of fire.
+   731.6 [bar] ✦ Ignis gathers light. Step off the line!
+   732.2 chat.type.advancement.task(Db161, chat.square_brackets(advancements.story.shiny_gear.title()))
+   732.4 multiplayer.player.joined(🗡 [Rogue] Garrett)
+   734.0 death.attack.mace_smash(Db147, 👁 [Boss] Malrec)
+   736.6 [🌋 Ignis the Cinder Lord → @Db155] Cowardice delays judgment, nothing more.
+   737.5 [✦ Ignis → @Db155] One cut. One river of fire.
+   737.5 [bar] ✦ Ignis gathers light. Step off the line!
+   737.8 death.attack.player(🧪 [Outlaw] Sylas, Db152)
+   737.8 multiplayer.player.left(🧪 [Outlaw] Sylas)
+   738.1 multiplayer.player.left(🏜 [Outlaw] Zahir)
+   738.2 multiplayer.player.left(Db154)
+   738.9 death.attack.player(Db158, 🔱 [Outlaw] Corvus)
+   741.1 multiplayer.player.joined(Db162)
+   741.1 multiplayer.player.left(Db152)
+   742.6 chat.type.advancement.task(Db162, chat.square_brackets(advancements.story.shiny_gear.title()))
+   742.7 death.attack.outOfWorld.player(🌌 [Boss] Valkyr, Db145)
+   742.7 multiplayer.player.left(🌌 [Boss] Valkyr)
+   742.8 multiplayer.player.joined(🧪 [Outlaw] Sylas)
+   743.4 multiplayer.player.joined(Db163)
+   744.4 multiplayer.player.left(🌊 [Outlaw] Thalassa)
+   744.4 [bar] ✦ Ignis calls the fire!
+   744.4 multiplayer.player.left(Db153)
+   744.9 chat.type.advancement.task(Db163, chat.square_brackets(advancements.story.obtain_armor.title()))
+   745.1 multiplayer.player.joined(🏜 [Outlaw] Zahir)
+   745.4 [🌋 Ignis the Cinder Lord → @Db155] The Throne of Embers awakens! Rise, Cinder Sentinels — reduce this intruder to ash!
+   745.5 death.attack.player(Db155, 🌋 [Boss] Ignis)
+   745.8 text.graves.created_at(279, 90, 5, The Nether, ∞)
+   745.8 [🌋 Ignis the Cinder Lord → @Db155] You hardly raised a shield, Db155. Lift it between your blows, and you will last longer.
+   745.8 [🌋 Ignis the Cinder Lord, Bane of Db155 → @Db155] Fall before me, Db155! I claim 'Bane of Db155' — return when thy blade is sharper!
+   745.8 [Valoria] Ignis the Cinder Lord grows stronger from your fall, yet still dreads fire.
+   745.8 [Valoria] Ignis the Cinder Lord holds the field for two minutes.
+Come back, alone or with friends: strike first, and the fight is on again.
+   746.0 multiplayer.player.joined(Db164)
+   746.0 chat.type.advancement.task(Db164, chat.square_brackets(advancements.story.enter_the_end.title()))
+   746.1 multiplayer.player.left(Db145)
+   747.5 chat.type.advancement.task(Db164, chat.square_brackets(advancements.story.shiny_gear.title()))
+   747.7 multiplayer.player.joined(🌌 [Boss] Valkyr)
+   749.6 multiplayer.player.joined(Db165)
+   751.1 chat.type.advancement.task(Db165, chat.square_brackets(advancements.story.obtain_armor.title()))
+   751.4 multiplayer.player.joined(🌊 [Outlaw] Thalassa)
+   751.5 multiplayer.player.left(🔥 [Outlaw] Malakor)
+   751.6 multiplayer.player.left(Db159)
+   751.7 death.attack.onFire.player(Db150, ♛ [Boss] Kaelen)
+   755.2 multiplayer.player.left(⚔ [Outlaw] Riven)
+   755.2 multiplayer.player.left(Db149)
+   756.8 multiplayer.player.joined(Db166)
+   756.8 chat.type.advancement.task(Db166, chat.square_brackets(advancements.story.enter_the_nether.title()))
+   757.8 chat.type.advancement.task(Db166, chat.square_brackets(advancements.nether.find_bastion.title()))
+   758.3 chat.type.advancement.task(Db166, chat.square_brackets(advancements.story.obtain_armor.title()))
+   758.6 multiplayer.player.joined(🔥 [Outlaw] Malakor)
+   759.6 multiplayer.player.left(👁 [Boss] Malrec)
+   759.6 multiplayer.player.left(Db147)
+   760.4 multiplayer.player.joined(Db167)
+   761.9 chat.type.advancement.challenge(Db167, chat.square_brackets(advancements.nether.netherite_armor.title()))
+   762.3 multiplayer.player.joined(⚔ [Outlaw] Riven)
+   764.5 multiplayer.player.left(🔱 [Outlaw] Corvus)
+   764.6 multiplayer.player.left(Db158)
+   764.8 multiplayer.player.joined(Db168)
+   764.8 chat.type.advancement.task(Db168, chat.square_brackets(advancements.story.enter_the_end.title()))
+   766.3 chat.type.advancement.task(Db168, chat.square_brackets(advancements.story.shiny_gear.title()))
+   766.6 multiplayer.player.joined(👁 [Boss] Malrec)
+   767.5 death.attack.spear(Db163, 🏜 [Outlaw] Zahir)
+   769.4 death.attack.player(🌊 [Outlaw] Thalassa, Db165)
+   769.4 multiplayer.player.left(🌊 [Outlaw] Thalassa)
+   769.8 multiplayer.player.joined(Db169)
+   770.7 death.attack.player(🌿 [Outlaw] Kiana, Db143)
+   770.7 multiplayer.player.left(🌿 [Outlaw] Kiana)

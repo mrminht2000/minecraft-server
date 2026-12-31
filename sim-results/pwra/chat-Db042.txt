@@ -1,0 +1,68 @@
+   222.1 chat.type.advancement.task(Db042, chat.square_brackets(advancements.story.obtain_armor.title()))
+   222.3 ✦ Welcome to Valoria, Db042.
+   222.3 Call @god anywhere for blessings, dawn, clear skies, or guidance.
+   222.4 Look at any NPC or tag @name to speak, trade, or take errands.
+   222.4 Hang a Bell at home to ward off outlaw spawns, or type !afk when away.
+   222.4 Unsure where to begin? Type !next. For all words of power, type !guide.
+   222.4 multiplayer.player.joined(🧪 [Outlaw] Sylas)
+   224.0 multiplayer.player.joined(Db043)
+   224.1 death.attack.player(🗡 [Rogue] Garrett, Db028)
+   224.2 multiplayer.player.left(🗡 [Rogue] Garrett)
+   225.6 chat.type.advancement.task(Db043, chat.square_brackets(advancements.story.shiny_gear.title()))
+   225.9 multiplayer.player.joined(Pip)
+   227.2 death.attack.player(🔥 [Outlaw] Malakor, Db040)
+   227.3 multiplayer.player.left(🔥 [Outlaw] Malakor)
+   227.5 [bar] ✦ Sylas uncorks a bubbling vial!
+   227.5 [Valoria] ⚔ Sylas the Bog Alchemist drew steel against Db042.
+   227.7 multiplayer.player.joined(Db044)
+   227.8 [🧪 Sylas the Bog Alchemist → @Db042] Oh, marvelous! A lively specimen for tonight's green brew — care to stay? My brew came out strong today. Very strong.
+   227.9 multiplayer.player.left(🌿 [Outlaw] Kiana)
+   228.0 multiplayer.player.left(Db017)
+   228.0 multiplayer.player.left(Db028)
+   229.2 chat.type.advancement.task(Db044, chat.square_brackets(advancements.story.obtain_armor.title()))
+   229.5 multiplayer.player.joined(🗡 [Rogue] Garrett)
+   230.1 death.attack.player(❄ [Outlaw] Bjorn, Db034)
+   230.2 multiplayer.player.left(❄ [Outlaw] Bjorn)
+   230.4 multiplayer.player.left(Db040)
+   230.6 multiplayer.player.joined(Db045)
+   230.6 chat.type.advancement.task(Db045, chat.square_brackets(advancements.story.enter_the_nether.title()))
+   232.1 chat.type.advancement.task(Db045, chat.square_brackets(advancements.story.shiny_gear.title()))
+   232.4 multiplayer.player.joined(🔥 [Outlaw] Malakor)
+   233.1 multiplayer.player.joined(Db046)
+   233.3 multiplayer.player.left(Db034)
+   233.4 multiplayer.player.joined(Db047)
+   234.7 chat.type.advancement.task(Db046, chat.square_brackets(advancements.story.shiny_gear.title()))
+   235.0 multiplayer.player.joined(🌿 [Outlaw] Kiana)
+   235.0 chat.type.advancement.task(Db047, chat.square_brackets(advancements.story.shiny_gear.title()))
+   235.3 multiplayer.player.joined(❄ [Outlaw] Bjorn)
+   235.5 [bar] ✦ Sylas uncorks a bubbling vial!
+   236.5 [🧪 Sylas the Bog Alchemist → @Db042] That cracked my focus! Good blow.
+   237.0 multiplayer.player.left(🏹 [Outlaw] Vexia)
+   237.1 multiplayer.player.left(Db019)
+   238.2 death.attack.player(🕸 [Witch] Morrigan, Db027)
+   238.3 multiplayer.player.left(🕸 [Witch] Morrigan)
+   239.4 [✦ Sylas → @Db042] Meet my little helpers!
+   239.4 [bar] ✦ Sylas calls the beasts. Strike now!
+   241.5 multiplayer.player.left(Db027)
+   241.7 multiplayer.player.joined(Db048)
+   242.2 multiplayer.player.joined(Db049)
+   243.2 chat.type.advancement.challenge(Db048, chat.square_brackets(advancements.nether.netherite_armor.title()))
+   243.5 multiplayer.player.joined(🕸 [Witch] Morrigan)
+   243.6 death.attack.player(Db033, 🔱 [Outlaw] Corvus)
+   243.7 [bar] ✦ Sylas uncorks a bubbling vial!
+   243.8 chat.type.advancement.challenge(Db049, chat.square_brackets(advancements.nether.netherite_armor.title()))
+   244.1 multiplayer.player.joined(🏹 [Outlaw] Vexia)
+   245.0 death.attack.player(♛ [Boss] Kaelen, Db037)
+   245.0 multiplayer.player.left(♛ [Boss] Kaelen)
+   247.3 death.attack.player(🧪 [Outlaw] Sylas, Db042)
+   247.4 multiplayer.player.left(🧪 [Outlaw] Sylas)
+   247.5 [bar] Sylas the Bog Alchemist will remember how you fight.
+   247.5 [🧪 Sylas the Bog Alchemist → @Db042] My vials... shattered... you will rue disturbing the mire...
+   247.5 [Valoria] Sylas the Bog Alchemist falls. Orin Ironforge will pay for this deed.
+   247.5 [Valoria] Spoils from Sylas the Bog Alchemist: iron helmet (44% dur), shield (37% dur), 5x glowstone dust, 3x fermented spider eye, 5x slime ball.
+   248.2 multiplayer.player.left(Db037)
+   248.3 multiplayer.player.joined(Db050)
+   248.8 death.attack.player(🏜 [Outlaw] Zahir, Db035)
+   248.8 multiplayer.player.left(🏜 [Outlaw] Zahir)
+   249.9 chat.type.advancement.challenge(Db050, chat.square_brackets(advancements.nether.netherite_armor.title()))
+   250.1 multiplayer.player.joined(♛ [Boss] Kaelen)

@@ -1,0 +1,102 @@
+   848.7 multiplayer.player.left(🏹 [Outlaw] Vexia)
+   848.8 multiplayer.player.left(Db151)
+   850.2 chat.type.advancement.task(Db175, chat.square_brackets(advancements.story.shiny_gear.title()))
+   850.5 multiplayer.player.joined(🔱 [Outlaw] Corvus)
+   850.5 ✦ Welcome to Valoria, Db175.
+   850.5 Call @god anywhere for blessings, dawn, clear skies, or guidance.
+   850.5 Look at any NPC or tag @name to speak, trade, or take errands.
+   850.5 Hang a Bell at home to ward off outlaw spawns, or type !afk when away.
+   850.5 Unsure where to begin? Type !next. For all words of power, type !guide.
+   850.6 death.attack.mace_smash(Db158, 👁 [Boss] Malrec)
+   852.0 multiplayer.player.left(🗡 [Rogue] Garrett)
+   852.0 multiplayer.player.left(Db157)
+   853.9 multiplayer.player.joined(Db176)
+   854.4 [🔱 Corvus the Stormreaver → @Db175] Salt in the air and steel in hand — give the Stormreaver room! There's a gale in my bones today!
+   855.5 chat.type.advancement.challenge(Db176, chat.square_brackets(advancements.nether.netherite_armor.title()))
+   855.7 multiplayer.player.joined(🏹 [Outlaw] Vexia)
+   857.2 multiplayer.player.joined(Db177)
+   858.7 chat.type.advancement.task(Db177, chat.square_brackets(advancements.story.obtain_armor.title()))
+   859.1 multiplayer.player.joined(🗡 [Rogue] Garrett)
+   860.4 death.attack.player(🌊 [Outlaw] Thalassa, Db164)
+   860.4 multiplayer.player.left(🌊 [Outlaw] Thalassa)
+   863.5 multiplayer.player.left(Db164)
+   863.6 multiplayer.player.joined(Db178)
+   865.2 chat.type.advancement.task(Db178, chat.square_brackets(advancements.story.obtain_armor.title()))
+   865.4 multiplayer.player.joined(🌊 [Outlaw] Thalassa)
+   865.6 death.attack.spear(Db172, 🏜 [Outlaw] Zahir)
+   866.5 [Valoria] ⚔ Corvus the Stormreaver drew steel against Db175.
+   866.9 [bar] ✦ Corvus kindles a Fire Charge!
+   869.2 [🔱 Corvus the Stormreaver → @Db175] By iron, that blow rang true!
+   870.9 death.attack.player(❄ [Outlaw] Bjorn, Db174)
+   871.0 multiplayer.player.left(❄ [Outlaw] Bjorn)
+   872.0 chat.type.advancement.task(Db176, chat.square_brackets(advancements.story.deflect_arrow.title()))
+   872.5 [✦ Corvus → @Db175] Hear that? The storm is on my side!
+   872.5 [bar] ✦ Corvus calls down the storm!
+   874.3 multiplayer.player.left(Db174)
+   875.7 [bar] ✦ Corvus kindles a Fire Charge!
+   876.3 multiplayer.player.left(👁 [Boss] Malrec)
+   876.3 multiplayer.player.left(Db158)
+   879.7 [✦ Corvus → @Db175] Hear that? The storm is on my side!
+   879.7 [bar] ✦ Corvus calls down the storm!
+   880.2 death.attack.player(🔥 [Outlaw] Malakor, Db171)
+   880.2 multiplayer.player.left(🔥 [Outlaw] Malakor)
+   880.6 death.attack.player(🧪 [Outlaw] Sylas, Db173)
+   880.7 multiplayer.player.left(🧪 [Outlaw] Sylas)
+   883.4 multiplayer.player.left(Db171)
+   884.0 multiplayer.player.left(Db173)
+   884.3 [✦ Corvus → @Db175] Light them up!
+   884.3 [bar] ✦ Corvus points at the clouds. Leave the sparks!
+   888.0 [bar] ✦ Corvus kindles a Fire Charge!
+   890.2 [🔱 Corvus the Stormreaver → @Db175] Feel the weight of true steel!
+   891.2 multiplayer.player.left(🏜 [Outlaw] Zahir)
+   891.2 multiplayer.player.left(Db172)
+   892.4 death.attack.player(⚔ [Outlaw] Riven, Db165)
+   892.4 multiplayer.player.left(⚔ [Outlaw] Riven)
+   895.6 multiplayer.player.left(Db165)
+   897.1 [bar] ✦ Corvus kindles a Fire Charge!
+   897.5 death.attack.mob(Db168, Oathbound Wraith)
+   897.9 death.attack.player(Db178, 🌊 [Outlaw] Thalassa)
+   898.4 chat.type.advancement.task(Db169, chat.square_brackets(advancements.story.deflect_arrow.title()))
+   902.1 [bar] ✦ Corvus marked you for the lightning. Move!
+   904.9 [✦ Corvus → @Db175] Out of my way, or through you!
+   904.9 [bar] ✦ Corvus will ride the rain at you. Sidestep!
+   907.2 death.attack.player(Db166, 🕸 [Witch] Morrigan)
+   908.7 [bar] ✦ Corvus kindles a Fire Charge!
+   911.0 death.attack.onFire.player(Db169, 🌋 [Boss] Ignis)
+   911.1 death.attack.player(🗡 [Rogue] Garrett, Db177)
+   911.1 multiplayer.player.left(🗡 [Rogue] Garrett)
+   912.4 [bar] ✦ Corvus kindles a Fire Charge!
+   914.5 multiplayer.player.left(Db177)
+   916.0 [bar] ✦ Corvus kindles a Fire Charge!
+   923.1 multiplayer.player.left(♛ [Boss] Kaelen)
+   923.2 multiplayer.player.left(Db168)
+   923.5 multiplayer.player.left(🌊 [Outlaw] Thalassa)
+   923.5 multiplayer.player.left(Db178)
+   924.0 [✦ Corvus → @Db175] Strike them down!
+   924.0 [bar] ✦ Corvus points at the clouds. Leave the sparks!
+   929.1 [🔱 Corvus the Stormreaver → @Db175] My plate bends, my oath stands!
+   931.9 [✦ Corvus → @Db175] Thunder, old friend, come and play!
+   931.9 [bar] ✦ Corvus calls down the storm!
+   932.9 multiplayer.player.left(🕸 [Witch] Morrigan)
+   932.9 multiplayer.player.left(Db166)
+   936.1 [✦ Corvus → @Db175] Here comes the tide!
+   936.1 [bar] ✦ Corvus will ride the rain at you. Sidestep!
+   936.6 multiplayer.player.left(🌋 [Boss] Ignis)
+   936.7 chat.type.advancement.task(Db162, chat.square_brackets(advancements.story.deflect_arrow.title()))
+   936.7 multiplayer.player.left(Db169)
+   939.0 death.attack.player(Db175, 🔱 [Outlaw] Corvus)
+   939.0 [🔱 Corvus the Stormreaver → @Db175] You hardly raised a shield, Db175. Lift it between your blows, and you will last longer.
+   939.0 [🔱 Corvus the Stormreaver, Bane of Db175 → @Db175] Fall before me, Db175! I claim 'Bane of Db175' — return when thy blade is sharper!
+   939.0 [Valoria] Corvus the Stormreaver grows stronger from your fall, yet still dreads water and rain.
+   939.0 [Valoria] Corvus the Stormreaver holds the field for two minutes.
+Come back, alone or with friends: strike first, and the fight is on again.
+   939.3 text.graves.created_at(254, 62, 52, Overworld, ∞)
+   943.8 death.attack.player(🌿 [Outlaw] Kiana, Db170)
+   943.8 multiplayer.player.left(🌿 [Outlaw] Kiana)
+   945.1 multiplayer.player.left(🌌 [Boss] Valkyr)
+   946.8 multiplayer.player.left(Db162)
+   946.9 multiplayer.player.left(Db170)
+   947.6 death.attack.player(🏹 [Outlaw] Vexia, Db176)
+   947.6 multiplayer.player.left(🏹 [Outlaw] Vexia)
+   950.7 multiplayer.player.left(Db176)
+   951.2 player.afk.enter(Watcher)

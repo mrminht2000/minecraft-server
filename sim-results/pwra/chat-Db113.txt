@@ -1,0 +1,102 @@
+   566.9 multiplayer.player.joined(Db114)
+   566.9 chat.type.advancement.task(Db114, chat.square_brackets(advancements.story.enter_the_end.title()))
+   567.0 chat.type.advancement.task(Db113, chat.square_brackets(advancements.story.obtain_armor.title()))
+   567.3 multiplayer.player.joined(🔱 [Outlaw] Corvus)
+   567.5 ✦ Welcome to Valoria, Db113.
+   567.5 Call @god anywhere for blessings, dawn, clear skies, or guidance.
+   567.5 Look at any NPC or tag @name to speak, trade, or take errands.
+   567.5 Hang a Bell at home to ward off outlaw spawns, or type !afk when away.
+   567.5 Unsure where to begin? Type !next. For all words of power, type !guide.
+   568.5 chat.type.advancement.task(Db114, chat.square_brackets(advancements.story.shiny_gear.title()))
+   568.7 multiplayer.player.joined(👁 [Boss] Malrec)
+   571.4 multiplayer.player.left(🗡 [Rogue] Garrett)
+   571.4 multiplayer.player.left(Db100)
+   571.7 [🔱 Corvus the Stormreaver → @Db113] The tide claims this road, landlubber — turn back or taste my storm-forged Trident!
+   572.3 [Valoria] ⚔ Corvus the Stormreaver drew steel against Db113.
+   572.4 [bar] ✦ Corvus kindles a Fire Charge!
+   576.6 multiplayer.player.joined(Db115)
+   578.1 chat.type.advancement.task(Db115, chat.square_brackets(advancements.story.shiny_gear.title()))
+   578.3 [✦ Corvus → @Db113] Hear that? The storm is on my side!
+   578.3 [bar] ✦ Corvus calls down the storm!
+   578.4 multiplayer.player.joined(🗡 [Rogue] Garrett)
+   578.7 death.attack.spear(Db104, ♛ [Boss] Kaelen)
+   579.5 [🔱 Corvus the Stormreaver → @Db113] A worthy strike, Db113!
+   579.9 death.attack.player(🔥 [Outlaw] Malakor, Db105)
+   579.9 multiplayer.player.left(🔥 [Outlaw] Malakor)
+   580.9 multiplayer.player.left(⚔ [Outlaw] Riven)
+   580.9 multiplayer.player.left(Db094)
+   582.5 [✦ Corvus → @Db113] Here comes the tide!
+   582.5 [bar] ✦ Corvus will ride the rain at you. Sidestep!
+   583.0 multiplayer.player.left(Db105)
+   583.3 multiplayer.player.joined(Db116)
+   583.3 chat.type.advancement.task(Db116, chat.square_brackets(advancements.story.enter_the_nether.title()))
+   583.6 death.attack.player(❄ [Outlaw] Bjorn, Db112)
+   583.6 death.attack.player(🌿 [Outlaw] Kiana, Db099)
+   583.7 multiplayer.player.left(❄ [Outlaw] Bjorn)
+   583.7 multiplayer.player.left(🌿 [Outlaw] Kiana)
+   584.8 chat.type.advancement.challenge(Db116, chat.square_brackets(advancements.nether.netherite_armor.title()))
+   585.1 multiplayer.player.joined(🔥 [Outlaw] Malakor)
+   586.1 multiplayer.player.joined(Db117)
+   586.2 [bar] ✦ Corvus kindles a Fire Charge!
+   586.8 multiplayer.player.left(Db099)
+   586.8 multiplayer.player.left(Db112)
+   586.9 multiplayer.player.joined(Db118)
+   587.0 multiplayer.player.joined(Db119)
+   587.2 multiplayer.player.left(🕸 [Witch] Morrigan)
+   587.3 multiplayer.player.left(Db098)
+   587.6 chat.type.advancement.task(Db117, chat.square_brackets(advancements.story.shiny_gear.title()))
+   587.9 multiplayer.player.joined(⚔ [Outlaw] Riven)
+   588.5 chat.type.advancement.challenge(Db118, chat.square_brackets(advancements.nether.netherite_armor.title()))
+   588.5 chat.type.advancement.task(Db119, chat.square_brackets(advancements.story.shiny_gear.title()))
+   588.8 multiplayer.player.joined(🌿 [Outlaw] Kiana)
+   588.8 multiplayer.player.joined(❄ [Outlaw] Bjorn)
+   589.4 death.attack.player(🧪 [Outlaw] Sylas, Db107)
+   589.4 multiplayer.player.left(🧪 [Outlaw] Sylas)
+   590.4 [bar] ✦ Corvus kindles a Fire Charge!
+   592.6 multiplayer.player.joined(Db120)
+   592.7 multiplayer.player.left(Db107)
+   593.0 multiplayer.player.joined(Db121)
+   594.2 chat.type.advancement.challenge(Db120, chat.square_brackets(advancements.nether.netherite_armor.title()))
+   594.4 [✦ Corvus → @Db113] The clouds have picked you!
+   594.4 [bar] ✦ Corvus points at the clouds. Leave the sparks!
+   594.4 multiplayer.player.joined(🕸 [Witch] Morrigan)
+   594.5 chat.type.advancement.task(Db121, chat.square_brackets(advancements.story.shiny_gear.title()))
+   594.7 multiplayer.player.joined(🧪 [Outlaw] Sylas)
+   597.8 death.attack.spear(Db111, 🏜 [Outlaw] Zahir)
+   598.1 [bar] ✦ Corvus kindles a Fire Charge!
+   599.5 [🔱 Corvus the Stormreaver → @Db113] I yield no ground while I breathe!
+   601.9 death.attack.player(Db113, 🔱 [Outlaw] Corvus)
+   601.9 [🔱 Corvus the Stormreaver → @Db113] You hardly raised a shield, Db113. Lift it between your blows, and you will last longer.
+   601.9 [🔱 Corvus the Stormreaver, Bane of Db113 → @Db113] Fall before me, Db113! I claim 'Bane of Db113' — return when thy blade is sharper!
+   601.9 [Valoria] Corvus the Stormreaver grows stronger from your fall, yet still dreads falling blows.
+   601.9 [Valoria] Corvus the Stormreaver holds the field for two minutes.
+Come back, alone or with friends: strike first, and the fight is on again.
+   602.3 text.graves.created_at(290, 62, -9, Overworld, ∞)
+   603.5 death.attack.player(🌊 [Outlaw] Thalassa, Db106)
+   603.5 multiplayer.player.left(🌊 [Outlaw] Thalassa)
+   604.4 multiplayer.player.left(♛ [Boss] Kaelen)
+   604.4 multiplayer.player.left(Db104)
+   606.8 multiplayer.player.joined(Db122)
+   606.9 multiplayer.player.left(Db106)
+   608.4 chat.type.advancement.task(Db122, chat.square_brackets(advancements.story.shiny_gear.title()))
+   608.6 multiplayer.player.joined(🌊 [Outlaw] Thalassa)
+   609.1 death.attack.player(🌋 [Boss] Ignis, Db110)
+   609.2 multiplayer.player.left(🌋 [Boss] Ignis)
+   609.6 multiplayer.player.joined(Db123)
+   609.7 chat.type.advancement.task(Db110, chat.square_brackets(advancements.nether.obtain_blaze_rod.title()))
+   610.0 death.attack.mace_smash(Db114, 👁 [Boss] Malrec)
+   611.2 chat.type.advancement.task(Db123, chat.square_brackets(advancements.story.shiny_gear.title()))
+   611.4 multiplayer.player.joined(♛ [Boss] Kaelen)
+   612.6 multiplayer.player.joined(Db124)
+   612.6 multiplayer.player.left(Db110)
+   612.7 chat.type.advancement.task(Db124, chat.square_brackets(advancements.story.enter_the_nether.title()))
+   612.7 [🗡 Garrett the Cutpurse → @Db115] Ouch — alright, no more laughing at that blade.
+   613.6 chat.type.advancement.task(Db124, chat.square_brackets(advancements.nether.find_bastion.title()))
+   614.2 chat.type.advancement.task(Db124, chat.square_brackets(advancements.story.shiny_gear.title()))
+   614.4 multiplayer.player.joined(🌋 [Boss] Ignis)
+   623.4 multiplayer.player.left(🏜 [Outlaw] Zahir)
+   623.5 multiplayer.player.left(Db111)
+   624.9 death.attack.player(❄ [Outlaw] Bjorn, Db119)
+   624.9 multiplayer.player.left(❄ [Outlaw] Bjorn)
+   626.9 death.attack.player(🗡 [Rogue] Garrett, Db115)
+   627.0 multiplayer.player.left(🗡 [Rogue] Garrett)

@@ -1,0 +1,51 @@
+   192.2 chat.type.advancement.task(Db055, chat.square_brackets(advancements.story.obtain_armor.title()))
+   192.5 ✦ Welcome to Valoria, Db055.
+   192.5 Call @god anywhere for blessings, dawn, clear skies, or guidance.
+   192.5 Look at any NPC or tag @name to speak, trade, or take errands.
+   192.5 Hang a Bell at home to ward off outlaw spawns, or type !afk when away.
+   192.5 Unsure where to begin? Type !next. For all words of power, type !guide.
+   192.5 multiplayer.player.joined(⚔ [Outlaw] Riven)
+   193.2 death.attack.player(Db043, 🗡 [Rogue] Garrett)
+   193.7 death.attack.player(Db037, ♛ [Boss] Kaelen)
+   197.1 [⚔ Riven Nightstalker → @Db055] Another fool walking into my ambush. Ready your sword or bleed on the trail. My edge is fresh and so am I.
+   198.0 [Valoria] ⚔ Riven Nightstalker drew steel against Db055.
+   203.9 [⚔ Riven Nightstalker → @Db055] My plate bends, my oath stands!
+   204.8 death.attack.spear(Db048, 🏜 [Outlaw] Zahir)
+   205.1 death.attack.player(Db052, ❄ [Outlaw] Bjorn)
+   205.4 [✦ Riven → @Db055] My blade reaches further than you think!
+   205.4 [bar] ✦ Riven charges the blade. Dodge the arc!
+   206.2 [⚔ Riven Nightstalker → @Db055] Enough warm-up! Feel the true edge of dusk!
+   212.6 death.attack.player(Db054, 🌊 [Outlaw] Thalassa)
+   214.9 multiplayer.player.left(👁 [Boss] Malrec)
+   214.9 multiplayer.player.left(Db044)
+   215.7 multiplayer.player.left(🔱 [Outlaw] Corvus)
+   215.7 death.attack.player(🏹 [Outlaw] Vexia, Db041)
+   215.7 multiplayer.player.left(Db049)
+   215.7 multiplayer.player.left(🏹 [Outlaw] Vexia)
+   215.8 death.attack.player(🌿 [Outlaw] Kiana, Db038)
+   215.8 multiplayer.player.left(🌿 [Outlaw] Kiana)
+   216.4 [✦ Riven → @Db055] Cut the wind, cut the foe!
+   216.4 [bar] ✦ Riven charges the blade. Dodge the arc!
+   218.7 death.attack.player(⚔ [Outlaw] Riven, Db055)
+   218.7 multiplayer.player.left(⚔ [Outlaw] Riven)
+   218.8 [bar] Riven Nightstalker will remember how you fight.
+   218.9 multiplayer.player.left(🗡 [Rogue] Garrett)
+   218.9 [⚔ Riven Nightstalker → @Db055] Damn you... next time I won't leave an opening...
+   218.9 [Valoria] Riven Nightstalker falls. Orin Ironforge will pay for this deed.
+   218.9 [Valoria] Spoils from Riven Nightstalker: 1x emerald.
+   218.9 multiplayer.player.left(Db041)
+   218.9 multiplayer.player.left(Db043)
+   219.1 multiplayer.player.left(Db038)
+   219.1 multiplayer.player.joined(Db056)
+   219.2 multiplayer.player.joined(Db057)
+   219.3 multiplayer.player.left(♛ [Boss] Kaelen)
+   219.3 multiplayer.player.left(Db037)
+   220.1 multiplayer.player.joined(Db058)
+   220.1 chat.type.advancement.task(Db058, chat.square_brackets(advancements.story.enter_the_end.title()))
+   220.7 chat.type.advancement.challenge(Db056, chat.square_brackets(advancements.nether.netherite_armor.title()))
+   220.7 chat.type.advancement.challenge(Db057, chat.square_brackets(advancements.nether.netherite_armor.title()))
+   221.0 multiplayer.player.joined(Db059)
+   221.0 multiplayer.player.joined(🏹 [Outlaw] Vexia)
+   221.0 multiplayer.player.joined(🌿 [Outlaw] Kiana)
+   221.6 chat.type.advancement.task(Db058, chat.square_brackets(advancements.story.shiny_gear.title()))
+   221.9 multiplayer.player.joined(👁 [Boss] Malrec)

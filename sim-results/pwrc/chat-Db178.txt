@@ -1,0 +1,130 @@
+   824.7 chat.type.advancement.task(Db178, chat.square_brackets(advancements.story.enter_the_end.title()))
+   825.3 multiplayer.player.left(Db165)
+   825.6 multiplayer.player.joined(Db179)
+   826.2 chat.type.advancement.challenge(Db178, chat.square_brackets(advancements.nether.netherite_armor.title()))
+   826.5 multiplayer.player.joined(👁 [Boss] Malrec)
+   826.6 ✦ Welcome to Valoria, Db178.
+   826.6 Call @god anywhere for blessings, dawn, clear skies, or guidance.
+   826.6 Look at any NPC or tag @name to speak, trade, or take errands.
+   826.6 Hang a Bell at home to ward off outlaw spawns, or type !afk when away.
+   826.6 Unsure where to begin? Type !next. For all words of power, type !guide.
+   827.1 chat.type.advancement.challenge(Db179, chat.square_brackets(advancements.nether.netherite_armor.title()))
+   827.4 multiplayer.player.joined(🏹 [Outlaw] Vexia)
+   829.1 multiplayer.player.left(🗡 [Rogue] Garrett)
+   829.1 multiplayer.player.left(Db168)
+   830.6 death.attack.player(🔥 [Outlaw] Malakor, Db174)
+   830.6 multiplayer.player.left(🔥 [Outlaw] Malakor)
+   830.9 multiplayer.player.left(🌿 [Outlaw] Kiana)
+   830.9 multiplayer.player.left(Db166)
+   831.6 chat.type.advancement.task(Db169, chat.square_brackets(advancements.story.deflect_arrow.title()))
+   831.9 multiplayer.player.left(🌌 [Boss] Valkyr)
+   831.9 multiplayer.player.left(Db159)
+   832.2 [👁 Lord Malrec of the Outer Isles → @Db178] Behold the quiet throne of the End — step forward, Ascendant, and let Malrec measure thy strength! Even a sovereign tires of eternity, mortal.
+   833.8 multiplayer.player.left(Db174)
+   834.1 multiplayer.player.joined(Db180)
+   834.1 chat.type.advancement.task(Db180, chat.square_brackets(advancements.story.enter_the_nether.title()))
+   834.6 multiplayer.player.joined(Db181)
+   835.0 multiplayer.player.left(Db164)
+   835.0 multiplayer.player.left(⚔ [Outlaw] Riven)
+   835.0 chat.type.advancement.task(Db180, chat.square_brackets(advancements.nether.find_bastion.title()))
+   835.6 chat.type.advancement.challenge(Db180, chat.square_brackets(advancements.nether.netherite_armor.title()))
+   835.8 multiplayer.player.joined(🔥 [Outlaw] Malakor)
+   836.1 multiplayer.player.joined(Db182)
+   836.1 chat.type.advancement.task(Db181, chat.square_brackets(advancements.story.obtain_armor.title()))
+   836.4 multiplayer.player.joined(🗡 [Rogue] Garrett)
+   837.1 multiplayer.player.joined(Db183)
+   837.1 chat.type.advancement.task(Db183, chat.square_brackets(advancements.story.enter_the_end.title()))
+   837.6 chat.type.advancement.task(Db182, chat.square_brackets(advancements.story.shiny_gear.title()))
+   837.7 [bar] ✦ Malrec crouches for a Mace leap. Shield up!
+   837.8 [Valoria] ⚔ Lord Malrec of the Outer Isles drew steel against Db178.
+   837.9 multiplayer.player.joined(🌿 [Outlaw] Kiana)
+   838.6 chat.type.advancement.challenge(Db183, chat.square_brackets(advancements.nether.netherite_armor.title()))
+   838.9 multiplayer.player.joined(🌌 [Boss] Valkyr)
+   840.3 multiplayer.player.left(🌊 [Outlaw] Thalassa)
+   840.3 multiplayer.player.joined(Db184)
+   840.3 multiplayer.player.left(Db160)
+   841.0 death.attack.player(❄ [Outlaw] Bjorn, Db173)
+   841.0 multiplayer.player.left(❄ [Outlaw] Bjorn)
+   841.8 chat.type.advancement.challenge(Db184, chat.square_brackets(advancements.nether.netherite_armor.title()))
+   842.0 multiplayer.player.joined(⚔ [Outlaw] Riven)
+   843.7 [👁 Lord Malrec of the Outer Isles → @Db178] Bend before the Sovereign's rhythm!
+   844.1 multiplayer.player.left(Db173)
+   844.2 [✦ Malrec → @Db178] Kneel, or be pulled to your knees!
+   844.2 [bar] ✦ Malrec opens a rift. Run from its heart!
+   844.4 multiplayer.player.joined(Db185)
+   845.9 multiplayer.player.joined(Db186)
+   845.9 chat.type.advancement.task(Db185, chat.square_brackets(advancements.story.obtain_armor.title()))
+   846.1 multiplayer.player.joined(❄ [Outlaw] Bjorn)
+   847.4 chat.type.advancement.task(Db186, chat.square_brackets(advancements.story.shiny_gear.title()))
+   847.6 multiplayer.player.joined(🌊 [Outlaw] Thalassa)
+   848.5 death.attack.player(🔱 [Outlaw] Corvus, Db175)
+   848.5 multiplayer.player.left(🔱 [Outlaw] Corvus)
+   848.6 [bar] ✦ Malrec crouches for a Mace leap. Shield up!
+   851.7 multiplayer.player.left(Db175)
+   852.0 multiplayer.player.joined(Db187)
+   853.3 [bar] ✦ Malrec gathers the dark: step away!
+   853.5 chat.type.advancement.task(Db187, chat.square_brackets(advancements.story.shiny_gear.title()))
+   853.7 multiplayer.player.joined(🔱 [Outlaw] Corvus)
+   859.9 [✦ Malrec → @Db178] I shall write your end from above!
+   859.9 [bar] ✦ Malrec leaps for the sky. Shield up or run!
+   869.6 death.attack.player(❄ [Outlaw] Bjorn, Db185)
+   869.6 multiplayer.player.left(❄ [Outlaw] Bjorn)
+   870.3 death.attack.player(Db177, 🧪 [Outlaw] Sylas)
+   871.5 [bar] ✦ Malrec gathers the dark: step away!
+   871.7 death.attack.player(🗡 [Rogue] Garrett, Db181)
+   871.7 multiplayer.player.left(🗡 [Rogue] Garrett)
+   872.2 death.attack.spear(Db176, 🏜 [Outlaw] Zahir)
+   872.7 multiplayer.player.left(Db185)
+   874.8 multiplayer.player.left(Db181)
+   875.4 [bar] ✦ Malrec crouches for a Mace leap. Shield up!
+   878.7 [👁 Lord Malrec of the Outer Isles → @Db178] Impressive... you truly wounded a Sovereign.
+   880.5 [bar] ✦ Malrec bends the ground beneath you: step away!
+   881.6 [👁 Lord Malrec of the Outer Isles → @Db178] Witness the Collapse of the Outer Isles! Gravity itself obeys Lord Malrec!
+   884.4 death.attack.player(♛ [Boss] Kaelen, Db172)
+   884.4 multiplayer.player.left(♛ [Boss] Kaelen)
+   884.5 [✦ Malrec → @Db178] The void has an edge. This is it!
+   884.5 [bar] ✦ Malrec gathers light. Step off the line!
+   887.8 multiplayer.player.left(Db172)
+   889.0 death.attack.player(🔥 [Outlaw] Malakor, Db180)
+   889.0 multiplayer.player.left(🔥 [Outlaw] Malakor)
+   889.1 [bar] ✦ Malrec crouches for a Mace leap. Shield up!
+   892.1 multiplayer.player.left(Db180)
+   893.0 [✦ Malrec → @Db178] The void has an edge. This is it!
+   893.0 [bar] ✦ Malrec gathers light. Step off the line!
+   893.2 death.attack.player(🌊 [Outlaw] Thalassa, Db186)
+   893.2 multiplayer.player.left(🌊 [Outlaw] Thalassa)
+   894.7 death.attack.player(Db182, 🌿 [Outlaw] Kiana)
+   895.9 multiplayer.player.left(🧪 [Outlaw] Sylas)
+   895.9 multiplayer.player.left(Db177)
+   896.4 multiplayer.player.left(Db186)
+   897.6 [bar] ✦ Malrec crouches for a Mace leap. Shield up!
+   897.8 death.attack.player(Db170, 🕸 [Witch] Morrigan)
+   897.8 multiplayer.player.left(🏜 [Outlaw] Zahir)
+   897.8 multiplayer.player.left(Db176)
+   898.9 death.attack.player(⚔ [Outlaw] Riven, Db184)
+   898.9 multiplayer.player.left(⚔ [Outlaw] Riven)
+   900.4 chat.type.advancement.task(Db178, chat.square_brackets(advancements.adventure.kill_a_mob.title()))
+   901.6 [bar] ✦ Malrec gathers the dark: step away!
+   902.1 multiplayer.player.left(Db184)
+   906.2 death.attack.player(🔱 [Outlaw] Corvus, Db187)
+   906.2 multiplayer.player.left(🔱 [Outlaw] Corvus)
+   906.9 [✦ Malrec → @Db178] I shall write your end from above!
+   906.9 [bar] ✦ Malrec leaps for the sky. Shield up or run!
+   909.7 multiplayer.player.left(Db187)
+   910.7 [👁 Lord Malrec of the Outer Isles → @Db178] My crown cracks... yet my storm rises!
+   918.0 [bar] ✦ Malrec crouches for a Mace leap. Shield up!
+   920.3 multiplayer.player.left(🌿 [Outlaw] Kiana)
+   920.3 multiplayer.player.left(Db182)
+   921.6 death.attack.player(🌌 [Boss] Valkyr, Db183)
+   921.6 multiplayer.player.left(🌌 [Boss] Valkyr)
+   922.0 [✦ Malrec → @Db178] Kneel, or be pulled to your knees!
+   922.0 [bar] ✦ Malrec opens a rift. Run from its heart!
+   923.4 multiplayer.player.left(🕸 [Witch] Morrigan)
+   923.4 multiplayer.player.left(Db170)
+   924.8 multiplayer.player.left(Db183)
+   928.4 death.attack.player(👁 [Boss] Malrec, Db178)
+   928.4 multiplayer.player.left(👁 [Boss] Malrec)
+   928.5 [bar] Lord Malrec of the Outer Isles will remember how you fight.
+   928.5 [👁 Lord Malrec of the Outer Isles → @Db178] Magnificent... even the Void bends before a true Ascendant of Valoria...
+   928.5 [Valoria] Lord Malrec of the Outer Isles falls. Orin Ironforge will pay for this deed.
+   928.5 [Valoria] Spoils from Lord Malrec of the Outer Isles: 1x netherite upgrade smithing template, 1x silence armor trim smithing template, 1x shulker shell.

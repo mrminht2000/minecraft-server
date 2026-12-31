@@ -1,0 +1,44 @@
+   470.9 chat.type.advancement.task(Db110, chat.square_brackets(advancements.story.obtain_armor.title()))
+   471.1 multiplayer.player.joined(❄ [Outlaw] Bjorn)
+   471.3 ✦ Welcome to Valoria, Db110.
+   471.3 Call @god anywhere for blessings, dawn, clear skies, or guidance.
+   471.3 Look at any NPC or tag @name to speak, trade, or take errands.
+   471.3 Hang a Bell at home to ward off outlaw spawns, or type !afk when away.
+   471.3 Unsure where to begin? Type !next. For all words of power, type !guide.
+   472.3 death.attack.player(Db099, 🌋 [Boss] Ignis)
+   473.8 multiplayer.player.joined(Db111)
+   474.1 death.attack.player(Db107, ⚔ [Outlaw] Riven)
+   475.2 [❄ Bjorn the Frostborn → @Db110] Snow crunches under Rimehoof! Raise your steel and show a northern Jarl your worth!
+   475.3 chat.type.advancement.challenge(Db111, chat.square_brackets(advancements.nether.netherite_armor.title()))
+   475.7 multiplayer.player.joined(🧪 [Outlaw] Sylas)
+   476.1 [Valoria] ⚔ Bjorn the Frostborn drew steel against Db110.
+   476.5 multiplayer.player.left(🗡 [Rogue] Garrett)
+   476.6 multiplayer.player.left(Db095)
+   481.1 [❄ Bjorn the Frostborn → @Db110] Pressing forward! Guard up, Db110!
+   481.8 multiplayer.player.joined(Db112)
+   482.1 [✦ Bjorn → @Db110] Sky-father, throw me a hammer!
+   482.1 [bar] ✦ Bjorn calls lightning on you. Keep moving!
+   483.3 chat.type.advancement.task(Db112, chat.square_brackets(advancements.story.shiny_gear.title()))
+   483.5 death.attack.player(🏜 [Outlaw] Zahir, Db105)
+   483.5 multiplayer.player.left(🏜 [Outlaw] Zahir)
+   483.5 multiplayer.player.joined(🗡 [Rogue] Garrett)
+   484.2 multiplayer.player.left(🏹 [Outlaw] Vexia)
+   484.2 multiplayer.player.left(Db091)
+   486.6 multiplayer.player.left(Db105)
+   486.8 multiplayer.player.joined(Db113)
+   488.2 death.attack.player(Db108, 🔱 [Outlaw] Corvus)
+   488.3 chat.type.advancement.task(Db113, chat.square_brackets(advancements.story.shiny_gear.title()))
+   488.5 multiplayer.player.joined(🏜 [Outlaw] Zahir)
+   489.2 [✦ Bjorn → @Db110] Sky-father, throw me a hammer!
+   489.2 [bar] ✦ Bjorn calls lightning on you. Keep moving!
+   489.4 multiplayer.player.joined(Db114)
+   490.9 chat.type.advancement.challenge(Db114, chat.square_brackets(advancements.nether.netherite_armor.title()))
+   491.1 multiplayer.player.joined(🏹 [Outlaw] Vexia)
+   495.7 death.attack.player(❄ [Outlaw] Bjorn, Db110)
+   495.7 multiplayer.player.left(❄ [Outlaw] Bjorn)
+   495.8 [bar] Bjorn the Frostborn will remember how you fight.
+   495.8 [❄ Bjorn the Frostborn → @Db110] A warrior's death beneath the snow... may the frost honor your blade!
+   495.8 [Valoria] Bjorn the Frostborn falls. Orin Ironforge will pay for this deed.
+   495.8 [Valoria] Spoils from Bjorn the Frostborn: iron chestplate (53% dur), shield (41% dur), 10x packed ice, 2x emerald.
+   497.9 multiplayer.player.left(🌋 [Boss] Ignis)
+   497.9 multiplayer.player.left(Db099)

@@ -1,0 +1,50 @@
+   862.4 chat.type.advancement.task(Db189, chat.square_brackets(advancements.story.shiny_gear.title()))
+   862.7 multiplayer.player.joined(🧪 [Outlaw] Sylas)
+   862.8 ✦ Welcome to Valoria, Db189.
+   862.8 Call @god anywhere for blessings, dawn, clear skies, or guidance.
+   862.8 Look at any NPC or tag @name to speak, trade, or take errands.
+   862.8 Hang a Bell at home to ward off outlaw spawns, or type !afk when away.
+   862.8 Unsure where to begin? Type !next. For all words of power, type !guide.
+   864.9 death.attack.player(🔥 [Outlaw] Malakor, Db183)
+   864.9 multiplayer.player.left(🔥 [Outlaw] Malakor)
+   865.4 death.attack.player(Db179, 🗡 [Rogue] Garrett)
+   866.1 death.attack.player(🌊 [Outlaw] Thalassa, Db182)
+   866.1 multiplayer.player.left(🌊 [Outlaw] Thalassa)
+   866.8 multiplayer.player.left(🏜 [Outlaw] Zahir)
+   866.9 multiplayer.player.left(Db178)
+   867.3 multiplayer.player.left(🔱 [Outlaw] Corvus)
+   867.4 multiplayer.player.left(Db169)
+   868.1 multiplayer.player.left(Db183)
+   868.1 [Valoria] ⚔ Sylas the Bog Alchemist drew steel against Db189.
+   868.1 [🧪 Sylas the Bog Alchemist → @Db189] Hehehe... fresh test subject wading into my mire! Wade back out or sample my finest venom!
+   869.0 [bar] ✦ Sylas uncorks a bubbling vial!
+   869.3 multiplayer.player.left(Db182)
+   873.5 [🧪 Sylas the Bog Alchemist → @Db189] No breather for you, Db189!
+   876.9 [bar] ✦ Sylas uncorks a bubbling vial!
+   877.4 death.attack.fall(🌋 [Boss] Ignis)
+   877.4 multiplayer.player.left(🌋 [Boss] Ignis)
+   880.6 multiplayer.player.left(Db187)
+   883.8 [✦ Sylas → @Db189] A little something I brewed!
+   883.8 [bar] ✦ Sylas juggles foul flasks. Get out of there!
+   884.2 multiplayer.player.left(⚔ [Outlaw] Riven)
+   884.3 multiplayer.player.left(Db167)
+   886.5 death.attack.player(Db181, ❄ [Outlaw] Bjorn)
+   887.9 [bar] ✦ Sylas uncorks a bubbling vial!
+   891.0 multiplayer.player.left(🗡 [Rogue] Garrett)
+   891.1 multiplayer.player.left(Db179)
+   894.3 [🧪 Sylas the Bog Alchemist → @Db189] Sip away — my satchel still brims.
+   896.0 [bar] ✦ Sylas uncorks a bubbling vial!
+   899.9 [✦ Sylas → @Db189] They bite. I take notes.
+   899.9 [bar] ✦ Sylas calls the beasts. Strike now!
+   901.3 death.attack.player(🕸 [Witch] Morrigan, Db177)
+   901.3 multiplayer.player.left(🕸 [Witch] Morrigan)
+   904.4 multiplayer.player.left(Db177)
+   905.3 [bar] ✦ Sylas uncorks a bubbling vial!
+   909.3 death.attack.player(🧪 [Outlaw] Sylas, Db189)
+   909.3 multiplayer.player.left(🧪 [Outlaw] Sylas)
+   909.4 [bar] Sylas the Bog Alchemist will remember how you fight.
+   909.4 [🧪 Sylas the Bog Alchemist → @Db189] Cough... potent hit... I'll brew something sharper next time...
+   909.4 [Valoria] Sylas the Bog Alchemist falls. Orin Ironforge will pay for this deed.
+   909.4 [Valoria] Spoils from Sylas the Bog Alchemist: 2x fermented spider eye, 2x slime ball.
+   912.1 multiplayer.player.left(❄ [Outlaw] Bjorn)
+   912.1 multiplayer.player.left(Db181)

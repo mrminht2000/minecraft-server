@@ -1,0 +1,62 @@
+   176.1 death.attack.player(🏜 [Outlaw] Zahir, Db027)
+   176.1 multiplayer.player.left(🏜 [Outlaw] Zahir)
+   176.4 death.attack.player(🌌 [Boss] Valkyr, Db030)
+   176.4 multiplayer.player.left(🌌 [Boss] Valkyr)
+   177.4 chat.type.advancement.task(Db043, chat.square_brackets(advancements.story.obtain_armor.title()))
+   177.6 multiplayer.player.joined(🔱 [Outlaw] Corvus)
+   177.7 ✦ Welcome to Valoria, Db043.
+   177.7 Call @god anywhere for blessings, dawn, clear skies, or guidance.
+   177.7 Look at any NPC or tag @name to speak, trade, or take errands.
+   177.7 Hang a Bell at home to ward off outlaw spawns, or type !afk when away.
+   177.7 Unsure where to begin? Type !next. For all words of power, type !guide.
+   179.1 death.attack.player(🗡 [Rogue] Garrett, Db033)
+   179.1 multiplayer.player.left(🗡 [Rogue] Garrett)
+   179.5 multiplayer.player.left(Db027)
+   179.7 multiplayer.player.joined(Db044)
+   179.8 multiplayer.player.left(Db030)
+   179.8 death.attack.player(Db029, 🌿 [Outlaw] Kiana)
+   180.0 multiplayer.player.joined(Db045)
+   180.0 chat.type.advancement.task(Db045, chat.square_brackets(advancements.story.enter_the_end.title()))
+   181.2 chat.type.advancement.task(Db044, chat.square_brackets(advancements.story.obtain_armor.title()))
+   181.4 multiplayer.player.joined(🏜 [Outlaw] Zahir)
+   181.5 chat.type.advancement.challenge(Db045, chat.square_brackets(advancements.nether.netherite_armor.title()))
+   181.8 multiplayer.player.joined(🌌 [Boss] Valkyr)
+   182.2 [🔱 Corvus the Stormreaver → @Db043] Salt in the air and steel in hand — give the Stormreaver room! Salt in every joint... curse this damp.
+   182.5 multiplayer.player.joined(Db046)
+   182.5 multiplayer.player.left(Db033)
+   183.7 death.attack.player(🔥 [Outlaw] Malakor, Db041)
+   183.7 multiplayer.player.left(🔥 [Outlaw] Malakor)
+   184.1 chat.type.advancement.task(Db046, chat.square_brackets(advancements.story.shiny_gear.title()))
+   184.3 multiplayer.player.joined(🗡 [Rogue] Garrett)
+   184.3 chat.type.advancement.task(Db041, chat.square_brackets(advancements.nether.obtain_blaze_rod.title()))
+   184.8 [Valoria] ⚔ Corvus the Stormreaver drew steel against Db043.
+   184.8 [bar] ✦ Corvus kindles a Fire Charge!
+   186.7 multiplayer.player.left(🧪 [Outlaw] Sylas)
+   186.8 multiplayer.player.left(Db020)
+   186.8 multiplayer.player.left(Db041)
+   187.1 multiplayer.player.joined(Db047)
+   187.2 chat.type.advancement.task(Db047, chat.square_brackets(advancements.story.enter_the_nether.title()))
+   188.1 chat.type.advancement.task(Db047, chat.square_brackets(advancements.nether.find_bastion.title()))
+   188.4 [🔱 Corvus the Stormreaver → @Db043] A worthy strike, Db043!
+   188.7 chat.type.advancement.challenge(Db047, chat.square_brackets(advancements.nether.netherite_armor.title()))
+   188.9 multiplayer.player.joined(🔥 [Outlaw] Malakor)
+   190.7 [✦ Corvus → @Db043] Hear that? The storm is on my side!
+   190.7 [bar] ✦ Corvus calls down the storm!
+   192.0 multiplayer.player.joined(Db048)
+   193.5 chat.type.advancement.task(Db048, chat.square_brackets(advancements.story.shiny_gear.title()))
+   193.9 multiplayer.player.joined(🧪 [Outlaw] Sylas)
+   194.1 death.attack.mob(Db037, Oathbound Wraith)
+   195.0 [✦ Corvus → @Db043] Hear that? The storm is on my side!
+   195.0 [bar] ✦ Corvus calls down the storm!
+   199.6 [✦ Corvus → @Db043] Light them up!
+   199.6 [bar] ✦ Corvus points at the clouds. Leave the sparks!
+   202.9 death.attack.player(🔱 [Outlaw] Corvus, Db043)
+   202.9 multiplayer.player.left(🔱 [Outlaw] Corvus)
+   202.9 [bar] Corvus the Stormreaver will remember how you fight.
+   202.9 [🔱 Corvus the Stormreaver → @Db043] Dragged back... beneath the dark waves...
+   202.9 [Valoria] Corvus the Stormreaver falls. Orin Ironforge will pay for this deed.
+   202.9 [Valoria] Spoils from Corvus the Stormreaver: only battered scraps.
+   204.7 death.attack.player(🌊 [Outlaw] Thalassa, Db039)
+   204.7 multiplayer.player.left(🌊 [Outlaw] Thalassa)
+   205.4 multiplayer.player.left(🌿 [Outlaw] Kiana)
+   205.5 multiplayer.player.left(Db029)

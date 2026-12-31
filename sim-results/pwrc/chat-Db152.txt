@@ -1,0 +1,74 @@
+   680.3 multiplayer.player.left(Db144)
+   680.6 multiplayer.player.joined(Db153)
+   681.0 chat.type.advancement.task(Db152, chat.square_brackets(advancements.story.shiny_gear.title()))
+   681.3 multiplayer.player.joined(🌊 [Outlaw] Thalassa)
+   681.4 ✦ Welcome to Valoria, Db152.
+   681.4 Call @god anywhere for blessings, dawn, clear skies, or guidance.
+   681.4 Look at any NPC or tag @name to speak, trade, or take errands.
+   681.4 Hang a Bell at home to ward off outlaw spawns, or type !afk when away.
+   681.4 Unsure where to begin? Type !next. For all words of power, type !guide.
+   682.1 chat.type.advancement.task(Db153, chat.square_brackets(advancements.story.obtain_armor.title()))
+   682.3 multiplayer.player.joined(⚔ [Outlaw] Riven)
+   684.1 [🌊 Captain Thalassa the Tidebreaker → @Db152] Salt spray and flashing bronze! Turn about for Thalassa, or draw steel!
+   686.5 [Valoria] ⚔ Captain Thalassa the Tidebreaker drew steel against Db152.
+   689.1 multiplayer.player.left(🌋 [Boss] Ignis)
+   689.1 multiplayer.player.left(Db140)
+   692.4 [✦ Thalassa → @Db152] The sea has no shore tonight. It comes to you!
+   692.4 [bar] ✦ Thalassa calls down the storm!
+   693.8 [🌊 Captain Thalassa the Tidebreaker → @Db152] Well struck, mortal Db152.
+   694.4 multiplayer.player.joined(Db154)
+   694.4 chat.type.advancement.task(Db154, chat.square_brackets(advancements.story.enter_the_nether.title()))
+   695.0 death.attack.player(Db143, 🌌 [Boss] Valkyr)
+   695.5 multiplayer.player.left(🗡 [Rogue] Garrett)
+   695.6 multiplayer.player.left(Db130)
+   695.9 chat.type.advancement.task(Db154, chat.square_brackets(advancements.story.shiny_gear.title()))
+   696.2 multiplayer.player.joined(🌋 [Boss] Ignis)
+   697.8 [bar] ✦ Thalassa marked you for the lightning. Move!
+   698.7 multiplayer.player.left(🔱 [Outlaw] Corvus)
+   698.7 multiplayer.player.left(Db132)
+   699.2 death.attack.player(🧪 [Outlaw] Sylas, Db147)
+   699.2 multiplayer.player.left(🧪 [Outlaw] Sylas)
+   700.6 death.attack.player(Db145, 👁 [Boss] Malrec)
+   701.0 multiplayer.player.joined(Db155)
+   701.1 [✦ Thalassa → @Db152] Here comes the tide!
+   701.1 [bar] ✦ Thalassa will ride the rain at you. Sidestep!
+   701.4 death.attack.player(Db149, ❄ [Outlaw] Bjorn)
+   702.5 multiplayer.player.left(Db147)
+   702.5 chat.type.advancement.task(Db155, chat.square_brackets(advancements.story.obtain_armor.title()))
+   702.7 multiplayer.player.joined(🗡 [Rogue] Garrett)
+   702.8 multiplayer.player.joined(Db156)
+   704.0 multiplayer.player.joined(Db157)
+   704.3 chat.type.advancement.task(Db156, chat.square_brackets(advancements.story.obtain_armor.title()))
+   704.6 multiplayer.player.joined(🧪 [Outlaw] Sylas)
+   705.5 chat.type.advancement.challenge(Db157, chat.square_brackets(advancements.nether.netherite_armor.title()))
+   705.8 multiplayer.player.joined(🔱 [Outlaw] Corvus)
+   706.1 death.attack.spear(Db146, 🏜 [Outlaw] Zahir)
+   709.6 death.attack.player(Db153, ⚔ [Outlaw] Riven)
+   710.0 death.attack.player(Db135, 🏹 [Outlaw] Vexia)
+   710.1 death.attack.player(♛ [Boss] Kaelen, Db141)
+   710.1 multiplayer.player.left(♛ [Boss] Kaelen)
+   713.3 multiplayer.player.left(Db141)
+   713.6 multiplayer.player.joined(Db158)
+   715.1 chat.type.advancement.task(Db158, chat.square_brackets(advancements.story.shiny_gear.title()))
+   715.3 multiplayer.player.joined(♛ [Boss] Kaelen)
+   716.1 [🌊 Captain Thalassa the Tidebreaker → @Db152] The abyss claims its rhythm!
+   716.3 [✦ Thalassa → @Db152] The sea takes what it wants!
+   716.3 [bar] ✦ Thalassa raises the sea. Run to the side!
+   720.6 multiplayer.player.left(🌌 [Boss] Valkyr)
+   720.6 multiplayer.player.left(Db143)
+   723.6 [✦ Thalassa → @Db152] The sea takes what it wants!
+   723.6 [bar] ✦ Thalassa raises the sea. Run to the side!
+   725.8 multiplayer.player.joined(Db159)
+   725.8 chat.type.advancement.task(Db159, chat.square_brackets(advancements.story.enter_the_end.title()))
+   726.3 multiplayer.player.left(👁 [Boss] Malrec)
+   726.3 multiplayer.player.left(Db145)
+   727.0 multiplayer.player.left(❄ [Outlaw] Bjorn)
+   727.0 multiplayer.player.left(Db149)
+   727.3 chat.type.advancement.task(Db159, chat.square_brackets(advancements.story.shiny_gear.title()))
+   727.5 multiplayer.player.joined(🌌 [Boss] Valkyr)
+   727.9 death.attack.player(🌊 [Outlaw] Thalassa, Db152)
+   727.9 multiplayer.player.left(🌊 [Outlaw] Thalassa)
+   728.0 [bar] Captain Thalassa the Tidebreaker will remember how you fight.
+   728.0 [🌊 Captain Thalassa the Tidebreaker → @Db152] You've won this squall... the sea never forgets...
+   728.0 [Valoria] Captain Thalassa the Tidebreaker falls. Orin Ironforge will pay for this deed.
+   728.0 [Valoria] Spoils from Captain Thalassa the Tidebreaker: 3x prismarine crystals.

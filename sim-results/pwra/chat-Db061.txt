@@ -1,0 +1,95 @@
+   294.3 death.attack.outOfWorld(🌌 [Boss] Valkyr)
+   294.3 multiplayer.player.left(🌌 [Boss] Valkyr)
+   295.3 chat.type.advancement.task(Db061, chat.square_brackets(advancements.story.shiny_gear.title()))
+   295.5 multiplayer.player.joined(🌊 [Outlaw] Thalassa)
+   295.7 ✦ Welcome to Valoria, Db061.
+   295.7 Call @god anywhere for blessings, dawn, clear skies, or guidance.
+   295.7 Look at any NPC or tag @name to speak, trade, or take errands.
+   295.7 Hang a Bell at home to ward off outlaw spawns, or type !afk when away.
+   295.7 Unsure where to begin? Type !next. For all words of power, type !guide.
+   296.5 multiplayer.player.left(Db055)
+   296.7 multiplayer.player.joined(Db062)
+   297.6 death.attack.player(🌿 [Outlaw] Kiana, Db046)
+   297.6 multiplayer.player.joined(Db063)
+   297.7 multiplayer.player.left(🌿 [Outlaw] Kiana)
+   297.7 chat.type.advancement.task(Db063, chat.square_brackets(advancements.story.enter_the_end.title()))
+   297.7 multiplayer.player.left(Db053)
+   298.2 chat.type.advancement.task(Db062, chat.square_brackets(advancements.story.shiny_gear.title()))
+   298.3 death.attack.player(🔥 [Outlaw] Malakor, Db056)
+   298.3 multiplayer.player.left(🔥 [Outlaw] Malakor)
+   298.5 multiplayer.player.joined(❄ [Outlaw] Bjorn)
+   299.2 chat.type.advancement.challenge(Db063, chat.square_brackets(advancements.nether.netherite_armor.title()))
+   299.4 multiplayer.player.joined(🌌 [Boss] Valkyr)
+   299.9 death.attack.spear(Db052, 🏜 [Outlaw] Zahir)
+   300.8 multiplayer.player.left(Db046)
+   300.9 multiplayer.player.joined(Db064)
+   301.2 [🌊 Captain Thalassa the Tidebreaker → @Db061] Ahoy, landlubber! These tides belong to Captain Thalassa — sail wide or feed the deep!
+   301.6 multiplayer.player.joined(Db065)
+   301.7 chat.type.advancement.task(Db065, chat.square_brackets(advancements.story.enter_the_nether.title()))
+   301.7 multiplayer.player.left(Db056)
+   301.9 [Valoria] ⚔ Captain Thalassa the Tidebreaker drew steel against Db061.
+   302.5 chat.type.advancement.task(Db064, chat.square_brackets(advancements.story.shiny_gear.title()))
+   302.8 multiplayer.player.joined(🌿 [Outlaw] Kiana)
+   303.2 chat.type.advancement.task(Db065, chat.square_brackets(advancements.story.shiny_gear.title()))
+   303.4 multiplayer.player.joined(🔥 [Outlaw] Malakor)
+   305.8 [🌊 Captain Thalassa the Tidebreaker → @Db061] Wave upon wave, Db061!
+   307.8 [✦ Thalassa → @Db061] The sea has no shore tonight. It comes to you!
+   307.8 [bar] ✦ Thalassa calls down the storm!
+   313.1 [bar] ✦ Thalassa marked you for the lightning. Move!
+   313.4 multiplayer.player.left(🗡 [Rogue] Garrett)
+   313.6 multiplayer.player.left(Db054)
+   316.0 [✦ Thalassa → @Db061] Brace, landling!
+   316.0 [bar] ✦ Thalassa raises the sea. Run to the side!
+   317.2 death.attack.player(⚔ [Outlaw] Riven, Db059)
+   317.3 multiplayer.player.left(⚔ [Outlaw] Riven)
+   318.6 death.attack.player(Db050, ♛ [Boss] Kaelen)
+   318.7 multiplayer.player.joined(Db066)
+   320.3 chat.type.advancement.task(Db066, chat.square_brackets(advancements.story.obtain_armor.title()))
+   320.5 multiplayer.player.left(Db059)
+   320.5 multiplayer.player.joined(🗡 [Rogue] Garrett)
+   320.7 multiplayer.player.joined(Db067)
+   322.2 chat.type.advancement.task(Db067, chat.square_brackets(advancements.story.obtain_armor.title()))
+   322.5 multiplayer.player.joined(⚔ [Outlaw] Riven)
+   325.5 multiplayer.player.left(🏜 [Outlaw] Zahir)
+   325.6 multiplayer.player.left(Db052)
+   327.0 [🌊 Captain Thalassa the Tidebreaker → @Db061] Well struck, mortal Db061.
+   330.7 multiplayer.player.joined(Db068)
+   330.9 death.attack.player(🧪 [Outlaw] Sylas, Db051)
+   330.9 multiplayer.player.left(🧪 [Outlaw] Sylas)
+   331.1 death.attack.player(Db057, 🔱 [Outlaw] Corvus)
+   331.6 [✦ Thalassa → @Db061] The clouds have picked you!
+   331.6 [bar] ✦ Thalassa points at the clouds. Leave the sparks!
+   332.2 chat.type.advancement.task(Db068, chat.square_brackets(advancements.story.shiny_gear.title()))
+   332.5 multiplayer.player.joined(🏜 [Outlaw] Zahir)
+   334.3 multiplayer.player.joined(Db069)
+   334.4 multiplayer.player.left(Db051)
+   334.6 chat.type.advancement.task(Db058, chat.square_brackets(advancements.story.deflect_arrow.title()))
+   335.2 death.attack.mace_smash(Db060, 👁 [Boss] Malrec)
+   335.9 chat.type.advancement.task(Db069, chat.square_brackets(advancements.story.obtain_armor.title()))
+   336.2 multiplayer.player.joined(🧪 [Outlaw] Sylas)
+   342.7 [✦ Thalassa → @Db061] Catch me if you can!
+   342.7 [bar] ✦ Thalassa will ride the rain at you. Sidestep!
+   344.2 multiplayer.player.left(♛ [Boss] Kaelen)
+   344.3 multiplayer.player.left(Db050)
+   345.5 death.attack.player(Db066, 🗡 [Rogue] Garrett)
+   347.6 [🌊 Captain Thalassa the Tidebreaker → @Db061] Dimming now, yet far from silent.
+   349.5 multiplayer.player.joined(Db070)
+   351.1 chat.type.advancement.task(Db070, chat.square_brackets(advancements.story.shiny_gear.title()))
+   351.3 multiplayer.player.joined(♛ [Boss] Kaelen)
+   353.3 death.attack.player(Db067, ⚔ [Outlaw] Riven)
+   353.3 [✦ Thalassa → @Db061] The sea takes what it wants!
+   353.3 [bar] ✦ Thalassa raises the sea. Run to the side!
+   353.7 death.attack.player(🌊 [Outlaw] Thalassa, Db061)
+   353.7 multiplayer.player.left(🌊 [Outlaw] Thalassa)
+   353.8 [bar] Captain Thalassa the Tidebreaker will remember how you fight.
+   353.8 [🌊 Captain Thalassa the Tidebreaker → @Db061] You've won this squall... the sea never forgets...
+   353.8 [Valoria] Captain Thalassa the Tidebreaker falls. Orin Ironforge will pay for this deed.
+   353.8 [Valoria] Spoils from Captain Thalassa the Tidebreaker: only battered scraps.
+   354.3 death.attack.player(🔥 [Outlaw] Malakor, Db065)
+   354.4 multiplayer.player.left(🔥 [Outlaw] Malakor)
+   354.9 chat.type.advancement.task(Db065, chat.square_brackets(advancements.nether.obtain_blaze_rod.title()))
+   355.1 death.attack.spear(Db068, 🏜 [Outlaw] Zahir)
+   355.7 death.attack.player(🏹 [Outlaw] Vexia, Db049)
+   355.7 multiplayer.player.left(🏹 [Outlaw] Vexia)
+   356.7 multiplayer.player.left(🔱 [Outlaw] Corvus)
+   356.7 multiplayer.player.left(Db057)

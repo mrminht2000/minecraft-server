@@ -1,0 +1,82 @@
+    97.4 death.attack.player(Db009, 🕸 [Witch] Morrigan)
+    97.9 chat.type.advancement.task(Db018, chat.square_brackets(advancements.story.shiny_gear.title()))
+    98.2 ✦ Welcome to Valoria, Db018.
+    98.2 Call @god anywhere for blessings, dawn, clear skies, or guidance.
+    98.2 Look at any NPC or tag @name to speak, trade, or take errands.
+    98.2 Hang a Bell at home to ward off outlaw spawns, or type !afk when away.
+    98.2 Unsure where to begin? Type !next. For all words of power, type !guide.
+    99.0 multiplayer.player.joined(🗡 [Rogue] Garrett)
+    99.8 multiplayer.player.left(🔱 [Outlaw] Corvus)
+    99.8 multiplayer.player.left(Db002)
+   100.2 death.attack.onFire.player(Db015, 🌋 [Boss] Ignis)
+   100.4 death.attack.player(Db010, 🌊 [Outlaw] Thalassa)
+   101.0 multiplayer.player.left(❄ [Outlaw] Bjorn)
+   101.1 multiplayer.player.left(Db008)
+   101.1 multiplayer.player.left(Db011)
+   101.4 multiplayer.player.joined(Db019)
+   101.9 [🗡 Garrett the Cutpurse → @Db014] Easy now, friend! Pay Garrett 3 iron ingots to cross clean, or we both spill good daylight!
+   101.9 [🗡 Garrett the Cutpurse → @Db013] Well look who wandered off the king's road — 3 iron ingots keeps my blade sheathed!
+   102.0 [🗡 Garrett the Cutpurse → @Db004] Hold it right there, traveler! These woods belong to Garrett — hand over 3 iron ingots for safe passage, or taste cold stone!
+   102.1 [🗡 Garrett the Cutpurse → @Db018] Well look who wandered off the king's road — 3 iron ingots keeps my blade sheathed!
+   102.2 [🗡 Garrett the Cutpurse → @Db009] Easy now, friend! Pay Garrett 3 iron ingots to cross clean, or we both spill good daylight!
+   102.3 [🗡 Garrett the Cutpurse → @Db015] Hold it right there, traveler! These woods belong to Garrett — hand over 3 iron ingots for safe passage, or taste cold stone!
+   102.3 [🗡 Garrett the Cutpurse → @Db010] Easy now, friend! Pay Garrett 3 iron ingots to cross clean, or we both spill good daylight!
+   103.0 chat.type.advancement.task(Db019, chat.square_brackets(advancements.story.shiny_gear.title()))
+   103.3 multiplayer.player.left(🔥 [Outlaw] Malakor)
+   103.4 multiplayer.player.left(Db014)
+   103.8 multiplayer.player.joined(Vexia)
+   104.9 multiplayer.player.left(Db013)
+   104.9 multiplayer.player.left(👁 [Boss] Malrec)
+   105.2 multiplayer.player.joined(Db020)
+   105.7 death.attack.arrow(Db006, 🧪 [Outlaw] Sylas)
+   106.3 multiplayer.player.joined(Db021)
+   106.8 chat.type.advancement.task(Db020, chat.square_brackets(advancements.story.obtain_armor.title()))
+   107.1 multiplayer.player.left(Db004)
+   107.1 multiplayer.player.left(♛ [Boss] Kaelen)
+   107.4 multiplayer.player.joined(🔱 [Outlaw] Corvus)
+   107.9 chat.type.advancement.challenge(Db021, chat.square_brackets(advancements.nether.netherite_armor.title()))
+   108.3 multiplayer.player.joined(❄ [Outlaw] Bjorn)
+   108.5 [Valoria] ⚔ Garrett the Cutpurse drew steel against Db018.
+   108.6 multiplayer.player.joined(Db022)
+   108.7 chat.type.advancement.task(Db022, chat.square_brackets(advancements.story.enter_the_nether.title()))
+   109.1 [🗡 Garrett the Cutpurse → @Db003] Well look who wandered off the king's road — 3 iron ingots keeps my blade sheathed!
+   109.2 [🗡 Garrett the Cutpurse → @Db006] Easy now, friend! Pay Garrett 3 iron ingots to cross clean, or we both spill good daylight!
+   109.3 [🗡 Garrett the Cutpurse → @Db022] Well look who wandered off the king's road — 3 iron ingots keeps my blade sheathed!
+   110.1 [🗡 Garrett the Cutpurse → @Db018] Whoa! Save those heavy swings for richer bandits, Db018!
+   110.2 multiplayer.player.joined(Db023)
+   110.2 chat.type.advancement.task(Db023, chat.square_brackets(advancements.story.enter_the_end.title()))
+   110.3 chat.type.advancement.task(Db022, chat.square_brackets(advancements.story.obtain_armor.title()))
+   110.6 multiplayer.player.joined(🔥 [Outlaw] Malakor)
+   111.9 chat.type.advancement.challenge(Db023, chat.square_brackets(advancements.nether.netherite_armor.title()))
+   112.5 multiplayer.player.joined(Db024)
+   112.6 multiplayer.player.joined(👁 [Boss] Malrec)
+   114.1 chat.type.advancement.challenge(Db024, chat.square_brackets(advancements.nether.netherite_armor.title()))
+   114.7 multiplayer.player.joined(♛ [Boss] Kaelen)
+   116.6 [🗡 Garrett the Cutpurse → @Db018] Smoke bomb! Try hitting what you can't see!
+   117.9 multiplayer.player.left(⚔ [Outlaw] Riven)
+   117.9 multiplayer.player.left(Db003)
+   119.1 multiplayer.player.left(🌌 [Boss] Valkyr)
+   119.1 multiplayer.player.left(Db012)
+   123.1 multiplayer.player.left(🕸 [Witch] Morrigan)
+   123.2 multiplayer.player.left(Db009)
+   123.3 multiplayer.player.joined(Db025)
+   124.4 multiplayer.player.joined(Db026)
+   124.5 chat.type.advancement.task(Db026, chat.square_brackets(advancements.story.enter_the_end.title()))
+   125.1 chat.type.advancement.task(Db025, chat.square_brackets(advancements.story.shiny_gear.title()))
+   125.5 multiplayer.player.joined(⚔ [Outlaw] Riven)
+   125.9 multiplayer.player.left(Db015)
+   125.9 multiplayer.player.left(🌋 [Boss] Ignis)
+   126.0 chat.type.advancement.task(Db026, chat.square_brackets(advancements.story.shiny_gear.title()))
+   126.1 multiplayer.player.left(Db010)
+   126.1 multiplayer.player.left(🌊 [Outlaw] Thalassa)
+   126.4 multiplayer.player.joined(🌌 [Boss] Valkyr)
+   127.3 death.attack.player(🗡 [Rogue] Garrett, Db018)
+   127.4 multiplayer.player.left(🗡 [Rogue] Garrett)
+   127.4 [bar] Garrett the Cutpurse will remember how you fight.
+   127.8 [🗡 Garrett the Cutpurse → @Db018] Ack... alright, you fight dirtier than me... curse you...
+   127.8 [Valoria] Garrett the Cutpurse was sent for a far weaker fighter than you turned out to be.
+Less spoils, and less honour.
+   127.9 [Valoria] Spoils from Garrett the Cutpurse: 1x iron ingot.
+   128.5 multiplayer.player.joined(Db027)
+   129.5 death.attack.onFire.player(Db022, 🔥 [Outlaw] Malakor)
+   130.2 chat.type.advancement.challenge(Db027, chat.square_brackets(advancements.nether.netherite_armor.title()))

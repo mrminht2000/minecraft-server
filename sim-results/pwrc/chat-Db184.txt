@@ -1,0 +1,66 @@
+   840.3 multiplayer.player.left(Db160)
+   841.0 death.attack.player(❄ [Outlaw] Bjorn, Db173)
+   841.0 multiplayer.player.left(❄ [Outlaw] Bjorn)
+   841.8 chat.type.advancement.challenge(Db184, chat.square_brackets(advancements.nether.netherite_armor.title()))
+   842.0 multiplayer.player.joined(⚔ [Outlaw] Riven)
+   842.1 ✦ Welcome to Valoria, Db184.
+   842.1 Call @god anywhere for blessings, dawn, clear skies, or guidance.
+   842.1 Look at any NPC or tag @name to speak, trade, or take errands.
+   842.1 Hang a Bell at home to ward off outlaw spawns, or type !afk when away.
+   842.1 Unsure where to begin? Type !next. For all words of power, type !guide.
+   844.1 multiplayer.player.left(Db173)
+   844.4 multiplayer.player.joined(Db185)
+   845.9 multiplayer.player.joined(Db186)
+   845.9 chat.type.advancement.task(Db185, chat.square_brackets(advancements.story.obtain_armor.title()))
+   846.1 multiplayer.player.joined(❄ [Outlaw] Bjorn)
+   847.3 [⚔ Riven Nightstalker → @Db184] Riven claims this ridge. Turn back alive, or settle it in steel.
+   847.4 chat.type.advancement.task(Db186, chat.square_brackets(advancements.story.shiny_gear.title()))
+   847.5 [Valoria] ⚔ Riven Nightstalker drew steel against Db184.
+   847.6 multiplayer.player.joined(🌊 [Outlaw] Thalassa)
+   848.5 death.attack.player(🔱 [Outlaw] Corvus, Db175)
+   848.5 multiplayer.player.left(🔱 [Outlaw] Corvus)
+   851.7 multiplayer.player.left(Db175)
+   852.0 multiplayer.player.joined(Db187)
+   852.6 [⚔ Riven Nightstalker → @Db184] A worthy strike, Db184!
+   853.5 chat.type.advancement.task(Db187, chat.square_brackets(advancements.story.shiny_gear.title()))
+   853.7 multiplayer.player.joined(🔱 [Outlaw] Corvus)
+   856.4 [✦ Riven → @Db184] My blade reaches further than you think!
+   856.4 [bar] ✦ Riven charges the blade. Dodge the arc!
+   859.4 [⚔ Riven Nightstalker → @Db184] Enough warm-up! Feel the true edge of dusk!
+   869.6 death.attack.player(❄ [Outlaw] Bjorn, Db185)
+   869.6 multiplayer.player.left(❄ [Outlaw] Bjorn)
+   870.3 death.attack.player(Db177, 🧪 [Outlaw] Sylas)
+   871.7 death.attack.player(🗡 [Rogue] Garrett, Db181)
+   871.7 multiplayer.player.left(🗡 [Rogue] Garrett)
+   872.2 death.attack.spear(Db176, 🏜 [Outlaw] Zahir)
+   872.7 multiplayer.player.left(Db185)
+   874.8 multiplayer.player.left(Db181)
+   875.9 [✦ Riven → @Db184] Cut the wind, cut the foe!
+   875.9 [bar] ✦ Riven charges the blade. Dodge the arc!
+   878.9 [⚔ Riven Nightstalker → @Db184] Pressing forward! Guard up, Db184!
+   882.5 [✦ Riven → @Db184] Cut the wind, cut the foe!
+   882.5 [bar] ✦ Riven charges the blade. Dodge the arc!
+   884.4 death.attack.player(♛ [Boss] Kaelen, Db172)
+   884.4 multiplayer.player.left(♛ [Boss] Kaelen)
+   887.8 multiplayer.player.left(Db172)
+   889.0 death.attack.player(🔥 [Outlaw] Malakor, Db180)
+   889.0 multiplayer.player.left(🔥 [Outlaw] Malakor)
+   892.1 multiplayer.player.left(Db180)
+   892.3 [✦ Riven → @Db184] My blade reaches further than you think!
+   892.3 [bar] ✦ Riven charges the blade. Dodge the arc!
+   893.2 death.attack.player(🌊 [Outlaw] Thalassa, Db186)
+   893.2 multiplayer.player.left(🌊 [Outlaw] Thalassa)
+   894.7 death.attack.player(Db182, 🌿 [Outlaw] Kiana)
+   895.9 multiplayer.player.left(🧪 [Outlaw] Sylas)
+   895.9 multiplayer.player.left(Db177)
+   896.4 multiplayer.player.left(Db186)
+   897.8 death.attack.player(Db170, 🕸 [Witch] Morrigan)
+   897.8 multiplayer.player.left(🏜 [Outlaw] Zahir)
+   897.8 multiplayer.player.left(Db176)
+   898.9 death.attack.player(⚔ [Outlaw] Riven, Db184)
+   898.9 multiplayer.player.left(⚔ [Outlaw] Riven)
+   899.0 [bar] Riven Nightstalker will remember how you fight.
+   899.0 [⚔ Riven Nightstalker → @Db184] Damn you... next time I won't leave an opening...
+   899.0 [Valoria] Riven Nightstalker falls. Orin Ironforge will pay for this deed.
+   899.0 [Valoria] Spoils from Riven Nightstalker: iron chestplate (41% dur; protection 1, unbreaking 2), 3x emerald, 1x golden apple.
+   900.4 chat.type.advancement.task(Db178, chat.square_brackets(advancements.adventure.kill_a_mob.title()))

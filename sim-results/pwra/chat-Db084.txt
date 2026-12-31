@@ -1,0 +1,129 @@
+   405.3 chat.type.advancement.challenge(Db084, chat.square_brackets(advancements.nether.netherite_armor.title()))
+   405.5 multiplayer.player.joined(🌿 [Outlaw] Kiana)
+   405.6 ✦ Welcome to Valoria, Db084.
+   405.6 Call @god anywhere for blessings, dawn, clear skies, or guidance.
+   405.6 Look at any NPC or tag @name to speak, trade, or take errands.
+   405.6 Hang a Bell at home to ward off outlaw spawns, or type !afk when away.
+   405.6 Unsure where to begin? Type !next. For all words of power, type !guide.
+   406.8 multiplayer.player.left(❄ [Outlaw] Bjorn)
+   406.9 multiplayer.player.left(Db074)
+   411.2 [🌿 Kiana the Canopy Stalker → @Db084] Shhh... you stepped beneath my canopy! Slip away quietly, or feel venom-tipped bolts! The jungle whispers every step you take.
+   411.7 [Valoria] ⚔ Kiana the Canopy Stalker drew steel against Db084.
+   412.1 multiplayer.player.joined(Db085)
+   413.4 death.attack.player(🔱 [Outlaw] Corvus, Db075)
+   413.4 multiplayer.player.left(🔱 [Outlaw] Corvus)
+   413.6 chat.type.advancement.task(Db085, chat.square_brackets(advancements.story.obtain_armor.title()))
+   413.8 multiplayer.player.joined(❄ [Outlaw] Bjorn)
+   416.7 multiplayer.player.joined(Db086)
+   416.8 multiplayer.player.left(Db075)
+   417.5 death.attack.spear(Db081, 🏜 [Outlaw] Zahir)
+   418.1 [✦ Kiana → @Db084] The canopy rains thorns!
+   418.1 [bar] ✦ Kiana shoots at the sky. Leave the ring!
+   418.2 chat.type.advancement.task(Db086, chat.square_brackets(advancements.story.shiny_gear.title()))
+   418.5 multiplayer.player.joined(🔱 [Outlaw] Corvus)
+   419.0 [🌿 Kiana the Canopy Stalker → @Db084] Stings! I won't let you close again.
+   419.1 [bar] ✦ Kiana kneels to reload!
+   420.8 death.attack.player(Db079, 🌌 [Boss] Valkyr)
+   422.7 multiplayer.player.left(♛ [Boss] Kaelen)
+   422.8 multiplayer.player.left(Db070)
+   423.1 death.attack.player(Db083, 🔥 [Outlaw] Malakor)
+   424.3 [✦ Kiana → @Db084] The canopy rains thorns!
+   424.3 [bar] ✦ Kiana shoots at the sky. Leave the ring!
+   425.8 death.attack.player(🧪 [Outlaw] Sylas, Db082)
+   425.8 multiplayer.player.left(🧪 [Outlaw] Sylas)
+   426.7 death.attack.player(Db085, ❄ [Outlaw] Bjorn)
+   427.5 [bar] ✦ Kiana kneels to reload!
+   428.0 multiplayer.player.joined(Db087)
+   428.0 death.attack.player(🌊 [Outlaw] Thalassa, Db071)
+   428.1 multiplayer.player.left(🌊 [Outlaw] Thalassa)
+   429.4 multiplayer.player.joined(Db088)
+   429.5 multiplayer.player.left(Db082)
+   429.5 chat.type.advancement.task(Db087, chat.square_brackets(advancements.story.shiny_gear.title()))
+   429.8 multiplayer.player.joined(♛ [Boss] Kaelen)
+   431.0 chat.type.advancement.task(Db088, chat.square_brackets(advancements.story.shiny_gear.title()))
+   431.2 multiplayer.player.left(Db071)
+   431.2 multiplayer.player.joined(🧪 [Outlaw] Sylas)
+   431.3 multiplayer.player.joined(Db089)
+   432.8 [bar] ✦ Kiana kneels to reload!
+   432.9 chat.type.advancement.task(Db089, chat.square_brackets(advancements.story.obtain_armor.title()))
+   433.1 multiplayer.player.joined(🌊 [Outlaw] Thalassa)
+   437.9 death.attack.player(Db080, ⚔ [Outlaw] Riven)
+   439.8 [✦ Kiana → @Db084] This one has your name.
+   439.8 [bar] ✦ Kiana never misses this shot. Shield up!
+   439.8 death.attack.player(Db076, 👁 [Boss] Malrec)
+   443.1 multiplayer.player.left(🏜 [Outlaw] Zahir)
+   443.2 multiplayer.player.left(Db081)
+   445.6 [bar] ✦ Kiana kneels to reload!
+   446.5 multiplayer.player.left(🌌 [Boss] Valkyr)
+   446.5 multiplayer.player.left(Db079)
+   446.7 [✦ Kiana → @Db084] Run, prey. The sky is mine.
+   446.7 [bar] ✦ Kiana shoots at the sky. Leave the ring!
+   448.3 multiplayer.player.joined(Db090)
+   448.7 multiplayer.player.left(🔥 [Outlaw] Malakor)
+   448.7 multiplayer.player.left(Db083)
+   449.8 chat.type.advancement.task(Db090, chat.square_brackets(advancements.story.shiny_gear.title()))
+   450.1 multiplayer.player.joined(🏜 [Outlaw] Zahir)
+   451.7 multiplayer.player.joined(Db091)
+   451.8 chat.type.advancement.task(Db091, chat.square_brackets(advancements.story.enter_the_end.title()))
+   452.3 multiplayer.player.left(❄ [Outlaw] Bjorn)
+   452.4 multiplayer.player.left(Db085)
+   453.3 chat.type.advancement.challenge(Db091, chat.square_brackets(advancements.nether.netherite_armor.title()))
+   453.6 multiplayer.player.joined(🌌 [Boss] Valkyr)
+   453.9 multiplayer.player.joined(Db092)
+   454.0 chat.type.advancement.task(Db092, chat.square_brackets(advancements.story.enter_the_nether.title()))
+   455.5 chat.type.advancement.challenge(Db092, chat.square_brackets(advancements.nether.netherite_armor.title()))
+   455.5 [bar] ✦ Kiana kneels to reload!
+   455.7 multiplayer.player.joined(🔥 [Outlaw] Malakor)
+   457.6 multiplayer.player.joined(Db093)
+   457.6 [🌿 Kiana the Canopy Stalker → @Db084] One eye open... one last steady draw!
+   457.9 [✦ Kiana → @Db084] The canopy rains thorns!
+   457.9 [bar] ✦ Kiana shoots at the sky. Leave the ring!
+   459.1 chat.type.advancement.challenge(Db093, chat.square_brackets(advancements.nether.netherite_armor.title()))
+   459.3 multiplayer.player.joined(❄ [Outlaw] Bjorn)
+   462.2 [bar] ✦ Kiana kneels to reload!
+   463.6 multiplayer.player.left(⚔ [Outlaw] Riven)
+   463.6 multiplayer.player.left(Db080)
+   464.0 death.attack.player(Db089, 🌊 [Outlaw] Thalassa)
+   465.4 multiplayer.player.left(👁 [Boss] Malrec)
+   465.4 multiplayer.player.left(Db076)
+   467.6 death.attack.player(🔱 [Outlaw] Corvus, Db086)
+   467.6 death.attack.player(🌋 [Boss] Ignis, Db058)
+   467.7 multiplayer.player.left(🔱 [Outlaw] Corvus)
+   467.7 multiplayer.player.left(🌋 [Boss] Ignis)
+   468.9 multiplayer.player.joined(Db094)
+   469.1 [bar] ✦ Kiana kneels to reload!
+   469.2 [✦ Kiana → @Db084] This one has your name.
+   469.2 [bar] ✦ Kiana never misses this shot. Shield up!
+   470.4 [bar] ✦ Kiana lets go. SHIELD UP!
+   470.4 chat.type.advancement.challenge(Db094, chat.square_brackets(advancements.nether.netherite_armor.title()))
+   470.7 multiplayer.player.joined(Db095)
+   470.7 multiplayer.player.joined(⚔ [Outlaw] Riven)
+   470.8 chat.type.advancement.task(Db095, chat.square_brackets(advancements.story.enter_the_end.title()))
+   470.8 multiplayer.player.left(Db058)
+   471.0 multiplayer.player.joined(Db097)
+   471.1 multiplayer.player.joined(Db096)
+   471.1 multiplayer.player.left(Db086)
+   471.1 chat.type.advancement.task(Db096, chat.square_brackets(advancements.story.enter_the_nether.title()))
+   471.4 death.attack.player(🕸 [Witch] Morrigan, Db077)
+   471.4 multiplayer.player.left(🕸 [Witch] Morrigan)
+   472.0 chat.type.advancement.task(Db096, chat.square_brackets(advancements.nether.find_bastion.title()))
+   472.3 chat.type.advancement.challenge(Db095, chat.square_brackets(advancements.nether.netherite_armor.title()))
+   472.6 multiplayer.player.joined(👁 [Boss] Malrec)
+   472.6 chat.type.advancement.task(Db096, chat.square_brackets(advancements.story.shiny_gear.title()))
+   472.6 chat.type.advancement.challenge(Db097, chat.square_brackets(advancements.nether.netherite_armor.title()))
+   472.9 multiplayer.player.joined(🌋 [Boss] Ignis)
+   472.9 multiplayer.player.joined(🔱 [Outlaw] Corvus)
+   474.5 multiplayer.player.left(Db077)
+   474.7 multiplayer.player.joined(Db098)
+   476.3 chat.type.advancement.task(Db098, chat.square_brackets(advancements.story.shiny_gear.title()))
+   476.5 multiplayer.player.joined(🕸 [Witch] Morrigan)
+   477.0 [bar] ✦ Kiana kneels to reload!
+   480.8 death.attack.arrow(Db073, 🏹 [Outlaw] Vexia)
+   480.9 [✦ Kiana → @Db084] The canopy rains thorns!
+   480.9 [bar] ✦ Kiana shoots at the sky. Leave the ring!
+   482.4 death.attack.player(🌿 [Outlaw] Kiana, Db084)
+   482.5 multiplayer.player.left(🌿 [Outlaw] Kiana)
+   482.5 [bar] Kiana the Canopy Stalker will remember how you fight.
+   482.5 [🌿 Kiana the Canopy Stalker → @Db084] Quick eyes, prey... the jungle remembers your scent...
+   482.5 [Valoria] Kiana the Canopy Stalker falls. Orin Ironforge will pay for this deed.
+   482.5 [Valoria] Spoils from Kiana the Canopy Stalker: shield (38% dur), crossbow (41% dur; quick_charge 1), 1x wild armor trim smithing template, 5x slime ball, 3x emerald.

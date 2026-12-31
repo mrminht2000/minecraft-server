@@ -1,0 +1,49 @@
+   845.9 chat.type.advancement.task(Db185, chat.square_brackets(advancements.story.obtain_armor.title()))
+   846.1 multiplayer.player.joined(❄ [Outlaw] Bjorn)
+   847.4 chat.type.advancement.task(Db186, chat.square_brackets(advancements.story.shiny_gear.title()))
+   847.6 multiplayer.player.joined(🌊 [Outlaw] Thalassa)
+   847.8 ✦ Welcome to Valoria, Db186.
+   847.8 Call @god anywhere for blessings, dawn, clear skies, or guidance.
+   847.8 Look at any NPC or tag @name to speak, trade, or take errands.
+   847.8 Hang a Bell at home to ward off outlaw spawns, or type !afk when away.
+   847.8 Unsure where to begin? Type !next. For all words of power, type !guide.
+   848.5 death.attack.player(🔱 [Outlaw] Corvus, Db175)
+   848.5 multiplayer.player.left(🔱 [Outlaw] Corvus)
+   851.7 multiplayer.player.left(Db175)
+   852.0 multiplayer.player.joined(Db187)
+   853.4 [🌊 Captain Thalassa the Tidebreaker → @Db186] Salt spray and flashing bronze! Turn about for Thalassa, or draw steel!
+   853.5 chat.type.advancement.task(Db187, chat.square_brackets(advancements.story.shiny_gear.title()))
+   853.7 multiplayer.player.joined(🔱 [Outlaw] Corvus)
+   857.6 [Valoria] ⚔ Captain Thalassa the Tidebreaker drew steel against Db186.
+   858.8 [🌊 Captain Thalassa the Tidebreaker → @Db186] Well struck, mortal Db186.
+   863.5 [✦ Thalassa → @Db186] The sea has no shore tonight. It comes to you!
+   863.5 [bar] ✦ Thalassa calls down the storm!
+   867.9 [✦ Thalassa → @Db186] Light them up!
+   867.9 [bar] ✦ Thalassa points at the clouds. Leave the sparks!
+   869.6 death.attack.player(❄ [Outlaw] Bjorn, Db185)
+   869.6 multiplayer.player.left(❄ [Outlaw] Bjorn)
+   870.3 death.attack.player(Db177, 🧪 [Outlaw] Sylas)
+   871.7 death.attack.player(🗡 [Rogue] Garrett, Db181)
+   871.7 multiplayer.player.left(🗡 [Rogue] Garrett)
+   872.2 death.attack.spear(Db176, 🏜 [Outlaw] Zahir)
+   872.7 multiplayer.player.left(Db185)
+   874.8 multiplayer.player.left(Db181)
+   878.9 [🌊 Captain Thalassa the Tidebreaker → @Db186] My vessel cracks... the tide endures!
+   881.5 [✦ Thalassa → @Db186] The clouds have picked you!
+   881.5 [bar] ✦ Thalassa points at the clouds. Leave the sparks!
+   884.4 death.attack.player(♛ [Boss] Kaelen, Db172)
+   884.4 multiplayer.player.left(♛ [Boss] Kaelen)
+   886.4 [bar] ✦ Thalassa marked you for the lightning. Move!
+   887.8 multiplayer.player.left(Db172)
+   889.0 death.attack.player(🔥 [Outlaw] Malakor, Db180)
+   889.0 multiplayer.player.left(🔥 [Outlaw] Malakor)
+   892.1 multiplayer.player.left(Db180)
+   893.2 death.attack.player(🌊 [Outlaw] Thalassa, Db186)
+   893.2 multiplayer.player.left(🌊 [Outlaw] Thalassa)
+   893.2 [bar] Captain Thalassa the Tidebreaker will remember how you fight.
+   893.2 [🌊 Captain Thalassa the Tidebreaker → @Db186] Down into the kelp I drift... well fought...
+   893.2 [Valoria] Captain Thalassa the Tidebreaker falls. Orin Ironforge will pay for this deed.
+   893.2 [Valoria] Spoils from Captain Thalassa the Tidebreaker: 4x prismarine crystals.
+   894.7 death.attack.player(Db182, 🌿 [Outlaw] Kiana)
+   895.9 multiplayer.player.left(🧪 [Outlaw] Sylas)
+   895.9 multiplayer.player.left(Db177)

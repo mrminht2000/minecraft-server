@@ -1,0 +1,93 @@
+   105.7 death.attack.arrow(Db006, 🧪 [Outlaw] Sylas)
+   106.3 multiplayer.player.joined(Db021)
+   106.8 chat.type.advancement.task(Db020, chat.square_brackets(advancements.story.obtain_armor.title()))
+   107.1 multiplayer.player.left(Db004)
+   107.1 multiplayer.player.left(♛ [Boss] Kaelen)
+   107.1 ✦ Welcome to Valoria, Db020.
+   107.2 Call @god anywhere for blessings, dawn, clear skies, or guidance.
+   107.2 Look at any NPC or tag @name to speak, trade, or take errands.
+   107.2 Hang a Bell at home to ward off outlaw spawns, or type !afk when away.
+   107.2 Unsure where to begin? Type !next. For all words of power, type !guide.
+   107.4 multiplayer.player.joined(🔱 [Outlaw] Corvus)
+   107.9 chat.type.advancement.challenge(Db021, chat.square_brackets(advancements.nether.netherite_armor.title()))
+   108.3 multiplayer.player.joined(❄ [Outlaw] Bjorn)
+   108.6 multiplayer.player.joined(Db022)
+   108.7 chat.type.advancement.task(Db022, chat.square_brackets(advancements.story.enter_the_nether.title()))
+   110.2 multiplayer.player.joined(Db023)
+   110.2 chat.type.advancement.task(Db023, chat.square_brackets(advancements.story.enter_the_end.title()))
+   110.3 chat.type.advancement.task(Db022, chat.square_brackets(advancements.story.obtain_armor.title()))
+   110.6 multiplayer.player.joined(🔥 [Outlaw] Malakor)
+   111.9 chat.type.advancement.challenge(Db023, chat.square_brackets(advancements.nether.netherite_armor.title()))
+   112.5 multiplayer.player.joined(Db024)
+   112.5 [Valoria] ⚔ Corvus the Stormreaver drew steel against Db020.
+   112.6 multiplayer.player.joined(👁 [Boss] Malrec)
+   113.0 [bar] ✦ Corvus kindles a Fire Charge!
+   113.0 [🔱 Corvus the Stormreaver → @Db020] Salt in the air and steel in hand — give the Stormreaver room!
+   114.1 chat.type.advancement.challenge(Db024, chat.square_brackets(advancements.nether.netherite_armor.title()))
+   114.7 multiplayer.player.joined(♛ [Boss] Kaelen)
+   116.1 [🔱 Corvus the Stormreaver → @Db020] Pressing forward! Guard up, Db020!
+   117.9 multiplayer.player.left(⚔ [Outlaw] Riven)
+   117.9 multiplayer.player.left(Db003)
+   118.9 [✦ Corvus → @Db020] Hear that? The storm is on my side!
+   118.9 [bar] ✦ Corvus calls down the storm!
+   119.1 multiplayer.player.left(🌌 [Boss] Valkyr)
+   119.1 multiplayer.player.left(Db012)
+   123.1 multiplayer.player.left(🕸 [Witch] Morrigan)
+   123.2 multiplayer.player.left(Db009)
+   123.3 multiplayer.player.joined(Db025)
+   124.1 [bar] ✦ Corvus marked you for the lightning. Move!
+   124.4 multiplayer.player.joined(Db026)
+   124.5 chat.type.advancement.task(Db026, chat.square_brackets(advancements.story.enter_the_end.title()))
+   125.0 chat.type.advancement.task(Db025, chat.square_brackets(advancements.story.shiny_gear.title()))
+   125.5 multiplayer.player.joined(⚔ [Outlaw] Riven)
+   125.9 multiplayer.player.left(Db015)
+   125.9 multiplayer.player.left(🌋 [Boss] Ignis)
+   126.0 chat.type.advancement.task(Db026, chat.square_brackets(advancements.story.shiny_gear.title()))
+   126.1 multiplayer.player.left(Db010)
+   126.1 multiplayer.player.left(🌊 [Outlaw] Thalassa)
+   126.4 multiplayer.player.joined(🌌 [Boss] Valkyr)
+   126.5 [bar] ✦ Corvus kindles a Fire Charge!
+   127.3 death.attack.player(🗡 [Rogue] Garrett, Db018)
+   127.4 multiplayer.player.left(🗡 [Rogue] Garrett)
+   128.5 multiplayer.player.joined(Db027)
+   129.5 death.attack.onFire.player(Db022, 🔥 [Outlaw] Malakor)
+   130.2 chat.type.advancement.challenge(Db027, chat.square_brackets(advancements.nether.netherite_armor.title()))
+   130.5 multiplayer.player.left(Db018)
+   130.5 [✦ Corvus → @Db020] Light them up!
+   130.5 [bar] ✦ Corvus points at the clouds. Leave the sparks!
+   130.7 multiplayer.player.joined(Db028)
+   130.8 multiplayer.player.joined(🕸 [Witch] Morrigan)
+   131.3 multiplayer.player.joined(Db029)
+   131.3 chat.type.advancement.task(Db029, chat.square_brackets(advancements.story.enter_the_nether.title()))
+   131.4 multiplayer.player.left(🧪 [Outlaw] Sylas)
+   131.4 multiplayer.player.joined(Db030)
+   131.5 multiplayer.player.left(Db006)
+   132.2 chat.type.advancement.task(Db029, chat.square_brackets(advancements.nether.find_bastion.title()))
+   132.4 chat.type.advancement.challenge(Db028, chat.square_brackets(advancements.nether.netherite_armor.title()))
+   132.8 chat.type.advancement.challenge(Db029, chat.square_brackets(advancements.nether.netherite_armor.title()))
+   132.9 multiplayer.player.joined(🗡 [Rogue] Garrett)
+   133.1 chat.type.advancement.task(Db030, chat.square_brackets(advancements.story.shiny_gear.title()))
+   133.4 multiplayer.player.joined(🌋 [Boss] Ignis)
+   133.9 multiplayer.player.joined(🌊 [Outlaw] Thalassa)
+   134.5 [✦ Corvus → @Db020] Light them up!
+   134.5 [bar] ✦ Corvus points at the clouds. Leave the sparks!
+   135.0 death.attack.player(Db020, 🔱 [Outlaw] Corvus)
+   135.3 text.graves.created_at(233, 63, 10, Overworld, ∞)
+   135.3 [🔱 Corvus the Stormreaver → @Db020] You hardly raised a shield, Db020. Lift it between your blows, and you will last longer.
+   135.3 [🔱 Corvus the Stormreaver, Bane of Db020 → @Db020] Fall before me, Db020! I claim 'Bane of Db020' — return when thy blade is sharper!
+   135.3 [Valoria] Corvus the Stormreaver grows stronger from your fall, yet still dreads open daylight.
+   135.3 [Valoria] Corvus the Stormreaver holds the field for two minutes.
+Come back, alone or with friends: strike first, and the fight is on again.
+   136.7 multiplayer.player.joined(Db031)
+   138.4 chat.type.advancement.challenge(Db031, chat.square_brackets(advancements.nether.netherite_armor.title()))
+   139.0 death.attack.spear(Db016, 🏜 [Outlaw] Zahir)
+   139.1 multiplayer.player.joined(🧪 [Outlaw] Sylas)
+   139.2 [Valoria] ⚔ Garrett the Cutpurse drew steel against Db028.
+   141.0 [🗡 Garrett the Cutpurse → @Db016] Hold it right there, traveler! These woods belong to Garrett — hand over 3 iron ingots for safe passage, or taste cold stone! Slept well, ate better. My knife fair hums today!
+   141.0 [🗡 Garrett the Cutpurse → @Db020] Easy now, friend! Pay Garrett 3 iron ingots to cross clean, or we both spill good daylight! Slept well, ate better. My knife fair hums today!
+   141.0 [🗡 Garrett the Cutpurse → @Db022] Well look who wandered off the king's road — 3 iron ingots keeps my blade sheathed! Slept well, ate better. My knife fair hums today!
+   141.0 [🗡 Garrett the Cutpurse → @Db028] Hold it right there, traveler! These woods belong to Garrett — hand over 3 iron ingots for safe passage, or taste cold stone! Slept well, ate better. My knife fair hums today!
+   146.2 [🗡 Garrett the Cutpurse → @Db028] Keep up, Db028!
+   148.4 death.attack.player(Db024, ♛ [Boss] Kaelen)
+   155.2 multiplayer.player.left(Db022)
+   155.3 multiplayer.player.left(🔥 [Outlaw] Malakor)

@@ -1,0 +1,31 @@
+   429.6 multiplayer.player.joined(Db105)
+   429.7 chat.type.advancement.task(Db104, chat.square_brackets(advancements.story.obtain_armor.title()))
+   430.0 multiplayer.player.joined(⚔ [Outlaw] Riven)
+   430.1 ✦ Welcome to Valoria, Db104.
+   430.1 Call @god anywhere for blessings, dawn, clear skies, or guidance.
+   430.1 Look at any NPC or tag @name to speak, trade, or take errands.
+   430.1 Hang a Bell at home to ward off outlaw spawns, or type !afk when away.
+   430.1 Unsure where to begin? Type !next. For all words of power, type !guide.
+   431.1 chat.type.advancement.challenge(Db105, chat.square_brackets(advancements.nether.netherite_armor.title()))
+   431.2 death.attack.player(🕸 [Witch] Morrigan, Db086)
+   431.2 multiplayer.player.left(🕸 [Witch] Morrigan)
+   431.3 multiplayer.player.joined(🏜 [Outlaw] Zahir)
+   432.9 [⚔ Riven Nightstalker → @Db104] Riven claims this ridge. Turn back alive, or settle it in steel. An old wound pulls tonight. Do not grow bold.
+   433.2 death.attack.player(Db093, 🔱 [Outlaw] Corvus)
+   434.5 multiplayer.player.joined(Db106)
+   434.5 multiplayer.player.left(Db086)
+   435.3 death.attack.player(Db098, 🔥 [Outlaw] Malakor)
+   435.4 [Valoria] ⚔ Riven Nightstalker drew steel against Db104.
+   436.0 chat.type.advancement.task(Db106, chat.square_brackets(advancements.story.shiny_gear.title()))
+   436.3 multiplayer.player.joined(🕸 [Witch] Morrigan)
+   439.0 [⚔ Riven Nightstalker → @Db104] Enough warm-up! Feel the true edge of dusk!
+   440.0 [⚔ Riven Nightstalker → @Db104] I yield no ground while I breathe!
+   441.4 [✦ Riven → @Db104] My blade reaches further than you think!
+   441.4 [bar] ✦ Riven charges the blade. Dodge the arc!
+   442.7 death.attack.player(Db101, 🧪 [Outlaw] Sylas)
+   443.3 death.attack.player(⚔ [Outlaw] Riven, Db104)
+   443.3 multiplayer.player.left(⚔ [Outlaw] Riven)
+   443.5 [bar] Riven Nightstalker will remember how you fight.
+   443.5 [⚔ Riven Nightstalker → @Db104] Damn you... next time I won't leave an opening...
+   443.5 [Valoria] Riven Nightstalker falls. Orin Ironforge will pay for this deed.
+   443.5 [Valoria] Spoils from Riven Nightstalker: iron helmet (34% dur), iron boots (29% dur).

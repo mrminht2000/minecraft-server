@@ -1,0 +1,63 @@
+   401.3 chat.type.advancement.task(Db083, chat.square_brackets(advancements.story.enter_the_nether.title()))
+   402.8 chat.type.advancement.task(Db083, chat.square_brackets(advancements.story.obtain_armor.title()))
+   403.1 multiplayer.player.joined(🔥 [Outlaw] Malakor)
+   403.2 ✦ Welcome to Valoria, Db083.
+   403.2 Call @god anywhere for blessings, dawn, clear skies, or guidance.
+   403.2 Look at any NPC or tag @name to speak, trade, or take errands.
+   403.2 Hang a Bell at home to ward off outlaw spawns, or type !afk when away.
+   403.2 Unsure where to begin? Type !next. For all words of power, type !guide.
+   403.7 multiplayer.player.joined(Db084)
+   405.3 chat.type.advancement.challenge(Db084, chat.square_brackets(advancements.nether.netherite_armor.title()))
+   405.5 multiplayer.player.joined(🌿 [Outlaw] Kiana)
+   406.8 multiplayer.player.left(❄ [Outlaw] Bjorn)
+   406.9 multiplayer.player.left(Db074)
+   408.0 [Valoria] ⚔ Malakor the Ashblade drew steel against Db083.
+   408.1 [bar] ✦ Malakor heats his blade: step away!
+   408.1 [🔥 Malakor the Ashblade → @Db083] Flesh of the Overworld! You walk upon Malakor's scorched wastes — offer 4 gold ingots in tribute, or burn upon my axe!
+   412.1 multiplayer.player.joined(Db085)
+   413.4 death.attack.player(🔱 [Outlaw] Corvus, Db075)
+   413.4 multiplayer.player.left(🔱 [Outlaw] Corvus)
+   413.6 chat.type.advancement.task(Db085, chat.square_brackets(advancements.story.obtain_armor.title()))
+   413.8 multiplayer.player.joined(❄ [Outlaw] Bjorn)
+   414.0 [✦ Malakor → @Db083] Eat brimstone!
+   414.0 [bar] ✦ Malakor pulls a star down. Leave the ring!
+   415.3 [🔥 Malakor the Ashblade → @Db083] Mend your breath. I await your blade.
+   416.7 multiplayer.player.joined(Db086)
+   416.8 multiplayer.player.left(Db075)
+   417.5 death.attack.spear(Db081, 🏜 [Outlaw] Zahir)
+   418.2 chat.type.advancement.task(Db086, chat.square_brackets(advancements.story.shiny_gear.title()))
+   418.5 multiplayer.player.joined(🔱 [Outlaw] Corvus)
+   420.2 [🔥 Malakor the Ashblade → @Db083] Blood and brimstone! Malakor's ashblade thirsts!
+   420.8 death.attack.player(Db079, 🌌 [Boss] Valkyr)
+   422.7 multiplayer.player.left(♛ [Boss] Kaelen)
+   422.8 multiplayer.player.left(Db070)
+   423.1 death.attack.player(Db083, 🔥 [Outlaw] Malakor)
+   423.1 [🔥 Malakor the Ashblade → @Db083] You hardly raised a shield, Db083. Lift it between your blows, and you will last longer.
+   423.1 [🔥 Malakor the Ashblade, Bane of Db083 → @Db083] Fall before me, Db083! I claim 'Bane of Db083' — return when thy blade is sharper!
+   423.1 [Valoria] Malakor the Ashblade grows stronger from your fall, yet still dreads open daylight.
+   423.1 [Valoria] Malakor the Ashblade holds the field for two minutes.
+Come back, alone or with friends: strike first, and the fight is on again.
+   423.4 text.graves.created_at(260, 90, -9, The Nether, ∞)
+   425.8 death.attack.player(🧪 [Outlaw] Sylas, Db082)
+   425.8 multiplayer.player.left(🧪 [Outlaw] Sylas)
+   426.7 death.attack.player(Db085, ❄ [Outlaw] Bjorn)
+   428.0 multiplayer.player.joined(Db087)
+   428.0 death.attack.player(🌊 [Outlaw] Thalassa, Db071)
+   428.1 multiplayer.player.left(🌊 [Outlaw] Thalassa)
+   429.4 multiplayer.player.joined(Db088)
+   429.5 multiplayer.player.left(Db082)
+   429.5 chat.type.advancement.task(Db087, chat.square_brackets(advancements.story.shiny_gear.title()))
+   429.8 multiplayer.player.joined(♛ [Boss] Kaelen)
+   431.0 chat.type.advancement.task(Db088, chat.square_brackets(advancements.story.shiny_gear.title()))
+   431.2 multiplayer.player.left(Db071)
+   431.2 multiplayer.player.joined(🧪 [Outlaw] Sylas)
+   431.3 multiplayer.player.joined(Db089)
+   432.9 chat.type.advancement.task(Db089, chat.square_brackets(advancements.story.obtain_armor.title()))
+   433.1 multiplayer.player.joined(🌊 [Outlaw] Thalassa)
+   437.9 death.attack.player(Db080, ⚔ [Outlaw] Riven)
+   439.8 death.attack.player(Db076, 👁 [Boss] Malrec)
+   443.1 multiplayer.player.left(🏜 [Outlaw] Zahir)
+   443.2 multiplayer.player.left(Db081)
+   446.5 multiplayer.player.left(🌌 [Boss] Valkyr)
+   446.5 multiplayer.player.left(Db079)
+   448.3 multiplayer.player.joined(Db090)

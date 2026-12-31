@@ -1,0 +1,58 @@
+   852.0 [🕸 Morrigan the Hexblade → @Db170] Gold fruit won't cure bitter herbs.
+   853.5 chat.type.advancement.task(Db187, chat.square_brackets(advancements.story.shiny_gear.title()))
+   853.7 multiplayer.player.joined(🔱 [Outlaw] Corvus)
+   853.8 ✦ Welcome to Valoria, Db187.
+   853.8 Call @god anywhere for blessings, dawn, clear skies, or guidance.
+   853.8 Look at any NPC or tag @name to speak, trade, or take errands.
+   853.8 Hang a Bell at home to ward off outlaw spawns, or type !afk when away.
+   853.8 Unsure where to begin? Type !next. For all words of power, type !guide.
+   858.8 [Valoria] ⚔ Corvus the Stormreaver drew steel against Db187.
+   858.9 [bar] ✦ Corvus kindles a Fire Charge!
+   859.4 [🔱 Corvus the Stormreaver → @Db187] Salt in the air and steel in hand — give the Stormreaver room! Salt in every joint... curse this damp.
+   868.6 [✦ Corvus → @Db187] Hear that? The storm is on my side!
+   868.6 [bar] ✦ Corvus calls down the storm!
+   869.5 [🔱 Corvus the Stormreaver → @Db187] By iron, that blow rang true!
+   869.6 death.attack.player(❄ [Outlaw] Bjorn, Db185)
+   869.6 multiplayer.player.left(❄ [Outlaw] Bjorn)
+   870.3 death.attack.player(Db177, 🧪 [Outlaw] Sylas)
+   871.7 death.attack.player(🗡 [Rogue] Garrett, Db181)
+   871.7 multiplayer.player.left(🗡 [Rogue] Garrett)
+   872.2 death.attack.spear(Db176, 🏜 [Outlaw] Zahir)
+   872.4 [bar] ✦ Corvus kindles a Fire Charge!
+   872.7 multiplayer.player.left(Db185)
+   874.8 multiplayer.player.left(Db181)
+   876.4 [✦ Corvus → @Db187] Hear that? The storm is on my side!
+   876.4 [bar] ✦ Corvus calls down the storm!
+   880.6 [bar] ✦ Corvus kindles a Fire Charge!
+   884.4 death.attack.player(♛ [Boss] Kaelen, Db172)
+   884.4 multiplayer.player.left(♛ [Boss] Kaelen)
+   884.6 [✦ Corvus → @Db187] Hear that? The storm is on my side!
+   884.6 [bar] ✦ Corvus calls down the storm!
+   887.8 multiplayer.player.left(Db172)
+   889.0 death.attack.player(🔥 [Outlaw] Malakor, Db180)
+   889.0 multiplayer.player.left(🔥 [Outlaw] Malakor)
+   892.1 multiplayer.player.left(Db180)
+   892.6 [✦ Corvus → @Db187] Light them up!
+   892.6 [bar] ✦ Corvus points at the clouds. Leave the sparks!
+   893.2 death.attack.player(🌊 [Outlaw] Thalassa, Db186)
+   893.2 multiplayer.player.left(🌊 [Outlaw] Thalassa)
+   894.7 death.attack.player(Db182, 🌿 [Outlaw] Kiana)
+   895.0 [🔱 Corvus the Stormreaver → @Db187] My plate bends, my oath stands!
+   895.9 multiplayer.player.left(🧪 [Outlaw] Sylas)
+   895.9 multiplayer.player.left(Db177)
+   896.4 multiplayer.player.left(Db186)
+   897.8 death.attack.player(Db170, 🕸 [Witch] Morrigan)
+   897.8 multiplayer.player.left(🏜 [Outlaw] Zahir)
+   897.8 multiplayer.player.left(Db176)
+   898.9 death.attack.player(⚔ [Outlaw] Riven, Db184)
+   898.9 multiplayer.player.left(⚔ [Outlaw] Riven)
+   900.4 chat.type.advancement.task(Db178, chat.square_brackets(advancements.adventure.kill_a_mob.title()))
+   902.1 multiplayer.player.left(Db184)
+   903.3 [✦ Corvus → @Db187] Out of my way, or through you!
+   903.3 [bar] ✦ Corvus will ride the rain at you. Sidestep!
+   906.2 death.attack.player(🔱 [Outlaw] Corvus, Db187)
+   906.2 multiplayer.player.left(🔱 [Outlaw] Corvus)
+   906.2 [bar] Corvus the Stormreaver will remember how you fight.
+   906.2 [🔱 Corvus the Stormreaver → @Db187] Storm breaks... the tide carries me out...
+   906.2 [Valoria] Corvus the Stormreaver falls. Orin Ironforge will pay for this deed.
+   906.2 [Valoria] Spoils from Corvus the Stormreaver: only battered scraps.

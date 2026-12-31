@@ -1,0 +1,86 @@
+   604.2 multiplayer.player.left(Db130)
+   604.8 death.attack.player(🏹 [Outlaw] Vexia, Db114)
+   604.8 multiplayer.player.left(🏹 [Outlaw] Vexia)
+   605.4 chat.type.advancement.challenge(Db136, chat.square_brackets(advancements.nether.netherite_armor.title()))
+   605.7 chat.type.advancement.task(Db137, chat.square_brackets(advancements.story.obtain_armor.title()))
+   605.8 multiplayer.player.joined(🕸 [Witch] Morrigan)
+   606.0 multiplayer.player.joined(🗡 [Rogue] Garrett)
+   606.1 ✦ Welcome to Valoria, Db137.
+   606.1 Call @god anywhere for blessings, dawn, clear skies, or guidance.
+   606.1 Look at any NPC or tag @name to speak, trade, or take errands.
+   606.1 Hang a Bell at home to ward off outlaw spawns, or type !afk when away.
+   606.1 Unsure where to begin? Type !next. For all words of power, type !guide.
+   608.1 death.attack.player(❄ [Outlaw] Bjorn, Db129)
+   608.1 multiplayer.player.joined(Db138)
+   608.1 multiplayer.player.left(❄ [Outlaw] Bjorn)
+   608.2 multiplayer.player.left(Db114)
+   609.7 chat.type.advancement.task(Db138, chat.square_brackets(advancements.story.shiny_gear.title()))
+   609.9 multiplayer.player.joined(🏹 [Outlaw] Vexia)
+   611.2 multiplayer.player.left(Db129)
+   611.4 multiplayer.player.joined(Db139)
+   611.4 [🗡 Garrett the Cutpurse → @Db137] Well look who wandered off the king's road — 3 iron ingots keeps my blade sheathed! Slept well, ate better. My knife fair hums today!
+   611.8 [Valoria] ⚔ Garrett the Cutpurse drew steel against Db137.
+   612.9 chat.type.advancement.task(Db139, chat.square_brackets(advancements.story.obtain_armor.title()))
+   613.2 multiplayer.player.joined(❄ [Outlaw] Bjorn)
+   615.7 death.attack.player(🔥 [Outlaw] Malakor, Db109)
+   615.7 multiplayer.player.left(🔥 [Outlaw] Malakor)
+   617.0 death.attack.player(🌊 [Outlaw] Thalassa, Db121)
+   617.0 multiplayer.player.left(🌊 [Outlaw] Thalassa)
+   617.5 [🗡 Garrett the Cutpurse → @Db137] Smoke bomb! Try hitting what you can't see!
+   618.5 multiplayer.player.left(🏜 [Outlaw] Zahir)
+   618.5 multiplayer.player.left(Db128)
+   618.8 multiplayer.player.left(Db109)
+   619.1 multiplayer.player.joined(Db140)
+   619.1 chat.type.advancement.task(Db140, chat.square_brackets(advancements.story.enter_the_nether.title()))
+   620.0 death.attack.arrow(Db124, 🌿 [Outlaw] Kiana)
+   620.1 chat.type.advancement.task(Db140, chat.square_brackets(advancements.nether.find_bastion.title()))
+   620.1 multiplayer.player.left(Db121)
+   620.3 multiplayer.player.joined(Db141)
+   620.6 chat.type.advancement.challenge(Db140, chat.square_brackets(advancements.nether.netherite_armor.title()))
+   620.8 multiplayer.player.joined(🔥 [Outlaw] Malakor)
+   621.8 chat.type.advancement.task(Db141, chat.square_brackets(advancements.story.obtain_armor.title()))
+   622.0 multiplayer.player.joined(🌊 [Outlaw] Thalassa)
+   623.2 [🗡 Garrett the Cutpurse → @Db137] Steady, Garrett... don't bleed on the good leather.
+   623.7 multiplayer.player.joined(Db142)
+   625.2 chat.type.advancement.task(Db142, chat.square_brackets(advancements.story.obtain_armor.title()))
+   625.5 multiplayer.player.joined(🏜 [Outlaw] Zahir)
+   633.4 death.attack.player(Db133, 🌌 [Boss] Valkyr)
+   634.4 death.attack.player(Db137, 🗡 [Rogue] Garrett)
+   634.8 text.graves.created_at(499, 62, 2, Overworld, ∞)
+   634.8 [🗡 Garrett the Cutpurse → @Db137] You hardly raised a shield, Db137. Lift it between your blows, and you will last longer.
+   634.8 [🗡 Garrett the Cutpurse, Bane of Db137 → @Db137] Fall before me, Db137! I claim 'Bane of Db137' — return when thy blade is sharper!
+   634.8 [Valoria] Garrett the Cutpurse grows stronger from your fall, yet still dreads open daylight.
+   634.8 [Valoria] Garrett the Cutpurse holds the field for two minutes.
+Come back, alone or with friends: strike first, and the fight is on again.
+   635.3 death.attack.player(Db127, 👁 [Boss] Malrec)
+   635.6 [🔱 Corvus the Stormreaver → @Db137] Salt in the air and steel in hand — give the Stormreaver room! There's a gale in my bones today!
+   637.0 [🔱 Corvus the Stormreaver → @Db131] I yield no ground while I breathe!
+   639.8 death.attack.player(Db139, ❄ [Outlaw] Bjorn)
+   640.1 [✦ Corvus → @Db131] The clouds have picked you!
+   641.6 [🔱 Corvus the Stormreaver → @Db139] Hear thunder on the wind? Corvus strikes before the squall hits! There's a gale in my bones today!
+   645.6 multiplayer.player.left(🌿 [Outlaw] Kiana)
+   645.6 multiplayer.player.left(Db124)
+   648.1 death.attack.player(🔱 [Outlaw] Corvus, Db131)
+   648.1 multiplayer.player.left(🔱 [Outlaw] Corvus)
+   648.1 [🔱 Corvus the Stormreaver → @Db131] My trident sinks... fair fight, landlubber...
+   649.4 death.attack.spear(Db135, ♛ [Boss] Kaelen)
+   650.8 multiplayer.player.joined(Db143)
+   651.3 multiplayer.player.left(Db131)
+   651.5 multiplayer.player.joined(Db144)
+   652.2 chat.type.advancement.task(Db138, chat.square_brackets(advancements.story.deflect_arrow.title()))
+   652.3 chat.type.advancement.challenge(Db143, chat.square_brackets(advancements.nether.netherite_armor.title()))
+   652.6 multiplayer.player.joined(🌿 [Outlaw] Kiana)
+   653.1 chat.type.advancement.task(Db144, chat.square_brackets(advancements.story.shiny_gear.title()))
+   653.3 multiplayer.player.joined(🔱 [Outlaw] Corvus)
+   654.8 death.attack.arrow(Db141, 🌊 [Outlaw] Thalassa)
+   655.4 death.attack.spear(Db142, 🏜 [Outlaw] Zahir)
+   656.8 [🔱 Corvus the Stormreaver → @Db133] Salt in the air and steel in hand — give the Stormreaver room! Salt in every joint... curse this damp.
+   656.8 [🔱 Corvus the Stormreaver → @Db137] Hear thunder on the wind? Corvus strikes before the squall hits! Salt in every joint... curse this damp.
+   656.8 [🔱 Corvus the Stormreaver → @Db127] The tide claims this road, landlubber — turn back or taste my storm-forged Trident! Salt in every joint... curse this damp.
+   656.8 [🔱 Corvus the Stormreaver → @Db139] Salt in the air and steel in hand — give the Stormreaver room! Salt in every joint... curse this damp.
+   656.8 [🔱 Corvus the Stormreaver → @Db135] Hear thunder on the wind? Corvus strikes before the squall hits! Salt in every joint... curse this damp.
+   656.8 [🔱 Corvus the Stormreaver → @Db144] The tide claims this road, landlubber — turn back or taste my storm-forged Trident! Salt in every joint... curse this damp.
+   656.8 [🔱 Corvus the Stormreaver → @Db141] Salt in the air and steel in hand — give the Stormreaver room! Salt in every joint... curse this damp.
+   656.8 [🔱 Corvus the Stormreaver → @Db142] Hear thunder on the wind? Corvus strikes before the squall hits! Salt in every joint... curse this damp.
+   659.0 multiplayer.player.left(🌌 [Boss] Valkyr)
+   659.0 multiplayer.player.left(Db133)
