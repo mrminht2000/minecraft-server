@@ -74,7 +74,7 @@ class CastMixin:
         `called` this one NPC."""
         partner = str(self.roaming_cfgs[npc_id].get("partner") or "")
         if partner:
-            return partner if partner not in self.active_roaming else ""
+            return partner if partner in self.roaming_cfgs and partner not in self.active_roaming else ""
         r = self._rank(player)
         if called or r.level == 0 or r.losses_in_a_row() >= 2 or not self._can_spawn_roaming(99, npc_needed=2) or random.random() >= SQUAD_CHANCE:
             return ""

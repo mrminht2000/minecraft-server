@@ -18,7 +18,7 @@ class TestSleepCount(unittest.IsolatedAsyncioTestCase):
         entries += [f"B:{b},5.0,70.0,5.0,{bot_dim}" for b in bots]
         rcon = FakeRcon(replies={"humanai snapshot 1": "SNAPSHOT page=1/1 mspt=5.00 | " + " | ".join(entries)})
         with tempfile.TemporaryDirectory(ignore_cleanup_errors=True) as tmp:
-            director, mem, _, _ = await make_director(Path(tmp), rcon=rcon)
+            director, mem, _, _ = await make_director(Path(tmp), rcon=rcon, settings_overrides={"sync_sleep_percentage": True})
             try:
                 await director.refresh_world_snapshot()
                 await director._sync_real_player_sleep_percentage()

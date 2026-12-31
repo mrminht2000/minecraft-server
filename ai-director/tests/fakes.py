@@ -228,14 +228,14 @@ async def make_director(
 ) -> tuple[WorldDirector, MemoryStore, FakeRcon, FakeBrain]:
     """Create a fully-initialized isolated WorldDirector with zero external network calls."""
     db_path = tmp_dir / "test_memory.db"
-    settings = Settings(
-        db_path=db_path,
-        personas_dir=PERSONAS_DIR,
-        ops_users=ops_users if ops_users is not None else {"AdminOp"},
-        whitelist_users={"P01", "P02", "AdminOp"},
-        chat_cooldown_sec=0.0,
+    settings = Settings(**{
+        "db_path": db_path,
+        "personas_dir": PERSONAS_DIR,
+        "ops_users": ops_users if ops_users is not None else {"AdminOp"},
+        "whitelist_users": {"P01", "P02", "AdminOp"},
+        "chat_cooldown_sec": 0.0,
         **(settings_overrides or {}),
-    )
+    })
     mem = MemoryStore(db_path)
     await mem.init()
     fake_rcon = rcon or FakeRcon()

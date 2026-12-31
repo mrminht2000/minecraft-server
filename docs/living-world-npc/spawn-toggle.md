@@ -10,7 +10,8 @@
 | `!spawntoggle status` | Read-only status; any player may query. |
 
 ON means **suppression**, not “spawning enabled”. Mutations use the existing configured
-`OPS_USERS` operator allowlist (case-insensitive), not the general player whitelist.
+`OPS_USERS` operator allowlist (case-insensitive) or the server's own `ops.json`
+(level 2 or higher, by UUID), not the general player whitelist.
 The native `/humanai spawntoggle [on|off|status]` command retains the root's
 GAMEMASTER permission. Empty arguments toggle; repeated explicit ON/OFF is idempotent.
 The director reports an unconfirmed result on transport/storage failure; it never

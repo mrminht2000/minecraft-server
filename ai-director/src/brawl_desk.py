@@ -169,7 +169,7 @@ class BrawlMixin:
     def _brawl_host(self: Any, player: str, message: str) -> str:
         """The one it is said to: named, or standing right here. "" when nobody is meant."""
         words = re.findall(r"@?\w+", message.lower())
-        named = next((_HOSTS[w.lstrip("@")] for w in words if w.lstrip("@") in _HOSTS), "")
+        named = next((h for w in words if (h := _HOSTS.get(w.lstrip("@"))) and (h == "god_aetherion" or h in self.role_cfgs)), "")
         if named or any(w.startswith("@") for w in words):
             return named
         pos = self.player_positions.get(player)

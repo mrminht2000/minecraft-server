@@ -32,7 +32,7 @@ import java.util.UUID;
  */
 final class NpcPresence {
 
-    static final boolean ENABLED = !"false".equalsIgnoreCase(System.getenv("MC1_NPC_EFFECTS"));
+    static final boolean ENABLED = ModConfig.on("MC1_NPC_EFFECTS");
     private static final double BAR_SEEN_FROM = 48.0;
     private static final int ENTRANCE_TICKS = 30;
 

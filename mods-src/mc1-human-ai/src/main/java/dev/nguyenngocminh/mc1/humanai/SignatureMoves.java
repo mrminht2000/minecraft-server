@@ -61,7 +61,7 @@ import java.util.concurrent.ThreadLocalRandom;
  */
 final class SignatureMoves {
 
-    static final boolean ENABLED = !"false".equalsIgnoreCase(System.getenv("MC1_SIGNATURE_MOVES"));
+    static final boolean ENABLED = ModConfig.on("MC1_SIGNATURE_MOVES");
     /** On fangs and arrows of a move: they pass everybody who is not in the fight. */
     private static final String TAG = "mc1_move";
     static final String BEAST = "mc1_beast";

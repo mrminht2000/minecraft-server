@@ -280,7 +280,7 @@ class SpawnToggleMixin:
         if len(parts) > 2 or mode not in {"toggle", "on", "off", "status"}:
             await self.rcon.system_notice(player, "Usage: !spawntoggle [on|off|status] (ON = no NPCs)", "yellow")
             return True
-        if mode != "status" and player.lower() not in {u.lower() for u in self.settings.ops_users}:
+        if mode != "status" and not await self._is_op(player):
             await self.rcon.system_notice(player, "Only operators may change global NPC spawning.", "red")
             return True
         try:
