@@ -1,0 +1,127 @@
+[BUILD] Compiling mc1-human-ai-1.0.0.jar against MC_CLASSPATH_DIR=/home/runner/work/_temp/cp using eclipse-temurin:25-jdk...
+Unable to find image 'eclipse-temurin:25-jdk' locally
+25-jdk: Pulling from library/eclipse-temurin
+3437706dd8a5: Pulling fs layer
+d627c6cd40c8: Pulling fs layer
+fd084133ce32: Pulling fs layer
+4f4fb700ef54: Pulling fs layer
+4f4fb700ef54: Already exists
+3437706dd8a5: Download complete
+fd084133ce32: Download complete
+003457481392: Download complete
+a4bc22edce23: Download complete
+fd084133ce32: Pull complete
+d627c6cd40c8: Download complete
+d627c6cd40c8: Pull complete
+4f4fb700ef54: Pull complete
+3437706dd8a5: Pull complete
+Digest: sha256:a3004be8af9de358fb952d3535a3c3475d16d32430b9dff29f91a6fb8f9c8677
+Status: Downloaded newer image for eclipse-temurin:25-jdk
+/src/src/main/java/dev/nguyenngocminh/mc1/humanai/DorinCaveManager.java:1012: warning: [deprecation] WATER in FluidTags has been deprecated
+            if (NpcNavigator.isClimbableBlock(here) || here.getFluidState().is(FluidTags.WATER)) {
+                                                                                        ^
+/src/src/main/java/dev/nguyenngocminh/mc1/humanai/HumanAiManager.java:2992: warning: [deprecation] WATER in FluidTags has been deprecated
+        return level.getBlockState(pos).getFluidState().is(FluidTags.WATER)
+                                                                    ^
+/src/src/main/java/dev/nguyenngocminh/mc1/humanai/HumanAiManager.java:2993: warning: [deprecation] WATER in FluidTags has been deprecated
+                || level.getBlockState(pos.below()).getFluidState().is(FluidTags.WATER);
+                                                                                ^
+/src/src/main/java/dev/nguyenngocminh/mc1/humanai/NpcNavigator.java:203: warning: [deprecation] WATER in FluidTags has been deprecated
+        if (isClimbableBlock(feetState) || feetState.getFluidState().is(FluidTags.WATER)) {
+                                                                                 ^
+/src/src/main/java/dev/nguyenngocminh/mc1/humanai/NpcNavigator.java:214: warning: [deprecation] WATER in FluidTags has been deprecated
+        boolean held = floor.isEmpty() || isClimbableBlock(at) || at.getFluidState().is(FluidTags.WATER);
+                                                                                                 ^
+/src/src/main/java/dev/nguyenngocminh/mc1/humanai/NpcNavigator.java:389: warning: [deprecation] WATER in FluidTags has been deprecated
+            boolean curWater = curBs.getFluidState().is(FluidTags.WATER);
+                                                                 ^
+/src/src/main/java/dev/nguyenngocminh/mc1/humanai/NpcNavigator.java:399: warning: [deprecation] WATER in FluidTags has been deprecated
+                        int nextSub = (level.isLoaded(vert.above()) && level.getBlockState(vert.above()).getFluidState().is(FluidTags.WATER))
+                                                                                                                                     ^
+/src/src/main/java/dev/nguyenngocminh/mc1/humanai/NpcNavigator.java:448: warning: [deprecation] WATER in FluidTags has been deprecated
+                boolean feetW = nFeet.getFluidState().is(FluidTags.WATER);
+                                                                  ^
+/src/src/main/java/dev/nguyenngocminh/mc1/humanai/NpcNavigator.java:449: warning: [deprecation] WATER in FluidTags has been deprecated
+                boolean headW = level.isLoaded(next.above()) && level.getBlockState(next.above()).getFluidState().is(FluidTags.WATER);
+                                                                                                                              ^
+/src/src/main/java/dev/nguyenngocminh/mc1/humanai/NpcNavigator.java:455: warning: [deprecation] WATER in FluidTags has been deprecated
+                            : (level.isLoaded(next.below()) && level.getBlockState(next.below()).getFluidState().is(FluidTags.WATER) ? 1 : 0);
+                                                                                                                             ^
+/src/src/main/java/dev/nguyenngocminh/mc1/humanai/NpcNavigator.java:644: warning: [deprecation] WATER in FluidTags has been deprecated
+                && !level.getBlockState(stepAhead(bot, bot.getYRot()).below()).getFluidState().is(FluidTags.WATER);
+                                                                                                           ^
+/src/src/main/java/dev/nguyenngocminh/mc1/humanai/NpcNavigator.java:753: warning: [deprecation] WATER in FluidTags has been deprecated
+        return bot.onClimbable() || bot.isEyeInFluid(FluidTags.WATER);
+                                                              ^
+/src/src/main/java/dev/nguyenngocminh/mc1/humanai/NpcNavigator.java:1144: warning: [deprecation] WATER in FluidTags has been deprecated
+                boolean inW = boat.isInWater() || level.getBlockState(boat.blockPosition().below()).getFluidState().is(FluidTags.WATER);
+                                                                                                                                ^
+/src/src/main/java/dev/nguyenngocminh/mc1/humanai/NpcNavigator.java:1149: warning: [deprecation] WATER in FluidTags has been deprecated
+                        || (!level.getBlockState(ahead).isAir() && !level.getBlockState(ahead).getFluidState().is(FluidTags.WATER));
+                                                                                                                           ^
+/src/src/main/java/dev/nguyenngocminh/mc1/humanai/NpcWaterHelper.java:162: warning: [deprecation] WATER in FluidTags has been deprecated
+        if (bs.getFluidState().is(FluidTags.WATER) || bs.getFluidState().is(FluidTags.LAVA)) {
+                                           ^
+/src/src/main/java/dev/nguyenngocminh/mc1/humanai/NpcWaterHelper.java:162: warning: [deprecation] LAVA in FluidTags has been deprecated
+        if (bs.getFluidState().is(FluidTags.WATER) || bs.getFluidState().is(FluidTags.LAVA)) {
+                                                                                     ^
+/src/src/main/java/dev/nguyenngocminh/mc1/humanai/NpcWaterHelper.java:175: warning: [deprecation] WATER in FluidTags has been deprecated
+            if (bs.getFluidState().is(FluidTags.WATER)) {
+                                               ^
+/src/src/main/java/dev/nguyenngocminh/mc1/humanai/NpcWaterHelper.java:188: warning: [deprecation] WATER in FluidTags has been deprecated
+        if (!target.isEyeInFluid(FluidTags.WATER)) {
+                                          ^
+/src/src/main/java/dev/nguyenngocminh/mc1/humanai/NpcWaterHelper.java:239: warning: [deprecation] LAVA in FluidTags has been deprecated
+                if (nbs.getFluidState().is(FluidTags.LAVA) || HumanPathfinder.isDangerousBlock(nbs)) {
+                                                    ^
+/src/src/main/java/dev/nguyenngocminh/mc1/humanai/NpcWaterHelper.java:372: warning: [deprecation] WATER in FluidTags has been deprecated
+            boolean inWaterEye = bot.isEyeInFluid(FluidTags.WATER);
+                                                           ^
+/src/src/main/java/dev/nguyenngocminh/mc1/humanai/NpcWaterHelper.java:421: warning: [deprecation] WATER in FluidTags has been deprecated
+                            if (below.getFluidState().is(FluidTags.WATER)
+                                                                  ^
+/src/src/main/java/dev/nguyenngocminh/mc1/humanai/NpcWaterHelper.java:477: warning: [deprecation] WATER in FluidTags has been deprecated
+        return level.getBlockState(feet.above()).getFluidState().is(FluidTags.WATER);
+                                                                             ^
+/src/src/main/java/dev/nguyenngocminh/mc1/humanai/OdetteBrokerManager.java:1104: warning: [deprecation] is(Holder<T>) in Holder has been deprecated
+                h -> h.is(PoiTypes.HOME), center, 48, PoiManager.Occupancy.IS_OCCUPIED
+                      ^
+  where T is a type-variable:
+    T extends Object declared in interface Holder
+/src/src/main/java/dev/nguyenngocminh/mc1/humanai/BoatRaceManager.java:257: warning: [deprecation] WATER in FluidTags has been deprecated
+        return level.getFluidState(new BlockPos(x, y, z)).is(FluidTags.WATER);
+                                                                      ^
+/src/src/main/java/dev/nguyenngocminh/mc1/humanai/TrialArena.java:70: warning: [deprecation] LAVA in FluidTags has been deprecated
+                        hot |= bs.getFluidState().is(net.minecraft.tags.FluidTags.LAVA);
+                                                                                 ^
+/src/src/main/java/dev/nguyenngocminh/mc1/humanai/TrialArena.java:71: warning: [deprecation] WATER in FluidTags has been deprecated
+                        wet |= bs.getFluidState().is(net.minecraft.tags.FluidTags.WATER);
+                                                                                 ^
+/src/src/main/java/dev/nguyenngocminh/mc1/humanai/HumanPathfinder.java:109: warning: [deprecation] WATER in FluidTags has been deprecated
+        if (feetState.getFluidState().is(net.minecraft.tags.FluidTags.WATER)) {
+                                                                     ^
+/src/src/main/java/dev/nguyenngocminh/mc1/humanai/HumanPathfinder.java:122: warning: [deprecation] WATER in FluidTags has been deprecated
+        if (feetState.getFluidState().is(net.minecraft.tags.FluidTags.WATER)
+                                                                     ^
+/src/src/main/java/dev/nguyenngocminh/mc1/humanai/HumanPathfinder.java:123: warning: [deprecation] WATER in FluidTags has been deprecated
+                || headState.getFluidState().is(net.minecraft.tags.FluidTags.WATER)
+                                                                            ^
+/src/src/main/java/dev/nguyenngocminh/mc1/humanai/HumanPathfinder.java:124: warning: [deprecation] WATER in FluidTags has been deprecated
+                || belowState.getFluidState().is(net.minecraft.tags.FluidTags.WATER)) {
+                                                                             ^
+/src/src/main/java/dev/nguyenngocminh/mc1/humanai/AirSupport.java:237: warning: [deprecation] hasChunksAt(BlockPos,BlockPos) in LevelReader has been deprecated
+            && l.getWorldBorder().isWithinBounds(max) && l.hasChunksAt(min,max);
+                                                          ^
+/src/src/main/java/dev/nguyenngocminh/mc1/humanai/AirSupport.java:254: warning: [deprecation] hasChunkAt(BlockPos) in LevelReader has been deprecated
+            if(!f.level.hasChunkAt(block) || !f.level.getWorldBorder().isWithinBounds(block)
+                       ^
+/src/src/main/java/dev/nguyenngocminh/mc1/humanai/AirSupport.java:297: warning: [deprecation] hasChunkAt(BlockPos) in LevelReader has been deprecated
+            if(!level.hasChunkAt(block) || !level.getWorldBorder().isWithinBounds(block)
+                     ^
+/src/src/main/java/dev/nguyenngocminh/mc1/humanai/AirSupport.java:342: warning: [deprecation] hasChunkAt(BlockPos) in LevelReader has been deprecated
+                if(!l.hasChunkAt(new BlockPos(x,(int)o.y,z))) continue;
+                     ^
+34 warnings
+[OK] Built /out/mc1-human-ai-1.0.0.jar (1043292 bytes)
+-rw-r--r-- 1 root root 1019K Dec 31 04:45 /home/runner/work/minecraft-server/minecraft-server/mods-custom/mc1-human-ai-1.0.0.jar
+build finished
