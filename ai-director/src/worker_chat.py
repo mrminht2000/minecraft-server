@@ -71,11 +71,13 @@ _CONFIRM_REQUIRED_INTENTS: frozenset[str] = frozenset({"expand_zone", "change_ta
 _YES = frozenset({
     "yes", "yeah", "yep", "yup", "aye", "sure", "ok", "okay", "oke", "okie", "confirm", "agree", "agreed", "deal", "accept",
     "go ahead", "do it", "of course", "absolutely", "please do", "sounds good", "go for it", "chot don",
+    "i ll take it", "i will take it", "buy it", "take it", "lay luon", "lay di", "mua luon", "mua di",
     "u", "uh", "um", "vang", "da", "co", "duoc", "dong y", "chap nhan", "chot", "xac nhan", "nhat tri", "hop tac", "lam di",
 })
 _YES_TAIL = frozenset({
     "please", "do it", "go ahead", "send him", "send her", "send for him", "send for her", "call him", "call her",
     "goi di", "goi han di", "goi anh ay di", "goi co ay di", "goi ho di", "cedric", "thorne", "hire him", "hire her", "hire them", "deal", "thanks", "thank you", "let s go", "yes",
+    "ok", "okay", "oke", "i ll take it", "i will take it", "buy it", "take it", "mua", "mua luon", "mua di", "lay luon", "lay di",
     "di", "nhe", "nha", "a", "luon", "thue di", "thue luon", "thue nhe", "ban oi", "em", "anh", "roi", "ngay", "dong y", "vang",
 })
 _NO = frozenset({
@@ -161,6 +163,8 @@ def is_consent(message: str) -> bool:
     if "?" in (message or ""):
         return False
     plain = _clean(strip_tags(message))
+    if plain not in _YES:  # "yess", "okk"
+        plain = re.sub(r"^(\w+?)(\w)\2+(?=\s|$)", lambda m: m[1] + m[2] if m[1] + m[2] in _YES else m[0], plain)
     if plain in _YES or _says_right(message):
         return True
     head = next((y for y in sorted(_YES, key=len, reverse=True) if plain.startswith(y + " ")), "")
@@ -194,7 +198,7 @@ def is_question(message: str) -> bool:
     plain = _clean(strip_tags(message))
     return "?" in (message or "") or bool(
         re.match(
-            r"(?:can|could|would|will|should|may|do|does|did|have|has|had|is|are|was|were|what|how|who|where|when|why|which)\b", plain
+            r"(?:can|could|would|will|should|may|do(?! not\b)|does|did|have|has|had|is|are|was|were|what|how|who|where|when|why|which)\b", plain
         )
         or re.search(r"\b(?:khong|bao nhieu|the nao|cho nao|o dau|gi vay|bao gio|khi nao|lam sao|thi sao|ra sao|nhu nao|sao vay)$", plain)
         or re.search(r"\bmấy (?:block|khối|emerald|phút|giờ|tiếng|stack|bậc)\b|\bcó nguy hiểm\b", strip_tags(message).lower())
@@ -207,7 +211,7 @@ _ASKING = re.compile(
     r"bao nhieu|gia|la gi|nhu nao|the nao|lam sao|tai sao|vi sao|bao gio|khi nao|o dau|cho hoi|muon hoi)\b|\bgi$"
 )
 _DECLINING = re.compile(
-    r"^(?:(?:no|please|hey|but)\s+)*(?:don t|dont|do not|never)\b(?! have)"
+    r"^(?:(?:no|please|hey|but)\s+)*(?:don t|dont|do not|never)\b(?! have| let)"
     r"|\b(?:don t|dont|do not|won t|wont|cannot|can t|not|never|no longer)\s+(?:\w+\s+)?"
     r"(?:want|need|buy|afford|interested|ready|going|now|yet|sure)\b"
     r"|\b(?:khong|chua|khoi|chang|dung)\s+(?:he\s+|co\s+)?(?:muon|can|mua|lay|thue|dam|san sang|du tien)\b"
@@ -236,7 +240,7 @@ def is_trial_order(message: str) -> bool:
                   r"mo|nhan|vao|bat dau|muon|tiep tuc|goi)\s+(?:\w+\s+){0,3}?(?:trial|challenge|thu thach)\b", plain)
         or re.search(r"^(?:valen |orin |god )?(?:trial|tier|thu thach|bac)\s+[1-5]"
                      r"(?: (?:here|now|anyway|all at once|tat ca|o day|cung luc|one (?:on|vs) one|1 ?(?:on|vs?|choi) ?1|"
-                     r"one (?:at a time|by one)|in (?:waves|turns)|tung nguoi(?: mot)?|(?:danh )?tay doi|luan phien|theo dot))*$", plain)
+                     r"one (?:at a time|by one)|in (?:waves|turns)|tung nguoi(?: mot)?|(?:danh )?tay doi|luan phien|theo dot|please|di|nhe))*$", plain)
     )
 
 
@@ -312,6 +316,8 @@ def find_mention(message: str, *phrases: str) -> int:
         low = ph.lower()
         has_accent = _strip_vi(low) != low
         hay, needle = (raw, low) if (accented and has_accent) else (plain, _clean(low))
+        if needle not in hay:  # no need for the pattern
+            continue
         in_raw = re.search(rf"(?<!\w){re.escape(low)}(?!\w)", raw)
         if accented and not has_accent and in_raw is None:
             continue
@@ -353,6 +359,31 @@ def looks_for_someone(message: str) -> bool:
     )
 
 
+# "Can you build me a house?", "my chests are a mess", "xây nhà cho tôi": work he wants done, said without asking for anybody
+_WORK_FOR_ME = re.compile(
+    r"\b(?:can|could|will|would) you\b|\b(?:i|we) (?:need|want|d like|m looking for|am looking for)\b"
+    r"|\b(?:build|dig|sort|find|make|farm|guard|flatten) (?:me|my|us|our|this)\b|\bprotect me\b|\b(?:lend|send|get|give) me\b|\b(?:is|are) (?:a mess|too big)\b"
+    r"|\b(?:cho|giup|ho|gium) (?:toi|minh|em|con|ta|tui|anh)\b|\b(?:toi|minh|em|con|ta|tui) (?:can|muon)\b|\b(?:san phang|bao ve toi|tim lang|treasure map|ban do kho bau|ve ban do|map (?:the area|this area|of my base))\b|\b(?:xay|dao|don|xep)\b.*\bduoc khong$"
+)
+# Words for that work which are too common to name anybody by themselves
+_WORKPLACES: dict[str, tuple[str, ...]] = {
+    "mira": ("chests", "rương", "kho"),
+    "tomas": ("farm", "field", "fields", "ruộng"),
+    "kestrel": ("village", "stronghold", "fortress", "mansion", "monument", "làng", "thành cổ", "treasure map", "bản đồ kho báu", "vẽ bản đồ", "map the area", "map this area", "map of my base"),
+    "bram": ("flatten", "san phẳng"),
+    "companion": ("protect me", "guard me", "guard my house", "backup", "tank", "bảo vệ tôi"),
+}
+
+
+def _asks_the_work(message: str) -> bool:
+    plain = _clean(strip_tags(message))
+    return bool(_WORK_FOR_ME.search(plain)) and not is_declining(message) and not re.search(r"\b(?:teach|learn|day toi|chi toi cach)\b", plain)
+
+
+def wants_work_done(message: str) -> bool:
+    return looks_for_someone(message) or _asks_the_work(message)
+
+
 def asks_about_trade(message: str, worker_type: str) -> bool:
     """ "How do you dig a tunnel?", said to the one whose work it is."""
     return is_question(message) and mentions(strip_tags(message), *_HIRELINGS.get(worker_type, ((), ()))[1])
@@ -371,13 +402,14 @@ def asks_bond(message: str) -> bool:
     )))
 
 
-def hiring_topics(message: str) -> list[str]:
-    """The hirelings a message is about: named ones, or those doing the work somebody is wanted for."""
+def hiring_topics(message: str, *, of_a_merchant: bool = False) -> list[str]:
+    """The hirelings a message is about: named ones, or those doing the work somebody is wanted for. A merchant, who does
+    no such work himself, also hears it in "can you build me a house?"."""
     text = strip_tags(message)
     named = [h for h, (names, _) in _HIRELINGS.items() if mentions(text, *names)]
-    if named or not looks_for_someone(message):
+    if named or not (wants_work_done(message) if of_a_merchant else looks_for_someone(message)):
         return named
-    return [h for h, (_, work) in _HIRELINGS.items() if mentions(text, *work)]
+    return [h for h, (_, work) in _HIRELINGS.items() if mentions(text, *work, *(_WORKPLACES.get(h, ()) if of_a_merchant and _asks_the_work(message) else ()))]
 
 
 _CHEST_WORDS = ("chest", "barrel", "box", "paybox", "rương", "hòm", "hộp", "thùng")

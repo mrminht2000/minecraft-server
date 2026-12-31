@@ -16,6 +16,7 @@ import re
 from dataclasses import dataclass
 
 from .memory_store import normalize_fts_text as _norm
+from .worker_chat import _clean, is_question
 
 
 def _has_vietnamese_accents(text: str) -> bool:
@@ -381,7 +382,7 @@ PERSONALITIES: dict[str, PersonalityProfile] = {
         warmth=0.72, trust_gain_mult=1.35, grudge_mult=0.85, rep_influence=1.1,
         greed=0.88, volatility=0.25, courage=0.35, primary_faction="valoria",
         likes=("emerald", "bargain", "rare", "handsome", "friend", "deal", "treasure", "ngọc lục bảo", "bạn hiền", "đẹp trai"),
-        dislikes=("scam", "rip off", "thief", "free", "expensive", "lừa đảo", "đắt quá", "cho không"),
+        dislikes=("scam", "scammer", "rip off", "thief", "lừa đảo"),
         speech_quirk="Booming market-stall charm; melts at clever flattery and loves big spenders, but bristles if called a swindler.",
     ),
     "orin": PersonalityProfile(
@@ -391,7 +392,7 @@ PERSONALITIES: dict[str, PersonalityProfile] = {
         warmth=0.48, trust_gain_mult=0.80, grudge_mult=1.55, rep_influence=1.5,
         greed=0.35, volatility=0.45, courage=0.92, primary_faction="valoria",
         likes=("bounty", "steel", "forge", "anvil", "battle", "trial", "slay", "truy nã", "rèn", "chiến đấu", "thử thách"),
-        dislikes=("lazy", "coward", "bandit friend", "cheap", "lười", "hèn", "rẻ tiền"),
+        dislikes=("lazy", "coward", "bandit friend", "lười", "hèn"),
         speech_quirk="Grunts 'Hmph!' and pretends not to care, yet fiercely praises true warriors who hunt bandits and brave Trials.",
     ),
     "lyra": PersonalityProfile(
@@ -511,6 +512,17 @@ class PersonalityReaction:
     prompt_directive: str
 
 
+_HIMSELF = re.compile(r"\b(?:i|im|my|me|we|our|toi|minh|tui|em)\b")
+_AT_YOU = re.compile(r"\b(?:you|your|youre|u|ur|ban|may|nguoi)\b")
+_SLEEP = re.compile(r"\bngu (?:ngon|day|di)\b|\b(?:di|buon) ngu\b")  # "good night" is not "ngu" (stupid)
+
+
+def spoken_of_himself(message: str) -> bool:
+    """ "My house is ugly", "I am a coward": hard words, but none against the NPC."""
+    plain = _clean(message)
+    return bool(_HIMSELF.search(plain)) and not _AT_YOU.search(plain)
+
+
 def evaluate_message_resonance(npc_id: str, message: str, current_trust: int, current_mood: str) -> PersonalityReaction:
     """Detect whether the player's message strikes this NPC's personal likes/dislikes (EN + VI).
     Uses whole-word / whole-phrase boundaries and accent-aware Vietnamese matching.
@@ -522,6 +534,12 @@ def evaluate_message_resonance(npc_id: str, message: str, current_trust: int, cu
 
     likes_hit = [kw for kw in prof.likes if _matches_word_or_phrase(kw, raw_lower, plain_lower, msg_has_accents)]
     dislikes_hit = [kw for kw in prof.dislikes if _matches_word_or_phrase(kw, raw_lower, plain_lower, msg_has_accents)]
+
+    plain = _clean(message)
+    if dislikes_hit and (spoken_of_himself(message) or (is_question(message) and not _AT_YOU.search(plain))):
+        dislikes_hit = []  # "is that cheating?" is no reproach either
+    if dislikes_hit == ["ngu"] and not msg_has_accents and _SLEEP.search(plain):
+        dislikes_hit = []
 
     trust_delta = 0
     mood_hint = current_mood or ("warm" if prof.warmth >= 0.75 else ("wary" if prof.warmth <= 0.30 else "neutral"))

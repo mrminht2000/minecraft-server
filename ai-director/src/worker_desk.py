@@ -25,7 +25,7 @@ import yaml
 from .combat_harness import inspect_player_gear
 from .guardrails import compass_direction, sanitize_player
 from .log_watcher import LogEvent
-from .fallback_engine import asks_buyer, is_follow_up, who_sells
+from .fallback_engine import asks_buyer, asks_ware_use, is_follow_up, wanted_elsewhere, who_sells
 from .lore import asks_weather, chat_topic, is_question_like
 from .personality import is_guild_traitor
 from .rcon_client import MAX_RCON_CMD_BYTES, QUIET_TAG, listed_names
@@ -55,6 +55,7 @@ from .worker_chat import (
     is_asking,
     is_chest_order,
     is_consent,
+    is_declining,
     is_hire_order,
     is_pay_for_all,
     is_polite_request,
@@ -64,8 +65,10 @@ from .worker_chat import (
     is_start_word,
     is_stop_order,
     looks_for_someone,
+    wants_work_done,
     mentions,
     parse_chest_label,
+    parse_companion_tier,
     parse_chest_role,
     parse_forget_order,
     parse_list_places,
@@ -191,6 +194,16 @@ class WorkerUnreachable(Exception):
 
 def parse_record(text: str) -> dict[str, str]:
     return dict(tok.split("=", 1) for tok in text.split() if "=" in tok)
+
+
+_ASKS_STATE = re.compile(r"\bwhere (?:is|s|are)\b|\b(?:busy|free|available|taken)\b|\bo dau\b|\b(?:ban|ranh) (?:khong|chua|viec)\b")
+_ASKS_TIME = re.compile(r"\bwhat (?:time|hour|day)\b|\bis it (?:night|day|late|dark)\b|\bmay gio\b|\bngay may\b|\bngay hay dem\b")
+_HIRED_BEFORE = re.compile(r"\b(?:i|we) (?:have |already |just )*hired\b|\bda thue\b|\bthue (?:\w+ )+(?:roi|hom qua)$")
+
+
+def _asks_about(message: str) -> bool:
+    plain = _clean(strip_tags(message))
+    return is_question(message) or is_question_like(message) or bool(re.search(r"\btell me\b.*\babout\b|\b(?:ke|noi|biet gi) ve\b|\bla ai\b|\bgioi thieu\b|\bintroduce\b|\b(?:guide|take|lead|bring)\b", plain))
 
 
 class WorkerDeskMixin:
@@ -331,9 +344,11 @@ class WorkerDeskMixin:
                 return offer["tool"], dict(offer["args"]), ""
             if is_refusal(message):
                 return "none", {}, self._wmsg("offer_kept")
+        if is_declining(message) and not is_asking(message) and (tool in _HIRE_TOOLS or tool == "none"):  # "don't hire Sera"
+            return "none", {}, self._msg("hire_declined", player=player) if tool in _HIRE_TOOLS else ""
         own = next((t for t, merchant in _HIRE_TOOLS.items() if merchant == npc_id), "")
         wtype = own[len("hire_"):] if own[len("hire_"):] in _WORKER_TYPES else ""
-        if (tool in _HIRE_TOOLS or (tool == "none" and asks_about_hiring(message))) and is_asking(message) and (
+        if (tool in _HIRE_TOOLS or (tool == "none" and asks_about_hiring(message))) and (is_asking(message) or not hiring_topics(message)) and (
             line := self.lore.rule(npc_id, message)
         ):
             return "none", {}, line  # "what if Sera dies?", "how long can I hire her?": no wish to hire
@@ -343,7 +358,8 @@ class WorkerDeskMixin:
         if tool in _HIRE_TOOLS and tool != own:
             return "none", {}, ""  # a merchant hires out nobody but their own worker, whatever the model says
         hireling = wtype or {"hire_builder": "bram", "hire_companion": "companion"}.get(own, "")
-        wanted_here = looks_for_someone(message) and hireling in hiring_topics(message)  # "is there anyone to sort my chests?"
+        # "is there anyone to sort my chests?", "can you build me a house?"
+        wanted_here = wants_work_done(message) and hireling in hiring_topics(message, of_a_merchant=True) and not _HIRED_BEFORE.search(_clean(message))
         if not own or (tool != own and not (tool == "none" and (wanted_here or (wtype and asks_about_hiring(message))))):
             return tool, args, ""
         if wtype and not self._is_worker_enabled(wtype):
@@ -355,6 +371,7 @@ class WorkerDeskMixin:
             wanted = str(args.get("companion_id", "")).strip().lower()
             choice = wanted if wanted in named else next(iter(named), "")
             args["companion_id"] = choice or self._companion_choice(args, message.lower())
+            args.setdefault("tier", parse_companion_tier(message))  # the yes to the offer names no rank any more
             names: tuple[str, ...] = (args["companion_id"],)
         else:
             names = (self._worker_first_name(wtype),) if wtype else _BUILDER_NAMES
@@ -419,20 +436,27 @@ class WorkerDeskMixin:
 
         Returns facts for the prompt, and the line to speak when this merchant is not the one to deal with."""
         text = strip_tags(message)
-        topics = [t for t in hiring_topics(message) if t != npc_id and not (t == "companion" and npc_id in _COMPANIONS and mentions(text, npc_id))]
+        merchant_like = npc_id in self.role_cfgs or npc_id == "god_aetherion"
+        wanted = wants_work_done(message) if merchant_like else looks_for_someone(message)
+        topics = [t for t in hiring_topics(message, of_a_merchant=merchant_like) if t != npc_id and not (t == "companion" and npc_id in _COMPANIONS and mentions(text, npc_id))]
         hiring = asks_about_hiring(message)
         own = next((h for h, m in _HIRED_THROUGH.items() if m == npc_id), "")
         others = [nid for nid in self.lore.npcs if nid not in {npc_id, *_WORKER_TYPES, "bram", *_COMPANIONS} and mentions(text, nid.split("_")[-1])][:2]
+        if not others and npc_id != "god_aetherion" and re.search(r"\bwho is (?:the )?god\b|\bthan la ai\b", _clean(text)):
+            others = ["god_aetherion"]
         if not topics and not hiring and not others:
             return "", ""
 
-        async def about() -> list[str]:
+        async def about(spoken: bool = False) -> list[str]:
             lines = [await self._hireling_line(h, player, npc_id) for h in topics[:2]]
+            if spoken and topics and _ASKS_STATE.search(_clean(text)):
+                lines[0] = f"{await self._hireling_state(topics[0], player)} {lines[0]}".strip()
             for nid in others:
                 where = f" {self._merchant_whereabouts(player, nid)}" if nid in self.role_cfgs else ""
                 cfg = {**self.role_cfgs, **self.roaming_cfgs, "god_aetherion": self.god_cfg}.get(nid)
                 name = cfg["display_name"] if cfg else self._worker_name(nid)
-                lines.append(f"{name} {self.lore.about(nid)}.{where}")
+                told = self.lore.hearsay(npc_id, nid, name, player, self._pick_variant) if spoken else f"{name} {self.lore.about(nid)}."
+                lines.append(f"{told}{where}")
             return lines
 
         known = await about()
@@ -444,43 +468,66 @@ class WorkerDeskMixin:
         )
         if own in topics and self._takes_work(own):
             # A wish to hire gets his offer; "what can Tomas do?" gets an answer
-            return facts, " ".join(await about()) if is_question(message) and not looks_for_someone(message) else ""
+            return facts, " ".join(await about(True)) if _asks_about(message) and not (wanted and not _ASKS_STATE.search(_clean(text))) else ""
         if topics or others:
             # Naming someone in passing needs no answer about them; a question or a hire wish does
-            asked = is_question(message) or looks_for_someone(message) or mentions(text, "tell me about", "kể về", "nói về")
-            return facts, " ".join(await about()) if asked else ""
+            return facts, " ".join(await about(True)) if _asks_about(message) or wanted else ""
         if own in _WORKER_TYPES and self._takes_work(own):
             return facts, ""  # the offer names the others too
         return facts, self._for_hire_line(npc_id, own=True)
 
+    async def _hireling_state(self, hireling: str, player: str) -> str:
+        """ "Works for P02." or "Free now." """
+        if hireling == "companion":
+            return ""
+        hirer = next((str(b["owner"]) for b in self.active_builders.values()), "") if hireling == "bram" else ""
+        if hireling in _WORKER_TYPES:
+            try:
+                hirer = next((c.get("owner", "") for c in await self._list_worker_contracts() if c.get("type") == hireling), "")
+            except WorkerUnreachable:
+                return ""
+        return self._msg("people_busy", owner=hirer) if hirer else self._msg("people_free")
+
     async def _known_line(self, npc_id: str, player: str, message: str) -> tuple[str, str]:
         """Guild facts for the prompt, and what this NPC answers from its own knowledge or in small talk ("" for neither)."""
         facts, line = await self._known_about(npc_id, player, message)
-        if line or not is_follow_up(message):
+        bare_price = chat_topic(message) == "price"
+        if (line and not bare_price) or not is_follow_up(message):
             return facts, line
         # "How much?" is about what he asked just before
         before = [t["content"] for t in await self.memory.get_recent_turns(npc_id, player, limit=4) if t["role"] == "user"]
         if not before or before[-1].startswith("("):  # long ago
             return facts, line
-        return await self._known_about(npc_id, player, f"{before[-1]} {message}", small_talk=False)
+        more_facts, more = await self._known_about(npc_id, player, f"{before[-1]} {message}", small_talk=False)
+        return (more_facts, more) if more or not line else (facts, line)
 
     async def _known_about(self, npc_id: str, player: str, message: str, *, small_talk: bool = True) -> tuple[str, str]:
         facts, guide = await self._guild_directory(npc_id, player, message)
         rep = await self.memory.get_reputation(player)
         rule = self.lore.rule(npc_id, message, standing=f"{rep}, {self.memory.reputation_rank(rep)}")
         goods = self._who_sells_line(npc_id, player, message)
+        use = self.lore.wares.get(asks_ware_use(npc_id, message), "")
+        if use and (own := next((t for t in self.role_cfgs.get(npc_id, {}).get("trades") or [] if self.lore.wares.get(t["id"]) == use), None)):
+            use = f"{use} I sell: {own['label']}."
+        if npc_id in self.role_cfgs and _ASKS_TIME.search(_clean(message)):
+            world = (await self._build_live_world_snapshot(player))[1]
+            if world.get("clock"):
+                use = self._msg("clock_line", clock=world["clock"], phase=str(world.get("phase", "")).lower(), day=world.get("day", 0))
         if asks_buyer(message) and npc_id != "odette":
             goods = await self._hireling_line("odette", player)
         talk = self.lore.talk(npc_id, player, message, self._pick_variant) if small_talk else ""
         if talk and (asks_weather(message) or chat_topic(message) == "weather"):
             sky = (await self._build_live_world_snapshot(player))[1].get("sky", "")
             talk = f"{sky} {talk}".strip()
-        return (f"{facts}Who sells it: {goods}\n" if goods else facts), goods or rule or guide or talk
+        return (f"{facts}Who sells it: {goods}\n" if goods else facts), goods or (
+            (use or rule) if npc_id in self.role_cfgs or npc_id == "god_aetherion" else (rule or use)
+        ) or guide or talk
 
     def _who_sells_line(self, npc_id: str, player: str, message: str) -> str:
         """ "Barnaby sells: Saddle (6 Emeralds). 40 blocks north.", from the real trades; "" when nobody was asked for."""
         lines = []
-        for seller, tid in list(who_sells(message).items())[:2]:
+        merchant_like = npc_id in self.role_cfgs or npc_id == "god_aetherion"
+        for seller, tid in list((who_sells(message) or (wanted_elsewhere(npc_id, message) if merchant_like else {})).items())[:2]:
             cfg = self.role_cfgs[seller]
             trades = [t for kind in ("trades", "mythic_trades", "vip_trades") for t in cfg.get(kind) or []]
             wares = [str(t["label"]) for t in trades if (str(t["id"]).startswith(tid[:-1]) if tid.endswith("*") else t["id"] == tid)]

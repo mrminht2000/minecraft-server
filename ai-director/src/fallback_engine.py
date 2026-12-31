@@ -10,14 +10,16 @@ from __future__ import annotations
 import random
 import re
 from dataclasses import dataclass, replace
+from difflib import get_close_matches
 from typing import Any, Callable
 
 from .llm_brain import NpcDecision
-from .lore import asks_weather, chat_topic
-from .personality import evaluate_message_resonance, get_personality, is_guild_traitor
-from .quest_ledger import detect_quest_chat_intent, is_quest_turn_in, names_quest
+from .lore import asks_weather, chat_topic, is_question_like
+from .personality import evaluate_message_resonance, is_guild_traitor
+from .quest_ledger import asks_for_quest, detect_quest_chat_intent, is_quest_turn_in, names_quest
 from .worker_chat import (
     _clean,
+    asks_about_hiring,
     find_mention,
     is_asking,
     is_consent,
@@ -26,6 +28,8 @@ from .worker_chat import (
     is_polite_request,
     is_question,
     is_refusal,
+    is_trial_order,
+    looks_for_someone,
     mentions,
     parse_companion_order,
     parse_sell_order,
@@ -62,6 +66,7 @@ class FallbackContext:
     lore_line: str = ""  # answer about the realm or the NPC itself, or small talk, ready to speak
     line_picker: Callable[[str, list[str]], str] | None = None
     history: list[dict[str, str]] | None = None  # the talk so far
+    heard: list[str] | None = None  # his own voice, for a remark that asks for nothing
 
 
 _WORD_ENDINGS = ("s", "es", "d", "ed", "ing", "er", "ers")
@@ -105,6 +110,35 @@ _WISH_RE = re.compile(
 )
 
 
+# The words that order a power which costs something. "I recall that day" and "I offer you my thanks" order none.
+_ME = r"(?:me|us|toi|con|em|minh|ta|tui)"
+_PAID_ORDER: dict[str, re.Pattern[str]] = {k: re.compile(p) for k, p in {
+    "astral_recall": rf"\b(?:recall|teleport|tp|take|bring|send|carry|bear|get) {_ME} (?:back )?(?:to )?(?:my |the )?(?:home|bed|spawn|house|base)\b|\brecall me\b|^(?:please )?(?:astral )?recall(?: please| now)?$|\b(?:tp|teleport) (?:home|spawn)\b"
+                     rf"|\b(?:want|like|need|wish) (?:thee |you )?to (?:go|get|return|be) (?:back )?home\b|\bdua {_ME} ve\b|\b(?:muon|cho {_ME}|can) (?:di )?(?:dich chuyen )?ve (?:nha|giuong|spawn)\b|^(?:dich chuyen )?ve (?:nha|giuong|spawn)\b",
+    "astral_tether": rf"\btether\b|\b(?:teleport|tp|take|bring|send|get) {_ME} to\b|\b(?:teleport|tp) to\b|\b(?:dich chuyen|tp|dua {_ME}) (?:toi|den|qua)\b",
+    "tribute": r"\b(?:accept|take|receive) (?:my|this|our|these) (?:humble )?(?:tribute|offering)\b|\b(?:offer|make|bring|give|pay)\b(?: (?:you|thee|a|an|my|this|some|to))* (?:tribute|offering)\b|^(?:a )?(?:tribute|offering)(?: please)?$|\b(?:dang le|cong nap|te le|nhan le vat)\b|\bcung \d+ (?:vang|gold|emerald)\b",
+    "absolution": r"\b(?:grant|give|want|need|beg|ask|seek)\b(?: (?:me|us|for|you|thy|your))* absolution\b|^absolution(?: please)?$|\babsolve me\b|\b(?:cleanse|forgive|wash)(?: away)? my sins?\b|\b(?:want|wish|like|need) to (?:repent|atone)\b|\b(?:rua toi|chuoc toi|xoa thu)\b",
+    "mend": r"\b(?:mend|repair|fix) (?:my|this|the|it|these)\b|^(?:mend|repair)(?: please)?$|\bsua (?:giup |ho |cho )*(?:\w+ )?(?:do|kiem|giap|cup|riu|khien|cai nay)\b",  # "do" is "đồ" (gear)
+}.items()}
+# Dawn and clear skies come over everybody, so talk about the rain is no wish either.
+_SKY_ORDER = re.compile(r"\b(?:clear|stop|end|part|banish|make|set|summon|bring|skip|turn|want|wish|need|please)\b|\b(?:tanh|het|ngung|dung|quang|xin|cho|xua|lam)\b|\bmua (?:qua|hoai|mai|to)\b")
+# "I built a boat", "a creeper blew up my house": he tells something and wants nothing
+_JUST_TELLS = re.compile(r"^(?:i|we|my|our|the|a|an|this|that|it|he|she|they|there|your?|toi|minh|em|con|nha toi)\b|\b(?:yesterday|hom qua)\b")
+_IN_NEED = re.compile(
+    r"\b(?:need|want|wish|help|please|give|grant|can t|cannot|dying|hurt|hungry|starving|low|attack\w*|surround\w*|chas\w*|burning|on fire|fell|drown\w*|"
+    r"too|stuck|save|let|cuu|giup|cho|xin|doi|sap chet|it mau|vay|nhieu|muon|can|broken|broke|sinned)\b"
+)
+_SEEKS = re.compile(r"\b(?:where|find|nearest|closest|guide|lead|show|way to|go to|take me|locate|search|tim|o dau|gan nhat|dan|chi duong|nearby|near)\b")
+_PAID_ORDER |= {"haste": _PAID_ORDER["tribute"], "explore": _PAID_ORDER["tribute"]}
+
+
+_PAST = re.compile(r"\b(?:yesterday|already|hom qua)\b|\b(?:da|vua|moi) (?:dang|cong|ve|sua|te)\b")
+
+
+def _orders_power(kind: str, text: str) -> bool:
+    return bool(_PAID_ORDER[kind].search(_clean(text))) and not _PAST.search(_clean(text))
+
+
 def calls_god_over(message: str) -> bool:
     """ "come here", "lại đây"; "ở lại đây" (stay here) is the opposite."""
     return not is_doubtful(message) and not mentions(message, "ở lại") and mentions(
@@ -113,7 +147,7 @@ def calls_god_over(message: str) -> bool:
 
 def unless_ordered(dec: NpcDecision, player: str, message: str, *, paid_only: bool = False) -> NpcDecision:
     """God acts on a wish, never on a question or a refusal: those get the terms and the words that order the power.
-    "Can you heal me?" is a wish as long as the power is free."""
+    "Can you heal me?" is a wish as long as the power is free. What costs something needs its order in so many words."""
     args = dec.args if isinstance(dec.args, dict) else {}
     kind = str(args.get("kind", "tribute")) if dec.tool == "divine_offering" else dec.tool
     paid, terms, order = _GOD_TERMS.get(kind, (False, "", ""))
@@ -122,8 +156,12 @@ def unless_ordered(dec: NpcDecision, player: str, message: str, *, paid_only: bo
     if asking and not paid and _WISH_RE.search(text):
         asking = is_asking(_WISH_RE.sub("", text).rstrip("?!. "))
     declining = is_declining(text)
-    if not terms or (paid_only and not paid) or not (asking or declining):
+    asking = asking or (paid and not declining and not _orders_power(kind, text))
+    shared = dec.tool in {"set_weather_clear", "set_time_day"}
+    asking = asking or (shared and not _SKY_ORDER.search(_clean(text)))
+    if not terms or (paid_only and not paid and not declining and not shared) or not (asking or declining):
         return dec
+    dec.offer = (dec.tool, args) if paid and not declining else None
     power = str(args.get("effect") or args.get("item") or "").split(":")[-1].replace("_", " ")
     dec.speech = (
         f"As thou wilt, {player}. I stay my hand." if declining
@@ -133,7 +171,7 @@ def unless_ordered(dec: NpcDecision, player: str, message: str, *, paid_only: bo
     return dec
 
 
-# Nobody hears a sales pitch twice, nor as the answer to something else: an NPC who is lost says so
+# Nobody hears a sales pitch twice, nor as the answer to a question or something else: an NPC who is lost says so
 _UNCLEAR = [
     "You have lost me, {p}. Say it in other words?",
     "I am not sure what you mean, {p}. Name the thing or the person, and I will tell you what I know.",
@@ -165,13 +203,27 @@ def fallback_decide(ctx: FallbackContext, default_speech: str) -> NpcDecision:
     """Produce an in-character response + action without LLM, matching English or Vietnamese."""
     dec = _scripted_decide(ctx, default_speech)
     said = "\n".join(t["content"] for t in ctx.history or [] if t["role"] == "assistant")
-    asks_wares = mentions(ctx.message, "sell", "wares", "goods", "buy", "price", "trade", "bán", "mua", "giá", "hàng")
+    asks_wares = mentions(ctx.message, "sell", "wares", "goods", "buy", "price", "trade", "bán", "mua", "giá", "hàng") and not _BOUGHT.search(_clean(ctx.message))
     before = [t["content"] for t in ctx.history or [] if t["role"] == "user"]
-    if dec.stock and before and is_follow_up(ctx.message) and is_asking(ctx.message):  # "how much?" after "I need a saddle"
-        again = _scripted_decide(replace(ctx, message=f"{before[-1]} {ctx.message}"), default_speech)
+    bare_price = chat_topic(ctx.message) == "price"
+    if before and (dec.stock or bare_price) and is_follow_up(ctx.message) and is_asking(ctx.message):  # "how much?" after "I need a saddle"
+        again = _scripted_decide(replace(ctx, message=f"{strip_tags(before[-1])} {ctx.message}"), default_speech)
         if again.tool == "execute_trade":  # the director names the price: a question buys nothing
             return again
-    if said and dec.stock and (dec.speech in said or not asks_wares):
+    if ctx.npc_id in _WARES and (said and dec.stock) and (ware := _picked_from_list(ctx.message, said)):
+        return _scripted_decide(replace(ctx, message=f"how much is {ware}?"), default_speech)
+    question = is_question_like(ctx.message)
+    if dec.stock and (is_refusal(ctx.message) or (ctx.heard and is_declining(ctx.message) and not question)):
+        dec.speech = f"As thou wilt, {ctx.player}." if ctx.npc_id == "god_aetherion" else f"As you wish, {ctx.player}."
+        return dec
+    if dec.stock and is_consent(ctx.message) and ctx.heard:
+        dec.speech = f"Yes to what, {ctx.player}? Name it, and we shall see."
+        return dec
+    if dec.stock and ctx.heard and not question and not asks_wares and not _COMPLAINT.search(_clean(strip_tags(ctx.message))):
+        fresh = [s for s in ctx.heard if s.replace("{player}", ctx.player) not in said] or ctx.heard
+        dec.speech = (ctx.line_picker("heard", fresh) if ctx.line_picker else random.choice(fresh)).replace("{player}", ctx.player)
+        return dec
+    if dec.stock and ((said and (dec.speech in said or not asks_wares)) or (ctx.heard and question)):
         if _COMPLAINT.search(_clean(strip_tags(ctx.message))) and "Forgive me" not in said:
             dec.speech = f"Forgive me, {ctx.player}. Ask me one thing at a time: a ware, a price, a place or a name."
             return dec
@@ -181,19 +233,36 @@ def fallback_decide(ctx: FallbackContext, default_speech: str) -> NpcDecision:
     return dec
 
 
+_ORDINALS = tuple(re.compile(rf"\b(?:{p})\b") for p in (
+    r"first|1st|number 1|thu nhat|dau tien|so 1", r"second|2nd|number 2|thu hai|thu 2|so 2", r"third|3rd|number 3|thu ba|thu 3|so 3",
+    r"fourth|4th|number 4|thu tu|thu 4|so 4", r"fifth|5th|number 5|thu nam|thu 5|so 5",
+))
+
+
+def _picked_from_list(message: str, said: str) -> str:
+    """ "The second one", after "I sell: ...": the name of that ware, or ""."""
+    lists = re.findall(r"^I sell: (.+?)\.?$", said, re.MULTILINE)
+    plain = _clean(strip_tags(message))
+    if not lists or len(plain.split()) > 7:
+        return ""
+    wares = re.split(r"(?<=\)), ", lists[-1])
+    at = len(wares) - 1 if re.search(r"\b(?:the last|cuoi cung)\b", plain) else next((i for i, o in enumerate(_ORDINALS) if o.search(plain)), len(wares))
+    return re.sub(r"^\d+x | \(.*", "", wares[at]) if at < len(wares) else ""
+
+
 def _scripted_decide(ctx: FallbackContext, default_speech: str) -> NpcDecision:
     dec = _persona_decide(ctx, default_speech)
     scorned = ctx.low_rep_lines is not None and is_guild_traitor(ctx.reputation)
     # Orders, prices and refusals stand; where the persona has only its standing line, a real answer is better.
     sellers = who_sells(ctx.message)
-    if ctx.lore_line and dec.reputation_delta >= 0 and not scorned and (
+    if ctx.lore_line and dec.reputation_delta >= 0 and not scorned and not dec.final and (
         dec.tool == "none" or (dec.tool == "set_weather_clear" and asks_weather(ctx.message))
         or (sellers and ctx.npc_id not in sellers and dec.tool != "quest_info")
         or (dec.tool == "list_blueprints" and chat_topic(ctx.message) == "past")
     ):
         return NpcDecision(ctx.lore_line, dec.emotion, "none", {}, dec.reputation_delta, "")
     if ctx.npc_id == "god_aetherion":
-        return unless_ordered(dec, ctx.player, ctx.message.lower().strip())
+        return unless_ordered(dec, ctx.player, strip_tags(ctx.message).lower())
     return dec
 
 
@@ -232,8 +301,34 @@ def _god_fallback(player: str, msg: str, live_world: dict[str, Any] | None = Non
     lw = live_world or {}
     other_players = lw.get("other_players") or []
     active_npcs = lw.get("active_npcs") or []
+    plain = _clean(clean_msg)
+    tells = not is_question(clean_msg) and not _IN_NEED.search(plain) and bool(_JUST_TELLS.search(plain) or re.search(r"\b(?:is|are|was|were)\b", plain))
+    seeks = not is_declining(clean_msg) and (bool(_SEEKS.search(plain)) or len(plain.split()) <= 3) and not re.match(r"what (?:is|are)\b", plain)
+    unclear = NpcDecision(
+        stock=True,
+        speech=random.choice([
+            f"Speak thy need plainly, {player} — counsel, guidance, or a humble blessing?",
+            f"Peace unto thee, {player}. Ask of time, friends, landmarks, or survival.",
+        ]),
+        emotion="solemn", tool="none", args={}, reputation_delta=0, memory_note="",
+    )
 
-    if _has_any(clean_msg, ("farewell", "goodbye", "dismiss", "leave", "bye", "thanks aetherion", "thank you god", "tạm biệt", "lui đi", "biến đi", "cảm ơn thần")):
+    beasts = _has_any(clean_msg, ("monster", "mobs", "creeper", "zombie", "skeleton", "spider", "quái"))
+    if not tells and not beasts and (not is_question(clean_msg) or is_polite_request(clean_msg)) and (
+        re.search(r"\b(?:kill|slay|smite|kick|punish|jail|giet)\b", plain) or (re.search(r"\bban\b", clean_msg) and any(mentions(clean_msg, op["name"]) for op in other_players))
+    ):
+        return NpcDecision(f"I raise no hand against any soul at another's bidding, {player}.", "solemn", "none", {}, 0, "", final=True)
+
+    # What he cannot do is said, not passed over
+    if re.search(r"\b(?:make|start|bring|want|send|call|cho|goi)\b(?: \w+){0,2} (?:rain|storm|thunder|mua|bao)\b", plain) and not is_declining(clean_msg):
+        return NpcDecision(f"I part storms, {player}; I call none.", "solemn", "none", {}, 0, "", final=True)
+    if re.search(r"\b(?:make|set|bring|skip to|cho troi)\b(?: it| the)? (?:night|toi)\b", plain):
+        return NpcDecision(f"Dawn I may summon, {player}. Night finds its own way.", "solemn", "none", {}, 0, "", final=True)
+    if re.search(r"\b(?:sword|pickaxe|axe|shovel|hoe|armou?r|helmet|shield|bow|gear|tools?)\b.*\b(?:broken|broke|breaking|worn)\b|\b(?:kiem|cup|giap|riu|khien|cuoc)\b.*\b(?:hong|gay|mon)\b", plain):
+        return NpcDecision("", "solemn", "divine_offering", {"kind": "mend"}, 0, "")  # no order: he names the terms
+
+    if not is_doubtful(clean_msg) and (_has_any(clean_msg, ("farewell", "goodbye", "dismiss", "bye", "thanks aetherion", "thank you god", "tạm biệt", "lui đi", "biến đi", "cảm ơn thần"))
+                                       or re.search(r"\bleave me\b|\byou (?:can|may) (?:leave|go)\b|\b(?:must|have to) (?:leave|go)(?: now)?$|^leave(?: now)?$|^go away$", plain)):
         return NpcDecision(
             speech=random.choice([
                 f"May starlight guard thy road, {player}.",
@@ -274,7 +369,7 @@ def _god_fallback(player: str, msg: str, live_world: dict[str, Any] | None = Non
         )
 
     # Astral Recall (teleport to Bed / Respawn Anchor / World Spawn)
-    if _has_any(clean_msg, ("recall", "teleport home", "tp home", "tp spawn", "respawn", "về nhà", "ve nha", "về giường", "ve giuong", "về spawn", "ve spawn", "dịch chuyển về")):
+    if _orders_power("astral_recall", clean_msg) or (not tells and _has_any(clean_msg, ("recall", "teleport home", "tp home", "tp spawn", "respawn", "về nhà", "ve nha", "về giường", "ve giuong", "về spawn", "ve spawn", "dịch chuyển về", "đưa tôi về", "to go home"))):
         return NpcDecision(
             speech=f"I weave the Astral Recall toward thy hearth, {player}...",
             emotion="solemn",
@@ -285,14 +380,14 @@ def _god_fallback(player: str, msg: str, live_world: dict[str, Any] | None = Non
         )
 
     # Astral Tether (teleport to another online real player with consent)
-    if _has_any(clean_msg, ("teleport to", "tp to", "tether", "dịch chuyển tới", "dich chuyen toi", "tp tới", "tp toi", "đưa tôi tới", "dua toi toi")):
-        tgt_name = ""
-        for op in other_players:
-            if op["name"].lower() in clean_msg.lower():
-                tgt_name = op["name"]
-                break
-        if not tgt_name and other_players:
+    tgt_name = next((op["name"] for op in other_players if mentions(clean_msg, op["name"])), "")
+    if not tells and (_has_any(clean_msg, ("tether", "teleport to", "tp to", "dịch chuyển tới", "dich chuyen toi", "tp tới", "tp toi")) or (
+        _orders_power("astral_tether", clean_msg) and (tgt_name or _has_any(clean_msg, ("friend", "bạn tôi", "bạn mình")))
+    )):
+        if not tgt_name and len(other_players) == 1:
             tgt_name = other_players[0]["name"]
+        if not tgt_name and other_players and not is_asking(clean_msg):
+            return NpcDecision(f"Name the friend thou wouldst stand beside, {player}: 'tether me to' and the name.", "solemn", "none", {}, 0, "")
         return NpcDecision(
             speech=f"Calling upon the Astral Tether toward {tgt_name or 'thy ally'}, {player}...",
             emotion="solemn",
@@ -303,7 +398,11 @@ def _god_fallback(player: str, msg: str, live_world: dict[str, Any] | None = Non
         )
 
     # Divine Offerings (Absolution / Mend Spark / Haste / Explore / Tribute)
-    if _has_any(clean_msg, ("absolution", "atone", "cleanse sin", "rửa tội", "rua toi", "chuộc tội", "chuoc toi", "xóa thù", "xoa thu")):
+    if mentions(clean_msg, "offerings") and is_asking(clean_msg):
+        return unclear  # all five of them are explained in lore.yaml
+    if re.search(r"\b(?:teleport|tp|dich chuyen)\b", plain) and not tells:
+        return NpcDecision(f"I bear thee to thy bed ('recall me') or to a friend ('tether me to' and the name), {player}. Nowhere else.", "solemn", "none", {}, 0, "", final=True)
+    if not tells and _has_any(clean_msg, ("sinned", "forgive me", "tha thứ", "absolution", "absolve", "atone", "repent", "my sins", "cleanse sin", "rửa tội", "rua toi", "chuộc tội", "chuoc toi", "xóa thù", "xoa thu")):
         return NpcDecision(
             speech=f"Lay down thy offering and let the rite of Absolution cleanse thy path, {player}.",
             emotion="solemn",
@@ -312,7 +411,7 @@ def _god_fallback(player: str, msg: str, live_world: dict[str, Any] | None = Non
             reputation_delta=0,
             memory_note="Performed Absolution offering.",
         )
-    if _has_any(clean_msg, ("mend", "repair", "sửa đồ", "sua do", "độ bền", "do ben")):
+    if not tells and _has_any(clean_msg, ("mend", "repair", "sửa kiếm", "sửa giáp", "sửa cúp", "sửa rìu", "sửa khiên", "sửa đồ", "sua do", "độ bền", "do ben")):
         return NpcDecision(
             speech=f"Raise thy worn steel — let Mend Spark renew its edge, {player}!",
             emotion="friendly",
@@ -321,7 +420,10 @@ def _god_fallback(player: str, msg: str, live_world: dict[str, Any] | None = Non
             reputation_delta=0,
             memory_note="Requested Mend Spark offering.",
         )
-    if _has_any(clean_msg, ("offer", "offering", "tribute", "cống nạp", "cong nap", "tế lễ", "te le", "dâng lễ", "dang le")):
+    if not tells and not _PAST.search(plain) and (
+        re.search(r"\b(?:give you|take|offer)\b.*\b(?:gold|emeralds?)\b", plain)
+        or _has_any(clean_msg, ("offering", "tribute", "haste", "lễ vật", "cúng", "cống nạp", "cong nap", "tế lễ", "te le", "dâng lễ", "dang le"))
+    ):
         kind = "tribute"
         if _has_any(clean_msg, ("haste", "mine", "dig", "đào", "dao")):
             kind = "haste"
@@ -349,8 +451,8 @@ def _god_fallback(player: str, msg: str, live_world: dict[str, Any] | None = Non
 
     # Where is another player / NPC / guide me?
     clean_low = clean_msg.lower()
-    for op in other_players:
-        if op["name"].lower() in clean_low:
+    for op in other_players if seeks else []:
+        if mentions(clean_low, op["name"]):
             approx = max(100, int(round(float(op["dist"]) / 100.0) * 100))
             return NpcDecision(
                 speech=f"Look {op['bearing']}, {player} — {op['name']} walks roughly ~{approx}m away.",
@@ -360,7 +462,7 @@ def _god_fallback(player: str, msg: str, live_world: dict[str, Any] | None = Non
                 reputation_delta=0,
                 memory_note="",
             )
-    for npc_info in active_npcs:
+    for npc_info in active_npcs if seeks else []:
         if npc_info["id"].lower() in clean_low or npc_info["name"].split()[0].lower() in clean_low:
             return NpcDecision(
                 speech=f"{npc_info['name']} lingers {npc_info['dist']} blocks {npc_info['bearing']}. Follow my light!",
@@ -370,7 +472,7 @@ def _god_fallback(player: str, msg: str, live_world: dict[str, Any] | None = Non
                 reputation_delta=0,
                 memory_note="",
             )
-    if _has_any(clean_msg, ("where is everyone", "other player", "friends", "người chơi khác", "bạn tôi ở đâu", "ai online", "who is online")):
+    if _has_any(clean_msg, ("where is everyone", "other player", "where are my friends", "where is my friend", "the players", "any players", "người chơi khác", "bạn tôi ở đâu", "ai online", "who is online")):
         if other_players:
             first = other_players[0]
             approx = max(100, int(round(float(first["dist"]) / 100.0) * 100))
@@ -397,6 +499,7 @@ def _god_fallback(player: str, msg: str, live_world: dict[str, Any] | None = Non
             dim_lbl = pdim.split(":")[-1].replace("_", " ").title()
             return NpcDecision(
                 speech=f"Thou standest in {dim_lbl} at X={int(px)}, Y={int(py)}, Z={int(pz)}, {player}.",
+                final=True,
                 emotion="solemn",
                 tool="none",
                 args={},
@@ -404,7 +507,7 @@ def _god_fallback(player: str, msg: str, live_world: dict[str, Any] | None = Non
                 memory_note="",
             )
 
-    if _has_any(clean_msg, ("diamond", "kim cương", "netherite", "elytra", "totem", "beacon", "mending", "spawner", "creative", "/op", "give op")):
+    if not tells and _has_any(clean_msg, ("diamond", "kim cương", "netherite", "elytra", "totem", "beacon", "mending", "spawner", "creative", "/op", "give op", "make me op", "operator")):
         return NpcDecision(
             speech=random.choice([
                 f"Valoria's pact forbids bestowing relics, {player} — win them by thy own hand!",
@@ -427,7 +530,7 @@ def _god_fallback(player: str, msg: str, live_world: dict[str, Any] | None = Non
             memory_note="",
         )
 
-    if _has_any(clean_msg, ("make day", "set day", "summon dawn", "skip night", "too dark", "cho trời sáng", "bình minh", "trời sáng đi")):
+    if _has_any(clean_msg, ("make it day", "make day", "set day", "summon dawn", "skip night", "too dark", "tối quá", "cho trời sáng", "bình minh", "trời sáng đi")):
         return NpcDecision(
             speech=f"Let shadow yield to golden dawn, {player}!",
             emotion="solemn",
@@ -437,7 +540,9 @@ def _god_fallback(player: str, msg: str, live_world: dict[str, Any] | None = Non
             memory_note="",
         )
 
-    if _has_any(clean_msg, ("heal", "dying", "low health", "hungry", "starving", "save me", "hồi máu", "ít máu", "sắp chết", "đói quá", "cứu")):
+    if tells:
+        return unclear
+    if _has_any(clean_msg, ("heal", "dying", "low health", "hungry", "starving", "save me", "wounded", "injured", "bị thương", "hồi máu", "ít máu", "sắp chết", "đói quá", "cứu")):
         return NpcDecision(
             speech=f"Celestial grace mends thy wounds, {player}. Tread carefully!",
             emotion="friendly",
@@ -447,7 +552,7 @@ def _god_fallback(player: str, msg: str, live_world: dict[str, Any] | None = Non
             memory_note="",
         )
 
-    if _has_any(clean_msg, ("monsters", "mobs", "creeper", "zombie", "surrounded", "ward", "banish", "quái vây", "nhiều quái", "xua quái")):
+    if _has_any(clean_msg, ("monsters", "mobs", "creeper", "zombie", "skeleton", "spider", "giết quái", "đuổi quái", "surrounded", "ward", "banish", "quái vây", "nhiều quái", "quái nhiều", "xua quái")):
         return NpcDecision(
             speech=f"By radiant ward, begone creatures of shadow around {player}!",
             emotion="solemn",
@@ -458,10 +563,10 @@ def _god_fallback(player: str, msg: str, live_world: dict[str, Any] | None = Non
         )
 
     buff_map = [
-        (("night vision", "see in dark", "nhìn đêm", "hang tối"), "night_vision", "Sight of the Owl"),
+        (("night vision", "see in dark", "see in the dark", "nhìn đêm", "trong đêm", "hang tối"), "night_vision", "Sight of the Owl"),
         (("fire resistance", "lava", "burning", "kháng lửa", "dung nham"), "fire_resistance", "Ward of Embers"),
         (("water breathing", "underwater", "dive", "thở nước", "lặn"), "water_breathing", "Breath of the Tides"),
-        (("speed", "swift", "faster", "chạy nhanh", "tốc độ"), "speed", "Windstride"),
+        (("speed", "swift", "fast", "faster", "chạy nhanh", "tốc độ"), "speed", "Windstride"),
         (("slow falling", "feather", "rơi chậm"), "slow_falling", "Grace of the Zephyr"),
     ]
     for keys, eff, label in buff_map:
@@ -479,10 +584,10 @@ def _god_fallback(player: str, msg: str, live_world: dict[str, Any] | None = Non
         (("bread", "food", "bánh mì", "đồ ăn"), "bread", 8, "loaves of bread"),
         (("beef", "steak", "meat", "thịt"), "cooked_beef", 6, "roasted rations"),
         (("torch",), "torch", 16, "torches"),
-        (("wood", "oak", "timber", "đồ gỗ", "khúc gỗ"), "oak_log", 16, "oak timber"),
+        (("wood", "oak", "timber", "đồ gỗ", "khúc gỗ"), "oak_log", 16, "oak logs"),
         (("compass", "la bàn"), "compass", 1, "wayfinder's compass"),
         (("boat", "thuyền"), "oak_boat", 1, "oak skiff"),
-        (("water bucket", "bucket", "xô nước"), "water_bucket", 1, "vessel of pure water"),
+        (("water bucket", "bucket", "water", "xô nước", "nước"), "water_bucket", 1, "vessel of pure water"),
         (("spyglass", "ống nhòm"), "spyglass", 1, "far-seeing spyglass"),
         (("campfire", "lửa trại"), "campfire", 1, "hearthfire"),
     ]
@@ -492,7 +597,7 @@ def _god_fallback(player: str, msg: str, live_world: dict[str, Any] | None = Non
             item == "torch" and (_has_accented(clean_msg, "đuốc") or re.search(r"\b(?:cho|xin|can)(?: (?:toi|ta|minh|xin|them|it|\d+))* duoc$", clean_msg))
         ):
             return NpcDecision(
-                speech=f"Accept these humble {label}, {player}, for the road ahead.",
+                speech=f"Accept {'this' if count == 1 else 'these'} humble {label}, {player}, for the road ahead.",
                 emotion="friendly",
                 tool="grant_blessing",
                 args={"item": item, "count": count},
@@ -515,7 +620,7 @@ def _god_fallback(player: str, msg: str, live_world: dict[str, Any] | None = Non
         (("fortress", "pháo đài"), "structure", "fortress"),
         (("monument", "đền biển"), "structure", "monument"),
     ]
-    for keys, kind, target in locate_map:
+    for keys, kind, target in locate_map if seeks else []:
         if _has_any(clean_msg, keys):
             return NpcDecision(
                 speech=f"I cast my celestial gaze toward the horizon, {player}...",
@@ -532,6 +637,8 @@ def _god_fallback(player: str, msg: str, live_world: dict[str, Any] | None = Non
             else f"I stand beside another soul now, {player}. Here thou hast my voice alone; ask what thou wilt.",
             "friendly", "none", {}, 0, "",
         )
+    if is_declining(clean_msg) and _has_any(clean_msg, ("follow", "đi theo", "theo ta", "theo tôi", "theo con")):
+        return NpcDecision(f"I shall linger peacefully here, {player}.", "solemn", "stay_here", {}, 0, "")
     if _has_any(clean_msg, ("follow me", "come with me", "walk with me", "drift with me", "đi theo", "di theo", "theo ta", "theo tôi", "theo toi")):
         return NpcDecision(
             speech=f"I shall drift at thy back, {player}.",
@@ -579,18 +686,9 @@ def _god_fallback(player: str, msg: str, live_world: dict[str, Any] | None = Non
             memory_note="",
         )
 
-    return NpcDecision(
-        stock=True,
-        speech=random.choice([
-            f"Speak thy need plainly, {player} — counsel, guidance, or a humble blessing?",
-            f"Peace unto thee, {player}. Ask of time, friends, landmarks, or survival.",
-        ]),
-        emotion="solemn",
-        tool="none",
-        args={},
-        reputation_delta=0,
-        memory_note="",
-    )
+    if re.search(r"^(?:please )?(?:give|grant|bring) (?:me|us)\b|^(?:cho|xin) (?:toi|con|em|minh|ta)?\b", plain):
+        return NpcDecision(f"Humble gifts alone, {player}: bread, meat, torches, wood, a compass, a boat, water, a spyglass, a campfire.", "solemn", "none", {}, 0, "")
+    return unclear
 
 
 # =============================================================================
@@ -1201,7 +1299,8 @@ def _companion_fallback(ctx: FallbackContext, msg: str, default_speech: str = ""
 # 3. SPECIAL ROLE NPCs Deterministic Scripts (Natural Buying, Haggling, Bounties)
 # =============================================================================
 _BUY_WORDS = ("buy", "purchase", "sell me", "i want", "i'll take", "give me", "trade for", "get a", "mua", "đổi lấy", "bán cho", "bán tôi", "cho 1", "cho một", "cho tôi 1", "cho tôi một", "lấy 1", "lấy một")
-_PRICE_WORDS = ("how much", "cost", "price", "bao nhiêu", "giá")
+DEAL_WORDS = ("special deal", "take the deal", "buy the deal", "that deal", "ưu đãi", "chốt kèo", "giảm giá này")
+_PRICE_WORDS = ("how much", "how many", "cost", "price", "bao nhiêu", "giá")
 
 
 # Words for the merchants' wares -> trade id. `book_*`: any of his trades that begin so.
@@ -1212,13 +1311,13 @@ _WARES: dict[str, list[tuple[tuple[str, ...], str, str]]] = {
         (("sniffer", "egg"), "vip_sniffer", "Ancient Sniffer Egg"),
         (("name tag", "nametag", "tag"), "vip_nametag", "Name Tag"),
         (("name tag", "nametag", "tag"), "nametag", "Name Tag"),
-        (("saddle", "yên"), "saddle", "Saddle"),
-        (("slime",), "slime", "4x Slimeball"),
-        (("nautilus", "shell", "ốc"), "nautilus", "Nautilus Shell"),
+        (("saddle", "yên ngựa", "yên", "ride", "cưỡi"), "saddle", "Saddle"),
+        (("slime", "slimeball"), "slime", "4x Slimeball"),
+        (("nautilus shell", "nautilus", "shell", "ốc"), "nautilus", "Nautilus Shell"),
         (("moss", "rêu"), "moss", "8x Moss Block"),
     ],
     "orin": [
-        (("netherite upgrade", "upgrade", "nâng cấp netherite"), "mythic_netherite_upgrade", "Netherite Upgrade Template"),
+        (("netherite upgrade", "upgrade", "netherite", "nâng cấp netherite"), "mythic_netherite_upgrade", "Netherite Upgrade Template"),
         (("anvil", "đe"), "anvil", "Forge Anvil"),
         (("sentry",), "trim_sentry", "Sentry Armor Trim"),
         (("dune",), "trim_dune", "Dune Armor Trim"),
@@ -1227,18 +1326,18 @@ _WARES: dict[str, list[tuple[tuple[str, ...], str, str]]] = {
     ],
     "lyra": [
         (("ominous", "trial key", "chìa khóa"), "mythic_ominous_key", "Ominous Trial Key"),
-        (("xp", "exp", "experience", "enchant", "kinh nghiệm"), "xp_bottles", "6x Bottle o' Enchanting"),
+        (("xp", "exp", "bottle", "level up", "experience", "enchant", "kinh nghiệm"), "xp_bottles", "6x Bottle o' Enchanting"),
         (("wart", "nether wart"), "nether_wart", "4x Nether Wart"),
         (("blaze", "quỷ lửa"), "blaze_powder", "2x Blaze Powder"),
         (("glowstone", "phát sáng"), "glowstone", "8x Glowstone Dust"),
-        (("carrot", "cà rốt"), "gilded_carrot", "6x Golden Carrot"),
+        (("golden carrot", "carrot", "cà rốt vàng", "cà rốt"), "gilded_carrot", "6x Golden Carrot"),
     ],
     "aldric": [
         (("silence", "im lặng"), "mythic_silence_trim", "Silence Armor Trim"),
         (("book", "quill", "sách"), "book_quill", "Book and Quill"),
         (("map", "bản đồ"), "empty_map", "2x Empty Map"),
         (("frame", "khung"), "glow_frame", "2x Glow Item Frame"),
-        (("shulker",), "shulker_shell", "Rare Shulker Shell"),
+        (("shulker shell", "shulker"), "shulker_shell", "Rare Shulker Shell"),
     ],
     "vesper": [
         (("ancient debris", "debris", "mảnh cổ"), "mythic_ancient_debris", "2x Ancient Debris"),
@@ -1246,7 +1345,7 @@ _WARES: dict[str, list[tuple[tuple[str, ...], str, str]]] = {
         (("ghast", "tear", "nước mắt"), "vip_ghast_tear", "2x Ghast Tear"),
         (("crying", "khóc"), "crying_obsidian", "2x Crying Obsidian"),
         (("obsidian", "hắc diện"), "obsidian", "4x Obsidian"),
-        (("magma", "cream"), "magma_cream", "2x Magma Cream"),
+        (("magma", "cream", "fire resistance"), "magma_cream", "2x Magma Cream"),
         (("pearl", "ender"), "ender_pearls", "2x Ender Pearl"),
         (("quartz", "thạch anh"), "quartz_pack", "16x Nether Quartz"),
     ],
@@ -1264,7 +1363,7 @@ _WARES: dict[str, list[tuple[tuple[str, ...], str, str]]] = {
         (("mending", "sửa chữa"), "mythic_mending", "Mending Tome"),
         (("unbreaking", "bền"), "book_unbreaking", "Unbreaking III Book"),
         (("efficiency", "hiệu suất"), "book_efficiency", "Efficiency IV Book"),
-        (("protection", "bảo vệ"), "book_protection", "Protection III Book"),
+        (("protection", "sách bảo vệ"), "book_protection", "Protection III Book"),
         (("feather", "rơi nhẹ"), "book_feather", "Feather Falling IV Book"),
         (("lapis", "ngọc lưu ly"), "lapis_pack", "16x Lapis Lazuli"),
     ],
@@ -1275,25 +1374,25 @@ _WARES: dict[str, list[tuple[tuple[str, ...], str, str]]] = {
         (("arrow", "mũi tên"), "arrows_pack", "32x War Arrows"),
     ],
     "freya": [
-        (("enchanted golden", "god apple", "notch apple", "táo phù phép"), "mythic_god_apple", "Enchanted Golden Apple"),
+        (("enchanted golden apple", "enchanted golden", "god apple", "notch apple", "táo phù phép"), "mythic_god_apple", "Enchanted Golden Apple"),
         (("golden carrot", "cà rốt vàng"), "golden_carrots", "12x Golden Carrot"),
-        (("honey", "mật ong"), "honeycomb", "8x Honeycomb"),
+        (("honeycomb", "honey", "mật ong"), "honeycomb", "8x Honeycomb"),
         (("lead", "dây dắt"), "leads", "4x Lead"),
         (("cake", "bánh"), "cake", "Celebration Cake"),
         (("sapling", "cherry", "cây"), "cherry_saplings", "4x Cherry Sapling"),
     ],
     "xylar": [
-        (("elytra", "cánh"), "mythic_elytra", "Void-Forged Elytra"),
-        (("rocket", "firework", "pháo hoa", "tên lửa"), "elytra_rockets", "16x Flight Rockets"),
+        (("elytra", "wings", "cánh"), "mythic_elytra", "Void-Forged Elytra"),
+        (("rocket", "firework", "pháo hoa", "pháo", "tên lửa"), "elytra_rockets", "16x Flight Rockets"),
         (("end rod", "thanh end"), "end_rods", "8x End Rod"),
-        (("breath", "hơi rồng"), "dragon_breath", "4x Dragon's Breath"),
-        (("shulker",), "shulker_shell", "Shulker Shell"),
+        (("dragon s breath", "breath", "hơi rồng"), "dragon_breath", "4x Dragon's Breath"),
+        (("shulker shell", "shulker"), "shulker_shell", "Shulker Shell"),
         (("chorus",), "chorus_pack", "16x Chorus Fruit"),
     ],
     "valen": [
-        (("golden apple", "apple", "táo"), "trial_apple", "2x Golden Apple"),
+        (("golden apple", "apple", "táo vàng", "táo"), "trial_apple", "2x Golden Apple"),
         (("pearl", "ender"), "trial_pearls", "4x Ender Pearl"),
-        (("arrow", "mũi tên"), "trial_arrows", "16x Spectral Arrow"),
+        (("spectral arrow", "arrow", "mũi tên"), "trial_arrows", "16x Spectral Arrow"),
     ],
 }
 
@@ -1332,51 +1431,158 @@ def sells_to_merchant(message: str) -> bool:
     text = strip_tags(message)
     plain = _clean(text)
     return bool(
-        re.search(r"\bbuy(?:ing)? (?:(?:all|some|any|up|of) )*(?:my|our)\b|\bbuy(?:ing)?\b.*\b(?:from me|from us|i have|i ve got)\b|\b(?:i|we) (?:want|d like|would like|need|wish|have \w+) to sell\b|\bsell (?:you|it to you|them to you)\b", plain)
+        re.search(r"\bbuy(?:ing)? (?:(?:all|some|any|up|of) )*(?:my|our)\b(?! (?:friend|brother|sister|son|daughter|wife|husband|horse|dog|team))|^(?:do|would|will) you buy\b|\bban co mua\b|\bbuy(?:ing)?\b.*\b(?:from me|from us|i have|i ve got)\b|\b(?:i|we) (?:want|d like|would like|need|wish|have \w+) to sell\b|\bsell (?:you|it to you|them to you)\b", plain)
         or (mentions(text, "mua") and re.search(r"\bmua\b.*\b(?:cua|cho) (?:toi|ta|minh|em|anh)\b(?! \w)", plain) and not re.search(r"\b(?:muon|can|cho toi|cho ta) mua\b", plain)
             and mentions(text, "của", "hết", "tất cả"))
         or re.search(r"(?<!\w)(?:tôi|ta|mình|em|anh) (?:muốn |cần )?bán(?!\w)", text.lower())
     )
 
 
-def who_sells(message: str) -> dict[str, str]:
-    """Merchant -> trade id for "who sells enchanted books?", "mua yên ngựa ở đâu"; {} for anything else. The longest
-    word decides, so an enchanted book is no Book and Quill."""
-    if not _asks_seller(strip_tags(message)):
-        return {}
-    text = strip_tags(message).lower()
+# An iron sword is no iron ingot
+_NOT_THE_METAL = re.compile(
+    r"\b(?:iron|copper|golden|netherite|coal)\s+(?:sword|pickaxe|axe|shovel|hoe|spear|helmet|chestplate|leggings|boots|armou?r|golem|door|bars|trapdoor|nugget|block of coal)s?\b|\b(?:treasure|explorer) maps?\b|bản đồ kho báu"
+    r"|(?:kiếm|cúp|cuốc|rìu|xẻng|giáp|mũ|quần|giày|khiên|cửa)\s+(?:sắt|đồng|netherite)"
+)
+_WISHES = ("need", "want", "gimme", "looking for", "would like", "i'd like", "please", "pls", "plz", "can i get", "can i have", "may i have",
+           "tôi cần", "mình cần", "em cần", "cần mua", "cần một", "muốn", "tìm", "xin", "lấy")  # a bare "cần" is English "can"
+_ASKS_STOCK = ("do you have", "do you sell", "have you got", "you got any", "bạn có bán", "có bán")
+_OTHER_TOMES = ("sharpness", "fortune", "silk touch", "looting", "power", "infinity", "thorns", "respiration", "smite", "sắc bén")
+_FILLER = frozenset(
+    "a an the and or one two some any more of for x and then what about how hi hey ok yes maybe that those these toi minh em cho cai chiec con cuc vien mot hai ba bo it vai them nua nhe nha di voi thi sao gia".split()
+)
+# Somebody else buys, or another day does: worth a price, no order. What was bought already is no trade at all.
+_NO_ORDER = re.compile(
+    r"\bwant to (?!(?:buy|purchase|get|have|trade)\b)|\bgive me a (?:break|hint|moment|second|minute)\b|\b(?:he|she|they|friend|friends|brother|sister|everyone|everybody|nobody|people)\b"
+    r"|\b(?:later|tomorrow|someday|one day|before|after|maybe|might|would|used to|ngay mai|lat nua|de sau|de danh|dinh|se mua|ban toi|ban minh)\b"
+)
+_BOUGHT = re.compile(r"\b(?:da|vua|moi) mua\b|\bmua (?:\w+ )+(?:hom qua|roi)\b|\b(?:yesterday|hom qua)\b|\bbought\b")
+
+
+def _sellers_of(text: str, at_least: int = 1) -> dict[str, str]:
+    """Merchant -> trade id for the ware named in the text. The longest word decides, so an enchanted book is no Book and Quill."""
+    text = _NOT_THE_METAL.sub(" ", text.lower())
     hits = [(max((len(k) for k in keys if _has_any(text, (k,))), default=0), npc, tid) for npc, wares in _WARES.items() for keys, tid, _ in wares]
+    hits = [h if h[0] >= at_least else (0, *h[1:]) for h in hits]
     best = max(hits)[0]
     return {npc: tid for size, npc, tid in hits if best and size == best}
 
 
+def who_sells(message: str) -> dict[str, str]:
+    """Merchant -> trade id for "who sells enchanted books?", "mua yên ngựa ở đâu"; {} for anything else."""
+    text = strip_tags(message)
+    return _sellers_of(text) if _asks_seller(text) else {}
+
+
+def wanted_elsewhere(npc: str, message: str) -> dict[str, str]:
+    """Who sells what he wants to buy here, when this NPC does not: "buy iron", said to Barnaby."""
+    text = " ".join(strip_tags(message).lower().split())
+    if not _has_any(text, _BUY_WORDS + _ASKS_STOCK + _WISHES + _PRICE_WORDS) or is_declining(text) or _BOUGHT.search(_clean(text)) or sells_to_merchant(text) or asks_buyer(text):
+        return {}
+    kinds = [w for keys, tid, _ in _WARES.get(npc, []) if tid.endswith("*") for k in keys for w in k.split() if len(w) > 3]
+    if _wares_named(npc, text, True) or _has_any(text, tuple(kinds)):  # "books" are Eldrin's trade as well
+        return {}
+    return {other: tid for other, tid in _sellers_of(text, at_least=4).items() if other != npc}
+
+
+def _wares_named(npc: str, text: str, vip_unlocked: bool) -> list[tuple[int, str, str]]:
+    """(position, trade id, label) of this merchant's wares in the text, the first one first. A word that is only part of
+    another merchant's ware does not count: a shulker shell is no nautilus shell. A locked ware comes last."""
+    text = _NOT_THE_METAL.sub(lambda m: " " * len(m[0]), text)
+    others = [k for other, wares in _WARES.items() if other != npc for keys, _, _ in wares for k in keys if " " in k]
+    own = {k for keys, _, _ in _WARES.get(npc, []) for k in keys}
+    foreign = [k for k in others if k not in own and mentions(text, *_forms(k))]
+    found = []
+    for keys, tid, label in _WARES.get(npc, []):
+        hits = [at for k in keys if not any(re.search(rf"(?<!\w){re.escape(k)}(?!\w)", f) for f in foreign) and (at := find_mention(text, *_forms(k))) >= 0]
+        if hits and not tid.endswith("*"):
+            found.append((tid.startswith("vip_") and not vip_unlocked, min(hits), tid, label))
+    return [w[1:] for w in sorted(found, key=lambda w: w[:2])]
+
+
+def _bare_ware(npc: str, text: str) -> bool:
+    """Nothing but the name of a ware: "saddle", "and a name tag?", "terracotta 32"."""
+    known = {w for keys, _, label in _WARES.get(npc, []) for k in (*keys, label) for w in _clean(k).split()}
+    left = [w for w in _clean(text).split() if w not in _FILLER and not w.isdigit() and w not in known and not any(w in _forms(k) for k in known)]
+    return not left
+
+
 def _match_natural_trade(npc: str, msg: str, vip_unlocked: bool) -> tuple[str, str] | None:
-    """Detect natural-language purchase intent ('buy a saddle', 'sell me an anvil', etc.)."""
-    msg = " ".join(msg.split())
-    buy_intent = _has_any(msg, _BUY_WORDS + _PRICE_WORDS) or (  # a question is only ever answered with the price
-        is_asking(msg) and _has_any(msg, ("sell", "bán", "do you have", "in stock"))
+    """The ware a player wants or asks the price of ("buy a saddle", "I need an anvil", "saddle?"). `orders_ware` tells
+    whether that is an order; anything less is answered with the price."""
+    msg = " ".join(strip_tags(msg).lower().split())
+    plain = _clean(msg)
+    if _BOUGHT.search(plain) or re.search(r"\bwant to (?!buy|purchase|get|have|trade|level up)", plain):
+        return None
+    how_to_get = bool(re.search(r"\b(?:how|where) (?:do|can) i (?:get|find)\b", plain))
+    wants = how_to_get or _has_any(msg, _BUY_WORDS + _PRICE_WORDS + _WISHES) or (
+        is_asking(msg) and _has_any(msg, ("do you have", "in stock", "have you got"))
+    ) or _has_any(msg, ("sell", "bán")) or bool(
+        (m := re.search(r"(?<!\w)(?:có|còn|co|con) (.+) (?:không|khong)\W*$", msg)) and _wares_named(npc, m[1], vip_unlocked)  # "có yên không"
     )
+    if not (wants or _bare_ware(npc, msg)):
+        return None
     sellers = who_sells(msg)
-    if not buy_intent or (sellers and npc not in sellers) or asks_buyer(msg) or sells_to_merchant(msg):
+    if (sellers and npc not in sellers) or asks_buyer(msg) or sells_to_merchant(msg):
         return None
 
     # The ware named first after the buying word is the wanted one: "buy rockets for my elytra", "mua than để nung sắt"
     after_verb = max(0, min((at for at in (find_mention(msg, *_forms(v)) for v in _BUY_WORDS) if at >= 0), default=0))
     for text in (msg[after_verb:], msg):
-        wares = [
-            (find_mention(text, *(f for k in keys for f in _forms(k))), tid, label) for keys, tid, label in _WARES.get(npc, [])
-            if not tid.endswith("*") and (vip_unlocked or not tid.startswith("vip_"))
-        ]
-        named = [w for w in wares if w[0] >= 0]
-        if named:
-            _, tid, label = min(named, key=lambda w: w[0])
-            return tid, label
+        if named := _wares_named(npc, text, vip_unlocked):  # how to come by a relic is a story, no sale
+            return None if how_to_get and named[0][1].startswith("mythic_") else named[0][1:]
+    return _ware_with_a_typo(npc, msg) if wants else None
+
+
+def _ware_with_a_typo(npc: str, text: str) -> tuple[str, str] | None:
+    """ "sadle please" """
+    single = {k: (tid, label) for keys, tid, label in _WARES.get(npc, []) for k in keys if k.isascii() and len(k) >= 5 and " " not in k and not tid.endswith("*")}
+    for word in _clean(text).split():
+        if len(word) >= 5 and not any(word in _forms(k) for k in single) and (near := get_close_matches(word, single, 1, 0.82)):
+            return single[near[0]]
     return None
+
+
+def orders_ware(npc: str, message: str, trade_id: str, lot: int, vip_unlocked: bool) -> bool:
+    """A clear order for this very ware. A question, a wish, another number or somebody else's plans only get the price."""
+    text = " ".join(strip_tags(message).lower().split())
+    numbers = {int(n) for n in re.findall(r"\b\d{1,6}\b", text)} - {1, lot}
+    return (
+        _has_any(text, _BUY_WORDS) and not numbers and not is_asking(text) and not is_declining(text) and not _NO_ORDER.search(_clean(text))
+        and any(tid == trade_id for _, tid, _ in _wares_named(npc, text, vip_unlocked)) and (_match_natural_trade(npc, text, vip_unlocked) or ("",))[0] == trade_id
+    )
+
+
+def also_wants(npc: str, message: str, trade_id: str, vip_unlocked: bool) -> str:
+    """The second ware of "buy a saddle and a name tag", or ""."""
+    text = " ".join(strip_tags(message).lower().split())
+    rest = [tid for _, tid, _ in _wares_named(npc, text, vip_unlocked) if tid != trade_id and tid.removeprefix("vip_") != trade_id.removeprefix("vip_")]
+    return rest[0] if rest and re.search(r"\b(?:and|also|plus|with|va|voi|cung)\b|[,&+]", _clean(text) + (" , " if "," in text else "")) else ""
+
+
+def orders_cleansing(message: str) -> bool:
+    """ "lift the curse", "giải nguyền giúp tôi"; not "my sword is cursed", and surely not "curse you!"."""
+    return not is_asking(message) and not is_declining(message) and bool(re.search(
+        r"\b(?:lift|remove|cleanse|break|burn|take off|get rid of|clear|purge|undo)\b.*\bcurs\w*|^cleanse\b|\b(?:giai|xoa|go|tay|bo) (?:loi )?nguyen\b(?! (?:lieu|vat))", _clean(strip_tags(message))
+    ))
+
+
+def asks_ware_use(npc: str, message: str) -> str:
+    """The trade id a question like "what is a nautilus shell for?" or "tell me about obsidian" is about, or ""."""
+    text = strip_tags(message).lower()
+    if not re.search(
+        r"\b(?:what|whats) (?:is|are|s|does|do)\b(?! your)|\b(?:used?|good|use of) for\b|\bfor what\b|\bhow (?:do|can) i (?:use|keep|wax|hatch|hang)\b|\babout\b|\bis (?:\w+ ){1,4}(?:good|worth|durable)\b"
+        r"|\b(?:de|dung|xai) (?:de )?lam gi\b|\btac dung\b|\bcong dung\b|\bla gi\b|\b(?:dung|xai) (?:sao|the nao|lam sao|nhu the nao)\b|\bke ve\b|\bnoi ve\b", _clean(text)
+    ) or _has_any(text, _PRICE_WORDS):
+        return ""
+    own = _wares_named(npc, text, True)
+    return own[0][1] if own else next((tid for tid in _sellers_of(text).values() if not tid.endswith("*")), "")
 
 
 def _role_fallback(ctx: FallbackContext, msg: str, default_speech: str = "") -> NpcDecision:
     npc = ctx.npc_id
     p = ctx.player
+    msg = strip_tags(msg)
+    ware = _match_natural_trade(npc, msg, ctx.vip_unlocked)
     if sells_to_merchant(ctx.message):
         return NpcDecision(f"I only sell, {p}. Odette takes your goods to the villagers and brings you their Emeralds.", "friendly", "none", {}, 0, "")
 
@@ -1384,7 +1590,7 @@ def _role_fallback(ctx: FallbackContext, msg: str, default_speech: str = "") -> 
     q_intent, q_npc_hint = detect_quest_chat_intent(ctx.message, has_active=bool(ctx.active_quest_summary))
     if q_intent and q_intent != "abandon_quest" and not is_guild_traitor(ctx.reputation):
         # A purchase or a bounty claim wins over a vague quest question.
-        wants_trade = _match_natural_trade(npc, msg, ctx.vip_unlocked) is not None and not ctx.active_quest_summary
+        wants_trade = ware is not None and not ctx.active_quest_summary
         wants_bounty = npc == "orin" and ctx.unclaimed_bounties > 0 and not names_quest(ctx.message)
         if wants_trade or wants_bounty:
             q_intent = None
@@ -1467,7 +1673,7 @@ def _role_fallback(ctx: FallbackContext, msg: str, default_speech: str = "") -> 
         )
 
     # Natural "come here" movement request for any visiting Merchant NPC!
-    if _has_any(msg, ("come here", "come over", "step closer", "walk over", "follow me", "lại đây", "qua đây", "đến đây")):
+    if not is_declining(ctx.message) and _has_any(msg, ("come here", "come over", "step closer", "walk over", "follow me", "lại đây", "qua đây", "đến đây")):
         return NpcDecision(
             speech=f"Coming right over, {p} — hold steady a moment!",
             emotion="friendly",
@@ -1477,17 +1683,16 @@ def _role_fallback(ctx: FallbackContext, msg: str, default_speech: str = "") -> 
             memory_note="",
         )
 
-    if ctx.guide_line:
+    if ctx.guide_line and not ware and (is_asking(ctx.message) or not is_declining(ctx.message)):
         return NpcDecision(
             speech=ctx.guide_line, emotion="friendly", tool="none", args={}, reputation_delta=0, memory_note="",
         )
 
     # Personality resonance check (works even 100% offline!)
     reaction = evaluate_message_resonance(npc, ctx.message, ctx.trust_score, ctx.mood)
-    prof = get_personality(npc)
-    if reaction.matched_dislikes and not _has_any(msg, ("buy", "purchase", "mua", "quest", "nhiệm vụ")):
+    if reaction.matched_dislikes and not ware and not _has_any(msg, ("buy", "purchase", "mua", "quest", "nhiệm vụ")):
         return NpcDecision(
-            speech=f"Watch thy words, {p}! As a {prof.archetype}, I have zero patience for such talk — earn back my respect!",
+            speech=ctx.lore_line if chat_topic(ctx.message) == "insult" and ctx.lore_line else f"Mind your words, {p}. I do not care for such talk.",
             emotion="warning",
             tool="none",
             args={},
@@ -1495,7 +1700,7 @@ def _role_fallback(ctx: FallbackContext, msg: str, default_speech: str = "") -> 
             memory_note=f"{p} offended {npc} by mentioning {reaction.matched_dislikes[0]}.",
         )
     errand = _role_errand(ctx, msg, default_speech)
-    if errand.tool != "none" or not reaction.matched_likes:
+    if errand.tool != "none" or not errand.stock or not reaction.matched_likes or is_question_like(ctx.message):
         return errand
     return NpcDecision(
         speech=f"Hah, now you speak my language, {p}! Such talk brightens my day — ask me anything or browse my wares!",
@@ -1510,10 +1715,32 @@ def _role_fallback(ctx: FallbackContext, msg: str, default_speech: str = "") -> 
 def _role_errand(ctx: FallbackContext, msg: str, default_speech: str) -> NpcDecision:
     """What the player wants done: hiring, deals, trades, quests, services."""
     p, npc = ctx.player, ctx.npc_id
-    if is_refusal(ctx.message):
-        return NpcDecision(f"As you wish, {p}. My wares can wait.", "friendly", "none", {}, 0, "")
+    if ctx.active_quest_summary and names_quest(ctx.message) and not is_quest_turn_in(ctx.message):
+        return NpcDecision(
+            f"You already carry a Guild task, {p}: {ctx.active_quest_summary[:130]}. Bring back the goods when ready!",
+            "friendly", "quest_info", {"mode": "list"}, 0, "",
+        )
+    just_looks = re.search(r"\bjust (?:looking|browsing)\b|^(?:chi )?(?:xem|ngam) (?:thoi|choi|hang)\b", _clean(strip_tags(ctx.message)))
+    if just_looks or is_refusal(ctx.message) or (is_declining(ctx.message) and not is_asking(ctx.message)):
+        if _has_any(msg, ("trial", "challenge", "thử thách")):
+            rest = "No shame in waiting: the trial will keep."
+        elif _has_any(msg, _BUY_WORDS) or _wares_named(npc, msg, True):
+            rest = "My wares can wait."
+        else:
+            rest = "I am here when you need me."
+        return NpcDecision(f"As you wish, {p}. {rest}", "friendly", "none", {}, 0, "", final=True)
+    if re.search(r"\bremember me\b|\bnho (?:toi|minh|em|con|ta) (?:khong|chu)\b", _clean(strip_tags(ctx.message))):
+        fact = next(iter(ctx.known_facts or []), "")
+        line = f"We have hardly met, {p}. Tell me about yourself." if ctx.familiarity == "Stranger" else f"Of course I do, {p}. {fact}".strip()
+        return NpcDecision(line, "friendly", "none", {}, 0, "")
     # Master Cedric: Hire Guild Master Builder (Bram — Apprentice / Journeyman / Grandmaster)
-    if npc == "cedric" and _has_any(msg, ("hire builder", "builder", "bram", "thợ xây", "tho xay", "thuê thợ", "thue tho", "xây hộ", "xay ho", "san phẳng", "san phang")):
+    # Naming a hireling is no wish for him: "Sera is pretty", "I hired Bram yesterday"
+    wants_help = asks_about_hiring(msg) or looks_for_someone(msg) or bool(re.search(
+        r"\b(?:need|want|give me|sell me|buy|send|call|summon|bring|can|mua|muon|cho|goi|giup|xay ho|san phang)\b|^(?:recruit |veteran |elite )?\w+(?: recruit| veteran| elite| please)?$", _clean(strip_tags(msg))
+    ))
+    if re.search(r"\bi (?:have |already |just )*hired\b|\bda thue\b|\bthue (?:\w+ )+(?:roi|hom qua)$", _clean(msg)):
+        wants_help = False
+    if npc == "cedric" and wants_help and _has_any(msg, ("hire builder", "builder", "bram", "thợ xây", "tho xay", "thuê thợ", "thue tho", "xây hộ", "xay ho", "san phẳng", "san phang")):
         tier = "journeyman"
         if _has_any(msg, ("grandmaster", "master", "fast", "nhanh", "cao cấp", "cao cap", "tier 3")):
             tier = "grandmaster"
@@ -1529,7 +1756,7 @@ def _role_errand(ctx: FallbackContext, msg: str, default_speech: str) -> NpcDeci
         )
 
     # Check Special Deal acceptance ("take the special deal", "buy the deal", "chốt ưu đãi")
-    if ctx.special_deal_id and _has_any(msg, ("special deal", "take the deal", "buy the deal", "that deal", "ưu đãi", "chốt kèo", "giảm giá này")):
+    if ctx.special_deal_id and _has_any(msg, DEAL_WORDS):
         return NpcDecision(
             speech=f"A shrewd eye for a bargain, {p}! Sealing your Special Deal for {ctx.special_deal_label} right now!",
             emotion="amused",
@@ -1541,7 +1768,7 @@ def _role_errand(ctx: FallbackContext, msg: str, default_speech: str) -> NpcDeci
 
     # Check natural-language purchase across all 10 merchants (regular + VIP + Daily Mythic)!
     trade_match = _match_natural_trade(npc, msg, ctx.vip_unlocked)
-    if trade_match:
+    if trade_match and not trade_match[0].startswith("vip_") or trade_match and ctx.vip_unlocked:
         tid, label = trade_match
         return NpcDecision(
             speech=f"A fine choice, {p}! Let us seal the deal for {label} right now.",
@@ -1553,7 +1780,7 @@ def _role_errand(ctx: FallbackContext, msg: str, default_speech: str) -> NpcDeci
         )
 
     # Quest completion / offer detection across Guild NPCs
-    if is_quest_turn_in(ctx.message):
+    if is_quest_turn_in(ctx.message) and (ctx.active_quest_summary or names_quest(ctx.message)):  # "I finished my house" is no task
         return NpcDecision(
             speech=f"Let us inspect what you brought, {p}!",
             emotion="friendly",
@@ -1562,16 +1789,9 @@ def _role_errand(ctx: FallbackContext, msg: str, default_speech: str) -> NpcDeci
             reputation_delta=0,
             memory_note="",
         )
-    if _has_any(msg, ("quest", "task", "errand", "work", "job", "nhiệm vụ", "việc gì")) and not re.search(r"\bhow do(?:es)?\b", msg):
-        if ctx.active_quest_summary:
-            return NpcDecision(
-                speech=f"You already carry a Guild task, {p}: {ctx.active_quest_summary[:130]}. Bring back the goods when ready!",
-                emotion="friendly",
-                tool="quest_info",
-                args={"mode": "list"},
-                reputation_delta=0,
-                memory_note="",
-            )
+    if asks_for_quest(ctx.message):
+        if ctx.active_quest_summary:  # "any more work?"
+            return NpcDecision(f"One task at a time, {p}: finish the one you carry.", "friendly", "quest_info", {"mode": "list"}, 0, "")
         if npc in {"cedric", "freya", "orin", "lyra"}:
             return NpcDecision(
                 speech=f"Splendid initiative, {p}! I have an urgent Guild errand for you — complete it and fine Emeralds are yours!",
@@ -1582,8 +1802,18 @@ def _role_errand(ctx: FallbackContext, msg: str, default_speech: str) -> NpcDeci
                 memory_note="",
             )
 
+    if npc == "eldrin" and not trade_match and _has_any(msg, ("book", "tome", "enchantment", "sách", *_OTHER_TOMES)):
+        return NpcDecision(f"My tomes, {p}: Unbreaking, Efficiency, Protection and Feather Falling. Name one, and I name its price.", "solemn", "none", {}, 0, "")
+    if not trade_match and (_has_any(msg, ("buy", "purchase", "sell me", "mua", "bán cho", *_ASKS_STOCK)) or re.search(r"(?<!\w)bán .*không\W*$", msg) or (_has_any(msg, _WISHES) and _NOT_THE_METAL.search(msg))) and not (
+        npc == "thorne" and _has_any(msg, ("sera", "finn", "elara", "garrick"))
+    ) and not _BOUGHT.search(_clean(msg)) and not re.search(
+        r"\bdo you have (?:a |any |some )?(?:time|minute|moment|name|idea|news|advice|room|fun)\b", _clean(msg)
+    ):
+        shelf = ", ".join(label for _, tid, label in _WARES[npc] if not tid.startswith(("vip_", "mythic_", "book_*")))
+        return NpcDecision(f"That is not on my shelf, {p}. I have: {shelf}.", "friendly", "none", {}, 0, "")
+
     if npc == "thorne":
-        if _has_any(msg, ("sera", "knight", "tank", "shield", "cận chiến")):
+        if wants_help and _has_any(msg, ("sera", "knight", "tank", "backup", "guard", "cận chiến", "vệ sĩ")):
             return NpcDecision(
                 speech=f"A sturdy choice, {p}! Sera the Shieldmaiden shall guard your flank — let her step forth!",
                 emotion="friendly",
@@ -1592,7 +1822,7 @@ def _role_errand(ctx: FallbackContext, msg: str, default_speech: str) -> NpcDeci
                 reputation_delta=1,
                 memory_note="",
             )
-        if _has_any(msg, ("finn", "archer", "bow", "ranger", "cung")):
+        if wants_help and _has_any(msg, ("finn", "archer", "bowman", "cung thủ")):
             return NpcDecision(
                 speech=f"Sharp eyes win battles, {p}! Finn the Pathfinder joins your expedition!",
                 emotion="friendly",
@@ -1601,7 +1831,7 @@ def _role_errand(ctx: FallbackContext, msg: str, default_speech: str) -> NpcDeci
                 reputation_delta=1,
                 memory_note="",
             )
-        if _has_any(msg, ("elara", "healer", "cleric", "buffer", "potion", "hồi máu", "hoi mau")):
+        if wants_help and _has_any(msg, ("elara", "healer", "cleric", "buffer", "hồi máu", "chữa thương")):
             return NpcDecision(
                 speech=f"Dawn's grace upon you, {p}! Elara the Dawnmender joins to heal and hasten you!",
                 emotion="friendly",
@@ -1610,7 +1840,7 @@ def _role_errand(ctx: FallbackContext, msg: str, default_speech: str) -> NpcDeci
                 reputation_delta=1,
                 memory_note="",
             )
-        if _has_any(msg, ("garrick", "lancer", "spear", "horse", "mount", "kỵ sĩ", "ky si", "thương", "ngựa")):
+        if wants_help and _has_any(msg, ("garrick", "lancer", "horseman", "kỵ sĩ")):
             return NpcDecision(
                 speech=f"Mount up, {p}! Garrick the Iron Lancer rides to your side!",
                 emotion="friendly",
@@ -1632,7 +1862,9 @@ def _role_errand(ctx: FallbackContext, msg: str, default_speech: str) -> NpcDeci
         )
 
     if npc == "eldrin":
-        if _has_any(msg, ("curse", "cleanse", "remove curse", "giải nguyền", "xóa nguyền")):
+        if orders_cleansing(msg) or mentions(msg, "cursed", "bị nguyền") or (
+            _has_any(msg, ("curse", "giải nguyền", "xóa nguyền")) and _has_any(msg, (*_PRICE_WORDS, "can you lift", "can you remove", "can you cleanse", "need", "want", "please", "get rid of"))
+        ):  # the director names the price first unless it is an order
             return NpcDecision(
                 speech=f"Hold thy cursed relic aloft, {p} — for 8 Emeralds, arcane fire shall sever every dark binding!",
                 emotion="solemn",
@@ -1695,7 +1927,7 @@ def _role_errand(ctx: FallbackContext, msg: str, default_speech: str) -> NpcDeci
                 reputation_delta=-2,
                 memory_note="",
             )
-        if _has_any(msg, ("discount", "haggle", "bargain", "vip", "deal", "cheaper", "friend", "handsome", "giảm giá", "mặc cả", "ưu đãi", "bạn hiền")):
+        if _has_any(msg, ("discount", "haggle", "bargain", "vip", "deal", "secret", "cheaper", "handsome", "giảm giá", "mặc cả", "ưu đãi", "bạn hiền")) or trade_match:
             if ctx.vip_unlocked:
                 return NpcDecision(
                     speech=f"My secret VIP chest is already open for you, {p}! Ask me in chat for a Discount Name Tag, Heart of the Sea, or Sniffer Egg!",
@@ -1736,7 +1968,8 @@ def _role_errand(ctx: FallbackContext, msg: str, default_speech: str) -> NpcDeci
         )
 
     if npc == "orin":
-        if _has_any(msg, ("trial", "ascension", "arena", "squad", "challenge", "thử thách", "đấu trường", "tổ đội")):
+        about_trials = _has_any(msg, ("trial", "ascension", "arena", "challenge", "thử thách", "đấu trường"))
+        if about_trials and (is_trial_order(ctx.message) or is_asking(ctx.message) or is_consent(ctx.message) or len(msg.split()) <= 3 or _has_any(msg, ("want", "need", "ready", "muốn"))):
             return NpcDecision(
                 speech=f"Hah! Now that's the fire of a true champion, {p}! Sound the iron bell — thy Ascension Trial begins!",
                 emotion="amused",
@@ -1745,7 +1978,15 @@ def _role_errand(ctx: FallbackContext, msg: str, default_speech: str) -> NpcDeci
                 reputation_delta=1,
                 memory_note="",
             )
-        if ctx.unclaimed_bounties > 0:
+        about_pay = _has_any(msg, ("bounty", "bounties", "reward", "claim", "pay me", "my money", "tiền thưởng", "phần thưởng", "nhận thưởng", "lĩnh thưởng", "trả tiền"))
+        if about_pay and not is_asking(ctx.message) and ctx.unclaimed_bounties <= 0 and _has_any(msg, ("claim", "pay me", "my", "give", "nhận", "lĩnh")):
+            return NpcDecision(f"No bounty stands open for you, {p}. Bring down an outlaw and come back.", "neutral", "none", {}, 0, "", final=True)
+        if ctx.unclaimed_bounties > 0 and not about_pay:
+            return NpcDecision(
+                f"There is coin waiting for you, {p}: {ctx.unclaimed_bounties} outlaw(s) down. Say 'I claim my bounty'.",
+                "friendly", "none", {}, 0, "", final=chat_topic(ctx.message) in {"", "greet"} and not is_question_like(ctx.message),
+            )
+        if ctx.unclaimed_bounties > 0 and not is_declining(ctx.message) and (not is_asking(ctx.message) or mentions(msg, "my", "these", "those")):
             return NpcDecision(
                 speech=f"Hah! Fine steelwork, {p}! Word reached my forge that you felled {ctx.unclaimed_bounties} brigand(s) — take your bounty in gleaming Emeralds!",
                 emotion="friendly",
@@ -1796,7 +2037,7 @@ def _role_errand(ctx: FallbackContext, msg: str, default_speech: str) -> NpcDeci
         )
 
     if npc == "vesper":
-        if _has_any(msg, ("discount", "haggle", "bargain", "vip", "deal", "secret", "skull", "ghast", "giảm giá", "mặc cả")):
+        if _has_any(msg, ("discount", "haggle", "bargain", "vip", "deal", "secret", "vault", "back shelf", "skull", "ghast", "giảm giá", "mặc cả")) or trade_match:
             if ctx.vip_unlocked:
                 return NpcDecision(
                     speech=f"My forbidden vault is already open to you, {p}. Ask for Ghast Tears or a Wither Skull — if you carry enough Gold Ingots.",
@@ -1839,7 +2080,9 @@ def _role_errand(ctx: FallbackContext, msg: str, default_speech: str) -> NpcDeci
 
     # Aldric the Chronicler (ONLY for aldric — never bleed into other role NPCs!)
     if npc == "aldric":
-        if _has_any(msg, ("death", "died", "kill", "leaderboard", "most", "chết", "tử nạn", "bảng")):
+        if _has_any(msg, ("leaderboard", "death tally", "bảng tử")) or (is_question_like(ctx.message) and _has_any(msg, ("death", "died", "die", "killed", "fell", "fallen", "chết", "tử nạn"))) or (
+            _has_any(msg, ("most", "nhiều nhất")) and _has_any(msg, ("death", "died", "chết"))
+        ):
             board = ctx.death_leaderboard or []
             if not board:
                 return NpcDecision(
@@ -1861,10 +2104,13 @@ def _role_errand(ctx: FallbackContext, msg: str, default_speech: str) -> NpcDeci
             )
 
         recent = ctx.recent_events or []
+        asks_news = mentions(msg, "news", "new", "recent", "recently", "happened", "tale", "tales", "tin tức", "tin", "có gì mới", "chuyện gì")
+        if asks_news and not recent:
+            return NpcDecision(f"Today's page is still blank, {p}. Go and give me something to write.", "amused", "none", {}, 0, "")
         if recent:
             highlights = " | ".join(e["summary"] for e in recent[:2])
             return NpcDecision(
-                stock=not mentions(msg, "news", "new", "recent", "recently", "happened", "tale", "tales", "tin tức", "tin", "có gì mới", "chuyện gì"),
+                stock=not asks_news,
                 speech=f"The freshest ink in Valoria's Chronicle reads: {highlights[:210]}",
                 emotion="solemn",
                 tool="none",

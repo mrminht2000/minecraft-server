@@ -7,6 +7,7 @@
 # job:   who it is, what it does and how to deal with it, in its own words
 # past:  its history
 # any other key: its own answer to that topic of `realm` or `voices`
+# More that an NPC can explain about its own trade stands under `topics`, what each ware is good for under `wares`.
 npcs:
   god_aetherion:
     voice: solemn
@@ -270,7 +271,6 @@ npcs:
     does: "sells experience bottles and brewing goods"
     job: "I am Lyra, alchemist. I sell brewing herbs and bottled experience, and now and then I have an errand for thee."
     past: "I fell asleep beneath the stars as a girl, and woke knowing their names."
-    brew: "Awkward draughts first: nether wart in water. Then a glistering melon slice makes healing. Blaze powder feeds the stand."
   aldric:
     voice: neat
     does: "keeps the Chronicle and the quest ledger, sells maps and books, and hires out Kestrel the scout"
@@ -306,6 +306,8 @@ npcs:
     does: "sells food, honey and saplings, gives harvest errands, and hires out Tomas the farmer"
     job: "I'm Freya! I sell good food and saplings, I always need a hand with the harvest, and Tomas can tend your fields for a wage."
     past: "I took over the farm the year of the frost, with one hen and a borrowed spade."
+    food: &freya_food "Sit down with me! Golden carrots fill you best, and one cake feeds seven. Just say which you want."
+    food_shop: *freya_food
   xylar:
     voice: solemn
     does: "trades in the End: rockets, shulker shells and dragon's breath"
@@ -317,46 +319,346 @@ npcs:
     job: "I am Valen, herald of the Ascension Trials. Say 'start trial' and I call foes to test thee; there are five, each harder."
     past: "I failed my own first trial. I returned the next morning. That is the whole secret."
     trial: "Five trials, each harder: trims, gems, at the top a Heavy Core. Stand where thou wouldst fight and say 'start trial'; I judge the ground first."
+    danger: "Every foe strikes to kill; yet a lost trial costs no coin, and it waits ten minutes for thee. Bring golden apples."
     trial_lost: "If thou fallest, the trial waits ten minutes at the wave thou hadst reached. Fetch thy goods, then say 'start trial'."
+    duel_me: "My own blade rests; I call others to test thine. Say 'start trial', or 'spar with Garrett level 1' for practice."
+
+# What a merchant or god explains about his own trade: words that name the subject -> his answer.
+topics:
+  god_aetherion:
+    offerings:
+      triggers: ["offerings", "the altar"]
+      fact: "Five offerings I take: tribute, haste, explore, absolution and mend. Name one, and I tell thee its price and its gift."
+    favor:
+      triggers: ["how do i gain favor", "how do i get favor", "raise my favor", "more favor", "does favor do", "what is favor", "about favor", "what is divine favor", "ân sủng là gì", "tăng ân sủng"]
+      fact: "Tributes and Decrees raise my Favor; slaying the innocent lowers it. At 40 my gifts return sooner, at 60 I save thee once from death."
+    ward:
+      triggers: ["bless me", "blessing", "blessings", "ban phước", "phù hộ"]
+      fact: "Name the ward: night vision, water breathing, fire resistance, speed or slow falling. It lasts two minutes at most."
+    flight:
+      triggers: ["can i fly", "make me fly", "let me fly", "cho tôi bay"]
+      fact: "Wings I grant to none. Elytra hang in the ships of the End cities, for those who dare to fetch them."
+  barnaby:
+    vip:
+      triggers: ["secret stock", "secret", "vip", "back room", "hàng hiếm", "hàng bí mật"]
+      fact: "My secret stock: a cheap name tag, a Heart of the Sea, a sniffer egg. At 10 standing with the Guild, ask me for a deal and it opens."
+    haggling:
+      triggers: ["haggling"]
+      fact: "Haggling with me is easy: be my friend. Trade, talk kindly, reach 10 standing with the Guild, then ask me for a deal."
+  orin:
+    repair:
+      triggers: ["repair", "can you fix", "fix my", "mend my", "make me a sword", "forge me", "make a sword", "sửa kiếm", "sửa đồ", "sửa giáp", "sửa cúp", "rèn cho", "rèn kiếm"]
+      fact: "I forge no blades to order and mend none. Buy my anvil and mend it yourself, or say '@god mend my gear'."
+    forge:
+      triggers: ["forge", "lò rèn"]
+      fact: "Outlaws burned my first forge, so I built a bigger one. Anvils, armor trims, iron and coal come out of it."
+    trims:
+      triggers: ["trims", "armor trims", "armour trims"]
+      fact: "Two patterns: Sentry and Dune. A smithing table presses one on your armor with a bit of metal or gem. Looks, no more."
+  lyra:
+    brew:
+      triggers: ["potion", "potions", "brewing", "brew", "night vision", "fire resistance", "pha thuốc", "nấu thuốc", "thuốc hồi máu", "thuốc"]
+      fact: "I sell the herbs, not the potions. Nether wart in water first; then blaze powder for strength, glistering melon for healing, golden carrot for night vision, magma cream against fire."
+    poison:
+      triggers: ["cure poison", "poisoned", "trúng độc", "giải độc"]
+      fact: "A bottle of honey cures poison alone; milk ends every effect, the good ones too."
+    heal:
+      triggers: ["heal me", "heal", "i am hurt", "i'm hurt", "hồi máu", "chữa cho tôi"]
+      fact: "My herbs heal slowly. Say '@god heal me', it costs thee nothing. Or hire Elara from Thorne to walk beside thee."
+    stars:
+      triggers: ["my future", "the stars", "magic", "fortune teller"]
+      fact: "The stars tell me when to brew, not what will befall thee. What I can teach is herbs: ask how to brew."
+  aldric:
+    chronicle:
+      triggers: ["story", "stories", "history", "chronicle", "legend", "lịch sử", "kể chuyện valoria", "biên niên sử"]
+      fact: "The Chronicle holds every rise and fall in Valoria. Ask 'who died the most?' or 'what is new?', and I read to you."
+    maps:
+      triggers: ["about maps", "how do maps work", "about your maps"]
+      fact: "My maps are blank: open one and it draws the land you walk. For a map with a place marked on it, hire Kestrel through me."
+    ledger:
+      triggers: ["quest ledger", "the ledger", "your ledger"]
+      fact: "My ledger lists the tasks you took, what is missing and how long you have. Ask 'what are my tasks?' or type '!quests'."
+  vesper:
+    vip:
+      triggers: ["back shelf", "vault", "secret goods", "secret", "vip", "kệ sau", "hàng cấm", "hàng hiếm"]
+      fact: "My back shelf opens at 15 standing with the Shadow Syndicate: ghast tears and a wither skull. Pay the outlaws' tolls and they speak well of you."
+    payment:
+      triggers: ["why gold", "only gold", "pay with emerald", "pay with emeralds", "take emeralds", "accept emeralds", "no gold", "have no gold", "get gold", "find gold", "gold for emeralds", "tìm vàng", "kiếm vàng", "bằng emerald", "sao lại dùng vàng", "sao dùng vàng", "không có vàng", "sell me gold", "bán vàng"]
+      fact: "Gold only: down here Emeralds are green glass. The Nether is full of gold ore; dig some, and mind the piglins."
+    piglins:
+      triggers: ["piglin", "piglins"]
+      fact: "Gold is all they want. Wear a piece of it and they let you be; throw them an ingot and they trade."
+    debris:
+      triggers: ["find ancient debris", "find debris", "find netherite", "tìm debris", "tìm netherite"]
+      fact: "Ancient debris hides deep in the Nether, most of it near height 15. It shrugs off fire, so blasting lays it bare."
+    trade_partners:
+      triggers: ["with the syndicate", "you a criminal", "black market", "chợ đen"]
+      fact: "I trade with everybody whose gold is real. The Syndicate's friends merely see a longer shelf."
+  cedric:
+    designs:
+      triggers: ["cottage", "watchtower", "blueprint", "blueprints", "bản vẽ", "mẫu nhà"]
+      fact: "Bram has the designs and names the price of each before he starts. Hire him through me, then say '@bram blueprints'."
+    dismissing:
+      triggers: ["fire bram", "dismiss bram", "send bram away", "đuổi bram", "cho bram nghỉ"]
+      fact: "Tell him yourself: '@bram dismiss', and he comes back to my hall."
+    building:
+      triggers: ["what can i build", "what should i build", "recommend a house", "nên xây gì", "teach me to build", "how do i build", "learn to build", "xây thế nào", "dạy tôi xây", "building tips"]
+      fact: "Begin with the ground plan, then walls of deepslate bricks, then light. If you would rather watch, hire Bram through me."
+    errands:
+      triggers: ["building errands", "your errands", "about errands", "do you need"]
+      fact: "I need stone, clay and the like for the Guild, and pay in Emeralds. Say 'give me a task' and I name what is wanted."
+  eldrin:
+    enchant:
+      triggers: ["enchant my", "how do i enchant", "enchanting", "level up my", "phù phép", "cường hóa", "runes", "rune", "combine books", "teach me"]
+      fact: "I sell tomes; the work is thine. Join tome and gear on an anvil, or lay gear and lapis on an enchanting table."
+    choice:
+      triggers: ["which book", "which tome", "best for armor", "best for armour", "better armor", "better armour", "breaks too fast", "for my pickaxe", "mau hỏng", "cho cúp", "tốt cho giáp", "nên mua sách nào"]
+      fact: "For armor, Protection; for boots, Feather Falling; for a pickaxe, Efficiency. Unbreaking serves everything that wears out."
+    mending:
+      triggers: ["get mending", "find mending", "tìm mending", "kiếm mending"]
+      fact: "Mending I unveil on rare days only, and to Champions of the Guild. Old chests and patient anglers find it too."
+  thorne:
+    campaigns:
+      triggers: ["campaign", "campaigns", "war", "wars", "soldier", "your knees", "chiến tranh", "đi lính"]
+      fact: "Three campaigns, two bad knees, one flag still standing. I send good people out now, and count them back in."
+    strongest:
+      triggers: ["who is the strongest", "strongest one", "mạnh nhất", "giỏi nhất"]
+      fact: "Each is best at one thing: Sera holds, Finn shoots, Elara heals, Garrick rides down. Alone against monsters, take Sera or Elara."
+    orders:
+      triggers: ["how do i command", "how do i dismiss", "how do i order", "give them orders", "ra lệnh", "điều khiển", "cho nghỉ thế nào"]
+      fact: "Call them by name: '@sera follow me', '@sera guard here', '@sera status', '@sera extend 1 hour'. '@sera dismiss' ends it."
+    training:
+      triggers: ["teach me to fight", "fight better", "how do i fight", "how do i beat", "train me", "dạy tôi đánh", "đánh giỏi hơn"]
+      fact: "Raise the shield when they swing, strike when they miss. For practice without loss say 'spar with Garrett level 1'."
+  freya:
+    cooking:
+      triggers: ["recipe", "make a cake", "bake a cake", "cách làm bánh", "làm bánh thế nào", "công thức"]
+      fact: "Three milk, two sugar, one egg and three wheat make a cake. Or buy mine and keep your apron clean!"
+    bees:
+      triggers: ["bees", "get bees", "beehive", "con ong", "nuôi ong"]
+      fact: "Bees nest on trees in flowery lands. Hold a flower and they follow you; a campfire under the hive keeps them calm at harvest."
+    planting:
+      triggers: ["grow cherry", "grow a cherry", "cherry trees", "plant a sapling", "plant saplings", "trồng anh đào", "trồng cây"]
+      fact: "Set the sapling on grass under the open sky and wait; bone meal hurries it along. I sell cherry saplings."
+    animals:
+      triggers: ["breed", "breeding", "raise animals", "nuôi bò", "nuôi gà", "nuôi heo", "nuôi cừu"]
+      fact: "Two grown beasts and the right food: wheat for cows and sheep, seeds for chickens, carrots for pigs."
+    farming:
+      triggers: ["do you have a farm", "how do i farm", "how do i grow", "farming", "the farm", "harvest", "trồng lúa", "trồng trọt", "làm ruộng"]
+      fact: "Till the earth beside water, sow, and wait for the gold. If the field grows too big for you, Tomas tends it: ask me to send him."
+    baking:
+      triggers: ["bread", "bánh mì", "potatoes", "potato", "seeds", "hạt giống", "khoai tây"]
+      fact: "Bread, seeds and potatoes I do not sell: my shelf is golden carrots, honeycomb, leads, cake and cherry saplings."
+  xylar:
+    elytra:
+      triggers: ["how do i fly", "can i fly", "get an elytra", "find an elytra", "find elytra", "get elytra", "tìm elytra", "kiếm elytra", "tìm cánh", "end city", "end cities"]
+      fact: "Elytra hang in the ships of the End cities, on the outer isles behind the gateway. On rare days I sell a pair to a Champion."
+    dragon:
+      triggers: ["the dragon", "ender dragon", "beat the dragon", "đánh rồng", "giết rồng", "con rồng"]
+      fact: "Break the crystals on the pillars first, for they heal her. Then strike when she settles upon the fountain."
+    leaving:
+      triggers: ["leave the end", "me home", "go home", "về nhà", "get out of here", "rời end", "thoát khỏi end"]
+      fact: "The fountain of the main isle leads home once the dragon is dead. Or say '@god recall me': 4 Emeralds or 8 Gold."
+    void:
+      triggers: ["the void", "the rift", "your rift", "hư không"]
+      fact: "Beneath these isles there is no ground, only the Void, and it gives nothing back. Keep pearls at thy hand."
+  valen:
+    rewards:
+      triggers: ["reward", "rewards", "prize", "prizes", "phần thưởng", "giải thưởng", "được thưởng gì"]
+      fact: "The first trials give trims and gems, the last a Heavy Core. I name the prize before thou beginnest; all foes at once raise it."
+    company:
+      triggers: ["with friends", "with a friend", "with my friend", "bring a friend", "chơi chung", "với bạn", "for my friend"]
+      fact: "Bring friends, they may fight beside thee; the prize goes to the one who opened the trial. Each may open his own."
+    winning:
+      triggers: ["how do i win", "win a trial", "beat a trial", "how do i beat", "làm sao thắng"]
+      fact: "Come in good armor, with a shield and golden apples, and choose flat ground. One on one is gentler than all at once."
+    tiers:
+      triggers: ["trial squad", "the squad", "tier", "tiers", "how hard", "which trial", "bậc mấy", "khó không"]
+      fact: "Trial I is Sir Kaelen alone; II and III the trial squad; IV Ignis and Valkyr; V ends with Lord Malrec. Begin with the first."
+    cost:
+      triggers: ["how much is a trial", "trial cost", "trial free", "trial for free", "tốn bao nhiêu", "có mất tiền"]
+      fact: "A trial costs no coin, only courage. Say 'start trial' where thou wouldst fight."
+    leaving:
+      triggers: ["stop the trial", "end the trial", "leave the trial", "dừng thử thách", "bỏ thử thách"]
+      fact: "Walk far from the ground and the trial pauses; it waits ten minutes at thy wave. No shame in it."
+
+# What a ware is good for. Keys are the trade ids of special_roles.yaml.
+wares:
+  saddle: "Put it on a tamed horse, a pig or a strider, and ride."
+  nametag: &nametag "Write a name on it at an anvil and use it on a beast: it bears the name and never wanders out of the world."
+  vip_nametag: *nametag
+  slime: "Slimeballs go into sticky pistons, slime blocks and magma cream."
+  nautilus: "Eight nautilus shells around a Heart of the Sea make a Conduit: breath and sight under water."
+  vip_heart: "Eight nautilus shells around it make a Conduit: breath and sight under water."
+  moss: "Bone meal on moss spreads it over the stone around, with bushes and carpets."
+  vip_sniffer: "Lay it down, best on moss, and a sniffer hatches. Grown up, it digs out ancient seeds."
+  mythic_totem: "Held in the hand, it saves you once from death."
+  anvil: "On an anvil you mend gear, join tomes to it and give it a name. The work costs experience."
+  trim_sentry: &trim "A smithing table presses the pattern on your armor, with a bit of metal or gem for the color. Looks only."
+  trim_dune: *trim
+  mythic_silence_trim: *trim
+  iron_pack: "Iron makes tools, armor, buckets, shears and rails."
+  coal_pack: "Coal feeds the furnace, and on a stick it makes torches."
+  mythic_netherite_upgrade: "At a smithing table it turns one diamond piece into netherite, together with a netherite ingot."
+  xp_bottles: "Throw the bottle at your feet and gather the experience: for enchanting, and for the anvil."
+  nether_wart: "Nether wart in water bottles is where nearly every potion begins."
+  blaze_powder: "Blaze powder fires the brewing stand, makes strength potions, and with an ender pearl an Eye of Ender."
+  glowstone: "Glowstone dust makes a potion stronger; four pinches make a glowing block."
+  gilded_carrot: &goldcarrot "Few foods fill you longer. It also brews night vision, and horses love it."
+  golden_carrots: *goldcarrot
+  mythic_ominous_key: "It opens one ominous vault in a trial chamber, once."
+  book_quill: "Write in it, sign it, and your words stay as they are."
+  empty_map: "Open it and it draws the land around you while you walk."
+  glow_frame: "Hang it up and what you put in shines, even in the dark."
+  shulker_shell: "Two shells and a chest make a shulker box: it keeps its goods when you pick it up."
+  obsidian: "Obsidian frames a Nether portal, four wide and five high; flint and steel lights it. An enchanting table needs it too."
+  crying_obsidian: "Six of them and three glowstone make a respawn anchor: a bed for the Nether."
+  magma_cream: "Magma cream brews fire resistance, and four make a magma block."
+  ender_pearls: &pearl "Throw it and you stand where it lands. With blaze powder it becomes an Eye of Ender."
+  trial_pearls: *pearl
+  quartz_pack: "Quartz makes white blocks, and comparators, observers and daylight detectors."
+  vip_ghast_tear: "Ghast tears brew regeneration, and go into end crystals."
+  vip_wither_skull: "Three skulls on soul sand set as a T call the Wither. Be ready before the third."
+  mythic_ancient_debris: "Smelted it gives netherite scrap; four scraps and four gold make one netherite ingot."
+  deepslate_bricks: "Dark, hard stone: the best for walls that shall last."
+  terracotta: "Warm clay for walls; dye gives it any color."
+  copper_blocks: "Copper turns green with the years, unless you wax it with honeycomb."
+  scaffolding: "Climb it up and down, and break the lowest piece to bring it all down."
+  froglight: "As bright as a lamp, and it shines under water too."
+  mythic_nether_star: "It is the heart of a beacon."
+  book_unbreaking: "Unbreaking makes gear wear out far more slowly."
+  book_efficiency: "Efficiency makes tools dig faster."
+  book_protection: "Protection takes a share off nearly every wound. It goes on any armor."
+  book_feather: "Feather Falling softens falls. It goes on boots."
+  mythic_mending: "With Mending the experience you gather repairs the item."
+  lapis_pack: "The enchanting table asks one to three lapis for each enchantment; it is a blue dye as well."
+  shield: "Hold it up and it stops blows and arrows from the front."
+  arrows_pack: "Arrows for bow and crossbow."
+  wind_charges: "Throw it at your feet and the gust carries you up; thrown at a foe it knocks him back."
+  mythic_heavy_core: "A Heavy Core and a breeze rod make a mace, which strikes harder the deeper you fall."
+  honeycomb: "Honeycomb makes candles and beehives, and wax for copper and signs."
+  leads: "A lead leads a beast behind you or ties it to a fence."
+  cake: "Set it down and it feeds seven bites. Everybody may have a slice."
+  cherry_saplings: "They grow into cherry trees: pink leaves and pink wood."
+  mythic_god_apple: "It gives you strong healing, a thick skin and no fear of fire for a while."
+  elytra_rockets: "Light one while you glide and it drives you forward."
+  end_rods: "A slim white light for walls, floors and ceilings."
+  dragon_breath: "It turns a splash potion into a cloud that lingers."
+  chorus_pack: "Eat one and you stand somewhere close by. Smelted it goes into purpur and end rods."
+  mythic_elytra: "Wings: leap from a height and glide, with rockets to drive you."
+  trial_apple: "A golden apple closes wounds and shields you for a while."
+  trial_arrows: "Whoever a spectral arrow hits glows, so you see him behind walls."
 
 # Rules of the realm that any NPC can explain. `triggers`: words that make a question about it (English and Vietnamese).
+# `of`: only these kinds of NPC explain it: god, merchant, fighter, worker, outlaw, friend. A message that names a hired
+# fighter reaches the `fighter` topics everywhere.
 realm:
   lost:
-    triggers: ["i am lost", "i'm lost", "im lost", "we are lost", "get home", "way home", "find my home", "find my bed", "bị lạc", "lạc đường", "lạc rồi", "đường về", "làm sao về nhà", "về nhà kiểu gì", "về nhà thế nào", "về nhà bằng cách nào"]
+    triggers: ["i am lost", "i'm lost", "im lost", "we are lost", "get home", "way home", "want to go home", "muốn về nhà", "i go home", "leave the end", "where am i", "find my home", "find my bed", "bị lạc", "lạc đường", "lạc rồi", "đường về", "tôi đang ở đâu", "làm sao về nhà", "về nhà kiểu gì", "về nhà thế nào", "về nhà bằng cách nào"]
     fact: "Say '@god recall me' and the Seraph carries you to your bed for 4 Emeralds or 8 Gold. '@god where am I' costs nothing."
   bell:
     triggers: ["bell", "bells", "chuông", "protect my base", "protect my home", "protect my house", "safe zone", "bảo vệ nhà", "cướp không tới", "cướp tới nhà", "cướp vào nhà", "stop bandits", "keep bandits away", "keep outlaws away"]
     fact: "A Bell keeps new outlaws from appearing within {bell_radius} blocks. It ends no fight already begun. Cedric sells one for {bell} Emeralds."
+  trial_lost:
+    triggers: ["lost the trial", "failed the trial", "died in the trial", "died in a trial", "chết trong thử thách", "thua thử thách", "thua thì sao", "if i lose", "what if i fail", "nếu thua", "lỡ thua", "will i die"]
+    fact: "Lose a trial and it waits ten minutes at the wave you reached. Fetch your goods, then say 'start trial'."
   fall:
-    triggers: ["if i die", "when i die", "i die to", "if i lose to", "nếu tôi chết", "nếu ta chết", "nếu mình chết", "tôi chết thì", "tao chết thì", "mình chết thì", "chết có mất", "đồ có mất", "chết rồi", "mất đồ", "lose my items", "lose my stuff"]
+    triggers: ["if i die", "when i die", "i die to", "if i lose to", "nếu tôi chết", "nếu ta chết", "nếu mình chết", "tôi chết thì", "tao chết thì", "mình chết thì", "chết có mất", "đồ có mất", "tôi vừa chết", "tôi mới chết", "tôi bị giết", "i died", "i just died", "mất đồ", "lose my items", "lose my stuff"]
     fact: "If an outlaw slays you, a grave keeps your goods where you fell, and no new outlaw comes for you for 15 minutes."
   loot:
     triggers: ["better loot", "good loot", "get loot", "rare loot", "best loot", "đồ xịn", "đồ ngon", "đồ hiếm", "rare gear", "better gear", "đồ tốt"]
     fact: "Fight outlaws yourself: most blows and the last must be yours. Stronger ones drop better gear. Trials pay in trims and rarer things."
   bounty:
-    triggers: ["bounty", "bounties", "tiền thưởng", "giết cướp", "kill bandits", "slay bandits", "kill a bandit", "tiền truy nã"]
+    triggers: ["bounty", "bounties", "tiền thưởng", "for killing", "reward for killing", "giết cướp", "kill bandits", "slay bandits", "kill a bandit", "tiền truy nã"]
     fact: "Orin pays 3 Emeralds for a petty outlaw and up to 15 for the mightiest. Say 'I claim my bounty' when he visits."
   standing:
-    triggers: ["reputation", "my rep", "my rank", "my standing", "champion rank", "become champion", "raise my rank", "danh vọng", "thứ hạng", "lên hạng", "hạng của tôi", "uy tín", "guild tin", "trust me more"]
+    triggers: ["explain the ranks", "guild ranks", "ranks of the guild", "reputation", "my rep", "my rank", "my standing", "champion rank", "become champion", "raise my rank", "danh vọng", "thứ hạng", "lên hạng", "hạng của tôi", "uy tín", "guild tin", "trust me more"]
     fact: "The Guild holds you at {standing}. Tasks, beaten outlaws and rescued merchants raise it: 15 makes a friend, 40 a Champion who may buy the rarest wares."
   discount:
     triggers: ["discount", "discounts", "cheaper", "giảm giá", "rẻ hơn", "bớt giá", "bớt chút", "có bớt", "bớt không", "mắc quá", "đắt quá", "too expensive", "haggle", "mặc cả"]
     fact: "Merchants ask less of those they trust. Trade, talk kindly and do their errands; insults make everything dearer."
   tasks:
-    triggers: ["quest", "quests", "task", "tasks", "errand", "errands", "nhiệm vụ", "việc làm"]
+    triggers: ["quest", "quests", "task", "tasks", "errand", "errands", "work for me", "any work", "do you have work", "need a job", "a mission", "nhiệm vụ", "việc làm", "có việc gì"]
     fact: "Cedric, Freya, Lyra and Orin have paid tasks. Aldric keeps the ledger of those you took."
-  trial:
-    triggers: ["trial", "trials", "thử thách", "reward for tier", "phần thưởng bậc"]
-    fact: "Five Ascension Trials, each harder: trims, gems, at the top a Heavy Core. Orin, Valen or Aetherion open one where you stand."
   trial_waves:
     triggers: ["how many waves", "what waves", "trial work", "all at once", "one on one", "1v1", "bao nhiêu lượt", "mấy lượt", "cùng một lúc"]
     fact: "Trial foes come in waves, with a breath before a boss. You may also fight them one on one, or all at once for more."
-  trial_lost:
-    triggers: ["thua thì sao", "if i lose", "what if i fail", "nếu thua", "lỡ thua"]
-    fact: "Lose a trial and it waits ten minutes at the wave you reached. Fetch your goods, then say 'start trial'."
+  trial:
+    triggers: ["trial", "trials", "thử thách", "reward for tier", "phần thưởng bậc"]
+    fact: "Five Ascension Trials, each harder: trims, gems, at the top a Heavy Core. Orin, Valen or Aetherion open one where you stand."
   danger:
     triggers: ["dangerous", "danger", "is it safe", "nguy hiểm", "có an toàn", "an toàn không"]
     fact: "Outlaws prowl by day and by night. Hang a Bell at home, keep ten paces from one who only threatens, and fight only what you can beat."
+  duel_me:
+    of: [merchant]
+    triggers: ["fight me", "duel me", "let's duel", "let's fight", "i challenge you", "đánh với tôi", "đấu với tôi", "solo đi", "đánh nhau đi"]
+    fact: "Merchants cross no blades with customers. Valen and Orin open trials; for practice say 'spar with Garrett level 1'."
+  begin:
+    triggers: ["how do i play", "how to play", "i am new", "i'm new", "new here", "how do i start", "where do i start", "what should i do", "what do i do now", "what now", "nên làm gì", "beginner", "first night", "chơi sao", "chơi thế nào", "chơi như thế nào", "người mới", "mới chơi", "mới vào", "bắt đầu từ đâu"]
+    fact: "Sleep in a bed, hang a Bell beside it, and take a first task from Freya or Cedric. '!next' tells you what would help you now."
+  commands:
+    triggers: ["what commands", "which commands", "list of commands", "commands", "lệnh gì", "những lệnh", "lệnh nào"]
+    fact: "You need few: '!help' is the guide, '!next' good advice, '!quests' your tasks, '!rep' your standing, '!safe' your Bell."
+  realm:
+    triggers: ["what is valoria", "about valoria", "who rules", "valoria là gì", "valoria là đâu", "ai cai trị"]
+    fact: "Valoria is this realm. The Guild keeps its trade, the Wild Rangers its woods, and the Shadow Syndicate its dark roads."
+  syndicate:
+    triggers: ["shadow syndicate", "the syndicate", "hội bóng tối"]
+    fact: "The Shadow Syndicate is the outlaws' brotherhood. Whoever pays their tolls stands better with them; Vesper opens his back shelf at 15."
+  rangers:
+    triggers: ["wild rangers", "the rangers"]
+    fact: "The Wild Rangers watch the wilds. At 15 standing with them hired fighters cost you less."
+  merchants:
+    triggers: ["which merchants", "what merchants", "all merchants", "all the merchants", "list of merchants", "who lives here", "who are the merchants", "những thương nhân nào", "có thương nhân nào", "các thương nhân", "ai sống ở đây"]
+    fact: "In the Overworld you meet {merchants}. Vesper trades in the Nether, Xylar in the End."
+  outlaws:
+    triggers: ["who are the outlaws", "which outlaws", "where are the outlaws", "where are the bandits", "where are bandits", "is there pvp", "who should i kill", "có những tên cướp nào", "cướp ở đâu", "nên giết ai"]
+    fact: "Garrett robs the roads, Riven and Vexia hunt by the woods, Morrigan by night, and others in the wilds. '!npc pvp' tells who is near."
+  strongest:
+    triggers: ["who is the strongest", "strongest outlaw", "strongest boss", "hardest boss", "mạnh nhất"]
+    fact: "Lord Malrec of the outer End is the hardest foe of all. In the Nether it is Ignis, the lord of embers."
+  stay:
+    triggers: ["how long do you stay", "how long will you stay", "when do you leave", "when will you leave", "are you leaving", "bao giờ đi", "khi nào đi", "ở lại bao lâu", "ở đây bao lâu"]
+    of: [merchant]
+    fact: "A visit lasts about {stay} minutes, longer while we talk. Friends of the Guild with a free bed may ask me to live here."
+  emeralds:
+    triggers: ["get emeralds", "earn emeralds", "make money", "earn money", "get rich", "free emeralds", "some money", "need money", "kiếm tiền", "kiếm emerald", "xin tiền", "ít tiền", "cho tiền", "xin emerald"]
+    fact: "Nobody gives Emeralds away. Do tasks for Cedric, Freya, Lyra or Orin, beat outlaws for Orin's bounty, or let Odette sell your goods."
+  diamonds:
+    triggers: ["find diamonds", "find diamond", "where are diamonds", "deep are diamonds", "mine diamonds", "kim cương ở đâu", "tìm kim cương", "đào kim cương"]
+    fact: "Diamonds lie deepest, near y -59. Dorin digs stairs down there for a wage: hire him through Orin."
+  places:
+    triggers: ["nearest village", "find a village", "find me a village", "where is the village", "where is the fortress", "where is the stronghold", "find a stronghold", "find a fortress", "where is the ancient city", "find the ancient city", "làng gần nhất", "tìm làng", "tìm pháo đài", "tìm thành cổ", "thành cổ ở đâu", "pháo đài ở đâu", "làng ở đâu"]
+    of: [merchant, outlaw, friend]
+    fact: "Ask '@god where is the nearest village', it costs nothing. For strongholds, fortresses and the like hire Kestrel through Aldric."
+  food_shop:
+    of: [merchant, god]
+    triggers: ["sells food", "buy food", "bán đồ ăn", "mua đồ ăn"]
+    fact: "Freya sells golden carrots and cake, Lyra golden carrots, Valen golden apples."
+  potion_shop:
+    of: [merchant, god]
+    triggers: ["sells potions", "sell potions", "buy potions", "ai bán thuốc", "mua thuốc ở đâu"]
+    fact: "Nobody sells ready potions. Lyra has the herbs and teaches you to brew."
+  curse:
+    of: [merchant, god]
+    triggers: ["lift a curse", "lift my curse", "remove a curse", "remove my curse", "remove the curse", "lift curses", "cursed item", "giải nguyền", "gỡ nguyền"]
+    fact: "Eldrin the Enchanter lifts a curse from the item in your hand, for 8 Emeralds."
+  players:
+    of: [merchant]
+    triggers: ["other players", "who is online", "ai đang online", "ai online"]
+    fact: "Ask '@god who is online': the Seraph sees every soul in the realm."
+  home:
+    of: [merchant, god]
+    triggers: ["set home", "sethome", "set my home", "set my spawn", "set spawn", "đặt nhà", "đặt điểm hồi sinh"]
+    fact: "Sleep in a bed and you wake there from then on. '@god recall me' brings you back to it for 4 Emeralds or 8 Gold."
+  portal:
+    of: [merchant, god]
+    triggers: ["light a portal", "nether portal", "build a portal", "make a portal", "go to the nether", "cổng nether", "xuống nether", "vào nether"]
+    fact: "Frame a gate of obsidian, four wide and five high, and light it with flint and steel. Beyond it only gold buys from Vesper."
+  repair:
+    triggers: ["can you fix", "can you repair", "repair my", "mend my", "fix my sword", "fix my armor", "fix my tools", "sửa kiếm", "sửa giáp", "sửa cúp"]
+    of: [merchant]
+    fact: "Mend it on an anvil, Orin sells one. Or say '@god mend my gear': 6 Amethyst Shards or 8 Gold."
   spar:
     triggers: ["spar", "practice duel", "đấu tập", "tập đánh", "đấu giao hữu"]
     fact: "In a practice duel nobody dies and nothing is won or lost. Say 'spar with Garrett level 1'."
@@ -382,19 +684,23 @@ realm:
     triggers: ["cave trip", "caving", "đi hang", "go into the caves", "xuống hang"]
     fact: "Dorin goes caving with his employer: {cave} Emeralds for 20 minutes, torches and all ore included. He finds rich veins and the way out."
   fighters:
+    of: [fighter]
     triggers: ["difference between", "which companion", "compare", "khác nhau", "khác sera", "khác finn", "khác elara", "khác garrick", "ai mạnh hơn", "nên thuê ai", "who should i hire", "which one should i"]
     fact: "Sera holds the line with a shield, Finn shoots, Elara heals, and Garrick rides with a lance. Alone against monsters, take Sera or Elara."
   fighter_ranks:
+    of: [fighter]
     triggers: ["ranks", "tiers", "what tiers", "những hạng nào", "hạng nào", "mấy hạng"]
     fact: "Hired fighters, for 20 minutes: {fighter_ranks}."
   fighter_time:
-    triggers: ["how long do they stay", "how long can i hire", "how long does he stay", "how long does she stay", "thuê được bao lâu", "thuê bao lâu", "ở với tôi bao lâu"]
+    of: [fighter]
+    triggers: ["for 1 hour", "for an hour", "how long do they stay", "how long can i hire", "how long does he stay", "how long does she stay", "thuê được bao lâu", "thuê bao lâu", "ở với tôi bao lâu"]
     fact: "A hired fighter stays 20 minutes for one fee. Say 'extend 1 hour' to pay ahead, as often as you like."
   fighter_grows:
+    of: [fighter]
     triggers: ["stronger companion", "cô mạnh hơn", "anh mạnh hơn", "you stronger", "you get stronger", "level up", "lên cấp", "mạnh lên"]
     fact: "At your side a hired fighter grows by fighting, up to level {levels}, and stays grown. The better your own armor at the hire, the better theirs."
   fighter_falls:
-    triggers: ["companion dies", "companion die", "đồng đội chết", "đồng đội của tôi chết", "sera dies", "finn dies", "elara dies", "garrick dies", "sera chết", "finn chết", "elara chết", "garrick chết"]
+    triggers: ["companion dies", "companion die", "can they die", "do they die", "đồng đội chết", "đồng đội của tôi chết", "sera dies", "finn dies", "elara dies", "garrick dies", "sera chết", "finn chết", "elara chết", "garrick chết"]
     fact: "A hired fighter who falls rests ten minutes and comes back to you. The paid time waits meanwhile."
   fighter_left:
     triggers: ["why did you leave", "where did you go", "sao bỏ đi", "sao cô đi", "sao anh đi", "đi đâu vậy", "bỏ tôi"]
@@ -437,12 +743,17 @@ remarks:
     won: ["A fine tilt, {player}! The crowd would be on its feet.", "Down goes the challenger! Well ridden, all of us.", "Honor served, {player}. Destrier wants an apple for that."]
     dusk: ["Evening falls, {player}. A knight rides on, but with a lantern.", "Destrier smells the night coming. Stay near us, {player}.", "The lists close at dusk, {player}. The monsters never heard of it."]
 
-# Small talk, by voice
+# Small talk, by voice. `heard`: to a remark that asks for nothing. `knows` and `rumor`: about somebody of the same side, or
+# of the other; {does} is his `does` line.
 voices:
   solemn:
+    heard: ["I hear thee, {player}. If there is aught thou wouldst ask, ask it.", "So it is, {player}. The world is wide enough for that too."]
+    knows: ["{name} {does}. I have known that one long.", "{name} {does}. A worthy soul, by my reckoning."]
+    rumor: ["It is whispered that {name} {does}.", "Beware, {player}: they say {name} {does}."]
     greet: ["Well met, {player}. Speak, and be heard.", "Peace upon thy road, {player}."]
     feeling: ["I endure, {player}, and that is no small thing. How fares thy own heart?", "Calm, as deep water is calm. Kind of thee to ask."]
     thanks: ["Thy thanks are received, {player}.", "Gratitude is rarer than diamonds. I shall remember thine."]
+    sorry: ["It is forgotten, {player}. Walk on lighter.", "A bent head honors thee, {player}. We are at peace."]
     bye: ["Go well, {player}. The road knows thee.", "Until our paths cross again, {player}."]
     joke: ["A Creeper once asked for an embrace. Nobody was left to finish the tale.", "A skeleton entered a tavern and asked for a drink and a mop. Laugh, mortal; it is ancient."]
     weather: ["Storm and sun pass, {player}. Stone remembers neither.", "Let the sky do as it will. Keep thy cloak near."]
@@ -453,9 +764,13 @@ voices:
     insult: ["Words are wind, {player}. Mine are heavier; mind them.", "I have been cursed by better tongues than thine."]
     opinion: ["I treasure silence, starlight and a promise kept.", "I fear only one thing: to be forgotten."]
   rogue:
+    heard: ["You don't say, {player}! And what do we do about it?", "Ha, is that so, {player}? The things one hears at a stall."]
+    knows: ["{name}? An old acquaintance. That one {does}.", "Oh, I know {name}. That one {does}."]
+    rumor: ["Word on the road, {player}: {name} {does}.", "You didn't hear it from me, but {name} {does}."]
     greet: ["Ha, {player}! There's a face I can do business with.", "Well, well, {player}. Keep your hand off your purse, I was only looking."]
     feeling: ["Can't complain, {player}. Well, I could, but nobody pays me for it.", "Lively! A day with nobody chasing me is a good day."]
     thanks: ["Thanks don't jingle, {player}, but I'll take them.", "Careful, {player}, or folk will think I'm respectable."]
+    sorry: ["Water under the bridge, {player}. Bridges cost extra.", "Forgiven! I never hold a grudge longer than a purse, {player}."]
     bye: ["Off with you, {player}! Mind the dark corners.", "Till next time, {player}. Bring something shiny."]
     joke: ["Why did the Creeper cross the road? Nobody knows. There's no road left!", "I met an honest villager once. He charged me extra for it."]
     weather: ["Foul or fair, the sky never asks my leave, {player}.", "Any weather suits me, as long as somebody else is wetter."]
@@ -466,9 +781,13 @@ voices:
     insult: ["Ouch, {player}! I've been called worse by my own mother.", "Big words, {player}. Do they come with a sword?"]
     opinion: ["I like shiny things and short questions, {player}.", "Fear? Only an empty purse and a full jail."]
   grim:
+    heard: ["Hm. Say what you want, {player}, or be silent.", "I heard you, {player}. It changes nothing."]
+    knows: ["{name}. That one {does}.", "{name} {does}. Nothing more to tell."]
+    rumor: ["They say {name} {does}. I believe it.", "{name}? That one {does}, if the dead speak true."]
     greet: ["You greet me, {player}? Brave. Or lost.", "Speak quickly, {player}. The dark is listening."]
     feeling: ["I feel nothing that concerns you, {player}. Ask your own nerves.", "Cold. As it should be."]
     thanks: ["Keep your thanks. Owe me instead.", "Save it, {player}. Gratitude dies fast out here."]
+    sorry: ["Words are cheap, {player}. Do better.", "Hm. I will remember that you said it, {player}."]
     bye: ["Go, {player}, before I think better of it.", "Leave, then. Don't look back."]
     joke: ["A traveler walked into my woods. That is the joke.", "What do Creepers and I share? We hate company."]
     weather: ["The sky bleeds as it pleases. Watch the ground instead.", "Weather is for farmers, {player}. I watch throats."]
@@ -479,9 +798,13 @@ voices:
     insult: ["Say that again, {player}, slower. I want to remember where I cut.", "Your mouth is braver than your legs, {player}."]
     opinion: ["I like the hour when the last torch dies.", "Fear is something I bring, {player}, not something I keep."]
   vain:
+    heard: ["How charming, {player}. Do go on, I may even listen.", "Is that so, darling {player}?"]
+    knows: ["{name}? Darling, everybody knows: that one {does}.", "{name} {does}. Not my style."]
+    rumor: ["They do gossip, {player}: {name} {does}.", "One hears that {name} {does}. How dreary."]
     greet: ["Hello, darling {player}. Do stand still while I admire how easy you'd be to hit.", "Oh, it speaks. Good day, {player}."]
     feeling: ["Radiant, {player}, as you can plainly see.", "A little bored. Do try to be interesting, {player}."]
     thanks: ["You're welcome, {player}. People usually are.", "Manners! I hardly know what to do with those."]
+    sorry: ["I suppose I can overlook it, {player}. Once.", "Apologies suit you, darling {player}."]
     bye: ["Leaving so soon? Do run, {player}, it's prettier.", "Farewell, darling. Keep off the skyline."]
     joke: ["A zombie tried to sneak up on me. He lost his head over it.", "I'd tell you a joke, {player}, but I am looking at one."]
     weather: ["Whatever the sky does, {player}, my hair survives it.", "Wind from the left, two fingers. That's all weather means to me."]
@@ -492,9 +815,13 @@ voices:
     insult: ["How rude! I had almost decided to like you, {player}.", "Jealousy ages you so, {player}."]
     opinion: ["I like silence, silk and a moving target.", "Fear? Only of dull company, {player}."]
   warm:
+    heard: ["Is that so, {player}? Tell me more, I like to listen.", "Well now, {player}! I'll remember you told me."]
+    knows: ["Oh, I know {name}! That one {does}.", "{name}? One of us, {player}. That one {does}."]
+    rumor: ["Folk say {name} {does}. Take care out there, {player}.", "I only heard it told, {player}: {name} {does}."]
     greet: ["Good to see you, {player}! Come closer, no need to shout.", "Hello, {player}! You brighten the road."]
     feeling: ["Well enough, {player}, and better for being asked. And you?", "A bit tired, but glad of the company, {player}."]
     thanks: ["Gladly, {player}! That's what friends are for.", "Think nothing of it, {player}."]
+    sorry: ["All forgiven, {player}! Come, let's start afresh.", "Don't worry about it, {player}. We all have such days."]
     bye: ["Safe roads, {player}! Come back in one piece.", "See you soon, {player}. Keep a torch lit!"]
     joke: ["Why do Creepers never throw parties? They always blow up too early!", "I once told a sheep a joke. It was a baaad idea."]
     weather: ["Rain feeds the fields and sun dries the boots, {player}. I like both.", "Whatever the sky brings, {player}, a warm hearth mends it."]
@@ -505,9 +832,13 @@ voices:
     insult: ["That stings, {player}. Tell me what went wrong and I'll do better.", "Rough day, {player}? I won't hold it against you."]
     opinion: ["A quiet evening, a good fire and friends around it, {player}.", "Thunder makes me jump, {player}. Don't tell anyone."]
   gruff:
+    heard: ["Hmph. If you say so, {player}.", "Aye, {player}. Now, was there something you wanted?"]
+    knows: ["{name}? Aye. That one {does}.", "{name} {does}. Good folk, mostly."]
+    rumor: ["I've heard the tales: {name} {does}.", "Hmph. {name} {does}, so they say. Keep your blade near."]
     greet: ["Hmph. {player}. Good, you're still breathing.", "Aye, {player}? Speak up, I haven't got all day."]
     feeling: ["My back aches and my beard itches. So, fine.", "Still standing, {player}. That's all anyone should ask."]
     thanks: ["Hmph. No need to go soft on me, {player}.", "Aye, well. Fair work, fair word."]
+    sorry: ["Hmph. Said and done, {player}. No more of it.", "Aye, {player}. Takes a spine to say that."]
     bye: ["Off you go, {player}. Keep your edge sharp.", "Aye. Watch your step out there, {player}."]
     joke: ["What does a dwarf call a short tunnel? A good start. Hah!", "A Creeper walked into a mine. It's a quarry now."]
     weather: ["Weather's what happens to folk without a roof, {player}.", "Bah. I've worked through worse, {player}."]
@@ -518,9 +849,13 @@ voices:
     insult: ["Careful, {player}. I've bent iron stiffer than your neck.", "Hah! My hammer hits harder than that, {player}."]
     opinion: ["Good steel, honest stone, and folk who pay on time.", "I fear nothing, {player}. Well. Paperwork."]
   neat:
+    heard: ["Noted, {player}. Is there something I may do for you?", "I see, {player}. I shall keep that in mind."]
+    knows: ["Certainly, {player}. {name} {does}.", "{name} {does}. I have the dates, should you need them."]
+    rumor: ["By all accounts {name} {does}.", "The reports agree, {player}: {name} {does}."]
     greet: ["Good day, {player}. How may I be of use?", "Ah, {player}. Punctual as ever."]
     feeling: ["Quite well, thank you, {player}. Everything is where it should be.", "Busy, {player}, which is how I like it."]
     thanks: ["You are most welcome, {player}.", "Noted with pleasure, {player}."]
+    sorry: ["Accepted, {player}. The matter is closed.", "Thank you, {player}. I strike it from the record."]
     bye: ["Good day, {player}. Do close the gate behind you.", "Until next time, {player}."]
     joke: ["A Creeper asked me to sort his affairs. I filed him under 'fireworks'.", "An Enderman borrowed a block of mine. I still have the receipt."]
     weather: ["I keep a note of the weather, {player}. It has never once asked for my opinion.", "Rain or shine, {player}, the work stays the same."]

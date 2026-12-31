@@ -28,7 +28,7 @@ _OFFLINE_CASES: tuple[tuple[str, str, str, str], ...] = (
     ("cedric", "", "where do i find bram, i want to hire him", "hire_builder"),
     ("cedric", "", "thuê thợ xây nhà", "hire_builder"),
     ("eldrin", "", "how do I get rid of a curse", "cleanse_curse"),
-    ("thorne", "", "lấy cung ở đâu", "hire_companion"),
+    ("thorne", "", "lấy cung ở đâu", "none"),  # a bow is no archer
     ("thorne", "", "thuê finn", "hire_companion"),
     ("cedric", _WHEAT, "bỏ than vào lò giúp ta", "none"),
     ("thorne", _WHEAT, "I will not abandon you", "none"),
