@@ -1,0 +1,29 @@
+   226.2 gameMode.changed(gameMode.spectator())
+   226.2 chat.type.advancement.challenge(SimAnna, chat.square_brackets(advancements.nether.netherite_armor.title()))
+   226.4 multiplayer.player.joined(🛡 [Raider] Vanguard)
+   227.5 multiplayer.player.joined(✚ [Raider] Acolyte)
+   228.0 ✦ Welcome to Valoria, SimCara.
+   228.0 Call @god anywhere for blessings, dawn, clear skies, or guidance.
+   228.0 Look at any NPC or tag @name to speak, trade, or take errands.
+   228.0 Hang a Bell at home to ward off outlaw spawns, or type !afk when away.
+   228.0 Unsure where to begin? Type !next. For all words of power, type !guide.
+   228.7 [🛡 Valoria Vanguard → @SimAnna] You beat me before, SimAnna, yet I studied every swing. Let us see if your steel holds now!
+   228.7 [🛡 Valoria Vanguard → @SimBen] You beat me before, SimAnna, yet I studied every swing. Let us see if your steel holds now!
+   228.7 [🛡 Valoria Vanguard → @SimCara] You beat me before, SimAnna, yet I studied every swing. Let us see if your steel holds now!
+   228.7 [✚ Acolyte of Dawn → @SimAnna] Your arrows won't keep me at bay twice, SimAnna! Watch the shadows close in!
+   228.7 [✚ Acolyte of Dawn → @SimBen] Your arrows won't keep me at bay twice, SimAnna! Watch the shadows close in!
+   231.8 [✚ Acolyte of Dawn → @SimCara] Your arrows won't keep me at bay twice, SimAnna! Watch the shadows close in!
+   233.7 [✦ Vanguard → @SimAnna] Cavalry, forward!
+   234.8 [✦ Vanguard → @SimBen] You bring company? Then I hold nothing back!
+   235.4 death.attack.player(🛡 [Raider] Vanguard, SimBen)
+   235.4 multiplayer.player.left(🛡 [Raider] Vanguard)
+   235.4 [🛡 Valoria Vanguard → @SimBen] Hold the formation without me... fight true!
+   235.9 chat.type.advancement.task(SimAnna, chat.square_brackets(advancements.story.obtain_armor.title()))
+   236.0 death.attack.player(✚ [Raider] Acolyte, SimAnna)
+   236.0 multiplayer.player.left(✚ [Raider] Acolyte)
+   236.0 [✚ Acolyte of Dawn → @SimAnna] My vials shatter... may the light endure...
+   259.0 multiplayer.player.joined(Malrec)
+   262.9 death.attack.player(👁 [Boss] Malrec, SimAnna)
+   262.9 multiplayer.player.left(👁 [Boss] Malrec)
+   263.0 [👁 Lord Malrec of the Outer Isles → @SimAnna] Magnificent... even the Void bends before a true Ascendant of Valoria...
+   263.0 [Valoria] ✦ SimAnna conquered the Ascension Trial and won Heavy Core, Silence Armor Trim, 2x Netherite Scrap, Crownbreaker of SimAnna, 3x Golden Apple.

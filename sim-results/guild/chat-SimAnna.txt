@@ -1,0 +1,187 @@
+     4.9 multiplayer.player.joined(SimOp)
+     6.3 ✦ Welcome to Valoria, SimAnna.
+     6.3 Call @god anywhere for blessings, dawn, clear skies, or guidance.
+     6.4 Look at any NPC or tag @name to speak, trade, or take errands.
+     6.4 Hang a Bell at home to ward off outlaw spawns, or type !afk when away.
+     6.4 Unsure where to begin? Type !next. For all words of power, type !guide.
+     8.3 multiplayer.player.joined(Barnaby)
+     9.3 multiplayer.player.joined(Orin)
+    10.3 multiplayer.player.joined(Lyra)
+    10.7 [⚖ Barnaby the Peddler] Bright sun over Valoria today, Orin Ironforge — perfect weather to dry the caravan canvases and count SimAnna's coin.
+    11.2 multiplayer.player.joined(Aldric)
+    12.2 multiplayer.player.joined(Cedric)
+    12.9 [⚒ Orin Ironforge] Indeed, Barnaby the Peddler! Fair skies bring bold travelers out from their halls.
+    13.2 multiplayer.player.joined(Eldrin)
+    14.2 multiplayer.player.joined(Thorne)
+    15.2 multiplayer.player.joined(Freya)
+    16.2 multiplayer.player.joined(Valen)
+    17.0 [Valoria] Guild traders have arrived. Walk close to talk or right-click to browse.
+    20.1 ✦ Valoria Quick Guide
+    20.1 @god <request> — call Seraph Aetherion for dawn, weather, heal, or trail.
+    20.1 Chat near NPCs: look at one or tag @name to talk, trade, hire.
+    20.1 invite Cedric — a letter calls a Guild merchant. 'Live here' asks one to stay.
+    20.1 Bell — hang one at home to block new outlaw spawns (active fights continue).
+    20.1 !next — what is worth doing now • !quests — Aldric's ledger of your tasks.
+    20.1 !afk / !afk off — rest safely • !rep • !bond • !nemesis • !era • !safe — standings.
+    20.1 !trial — foes in waves for a prize, where you stand • !spar — practice • !quiet — hush.
+    22.6 ✦ Valoria Quick Guide
+    22.6 @god <request> — call Seraph Aetherion for dawn, weather, heal, or trail.
+    22.6 Chat near NPCs: look at one or tag @name to talk, trade, hire.
+    22.6 invite Cedric — a letter calls a Guild merchant. 'Live here' asks one to stay.
+    22.6 Bell — hang one at home to block new outlaw spawns (active fights continue).
+    22.6 !next — what is worth doing now • !quests — Aldric's ledger of your tasks.
+    22.6 !afk / !afk off — rest safely • !rep • !bond • !nemesis • !era • !safe — standings.
+    22.6 !trial — foes in waves for a prize, where you stand • !spar — practice • !quiet — hush.
+    25.3 ✦ Aldric's counsel
+    25.3 No Bell guards you here. Cedric sells one, 7 blocks east.
+Ask '@cedric how much is a bell?'
+    25.3 Orin has paid work, 4 blocks west.
+Say '@orin do you have a task?'
+    25.3 Mira would do your storage. See Barnaby, 3 blocks east.
+Ask '@barnaby can I hire Mira?'
+    28.1 [📜 Aldric the Chronicler → @SimAnna] I have read your page in the Chronicle, SimAnna. This would serve you now.
+    28.1 ✦ Aldric's counsel
+    28.1 No Bell guards you here. Cedric sells one, 7 blocks east.
+Ask '@cedric how much is a bell?'
+    28.1 Orin has paid work, 4 blocks west.
+Say '@orin do you have a task?'
+    28.1 Mira would do your storage. See Barnaby, 3 blocks east.
+Ask '@barnaby can I hire Mira?'
+    30.8 [Valoria] Reputation (SimAnna) — Guild: 0 (Neutral) | Wild Rangers: 0 | Shadow Syndicate: 0 | Bounties: 0 | Active Quests: 0
+    30.8 [Valoria] PvP Rank (SimAnna): Recruit, 0 of 2 wins against easy foes to become Warrior
+    33.3 ✦ Aldric's Ledger
+    33.3 • No active tasks right now.
+    33.3 Completed: 0.
+    36.1 [⚖ Barnaby the Peddler → @SimAnna] Barnaby the Peddler! Name a ware and I name the price. If your chests are a mess, ask me to hire Mira.
+    40.1 [⚖ Barnaby the Peddler → @SimAnna] I sell: Saddle (6 Emeralds), Name Tag (5 Emeralds), 4x Slimeball (4 Emeralds), Nautilus Shell (10 Emeralds), 8x Moss Block (2 Emeralds).
+    44.1 [⚖ Barnaby the Peddler → @SimAnna] Can't complain, SimAnna. Well, I could, but nobody pays me for it.
+    48.1 [⚒ Orin Ironforge → @SimAnna] Orin Ironforge, smith. I sell steel, pay bounties for outlaws, open Ascension Trials, and lend you Dorin if you need a tunnel.
+    52.1 [⚒ Orin Ironforge → @SimAnna] I sell: Forge Anvil (12 Emeralds), Sentry Armor Trim (14 Emeralds), Dune Armor Trim (14 Emeralds), 8x Forged Iron Ingots (4 Emeralds), 16x Forge Coal (2 Emeralds).
+    56.1 [⚒ Orin Ironforge → @SimAnna] My back aches and my beard itches. So, fine.
+    60.1 [⚗ Lyra Starweaver → @SimAnna] I am Lyra, alchemist. I sell brewing herbs and bottled experience, and now and then I have an errand for thee.
+    64.1 [⚗ Lyra Starweaver → @SimAnna] I sell: 6x Bottle o' Enchanting (4 Emeralds), 4x Nether Wart (5 Emeralds), 2x Blaze Powder (6 Emeralds), 8x Glowstone Dust (3 Emeralds), 6x Golden Carrot (3 Emeralds).
+    68.1 [⚗ Lyra Starweaver → @SimAnna] A bit tired, but glad of the company, SimAnna.
+    72.1 [📜 Aldric the Chronicler → @SimAnna] I am Aldric, chronicler. Ask me for your tasks, what to do next, or who fell and how. I also sell maps and send for Kestrel the scout.
+    76.1 [📜 Aldric the Chronicler → @SimAnna] I sell: Book and Quill (2 Emeralds), 2x Empty Map (3 Emeralds), 2x Glow Item Frame (3 Emeralds), Rare Shulker Shell (22 Emeralds).
+    80.1 [📜 Aldric the Chronicler → @SimAnna] Quite well, thank you, SimAnna. Everything is where it should be.
+    84.1 [🏛 Master Cedric → @SimAnna] Master Cedric, architect. I sell fine stone and Bells, give building errands, and send you Bram when you need a builder.
+    88.1 [🏛 Master Cedric → @SimAnna] I sell: Sanctuary Bell — 64m Anti-Spawn Zone (10 Emeralds), 32x Deepslate Bricks (3 Emeralds), 32x Terracotta (3 Emeralds), 8x Copper Block (4 Emeralds), 16x Scaffolding (2 Emeralds), 4x Ochre Froglight (6 Emeralds).
+    92.1 [🏛 Master Cedric → @SimAnna] Quite well, thank you, SimAnna. Everything is where it should be.
+    96.1 [✨ Eldrin the Enchanter → @SimAnna] I am Eldrin, runesmith. I sell enchanted tomes, and for 8 Emeralds I lift a curse from the item in thy hand.
+   100.1 [✨ Eldrin the Enchanter → @SimAnna] I sell: Unbreaking III Tome (14 Emeralds), Efficiency IV Tome (14 Emeralds), Protection III Tome (16 Emeralds), Feather Falling IV Tome (14 Emeralds), 16x Lapis Lazuli (3 Emeralds).
+   104.1 [✨ Eldrin the Enchanter → @SimAnna] I endure, SimAnna, and that is no small thing. How fares thy own heart?
+   108.1 [⚔ Captain Thorne → @SimAnna] Captain Thorne. I hire out four blades: Sera, Finn, Elara and Garrick. Name one and I name the price. I sell shields and arrows too.
+   112.1 [⚔ Captain Thorne → @SimAnna] I sell: Guild Heater Shield (4 Emeralds), 32x War Arrows (2 Emeralds), 8x Wind Charge (6 Emeralds).
+   116.1 [⚔ Captain Thorne → @SimAnna] My back aches and my beard itches. So, fine.
+   120.1 [🌾 Freya the Harvestkeeper → @SimAnna] I'm Freya! I sell good food and saplings, I always need a hand with the harvest, and Tomas can tend your fields for a wage.
+   124.1 [🌾 Freya the Harvestkeeper → @SimAnna] I sell: 12x Golden Carrot (4 Emeralds), 8x Honeycomb (3 Emeralds), 4x Lead (3 Emeralds), Celebration Cake (3 Emeralds), 4x Cherry Sapling (4 Emeralds).
+   128.1 [🌾 Freya the Harvestkeeper → @SimAnna] Well enough, SimAnna, and better for being asked. And you?
+   132.1 [🏆 Archon Valen → @SimAnna] I am Valen, herald of the Ascension Trials. Say 'start trial' and I call foes to test thee; there are five, each harder.
+   136.1 [🏆 Archon Valen → @SimAnna] I sell: 2x Golden Apple (6 Emeralds), 4x Ender Pearl (5 Emeralds), 16x Spectral Arrow (3 Emeralds).
+   140.1 [🏆 Archon Valen → @SimAnna] I endure, SimAnna, and that is no small thing. How fares thy own heart?
+   144.1 [⚖ Barnaby the Peddler → @SimAnna] Saddle: 6 Emeralds. Say 'yes' and it is yours.
+   148.1 [⚖ Barnaby the Peddler → @SimAnna] Easy there, SimAnna — you need 6 emerald(s).
+   152.1 [⚖ Barnaby the Peddler → @SimAnna] Saddle: 6 Emeralds. Say 'yes' and it is yours.
+   156.1 [⚖ Barnaby the Peddler → @SimAnna] Done, SimAnna! Use it well.
+   156.1 [Valoria] Received Saddle (6 Emeralds) • +1 Reputation
+   160.1 [⚖ Barnaby the Peddler → @SimAnna] As you wish, SimAnna. My wares can wait.
+   163.2 [window] Barnaby the Peddler
+   164.7 chat.type.advancement.task(SimAnna, chat.square_brackets(advancements.adventure.trade.title()))
+   166.2 [🏛 Master Cedric → @SimAnna] Splendid initiative, SimAnna! I have an urgent Guild errand for you — complete it and fine Emeralds are yours!
+   166.2 [Valoria] New Quest: Deliver 16 Raw Copper to Master Cedric (Reward: 9 Emeralds)
+   170.2 [🏛 Master Cedric → @SimAnna] Very well, SimAnna. I am here when you need me.
+   172.9 ✦ Aldric's Ledger
+   172.9 • Cedric: 16 raw copper (0/16). 9 emeralds. 6 blocks northeast.
+   172.9 Completed: 0.
+   175.5 [🏛 Master Cedric → @SimAnna] Not enough yet, SimAnna. Bring 16 more raw copper to finish the task.
+   175.5 [Valoria] You need 16 raw copper in your inventory (missing 16)!
+   179.5 [🏛 Master Cedric → @SimAnna] Let us inspect what you brought, SimAnna!
+   179.5 [Valoria] Quest Complete! +9 Emeralds & +5 Rep
+   183.6 [🌾 Freya the Harvestkeeper → @SimAnna] Splendid initiative, SimAnna! I have an urgent Guild errand for you — complete it and fine Emeralds are yours!
+   183.6 [Valoria] New Quest: Deliver 6 Apples to Freya the Harvestkeeper (Reward: 8 Emeralds)
+   187.5 [🌾 Freya the Harvestkeeper → @SimAnna] Break oak or dark oak leaves — letting leaves decay after chopping logs works too.
+   187.8 multiplayer.player.joined(Pip)
+   190.4 [Valoria] Drop your task from Freya the Harvestkeeper? Say 'yes' within 30s to confirm (no rep loss, 30m wait for them).
+   191.9 multiplayer.player.joined(Rowan)
+   192.8 [⚖ Barnaby the Peddler] Look how lively the noon road is, Orin Ironforge — even the couriers ride faster when SimAnna keeps the wilds in check.
+   195.0 [⚒ Orin Ironforge] True enough, Barnaby the Peddler! Honest trade thrives beneath a clear midday sky.
+   195.5 [Valoria] Dropped your task from Freya the Harvestkeeper. Wait 30m before taking another from them.
+   198.0 [🗡 Pip the Runaway Squire → @SimOp] Aha, a real opponent! I warn thee, I always shout before I strike. Wait, should I have told thee that?
+   198.2 [Valoria] Reputation (SimAnna) — Guild: 6 (Neutral) | Wild Rangers: 0 | Shadow Syndicate: 0 | Bounties: 0 | Active Quests: 0
+   198.2 [Valoria] PvP Rank (SimAnna): Recruit, 0 of 2 wins against easy foes to become Warrior
+   200.9 [Valoria] Bond with Cedric (Passionate Perfectionist Architect): Familiar | Trust: +8 | Mood: neutral | Talks: 8
+   203.5 ✦ Aldric's counsel
+   203.5 No Bell guards you here. Cedric sells one, 6 blocks northeast.
+Ask '@cedric how much is a bell?'
+   203.5 Lyra has paid work, 5 blocks north.
+Say '@lyra do you have a task?'
+   203.5 Mira would do your storage. See Barnaby, 3 blocks east.
+Ask '@barnaby can I hire Mira?'
+   206.2 [🌾 Freya the Harvestkeeper → @SimAnna] I settle only among trusted friends. Raise your standing with the Guild.
+   208.9 [Valoria] Cedric is already in the land. 6 blocks northeast.
+   211.4 multiplayer.player.left(✨ [Enchanter] Eldrin)
+   213.1 [Valoria] Eldrin the Enchanter is gone from this road. Another day may bring them back.
+   246.5 [Valoria] Eldrin does not hear you. Away on the road. Say 'invite Eldrin' to send a letter.
+   249.1 [Valoria] A letter to Eldrin costs 3 Emeralds, a visit in a few minutes. Send it? (yes)
+   251.8 [Valoria] The letter stays unwritten.
+   254.5 multiplayer.player.joined(Aetherion)
+   254.9 [✦ Seraph Aetherion → @SimAnna] Astral Recall bears thee to thy bed for 4 Emeralds or 8 Gold. Say 'recall me' if thou wish it, SimAnna.
+   258.2 [Valoria] Pip the Runaway Squire slipped back into the mist.
+   258.2 multiplayer.player.left(🗡 [Outlaw] Pip)
+   258.5 [✦ Seraph Aetherion → @SimAnna] Barnaby the Peddler lingers 3 blocks East. Follow my light!
+   258.5 [Valoria] Guidance of Grace cast East toward Barnaby the Peddler (3m, X=3, Z=1).
+   258.6 [bar] ✦ You have arrived at Barnaby the Peddler!
+   262.5 [✦ Seraph Aetherion → @SimAnna] I cast my celestial gaze toward the horizon, SimAnna...
+   262.5 [Valoria] Village Plains lies ~191 blocks South (X≈16, Z≈192) — follow the Golden Guidance of Grace!
+   263.0 [bar] ✦ Guidance of Grace → S • 191m (village plains)
+   263.5 [bar] ✦ Guidance of Grace → S • 191m (village plains)
+   264.0 [bar] ✦ Guidance of Grace → S • 191m (village plains)
+   264.5 [bar] ✦ Guidance of Grace → S • 191m (village plains)
+   265.0 [bar] ✦ Guidance of Grace → S • 191m (village plains)
+   265.5 [bar] ✦ Guidance of Grace → S • 191m (village plains)
+   266.0 [bar] ✦ Guidance of Grace → S • 191m (village plains)
+   266.5 [🏆 Archon Valen → @SimAnna] Five trials, each harder, each with a finer prize. Stand where you want to fight and say 'start trial'. You choose: in waves, one on one, or all at once.
+   266.5 [bar] ✦ Guidance of Grace → S • 191m (village plains)
+   267.0 [bar] ✦ Guidance of Grace → S • 191m (village plains)
+   267.5 [bar] ✦ Guidance of Grace → S • 191m (village plains)
+   268.0 [bar] ✦ Guidance of Grace → S • 191m (village plains)
+   268.5 [bar] ✦ Guidance of Grace → S • 191m (village plains)
+   269.0 [bar] ✦ Guidance of Grace → S • 191m (village plains)
+   269.5 [bar] ✦ Guidance of Grace → S • 191m (village plains)
+   270.0 [bar] ✦ Guidance of Grace → S • 191m (village plains)
+   270.5 [bar] ✦ Guidance of Grace → S • 191m (village plains)
+   270.5 [⚒ Orin Ironforge → @SimAnna] Bad days pass, SimAnna. Pick up a tool and let your hands do the thinking.
+   271.0 [bar] ✦ Guidance of Grace → S • 191m (village plains)
+   271.5 [bar] ✦ Guidance of Grace → S • 191m (village plains)
+   272.0 [bar] ✦ Guidance of Grace → S • 191m (village plains)
+   272.5 [bar] ✦ Guidance of Grace → S • 191m (village plains)
+   273.0 [bar] ✦ Guidance of Grace → S • 191m (village plains)
+   273.5 [bar] ✦ Guidance of Grace → S • 191m (village plains)
+   274.0 [bar] ✦ Guidance of Grace → S • 191m (village plains)
+   274.5 [bar] ✦ Guidance of Grace → S • 191m (village plains)
+   274.6 [📜 Aldric the Chronicler → @SimAnna] An Enderman borrowed a block of mine. I still have the receipt.
+   275.0 [bar] ✦ Guidance of Grace → S • 191m (village plains)
+   275.5 [bar] ✦ Guidance of Grace → S • 191m (village plains)
+   276.0 [bar] ✦ Guidance of Grace → S • 191m (village plains)
+   278.5 [⚗ Lyra Starweaver → @SimAnna] Orin Ironforge is the smith who pays bounties for outlaws, sells anvils and armor trims, and hires out Dorin the miner. 7 blocks northwest.
+   282.6 [🌾 Freya the Harvestkeeper → @SimAnna] Tomas tends fields and herds, 128 crops per Emerald.
+   286.5 [⚔ Captain Thorne → @SimAnna] Sera holds the line with a shield, Finn shoots, Elara heals, and Garrick rides with a lance. Alone against monsters, take Sera or Elara.
+   290.5 [🏛 Master Cedric → @SimAnna] A Bell keeps new outlaws from appearing within 64 blocks, though it ends no fight already begun. I sell one for 10 Emeralds.
+   293.5 !spar <name> <1-5> — a practice duel, 1 gentle, 5 merciless. You lose nothing.
+   293.5 Acolyte, Bjorn, Brute, Corvus, Doc, Duskshot, Garrett, Ignis, Kaelen, Kiana, Malakor,
+   293.5 Malrec, Morrigan, Pip, Riven, Rosalind, Sylas, Talon, Thalassa, Valkyr, Vanguard, Vexia,
+   293.5 Zahir
+   296.4 multiplayer.player.joined(Garrett)
+   297.3 [🗡 Garrett the Cutpurse → @SimAnna] Practice steel, SimAnna. No blood, no prize. Come at me!
+   301.1 [🗡 Garrett the Cutpurse → @SimAnna] Down you go, SimAnna. Dust yourself off and try me again.
+   301.1 multiplayer.player.left(🗡 [Rogue] Garrett)
+   304.6 [Valoria] Catch your breath first. The next practice duel can begin in 56 seconds.
+   369.8 multiplayer.player.joined(Bjorn)
+   370.7 [❄ Bjorn the Frostborn → @SimAnna] Practice steel, SimAnna. No blood, no prize. Come at me!
+   370.9 [❄ Bjorn the Frostborn → @SimAnna] Enough for today, SimAnna. We call it even.
+   370.9 multiplayer.player.left(❄ [Outlaw] Bjorn)
+   375.9 [Valoria] Multi-LLM Router: CHAT[none] || REASONING[none] | last 49 talks: 0% by the model | Queued reflections: 19
+   378.6 [Valoria] 🔔 Sanctuary & Protection (SimAnna) — Activity: ACTIVE | Sanctuary: NONE (Place a Bell / minecraft:bell — sold by Master Cedric — to block outlaw PvP spawns within 64m; does not stop active fights!)
+   381.2 [Valoria] Idle talk and tidings fall silent for you. Type !quiet again to hear them.
+   383.9 [Valoria] The realm speaks freely to you once more.
+   384.5 multiplayer.player.left(✦ [God] Aetherion)

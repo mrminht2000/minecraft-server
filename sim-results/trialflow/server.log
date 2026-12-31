@@ -1,0 +1,1004 @@
+[14:15:09] [main/INFO]: Loading Minecraft 26.4.1 with Fabric Loader 0.20.1
+[14:15:09] [main/INFO]: Mappings not present!
+[14:15:09] [main/WARN]: Warnings were found!
+ - Mod 'Inventory Sorter' (inventorysorter) 3.0.3 recommends version 22.0.0-rc.1 or later of modmenu, which is missing!
+	 - You should install version 22.0.0-rc.1 or later of modmenu for the optimal experience.
+ - Mod 'Quick Leaf Decay' (quickleafdecay) 1.1.1 recommends any version of modmenu, which is missing!
+	 - You should install any version of modmenu for the optimal experience.
+[14:15:09] [main/INFO]: Loading 133 mods:
+	- alternate-current 1.9.0
+	- balm 26.4.0.3
+	   \-- kuma_api 26.4.0.3
+	- carpet 26.4.1+v261219
+	- chunky 1.5.123
+	- cloth-config 26.4.173
+	   \-- cloth-basic-math 0.6.1
+	- clumps 26.4.1.1
+	- craftingtweaks 26.4.0.1
+	- distanthorizons 3.5.0
+	- easywhitelist 1.2.1
+	- essential_commands 0.43.0-mc26.4
+	   |-- ec-core 1.3.0-mc26.4
+	   |-- placeholder-api 3.3.0+26.4
+	   |-- playerabilitylib 1.16.0
+	   \-- server_translations_api 3.2.0+26.3
+	- fabric-api 0.170.1+26.4.1
+	   |-- fabric-advancement-api-v1 1.0.12+d014d2f6ed
+	   |-- fabric-api-base 2.2.0+d014d2f6ed
+	   |-- fabric-api-lookup-api-v1 2.0.32+d014d2f6ed
+	   |-- fabric-biome-api-v1 20.2.12+d014d2f6ed
+	   |-- fabric-block-api-v1 3.2.1+d014d2f6ed
+	   |-- fabric-block-getter-api-v2 2.0.16+d014d2f6ed
+	   |-- fabric-command-api-v2 4.0.6+d014d2f6ed
+	   |-- fabric-content-registries-v0 16.0.3+d014d2f6ed
+	   |-- fabric-convention-tags-v2 4.12.6+a5185b5eed
+	   |-- fabric-crash-report-info-v1 1.0.12+d014d2f6ed
+	   |-- fabric-creative-tab-api-v1 5.0.33+d014d2f6ed
+	   |-- fabric-data-attachment-api-v1 2.2.56+d014d2f6ed
+	   |-- fabric-data-generation-api-v1 28.0.18+a5185b5eed
+	   |-- fabric-debug-api-v1 1.0.13+d014d2f6ed
+	   |-- fabric-dimensions-v1 5.1.30+d014d2f6ed
+	   |-- fabric-entity-events-v1 6.0.12+d014d2f6ed
+	   |-- fabric-events-interaction-v0 5.3.24+d014d2f6ed
+	   |-- fabric-game-rule-api-v1 5.0.5+d014d2f6ed
+	   |-- fabric-item-api-v1 15.0.7+d014d2f6ed
+	   |-- fabric-lifecycle-events-v1 4.1.16+d014d2f6ed
+	   |-- fabric-loot-api-v3 4.0.20+d014d2f6ed
+	   |-- fabric-menu-api-v1 2.0.51+d014d2f6ed
+	   |-- fabric-message-api-v1 7.1.5+d014d2f6ed
+	   |-- fabric-mod-protocol-api-v1 1.0.7+d014d2f6ed
+	   |-- fabric-networking-api-v1 6.4.11+d014d2f6ed
+	   |-- fabric-object-builder-api-v1 25.0.21+d014d2f6ed
+	   |-- fabric-particles-v1 5.0.43+d014d2f6ed
+	   |-- fabric-permission-api-v1 2.0.7+d014d2f6ed
+	   |-- fabric-recipe-api-v1 10.0.26+d014d2f6ed
+	   |-- fabric-registry-sync-v0 8.1.17+67194773ed
+	   |-- fabric-rendering-fluids-v1 7.0.3+d014d2f6ed
+	   |-- fabric-resource-conditions-api-v1 7.0.4+d014d2f6ed
+	   |-- fabric-resource-loader-v0 3.3.37+4fc5413fed
+	   |-- fabric-resource-loader-v1 3.1.9+d014d2f6ed
+	   |-- fabric-serialization-api-v1 2.0.14+d014d2f6ed
+	   |-- fabric-tag-api-v1 2.1.21+d014d2f6ed
+	   |-- fabric-transfer-api-v1 8.0.41+d014d2f6ed
+	   \-- fabric-transitive-access-wideners-v1 9.0.9+d014d2f6ed
+	- fabric-language-kotlin 1.14.4+kotlin.2.5.0
+	   |-- org_jetbrains_kotlin_kotlin-reflect 2.5.0
+	   |-- org_jetbrains_kotlin_kotlin-stdlib 2.5.0
+	   |-- org_jetbrains_kotlin_kotlin-stdlib-jdk7 2.5.0
+	   |-- org_jetbrains_kotlin_kotlin-stdlib-jdk8 2.5.0
+	   |-- org_jetbrains_kotlinx_atomicfu-jvm 0.33.0
+	   |-- org_jetbrains_kotlinx_kotlinx-coroutines-core-jvm 1.11.0
+	   |-- org_jetbrains_kotlinx_kotlinx-coroutines-jdk8 1.11.0
+	   |-- org_jetbrains_kotlinx_kotlinx-datetime-jvm 0.8.0
+	   |-- org_jetbrains_kotlinx_kotlinx-io-bytestring-jvm 0.9.3
+	   |-- org_jetbrains_kotlinx_kotlinx-io-core-jvm 0.9.3
+	   |-- org_jetbrains_kotlinx_kotlinx-serialization-cbor-jvm 1.13.0
+	   |-- org_jetbrains_kotlinx_kotlinx-serialization-core-jvm 1.13.0
+	   \-- org_jetbrains_kotlinx_kotlinx-serialization-json-jvm 1.13.0
+	- fabricloader 0.20.1
+	   \-- mixinextras 0.5.5
+	- ferritecore 9.0.0
+	- inventorysorter 3.0.3
+	   |-- com_github_erosb_everit-json-schema 1.14.4
+	   |-- fabric-permissions-api-v0 0.7.2
+	   \-- org_json_json 20231013
+	- jamlib 2.3.3+26.4.x
+	- java 25
+	- jei 32.5.0.18
+	- krypton 0.3.3
+	   \-- com_velocitypowered_velocity-native 4.3.2-SNAPSHOT
+	- ledger 1.3.26
+	   |-- com_fasterxml_jackson_core_jackson-annotations 2.12.2
+	   |-- com_fasterxml_jackson_core_jackson-core 2.12.2
+	   |-- com_fasterxml_jackson_core_jackson-databind 2.12.2
+	   |-- com_fasterxml_jackson_datatype_jackson-datatype-jsr310 2.12.2
+	   |-- com_fasterxml_jackson_module_jackson-module-kotlin 2.12.2
+	   |-- com_moandjiezana_toml_toml4j 0.7.2
+	   |-- com_uchuhimo_konf-core 1.1.2
+	   |-- com_uchuhimo_konf-toml 1.1.2
+	   |-- fabric-permissions-api-v0 0.7.2
+	   |-- org_apache_commons_commons-text 1.9
+	   |-- org_javassist_javassist 3.26.0-GA
+	   |-- org_jetbrains_exposed_exposed-core 1.0.0-rc-2
+	   |-- org_jetbrains_exposed_exposed-dao 1.0.0-rc-2
+	   |-- org_jetbrains_exposed_exposed-java-time 1.0.0-rc-2
+	   |-- org_jetbrains_exposed_exposed-jdbc 1.0.0-rc-2
+	   |-- org_reflections_reflections 0.9.12
+	   |-- org_xerial_sqlite-jdbc 3.50.3.0
+	   \-- server_translations_api 3.2.0+26.3
+	- lithium 0.27.1+mc26.4
+	- mc1-human-ai 4.3.0
+	- mezz_config 0.7.6
+	- minecraft 26.4.1
+	- polymer-bundled 0.19.1+26.4.1
+	   |-- polymer-autohost 0.19.1+26.4.1
+	   |-- polymer-blocks 0.19.1+26.4.1
+	   |-- polymer-common 0.19.1+26.4.1
+	   |-- polymer-core 0.19.1+26.4.1
+	   |    |-- polymer-networking 0.19.1+26.4.1
+	   |    |    \-- polymer-common 0.19.1+26.4.1
+	   |    \-- polymer-registry-sync-manipulator 0.19.1+26.4.1
+	   |-- polymer-resource-pack 0.19.1+26.4.1
+	   |    \-- polymer-common 0.19.1+26.4.1
+	   |-- polymer-resource-pack-extras 0.19.1+26.4.1
+	   |-- polymer-sound-patcher 0.19.1+26.4.1
+	   \-- polymer-virtual-entity 0.19.1+26.4.1
+	        \-- polymer-common 0.19.1+26.4.1
+	- quickleafdecay 1.1.1
+	   \-- mixinextras 0.5.5
+	- rightclickharvest 4.7.2+26.4.x
+	- scalablelux 0.3.0-alpha.0.11+26.4.1
+	- servercore 1.6.2+26.4.1
+	   |-- org_yaml_snakeyaml 2.7
+	   |-- placeholder-api 3.3.0+26.4
+	   |-- space_arim_dazzleconf_dazzleconf-core 1.3.0-M2
+	   \-- space_arim_dazzleconf_dazzleconf-ext-snakeyaml 1.3.0-M2
+	- servux 0.13.1
+	- skinrestorer 2.11.1+26.4-fabric
+	   \-- org_mineskin_java-client 3.4.0
+	- spark 1.10.201
+	   \-- fabric-permissions-api-v0 0.7.2
+	- universal-graves 3.14.1+26.4.1
+	   |-- common-protection-api 2.0.0
+	   |-- placeholder-api 3.3.0+26.4
+	   |-- predicate-api 0.11.0+26.4
+	   |-- server_translations_api 3.2.0+26.3
+	   \-- sgui 2.3.0+26.4
+	- veinminer 2.14.1
+	   |-- de_miraculixx_core 2.14.1
+	   \-- de_miraculixx_veinminer-common 2.14.1
+	- voicechat 2.6.28+26.4.1
+	   \-- voicechat_api 2.6.27
+[14:15:09] [main/INFO]: SpongePowered MIXIN Subsystem Version=0.8.7 Source=file:/data/libraries/net/fabricmc/sponge-mixin/0.17.5+mixin.0.8.7/sponge-mixin-0.17.5+mixin.0.8.7.jar Service=Knot/Fabric Env=SERVER
+[14:15:09] [main/WARN]: Reference map 'clumps.refmap.json' for clumps.mixins.json could not be read. If this is a development environment you can ignore this message
+[14:15:09] [main/INFO]: Loaded configuration file for Lithium: 169 options available, 0 override(s) found.
+[14:15:09] [main/WARN]: Reference map 'skinrestorer.refmap.json' for skinrestorer.mixins.json could not be read. If this is a development environment you can ignore this message
+[14:15:09] [main/WARN]: Reference map 'skinrestorer.refmap.json' for skinrestorer.fabric.mixins.json could not be read. If this is a development environment you can ignore this message
+[14:15:10] [main/INFO]: Apply DH mixin [com.seibel.distanthorizons.fabric.mixins.server.MixinChunkGenerator] -> [net.minecraft.world.level.chunk.ChunkGenerator]...
+[14:15:10] [main/INFO]: Apply DH mixin [com.seibel.distanthorizons.fabric.mixins.server.MixinChunkMap] -> [net.minecraft.server.level.ChunkMap]...
+[14:15:10] [main/INFO]: Apply DH mixin [com.seibel.distanthorizons.fabric.mixins.server.MixinEntity] -> [net.minecraft.world.entity.Entity]...
+[14:15:10] [main/INFO]: Apply DH mixin [com.seibel.distanthorizons.fabric.mixins.server.MixinServerPlayer] -> [net.minecraft.server.level.ServerPlayer]...
+[14:15:10] [main/INFO]: Apply DH mixin [com.seibel.distanthorizons.fabric.mixins.server.MixinTracingExecutor] -> [net.minecraft.TracingExecutor]...
+[14:15:10] [main/INFO]: Apply DH mixin [com.seibel.distanthorizons.fabric.mixins.server.MixinUtilBackgroundThread] -> [net.minecraft.util.Util]...
+[14:15:10] [main/INFO]: Apply DH mixin [com.seibel.distanthorizons.fabric.mixins.server.MixinLevelTicks] -> [net.minecraft.world.ticks.LevelTicks]...
+[14:15:10] [main/INFO]: Apply DH mixin [com.seibel.distanthorizons.fabric.mixins.server.MixinServerLevelStructureManager] -> [net.minecraft.server.level.ServerLevel]...
+[14:15:10] [main/WARN]: Error loading class: net/minecraft/network/protocol/game/ClientboundCommandsPacket$ArgumentNodeStub (java.lang.ClassNotFoundException: net/minecraft/network/protocol/game/ClientboundCommandsPacket$ArgumentNodeStub)
+[14:15:10] [main/WARN]: @Mixin target net/minecraft/network/protocol/game/ClientboundCommandsPacket$ArgumentNodeStub was not found polymer-core.mixins.json:command.ArgumentNodeStubMixin from mod polymer-core
+[14:15:10] [main/WARN]: Error loading class: com/simibubi/create/content/kinetics/base/BlockBreakingKineticBlockEntity (java.lang.ClassNotFoundException: com/simibubi/create/content/kinetics/base/BlockBreakingKineticBlockEntity)
+[14:15:10] [main/INFO]: Initializing MixinExtras via com.llamalad7.mixinextras.service.MixinExtrasServiceImpl(version=0.5.5).
+[14:15:16] [main/INFO]: Mod proxy balm:permissions resolved as net.blay09.mods.balm.platform.permissions.internal.CommonBalmPermissions@3b273bd4
+[14:15:16] [main/INFO]: [EasyWhitelist] Whitelist is now name-based.
+[14:15:16] [main/INFO]: [EssentialCommands]: Mod Load Initiated.
+[14:15:17] [main/INFO]: [EssentialCommands]: Mod Load Complete.
+[14:15:17] [main/INFO]: Initializing JamLib on Fabric
+[14:15:17] [ForkJoinPool.commonPool-worker-1/INFO]: No Essential Commands release found for Minecraft 26.4.1.
+[14:15:17] [main/INFO]: Compression will use libdeflate (Linux x86_64), encryption will use OpenSSL 3.x.x (Linux x86_64)
+[14:15:17] [main/INFO]: Updated config file at /data/./config/rightclickharvest.json5
+[14:15:17] [main/INFO]: Initializing Right Click Harvest on FABRIC
+[14:15:17] [main/INFO]: [ServerCore] Loaded V1.6.2+26.4.1!
+[14:15:17] [main/INFO]: Environment: Environment[discoveryUrl=https://discovery.minecraftservices.com/minecraft/client, name=PROD]
+[14:15:17] [main/INFO]: Veinminer Version: 2.14.1 (fabric)
+[14:15:17] [main/INFO]: Created settings.json default config
+[14:15:17] [main/INFO]: [voicechat] Compatibility version 20
+[14:15:17] [main/INFO]: [voicechat] Loading plugins
+[14:15:17] [main/INFO]: [voicechat] Loaded 0 plugin(s)
+[14:15:17] [main/INFO]: [voicechat] Initializing plugins
+[14:15:17] [main/INFO]: [voicechat] Initialized 0 plugin(s)
+[14:15:17] [DefaultDispatcher-worker-1/INFO]: veinminer is up to date
+[14:15:18] [main/INFO]: Initializing Distant Horizons server, firing DhApiBeforeDhInitEvent event...
+[14:15:18] [main/INFO]: Running library validation...
+[14:15:18] [main/INFO]: Distant Horizons, Version: 3.5.0
+[14:15:18] [main/INFO]: Registering Fabric Server Events
+[14:15:18] [main/INFO]: Registered mod compatibility accessor for: [Starlight-Fabric-1.18.X].
+[14:15:18] [main/INFO]: Skipping mod compatibility accessor for: [optifine]
+[14:15:18] [main/INFO]: Skipping mod compatibility accessor for: [bclib]
+[14:15:18] [main/INFO]: Skipping mod compatibility accessor for: [c2me]
+[14:15:18] [main/INFO]: Skipping mod compatibility accessor for: [imm_ptl_core, immersive_portals, immersive_portals_core]
+[14:15:18] [main/INFO]: Registered mod compatibility accessor for: [chunky].
+[14:15:18] [main/INFO]: Skipping mod compatibility accessor for: [iris]
+[14:15:18] [main/INFO]: Initialising config for [DistantHorizons]
+[14:15:18] [main/INFO]: [DistantHorizons] Config initialised
+[14:15:18] [main/INFO]: Dimension ignoring disabled, DH will render all dimensions.
+[14:15:18] [main/INFO]: Applying config to loggers
+[14:15:18] [main/INFO]: Distant Horizons server Initialized, adding event subscribers...
+[14:15:18] [main/INFO]: Krypton is now accelerating your Minecraft server's networking stack 🚀
+[14:15:18] [main/INFO]: Initializing Ledger 1.3.26
+[14:15:18] [main/INFO]: No config file, Creating
+[14:15:18] [main/INFO]: MC1 Human AI 4.3.0 initialized (PvP 26.4.1 + Celestial God + Master Builder + AFK/Auto-Farm & Sanctuary Bell Guard)
+[14:15:18] [main/INFO]: Environment: Environment[discoveryUrl=https://discovery.minecraftservices.com/minecraft/client, name=PROD]
+[14:15:19] [Worker-Main-3/INFO]: No existing world data, creating new world
+[14:15:20] [Worker-Main-2/INFO]: Loaded 1919 advancements
+[14:15:20] [ForkJoinPool.commonPool-worker-1/INFO]: Loaded 355 translation keys
+[14:15:20] [main/INFO]: Applied 0 biome modifications to 0 of 68 new biomes in 1.120 ms
+[14:15:20] [main/INFO]: i18nLang#load: File: '/assets/servux/lang/en_us.json' has been loaded successfully
+[14:15:20] [main/WARN]: i18nOptionManager#buildLanguageOptions(servux): Detected [3] available options.
+[14:15:20] [main/WARN]: getTransmitDir(): Created schematic transmit directory '/data/schematics'
+[14:15:20] [Server thread/INFO]: Garbage collectors: [G1 Young Generation, G1 Concurrent GC, G1 Old Generation]
+[14:15:20] [Server thread/WARN]: Distant Horizons: G1 Garbage collector detected.
+This can cause FPS stuttering. 
+It's recommended to use a concurrent garbage collector 
+like ZGC (Java 21+) or Shenandoah (Java 8 through 17) 
+for a smoother experience. 
+This warning can be disabled in the DH config.
+[14:15:20] [Server thread/INFO]: Explicit Garbage Collection: [Disabled]
+[14:15:20] [Server thread/INFO]: Running Delayed setup...
+[14:15:20] [Server thread/INFO]: Delayed setup complete, firing DhApiAfterDhInitEvent event...
+[14:15:20] [Server thread/INFO]: Checking for Distant Horizons [STABLE] update for MC [26.4.1]...
+[14:15:21] [Server thread/INFO]: Distant Horizons already up to date.
+[14:15:21] [Server thread/INFO]: Distant Horizons server Initialized at 
+[14:15:21] [Server thread/INFO]: [EssentialCommands]: Saving world_data.dat (Spawn/Warps)...
+[14:15:21] [Server thread/INFO]: [EssentialCommands]: world_data.dat saved.
+[14:15:21] [Server thread/INFO]: Created rules file at path: config/essentialcommands/rules.txt
+[14:15:21] [Server thread/INFO]: Starting background profiler...
+[14:15:21] [Server thread/INFO]: Created blocks.json default config
+[14:15:21] [Server thread/INFO]: Created groups.json default config
+[14:15:21] [Server thread/WARN]: No player list available!
+[14:15:21] [Server thread/INFO]: Started [DhServerWorld] of type [SERVER_ONLY].
+[14:15:21] [Server thread/INFO]: SQL: CREATE TABLE IF NOT EXISTS players (id INTEGER PRIMARY KEY AUTOINCREMENT, player_id BINARY(16) NOT NULL, player_name VARCHAR(16) NOT NULL, first_join TEXT NOT NULL, last_join TEXT NOT NULL, CONSTRAINT chk_players_signed_integer_id CHECK (id BETWEEN -2147483648 AND 2147483647))
+[14:15:21] [Server thread/INFO]: SQL: CREATE UNIQUE INDEX players_player_id ON players (player_id)
+[14:15:21] [Server thread/INFO]: SQL: CREATE TABLE IF NOT EXISTS ActionIdentifiers (id INTEGER PRIMARY KEY AUTOINCREMENT, action_identifier VARCHAR(16) NOT NULL, CONSTRAINT chk_ActionIdentifiers_signed_integer_id CHECK (id BETWEEN -2147483648 AND 2147483647))
+[14:15:21] [Server thread/INFO]: SQL: CREATE UNIQUE INDEX ActionIdentifiers_action_identifier ON ActionIdentifiers (action_identifier)
+[14:15:21] [Server thread/INFO]: SQL: CREATE TABLE IF NOT EXISTS worlds (id INTEGER PRIMARY KEY AUTOINCREMENT, identifier VARCHAR(191) NOT NULL, CONSTRAINT chk_worlds_signed_integer_id CHECK (id BETWEEN -2147483648 AND 2147483647))
+[14:15:21] [Server thread/INFO]: SQL: CREATE UNIQUE INDEX worlds_identifier ON worlds (identifier)
+[14:15:21] [Server thread/INFO]: SQL: CREATE TABLE IF NOT EXISTS ObjectIdentifiers (id INTEGER PRIMARY KEY AUTOINCREMENT, identifier VARCHAR(191) NOT NULL, CONSTRAINT chk_ObjectIdentifiers_signed_integer_id CHECK (id BETWEEN -2147483648 AND 2147483647))
+[14:15:21] [Server thread/INFO]: SQL: CREATE UNIQUE INDEX ObjectIdentifiers_identifier ON ObjectIdentifiers (identifier)
+[14:15:21] [Server thread/INFO]: SQL: CREATE TABLE IF NOT EXISTS sources (id INTEGER PRIMARY KEY AUTOINCREMENT, "name" VARCHAR(30) NOT NULL, CONSTRAINT chk_sources_signed_integer_id CHECK (id BETWEEN -2147483648 AND 2147483647))
+[14:15:21] [Server thread/INFO]: SQL: CREATE UNIQUE INDEX sources_name ON sources ("name")
+[14:15:21] [Server thread/INFO]: SQL: CREATE TABLE IF NOT EXISTS actions (id INTEGER PRIMARY KEY AUTOINCREMENT, action_id INT NOT NULL, "time" TEXT NOT NULL, x INT NOT NULL, y INT NOT NULL, z INT NOT NULL, world_id INT NOT NULL, object_id INT NOT NULL, old_object_id INT NOT NULL, block_state TEXT NULL, old_block_state TEXT NULL, "source" INT NOT NULL, player_id INT NULL, extra_data TEXT NULL, rolled_back BOOLEAN NOT NULL, CONSTRAINT fk_actions_action_id__id FOREIGN KEY (action_id) REFERENCES ActionIdentifiers(id) ON DELETE RESTRICT ON UPDATE RESTRICT, CONSTRAINT fk_actions_world_id__id FOREIGN KEY (world_id) REFERENCES worlds(id) ON DELETE RESTRICT ON UPDATE RESTRICT, CONSTRAINT fk_actions_object_id__id FOREIGN KEY (object_id) REFERENCES ObjectIdentifiers(id) ON DELETE RESTRICT ON UPDATE RESTRICT, CONSTRAINT fk_actions_old_object_id__id FOREIGN KEY (old_object_id) REFERENCES ObjectIdentifiers(id) ON DELETE RESTRICT ON UPDATE RESTRICT, CONSTRAINT fk_actions_source__id FOREIGN KEY ("source") REFERENCES sources(id) ON DELETE RESTRICT ON UPDATE RESTRICT, CONSTRAINT fk_actions_player_id__id FOREIGN KEY (player_id) REFERENCES players(id) ON DELETE RESTRICT ON UPDATE RESTRICT, CONSTRAINT chk_actions_signed_integer_id CHECK (id BETWEEN -2147483648 AND 2147483647), CONSTRAINT chk_actions_signed_integer_x CHECK (x BETWEEN -2147483648 AND 2147483647), CONSTRAINT chk_actions_signed_integer_y CHECK (y BETWEEN -2147483648 AND 2147483647), CONSTRAINT chk_actions_signed_integer_z CHECK (z BETWEEN -2147483648 AND 2147483647))
+[14:15:21] [Server thread/INFO]: SQL: CREATE INDEX actions_action_id ON actions (action_id)
+[14:15:21] [Server thread/INFO]: SQL: CREATE INDEX actions_time ON actions ("time")
+[14:15:21] [Server thread/INFO]: SQL: CREATE INDEX actions_object_id ON actions (object_id)
+[14:15:21] [Server thread/INFO]: SQL: CREATE INDEX actions_old_object_id ON actions (old_object_id)
+[14:15:21] [Server thread/INFO]: SQL: CREATE INDEX actions_source ON actions ("source")
+[14:15:21] [Server thread/INFO]: SQL: CREATE INDEX actions_player_id ON actions (player_id)
+[14:15:21] [Server thread/INFO]: SQL: CREATE INDEX actions_by_location ON actions (x, y, z, world_id)
+[14:15:21] [Server thread/INFO]: Tables created
+[14:15:21] [DefaultDispatcher-worker-2/INFO]: Inserting 1961 registry keys into the database...
+[14:15:21] [Server thread/INFO]: Starting minecraft server version 26.4.1
+[14:15:21] [Server thread/INFO]: Loading properties
+[14:15:21] [Server thread/INFO]: Default game type: SURVIVAL
+[14:15:21] [Server thread/INFO]: Starting Minecraft server on *:25565
+[14:15:21] [Server thread/WARN]: **** SERVER IS RUNNING IN OFFLINE/INSECURE MODE!
+[14:15:21] [Server thread/WARN]: The server will make no attempt to authenticate usernames. Beware.
+[14:15:21] [Server thread/WARN]: While this makes the game possible to play without internet access, it also opens up the ability for hackers to connect with any username they choose.
+[14:15:21] [Server thread/WARN]: To change this, set "online-mode" to "true" in the server.properties file.
+[14:15:21] [Server thread/INFO]: Preparing level "world"
+[14:15:21] [Server thread/INFO]: [STDOUT]: [ScalableLux] Lighting scaling is disabled (due to low parallelism in the settings)
+[14:15:22] [Server thread/INFO]: Running SQL update script: [sqlScripts/0010-sqlite-createInitialDataTables.sql], for repo: [./world/dimensions/minecraft/overworld/data/DistantHorizons.sqlite]
+[14:15:22] [Server thread/INFO]: Running SQL update script: [sqlScripts/0020-sqlite-createFullDataSourceV2Tables.sql], for repo: [./world/dimensions/minecraft/overworld/data/DistantHorizons.sqlite]
+[14:15:22] [Server thread/INFO]: Running SQL update script: [sqlScripts/0030-sqlite-changeTableJournaling.sql], for repo: [./world/dimensions/minecraft/overworld/data/DistantHorizons.sqlite]
+[14:15:22] [Server thread/INFO]: Running SQL update script: [sqlScripts/0031-sqlite-useSqliteWalJournaling.sql], for repo: [./world/dimensions/minecraft/overworld/data/DistantHorizons.sqlite]
+[14:15:22] [Server thread/INFO]: Running SQL update script: [sqlScripts/0040-sqlite-removeRenderCache.sql], for repo: [./world/dimensions/minecraft/overworld/data/DistantHorizons.sqlite]
+[14:15:22] [Server thread/INFO]: Running SQL update script: [sqlScripts/0050-sqlite-addApplyToParentIndex.sql], for repo: [./world/dimensions/minecraft/overworld/data/DistantHorizons.sqlite]
+[14:15:22] [Server thread/INFO]: Running SQL update script: [sqlScripts/0060-sqlite-createChunkHashTable.sql], for repo: [./world/dimensions/minecraft/overworld/data/DistantHorizons.sqlite]
+[14:15:22] [Server thread/INFO]: Running SQL update script: [sqlScripts/0070-sqlite-createBeaconBeamTable.sql], for repo: [./world/dimensions/minecraft/overworld/data/DistantHorizons.sqlite]
+[14:15:22] [Server thread/INFO]: Running SQL update script: [sqlScripts/0080-sqlite-addApplyToChildrenColumn.sql], for repo: [./world/dimensions/minecraft/overworld/data/DistantHorizons.sqlite]
+[14:15:22] [Server thread/INFO]: Running SQL update script: [sqlScripts/0090-sqlite-addAdjacentFullDataColumns.sql], for repo: [./world/dimensions/minecraft/overworld/data/DistantHorizons.sqlite]
+[14:15:22] [Server thread/INFO]: Running SQL update script: [sqlScripts/0100-sqlite-deleteLowDetailDataForRegen.sql], for repo: [./world/dimensions/minecraft/overworld/data/DistantHorizons.sqlite]
+[14:15:22] [Server thread/INFO]: Running SQL update script: [sqlScripts/0110-sqlite-addApplyToParentIndex.sql], for repo: [./world/dimensions/minecraft/overworld/data/DistantHorizons.sqlite]
+[14:15:22] [Server thread/INFO]: Running SQL update script: [sqlScripts/0120-sqlite-clearChunkHashes.sql], for repo: [./world/dimensions/minecraft/overworld/data/DistantHorizons.sqlite]
+[14:15:22] [Server thread/INFO]: Running SQL update script: [sqlScripts/0130-sqlite-regenerateOldLods.sql], for repo: [./world/dimensions/minecraft/overworld/data/DistantHorizons.sqlite]
+[14:15:22] [Server thread/INFO]: Started DhServerLevel for [Wrapped{ServerLevel[world]@minecraft:overworld}] at [[LocalSaveStructure@(./world/dimensions/minecraft/overworld/data)]].
+[14:15:22] [DH-Full Data Migration Thread[0]/INFO]: No migration necessary.
+[14:15:22] [Server thread/INFO]: Selecting global world spawn...
+[14:15:22] [DH-Request Module Ticker [minecraft:overworld] Thread[0]/INFO]: No caveless density candidates found, using final density.
+[14:15:22] [DH-Request Module Ticker [minecraft:overworld] Thread[0]/INFO]: Creating world gen queue
+[14:15:22] [DH-Request Module Ticker [minecraft:overworld] Thread[0]/INFO]: Created world gen queue
+[14:15:22] [DH-Request Module Ticker [minecraft:overworld] Thread[0]/INFO]: Set world gen queue for level [minecraft:overworld].
+[14:15:22] [DefaultDispatcher-worker-3/INFO]: Registry insert complete
+[14:15:23] [Server thread/INFO]: Running SQL update script: [sqlScripts/0010-sqlite-createInitialDataTables.sql], for repo: [./world/dimensions/minecraft/the_end/data/DistantHorizons.sqlite]
+[14:15:23] [Server thread/INFO]: Running SQL update script: [sqlScripts/0020-sqlite-createFullDataSourceV2Tables.sql], for repo: [./world/dimensions/minecraft/the_end/data/DistantHorizons.sqlite]
+[14:15:23] [Server thread/INFO]: Running SQL update script: [sqlScripts/0030-sqlite-changeTableJournaling.sql], for repo: [./world/dimensions/minecraft/the_end/data/DistantHorizons.sqlite]
+[14:15:23] [Server thread/INFO]: Running SQL update script: [sqlScripts/0031-sqlite-useSqliteWalJournaling.sql], for repo: [./world/dimensions/minecraft/the_end/data/DistantHorizons.sqlite]
+[14:15:23] [Server thread/INFO]: Running SQL update script: [sqlScripts/0040-sqlite-removeRenderCache.sql], for repo: [./world/dimensions/minecraft/the_end/data/DistantHorizons.sqlite]
+[14:15:23] [Server thread/INFO]: Running SQL update script: [sqlScripts/0050-sqlite-addApplyToParentIndex.sql], for repo: [./world/dimensions/minecraft/the_end/data/DistantHorizons.sqlite]
+[14:15:23] [Server thread/INFO]: Running SQL update script: [sqlScripts/0060-sqlite-createChunkHashTable.sql], for repo: [./world/dimensions/minecraft/the_end/data/DistantHorizons.sqlite]
+[14:15:23] [Server thread/INFO]: Running SQL update script: [sqlScripts/0070-sqlite-createBeaconBeamTable.sql], for repo: [./world/dimensions/minecraft/the_end/data/DistantHorizons.sqlite]
+[14:15:23] [Server thread/INFO]: Running SQL update script: [sqlScripts/0080-sqlite-addApplyToChildrenColumn.sql], for repo: [./world/dimensions/minecraft/the_end/data/DistantHorizons.sqlite]
+[14:15:23] [Server thread/INFO]: Running SQL update script: [sqlScripts/0090-sqlite-addAdjacentFullDataColumns.sql], for repo: [./world/dimensions/minecraft/the_end/data/DistantHorizons.sqlite]
+[14:15:23] [Server thread/INFO]: Running SQL update script: [sqlScripts/0100-sqlite-deleteLowDetailDataForRegen.sql], for repo: [./world/dimensions/minecraft/the_end/data/DistantHorizons.sqlite]
+[14:15:23] [Server thread/INFO]: Running SQL update script: [sqlScripts/0110-sqlite-addApplyToParentIndex.sql], for repo: [./world/dimensions/minecraft/the_end/data/DistantHorizons.sqlite]
+[14:15:23] [Server thread/INFO]: Running SQL update script: [sqlScripts/0120-sqlite-clearChunkHashes.sql], for repo: [./world/dimensions/minecraft/the_end/data/DistantHorizons.sqlite]
+[14:15:23] [Server thread/INFO]: Running SQL update script: [sqlScripts/0130-sqlite-regenerateOldLods.sql], for repo: [./world/dimensions/minecraft/the_end/data/DistantHorizons.sqlite]
+[14:15:23] [DH-Full Data Migration Thread[0]/INFO]: No migration necessary.
+[14:15:23] [Server thread/INFO]: Started DhServerLevel for [Wrapped{ServerLevel[world]@minecraft:the_end}] at [[LocalSaveStructure@(./world/dimensions/minecraft/overworld/data;./world/dimensions/minecraft/the_end/data)]].
+[14:15:23] [Server thread/INFO]: Running SQL update script: [sqlScripts/0010-sqlite-createInitialDataTables.sql], for repo: [./world/dimensions/minecraft/the_nether/data/DistantHorizons.sqlite]
+[14:15:23] [Server thread/INFO]: Running SQL update script: [sqlScripts/0020-sqlite-createFullDataSourceV2Tables.sql], for repo: [./world/dimensions/minecraft/the_nether/data/DistantHorizons.sqlite]
+[14:15:23] [Server thread/INFO]: Running SQL update script: [sqlScripts/0030-sqlite-changeTableJournaling.sql], for repo: [./world/dimensions/minecraft/the_nether/data/DistantHorizons.sqlite]
+[14:15:23] [Server thread/INFO]: Running SQL update script: [sqlScripts/0031-sqlite-useSqliteWalJournaling.sql], for repo: [./world/dimensions/minecraft/the_nether/data/DistantHorizons.sqlite]
+[14:15:23] [Server thread/INFO]: Running SQL update script: [sqlScripts/0040-sqlite-removeRenderCache.sql], for repo: [./world/dimensions/minecraft/the_nether/data/DistantHorizons.sqlite]
+[14:15:23] [Server thread/INFO]: Running SQL update script: [sqlScripts/0050-sqlite-addApplyToParentIndex.sql], for repo: [./world/dimensions/minecraft/the_nether/data/DistantHorizons.sqlite]
+[14:15:23] [Server thread/INFO]: Running SQL update script: [sqlScripts/0060-sqlite-createChunkHashTable.sql], for repo: [./world/dimensions/minecraft/the_nether/data/DistantHorizons.sqlite]
+[14:15:23] [Server thread/INFO]: Running SQL update script: [sqlScripts/0070-sqlite-createBeaconBeamTable.sql], for repo: [./world/dimensions/minecraft/the_nether/data/DistantHorizons.sqlite]
+[14:15:23] [Server thread/INFO]: Running SQL update script: [sqlScripts/0080-sqlite-addApplyToChildrenColumn.sql], for repo: [./world/dimensions/minecraft/the_nether/data/DistantHorizons.sqlite]
+[14:15:23] [Server thread/INFO]: Running SQL update script: [sqlScripts/0090-sqlite-addAdjacentFullDataColumns.sql], for repo: [./world/dimensions/minecraft/the_nether/data/DistantHorizons.sqlite]
+[14:15:23] [Server thread/INFO]: Running SQL update script: [sqlScripts/0100-sqlite-deleteLowDetailDataForRegen.sql], for repo: [./world/dimensions/minecraft/the_nether/data/DistantHorizons.sqlite]
+[14:15:23] [Server thread/INFO]: Running SQL update script: [sqlScripts/0110-sqlite-addApplyToParentIndex.sql], for repo: [./world/dimensions/minecraft/the_nether/data/DistantHorizons.sqlite]
+[14:15:23] [Server thread/INFO]: Running SQL update script: [sqlScripts/0120-sqlite-clearChunkHashes.sql], for repo: [./world/dimensions/minecraft/the_nether/data/DistantHorizons.sqlite]
+[14:15:23] [Server thread/INFO]: Running SQL update script: [sqlScripts/0130-sqlite-regenerateOldLods.sql], for repo: [./world/dimensions/minecraft/the_nether/data/DistantHorizons.sqlite]
+[14:15:23] [DH-Full Data Migration Thread[0]/INFO]: No migration necessary.
+[14:15:23] [Server thread/INFO]: Started DhServerLevel for [Wrapped{ServerLevel[world]@minecraft:the_nether}] at [[LocalSaveStructure@(./world/dimensions/minecraft/overworld/data;./world/dimensions/minecraft/the_end/data;./world/dimensions/minecraft/the_nether/data)]].
+[14:15:23] [Server thread/INFO]: Loading 0 persistent chunks...
+[14:15:23] [Server thread/INFO]: Preparing spawn area: 100%
+[14:15:23] [Server thread/INFO]: Time elapsed: 1299 ms
+[14:15:23] [Server thread/INFO]: Done (1.603s)! For help, type "help"
+[14:15:23] [Server thread/INFO]: Starting remote control listener
+[14:15:23] [Server thread/INFO]: saving Alternate Current config
+[14:15:23] [Server thread/INFO]: Saving chunks for level 'ServerLevel[world]'/minecraft:overworld
+[14:15:23] [Server thread/INFO]: Saving chunks for level 'ServerLevel[world]'/minecraft:the_end
+[14:15:23] [Server thread/INFO]: Saving chunks for level 'ServerLevel[world]'/minecraft:the_nether
+[14:15:23] [Server thread/INFO]: Veinminer sends anonymous usage statistics once a day (versions, settings, amounts). Opt out with "metrics": false in config/Veinminer/settings.json
+[14:15:23] [Server thread/WARN]: [voicechat] Running in offline mode - Voice chat encryption is not secure!
+[14:15:23] [Server thread/INFO]: Possible world ids: minecraft:overworld,minecraft:the_end,minecraft:the_nether
+[14:15:23] [Server thread/INFO]: Configured `rtp_enabled_worlds` world ids: minecraft:overworld
+[14:15:23] [VoiceChatServerThread/INFO]: [voicechat] Voice chat server started at port 24454
+[14:15:23] [Server thread/INFO]: All configured `rtp_enabled_worlds` world ids are valid.
+[14:15:23] [DH-Request Module Ticker [minecraft:the_nether] Thread[0]/INFO]: No caveless density candidates found, using final density.
+[14:15:23] [DH-Request Module Ticker [minecraft:the_nether] Thread[0]/INFO]: Creating world gen queue
+[14:15:23] [DH-Request Module Ticker [minecraft:the_nether] Thread[0]/INFO]: Created world gen queue
+[14:15:23] [DH-Request Module Ticker [minecraft:the_nether] Thread[0]/INFO]: Set world gen queue for level [minecraft:the_nether].
+[14:15:24] [DH-Request Module Ticker [minecraft:the_end] Thread[0]/INFO]: Caveless density doesn't match the world's terrain, using slower final density.
+[14:15:24] [DH-Request Module Ticker [minecraft:the_end] Thread[0]/INFO]: Creating world gen queue
+[14:15:24] [DH-Request Module Ticker [minecraft:the_end] Thread[0]/INFO]: Created world gen queue
+[14:15:24] [DH-Request Module Ticker [minecraft:the_end] Thread[0]/INFO]: Set world gen queue for level [minecraft:the_end].
+[14:15:24] [mc1-blueprint-catalog/WARN]: Unable to read property: facing with value: "undefined" for blockstate: {id:"minecraft:birch_door",properties:{facing:"undefined",half:"upper",hinge:"right",open:"false",powered:"false"}}
+[14:16:03] [Server thread/WARN]: Can't keep up! Is the server overloaded? Running 2519ms or 50 ticks behind
+[14:16:06] [Server thread/INFO]: SimAnna[/172.18.0.1:53996] logged in with entity id 11 at (-6.5, 62.0, 7.5)
+[14:16:06] [Server thread/INFO]: Player [SimAnna] joined.
+[14:16:06] [Server thread/INFO]: [MC1-HUMAN-AI] PLAYER 7d906c913f538a0d5d4738b8a29c2b6f {"kind":"join","name":"SimAnna","text":""}
+[14:16:06] [Server thread/INFO]: [Essential Commands] Loading PlayerData for player with uuid '061c24e1-18f4-337a-8f61-0245eb13415a'.
+[14:16:06] [Server thread/INFO]: System chat: SimAnna joined the game
+[14:16:06] [Server thread/INFO]: [Essential Commands] Loading PlayerProfile for player with uuid '061c24e1-18f4-337a-8f61-0245eb13415a'.
+[14:16:06] [Server thread/INFO]: Not sending network capabilities to SimAnna as JamLib is not installed
+[14:16:12] [Server thread/INFO]: [MC1-HUMAN-AI] PLAYER 7d906c913f538a0d5d4738b8a29c2b6f {"kind":"chat","name":"SimAnna","text":"!trial 1"}
+[14:16:12] [Server thread/INFO]: [Not Secure] <SimAnna> !trial 1
+[14:16:12] [Server thread/INFO]: [MC1-HUMAN-AI] PLAYER 7d906c913f538a0d5d4738b8a29c2b6f {"kind":"chat","name":"SimAnna","text":"@god open the trial here"}
+[14:16:12] [Server thread/INFO]: [Not Secure] <SimAnna> @god open the trial here
+[14:16:13] [Server thread/INFO]: Aetherion[local] logged in with entity id 121 at (300.5, 63.6, 0.5)
+[14:16:13] [Server thread/INFO]: Player [Aetherion] joined.
+[14:16:13] [Server thread/INFO]: [Essential Commands] Loading PlayerData for player with uuid 'ede4f567-4902-3563-9270-71a96b624790'.
+[14:16:13] [Server thread/INFO]: System chat: Aetherion joined the game
+[14:16:13] [Server thread/INFO]: [Essential Commands] Loading PlayerProfile for player with uuid 'ede4f567-4902-3563-9270-71a96b624790'.
+[14:16:13] [Server thread/INFO]: Not sending network capabilities to Aetherion as JamLib is not installed
+[14:16:13] [Server thread/INFO]: [MC1-HUMAN-AI] GOD_HOVER Aetherion mode=HOVER anchor=(300,64,0) summoner=SimAnna
+[14:16:16] [Server thread/INFO]: [MC1-HUMAN-AI] PLAYER 7d906c913f538a0d5d4738b8a29c2b6f {"kind":"chat","name":"SimAnna","text":"!trial 1"}
+[14:16:16] [Server thread/INFO]: [Not Secure] <SimAnna> !trial 1
+[14:16:16] [Server thread/INFO]: [MC1-HUMAN-AI] PLAYER 7d906c913f538a0d5d4738b8a29c2b6f {"kind":"chat","name":"SimAnna","text":"@god m\u1edf trial \u1edf \u0111\u00e2y"}
+[14:16:16] [Server thread/INFO]: [Not Secure] <SimAnna> @god mở trial ở đây
+[14:16:16] [Server thread/INFO]: [MC1-HUMAN-AI] GOD_HOVER Aetherion mode=HOVER anchor=(600,64,0) summoner=SimAnna
+[14:16:17] [Server thread/INFO]: [MC1-HUMAN-AI] PLAYER 7d906c913f538a0d5d4738b8a29c2b6f {"kind":"chat","name":"SimAnna","text":"!trial 1 anyway"}
+[14:16:17] [Server thread/INFO]: [Not Secure] <SimAnna> !trial 1 anyway
+[14:16:17] [Server thread/INFO]: Kaelen[local] logged in with entity id 132 at (623.5, 62.0, 1.5)
+[14:16:17] [Server thread/INFO]: Player [Kaelen] joined.
+[14:16:17] [Server thread/INFO]: [Essential Commands] Loading PlayerData for player with uuid 'df2162bd-f964-3e06-b407-79113ef6c5ec'.
+[14:16:17] [Server thread/INFO]: System chat: Kaelen joined the game
+[14:16:17] [Server thread/INFO]: [Essential Commands] Loading PlayerProfile for player with uuid 'df2162bd-f964-3e06-b407-79113ef6c5ec'.
+[14:16:17] [Server thread/INFO]: Not sending network capabilities to Kaelen as JamLib is not installed
+[14:16:18] [Server thread/INFO]: [MC1-HUMAN-AI] ATTACHED Kaelen style=KNIGHT stance=HOSTILE home=(624,62,2)
+[14:16:18] [Server thread/INFO]: [MC1-HUMAN-AI] POLICY Kaelen adapt=2 gapple=0.45 crit=0.38 axe=true pearl=false pillar=false squad=sq_simanna_1
+[14:16:18] [Server thread/INFO]: [MC1-HUMAN-AI] POLICYEX Kaelen cobweb=false water=true wind=false xbow=false bait=false flank=0.25
+[14:16:18] [Server thread/INFO]: [MC1-HUMAN-AI] STANCE Kaelen -> HOSTILE target=SimAnna
+[14:16:18] [Server thread/INFO]: [MC1-HUMAN-AI] MOUNTED Kaelen onto Invincible, Kaelen's Steed (tag=mc1_mount_kaelen)
+[14:16:31] [Server thread/INFO]: [MC1-HUMAN-AI] DETACHED Kaelen
+[14:16:31] [Server thread/INFO]: Kaelen lost connection: Killed
+[14:16:31] [Server thread/INFO]: System chat: ♛ [Boss] Kaelen left the game
+[14:16:31] [Server thread/INFO]: [voicechat] Disconnecting client Kaelen
+[14:16:35] [Server thread/INFO]: [MC1-HUMAN-AI] PLAYER 7d906c913f538a0d5d4738b8a29c2b6f {"kind":"chat","name":"SimAnna","text":"@god open the trial here"}
+[14:16:35] [Server thread/INFO]: [Not Secure] <SimAnna> @god open the trial here
+[14:16:35] [Server thread/INFO]: [MC1-HUMAN-AI] GOD_HOVER Aetherion mode=HOVER anchor=(0,64,0) summoner=SimAnna
+[14:16:36] [Server thread/INFO]: Kaelen[local] logged in with entity id 269 at (-2.5, 62.0, -26.5)
+[14:16:36] [Server thread/INFO]: Player [Kaelen] joined.
+[14:16:36] [Server thread/INFO]: [Essential Commands] Loading PlayerData for player with uuid 'df2162bd-f964-3e06-b407-79113ef6c5ec'.
+[14:16:36] [Server thread/INFO]: System chat: ♛ [Boss] Kaelen joined the game
+[14:16:36] [Server thread/INFO]: [Essential Commands] Loading PlayerProfile for player with uuid 'df2162bd-f964-3e06-b407-79113ef6c5ec'.
+[14:16:36] [Server thread/INFO]: Not sending network capabilities to Kaelen as JamLib is not installed
+[14:16:37] [Server thread/INFO]: [MC1-HUMAN-AI] ATTACHED Kaelen style=KNIGHT stance=HOSTILE home=(-2,62,-26)
+[14:16:37] [Server thread/INFO]: [MC1-HUMAN-AI] POLICY Kaelen adapt=2 gapple=0.45 crit=0.38 axe=true pearl=false pillar=false squad=sq_simanna_1
+[14:16:37] [Server thread/INFO]: [MC1-HUMAN-AI] POLICYEX Kaelen cobweb=false water=true wind=false xbow=false bait=false flank=0.25
+[14:16:37] [Server thread/INFO]: [MC1-HUMAN-AI] STANCE Kaelen -> HOSTILE target=SimAnna
+[14:16:37] [Server thread/INFO]: [MC1-HUMAN-AI] MOUNTED Kaelen onto Invincible, Kaelen's Steed (tag=mc1_mount_kaelen)
+[14:16:37] [Server thread/INFO]: [MC1-HUMAN-AI] COMBAT_SNAPSHOT {"bot":"Kaelen","player":"SimAnna","squad":"sq_simanna_1","duration":0.0,"meleeDmg":0.0,"rangedDmg":0.0,"otherDmg":0.0,"avgDist":0.0,"shieldSec":0.0,"fleeCount":0,"playerHeals":0,"highGroundSec":0.0,"trappedCount":0,"weapon":"none","biome":"plains","timePhase":"day","raining":false,"npcAllies":0,"playerAllies":0}
+[14:16:38] [Server thread/INFO]: Player SimAnna standing on air - force-sending blocks below
+[14:16:46] [Server thread/INFO]: [MC1-HUMAN-AI] BIG_MOVE Kaelen spell_wraith WARN
+[14:16:47] [Server thread/INFO]: [MC1-HUMAN-AI] BIG_MOVE Kaelen spell_wraith LAND
+[14:16:47] [Server thread/INFO]: [MC1-HUMAN-AI] COMBAT_CUE Kaelen SimAnna COMBO
+[14:16:49] [Server thread/INFO]: Player SimAnna standing on air - force-sending blocks below
+[14:16:50] [Server thread/INFO]: [MC1-HUMAN-AI] MATCH_REPORT {"bot":"Kaelen","player":"SimAnna","won":false,"duration":13.5,"dmgDealt":55.0,"hits":8,"meleeDmg":37.9,"rangedDmg":0.0,"otherDmg":0.0,"blocks":0,"avgDist":17.7,"heightDiff":-0.72,"unusedGapples":0,"usedFire":false,"sprintedAway":false,"burstDps":2.82,"adapt":2,"dmgByType":{"player":37.9},"vehicleTraps":0,"trapBreaks":0,"retreats":0,"noLosHits":0,"disengaged":false,"maceSmashes":0,"spearHits":0,"shieldBreaks":0,"lavaPushedDmg":0.0,"combatBoxBreaks":0,"states":{"CAN_HIT":12.5},"dmgByState":{"CAN_HIT:player":37.9},"pitSec":0.0,"kill":{"type":"player","state":"CAN_HIT","dmg":13.9}}
+[14:16:50] [Server thread/INFO]: [MC1-HUMAN-AI] FIGHT_SHARES {"bot":"Kaelen","total":37.9,"last":"SimAnna","lastAlly":false,"own":{"SimAnna":37.9},"ally":{}}
+[14:16:50] [Server thread/INFO]: [MC1-HUMAN-AI] KILLED Kaelen BY SimAnna MODE FULL AT -2.47 62.00 -16.83 DIM minecraft:overworld
+[14:16:50] [Server thread/INFO]: System chat: ♛ [Boss] Kaelen was slain by SimAnna
+[14:16:50] [Server thread/INFO]: [MC1-HUMAN-AI] PLAYER 7d906c913f538a0d5d4738b8a29c2b6f {"kind":"npc_death","name":"Kaelen","text":"Kaelen was slain by SimAnna"}
+[14:16:50] [Server thread/INFO]: Kaelen lost connection: ♛ [Boss] Kaelen died
+[14:16:50] [Server thread/INFO]: System chat: ♛ [Boss] Kaelen left the game
+[14:16:50] [Server thread/INFO]: [voicechat] Disconnecting client Kaelen
+[14:16:51] [Server thread/INFO]: [MC1-HUMAN-AI] PLAYER 7d906c913f538a0d5d4738b8a29c2b6f {"kind":"chat","name":"SimAnna","text":"!trial 1"}
+[14:16:51] [Server thread/INFO]: [Not Secure] <SimAnna> !trial 1
+[14:16:51] [Server thread/INFO]: Kaelen[local] logged in with entity id 312 at (-13.5, 62.0, 6.5)
+[14:16:51] [Server thread/INFO]: Player [Kaelen] joined.
+[14:16:51] [Server thread/INFO]: [Essential Commands] Loading PlayerData for player with uuid 'df2162bd-f964-3e06-b407-79113ef6c5ec'.
+[14:16:51] [Server thread/INFO]: System chat: ♛ [Boss] Kaelen joined the game
+[14:16:51] [Server thread/INFO]: [Essential Commands] Loading PlayerProfile for player with uuid 'df2162bd-f964-3e06-b407-79113ef6c5ec'.
+[14:16:51] [Server thread/INFO]: Not sending network capabilities to Kaelen as JamLib is not installed
+[14:16:52] [Server thread/INFO]: [MC1-HUMAN-AI] ATTACHED Kaelen style=KNIGHT stance=HOSTILE home=(-13,62,7)
+[14:16:52] [Server thread/INFO]: [MC1-HUMAN-AI] POLICY Kaelen adapt=2 gapple=0.45 crit=0.43 axe=true pearl=true pillar=false squad=sq_simanna_1
+[14:16:52] [Server thread/INFO]: [MC1-HUMAN-AI] POLICYEX Kaelen cobweb=false water=true wind=false xbow=false bait=false flank=0.25
+[14:16:52] [Server thread/INFO]: [MC1-HUMAN-AI] STANCE Kaelen -> HOSTILE target=SimAnna
+[14:16:52] [Server thread/INFO]: [MC1-HUMAN-AI] MOUNTED Kaelen onto Invincible, Kaelen's Steed (tag=mc1_mount_kaelen)
+[14:16:52] [Server thread/INFO]: [MC1-HUMAN-AI] COMBAT_SNAPSHOT {"bot":"Kaelen","player":"SimAnna","squad":"sq_simanna_1","duration":0.0,"meleeDmg":0.0,"rangedDmg":0.0,"otherDmg":0.0,"avgDist":0.0,"shieldSec":0.0,"fleeCount":0,"playerHeals":0,"highGroundSec":0.0,"trappedCount":0,"weapon":"spire_armor_trim_smithing_template","biome":"plains","timePhase":"day","raining":false,"npcAllies":0,"playerAllies":0}
+[14:16:52] [Server thread/INFO]: [MC1-HUMAN-AI] TELEPORT Kaelen move=ENDER_PEARL combat=true cd_ticks=400 dist=15.2 tick=1729
+[14:16:57] [Server thread/INFO]: [MC1-HUMAN-AI] MATCH_REPORT {"bot":"Kaelen","player":"SimAnna","won":false,"duration":5.2,"dmgDealt":10.8,"hits":3,"meleeDmg":36.0,"rangedDmg":0.0,"otherDmg":0.0,"blocks":0,"avgDist":4.1,"heightDiff":-0.34,"unusedGapples":0,"usedFire":false,"sprintedAway":false,"burstDps":6.99,"adapt":2,"dmgByType":{"player":36.0},"vehicleTraps":0,"trapBreaks":0,"retreats":0,"noLosHits":0,"disengaged":false,"maceSmashes":0,"spearHits":0,"shieldBreaks":0,"lavaPushedDmg":0.0,"combatBoxBreaks":0,"states":{"CAN_HIT":5.0},"dmgByState":{"CAN_HIT:player":36.0},"pitSec":0.0,"kill":{"type":"player","state":"CAN_HIT","dmg":36.0}}
+[14:16:57] [Server thread/INFO]: [MC1-HUMAN-AI] FIGHT_SHARES {"bot":"Kaelen","total":36.0,"last":"SimAnna","lastAlly":false,"own":{"SimAnna":36.0},"ally":{}}
+[14:16:57] [Server thread/INFO]: [MC1-HUMAN-AI] KILLED Kaelen BY SimAnna MODE FULL AT -0.59 62.00 3.43 DIM minecraft:overworld
+[14:16:57] [Server thread/INFO]: System chat: ♛ [Boss] Kaelen was slain by SimAnna
+[14:16:57] [Server thread/INFO]: [MC1-HUMAN-AI] PLAYER 7d906c913f538a0d5d4738b8a29c2b6f {"kind":"npc_death","name":"Kaelen","text":"Kaelen was slain by SimAnna"}
+[14:16:57] [Server thread/INFO]: Kaelen lost connection: ♛ [Boss] Kaelen died
+[14:16:57] [Server thread/INFO]: System chat: ♛ [Boss] Kaelen left the game
+[14:16:57] [Server thread/INFO]: [voicechat] Disconnecting client Kaelen
+[14:17:02] [Server thread/INFO]: [MC1-HUMAN-AI] PLAYER 7d906c913f538a0d5d4738b8a29c2b6f {"kind":"chat","name":"SimAnna","text":"!trial"}
+[14:17:02] [Server thread/INFO]: [Not Secure] <SimAnna> !trial
+[14:17:02] [Server thread/INFO]: [MC1-HUMAN-AI] PLAYER 7d906c913f538a0d5d4738b8a29c2b6f {"kind":"chat","name":"SimAnna","text":"1v1"}
+[14:17:02] [Server thread/INFO]: [Not Secure] <SimAnna> 1v1
+[14:17:02] [Server thread/INFO]: Vanguard[local] logged in with entity id 318 at (28.5, 62.0, -3.5)
+[14:17:02] [Server thread/INFO]: Player [Vanguard] joined.
+[14:17:02] [Server thread/INFO]: [Essential Commands] Loading PlayerData for player with uuid '62cca10b-57ae-3bbe-b05b-e193fa6fcfdf'.
+[14:17:02] [Server thread/INFO]: System chat: Vanguard joined the game
+[14:17:02] [Server thread/INFO]: [Essential Commands] Loading PlayerProfile for player with uuid '62cca10b-57ae-3bbe-b05b-e193fa6fcfdf'.
+[14:17:02] [Server thread/INFO]: Not sending network capabilities to Vanguard as JamLib is not installed
+[14:17:03] [Server thread/INFO]: [MC1-HUMAN-AI] ATTACHED Vanguard style=LANCER stance=HOSTILE home=(29,62,-3)
+[14:17:03] [Server thread/INFO]: [MC1-HUMAN-AI] POLICY Vanguard adapt=4 gapple=0.45 crit=0.39 axe=true pearl=true pillar=false squad=sq_simanna_2
+[14:17:03] [Server thread/INFO]: [MC1-HUMAN-AI] POLICYEX Vanguard cobweb=false water=false wind=false xbow=false bait=false flank=0.25
+[14:17:03] [Server thread/INFO]: [MC1-HUMAN-AI] STANCE Vanguard -> HOSTILE target=SimAnna
+[14:17:03] [Server thread/INFO]: [MC1-HUMAN-AI] MOUNTED Vanguard onto Valoria Warhorse (tag=mc1_mount_vanguard)
+[14:17:03] [Server thread/INFO]: [MC1-HUMAN-AI] COMBAT_SNAPSHOT {"bot":"Vanguard","player":"SimAnna","squad":"sq_simanna_2","duration":0.0,"meleeDmg":0.0,"rangedDmg":0.0,"otherDmg":0.0,"avgDist":0.0,"shieldSec":0.0,"fleeCount":0,"playerHeals":0,"highGroundSec":0.0,"trappedCount":0,"weapon":"none","biome":"plains","timePhase":"day","raining":false,"npcAllies":0,"playerAllies":0}
+[14:17:03] [Server thread/INFO]: [MC1-HUMAN-AI] TELEPORT Vanguard move=ENDER_PEARL combat=true cd_ticks=400 dist=28.0 tick=1957
+[14:17:04] [Server thread/INFO]: [MC1-HUMAN-AI] PVP_SKILL Vanguard SPEAR_STRIKE dmg=0.6 target=SimAnna
+[14:17:06] [Server thread/INFO]: [MC1-HUMAN-AI] PVP_SKILL Vanguard SPEAR_STRIKE dmg=0.6 target=SimAnna
+[14:17:07] [Server thread/INFO]: [MC1-HUMAN-AI] PVP_SKILL Vanguard SPEAR_STRIKE dmg=0.5 target=SimAnna
+[14:17:08] [Server thread/INFO]: [MC1-HUMAN-AI] PVP_SKILL Vanguard SPEAR_STRIKE dmg=0.6 target=SimAnna
+[14:17:09] [Server thread/INFO]: [MC1-HUMAN-AI] PVP_SKILL Vanguard SPEAR_STRIKE dmg=0.5 target=SimAnna
+[14:17:09] [Server thread/INFO]: [MC1-HUMAN-AI] BIG_MOVE Vanguard excalibur WARN
+[14:17:11] [Server thread/INFO]: [MC1-HUMAN-AI] BIG_MOVE Vanguard excalibur LAND
+[14:17:11] [Server thread/INFO]: [MC1-HUMAN-AI] SIGNATURE Vanguard EXCALIBUR at SimAnna
+[14:17:11] [Server thread/INFO]: [MC1-HUMAN-AI] PVP_SKILL Vanguard SPEAR_STRIKE dmg=2.4 target=SimAnna
+[14:17:11] [Server thread/INFO]: [MC1-HUMAN-AI] PVP_SKILL Vanguard EXCALIBUR target=SimAnna
+[14:17:11] [Server thread/INFO]: Player SimAnna standing on air - force-sending blocks below
+[14:17:12] [Server thread/INFO]: [MC1-HUMAN-AI] COMBAT_CUE Vanguard SimAnna NPC_LOW
+[14:17:13] [Server thread/INFO]: [MC1-HUMAN-AI] PVP_SKILL Vanguard SPEAR_STRIKE dmg=0.6 target=SimAnna
+[14:17:14] [Server thread/INFO]: [MC1-HUMAN-AI] PVP_SKILL Vanguard SPEAR_STRIKE dmg=0.5 target=SimAnna
+[14:17:28] [Server thread/INFO]: [MC1-HUMAN-AI] DETACHED Vanguard
+[14:17:28] [Server thread/INFO]: Vanguard lost connection: Killed
+[14:17:28] [Server thread/INFO]: System chat: 🛡 [Raider] Vanguard left the game
+[14:17:28] [Server thread/INFO]: [voicechat] Disconnecting client Vanguard
+[14:17:31] [Server thread/INFO]: [MC1-HUMAN-AI] PLAYER 7d906c913f538a0d5d4738b8a29c2b6f {"kind":"chat","name":"SimAnna","text":"!trial 2 in waves"}
+[14:17:31] [Server thread/INFO]: [Not Secure] <SimAnna> !trial 2 in waves
+[14:17:31] [Server thread/INFO]: Vanguard[local] logged in with entity id 355 at (-16.5, 62.0, -6.5)
+[14:17:31] [Server thread/INFO]: Player [Vanguard] joined.
+[14:17:31] [Server thread/INFO]: [Essential Commands] Loading PlayerData for player with uuid '62cca10b-57ae-3bbe-b05b-e193fa6fcfdf'.
+[14:17:31] [Server thread/INFO]: System chat: 🛡 [Raider] Vanguard joined the game
+[14:17:31] [Server thread/INFO]: [Essential Commands] Loading PlayerProfile for player with uuid '62cca10b-57ae-3bbe-b05b-e193fa6fcfdf'.
+[14:17:31] [Server thread/INFO]: Not sending network capabilities to Vanguard as JamLib is not installed
+[14:17:32] [Server thread/INFO]: [MC1-HUMAN-AI] ATTACHED Vanguard style=LANCER stance=HOSTILE home=(-16,62,-6)
+[14:17:32] [Server thread/INFO]: [MC1-HUMAN-AI] POLICY Vanguard adapt=4 gapple=0.45 crit=0.39 axe=true pearl=true pillar=false squad=sq_simanna_2
+[14:17:32] [Server thread/INFO]: [MC1-HUMAN-AI] POLICYEX Vanguard cobweb=false water=false wind=false xbow=false bait=false flank=0.25
+[14:17:32] [Server thread/INFO]: [MC1-HUMAN-AI] STANCE Vanguard -> HOSTILE target=SimAnna
+[14:17:32] [Server thread/INFO]: [MC1-HUMAN-AI] MOUNTED Vanguard onto Valoria Warhorse (tag=mc1_mount_vanguard)
+[14:17:32] [Server thread/INFO]: [MC1-HUMAN-AI] COMBAT_SNAPSHOT {"bot":"Vanguard","player":"SimAnna","squad":"sq_simanna_2","duration":0.0,"meleeDmg":0.0,"rangedDmg":0.0,"otherDmg":0.0,"avgDist":0.0,"shieldSec":0.0,"fleeCount":0,"playerHeals":0,"highGroundSec":0.0,"trappedCount":0,"weapon":"none","biome":"plains","timePhase":"day","raining":false,"npcAllies":0,"playerAllies":0}
+[14:17:32] [Server thread/INFO]: [MC1-HUMAN-AI] TELEPORT Vanguard move=ENDER_PEARL combat=true cd_ticks=400 dist=18.4 tick=2526
+[14:17:32] [Server thread/INFO]: [MC1-HUMAN-AI] PVP_SKILL Vanguard SPEAR_STRIKE dmg=0.6 target=SimAnna
+[14:17:34] [Server thread/INFO]: [MC1-HUMAN-AI] PVP_SKILL Vanguard SPEAR_STRIKE dmg=0.5 target=SimAnna
+[14:17:35] [Server thread/INFO]: [MC1-HUMAN-AI] PVP_SKILL Vanguard SPEAR_STRIKE dmg=0.5 target=SimAnna
+[14:17:36] [Server thread/INFO]: [MC1-HUMAN-AI] PVP_SKILL Vanguard SPEAR_STRIKE dmg=0.5 target=SimAnna
+[14:17:37] [Server thread/INFO]: [MC1-HUMAN-AI] PVP_SKILL Vanguard SPEAR_STRIKE dmg=0.6 target=SimAnna
+[14:17:38] [Server thread/INFO]: [MC1-HUMAN-AI] BIG_MOVE Vanguard spear_rain WARN
+[14:17:39] [Server thread/INFO]: [MC1-HUMAN-AI] BIG_MOVE Vanguard spear_rain LAND
+[14:17:39] [Server thread/INFO]: [MC1-HUMAN-AI] SIGNATURE Vanguard SPEAR_RAIN at SimAnna
+[14:17:39] [Server thread/INFO]: [MC1-HUMAN-AI] PVP_SKILL Vanguard SPEAR_STRIKE dmg=0.6 target=SimAnna
+[14:17:40] [Server thread/INFO]: [MC1-HUMAN-AI] PVP_SKILL Vanguard SPEAR_STRIKE dmg=0.5 target=SimAnna
+[14:17:40] [Server thread/INFO]: [MC1-HUMAN-AI] PVP_SKILL Vanguard SPEAR_RAIN target=SimAnna
+[14:17:40] [Server thread/INFO]: [MC1-HUMAN-AI] PVP_SKILL Vanguard SPEAR_RAIN target=SimAnna
+[14:17:40] [Server thread/INFO]: Player SimAnna standing on air - force-sending blocks below
+[14:17:41] [Server thread/INFO]: [MC1-HUMAN-AI] PVP_SKILL Vanguard SPEAR_STRIKE dmg=0.5 target=SimAnna
+[14:17:41] [Server thread/INFO]: [MC1-HUMAN-AI] PVP_SKILL Vanguard SPEAR_RAIN target=SimAnna
+[14:17:41] [Server thread/INFO]: [MC1-HUMAN-AI] COMBAT_CUE Vanguard SimAnna COMBO
+[14:17:42] [Server thread/INFO]: [MC1-HUMAN-AI] PVP_SKILL Vanguard SPEAR_STRIKE dmg=0.6 target=SimAnna
+[14:17:43] [Server thread/INFO]: [MC1-HUMAN-AI] PVP_SKILL Vanguard SPEAR_STRIKE dmg=0.5 target=SimAnna
+[14:17:43] [Server thread/WARN]: Couldn't find profile with name: duskshot
+MinecraftClientHttpException[type=HTTP_ERROR, status=404, response=ErrorResponse[path=/users/profiles/minecraft/duskshot, error=null, errorMessage=Couldn't find any profile with name duskshot, details=null]]
+	at knot//com.mojang.authlib.minecraft.client.MinecraftClient.buildHttpException(MinecraftClient.java:186)
+	at knot//com.mojang.authlib.minecraft.client.MinecraftClient.readServiceResponse(MinecraftClient.java:163)
+	at knot//com.mojang.authlib.minecraft.client.MinecraftClient.getWithEtag(MinecraftClient.java:101)
+	at knot//com.mojang.authlib.minecraft.client.MinecraftClient.get(MinecraftClient.java:85)
+	at knot//com.mojang.authlib.services.MinecraftServicesProfileRepository.findProfileByName(MinecraftServicesProfileRepository.java:105)
+	at knot//net.minecraft.server.players.CachedUserNameToIdResolver.lookupGameProfile(CachedUserNameToIdResolver.java:74)
+	at knot//net.minecraft.server.players.CachedUserNameToIdResolver.get(CachedUserNameToIdResolver.java:135)
+	at knot//net.minecraft.server.players.OldUsersConverter.convertMobOwnerIfNecessary(OldUsersConverter.java:245)
+	at knot//carpet.commands.PlayerCommand.cantSpawn(PlayerCommand.java:209)
+	at knot//carpet.commands.PlayerCommand.spawn(PlayerCommand.java:312)
+	at knot//com.mojang.brigadier.context.ContextChain.runExecutable$mixinextras$wrapped$10(ContextChain.java:73)
+	at knot//com.mojang.brigadier.context.ContextChain.mixinextras$bridge$runExecutable$mixinextras$wrapped$10$11(ContextChain.java)
+	at knot//com.mojang.brigadier.context.ContextChain.wrapMethod$zpn000$fabric-entity-events-v1$onRunExecutable(ContextChain.java:1057)
+	at knot//com.mojang.brigadier.context.ContextChain.runExecutable(ContextChain.java)
+	at knot//net.minecraft.commands.execution.tasks.ExecuteCommand.execute(ExecuteCommand.java:29)
+	at knot//net.minecraft.commands.execution.tasks.ExecuteCommand.execute(ExecuteCommand.java:13)
+	at knot//net.minecraft.commands.execution.UnboundEntryAction.lambda$bind$0(UnboundEntryAction.java:8)
+	at knot//net.minecraft.commands.execution.CommandQueueEntry.execute$mixinextras$wrapped$8(CommandQueueEntry.java:8)
+	at knot//net.minecraft.commands.execution.CommandQueueEntry.mixinextras$bridge$execute$mixinextras$wrapped$8$9(CommandQueueEntry.java)
+	at knot//net.minecraft.commands.execution.CommandQueueEntry.wrapMethod$zpm000$fabric-entity-events-v1$onExecute(CommandQueueEntry.java:549)
+	at knot//net.minecraft.commands.execution.CommandQueueEntry.execute(CommandQueueEntry.java)
+	at knot//net.minecraft.commands.execution.ExecutionContext.runCommandQueue(ExecutionContext.java:106)
+	at knot//net.minecraft.commands.Commands.executeCommandInContext(Commands.java:383)
+	at knot//net.minecraft.commands.Commands.performCommand(Commands.java:319)
+	at knot//net.minecraft.commands.Commands.performPrefixedCommand(Commands.java:306)
+	at knot//net.minecraft.server.dedicated.DedicatedServer.lambda$runCommand$0(DedicatedServer.java:714)
+	at knot//net.minecraft.util.thread.BlockableEventLoop.lambda$submitAsync$0(BlockableEventLoop.java:76)
+	at java.base/java.util.concurrent.CompletableFuture$AsyncSupply.run(Unknown Source)
+	at knot//net.minecraft.server.TickTask.run(TickTask.java:18)
+	at knot//net.minecraft.util.thread.BlockableEventLoop.doRunTask(BlockableEventLoop.java:174)
+	at knot//net.minecraft.util.thread.ReentrantBlockableEventLoop.doRunTask(ReentrantBlockableEventLoop.java:23)
+	at knot//net.minecraft.server.MinecraftServer.doRunTask(MinecraftServer.java:921)
+	at knot//net.minecraft.server.MinecraftServer.doRunTask(MinecraftServer.java:193)
+	at knot//net.minecraft.util.thread.BlockableEventLoop.pollTask(BlockableEventLoop.java:148)
+	at knot//net.minecraft.server.MinecraftServer.pollTaskInternal(MinecraftServer.java:903)
+	at knot//net.minecraft.server.MinecraftServer.pollTask(MinecraftServer.java:897)
+	at knot//net.minecraft.util.thread.BlockableEventLoop.managedBlock(BlockableEventLoop.java:157)
+	at knot//net.minecraft.server.MinecraftServer.waitUntilNextTick(MinecraftServer.java:868)
+	at knot//net.minecraft.server.MinecraftServer.runServer(MinecraftServer.java:767)
+	at knot//net.minecraft.server.MinecraftServer.lambda$spin$0(MinecraftServer.java:312)
+	at java.base/java.lang.Thread.run(Unknown Source)
+[14:17:43] [Server thread/INFO]: Duskshot[local] logged in with entity id 380 at (24.5, 62.0, -2.5)
+[14:17:43] [Server thread/INFO]: Player [Duskshot] joined.
+[14:17:43] [Server thread/INFO]: [Essential Commands] Loading PlayerData for player with uuid '5d7271a7-66ed-36af-8100-cae508dc00b5'.
+[14:17:43] [Server thread/INFO]: System chat: Duskshot joined the game
+[14:17:43] [Server thread/INFO]: [Essential Commands] Loading PlayerProfile for player with uuid '5d7271a7-66ed-36af-8100-cae508dc00b5'.
+[14:17:43] [Server thread/INFO]: Not sending network capabilities to Duskshot as JamLib is not installed
+[14:17:44] [Server thread/INFO]: [MC1-HUMAN-AI] MATCH_REPORT {"bot":"Vanguard","player":"SimAnna","won":false,"duration":11.7,"dmgDealt":15.4,"hits":13,"meleeDmg":15.4,"rangedDmg":0.0,"otherDmg":0.0,"blocks":0,"avgDist":3.3,"heightDiff":-0.37,"unusedGapples":0,"usedFire":false,"sprintedAway":false,"burstDps":1.32,"adapt":4,"dmgByType":{"player":15.4},"vehicleTraps":0,"trapBreaks":0,"retreats":0,"noLosHits":0,"disengaged":false,"maceSmashes":0,"spearHits":13,"shieldBreaks":0,"lavaPushedDmg":0.0,"combatBoxBreaks":0,"states":{"CAN_HIT":11.0},"dmgByState":{"CAN_HIT:player":15.4},"pitSec":0.0,"kill":{"type":"player","state":"CAN_HIT","dmg":5.4}}
+[14:17:44] [Server thread/INFO]: [MC1-HUMAN-AI] FIGHT_SHARES {"bot":"Vanguard","total":15.4,"last":"SimAnna","lastAlly":false,"own":{"SimAnna":15.4},"ally":{}}
+[14:17:44] [Server thread/INFO]: [MC1-HUMAN-AI] KILLED Vanguard BY SimAnna MODE FULL AT 1.88 62.00 1.65 DIM minecraft:overworld
+[14:17:44] [Server thread/INFO]: System chat: 🛡 [Raider] Vanguard was slain by SimAnna
+[14:17:44] [Server thread/INFO]: [MC1-HUMAN-AI] PLAYER 7d906c913f538a0d5d4738b8a29c2b6f {"kind":"npc_death","name":"Vanguard","text":"Vanguard was slain by SimAnna"}
+[14:17:44] [Server thread/INFO]: Vanguard lost connection: 🛡 [Raider] Vanguard died
+[14:17:44] [Server thread/INFO]: System chat: 🛡 [Raider] Vanguard left the game
+[14:17:44] [Server thread/INFO]: [voicechat] Disconnecting client Vanguard
+[14:17:44] [Server thread/INFO]: [MC1-HUMAN-AI] ATTACHED Duskshot style=ARCHER stance=HOSTILE home=(25,62,-2)
+[14:17:44] [Server thread/INFO]: [MC1-HUMAN-AI] POLICY Duskshot adapt=4 gapple=0.45 crit=0.18 axe=true pearl=false pillar=true squad=sq_simanna_2
+[14:17:44] [Server thread/INFO]: [MC1-HUMAN-AI] POLICYEX Duskshot cobweb=false water=false wind=false xbow=true bait=false flank=0.7
+[14:17:44] [Server thread/INFO]: [MC1-HUMAN-AI] STANCE Duskshot -> HOSTILE target=SimAnna
+[14:17:44] [Server thread/INFO]: [MC1-HUMAN-AI] COMBAT_SNAPSHOT {"bot":"Duskshot","player":"SimAnna","squad":"sq_simanna_2","duration":0.0,"meleeDmg":0.0,"rangedDmg":0.0,"otherDmg":0.0,"avgDist":0.0,"shieldSec":0.0,"fleeCount":0,"playerHeals":0,"highGroundSec":0.0,"trappedCount":0,"weapon":"none","biome":"plains","timePhase":"day","raining":false,"npcAllies":0,"playerAllies":0}
+[14:17:47] [Server thread/INFO]: [MC1-HUMAN-AI] MATCH_REPORT {"bot":"Duskshot","player":"SimAnna","won":false,"duration":2.4,"dmgDealt":0.0,"hits":0,"meleeDmg":14.7,"rangedDmg":0.0,"otherDmg":0.0,"blocks":0,"avgDist":20.3,"heightDiff":0.00,"unusedGapples":0,"usedFire":false,"sprintedAway":false,"burstDps":6.12,"adapt":4,"dmgByType":{"player":14.7},"vehicleTraps":0,"trapBreaks":0,"retreats":0,"noLosHits":0,"disengaged":false,"maceSmashes":0,"spearHits":0,"shieldBreaks":0,"lavaPushedDmg":0.0,"combatBoxBreaks":0,"states":{"CAN_HIT":2.3},"dmgByState":{"CAN_HIT:player":14.7},"pitSec":0.0,"kill":{"type":"player","state":"CAN_HIT","dmg":14.7}}
+[14:17:47] [Server thread/INFO]: [MC1-HUMAN-AI] FIGHT_SHARES {"bot":"Duskshot","total":60.0,"last":"SimAnna","lastAlly":false,"own":{"SimAnna":60.0},"ally":{}}
+[14:17:47] [Server thread/INFO]: [MC1-HUMAN-AI] KILLED Duskshot BY SimAnna MODE FULL AT 17.60 62.00 5.08 DIM minecraft:overworld
+[14:17:47] [Server thread/INFO]: System chat: 🏹 [Raider] Duskshot was slain by SimAnna
+[14:17:47] [Server thread/INFO]: [MC1-HUMAN-AI] PLAYER 7d906c913f538a0d5d4738b8a29c2b6f {"kind":"npc_death","name":"Duskshot","text":"Duskshot was slain by SimAnna"}
+[14:17:47] [Server thread/INFO]: Duskshot lost connection: 🏹 [Raider] Duskshot died
+[14:17:47] [Server thread/INFO]: System chat: 🏹 [Raider] Duskshot left the game
+[14:17:47] [Server thread/INFO]: [voicechat] Disconnecting client Duskshot
+[14:17:49] [Server thread/INFO]: [MC1-HUMAN-AI] PLAYER 7d906c913f538a0d5d4738b8a29c2b6f {"kind":"chat","name":"SimAnna","text":"@god open trial 3 here in waves"}
+[14:17:49] [Server thread/INFO]: [Not Secure] <SimAnna> @god open trial 3 here in waves
+[14:17:49] [Server thread/INFO]: Vanguard[local] logged in with entity id 392 at (-0.5, 62.0, 23.5)
+[14:17:49] [Server thread/INFO]: Player [Vanguard] joined.
+[14:17:49] [Server thread/INFO]: [Essential Commands] Loading PlayerData for player with uuid '62cca10b-57ae-3bbe-b05b-e193fa6fcfdf'.
+[14:17:50] [Server thread/INFO]: System chat: 🛡 [Raider] Vanguard joined the game
+[14:17:50] [Server thread/INFO]: [Essential Commands] Loading PlayerProfile for player with uuid '62cca10b-57ae-3bbe-b05b-e193fa6fcfdf'.
+[14:17:50] [Server thread/INFO]: Not sending network capabilities to Vanguard as JamLib is not installed
+[14:17:50] [Server thread/INFO]: [MC1-HUMAN-AI] ATTACHED Vanguard style=LANCER stance=HOSTILE home=(0,62,24)
+[14:17:50] [Server thread/INFO]: [MC1-HUMAN-AI] POLICY Vanguard adapt=6 gapple=0.45 crit=0.4 axe=true pearl=true pillar=true squad=sq_simanna_3
+[14:17:50] [Server thread/INFO]: [MC1-HUMAN-AI] POLICYEX Vanguard cobweb=false water=false wind=false xbow=false bait=false flank=0.25
+[14:17:50] [Server thread/INFO]: [MC1-HUMAN-AI] STANCE Vanguard -> HOSTILE target=SimAnna
+[14:17:50] [Server thread/INFO]: [MC1-HUMAN-AI] MOUNTED Vanguard onto Valoria Warhorse (tag=mc1_mount_vanguard)
+[14:17:50] [Server thread/INFO]: [MC1-HUMAN-AI] COMBAT_SNAPSHOT {"bot":"Vanguard","player":"SimAnna","squad":"sq_simanna_3","duration":0.0,"meleeDmg":0.0,"rangedDmg":0.0,"otherDmg":0.0,"avgDist":0.0,"shieldSec":0.0,"fleeCount":0,"playerHeals":0,"highGroundSec":0.0,"trappedCount":0,"weapon":"tide_armor_trim_smithing_template","biome":"plains","timePhase":"day","raining":false,"npcAllies":0,"playerAllies":0}
+[14:17:50] [Server thread/INFO]: [MC1-HUMAN-AI] TELEPORT Vanguard move=ENDER_PEARL combat=true cd_ticks=400 dist=23.0 tick=2897
+[14:17:51] [Server thread/INFO]: [MC1-HUMAN-AI] PVP_SKILL Vanguard SPEAR_STRIKE dmg=0.6 target=SimAnna
+[14:17:52] [Server thread/INFO]: [MC1-HUMAN-AI] PVP_SKILL Vanguard SPEAR_STRIKE dmg=0.6 target=SimAnna
+[14:17:53] [Server thread/INFO]: [MC1-HUMAN-AI] MATCH_REPORT {"bot":"Vanguard","player":"SimAnna","won":false,"duration":2.5,"dmgDealt":1.2,"hits":2,"meleeDmg":14.4,"rangedDmg":0.0,"otherDmg":0.0,"blocks":0,"avgDist":8.3,"heightDiff":-0.34,"unusedGapples":0,"usedFire":false,"sprintedAway":false,"burstDps":5.76,"adapt":6,"dmgByType":{"player":14.4},"vehicleTraps":0,"trapBreaks":0,"retreats":0,"noLosHits":0,"disengaged":false,"maceSmashes":0,"spearHits":2,"shieldBreaks":0,"lavaPushedDmg":0.0,"combatBoxBreaks":0,"states":{"CAN_HIT":2.5},"dmgByState":{"CAN_HIT:player":14.4},"pitSec":0.0,"kill":{"type":"player","state":"CAN_HIT","dmg":14.4}}
+[14:17:53] [Server thread/INFO]: [MC1-HUMAN-AI] FIGHT_SHARES {"bot":"Vanguard","total":60.0,"last":"SimAnna","lastAlly":false,"own":{"SimAnna":60.0},"ally":{}}
+[14:17:53] [Server thread/INFO]: [MC1-HUMAN-AI] KILLED Vanguard BY SimAnna MODE FULL AT -0.04 62.00 -2.18 DIM minecraft:overworld
+[14:17:53] [Server thread/INFO]: System chat: 🛡 [Raider] Vanguard was slain by SimAnna
+[14:17:53] [Server thread/INFO]: [MC1-HUMAN-AI] PLAYER 7d906c913f538a0d5d4738b8a29c2b6f {"kind":"npc_death","name":"Vanguard","text":"Vanguard was slain by SimAnna"}
+[14:17:53] [Server thread/INFO]: Vanguard lost connection: 🛡 [Raider] Vanguard died
+[14:17:53] [Server thread/INFO]: System chat: 🛡 [Raider] Vanguard left the game
+[14:17:53] [Server thread/INFO]: [voicechat] Disconnecting client Vanguard
+[14:17:53] [Server thread/INFO]: Duskshot[local] logged in with entity id 399 at (-0.5, 62.0, -17.5)
+[14:17:53] [Server thread/INFO]: Player [Duskshot] joined.
+[14:17:53] [Server thread/INFO]: [Essential Commands] Loading PlayerData for player with uuid '5d7271a7-66ed-36af-8100-cae508dc00b5'.
+[14:17:53] [Server thread/INFO]: System chat: 🏹 [Raider] Duskshot joined the game
+[14:17:53] [Server thread/INFO]: [Essential Commands] Loading PlayerProfile for player with uuid '5d7271a7-66ed-36af-8100-cae508dc00b5'.
+[14:17:53] [Server thread/INFO]: Not sending network capabilities to Duskshot as JamLib is not installed
+[14:17:54] [Server thread/INFO]: [MC1-HUMAN-AI] ATTACHED Duskshot style=ARCHER stance=HOSTILE home=(0,62,-17)
+[14:17:54] [Server thread/INFO]: [MC1-HUMAN-AI] POLICY Duskshot adapt=6 gapple=0.45 crit=0.23 axe=true pearl=true pillar=true squad=sq_simanna_3
+[14:17:54] [Server thread/INFO]: [MC1-HUMAN-AI] POLICYEX Duskshot cobweb=false water=false wind=false xbow=true bait=false flank=0.7
+[14:17:54] [Server thread/INFO]: [MC1-HUMAN-AI] STANCE Duskshot -> HOSTILE target=SimAnna
+[14:17:54] [Server thread/INFO]: [MC1-HUMAN-AI] COMBAT_SNAPSHOT {"bot":"Duskshot","player":"SimAnna","squad":"sq_simanna_3","duration":0.0,"meleeDmg":0.0,"rangedDmg":0.0,"otherDmg":0.0,"avgDist":0.0,"shieldSec":0.0,"fleeCount":0,"playerHeals":0,"highGroundSec":0.0,"trappedCount":0,"weapon":"tide_armor_trim_smithing_template","biome":"plains","timePhase":"day","raining":false,"npcAllies":0,"playerAllies":0}
+[14:17:54] [Server thread/INFO]: [MC1-HUMAN-AI] TELEPORT Duskshot move=ENDER_PEARL combat=true cd_ticks=400 dist=18.0 tick=2974
+[14:17:54] [Server thread/INFO]: Acolyte[local] logged in with entity id 404 at (-8.5, 62.0, -14.5)
+[14:17:54] [Server thread/INFO]: Player [Acolyte] joined.
+[14:17:54] [Server thread/INFO]: [Essential Commands] Loading PlayerData for player with uuid '6a195061-0cfb-348c-9c71-8c86ac835cda'.
+[14:17:54] [Server thread/INFO]: System chat: Acolyte joined the game
+[14:17:54] [Server thread/INFO]: [Essential Commands] Loading PlayerProfile for player with uuid '6a195061-0cfb-348c-9c71-8c86ac835cda'.
+[14:17:54] [Server thread/INFO]: Not sending network capabilities to Acolyte as JamLib is not installed
+[14:17:55] [Server thread/INFO]: [MC1-HUMAN-AI] ATTACHED Acolyte style=CLERIC stance=HOSTILE home=(-8,62,-14)
+[14:17:55] [Server thread/INFO]: [MC1-HUMAN-AI] POLICY Acolyte adapt=6 gapple=0.45 crit=0.37 axe=true pearl=true pillar=true squad=sq_simanna_3
+[14:17:55] [Server thread/INFO]: [MC1-HUMAN-AI] POLICYEX Acolyte cobweb=false water=false wind=false xbow=false bait=false flank=0.25
+[14:17:55] [Server thread/INFO]: [MC1-HUMAN-AI] STANCE Acolyte -> HOSTILE target=SimAnna
+[14:17:55] [Server thread/INFO]: [MC1-HUMAN-AI] COMBAT_SNAPSHOT {"bot":"Acolyte","player":"SimAnna","squad":"sq_simanna_3","duration":0.0,"meleeDmg":0.0,"rangedDmg":0.0,"otherDmg":0.0,"avgDist":0.0,"shieldSec":0.0,"fleeCount":0,"playerHeals":0,"highGroundSec":0.0,"trappedCount":0,"weapon":"tide_armor_trim_smithing_template","biome":"plains","timePhase":"day","raining":false,"npcAllies":1,"playerAllies":0}
+[14:17:55] [Server thread/INFO]: Player SimAnna standing on air - force-sending blocks below
+[14:17:56] [Server thread/INFO]: [MC1-HUMAN-AI] TELEPORT Acolyte move=ENDER_PEARL combat=true cd_ticks=400 dist=13.8 tick=3011
+[14:17:57] [Server thread/INFO]: [MC1-HUMAN-AI] BIG_MOVE Acolyte spell_potion WARN
+[14:17:57] [Server thread/INFO]: [MC1-HUMAN-AI] BIG_MOVE Acolyte spell_potion LAND
+[14:17:59] [Server thread/INFO]: [MC1-HUMAN-AI] MATCH_REPORT {"bot":"Duskshot","player":"SimAnna","won":true,"duration":4.3,"dmgDealt":21.0,"hits":3,"meleeDmg":0.0,"rangedDmg":0.0,"otherDmg":0.0,"blocks":0,"avgDist":11.9,"heightDiff":-0.02,"unusedGapples":0,"usedFire":false,"sprintedAway":false,"burstDps":0.00,"adapt":6,"dmgByType":{},"vehicleTraps":0,"trapBreaks":0,"retreats":0,"noLosHits":0,"disengaged":false,"maceSmashes":0,"spearHits":0,"shieldBreaks":0,"lavaPushedDmg":0.0,"combatBoxBreaks":0,"states":{"CAN_HIT":4.3},"dmgByState":{},"pitSec":0.0}
+[14:17:59] [Server thread/INFO]: [MC1-HUMAN-AI] NPC_VICTORY Duskshot OVER SimAnna
+[14:17:59] [Server thread/INFO]: System chat: SimAnna didn't want to live in the same world as 🏹 [Raider] Duskshot
+[14:17:59] [Server thread/INFO]: [MC1-HUMAN-AI] PLAYER 7d906c913f538a0d5d4738b8a29c2b6f {"kind":"death","name":"SimAnna","text":"SimAnna fell out of the world"}
+[14:17:59] [Server thread/INFO]: [MC1-HUMAN-AI] DETACHED Acolyte
+[14:17:59] [Server thread/INFO]: Acolyte lost connection: Killed
+[14:17:59] [Server thread/INFO]: System chat: ✚ [Raider] Acolyte left the game
+[14:17:59] [Server thread/INFO]: [voicechat] Disconnecting client Acolyte
+[14:17:59] [Server thread/INFO]: [MC1-HUMAN-AI] DETACHED Duskshot
+[14:17:59] [Server thread/INFO]: Duskshot lost connection: Killed
+[14:17:59] [Server thread/INFO]: System chat: 🏹 [Raider] Duskshot left the game
+[14:17:59] [Server thread/INFO]: [voicechat] Disconnecting client Duskshot
+[14:18:05] [Server thread/INFO]: [MC1-HUMAN-AI] PLAYER 7d906c913f538a0d5d4738b8a29c2b6f {"kind":"chat","name":"SimAnna","text":"@god continue the trial"}
+[14:18:05] [Server thread/INFO]: [Not Secure] <SimAnna> @god continue the trial
+[14:18:05] [Server thread/INFO]: Duskshot[local] logged in with entity id 415 at (10.5, 62.0, -7.5)
+[14:18:05] [Server thread/INFO]: Player [Duskshot] joined.
+[14:18:05] [Server thread/INFO]: [Essential Commands] Loading PlayerData for player with uuid '5d7271a7-66ed-36af-8100-cae508dc00b5'.
+[14:18:05] [Server thread/INFO]: System chat: 🏹 [Raider] Duskshot joined the game
+[14:18:05] [Server thread/INFO]: [Essential Commands] Loading PlayerProfile for player with uuid '5d7271a7-66ed-36af-8100-cae508dc00b5'.
+[14:18:05] [Server thread/INFO]: Not sending network capabilities to Duskshot as JamLib is not installed
+[14:18:06] [Server thread/INFO]: [MC1-HUMAN-AI] ATTACHED Duskshot style=ARCHER stance=HOSTILE home=(11,62,-7)
+[14:18:06] [Server thread/INFO]: [MC1-HUMAN-AI] COMBAT_SNAPSHOT {"bot":"Duskshot","player":"SimAnna","squad":"","duration":0.0,"meleeDmg":0.0,"rangedDmg":0.0,"otherDmg":0.0,"avgDist":0.0,"shieldSec":0.0,"fleeCount":0,"playerHeals":0,"highGroundSec":0.0,"trappedCount":0,"weapon":"tide_armor_trim_smithing_template","biome":"plains","timePhase":"day","raining":false,"npcAllies":0,"playerAllies":0}
+[14:18:06] [Server thread/INFO]: [MC1-HUMAN-AI] POLICY Duskshot adapt=6 gapple=0.45 crit=0.23 axe=true pearl=true pillar=true squad=sq_simanna_3
+[14:18:06] [Server thread/INFO]: [MC1-HUMAN-AI] POLICYEX Duskshot cobweb=false water=false wind=false xbow=true bait=false flank=0.7
+[14:18:06] [Server thread/INFO]: [MC1-HUMAN-AI] STANCE Duskshot -> HOSTILE target=SimAnna
+[14:18:06] [Server thread/INFO]: [MC1-HUMAN-AI] WEAKNESS Duskshot -> water
+[14:18:06] [Server thread/INFO]: Acolyte[local] logged in with entity id 417 at (-8.5, 62.0, -13.5)
+[14:18:06] [Server thread/INFO]: Player [Acolyte] joined.
+[14:18:06] [Server thread/INFO]: [Essential Commands] Loading PlayerData for player with uuid '6a195061-0cfb-348c-9c71-8c86ac835cda'.
+[14:18:06] [Server thread/INFO]: System chat: ✚ [Raider] Acolyte joined the game
+[14:18:06] [Server thread/INFO]: [Essential Commands] Loading PlayerProfile for player with uuid '6a195061-0cfb-348c-9c71-8c86ac835cda'.
+[14:18:06] [Server thread/INFO]: Not sending network capabilities to Acolyte as JamLib is not installed
+[14:18:07] [Server thread/INFO]: [MC1-HUMAN-AI] TELEPORT Duskshot move=ENDER_PEARL combat=true cd_ticks=400 dist=13.0 tick=3222
+[14:18:07] [Server thread/INFO]: [MC1-HUMAN-AI] ATTACHED Acolyte style=CLERIC stance=HOSTILE home=(-8,62,-13)
+[14:18:07] [Server thread/INFO]: [MC1-HUMAN-AI] POLICY Acolyte adapt=6 gapple=0.45 crit=0.37 axe=true pearl=true pillar=true squad=sq_simanna_3
+[14:18:07] [Server thread/INFO]: [MC1-HUMAN-AI] POLICYEX Acolyte cobweb=false water=false wind=false xbow=false bait=false flank=0.25
+[14:18:07] [Server thread/INFO]: [MC1-HUMAN-AI] STANCE Acolyte -> HOSTILE target=SimAnna
+[14:18:07] [Server thread/INFO]: Player SimAnna standing on air - force-sending blocks below
+[14:18:07] [Server thread/INFO]: [MC1-HUMAN-AI] COMBAT_SNAPSHOT {"bot":"Acolyte","player":"SimAnna","squad":"sq_simanna_3","duration":0.0,"meleeDmg":0.0,"rangedDmg":0.0,"otherDmg":0.0,"avgDist":0.0,"shieldSec":0.0,"fleeCount":0,"playerHeals":0,"highGroundSec":0.0,"trappedCount":0,"weapon":"tide_armor_trim_smithing_template","biome":"plains","timePhase":"day","raining":false,"npcAllies":1,"playerAllies":0}
+[14:18:07] [Server thread/INFO]: [MC1-HUMAN-AI] TELEPORT Acolyte move=ENDER_PEARL combat=true cd_ticks=400 dist=14.0 tick=3237
+[14:18:08] [Server thread/INFO]: [MC1-HUMAN-AI] BIG_MOVE Acolyte spell_potion WARN
+[14:18:08] [Server thread/INFO]: [MC1-HUMAN-AI] MATCH_REPORT {"bot":"Duskshot","player":"SimAnna","won":false,"duration":2.4,"dmgDealt":8.0,"hits":1,"meleeDmg":12.3,"rangedDmg":0.0,"otherDmg":5.0,"blocks":0,"avgDist":13.3,"heightDiff":0.00,"unusedGapples":0,"usedFire":false,"sprintedAway":false,"burstDps":7.36,"adapt":6,"dmgByType":{"fall":5.0,"player":12.3},"vehicleTraps":0,"trapBreaks":0,"retreats":0,"noLosHits":0,"disengaged":false,"maceSmashes":0,"spearHits":0,"shieldBreaks":0,"lavaPushedDmg":0.0,"combatBoxBreaks":0,"states":{"CAN_HIT":2.3},"dmgByState":{"CAN_HIT:fall":5.0,"CAN_HIT:player":12.3},"pitSec":0.0,"kill":{"type":"player","state":"CAN_HIT","dmg":12.3}}
+[14:18:08] [Server thread/INFO]: [MC1-HUMAN-AI] FIGHT_SHARES {"bot":"Duskshot","total":17.3,"last":"SimAnna","lastAlly":false,"own":{"SimAnna":12.3},"ally":{}}
+[14:18:08] [Server thread/INFO]: [MC1-HUMAN-AI] KILLED Duskshot BY SimAnna MODE FULL AT -12.25 62.00 8.94 DIM minecraft:overworld
+[14:18:08] [Server thread/INFO]: System chat: 🏹 [Raider] Duskshot was slain by SimAnna
+[14:18:08] [Server thread/INFO]: [MC1-HUMAN-AI] PLAYER 7d906c913f538a0d5d4738b8a29c2b6f {"kind":"npc_death","name":"Duskshot","text":"Duskshot was slain by SimAnna"}
+[14:18:08] [Server thread/INFO]: Duskshot lost connection: 🏹 [Raider] Duskshot died
+[14:18:08] [Server thread/INFO]: System chat: 🏹 [Raider] Duskshot left the game
+[14:18:08] [Server thread/INFO]: [voicechat] Disconnecting client Duskshot
+[14:18:09] [Server thread/INFO]: [MC1-HUMAN-AI] BIG_MOVE Acolyte spell_potion LAND
+[14:18:09] [Server thread/INFO]: [MC1-HUMAN-AI] MATCH_REPORT {"bot":"Acolyte","player":"SimAnna","won":false,"duration":2.5,"dmgDealt":0.0,"hits":0,"meleeDmg":14.4,"rangedDmg":0.0,"otherDmg":0.0,"blocks":0,"avgDist":14.4,"heightDiff":-0.36,"unusedGapples":0,"usedFire":false,"sprintedAway":false,"burstDps":5.88,"adapt":6,"dmgByType":{"player":14.4},"vehicleTraps":0,"trapBreaks":0,"retreats":0,"noLosHits":0,"disengaged":false,"maceSmashes":0,"spearHits":0,"shieldBreaks":0,"lavaPushedDmg":0.0,"combatBoxBreaks":0,"states":{"CHASING":1.8},"dmgByState":{"CHASING:player":14.4},"pitSec":0.0,"kill":{"type":"player","state":"CHASING","dmg":14.4}}
+[14:18:09] [Server thread/INFO]: [MC1-HUMAN-AI] FIGHT_SHARES {"bot":"Acolyte","total":60.0,"last":"SimAnna","lastAlly":false,"own":{"SimAnna":60.0},"ally":{}}
+[14:18:09] [Server thread/INFO]: [MC1-HUMAN-AI] KILLED Acolyte BY SimAnna MODE FULL AT 7.13 62.50 12.83 DIM minecraft:overworld
+[14:18:09] [Server thread/INFO]: System chat: ✚ [Raider] Acolyte was slain by SimAnna
+[14:18:09] [Server thread/INFO]: [MC1-HUMAN-AI] PLAYER 7d906c913f538a0d5d4738b8a29c2b6f {"kind":"npc_death","name":"Acolyte","text":"Acolyte was slain by SimAnna"}
+[14:18:09] [Server thread/INFO]: Acolyte lost connection: ✚ [Raider] Acolyte died
+[14:18:09] [Server thread/INFO]: System chat: ✚ [Raider] Acolyte left the game
+[14:18:09] [Server thread/INFO]: [voicechat] Disconnecting client Acolyte
+[14:18:09] [Server thread/INFO]: System chat: SimAnna has made the advancement [Diamonds!]
+[14:18:12] [Server thread/INFO]: [MC1-HUMAN-AI] PLAYER 7d906c913f538a0d5d4738b8a29c2b6f {"kind":"chat","name":"SimAnna","text":"!trial 4 in waves"}
+[14:18:12] [Server thread/INFO]: [Not Secure] <SimAnna> !trial 4 in waves
+[14:18:12] [Server thread/INFO]: Ignis[local] logged in with entity id 432 at (28.5, 62.0, 4.5)
+[14:18:12] [Server thread/INFO]: Player [Ignis] joined.
+[14:18:12] [Server thread/INFO]: [Essential Commands] Loading PlayerData for player with uuid '2adf0afb-76e4-3cbe-8cab-015eecb6497b'.
+[14:18:12] [Server thread/INFO]: System chat: Ignis joined the game
+[14:18:12] [Server thread/INFO]: [Essential Commands] Loading PlayerProfile for player with uuid '2adf0afb-76e4-3cbe-8cab-015eecb6497b'.
+[14:18:12] [Server thread/INFO]: Not sending network capabilities to Ignis as JamLib is not installed
+[14:18:13] [Server thread/INFO]: [MC1-HUMAN-AI] ATTACHED Ignis style=KNIGHT stance=HOSTILE home=(29,62,5)
+[14:18:13] [Server thread/INFO]: [MC1-HUMAN-AI] POLICY Ignis adapt=8 gapple=0.45 crit=0.38 axe=true pearl=true pillar=true squad=sq_simanna_4
+[14:18:13] [Server thread/INFO]: [MC1-HUMAN-AI] POLICYEX Ignis cobweb=true water=true wind=true xbow=false bait=false flank=0.25
+[14:18:13] [Server thread/INFO]: [MC1-HUMAN-AI] STANCE Ignis -> HOSTILE target=SimAnna
+[14:18:13] [Server thread/INFO]: [MC1-HUMAN-AI] MOUNTED Ignis onto Cinder Charger (tag=mc1_mount_ignis)
+[14:18:13] [Server thread/INFO]: [MC1-HUMAN-AI] COMBAT_SNAPSHOT {"bot":"Ignis","player":"SimAnna","squad":"sq_simanna_4","duration":0.0,"meleeDmg":0.0,"rangedDmg":0.0,"otherDmg":0.0,"avgDist":0.0,"shieldSec":0.0,"fleeCount":0,"playerHeals":0,"highGroundSec":0.0,"trappedCount":0,"weapon":"tide_armor_trim_smithing_template","biome":"plains","timePhase":"day","raining":false,"npcAllies":0,"playerAllies":0}
+[14:18:13] [Server thread/INFO]: [MC1-HUMAN-AI] TELEPORT Ignis move=ENDER_PEARL combat=true cd_ticks=400 dist=28.0 tick=3352
+[14:18:14] [Server thread/INFO]: [MC1-HUMAN-AI] BIG_MOVE Ignis smash WARN
+[14:18:15] [Server thread/INFO]: [MC1-HUMAN-AI] BIG_MOVE Ignis smash LAND
+[14:18:16] [Server thread/INFO]: [MC1-HUMAN-AI] PVP_SKILL Ignis MACE_SMASH dmg=12.3 target=SimAnna
+[14:18:16] [Server thread/INFO]: [MC1-HUMAN-AI] PVP_SKILL Ignis SMASH_DIRECT target=SimAnna
+[14:18:19] [Server thread/INFO]: [MC1-HUMAN-AI] BIG_MOVE Ignis spell_ash WARN
+[14:18:20] [Server thread/INFO]: [MC1-HUMAN-AI] BIG_MOVE Ignis spell_ash LAND
+[14:18:20] [Server thread/INFO]: Player SimAnna standing on air - force-sending blocks below
+[14:18:24] [Server thread/INFO]: [MC1-HUMAN-AI] BIG_MOVE Ignis skyfall WARN
+[14:18:25] [Server thread/INFO]: [MC1-HUMAN-AI] BIG_MOVE Ignis skyfall LAND
+[14:18:25] [Server thread/INFO]: [MC1-HUMAN-AI] SIGNATURE Ignis SKYFALL at SimAnna
+[14:18:27] [Server thread/INFO]: [MC1-HUMAN-AI] PVP_SKILL Ignis MACE_SMASH dmg=18.6 target=SimAnna
+[14:18:27] [Server thread/INFO]: [MC1-HUMAN-AI] PVP_SKILL Ignis SKYFALL_DIRECT target=SimAnna
+[14:18:31] [Server thread/INFO]: Player SimAnna standing on air - force-sending blocks below
+[14:18:31] [Server thread/INFO]: [MC1-HUMAN-AI] BIG_MOVE Ignis spell_ash WARN
+[14:18:32] [Server thread/INFO]: [MC1-HUMAN-AI] BIG_MOVE Ignis spell_ash LAND
+[14:18:36] [Server thread/INFO]: [MC1-HUMAN-AI] BIG_MOVE Ignis smash WARN
+[14:18:37] [Server thread/INFO]: [MC1-HUMAN-AI] BIG_MOVE Ignis smash LAND
+[14:18:38] [Server thread/INFO]: [MC1-HUMAN-AI] PVP_SKILL Ignis MACE_SMASH dmg=12.3 target=SimAnna
+[14:18:38] [Server thread/INFO]: [MC1-HUMAN-AI] PVP_SKILL Ignis SMASH_DIRECT target=SimAnna
+[14:18:40] [Server thread/INFO]: [MC1-HUMAN-AI] BIG_MOVE Ignis spell_meteor WARN
+[14:18:41] [Server thread/INFO]: [MC1-HUMAN-AI] BIG_MOVE Ignis spell_meteor LAND
+[14:18:41] [Server thread/INFO]: [MC1-HUMAN-AI] SIGNATURE Ignis METEOR at SimAnna
+[14:18:42] [Server thread/INFO]: [MC1-HUMAN-AI] PVP_SKILL Ignis METEOR target=SimAnna
+[14:18:42] [Server thread/INFO]: Player SimAnna standing on air - force-sending blocks below
+[14:18:46] [Server thread/INFO]: [MC1-HUMAN-AI] BIG_MOVE Ignis smash WARN
+[14:18:47] [Server thread/INFO]: [MC1-HUMAN-AI] BIG_MOVE Ignis smash LAND
+[14:18:48] [Server thread/INFO]: [MC1-HUMAN-AI] PVP_SKILL Ignis MACE_SMASH dmg=12.3 target=SimAnna
+[14:18:48] [Server thread/INFO]: [MC1-HUMAN-AI] PVP_SKILL Ignis SMASH_DIRECT target=SimAnna
+[14:18:52] [Server thread/INFO]: [MC1-HUMAN-AI] BIG_MOVE Ignis spell_ash WARN
+[14:18:53] [Server thread/INFO]: [MC1-HUMAN-AI] BIG_MOVE Ignis spell_ash LAND
+[14:18:56] [Server thread/INFO]: [MC1-HUMAN-AI] COMBAT_CUE Ignis SimAnna COMBO
+[14:18:56] [Server thread/INFO]: Player SimAnna standing on air - force-sending blocks below
+[14:18:57] [Server thread/INFO]: [MC1-HUMAN-AI] BIG_MOVE Ignis smash WARN
+[14:18:58] [Server thread/INFO]: [MC1-HUMAN-AI] BIG_MOVE Ignis smash LAND
+[14:18:59] [Server thread/INFO]: [MC1-HUMAN-AI] PVP_SKILL Ignis MACE_SMASH dmg=12.3 target=SimAnna
+[14:18:59] [Server thread/INFO]: [MC1-HUMAN-AI] PVP_SKILL Ignis SMASH_DIRECT target=SimAnna
+[14:19:01] [Server thread/INFO]: [MC1-HUMAN-AI] BIG_MOVE Ignis spell_lava WARN
+[14:19:02] [Server thread/INFO]: [MC1-HUMAN-AI] BIG_MOVE Ignis spell_lava LAND
+[14:19:02] [Server thread/INFO]: [MC1-HUMAN-AI] SIGNATURE Ignis LAVA at SimAnna
+[14:19:04] [Server thread/INFO]: [MC1-HUMAN-AI] PVP_SKILL Ignis LAVA target=SimAnna
+[14:19:04] [Server thread/INFO]: [MC1-HUMAN-AI] PVP_SKILL Ignis LAVA target=SimAnna
+[14:19:05] [Server thread/INFO]: [MC1-HUMAN-AI] PVP_SKILL Ignis LAVA target=SimAnna
+[14:19:05] [Server thread/INFO]: [MC1-HUMAN-AI] PVP_SKILL Ignis LAVA target=SimAnna
+[14:19:06] [Server thread/INFO]: [MC1-HUMAN-AI] PVP_SKILL Ignis LAVA target=SimAnna
+[14:19:07] [Server thread/INFO]: Player SimAnna standing on air - force-sending blocks below
+[14:19:07] [Server thread/INFO]: [MC1-HUMAN-AI] BIG_MOVE Ignis spell_ash WARN
+[14:19:08] [Server thread/INFO]: [MC1-HUMAN-AI] BIG_MOVE Ignis spell_ash LAND
+[14:19:11] [Server thread/INFO]: [MC1-HUMAN-AI] BIG_MOVE Ignis smash WARN
+[14:19:12] [Server thread/INFO]: [MC1-HUMAN-AI] MATCH_REPORT {"bot":"Ignis","player":"SimAnna","won":false,"duration":58.6,"dmgDealt":143.8,"hits":37,"meleeDmg":28.8,"rangedDmg":0.0,"otherDmg":0.0,"blocks":0,"avgDist":3.9,"heightDiff":-0.28,"unusedGapples":0,"usedFire":false,"sprintedAway":false,"burstDps":0.49,"adapt":8,"dmgByType":{"player":28.8},"vehicleTraps":0,"trapBreaks":0,"retreats":0,"noLosHits":0,"disengaged":false,"maceSmashes":5,"spearHits":0,"shieldBreaks":0,"lavaPushedDmg":0.0,"combatBoxBreaks":0,"states":{"CAN_HIT":35.8},"dmgByState":{"CAN_HIT:player":28.8},"pitSec":0.0,"kill":{"type":"player","state":"CAN_HIT","dmg":28.8}}
+[14:19:12] [Server thread/INFO]: [MC1-HUMAN-AI] FIGHT_SHARES {"bot":"Ignis","total":60.0,"last":"SimAnna","lastAlly":false,"own":{"SimAnna":60.0},"ally":{}}
+[14:19:12] [Server thread/INFO]: [MC1-HUMAN-AI] KILLED Ignis BY SimAnna MODE FULL AT 3.50 62.00 0.50 DIM minecraft:overworld
+[14:19:12] [Server thread/INFO]: System chat: 🌋 [Boss] Ignis was slain by SimAnna
+[14:19:12] [Server thread/INFO]: [MC1-HUMAN-AI] PLAYER 7d906c913f538a0d5d4738b8a29c2b6f {"kind":"npc_death","name":"Ignis","text":"Ignis was slain by SimAnna"}
+[14:19:12] [Server thread/INFO]: Ignis lost connection: 🌋 [Boss] Ignis died
+[14:19:12] [Server thread/INFO]: System chat: 🌋 [Boss] Ignis left the game
+[14:19:12] [Server thread/INFO]: [voicechat] Disconnecting client Ignis
+[14:19:35] [Server thread/INFO]: Valkyr[local] logged in with entity id 447 at (-11.5, 62.0, -7.5)
+[14:19:35] [Server thread/INFO]: Player [Valkyr] joined.
+[14:19:35] [Server thread/INFO]: [Essential Commands] Loading PlayerData for player with uuid 'faf29ca5-2191-34ac-8612-979aa67901e2'.
+[14:19:35] [Server thread/INFO]: System chat: Valkyr joined the game
+[14:19:35] [Server thread/INFO]: [Essential Commands] Loading PlayerProfile for player with uuid 'faf29ca5-2191-34ac-8612-979aa67901e2'.
+[14:19:35] [Server thread/INFO]: Not sending network capabilities to Valkyr as JamLib is not installed
+[14:19:36] [Server thread/INFO]: [MC1-HUMAN-AI] ATTACHED Valkyr style=VOIDWALKER stance=HOSTILE home=(-11,62,-7)
+[14:19:36] [Server thread/INFO]: [MC1-HUMAN-AI] POLICY Valkyr adapt=8 gapple=0.45 crit=0.42 axe=true pearl=true pillar=true squad=sq_simanna_4
+[14:19:36] [Server thread/INFO]: [MC1-HUMAN-AI] POLICYEX Valkyr cobweb=true water=true wind=true xbow=false bait=true flank=0.45
+[14:19:36] [Server thread/INFO]: [MC1-HUMAN-AI] STANCE Valkyr -> HOSTILE target=SimAnna
+[14:19:36] [Server thread/INFO]: [MC1-HUMAN-AI] COMBAT_SNAPSHOT {"bot":"Valkyr","player":"SimAnna","squad":"sq_simanna_4","duration":0.0,"meleeDmg":0.0,"rangedDmg":0.0,"otherDmg":0.0,"avgDist":0.0,"shieldSec":0.0,"fleeCount":0,"playerHeals":0,"highGroundSec":0.0,"trappedCount":0,"weapon":"tide_armor_trim_smithing_template","biome":"plains","timePhase":"day","raining":false,"npcAllies":0,"playerAllies":0}
+[14:19:36] [Server thread/INFO]: [MC1-HUMAN-AI] TELEPORT Valkyr move=ENDER_PEARL combat=true cd_ticks=400 dist=14.4 tick=5002
+[14:19:37] [Server thread/INFO]: Player SimAnna standing on air - force-sending blocks below
+[14:19:40] [Server thread/INFO]: [MC1-HUMAN-AI] DETACHED Valkyr
+[14:19:40] [Server thread/INFO]: Valkyr lost connection: Killed
+[14:19:40] [Server thread/INFO]: System chat: 🌌 [Boss] Valkyr left the game
+[14:19:40] [Server thread/INFO]: [voicechat] Disconnecting client Valkyr
+[14:19:40] [Server thread/INFO]: [MC1-HUMAN-AI] GOD_HOVER Aetherion mode=HOVER anchor=(0,64,1) summoner=SimAnna
+[14:19:40] [Server thread/INFO]: [MC1-HUMAN-AI] PLAYER 7d906c913f538a0d5d4738b8a29c2b6f {"kind":"chat","name":"SimAnna","text":"!trial"}
+[14:19:40] [Server thread/INFO]: [Not Secure] <SimAnna> !trial
+[14:19:40] [Server thread/INFO]: Valkyr[local] logged in with entity id 453 at (8.5, 62.0, 14.5)
+[14:19:40] [Server thread/INFO]: Player [Valkyr] joined.
+[14:19:40] [Server thread/INFO]: [Essential Commands] Loading PlayerData for player with uuid 'faf29ca5-2191-34ac-8612-979aa67901e2'.
+[14:19:40] [Server thread/INFO]: System chat: 🌌 [Boss] Valkyr joined the game
+[14:19:40] [Server thread/INFO]: [Essential Commands] Loading PlayerProfile for player with uuid 'faf29ca5-2191-34ac-8612-979aa67901e2'.
+[14:19:40] [Server thread/INFO]: Not sending network capabilities to Valkyr as JamLib is not installed
+[14:19:41] [Server thread/INFO]: [MC1-HUMAN-AI] ATTACHED Valkyr style=VOIDWALKER stance=HOSTILE home=(9,62,15)
+[14:19:41] [Server thread/INFO]: [MC1-HUMAN-AI] POLICY Valkyr adapt=8 gapple=0.45 crit=0.42 axe=true pearl=true pillar=true squad=sq_simanna_4
+[14:19:41] [Server thread/INFO]: [MC1-HUMAN-AI] POLICYEX Valkyr cobweb=true water=true wind=true xbow=false bait=true flank=0.45
+[14:19:41] [Server thread/INFO]: [MC1-HUMAN-AI] STANCE Valkyr -> HOSTILE target=SimAnna
+[14:19:41] [Server thread/INFO]: [MC1-HUMAN-AI] COMBAT_SNAPSHOT {"bot":"Valkyr","player":"SimAnna","squad":"sq_simanna_4","duration":0.0,"meleeDmg":0.0,"rangedDmg":0.0,"otherDmg":0.0,"avgDist":0.0,"shieldSec":0.0,"fleeCount":0,"playerHeals":0,"highGroundSec":0.0,"trappedCount":0,"weapon":"tide_armor_trim_smithing_template","biome":"plains","timePhase":"day","raining":false,"npcAllies":0,"playerAllies":0}
+[14:19:41] [Server thread/INFO]: [MC1-HUMAN-AI] TELEPORT Valkyr move=ENDER_PEARL combat=true cd_ticks=400 dist=16.1 tick=5112
+[14:19:43] [Server thread/INFO]: [MC1-HUMAN-AI] MATCH_REPORT {"bot":"Valkyr","player":"SimAnna","won":false,"duration":2.1,"dmgDealt":0.0,"hits":0,"meleeDmg":21.6,"rangedDmg":0.0,"otherDmg":0.0,"blocks":0,"avgDist":14.4,"heightDiff":-0.02,"unusedGapples":0,"usedFire":false,"sprintedAway":false,"burstDps":10.54,"adapt":8,"dmgByType":{"player":21.6},"vehicleTraps":0,"trapBreaks":0,"retreats":0,"noLosHits":0,"disengaged":false,"maceSmashes":0,"spearHits":0,"shieldBreaks":0,"lavaPushedDmg":0.0,"combatBoxBreaks":0,"states":{"CAN_HIT":2.0},"dmgByState":{"CAN_HIT:player":21.6},"pitSec":0.0,"kill":{"type":"player","state":"CAN_HIT","dmg":21.6}}
+[14:19:43] [Server thread/INFO]: [MC1-HUMAN-AI] FIGHT_SHARES {"bot":"Valkyr","total":60.0,"last":"SimAnna","lastAlly":false,"own":{"SimAnna":60.0},"ally":{}}
+[14:19:43] [Server thread/INFO]: [MC1-HUMAN-AI] KILLED Valkyr BY SimAnna MODE FULL AT -8.21 62.00 -8.67 DIM minecraft:overworld
+[14:19:43] [Server thread/INFO]: System chat: 🌌 [Boss] Valkyr was slain by SimAnna
+[14:19:43] [Server thread/INFO]: [MC1-HUMAN-AI] PLAYER 7d906c913f538a0d5d4738b8a29c2b6f {"kind":"npc_death","name":"Valkyr","text":"Valkyr was slain by SimAnna"}
+[14:19:43] [Server thread/INFO]: Valkyr lost connection: 🌌 [Boss] Valkyr died
+[14:19:43] [Server thread/INFO]: System chat: 🌌 [Boss] Valkyr left the game
+[14:19:43] [Server thread/INFO]: [voicechat] Disconnecting client Valkyr
+[14:19:46] [Server thread/INFO]: SimBen[/172.18.0.1:42878] logged in with entity id 462 at (4.5, 62.0, -0.5)
+[14:19:46] [Server thread/INFO]: Player [SimBen] joined.
+[14:19:46] [Server thread/INFO]: [MC1-HUMAN-AI] PLAYER 7d906c913f538a0d5d4738b8a29c2b6f {"kind":"join","name":"SimBen","text":""}
+[14:19:46] [Server thread/INFO]: [Essential Commands] Loading PlayerData for player with uuid '522c7bd6-bc68-3821-969d-d7fb1effda36'.
+[14:19:46] [Server thread/INFO]: System chat: SimBen joined the game
+[14:19:46] [Server thread/INFO]: [Essential Commands] Loading PlayerProfile for player with uuid '522c7bd6-bc68-3821-969d-d7fb1effda36'.
+[14:19:46] [Server thread/INFO]: Not sending network capabilities to SimBen as JamLib is not installed
+[14:19:46] [Server thread/INFO]: SimCara[/172.18.0.1:42896] logged in with entity id 463 at (-9.5, 62.0, -1.5)
+[14:19:46] [Server thread/INFO]: Player [SimCara] joined.
+[14:19:46] [Server thread/INFO]: [MC1-HUMAN-AI] PLAYER 7d906c913f538a0d5d4738b8a29c2b6f {"kind":"join","name":"SimCara","text":""}
+[14:19:46] [Server thread/INFO]: [Essential Commands] Loading PlayerData for player with uuid 'a4c1b622-161e-3ee9-bd4d-29669bcbe820'.
+[14:19:46] [Server thread/INFO]: System chat: SimCara joined the game
+[14:19:46] [Server thread/INFO]: [Essential Commands] Loading PlayerProfile for player with uuid 'a4c1b622-161e-3ee9-bd4d-29669bcbe820'.
+[14:19:46] [Server thread/INFO]: Not sending network capabilities to SimCara as JamLib is not installed
+[14:19:46] [Server thread/INFO]: System chat: SimAnna has completed the challenge [Cover Me in Debris]
+[14:19:46] [Server thread/INFO]: [MC1-HUMAN-AI] PLAYER 7d906c913f538a0d5d4738b8a29c2b6f {"kind":"chat","name":"SimAnna","text":"!trial 5 in waves"}
+[14:19:46] [Server thread/INFO]: [Not Secure] <SimAnna> !trial 5 in waves
+[14:19:47] [Server thread/INFO]: Vanguard[local] logged in with entity id 465 at (5.5, 62.0, -16.5)
+[14:19:47] [Server thread/INFO]: Player [Vanguard] joined.
+[14:19:47] [Server thread/INFO]: [Essential Commands] Loading PlayerData for player with uuid '62cca10b-57ae-3bbe-b05b-e193fa6fcfdf'.
+[14:19:47] [Server thread/INFO]: System chat: 🛡 [Raider] Vanguard joined the game
+[14:19:47] [Server thread/INFO]: [Essential Commands] Loading PlayerProfile for player with uuid '62cca10b-57ae-3bbe-b05b-e193fa6fcfdf'.
+[14:19:47] [Server thread/INFO]: Not sending network capabilities to Vanguard as JamLib is not installed
+[14:19:47] [Server thread/INFO]: [MC1-HUMAN-AI] ATTACHED Vanguard style=LANCER stance=HOSTILE home=(6,62,-16)
+[14:19:47] [Server thread/INFO]: [MC1-HUMAN-AI] POLICY Vanguard adapt=10 gapple=0.45 crit=0.39 axe=true pearl=true pillar=true squad=sq_simanna_5
+[14:19:47] [Server thread/INFO]: [MC1-HUMAN-AI] POLICYEX Vanguard cobweb=true water=false wind=true xbow=false bait=false flank=0.25
+[14:19:47] [Server thread/INFO]: [MC1-HUMAN-AI] STANCE Vanguard -> HOSTILE target=SimAnna
+[14:19:47] [Server thread/INFO]: [MC1-HUMAN-AI] MOUNTED Vanguard onto Valoria Warhorse (tag=mc1_mount_vanguard)
+[14:19:47] [Server thread/INFO]: [MC1-HUMAN-AI] COMBAT_SNAPSHOT {"bot":"Vanguard","player":"SimAnna","squad":"sq_simanna_5","duration":0.0,"meleeDmg":0.0,"rangedDmg":0.0,"otherDmg":0.0,"avgDist":0.0,"shieldSec":0.0,"fleeCount":0,"playerHeals":0,"highGroundSec":0.0,"trappedCount":0,"weapon":"netherite_sword","biome":"plains","timePhase":"day","raining":false,"npcAllies":0,"playerAllies":2}
+[14:19:47] [Server thread/INFO]: [MC1-HUMAN-AI] TELEPORT Vanguard move=ENDER_PEARL combat=true cd_ticks=400 dist=17.7 tick=5239
+[14:19:48] [Server thread/INFO]: Acolyte[local] logged in with entity id 471 at (13.5, 62.0, 3.5)
+[14:19:48] [Server thread/INFO]: Player [Acolyte] joined.
+[14:19:48] [Server thread/INFO]: [Essential Commands] Loading PlayerData for player with uuid '6a195061-0cfb-348c-9c71-8c86ac835cda'.
+[14:19:48] [Server thread/INFO]: System chat: ✚ [Raider] Acolyte joined the game
+[14:19:48] [Server thread/INFO]: [Essential Commands] Loading PlayerProfile for player with uuid '6a195061-0cfb-348c-9c71-8c86ac835cda'.
+[14:19:48] [Server thread/INFO]: Not sending network capabilities to Acolyte as JamLib is not installed
+[14:19:49] [Server thread/INFO]: [MC1-HUMAN-AI] ATTACHED Acolyte style=CLERIC stance=HOSTILE home=(14,62,4)
+[14:19:49] [Server thread/INFO]: [MC1-HUMAN-AI] POLICY Acolyte adapt=10 gapple=0.45 crit=0.39 axe=true pearl=true pillar=true squad=sq_simanna_5
+[14:19:49] [Server thread/INFO]: [MC1-HUMAN-AI] POLICYEX Acolyte cobweb=true water=true wind=true xbow=false bait=false flank=0.25
+[14:19:49] [Server thread/INFO]: [MC1-HUMAN-AI] STANCE Acolyte -> HOSTILE target=SimAnna
+[14:19:49] [Server thread/INFO]: [MC1-HUMAN-AI] COMBAT_SNAPSHOT {"bot":"Acolyte","player":"SimAnna","squad":"sq_simanna_5","duration":0.0,"meleeDmg":0.0,"rangedDmg":0.0,"otherDmg":0.0,"avgDist":0.0,"shieldSec":0.0,"fleeCount":0,"playerHeals":0,"highGroundSec":0.0,"trappedCount":0,"weapon":"netherite_sword","biome":"plains","timePhase":"day","raining":false,"npcAllies":1,"playerAllies":2}
+[14:19:49] [Server thread/INFO]: [MC1-HUMAN-AI] TELEPORT Acolyte move=ENDER_PEARL combat=true cd_ticks=400 dist=13.3 tick=5261
+[14:19:49] [Server thread/INFO]: [MC1-HUMAN-AI] BIG_MOVE Acolyte spell_potion WARN
+[14:19:49] [Server thread/INFO]: [MC1-HUMAN-AI] PVP_SKILL Vanguard SPEAR_STRIKE dmg=2.4 target=SimAnna
+[14:19:50] [Server thread/INFO]: [MC1-HUMAN-AI] BIG_MOVE Acolyte spell_potion LAND
+[14:19:51] [Server thread/INFO]: [MC1-HUMAN-AI] PVP_SKILL Vanguard SPEAR_STRIKE dmg=2.4 target=SimAnna
+[14:19:52] [Server thread/INFO]: [MC1-HUMAN-AI] PVP_SKILL Vanguard SPEAR_STRIKE dmg=2.1 target=SimAnna
+[14:19:53] [Server thread/INFO]: [MC1-HUMAN-AI] PVP_SKILL Vanguard SPEAR_STRIKE dmg=2.1 target=SimAnna
+[14:19:53] [Server thread/INFO]: [MC1-HUMAN-AI] BIG_MOVE Acolyte spell_potion WARN
+[14:19:54] [Server thread/INFO]: [MC1-HUMAN-AI] BIG_MOVE Acolyte spell_potion LAND
+[14:19:54] [Server thread/INFO]: [MC1-HUMAN-AI] BIG_MOVE Vanguard cavalry WARN
+[14:19:54] [Server thread/INFO]: [MC1-HUMAN-AI] BIG_MOVE Vanguard cavalry CANCEL
+[14:19:54] [Server thread/INFO]: [MC1-HUMAN-AI] PVP_SKILL Vanguard SPEAR_STRIKE dmg=2.4 target=SimAnna
+[14:19:55] [Server thread/INFO]: [MC1-HUMAN-AI] FIGHT_JOINED Vanguard BY SimBen
+[14:19:55] [Server thread/INFO]: [MC1-HUMAN-AI] PVP_SKILL Vanguard SPEAR_STRIKE dmg=3.1 target=SimAnna
+[14:19:55] [Server thread/INFO]: [MC1-HUMAN-AI] MATCH_REPORT {"bot":"Vanguard","player":"SimBen","won":false,"duration":8.0,"dmgDealt":14.4,"hits":6,"meleeDmg":51.8,"rangedDmg":0.0,"otherDmg":0.0,"blocks":0,"avgDist":3.2,"heightDiff":-0.37,"unusedGapples":1,"usedFire":false,"sprintedAway":false,"burstDps":6.47,"adapt":10,"dmgByType":{"player":51.8},"vehicleTraps":0,"trapBreaks":0,"retreats":0,"noLosHits":0,"disengaged":false,"maceSmashes":0,"spearHits":6,"shieldBreaks":0,"lavaPushedDmg":0.0,"combatBoxBreaks":0,"states":{"CAN_HIT":7.8},"dmgByState":{"CAN_HIT:player":51.8},"pitSec":0.0,"kill":{"type":"player","state":"CAN_HIT","dmg":37.8}}
+[14:19:55] [Server thread/INFO]: [MC1-HUMAN-AI] FIGHT_SHARES {"bot":"Vanguard","total":44.2,"last":"SimBen","lastAlly":false,"own":{"SimAnna":8.0,"SimBen":36.2},"ally":{}}
+[14:19:55] [Server thread/INFO]: [MC1-HUMAN-AI] KILLED Vanguard BY SimBen MODE FULL AT -0.04 63.02 -0.05 DIM minecraft:overworld
+[14:19:55] [Server thread/INFO]: System chat: 🛡 [Raider] Vanguard was slain by SimBen
+[14:19:55] [Server thread/INFO]: [MC1-HUMAN-AI] PLAYER 7d906c913f538a0d5d4738b8a29c2b6f {"kind":"npc_death","name":"Vanguard","text":"Vanguard was slain by SimBen"}
+[14:19:55] [Server thread/INFO]: Vanguard lost connection: 🛡 [Raider] Vanguard died
+[14:19:55] [Server thread/INFO]: System chat: 🛡 [Raider] Vanguard left the game
+[14:19:55] [Server thread/INFO]: [voicechat] Disconnecting client Vanguard
+[14:19:56] [Server thread/INFO]: System chat: SimAnna has made the advancement [Suit Up]
+[14:19:56] [Server thread/INFO]: [MC1-HUMAN-AI] MATCH_REPORT {"bot":"Acolyte","player":"SimAnna","won":false,"duration":7.5,"dmgDealt":0.0,"hits":0,"meleeDmg":18.9,"rangedDmg":0.0,"otherDmg":0.0,"blocks":0,"avgDist":7.9,"heightDiff":-0.08,"unusedGapples":1,"usedFire":false,"sprintedAway":false,"burstDps":2.52,"adapt":10,"dmgByType":{"player":18.9},"vehicleTraps":0,"trapBreaks":0,"retreats":0,"noLosHits":0,"disengaged":false,"maceSmashes":0,"spearHits":0,"shieldBreaks":0,"lavaPushedDmg":0.0,"combatBoxBreaks":0,"states":{"CAN_HIT":0.3,"CHASING":5.5},"dmgByState":{"CAN_HIT:player":18.9},"pitSec":0.0,"kill":{"type":"player","state":"CAN_HIT","dmg":18.9}}
+[14:19:56] [Server thread/INFO]: [MC1-HUMAN-AI] FIGHT_SHARES {"bot":"Acolyte","total":60.0,"last":"SimAnna","lastAlly":false,"own":{"SimAnna":60.0},"ally":{}}
+[14:19:56] [Server thread/INFO]: [MC1-HUMAN-AI] KILLED Acolyte BY SimAnna MODE FULL AT -2.65 62.00 1.53 DIM minecraft:overworld
+[14:19:56] [Server thread/INFO]: System chat: ✚ [Raider] Acolyte was slain by SimAnna
+[14:19:56] [Server thread/INFO]: [MC1-HUMAN-AI] PLAYER 7d906c913f538a0d5d4738b8a29c2b6f {"kind":"npc_death","name":"Acolyte","text":"Acolyte was slain by SimAnna"}
+[14:19:56] [Server thread/INFO]: Acolyte lost connection: ✚ [Raider] Acolyte died
+[14:19:56] [Server thread/INFO]: System chat: ✚ [Raider] Acolyte left the game
+[14:19:56] [Server thread/INFO]: [voicechat] Disconnecting client Acolyte
+[14:19:56] [Server thread/INFO]: Player SimCara standing on air - force-sending blocks below
+[14:20:06] [Server thread/INFO]: Player SimCara standing on air - force-sending blocks below
+[14:20:16] [Server thread/INFO]: Player SimCara standing on air - force-sending blocks below
+[14:20:19] [Server thread/INFO]: Malrec[local] logged in with entity id 490 at (-11.5, 62.0, 7.5)
+[14:20:19] [Server thread/INFO]: Player [Malrec] joined.
+[14:20:19] [Server thread/INFO]: [Essential Commands] Loading PlayerData for player with uuid '1afe85dc-abdd-3689-9236-4f8fa20fa17b'.
+[14:20:19] [Server thread/INFO]: System chat: Malrec joined the game
+[14:20:19] [Server thread/INFO]: [Essential Commands] Loading PlayerProfile for player with uuid '1afe85dc-abdd-3689-9236-4f8fa20fa17b'.
+[14:20:19] [Server thread/INFO]: Not sending network capabilities to Malrec as JamLib is not installed
+[14:20:20] [Server thread/INFO]: [MC1-HUMAN-AI] ATTACHED Malrec style=KNIGHT stance=HOSTILE home=(-11,62,8)
+[14:20:20] [Server thread/INFO]: [MC1-HUMAN-AI] POLICY Malrec adapt=10 gapple=0.45 crit=0.42 axe=true pearl=true pillar=true squad=sq_simanna_5
+[14:20:20] [Server thread/INFO]: [MC1-HUMAN-AI] POLICYEX Malrec cobweb=true water=true wind=true xbow=false bait=false flank=0.35
+[14:20:20] [Server thread/INFO]: [MC1-HUMAN-AI] STANCE Malrec -> HOSTILE target=SimAnna
+[14:20:20] [Server thread/INFO]: [MC1-HUMAN-AI] COMBAT_SNAPSHOT {"bot":"Malrec","player":"SimAnna","squad":"sq_simanna_5","duration":0.0,"meleeDmg":0.0,"rangedDmg":0.0,"otherDmg":0.0,"avgDist":0.0,"shieldSec":0.0,"fleeCount":0,"playerHeals":0,"highGroundSec":0.0,"trappedCount":0,"weapon":"netherite_sword","biome":"plains","timePhase":"day","raining":false,"npcAllies":0,"playerAllies":2}
+[14:20:20] [Server thread/INFO]: [MC1-HUMAN-AI] TELEPORT Malrec move=ENDER_PEARL combat=true cd_ticks=400 dist=13.9 tick=5892
+[14:20:21] [Server thread/INFO]: [MC1-HUMAN-AI] BIG_MOVE Malrec smash WARN
+[14:20:22] [Server thread/INFO]: [MC1-HUMAN-AI] BIG_MOVE Malrec smash LAND
+[14:20:23] [Server thread/INFO]: [MC1-HUMAN-AI] MATCH_REPORT {"bot":"Malrec","player":"SimAnna","won":false,"duration":2.9,"dmgDealt":3.7,"hits":1,"meleeDmg":60.4,"rangedDmg":0.0,"otherDmg":0.0,"blocks":0,"avgDist":7.8,"heightDiff":-0.77,"unusedGapples":2,"usedFire":false,"sprintedAway":false,"burstDps":20.83,"adapt":10,"dmgByType":{"player":60.4},"vehicleTraps":0,"trapBreaks":0,"retreats":0,"noLosHits":0,"disengaged":false,"maceSmashes":0,"spearHits":0,"shieldBreaks":0,"lavaPushedDmg":0.0,"combatBoxBreaks":0,"states":{"CAN_HIT":1.0},"dmgByState":{"CAN_HIT:player":60.4},"pitSec":0.0,"kill":{"type":"player","state":"CAN_HIT","dmg":0.4}}
+[14:20:23] [Server thread/INFO]: [MC1-HUMAN-AI] FIGHT_SHARES {"bot":"Malrec","total":60.4,"last":"SimAnna","lastAlly":false,"own":{"SimAnna":60.4},"ally":{}}
+[14:20:23] [Server thread/INFO]: [MC1-HUMAN-AI] KILLED Malrec BY SimAnna MODE FULL AT 0.84 66.47 -0.08 DIM minecraft:overworld
+[14:20:23] [Server thread/INFO]: System chat: 👁 [Boss] Malrec was slain by SimAnna
+[14:20:23] [Server thread/INFO]: [MC1-HUMAN-AI] PLAYER 7d906c913f538a0d5d4738b8a29c2b6f {"kind":"npc_death","name":"Malrec","text":"Malrec was slain by SimAnna"}
+[14:20:23] [Server thread/INFO]: Malrec lost connection: 👁 [Boss] Malrec died
+[14:20:23] [Server thread/INFO]: System chat: 👁 [Boss] Malrec left the game
+[14:20:23] [Server thread/INFO]: [voicechat] Disconnecting client Malrec
+[14:20:24] [Netty Epoll IO #7/INFO]: Player [SimCara] disconnected.
+[14:20:24] [Netty Epoll IO #7/INFO]: [MC1-HUMAN-AI] PLAYER 7d906c913f538a0d5d4738b8a29c2b6f {"kind":"leave","name":"SimCara","text":""}
+[14:20:24] [Server thread/INFO]: SimCara lost connection: Disconnected
+[14:20:24] [Server thread/INFO]: System chat: SimCara left the game
+[14:20:24] [Server thread/INFO]: [voicechat] Disconnecting client SimCara
+[14:20:26] [Server thread/INFO]: SimOp[/172.18.0.1:33522] logged in with entity id 501 at (-8.5, 62.0, -4.5)
+[14:20:26] [Server thread/INFO]: Player [SimOp] joined.
+[14:20:26] [Server thread/INFO]: [MC1-HUMAN-AI] PLAYER 7d906c913f538a0d5d4738b8a29c2b6f {"kind":"join","name":"SimOp","text":""}
+[14:20:26] [Server thread/INFO]: [Essential Commands] Loading PlayerData for player with uuid 'd34e4a61-3412-3d26-bdde-9c4ea95799ae'.
+[14:20:26] [Server thread/INFO]: System chat: SimOp joined the game
+[14:20:26] [Server thread/INFO]: [Essential Commands] Loading PlayerProfile for player with uuid 'd34e4a61-3412-3d26-bdde-9c4ea95799ae'.
+[14:20:26] [Server thread/INFO]: Not sending network capabilities to SimOp as JamLib is not installed
+[14:20:28] [Server thread/INFO]: [MC1-HUMAN-AI] PLAYER 7d906c913f538a0d5d4738b8a29c2b6f {"kind":"chat","name":"SimOp","text":"!npc spawn_roaming vexia"}
+[14:20:28] [Server thread/INFO]: [Not Secure] <SimOp> !npc spawn_roaming vexia
+[14:20:29] [Server thread/INFO]: Vexia[local] logged in with entity id 503 at (5.5, 62.0, -72.5)
+[14:20:29] [Server thread/INFO]: Player [Vexia] joined.
+[14:20:29] [Server thread/INFO]: [Essential Commands] Loading PlayerData for player with uuid '2906fd35-2f7f-3d92-9d72-6a8527e475b5'.
+[14:20:29] [Server thread/INFO]: System chat: Vexia joined the game
+[14:20:29] [Server thread/INFO]: [Essential Commands] Loading PlayerProfile for player with uuid '2906fd35-2f7f-3d92-9d72-6a8527e475b5'.
+[14:20:29] [Server thread/INFO]: Not sending network capabilities to Vexia as JamLib is not installed
+[14:20:30] [Server thread/INFO]: [MC1-HUMAN-AI] ATTACHED Vexia style=ARCHER stance=WARNING home=(6,62,-72)
+[14:20:30] [Server thread/INFO]: [MC1-HUMAN-AI] POLICY Vexia adapt=0 gapple=0.45 crit=0.18 axe=false pearl=false pillar=true squad=
+[14:20:30] [Server thread/INFO]: [MC1-HUMAN-AI] POLICYEX Vexia cobweb=false water=false wind=false xbow=true bait=false flank=0.7
+[14:20:30] [Server thread/INFO]: [MC1-HUMAN-AI] CAMP_BUILT Vexia type=bandit blocks=6 at (7,62,-71)
+[14:20:32] [Server thread/INFO]: [MC1-HUMAN-AI] PROVOKED Vexia BY SimAnna FROM WARNING
+[14:20:32] [Server thread/INFO]: [MC1-HUMAN-AI] COMBAT_SNAPSHOT {"bot":"Vexia","player":"SimAnna","squad":"","duration":0.1,"meleeDmg":1.0,"rangedDmg":0.0,"otherDmg":0.0,"avgDist":0.0,"shieldSec":0.0,"fleeCount":0,"playerHeals":0,"highGroundSec":0.0,"trappedCount":0,"weapon":"netherite_sword","biome":"plains","timePhase":"day","raining":false,"npcAllies":0,"playerAllies":2}
+[14:20:32] [Server thread/INFO]: [MC1-HUMAN-AI] BIG_MOVE Vexia spell_snare WARN
+[14:20:33] [Server thread/INFO]: [MC1-HUMAN-AI] BIG_MOVE Vexia spell_snare LAND
+[14:20:34] [Server thread/INFO]: [MC1-HUMAN-AI] TELEPORT Vexia move=VEXIA_SHADOW_BLINK combat=true cd_ticks=400 dist=7.6 tick=6163
+[14:20:38] [Server thread/INFO]: Player SimAnna standing on air - force-sending blocks below
+[14:20:38] [Server thread/INFO]: [MC1-HUMAN-AI] BIG_MOVE Vexia rapid_fire WARN
+[14:20:39] [Server thread/INFO]: [MC1-HUMAN-AI] BIG_MOVE Vexia rapid_fire LAND
+[14:20:39] [Server thread/INFO]: [MC1-HUMAN-AI] SIGNATURE Vexia RAPID at SimAnna
+[14:20:39] [Server thread/INFO]: [MC1-HUMAN-AI] PVP_SKILL Vexia ARROWS target=SimAnna
+[14:20:40] [Server thread/INFO]: [MC1-HUMAN-AI] PVP_SKILL Vexia ARROWS target=SimAnna
+[14:20:40] [Server thread/INFO]: [MC1-HUMAN-AI] PVP_SKILL Vexia ARROWS target=SimAnna
+[14:20:40] [Server thread/INFO]: [MC1-HUMAN-AI] PVP_SKILL Vexia ARROWS target=SimAnna
+[14:20:41] [Server thread/INFO]: [MC1-HUMAN-AI] PVP_SKILL Vexia ARROWS target=SimAnna
+[14:20:41] [Server thread/INFO]: [MC1-HUMAN-AI] PVP_SKILL Vexia ARROWS target=SimAnna
+[14:20:41] [Server thread/INFO]: [MC1-HUMAN-AI] PVP_SKILL Vexia ARROWS target=SimAnna
+[14:20:41] [Server thread/INFO]: [MC1-HUMAN-AI] PVP_SKILL Vexia ARROWS target=SimAnna
+[14:20:42] [Server thread/INFO]: [MC1-HUMAN-AI] COMBAT_CUE Vexia SimAnna COMBO
+[14:20:42] [Server thread/INFO]: [MC1-HUMAN-AI] PVP_SKILL Vexia ARROWS target=SimAnna
+[14:20:43] [Server thread/INFO]: [MC1-HUMAN-AI] PVP_SKILL Vexia RELOAD target=SimAnna
+[14:20:44] [Server thread/INFO]: Player SimOp standing on air - force-sending blocks below
+[14:20:48] [Server thread/INFO]: Player SimAnna standing on air - force-sending blocks below
+[14:20:49] [Server thread/INFO]: [MC1-HUMAN-AI] PVP_SKILL Vexia RELOAD target=SimAnna
+[14:20:53] [Server thread/INFO]: [MC1-HUMAN-AI] BIG_MOVE Vexia deadeye WARN
+[14:20:55] [Server thread/INFO]: [MC1-HUMAN-AI] BIG_MOVE Vexia deadeye LAND
+[14:20:55] [Server thread/INFO]: [MC1-HUMAN-AI] SIGNATURE Vexia DEADEYE at SimAnna
+[14:20:55] [Server thread/INFO]: [MC1-HUMAN-AI] PVP_SKILL Vexia DEADEYE target=SimAnna
+[14:20:57] [Server thread/INFO]: [MC1-HUMAN-AI] PVP_SKILL Vexia RELOAD target=SimAnna
+[14:21:01] [Server thread/INFO]: Player SimAnna standing on air - force-sending blocks below
+[14:21:02] [Server thread/INFO]: [MC1-HUMAN-AI] PVP_SKILL Vexia RELOAD target=SimAnna
+[14:21:05] [Server thread/INFO]: [MC1-HUMAN-AI] BIG_MOVE Vexia spell_snare WARN
+[14:21:06] [Server thread/INFO]: [MC1-HUMAN-AI] BIG_MOVE Vexia spell_snare LAND
+[14:21:07] [Server thread/INFO]: [MC1-HUMAN-AI] TELEPORT Vexia move=VEXIA_SHADOW_BLINK combat=true cd_ticks=400 dist=9.4 tick=6822
+[14:21:11] [Server thread/INFO]: [MC1-HUMAN-AI] BIG_MOVE Vexia spell_volley WARN
+[14:21:12] [Server thread/INFO]: [MC1-HUMAN-AI] BIG_MOVE Vexia spell_volley LAND
+[14:21:12] [Server thread/INFO]: [MC1-HUMAN-AI] SIGNATURE Vexia VOLLEY at SimAnna
+[14:21:13] [Server thread/INFO]: Player SimAnna standing on air - force-sending blocks below
+[14:21:13] [Server thread/INFO]: [MC1-HUMAN-AI] PVP_SKILL Vexia ARROWS target=SimAnna
+[14:21:13] [Server thread/INFO]: [MC1-HUMAN-AI] PVP_SKILL Vexia ARROWS target=SimAnna
+[14:21:14] [Server thread/INFO]: [MC1-HUMAN-AI] PVP_SKILL Vexia ARROWS target=SimAnna
+[14:21:14] [Server thread/INFO]: [MC1-HUMAN-AI] PVP_SKILL Vexia ARROWS target=SimAnna
+[14:21:14] [Server thread/INFO]: [MC1-HUMAN-AI] PVP_SKILL Vexia ARROWS target=SimAnna
+[14:21:14] [Server thread/INFO]: [MC1-HUMAN-AI] PVP_SKILL Vexia ARROWS target=SimAnna
+[14:21:14] [Server thread/INFO]: [MC1-HUMAN-AI] PVP_SKILL Vexia ARROWS target=SimAnna
+[14:21:14] [Server thread/INFO]: [MC1-HUMAN-AI] PVP_SKILL Vexia ARROWS target=SimAnna
+[14:21:14] [Server thread/INFO]: [MC1-HUMAN-AI] PVP_SKILL Vexia ARROWS target=SimAnna
+[14:21:16] [Server thread/INFO]: [MC1-HUMAN-AI] PVP_SKILL Vexia RELOAD target=SimAnna
+[14:21:22] [Server thread/INFO]: [MC1-HUMAN-AI] PVP_SKILL Vexia RELOAD target=SimAnna
+[14:21:26] [Server thread/INFO]: Player SimAnna standing on air - force-sending blocks below
+[14:21:28] [Server thread/INFO]: [MC1-HUMAN-AI] PVP_SKILL Vexia RELOAD target=SimAnna
+[14:21:28] [Server thread/INFO]: [MC1-HUMAN-AI] BIG_MOVE Vexia rapid_fire WARN
+[14:21:29] [Server thread/INFO]: [MC1-HUMAN-AI] BIG_MOVE Vexia rapid_fire LAND
+[14:21:29] [Server thread/INFO]: [MC1-HUMAN-AI] SIGNATURE Vexia RAPID at SimAnna
+[14:21:30] [Server thread/INFO]: [MC1-HUMAN-AI] PVP_SKILL Vexia ARROWS target=SimAnna
+[14:21:30] [Server thread/INFO]: [MC1-HUMAN-AI] PVP_SKILL Vexia ARROWS target=SimAnna
+[14:21:30] [Server thread/INFO]: [MC1-HUMAN-AI] PVP_SKILL Vexia ARROWS target=SimAnna
+[14:21:30] [Server thread/INFO]: [MC1-HUMAN-AI] PVP_SKILL Vexia ARROWS target=SimAnna
+[14:21:30] [Server thread/INFO]: [MC1-HUMAN-AI] PVP_SKILL Vexia ARROWS target=SimAnna
+[14:21:30] [Server thread/INFO]: [MC1-HUMAN-AI] PVP_SKILL Vexia ARROWS target=SimAnna
+[14:21:31] [Server thread/INFO]: [MC1-HUMAN-AI] PVP_SKILL Vexia ARROWS target=SimAnna
+[14:21:31] [Server thread/INFO]: [MC1-HUMAN-AI] PVP_SKILL Vexia ARROWS target=SimAnna
+[14:21:31] [Server thread/INFO]: [MC1-HUMAN-AI] PVP_SKILL Vexia ARROWS target=SimAnna
+[14:21:31] [Server thread/INFO]: [MC1-HUMAN-AI] PVP_SKILL Vexia ARROWS target=SimAnna
+[14:21:31] [Server thread/INFO]: [MC1-HUMAN-AI] PVP_SKILL Vexia ARROWS target=SimAnna
+[14:21:32] [Server thread/INFO]: [MC1-HUMAN-AI] PVP_SKILL Vexia ARROWS target=SimAnna
+[14:21:32] [Server thread/INFO]: [MC1-HUMAN-AI] PVP_SKILL Vexia ARROWS target=SimAnna
+[14:21:32] [Server thread/INFO]: [MC1-HUMAN-AI] COMBAT_SNAPSHOT {"bot":"Vexia","player":"SimAnna","squad":"","duration":60.1,"meleeDmg":4.0,"rangedDmg":0.0,"otherDmg":0.0,"avgDist":7.7,"shieldSec":0.0,"fleeCount":0,"playerHeals":0,"highGroundSec":0.0,"trappedCount":0,"weapon":"netherite_sword","biome":"plains","timePhase":"day","raining":false,"npcAllies":0,"playerAllies":2}
+[14:21:35] [Server thread/INFO]: [MC1-HUMAN-AI] PVP_SKILL Vexia RELOAD target=SimAnna
+[14:21:38] [Server thread/INFO]: [MC1-HUMAN-AI] DETACHED Vexia
+[14:21:38] [Server thread/INFO]: Vexia lost connection: Killed
+[14:21:38] [Server thread/INFO]: System chat: 🏹 [Outlaw] Vexia left the game
+[14:21:38] [Server thread/INFO]: [voicechat] Disconnecting client Vexia
+[14:21:40] [Netty Epoll IO #4/INFO]: Player [SimAnna] disconnected.
+[14:21:40] [Netty Epoll IO #4/INFO]: [MC1-HUMAN-AI] PLAYER 7d906c913f538a0d5d4738b8a29c2b6f {"kind":"leave","name":"SimAnna","text":""}
+[14:21:40] [Netty Epoll IO #5/INFO]: Player [SimBen] disconnected.
+[14:21:40] [Netty Epoll IO #5/INFO]: [MC1-HUMAN-AI] PLAYER 7d906c913f538a0d5d4738b8a29c2b6f {"kind":"leave","name":"SimBen","text":""}
+[14:21:40] [Netty Epoll IO #2/INFO]: Player [SimOp] disconnected.
+[14:21:40] [Netty Epoll IO #2/INFO]: [MC1-HUMAN-AI] PLAYER 7d906c913f538a0d5d4738b8a29c2b6f {"kind":"leave","name":"SimOp","text":""}
+[14:21:40] [Server thread/INFO]: SimAnna lost connection: Disconnected
+[14:21:40] [Server thread/INFO]: System chat: SimAnna left the game
+[14:21:40] [Server thread/INFO]: [voicechat] Disconnecting client SimAnna
+[14:21:40] [Server thread/INFO]: SimBen lost connection: Disconnected
+[14:21:40] [Server thread/INFO]: System chat: SimBen left the game
+[14:21:40] [Server thread/INFO]: [voicechat] Disconnecting client SimBen
+[14:21:40] [Server thread/INFO]: SimOp lost connection: Disconnected
+[14:21:40] [Server thread/INFO]: System chat: SimOp left the game
+[14:21:40] [Server thread/INFO]: [voicechat] Disconnecting client SimOp

@@ -1,0 +1,18 @@
+   267.6 ✦ Welcome to Valoria, SimOp.
+   267.6 Call @god anywhere for blessings, dawn, clear skies, or guidance.
+   267.6 Look at any NPC or tag @name to speak, trade, or take errands.
+   267.6 Hang a Bell at home to ward off outlaw spawns, or type !afk when away.
+   267.6 Unsure where to begin? Type !next. For all words of power, type !guide.
+   268.6 multiplayer.player.joined(Vexia)
+   271.9 [Valoria] ⚔ Vexia Duskbow drew steel against SimAnna.
+   272.0 [🏹 Vexia Duskbow → @SimAnna] Well, well — a fresh target wandered into range. Let us see if you can outrun Vexia Duskbow's arrows.
+   272.0 [🏹 Vexia Duskbow → @SimBen] Keep walking, darling — my string's already drawn and the wind favors my aim!
+   272.0 [🏹 Vexia Duskbow → @SimOp] Well, well — a fresh target wandered into range. Let us see if you can outrun Vexia Duskbow's arrows.
+   273.1 [🏹 Vexia Duskbow → @SimAnna] Too slow, darling! Shadows don't stand still for your sword!
+   277.8 [✦ Vexia → @SimAnna] Count them, if you can!
+   281.5 [🏹 Vexia Duskbow → @SimAnna] Right on the mark, SimAnna!
+   293.2 [✦ Vexia → @SimAnna] Hold still. Or don't. No matter.
+   306.0 [🏹 Vexia Duskbow → @SimAnna] Too slow, darling! Shadows don't stand still for your sword!
+   311.1 [✦ Vexia → @SimAnna] Pretty stars, aren't they? They fall.
+   328.0 [✦ Vexia → @SimAnna] No pause for you!
+   337.5 multiplayer.player.left(🏹 [Outlaw] Vexia)
